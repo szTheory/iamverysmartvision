@@ -176,3 +176,9 @@ Every discuss answers, in writing, before planning:
 6. Release decision as one line with the checks recomputed.
 7. The close rows go in **one** records PR; its merge push row is **v0.5.0's
    opening row, deferred by exactly one commit and named**.
+
+---
+
+**Superseded 2026-11-27 by `GUARDRAILS-v0.5.md`; its W-rows still bind where cited
+by number, with W1's last two clauses superseded for the display-path fields only by
+W1′ (D-60).**
