@@ -277,9 +277,10 @@ page-reading verdicts as the must-fail corpus.
   1. `data/expected/source-candidates.ids` is committed with one line per candidate
      (`<slug> <SRC-id> <admissibility>`) and a header naming the form commit sha and
      `candidates=<n>`; the `sources` step prints `sources-candidates=<n>
-     admissible=<k>` from that file, and the ledger's set equality with `data/rights/`
-     and `data/sources.json` is checked in both directions, each direction with a
-     committed stand-in that fails for its own reason.
+     admissible=<k>` from that file; the ledger's set equality with `data/rights/`
+     is checked in both directions (each direction with a committed stand-in that
+     fails for its own reason), and every `SRC-` id it names resolves against
+     `data/sources.json`.
   2. The class vocabulary names **at least six** document classes before the search,
      and every class has at least one candidate row; fewer than six is kill condition
      K1, not a degradation.
@@ -377,8 +378,9 @@ single refusal.
      `data/expected/pkg-install-files.ids` stays 11 with a `pkg-install` selftest that
      the binary is absent, one `release-assets` case refuses it as an archive member,
      no new binary extension or `.gitignore` line is added, and no frame, audio, trace
-     or disassembly artifact is tracked. `steps=38`, `faults=238`, `goldens=29`,
-     `claims=29` hold.
+     or disassembly artifact is tracked. `steps=38`, `faults=238` and `goldens=29`
+     hold, and the claim count is unchanged from the exit the tree is in (`29`/`28`
+     on Exit B, `30`/`29` on Exit A).
 **Plans**: 2 plans
 - [ ] 23-01-PLAN.md - freeze `docs/presenting.md` alone in wave 1, with the ancestry proof
 - [ ] 23-02-PLAN.md - the tool, the rights row, the containment refusals, the link-closure id, the D-31 non-regression id and their stand-ins
