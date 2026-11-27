@@ -1063,20 +1063,17 @@ done < "$ROOT/data/expected/source-candidates.ids"
 
 ## Open Questions
 
-1. **Which document class do the two GI catalogs belong to?**
+1. **(RESOLVED) Which document class do the two GI catalogs belong to?**
    - What we know: the six frozen classes are `datasheet`, `service-manual`, `patent`, `application-note`, `trade-press-teardown`, `part-number-cross-reference`; the catalogs are the only hashed, already-read candidates and the only carriers of the six `no` verdicts.
-   - What's unclear: whether "at least six" permits a seventh class, and whether a manufacturer's data catalog is a `datasheet` for this purpose.
-   - Recommendation: append `catalog` as a seventh class in `source-classes.ids` **and** state in `docs/stic/source-ledger.md` that the 1980/1982 catalogs are its members. This keeps the six named classes free for the acquisition attempt and does not weaken K1 (K1 is "fewer than six classes with a candidate", which is satisfied by construction if `catalog` holds the two). If the owner prefers a strict six, classify them `datasheet` and record that `datasheet` is already satisfied, which removes one acquisition target.
+   - Resolution taken: **a seventh `catalog` class was rejected.** The two GI catalogs are classified `datasheet`, and `data/expected/source-classes.ids` holds exactly the six classes frozen before the search. The reason: a class appended after the list is visible weakens the property K1 measures — the vocabulary is named *before* the search, and a class added once the candidates are known is a category fitted to what was found. `datasheet` is already satisfied by the data-book pages, which removes one acquisition target rather than adding a category; `docs/stic/source-ledger.md` states in `## The classes` that the 1980 and 1982 catalogs are its `datasheet` members. K1 is unchanged: fewer than six classes holding at least one candidate row is still the kill condition, and the class-coverage count prints it.
 
-2. **Does the phase need `data/sources/verdict.json`-shaped read rows, or only the ledger?**
+2. **(RESOLVED) Does the phase need `data/sources/verdict.json`-shaped read rows, or only the ledger?**
    - What we know: `-4` row b2 says "a reading row must name `rights_row` … `source-ledger-rights-missing`, `-not-clearable`, `-source-mismatch`", which implies a **reading row** distinct from the candidate row; `-1` §2 puts `data/sources/verdict.json` in Phase 22.
-   - What's unclear: whether Phase 21 stores a reading row at all (the candidate row has `read_disposition`, which is the Phase 21 answer) or whether the "reading row" is Phase 22's.
-   - Recommendation: Phase 21 stores **no** reading row; the `read_disposition` field is the Phase 21 answer, and the three `source-ledger-rights-*` tokens fire against the **candidate** row (`slug` ∈ `rights.ids`, disposition clearable, `rights.source == src_id`). Record this as the deviation from `-4` row b2's wording, with `-4`'s intent (the join exists and is control-proved) satisfied.
+   - Resolution taken: Phase 21 stores **no** reading row. The `read_disposition` field is the Phase 21 answer, and the four `source-ledger-rights-*` tokens fire against the **candidate** row (`slug` ∈ `rights.ids`, disposition clearable, `rights.source == src_id`, plus the reverse `-orphan` direction for a rights row that cites a candidate document without being one). Recorded as a deviation from `-4` row b2's wording, with `-4`'s intent (the join exists and is control-proved in both directions) satisfied.
 
-3. **Does the corpus case need `pdf <n>` to be single, or is "at least one `pdf <n>`" the honest rule?**
+3. **(RESOLVED) Does the corpus case need `pdf <n>` to be single, or is "at least one `pdf <n>`" the honest rule?**
    - What we know: the ten committed lines each carry two `pdf <n>` occurrences and no `SRC-` id (Finding 6).
-   - What's unclear: whether `-3` §2.4's "exactly one `pdf <n>`" was written for the *appended* Phase 22 lines (which cite one document and one page) rather than for the corpus block.
-   - Recommendation: two grammars, as in Finding 6 — the corpus block under the loose committed grammar, the appended lines under `-3` §2.4's strict form.
+   - Resolution taken: **two grammars.** The committed corpus block is judged under the loose grammar those ten lines actually satisfy (key, `: `, `yes`/`no`/`partial`, a parenthesised page list) and is never rewritten; the strict shape rules of `-3` §2.4 (at most 40 words, no quotation mark of either kind, exactly one `SRC-` id, exactly one page number) apply only to lines appended after the dated marker in `## Read order`. `-3` §2.4's "exactly one `pdf <n>`" was written for the Phase 22 appended lines, which cite one document and one page.
 
 ## Environment Availability
 
