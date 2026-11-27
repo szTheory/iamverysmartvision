@@ -225,6 +225,7 @@ gate is resolved by its named authority.
 | D-61 The claims invariant is conditional on the exit | Evidence | Delegated decision 2026-11-27 | Phase 22 |
 | D-62 The present limb is a build-only operator-local host, not a D-31 reversal | Rights + architecture | Delegated decision 2026-11-27 | Phase 23 |
 | D-63 The clean-state check sees special paths by name, never by a directory walk | Architecture | Delegated decision 2026-11-27 | Phase 24 |
+| D-64 The ledger stores two axes; W11.3's seven-word vocabulary is superseded for that field by an appended line | Evidence + rights | Delegated decision 2026-11-27; supersedes W11.3 for the disposition field only, and W11.3's words survive as the mapping table in `docs/stic/source-ledger.md` | Phase 21 |
 | OQ8 Snapshot persistence policy | Architecture | Delegated decision (Phase 8) | Done |
 | OQ11 Performance targets | Architecture | Delegated decision (PRF-01 sets none) | Done |
 

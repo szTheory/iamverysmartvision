@@ -196,6 +196,66 @@
       "authority_tier": "tier5-emulator-hint",
       "local_path": null,
       "note": "Not hashed because it is a living multi-page documentation site whose pages change independently, so a hash of one page would not identify the document; nothing is vendored (D-48). Read on 2026-11-25: the page returned 200 with 81,258 bytes and states that libretro is an open specification free to implement, that the reference frontend RetroArch is GPLv3 while the libretro API itself is MIT-licensed, and that the canonical interface header is libretro.h in the libretro-common repository. That licence statement is an observation about the document, not a disposition: the rights field stays unknown, and the rights ledger row data/rights/libretro-abi.json is what records the disposition. Read as a lead for the shape of the frontend entry points only."
+    },
+    {
+      "id": "SRC-mattel-patent-graphics-de3248224",
+      "title": "Mattel patent DE3248224A1, Generator for Graphic Effects (priority 1981-12-31)",
+      "url": "https://patents.google.com/patent/DE3248224A1/en",
+      "wayback": null,
+      "accessed": "2026-11-27",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier1-primary-doc",
+      "local_path": null,
+      "note": "Named by the Phase 21 plan 21-01 acquisition attempt on 2026-11-27 through the Google Patents search endpoint (query: phrase video game, assignee Mattel, priority before 1990-01-01); the response carried the publication number, title, inventor, assignee and priority date, and nothing was opened. Not hashed because no copy was fetched: the search response carried no document address and no page of the patent was read."
+    },
+    {
+      "id": "SRC-ay-3-8910-datasheet",
+      "title": "General Instrument AY-3-8910 IC datasheet (archive.org item)",
+      "url": "https://archive.org/details/General_Instrument_AY-3-8910",
+      "wayback": null,
+      "accessed": "2026-11-27",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier1-primary-doc",
+      "local_path": null,
+      "note": "Named by the plan 21-01 acquisition attempt on 2026-11-27 through the archive.org advanced-search endpoint (query: AY-3-8910 datasheet); the item identifier and its title were returned and no file was opened. Not hashed because no copy was fetched: the item's file list was not requested and no page was read."
+    },
+    {
+      "id": "SRC-mattel-2609-subassembly-service-1978",
+      "title": "Mattel Intellivision Subassembly Service Manual, 1978 (archive.org item)",
+      "url": "https://archive.org/details/Intellivision_Subassembly_Service_Manual_1978_Mattel_US",
+      "wayback": null,
+      "accessed": "2026-11-27",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier3-service-hw",
+      "local_path": null,
+      "note": "Named by the plan 21-01 acquisition attempt on 2026-11-27 through the archive.org advanced-search endpoint (query: intellivision service manual); the item identifier, its title and its year were returned and no file was opened. Not hashed because no copy was fetched: the item's file list was not requested and no page was read."
+    },
+    {
+      "id": "SRC-gi-an-0505d-speech-chipset",
+      "title": "General Instrument application note AN-0505D, CTS256A-AL2 Code-to-Speech Chipset (10 Dec 1986)",
+      "url": "https://archive.org/details/bitsavers_gispeechGe05DCTS256AAL2CodetoSpeechChipset10Dec198_3565008",
+      "wayback": null,
+      "accessed": "2026-11-27",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier1-primary-doc",
+      "local_path": null,
+      "note": "Named by the Phase 21 plan 21-01 acquisition attempt on 2026-11-27 through the archive.org advanced-search endpoint (query: identifier:bitsavers_gi*); the item identifier and its title were returned and no file was opened. Not hashed because no copy was fetched: the item's file list was not requested and no page was read."
     }
   ]
 }
