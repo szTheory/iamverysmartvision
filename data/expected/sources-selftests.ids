@@ -1,0 +1,9 @@
+# Owning plan 21-01 (ORACLE-01, GUARDRAILS-v0.5 W11): the in-step selftest cases of the sources
+# step, one case name per line. Read by tools/check/steps/sources.sh, which refuses a name it does not
+# know (sources-selftest-missing) and prints sources-selftest=<ok>/<total> on its pass line.
+# Each case builds a synthetic minimal tree under the step's own temp directory and runs only
+# sources-ledger.cmake and records.cmake on it, never the step itself. selftests=4.
+ledger-good
+ledger-empty-ids
+ledger-empty-classes
+ledger-class-unknown

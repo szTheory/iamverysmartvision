@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+# Closed source-candidate ledger (ORACLE-01, D-59, GUARDRAILS-v0.5 W11). Records are the elements of
+# candidates; an id is the rights row's slug, so the ledger and the rights ledger join by name.
+# Exactly seven keys per row and no eighth. No inventory line: read_ids appends whole lines
+# (lib.cmake:99), so a three-column ids file cannot be this kind's inventory - the two-direction set
+# equality lives in tools/check/sources-ledger.cmake and takes the first field of each line.
+file data/sources/candidates.json
+topkeys schema_version note candidates
+top schema_version NUMBER
+top note STRING
+top candidates ARRAY
+array candidates
+idkey id
+keys id class title src_id admissibility read_disposition note
+req id STRING
+req class STRING
+req title STRING
+req src_id STRING
+req admissibility STRING
+req read_disposition STRING
+req note STRING
+nonblank title
+nonblank note
+match id ^[a-z0-9][a-z0-9-]*$
+match class ^[a-z0-9][a-z0-9-]*$
+match admissibility ^(admissible|inadmissible-rights|inadmissible-tier|unreachable|not-a-document)$
+match read_disposition ^(read-allowed-local-cache|read-refused|not-held)$
+match src_id ^(SRC-[a-z0-9-]+|-)$
+when admissibility=admissible match src_id ^SRC-[a-z0-9-]+$
+hook source-candidates

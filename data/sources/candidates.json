@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "note": "The closed source-candidate ledger (ORACLE-01, D-59, GUARDRAILS-v0.5 W11). One row per candidate document, exactly seven keys and no eighth. The two stored axes are admissibility and read_disposition; admissible is arithmetic over this file and nothing else. A candidate is named from a programmatic identity or search endpoint, and Phase 21 opened no page of any candidate. A row is appended, never edited: a changed disposition is a new appended row.",
+  "candidates": [
+    {
+      "id": "gi-1980-catalog",
+      "class": "datasheet",
+      "title": "GI Microelectronics Data Catalog, 1980",
+      "src_id": "SRC-gi-1980-catalog",
+      "admissibility": "admissible",
+      "read_disposition": "not-held",
+      "note": "Named and hashed by the phase-1 research download on 2026-11-09 and re-fetched into the gitignored cache and hash-compared by plan 05-01 on 2026-11-12. No page was opened by this phase. Classified datasheet because the STIC and PSG pages are the manufacturer's data-book pages."
+    }
+  ]
+}

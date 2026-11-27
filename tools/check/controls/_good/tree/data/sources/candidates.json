@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "note": "Known-good control tree closed source ledger. One candidate, admissible because the toy registry carries its source hashed at a deciding tier.",
+  "candidates": [
+    {
+      "id": "toy-candidate",
+      "class": "datasheet",
+      "title": "Example candidate entry",
+      "src_id": "SRC-gi-1980-catalog",
+      "admissibility": "admissible",
+      "read_disposition": "not-held",
+      "note": "Example entry for the control tree; no page was opened."
+    }
+  ]
+}
