@@ -1,0 +1,6 @@
+# Owning plan 21-01 (ORACLE-01, GUARDRAILS-v0.5 W11): the closed ledger's committed stand-ins. Each
+# EXPECT line names the token the limb must print for its own stated reason, and the good-tree
+# positive run (run-controls.sh good_one) is the guard that the limb is not refusing everything.
+# source-ledger-drift proves BOTH directions of the set equality in one run and forbids the widened
+# freeze finding a checker that re-pinned from the mutated tree would print for the untouched list.
+source-ledger-drift

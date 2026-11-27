@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "note": "Known-good control tree closed source ledger, mutated by the source-ledger-drift control: the toy row deleted and one row added, which also moves this file's bytes away from the value pinned in data/expected/source-ledger-freeze.ids. The frozen list data/expected/source-candidates.ids is deliberately untouched, because the frozen list is what the ledger is judged against.",
+  "candidates": [
+    {
+      "id": "toy-extra-candidate",
+      "class": "datasheet",
+      "title": "Example extra candidate entry the frozen list never named",
+      "src_id": "SRC-gi-1980-catalog",
+      "admissibility": "admissible",
+      "read_disposition": "not-held",
+      "note": "Planted by the source-ledger-drift control; the toy registry carries its source hashed at a deciding tier, so the class and digest rules stay quiet and the set equality is the only reason the step refuses."
+    }
+  ]
+}

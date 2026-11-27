@@ -1,6 +1,14 @@
 # Owning plan 21-01 (ORACLE-01, D-59, GUARDRAILS-v0.5 W11): the frozen candidate list, one line per
-# candidate, "<slug> <SRC-id-or-dash> <admissibility>", sorted by slug. candidates=1.
+# candidate, "<slug> <SRC-id-or-dash> <admissibility>", sorted by slug. candidates=9.
 # The header carries candidates=<n> and not a commit sha: a commit cannot name itself (W1 deviation,
 # 21-01 Task 3). The list is compared with data/sources/candidates.json in both directions by
 # tools/check/sources-ledger.cmake, which takes the first field of each line.
+ay-3-8910-datasheet SRC-ay-3-8910-datasheet unreachable
 gi-1980-catalog SRC-gi-1980-catalog admissible
+gi-1982-catalog SRC-gi-1982-catalog admissible
+gi-an-0505d-speech-chipset SRC-gi-an-0505d-speech-chipset unreachable
+gi-ay8910-manual SRC-gi-ay8910-manual unreachable
+ifixit-2609-service-manual SRC-ifixit-2609-service-manual unreachable
+mattel-2609-subassembly-service-1978 SRC-mattel-2609-subassembly-service-1978 unreachable
+mattel-patent-graphics-de3248224 SRC-mattel-patent-graphics-de3248224 unreachable
+tilton-intv-pinouts SRC-tilton-intv-pinouts inadmissible-tier
