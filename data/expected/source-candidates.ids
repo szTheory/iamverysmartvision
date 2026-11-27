@@ -1,0 +1,6 @@
+# Owning plan 21-01 (ORACLE-01, D-59, GUARDRAILS-v0.5 W11): the frozen candidate list, one line per
+# candidate, "<slug> <SRC-id-or-dash> <admissibility>", sorted by slug. candidates=1.
+# The header carries candidates=<n> and not a commit sha: a commit cannot name itself (W1 deviation,
+# 21-01 Task 3). The list is compared with data/sources/candidates.json in both directions by
+# tools/check/sources-ledger.cmake, which takes the first field of each line.
+gi-1980-catalog SRC-gi-1980-catalog admissible
