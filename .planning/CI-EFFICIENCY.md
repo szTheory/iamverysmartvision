@@ -2250,3 +2250,54 @@ measured case for D-55.
 the records commit that carries this entry produces one pull-request run and one merge push run,
 and they are recorded in the commit the project makes anyway — Phase 17's first plan. Deferred by
 exactly one commit, named, never dropped, and never chased with a cycle of its own.
+
+## 2026-11-27 — v0.5.0 opening: the window recomputed, the allowance made a constant, and the one owed row
+
+**The window, recomputed by arithmetic at HEAD `555b3fe`** from the last five rows of
+`.planning/ci-runs.tsv` (cols 13, 8, 10; `sort -n`; third value):
+
+```
+45850438592  build 49  gate 154  cpu 530
+45850984597  build 35  gate 115  cpu 368
+45965306684  build 37  gate 117  cpu 388
+46025270573  build 35  gate 115  cpu 369
+46025721444  build 52  gate 172  cpu 589
+```
+
+Medians: `cpu_s` **388**, `build_s` **37**, `gate_s` **117**; `test_s` **80**, `total_s`
+**132**. The v0.4.0 close recorded `530 / 49 / 154` for the window it read; the two rows
+recorded after it (the release-prep run and the tag push) moved the window with the token line
+unmoved, so that figure is **stale by measurement**, not wrong. The five `cpu_s` values span
+221 = 57 percent of the median, so the hosted median still cannot price a phase (D-55).
+
+**The allowance is now a standing constant, and the `r`-headroom derivation is retired by name**
+(D-58). 21 hosted cpu-s, hard ceiling 5.6. The old derivation (`0.47 r` of headroom × `build_s`
+46) is void: `r` is retired (lesson 29, D-55), and no `cpu_s` stop line exists from which to
+re-derive the constant; a fraction chosen to reproduce 21 would be a fitted number. Consistency,
+not derivation: 21 is 5.74 / 3.67 / 5.41 percent of the v0.3.0, v0.4.0-opening and HEAD medians
+while median `r` moved from 7.7 to 10.7. A change to the constant is an owner-visible decision,
+not a checkpoint outcome.
+
+**v0.5.0 prices 3.44** of the 21 (21 = 1.425, 22 = 0.310, 23 = 1.335, 24 = 0.365), 61 percent of
+the 5.6 ceiling, with zero new gate steps, faults or goldens and 2 in-process ids, 8 process
+ids, 7 controls, 5 in-step selftests and 17 registry rows. Phase 21 **expects `reprice` by
+construction**: the frozen window after the owed row is `cpu_s` in [369, 388], its line is
+1.425, and the last four boundary movements were −142, +205, +5 and −1 cpu-s.
+
+**One row is owed, by the termination rule (lesson 30):** HEAD is the merge of the v0.4.0
+release-records PR and its push run is not in the file. Phase 21 appends it before anything is
+priced. After it the window drops the `530/49/154` row, so the `cpu_s` median stays inside
+[369, 388] and the owed row cannot manufacture a verdict by itself.
+
+**What the opening commit adds to the gate: nothing.** `steps=38/38`, `faults=238/238`,
+`goldens=29`, `claims=29`, `provisional=28`, `prefix-files=11`, `handoffs=9`,
+`rights-pinned=4/4`. `claims` and `provisional` are **conditional on the exit** this milestone
+takes (`{29,30}` / `{28,29}`), which is why they are not stated as invariants here.
+
+**Two debts are booked, not carried silently.** `tools/gate-linux.sh` did not run for the whole
+of v0.4.0 (docker unresponsive; the close push row compiled the tree on `ubuntu-24.04` and was
+green). Docker answers again (`docker info` rc 0), so `GUARDRAILS-v0.5` W16 makes the container
+gate a phase exit and Phase 24 books its copied log. And the close's clean-state limbs cannot see
+`fifo.in` / `fifo.out` (named pipes that `git status`, `git ls-files --others` and
+`git check-ignore` all miss) or `two.bin` (hidden by `*.bin`); W15 adds a named-path limb with a
+planted-FIFO stand-in and Phase 24 removes the three paths.
