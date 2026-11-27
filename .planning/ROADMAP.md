@@ -296,7 +296,8 @@ page-reading verdicts as the must-fail corpus.
      submitted as `prints-rule`: a control submits all six and is refused six times,
      a near-miss (`partial`) is refused, and the corpus pin fails if a `no` line is
      removed. `steps=38`, `faults=238`, `goldens=29`, `prefix-files=11`,
-     `rights-pinned=4/4` and `claims=29` all hold.
+     `rights-pinned=4/4` all hold, and the claim count is `29` at this phase's
+     boundary because nothing can be minted before Phase 22's deciding commit.
 **Plans**: 3 plans
 - [ ] 21-01-PLAN.md — the closed list, the dispositions, the inventory and the two new `sources` stats (wave 1)
 - [ ] 21-02-PLAN.md — the rights rows, the naming-limb corrections and the `docs/RIGHTS.md` scope correction (wave 1, serial in commit)
