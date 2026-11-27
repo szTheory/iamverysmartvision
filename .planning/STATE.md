@@ -1,43 +1,45 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.4.0
-milestone_name: Inspectable Machine, One Default Decided
-status: Awaiting next milestone
-stopped_at: Phase 20 complete — all phases complete
-last_updated: "2026-11-27T08:16:34.707Z"
+milestone: v0.5.0
+milestone_name: The Source Verdict and the Way to Look
+status: planning
+last_updated: "2026-11-27T20:58:16.333Z"
 last_activity: 2026-11-27
-last_activity_desc: Milestone v0.4.0 completed and archived
-state_head: 7ba79ad4f968e076f3b66ab5b90796ee0ee78720
 progress:
   total_phases: 4
-  completed_phases: 8
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
-current_phase: 20
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-26)
+See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 20 — Route, Witness and Release Posture
-**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` (frozen 2026-11-26) and the five `.planning/research/v0.4.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.4.md`. **Mints no claim:** `claims=29` and `provisional=28` are invariants.
+**Current focus:** Phase 21 — The Closed Source Ledger and the Acquisition Contract
+**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` (frozen 2026-11-27) and the five `.planning/research/v0.5.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.5.md`. **Claims are conditional on the exit:** `claims ∈ {29,30}` and `provisional ∈ {28,29}`, with every phase record stating which exit the tree is in.
 
 ## Current Position
 
-Phase: Milestone v0.4.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-27 — Milestone v0.4.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-27 — Milestone v0.5.0 started
 
-### Phase-boundary cost checkpoints (`GUARDRAILS-v0.4` §2.4)
+
+### Phase-boundary cost checkpoints (`GUARDRAILS-v0.5` §2, formerly `GUARDRAILS-v0.4` §2.4)
 
 One line per phase boundary, recomputed by arithmetic from `.planning/ci-runs.tsv` and charged
-against the 21 hosted cpu-s allowance. The vocabulary is exactly three words.
+against the 21 hosted cpu-s allowance. The vocabulary is exactly three words. The four lines
+below are **v0.4.0 history**, kept as recorded; v0.5.0's checkpoints begin at Phase 21 and use
+the same rule (D-58: the allowance is a standing constant; its `r`-headroom derivation is retired).
+At the v0.5.0 opening the last-five medians recompute to `cpu_s` **388**, `build_s` **37**,
+`gate_s` **117** over runs `45850438592`, `45850984597`, `45965306684`, `46025270573`,
+`46025721444`.
 
 - **Phase 17 — `reprice`.** Window at the plan's own start commit `fb50835`: last-five medians
   `cpu_s` **572**, `build_s` **49**, `gate_s` **164**, against the previous **367 / 34 / 115**; the
@@ -673,7 +675,7 @@ Decision gates (PROJECT.md Decision Register; owner authorization 2026-11-09, `.
 - Delegated decisions, recorded: D1 C17 + CMake; D2 master tick (u64); D3 `intv-2609-ntsc-family-p1`; D4 fixture assembler policy (Phase 4, re-evaluated in Phase 7: `ivs_asm`); D5 system images user-supplied only with a project boot stub (Phase 3); D6 logical controller input (Phase 4); D7 reference PCM outside the core (Phase 5); D8 159 x 96 framebuffer (Phase 6); D9 MIT, public repository, publication through the delegated release flow; D12 one hosted job, no matrix (Phase 4).
 - Hard stops (not delegated), open and not performed: D10 physical measurement and D11 owner-local EXEC/GROM runs; evidence is marked missing and work continues.
 - Deferred: D13 (LibFuturo adapter or shared-contract change), not before a real consumer exists.
-- Deferred: the STIC register-window and strobe rule (the display-enable strobe written at `$0020` never latches, so frames stay black), recorded in C82 with its gate `D10-VID-08`; it is not fixed in Phase 14, and Phase 16's owner-route work is where the route first has a picture to show, so that is the candidate and the milestone close decides. Named here rather than carried silently.
+- **v0.5.0 carries the display-path question to its last software route.** v0.4.0 separated the four rivals and no cell prefers a setting (Phase 19 Exit B), so the display-enable strobe written at `$0020` still never latches and the frames stay black. `data/discrepancies.json` keeps C1, C6, C82 and C94 `open`; `D10-VID-08` is the only recorded hardware resolver. Phase 22 asks whether an obtainable tier 1–3 document prints the rule: Exit A decides the field from it, Exit B closes the class with a bounded final negative and retires six source resolvers. A fitted default remains forbidden (D-54).
 - The persistence policy (open question 8) was decided in Phase 8 (plan 08-17) as a delegated decision: bytes only from the core, files are a host's policy, exact-build and not archival. Performance targets (open question 11): PRF-01 sets none.
 
 Open questions that remain: unusual cartridge memory maps and further import formats (OQ4; IVSC v1 is the one format, others are v2), IntelliVoice, ECS, Intellivision II and clones (OQ6; a later roadmap decision), the first consumer and any LibFuturo adapter (OQ10; D13 deferred). The first scenario program (OQ9) was decided in Phase 7 (Lamp Tone).
@@ -682,6 +684,9 @@ Concerns:
 - **The milestone tool appends a stray `</summary>` to `.planning/state.json`'s `milestone` string** (seen at the v0.2.0 close as audit G-06 and again at the v0.3.0 switch, 2026-11-26, where it took the token from the ROADMAP's `<details><summary>` line). Corrected by hand in the same commit both times. It is a tool defect, not a record defect: check `grep -c '</summary>' .planning/state.json` at every milestone boundary until the tool is fixed.
 - **The milestone tool derives `milestone_name` from the ROADMAP's generated archived-milestone heading, not from its own "Current milestone:" line.** At the v0.4.0 opening it wrote `milestone_name: scoped 2026-11-26 (in progress)` into this file's frontmatter and `"milestone": "v0.4.0 — scoped 2026-11-26 (in progress)"` into `.planning/state.json`, both taken from `### v0.4.0 - scoped 2026-11-26 (in progress)` (`ROADMAP.md:410`) instead of `Inspectable Machine, One Default Decided`. Corrected by hand on 2026-11-26 in the same commit as the Phase 17 planning state; the generated heading is left as the tool wrote it, so check both fields at every milestone boundary until the tool is fixed. This is a tool defect, not a record defect, and it is the same class as the `</summary>` leak below.
 - **Two deferred rows are discharged by Phase 17 and must be closed at the v0.4.0 close, not left to look open:** `W3` ("the `flatwrap` → host-shim join is true today but no committed case guards it", Deferred At "Phase 16 close") is closed by `runner-process.judge.flatwrap-shim`; `W4` ("none of the eight `flatwrap` typed tokens appears under `docs/`", Deferred At "Phase 16 close") is closed by the `## Wrap tool refusals` section of `docs/formats/ivsc-v1.md`. Both rows say "the milestone that next touches the container format or the shim", which is this one. They are named here because the plans do not carry them and a records gap is cheaper to close from a note than from a replan.
+- **The document class may be empty.** The 1980 and 1982 catalogs the project holds are already measured null for this question, and no obtainable tier 1–3 source is known to print the rule. That is why the acquisition is one bounded, pre-registered phase with an entry gate (`admissible=<k>`) and a pre-authorized Exit B, and why Phase 23 is independent of it.
+- **The Ubuntu container gate did not run for the whole of v0.4.0** (docker was unresponsive; the close push row compiled the tree on `ubuntu-24.04` and was green). Docker answers again (`docker info` rc 0), so `GUARDRAILS-v0.5` W16 restores it as a phase exit and Phase 24 books its copied log.
+- **The close's clean-state limbs are blind to named pipes.** `fifo.in` and `fifo.out` are FIFOs at the root that `git status`, `git ls-files --others` and `git check-ignore` all fail to report, and a recursive reader over the root blocks forever; `two.bin` is hidden by `*.bin`. `GUARDRAILS-v0.5` W15 adds a named-path limb with a planted-FIFO stand-in and Phase 24 removes the three paths.
 - 8 phases exceeds `standard` granularity guidance (4-6); justified by five high-uncertainty subsystems (PIT-18). Revisit at milestone discussion.
 - No tier-1 AY-3-8914 datasheet found; STIC timing constants disputed (C1-C4); controller matrix from one LOW source (C16).
 - The release flow after Phase 8 is **done as far as the release itself**: pull request 7 merged as `3fe5373`, REL-01 stage 2 recorded, `v0.1.0` tagged on the artifact commit and published as a pre-release after P1 to P8 held. `git.create_tag` was set to `false` in its own commit (`6f800cc`) before the milestone tool was used. What remains of the milestone is the lifecycle (audit, complete, cleanup) and, as settings actions, the branch and tag rulesets recommended in `.planning/AUTONOMY.md` section 1, which are still **not applied**.
@@ -763,8 +768,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-27T08:40:00.000Z
-Stopped at: Phase 20 complete — all phases complete
+Last session: 2026-11-27T20:58:00.000Z
+Stopped at: Milestone v0.5.0 scoped and committed — no phase plan exists yet
 Resume file: None
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
@@ -774,65 +779,68 @@ read it would re-ask a question a record already answers.
 
 ## Recorded Constraints for the Next Milestone
 
-Binding on v0.3.0, not suggestions. Each came from a recorded decision, a
+Binding on v0.5.0, not suggestions. Each came from a recorded decision, a
 recomputed figure or an owner hard stop. The full set is
-`.planning/ops/GUARDRAILS-v0.3.md` and `.planning/MILESTONE-CONTEXT.md`.
+`.planning/ops/GUARDRAILS-v0.5.md` and `.planning/MILESTONE-CONTEXT.md`.
 
-1. **Cost is `cpu_s`, not `r`.** `r` is retired as a decision input (v0.2.0 close,
-   audit G-04) until `build_s` is stable. Recomputed at the opening commit from
-   `.planning/ci-runs.tsv`: last-five `cpu_s` median **361**, `build_s` median
-   **34**, `gate_s` median **118**. The allowance is **21 hosted cpu-s** and this
-   milestone prices **about 5.2**. The checkpoint vocabulary is
-   `discharged-within-allowance` / `reprice` / `lever-required`, and
-   `steps=38/38` is an invariant.
-2. **Zero new gate steps, faults or goldens.** 38 / 238 / 29 stay. Every
-   capability lands as ids inside an existing suite, a control directory, an
-   in-step selftest or a registry row. The ten D-09-06 mechanisms register as
-   `mutant` rows over existing selftests, never as faults (4.4 cpu-s otherwise).
-3. **Rights before bytes (D-46, D-47).** No third-party file is read, and no code
-   or operator page names a refused item, until its `data/rights/` row exists. A
-   `cleared` row cites a resolvable `SRC-` id. The flat wrap states bytes, a word
-   order and an operator-stated address; nothing is auto-detected and `.cfg` is
-   refused by name.
-4. **The window is never the evidence (D-48).** The host is build-only, outside
-   `core/` and outside the install list, with a project-authored ABI subset; the
-   fake frontend that reproduces the runner's nine digest lines is the evidence.
-5. **The package stays static and eleven files (D-49).** A tracked shared object
-   is refused by name; the release-decision line says no shared object, no host
-   shim, no content ships.
-6. **The claim ceiling is mechanical (D-32, D-50).** An `established` claim must be
-   `source-expectation` resting on a `tier1-primary-doc` dependency. No behavioural
-   claim exceeds `provisional` while D10 and D11 are unperformed. Every human-only
-   item is a row in `data/expected/handoffs.ids` with `evidence: none`.
-7. **Settings still not applied:** the branch and tag rulesets recommended in
-   `.planning/AUTONOMY.md` section 1. `main` carries legacy branch protection with
-   required check `gate`, admins enforced, no force push — recorded as equivalent,
-   not as silence. Phase 16 applies the tag ruleset or re-records "not applied"
-   with a reason.
-8. **The first real-content run failed, and it re-cut the order.** The owner's own EXEC, GROM and an 8K
-   cartridge load and run; the EXEC dies at the first interrupt because
-   `cpu.interrupt_accept_clears_intff = 0` (C41) lets the handler re-enter on every instruction boundary
-   (96,066 blocked reads, 600 black frames, PC at `$FFFF`). With the field at 1 the handler runs linearly
-   and the EXEC populates BACKTAB, but the display-enable strobe still never latches. Phase 14 now carries
-   the conformance work and Phase 15 depends on it (`.planning/MILESTONE-CONTEXT.md` §1a, D-51).
-9. **The milestone ritual and the guardrails are standing policy.**
-   `.planning/ops/MILESTONE-RITUAL.md`, `.planning/ops/GUARDRAILS-v0.4.md` and
-   `.planning/ops/INDEX.md`. Read the index before asking the owner anything.
-10. **v0.4.0 is scoped and committed; the picture question is now a discrimination.**
-    The four rival display-path rules (window length 2000 against 2900, gating
-    when the display is off, a `$0020` strobe on a read against a write, and the
-    latch cleared each frame against persisting) are unseparated, so Phase 18
-    builds the instrument and Phase 19 decides by discrimination or records
-    "unchanged, rivals named". A fitted default is worse than an unresolved one
-    (D-54). This milestone mints no claim: `claims=29` and `provisional=28` are
-    invariants.
-11. **Two hosted rows are deferred by one commit, by name.** The opening PR's own
-    two runs (`45850438592` `pull_request`, `45850984597` `push`) are recorded in
-    this records commit, and this commit's own two runs are the *next* commit's
-    rows under the termination rule (lesson 30). Never dropped, never chased with
-    a cycle of its own.
+1. **Cost is `cpu_s`, and the allowance is a standing constant (D-58).** 21 hosted
+   cpu-s, hard ceiling 5.6; the `r`-headroom derivation is retired. Recomputed at
+   the opening commit: last-five `cpu_s` **388**, `build_s` **37**, `gate_s` **117**.
+   This milestone prices **3.44** (21 = 1.425, 22 = 0.310, 23 = 1.335, 24 = 0.365).
+   The checkpoint vocabulary is `discharged-within-allowance` / `reprice` /
+   `lever-required`; Phase 21 expects `reprice` by construction.
+2. **Zero new gate steps, faults or goldens.** 38 / 238 / 29 stay, `prefix-files`
+   stays 11, `rights-pinned` stays 4/4 and `handoffs` stays 9. Every capability
+   lands as ids inside an existing suite, a control directory, an in-step selftest
+   or a registry row. The fault unit (0.44) is declared and unused.
+3. **Rights before bytes, now including documents (D-59, W12).** No page is opened
+   before its `data/rights/` row exists. Only a verdict line and a short paraphrase
+   with a `SRC-` id and a pdf page are written down; **no quotation at all**, and no
+   page text or image in any tracked path — including `.planning/`, which ships in
+   the source archive.
+4. **The search is closed and its negative is final (D-59).** One frozen candidate
+   list, one disposition per candidate, one pre-registered form per question, one
+   blind second read. When the list is exhausted, further searching is a re-ask; a
+   later finder appends a candidate and re-opens a field.
+5. **An enumeration precedes the read (W13).** Exit A's complete file list is
+   committed before the read, proved an ancestor of the deciding commit, and the
+   commit's file list must equal it in both directions. A retarget list written
+   after the read cannot be told from a fit.
+6. **A display-path field may take a document's tier only on a hashed tier 1–3
+   source (D-60, W1′).** A committed paraphrase, a blind second read, at most one
+   `source-expectation` claim, and D-50 computes its standing. The rest of W1's
+   chain is paid in full in one commit.
+7. **The claims invariant is conditional (D-61).** `claims ∈ {29,30}`,
+   `provisional ∈ {28,29}`, and every phase record states which exit the tree is in.
+   A record that prints `claims=29` unconditionally is the G-01 defect.
+8. **The present limb is not a D-31 reversal (D-62, W17).** `ivs-present` links no
+   runner code, writes only under ignored `refs/` (or outside the tree), carries its
+   own rights row, is never installed, and `git diff -- runner/` is empty across the
+   phase. D-31's reversal remains an owner decision.
+9. **The close can see special paths (D-63, W15).** The limb counts named paths from
+   an ids file, never a directory walk, and plants a FIFO in its own selftest. The
+   three named root paths are removed or accepted as debt with the reason.
+10. **The container gate is a phase exit (W16).** Docker is probed at each phase's
+    start commit; the log is copied before anything else; the `ivs-gate-linux` image,
+    container and volume are removed; a `not run` line is written as `not run`,
+    never a pass.
+11. **The milestone ritual and the guardrails are standing policy.**
+    `.planning/ops/MILESTONE-RITUAL.md`, `.planning/ops/GUARDRAILS-v0.5.md` and
+    `.planning/ops/INDEX.md`. Read the index before asking the owner anything.
+12. **The carried debt is booked, not silent.** The `r`-headroom derivation is
+    retired by name; the container gate is restored; the special-path blind spot is
+    closed; `docs/RIGHTS.md`'s four-scope/six-page sentence and `rights-lib.cmake`'s
+    "fifteen tokens" comment are corrected in Phase 21; the roadmap's bank-modes row
+    now names its blocking gate (`data/rights/bank-modes.json` is `refused`).
 
 ## Operator Next Steps
 
+The milestone is fully scoped and committed. After `/clear`, run one command:
 
-- Start the next milestone with /gsd-new-milestone
+```
+/gsd-autonomous
+```
+
+The orchestrator drives discuss → plan → execute → verify per phase, keeps `main`
+green, triages PRs, records every CI row, runs the container gate and the
+clean-state close, and stops only at the hard stops in `.planning/AUTONOMY.md` §1.
