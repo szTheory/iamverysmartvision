@@ -11,8 +11,12 @@ evidence cannot rot, and its cost is measured). v0.3.0 turned to the question th
 project had never been able to answer: **can a person put real content in and
 drive it?** — a rights-clean content path, a build-only host surface, and the
 owner's own files as a handoff row rather than a promise. It shipped that, and it
-left the picture black. v0.4.0 builds the instrument that can tell the four rival
-rules apart, and then decides one of them by discrimination rather than by fit.
+left the picture black. v0.4.0 built the instrument that tells the four rival
+rules apart and correctly refused to prefer a setting. v0.5.0 asks the one question
+left that neither a fit nor the owner's hardware can answer: does a document the
+engine did not produce print the rule? If it does, the default is decided from it; if
+it does not, the class is closed and the hardware packet is the only resolver. While
+it looks, a person gets a documented, rights-clean way to see their own run.
 
 This file is a **rolling roadmap**: a recommendation register, labelled `[REC]`,
 re-triaged at every milestone opening per `.planning/ops/MILESTONE-RITUAL.md`.
@@ -24,56 +28,72 @@ milestone in `.planning/REQUIREMENTS.md`. Archived milestone roadmaps live under
 
 ## Horizons
 
-### Near — v0.4.0 "Inspectable Machine, One Default Decided"
+### Near — v0.5.0 "The Source Verdict and the Way to Look"
 
-Selected 2026-11-26 by a four-lens fan-out and a five-point upstream scoping
-pass (`.planning/MILESTONE-CONTEXT.md`; the five scoping outputs are frozen in
-`.planning/research/v0.4.0-scoping-*.md`). Phases continue the numbering at 17.
+Selected 2026-11-27 by a four-lens fan-out and a five-point upstream scoping pass
+(`.planning/MILESTONE-CONTEXT.md`; the five scoping outputs are frozen in
+`.planning/research/v0.5.0-scoping-*.md`). Phases continue the numbering at 21.
 
-**Why this one, in one line:** after the CPU-06 fix the owner's own EXEC
-populates BACKTAB and the picture stays black, and the four rival rules that
-could explain it are unseparated — so a fix made now would be fitted to one
-observation rather than discriminated against its rivals.
+**Why this one, in one line:** v0.4.0 separated the four rival display-path rules
+and correctly refused to prefer a setting, because the row under test is the
+engine's own generated table and an engine agreeing with itself is not an oracle;
+the only remaining resolver on record is physical hardware (D10), so the project
+must either find an oracle it did not produce or say plainly that the class is
+empty — and while it is looking, the owner's own run should be something a person
+can actually look at.
 
 | # | Phase | Goal | Requirements | Gate |
 |---|-------|------|--------------|------|
-| 17 | Records, Cost Window and the Count-Gate Contract | The hosted window recomputed by arithmetic before anything is priced (including the seven unrecorded release-records rows), the eight wrap refusal tokens documented, one id guarding the wrap-to-shim join, the source-archive letter corrected, and the count-gate contract recorded with a mechanism | EV-08 | Cost line: no external gate, but nothing may be priced before the window is recomputed — v0.3.0's `reprice` fired at every boundary because its frozen figures were stale from the start |
-| 18 | The Inspection Surface | A build-only tool — never installed, outside the eleven-file prefix — giving disassembly, breakpoints and a cycle-stamped access trace over the existing side-effect-free seams, with its rights row, a liveness guard whose stand-in fails, and a disassembly round trip against `ivs_asm` under a non-vacuity guard | TOOL-02, TOOL-09 | Rights: one operator-local row, output refused inside the tree, `ivst` refused by name (D-53). Cost: it wraps existing seams and moves no profile field, digest, snapshot literal or golden (D-52) |
-| 19 | Discriminating the Display Path | Four authored guests whose observations separate the four rival rules diagonally, each with a guard a stand-in can fail, then a bounded throwaway owner-local sweep, then either the decided default with both settings pinned and every dependent expectation retargeted in one commit, or the recorded "unchanged, rivals named" exit | VID-07 | D-54: a default is decided by discrimination, never by fit. D11: the sweep is a throwaway probe and never an exit criterion |
-| 20 | Route, Witness and Release Posture | One operator page for the instrument and the owner-local route, the D10-VID-08 handoff packet naming the exact trace lines a hardware probe must contradict, and a release-decision line recomputed | VID-08 | Owner hard stop D10: the packet is a handoff row with `evidence: none`, cited by no claim |
+| 21 | The Closed Source Ledger and the Acquisition Contract | One closed candidate list with one disposition per candidate, rights rows before any page is opened, pre-registered extraction forms, the second-read protocol registered, and the six committed `no` verdicts as the must-fail corpus | ORACLE-01 | **Rights:** every candidate needs a rights row before the read (W12), and only verdicts and short paraphrases may be written down (D-24). **Evidence:** the ledger's size is a count gate on a named file at a named sha (W8, W11.1) |
+| 22 | Decide What a Source Prints, or Close the List | Exit A: one commit, the pre-committed enumeration as its ancestor, the W1′ chain, both settings pinned, the field's tag at the document's tier, at most one claim. Exit B: nothing moves, six source resolvers retired, the packet named the only recorded resolver | VID-09 | **An independent oracle** (D-54's named route): the deciding document must not be one the engine produced, and the tier must be tier1 or tier3 (D-50). **Cost:** one commit's worth, priced locally (D-55) |
+| 23 | A Way to Look *(droppable)* | A build-only, operator-local present limb over the existing pure exporter: frames and audio under ignored `refs/` only, its own rights row, refused by name inside the tree, `prefix-files` unchanged at 11 | TOOL-10 | **Rights:** a new `owner-local-only` row and a `PROJECT.md` row recording the Phase 7 D-31 refusal as unchanged (W17). **Packaging:** D-49 — never installed, never shipped |
+| 24 | Route, Witness and Close | The container gate actually run and recorded, a clean-state limb that can see special paths, the packet and ledger updated, the release decision recomputed | EV-09 | **A measured host condition:** `docker info` at the phase's start commit (W16). **A measured tree condition:** no FIFO, socket or device at the root (W15) |
 
-Rationale for the order, in one line each: **17** must come first because a
-price computed on a stale window is a number, not a measurement; **18** moves no
-field and is therefore the only thing that can be built before the question it
-answers; **19** is the milestone's point, and it depends on `18-02`
-specifically; **20** closes the loop.
+Rationale for the order, in one line each: **21** first because a read with no
+rights row and no closed list is the one act this project may not improvise;
+**22** is the milestone's point and consumes 21's freeze; **23** moves no field and
+is independent, which is why it is the droppable one; **24** closes the loop and
+pays the two hygiene debts v0.4.0 carried out.
 
-**Droppable:** Phase 18's disassembly limb (`18-03`), pre-authorized. The trace
-and breakpoints survive and a reader falls back to the committed listings; a
-disassembler is the only limb whose absence costs no falsifiability. Dropping the
-trace limb is **not** authorized: that would leave Phase 19 with a fitted
-default. Phase 19's own second exit ("default unchanged, observation appended,
-rivals named") is a result, not a failure. Both degradations are written in the
-close record.
+**The entry gate sits between 21 and 22** and is a printed number:
+`admissible = count(candidates where admissibility == admissible)`. `admissible ≥ 1`
+makes Exit A reachable, never required; `admissible = 0` records the read plans
+`not-run` with the count as the reason and lands Exit B's artefacts anyway. A closed
+list with nothing admissible is a result, not a skipped phase.
 
-**The v0.3.0 detail is archived** in `.planning/milestones/v0.3.0-ROADMAP.md`
-(phases 13 to 16, shipped 2026-11-26, all four complete; Phase 15 delivered
-inside its priced line so no degradation clause fired).
+**Droppable:** Phase 23, pre-authorized; dropping it costs no requirement coverage
+and leaves the see/hear stage closed by policy, recorded in the close. **Not
+droppable:** 21's rights-before-read row and 22's two-exit discipline.
 
-### Mid — the next two or three milestones `[REC]` (re-triaged 2026-11-26, at the v0.4.0 opening)
+**Kill conditions:** K1 the list was closed by construction (fewer than six document
+classes, or a class with no candidate); K2 Exit B taken **and** Phase 23 dropped
+(nothing minted, nothing usable — re-scope to the variant matrix); K3 any D-31
+regression (stop immediately).
 
-Re-triaged, not appended. TOOL-02 has left this table (it is Phase 18's
-requirement now). The rows are ordered by what the project can actually finish.
+**The v0.4.0 detail is archived** in `.planning/milestones/v0.4.0-ROADMAP.md`
+(phases 17 to 20, shipped 2026-11-27, all four complete; Phase 19 took Exit B and the
+disassembly limb was not dropped).
+### Mid — the next two or three milestones `[REC]` (re-triaged 2026-11-27, at the v0.5.0 opening)
+
+Re-triaged, not appended. Rows are ordered by what the project can actually finish,
+and every gate below is the gate the tree supports today, not the gate a prior entry
+wished for.
 
 | Candidate milestone | Delivers | Gate |
 |---|---|---|
-| **The second blocker, and the picture on a real frontend** (TOOL-04 narrowed + the next tier-4 default) | Whatever the v0.4.0 instrument names as the next black-screen cause, plus a documented build-only frontend route that a person can actually run | The v0.4.0 trace must exist first: this row is priced by what the instrument found, not by a guess. Shipping a prebuilt host stays D-49, a separate decision |
-| **Variant profiles** (VAR-01..04) | Alias vs distinct profile decided by image comparison; the first profiles beyond the family-level 2609 NTSC | User-supplied system images plus a rights review for the first three; **PAL has no evidence at all** — it needs a primary data sheet or a measurement (D10) |
+| **Every Unknown Measured** — the variant / measured-dependents matrix (TOOL-11) — **the leading v0.6.0 candidate if VID-09 takes Exit B** | Each `unknown-default-chosen` field either bound to a named witness or shown inert against the authored probes; W1's retarget cell becomes a measured lookup; a per-family sweep and a judge that can fail | **A test-only generated table that builds under both existing presets without a third configuration** (D-52's own reversal trigger), and a probe set per family. Mints nothing; its falsifier is a measured dependents list that differs from Phase 19's predictions |
+| **The next real-content cause** (TOOL-04 remainder) | Whatever the owner-local D11 route names as the next black-screen cause after `$0020`, pinned and retargeted | **Owner-local images** (present in the ignored `refs/`; the D-51 diagnostic route is authorised) **and** D10 remains the resolver for the display rules — such a run mints no claim |
+| **A playable original program, end to end** | One project-authored program, text only, built in-tree, driven by a committed logical-input log through the build-only shim, exercising CPU, STIC, PSG and both controllers | **D-49** (no prebuilt host ships) and the claim wording ceiling — `playable-guest-progress`, provisional, "for this original program only" (CL-0023). The defect burn is unpriceable; the durable evidence is the defects pinned, capped at six faults |
+| **Variant profiles** (VAR-01..04) | Alias vs distinct profile decided by image comparison; the first profiles beyond the family-level 2609 NTSC | User-supplied system images plus a per-image rights review for the first three; **PAL has no evidence at all** — it needs a primary data sheet or a D10 measurement, so a PAL row is `[UNK]`, not a plan |
 | **Content formats with persistence** (FMT-02, FMT-03) | Intellicart/CC3/JLP/LTO Flash shapes and their persistence; a hash-keyed content database | A rights review per format, and a persistence story that reverses OQ8. Larger than one milestone and still rights-gated |
-| **Bank modes as profile data** (FMT-01, narrowed) | A typed refusal for every bank mode the profile does not name, with one generated original fixture per accepted mode | A re-derived registry baseline and a cleared cost reading; `.cfg` stays refused by name, so this waits on a mode description the project may write itself |
+| **Bank modes as profile data** (FMT-01, narrowed) — **mis-gated today, corrected** | A typed refusal for every bank mode the profile does not name, one generated original fixture per accepted mode | **`data/rights/bank-modes.json` reads `disposition: refused`.** The row is inadmissible as written: the first gate is an **owner rights reversal of that ledger row**, and only then a mode description the project may write itself. The v0.4.0 row named the cheap gates and omitted the blocking one |
 | **Scheduled fuzzing and extended sanitizers** (TOOL-05) | A recurring robustness class that the one headless job does not catch | A named failure class that no current gate step catches; the out-of-gate libFuzzer target exists, so the trigger is a failing case found on demand |
 | **A shipped host** (D-49 reversal) | The libretro-shaped shim installed, a prebuilt binary obtainable, core-info strings | Reverses D-49: it moves the eleven-file prefix, needs a rights row for core-info strings, and puts the trademark in a binary. Not taken without an owner instruction |
+| **Evidence and record debt alone** | The 101 open discrepancies, the pending resolvers, the stale verification records | **Mints nothing.** It became a phase last time it was proposed, and it is a phase again — a milestone needs a question, not a backlog |
 
+**Rows that left the mid horizon, and why:** the second frontend / LibFuturo adapter
+(TOOL-03) is gated on D13 and on a real consumer that does not exist; "the picture on
+a real frontend" is absorbed by v0.5.0's Phase 23 and by the source verdict.
 ### Long — standing intent and explicit non-goals
 
 **Intent.** A high-quality, accurate and useful Intellivision emulator whose
@@ -105,29 +125,20 @@ files.
 
 ## Phases
 
-### v0.4.0 - Inspectable Machine, One Default Decided
+### v0.5.0 - The Source Verdict and the Way to Look
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 17. Records, Cost Window and the Count-Gate Contract | 3/3 | Complete    | 2026-11-26 |
-| 18. The Inspection Surface | 3/3 | Complete    | 2026-11-26 |
-| 19. Discriminating the Display Path | 3/3 | Complete    | 2026-11-27 |
-| 20. Route, Witness and Release Posture | 2/2 | Complete    | 2026-11-27 |
+| 21. The Closed Source Ledger and the Acquisition Contract | 0/3 | Pending | — |
+| 22. Decide What a Source Prints, or Close the List | 0/3 | Pending | — |
+| 23. A Way to Look | 0/2 | Pending | — |
+| 24. Route, Witness and Close | 0/3 | Pending | — |
 
-**Current milestone:** v0.4.0 "Inspectable Machine, One Default Decided", scoped by
-this roadmap on 2026-11-26 and **in progress**. The heading above was rewritten on
-2026-11-26 because the milestone tool derived `milestone_name` from it and had written
-`scoped 2026-11-26 (in progress)` — a date, not a name — into `STATE.md` and
-`.planning/state.json`. Eleven plans over four phases, none started. The
-milestone adds zero new gate steps, faults or goldens, mints no claim (`claims=29`
-and `provisional=28` are invariants), and prices 4.72 of the 21 hosted cpu-s
-allowance.
-
-**Phase details for v0.3.0 are archived** in `.planning/milestones/v0.3.0-ROADMAP.md`
-(the phase shape, goals, success criteria, waves and plan lists), with the
-requirements in `.planning/milestones/v0.3.0-REQUIREMENTS.md` and the audit in
-`.planning/milestones/v0.3.0-MILESTONE-AUDIT.md`. They are not restated here.
-
+**Current milestone:** v0.5.0 "The Source Verdict and the Way to Look", scoped by
+this roadmap on 2026-11-27 and **not started**. Eleven plans over four phases. The
+milestone adds zero new gate steps, faults or goldens; `claims ∈ {29,30}` and
+`provisional ∈ {28,29}` are **conditional on the exit** the tree is in; and it prices
+3.44 of the 21 hosted cpu-s allowance with a hard ceiling of 5.6.
 <details>
 <summary>✅ v0.1.0 Machine Core Foundations (Phases 1 to 8) — SHIPPED 2026-11-24</summary>
 
@@ -207,136 +218,229 @@ gate is resolved by its named authority.
 | D-54 A display-path default is decided by discrimination, never by fit | Evidence + architecture | Delegated decision 2026-11-26 | Phase 19 |
 | D-55 Cost is priced locally and monitored hosted; `r` stays retired | Architecture + CI | Delegated decision 2026-11-26 | Phase 17 (adopted at the opening) |
 | D-56 The count-gate contract is a planner obligation with a mechanism | Architecture | Delegated decision 2026-11-26 | Phase 17 |
+| D-57 The display path's three unmovable settings become parameters whose value 1 is today's bytes | Evidence + architecture | Delegated decision 2026-11-27 (plan 19-01) | Phase 19 |
+| D-58 The cost allowance is a standing constant; its `r`-headroom derivation is retired | Architecture + CI | Delegated decision 2026-11-27 | Phase 21 (adopted at the opening) |
+| D-59 The source search is a closed, rights-first ledger with a final negative | Evidence + rights | Delegated decision 2026-11-27 | Phase 21 |
+| D-60 A display-path field may take a document's tier only on a hashed tier 1–3 source | Evidence + architecture | Delegated decision 2026-11-27; supersedes W1's last two clauses for the display-path fields only | Phase 22 (Exit A) |
+| D-61 The claims invariant is conditional on the exit | Evidence | Delegated decision 2026-11-27 | Phase 22 |
+| D-62 The present limb is a build-only operator-local host, not a D-31 reversal | Rights + architecture | Delegated decision 2026-11-27 | Phase 23 |
+| D-63 The clean-state check sees special paths by name, never by a directory walk | Architecture | Delegated decision 2026-11-27 | Phase 24 |
 | OQ8 Snapshot persistence policy | Architecture | Delegated decision (Phase 8) | Done |
 | OQ11 Performance targets | Architecture | Delegated decision (PRF-01 sets none) | Done |
 
 ## Phase Details
 
-**Milestone v0.4.0 "Inspectable Machine, One Default Decided".** The phase shape,
-exit criteria, decisions (D-52 to D-56), verification strategy, tier ceilings and
-risks are frozen in `.planning/MILESTONE-CONTEXT.md`; the retarget table and the
-definition of done are `.planning/ops/GUARDRAILS-v0.4.md`; the requirement-to-
-mechanism matrix is `.planning/research/v0.4.0-scoping-4-verification.md`. The
-frozen plan count is eleven: 3 + 3 + 3 + 2.
+**Milestone v0.5.0 "The Source Verdict and the Way to Look".** The phase shape, exit
+criteria, decisions (D-58 to D-63), verification strategy, tier ceilings and risks are
+frozen in `.planning/MILESTONE-CONTEXT.md`; the retarget table and the definition of
+done are `.planning/ops/GUARDRAILS-v0.5.md`; the requirement-to-mechanism matrix is
+`.planning/research/v0.5.0-scoping-4-verification.md`. The frozen plan count is
+eleven: 3 + 3 + 2 + 3.
 
-Six rules hold across every phase below. **Zero new gate steps, faults or
-goldens:** `ls tools/check/steps/*.sh | wc -l` reads 38, `faults=238` and
-`goldens=29` stay, and every capability lands as an id inside a suite that
-already exists. **The milestone mints no claim:** `claims=29` and
-`provisional=28` are invariants, and every phase's tier ceiling is "none - adds
-no claim". **The instrument wraps existing seams and the core gains no sink**
-(D-52). **`data/expected/pkg-install-files.ids` stays 11.** **A default is
-decided by discrimination, never by fit** (D-54). **Every count gate names the
-file it counts and every baseline names the plan's own start commit sha** (D-56,
-`GUARDRAILS-v0.4` section 2.14).
+Seven rules hold across every phase below. **Zero new gate steps, faults or goldens:**
+`ls tools/check/steps/*.sh | wc -l` reads 38, `faults=238` and `goldens=29` stay, and
+every capability lands as an id inside a suite that already exists. **`prefix-files`
+stays 11** and every build-only limb is proved absent from it. **The claim count is
+conditional on the exit** (`claims ∈ {29,30}`, `provisional ∈ {28,29}`), and every
+phase record says which exit the tree is in. **Rights before bytes, now including
+documents:** no page is opened before its `data/rights/` row exists, and only a
+verdict line and a short paraphrase are ever written down. **An enumeration precedes
+the read:** the deciding commit's file list is committed before the read and equals
+the enumeration in both directions. **A default is decided by discrimination or an
+independent oracle, never by fit.** **Every count gate names the file it counts and
+every baseline names the plan's own start commit sha** (D-56, lesson 32).
 
-**Depends on:** 17 -> 18 -> 19 -> 20, serially. Phase 19 depends on `18-02`
-specifically: if that plan is late or fails its liveness guard, Phase 19 is
-deferred whole to v0.4.1 and Phase 20 lands with the VID-08 packet marked
-"unproduced by instrument". **Droppable, pre-authorized:** Phase 18's disassembly
-limb (`18-03`) - the trace and the breakpoints survive and a reader falls back to
-the seven committed listings named in `data/expected/listings.ids`. Dropping the
-trace limb is not authorized: that would leave Phase 19 with a fitted default.
-Phase 19's second exit ("default unchanged, observation appended, rivals named")
-is a result, not a failure.
+**Depends on:** `21 -> 22 -> 24` is the critical path; `23` is independent and feeds
+`24` only as an exit record. **Droppable, pre-authorized:** Phase 23. Dropping it costs
+no requirement coverage and leaves the see/hear stage closed by policy. **Not
+droppable:** 21's rights-before-read row and 22's two-exit discipline. **Entry gate:**
+`admissible=<k>` printed by the `sources` step between 21 and 22; `admissible=0`
+records the read plans `not-run` and lands Exit B's artefacts anyway.
 
-**Cost:** the allowance is 21 hosted cpu-s recomputed from
-`.planning/ci-runs.tsv`; this milestone prices 4.72 (17 = 0.10, 18 = 2.96,
-19 = 1.64, 20 = 0.02) with a hard ceiling of 5.6. A phase is priced from an
-alternated local measurement times 1.675 and the hosted row is recorded to
-monitor, not to decide (D-55).
+**Cost:** the allowance is 21 hosted cpu-s carried forward as a standing constant
+(D-58; its `r`-headroom derivation is retired), hard ceiling 5.6. This milestone prices
+3.44 (21 = 1.425, 22 = 0.310, 23 = 1.335, 24 = 0.365). A phase is priced from an
+alternated local measurement times 1.675 and the hosted row is recorded to monitor, not
+to decide (D-55).
 
-### Phase 17: Records, Cost Window and the Count-Gate Contract
+### Phase 21: The Closed Source Ledger and the Acquisition Contract
 
-**Goal**: The milestone starts on a measured ledger rather than a quoted one: the
-hosted cost window is recomputed by arithmetic from `.planning/ci-runs.tsv` before
-anything is priced, the eight wrap refusal tokens are documented, one id guards
-the wrap-to-shim join, the source-archive letter is corrected, and the count-gate
-contract becomes a numbered lesson with a mechanism.
-**Depends on**: Nothing (first phase of v0.4.0; continues from the shipped Phase 16)
-**Requirements**: EV-08
+**Goal**: The milestone's search for a document the engine did not produce is a
+closed, rights-first object committed before any page is opened: one candidate list
+frozen at the form commit, one disposition per candidate, one rights row per document
+class committed before the first read, one pre-registered extraction form per question,
+the existing second-read protocol registered as a mechanism, and the six committed `no`
+page-reading verdicts as the must-fail corpus.
+**Depends on**: Nothing (first phase of v0.5.0; continues from the shipped Phase 20)
+**Requirements**: ORACLE-01
 **Success Criteria** (what must be TRUE):
-  1. The seven previously unrecorded release-records rows are present and verified, not re-added: they landed at the milestone opening (the termination rule's deferred row plus the six release-records runs), so `awk -F'\t' 'NR>1' .planning/ci-runs.tsv | wc -l` reads 118 rows over 119 lines **at the plan's own start commit**, and each of the run ids `45835631107`, `45836207855`, `45839153455`, `45839646456`, `45841732895`, `45842795129` and `45843408874` appears in exactly one row. **The plan's first deliverable is the recomputation, not the rows.** The phase record prints the last-five `cpu_s`, `build_s` and `gate_s` medians computed by `awk` over that same named file, at that start commit, **before** its first pricing sentence, then exactly one checkpoint line from the `GUARDRAILS-v0.4` section 2.4 vocabulary (`discharged-within-allowance`, `reprice`, `lever-required`). The expected verdict is `reprice`: the opening window reads 572 / 49 / 164 (unchanged by the two records rows, whose values are 530 and 368) against the previous 367 / 34 / 115, the seven rows are slow-runner rows (`build_s` 47 to 51), `r` is flat inside 10.6 to 11.7, and the token line under the work did not move. A plan that finds a row missing is a stop, not a re-append.
-  2. `diff <(grep '^flatwrap-' data/expected/flat-refusals.ids) <(grep '^flatwrap-' docs/formats/ivsc-v1.md)` is silent, because `docs/formats/ivsc-v1.md` carries a "Wrap tool refusals" section listing exactly the eight tokens of the append-only inventory - `flatwrap-length`, `flatwrap-word-range`, `flatwrap-words`, `flatwrap-base`, `flatwrap-cross`, `flatwrap-output-tree`, `flatwrap-output-exists`, `flatwrap-empty` - and the inventory itself is unchanged.
-  3. One committed id, `runner-process.judge.flatwrap-shim` in the existing `tests/runner-process-tap.sh` suite, asserts that the shim's cartridge-slot digest equals the container `tools/flatwrap` wrote in the same case, and a committed stand-in that ignores its input (one flipped input byte) is shown failing that id. `ls tools/check/steps/*.sh | wc -l` still reads 38.
-  4. `docs/packaging.md`'s "no host shim ships" sentence is corrected to name the source archive beside the static package - the archive carries the source of the build-only tools and of the build-only host shim and ships no built object - and agrees, sentence for sentence, with the release-decision line of `.planning/ops/RELEASE-OPS.md` section (i).
-  5. `.planning/ops/PLAN-LESSONS.md` holds lesson 32 **with its mechanism**: every count gate names the file it counts, every baseline names the plan's own start commit sha and is measured there, and no verify block decides an outcome by a pipeline tail, carried by a `mutant` row in `data/expected/important-gates.ids` over an existing selftest and shown able to fail on a committed stand-in. `faults=238`, `goldens=29`, `claims=29` and `provisional=28` are unchanged.
-**Plans**: 3/3 plans complete, waves 1 to 3, serial (because `17-02` and `17-03` both touch `data/expected/`)
-Plans:
-**Wave 1**
-- [x] 17-01-PLAN.md — the seven release-records rows verified and the cost window recomputed by arithmetic at the plan's own start commit, printed before anything is priced with exactly one checkpoint line (the phase's tracer; criterion 1; wave 1)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 17-02-PLAN.md — the eight `flatwrap` refusal tokens documented, the source-archive letter corrected in both live documents, and `runner-process.judge.flatwrap-shim` shown able to fail by a committed stand-in the same comparison refuses; carries the EV-08 acceptance flip and its thirteen toy lines (criteria 2, 3 and 4; wave 2; every baseline measured at its own start commit and recorded in `17-02-SUMMARY.md`)
-
-**Wave 3** *(blocked on Wave 2 completion)*
-- [x] 17-03-PLAN.md — lesson 32 with the `count-gate` mechanism over an existing selftest (criterion 5; wave 3; every baseline measured at its own start commit and recorded in `17-03-SUMMARY.md`)
-**Tier ceiling**: none - this phase adds no claim.
-**Cost**: 0.10 hosted cpu-s against the 21 allowance; a records cost, not a gate cost, because the window is the phase's own first deliverable.
-
-### Phase 18: The Inspection Surface
-
-**Goal**: A build-only, scripted, headless inspection surface exists over the
-seams the core already exposes - disassembly of the project's own listings,
-breakpoints with an asserted hit and non-hit count, and a cycle-stamped access
-trace that reconciles with the runner's own report - and its output is an
-operator-local, rights-bearing artifact.
-**Depends on**: Phase 17 (the recomputed window and the count-gate contract that every plan of this phase cites)
-**Requirements**: TOOL-02, TOOL-09
-**Success Criteria** (what must be TRUE):
-  1. `docs/inspection.md` is committed before `tools/inspect/` exists, proved by `git merge-base --is-ancestor <doc commit> <first tool commit>`; it states the command surface (`trace`, `break`, `dis`, `step`), the record fields and the liveness guards, and a plan sentence that differs from the frozen document is recorded as a deviation rather than silently followed (`GUARDRAILS-v0.4` W5).
-  2. The trace ids live in the existing `tests/runner-process-tap.sh` suite and assert a domain, never a bare exit status: records > 0, ticks non-decreasing, the last record's tick equal to the report's own `step.<k>` end tick, and every `digest.*` line byte-identical to the same scenario run untraced. Three committed stand-ins each fail for its own stated reason - an emitter returning zero records, an emitter repeating one tick, and a "tracing" build that pokes a register.
-  3. Breakpoints are asserted as a pair in one id: hit count 1 at a unique PC and 0 at an unreached PC, with a stand-in matcher that always hits shown failing the 0 case. The disassembly limb (`18-03`) round-trips in the existing `tests/asm-tap.sh` suite: disassemble, re-assemble with `ivs_asm`, bytes equal to the input, with words > 0, at least one two-word form and one immediate present, and a constant-mnemonic stand-in failing byte equality. If `18-03` is dropped, `docs/inspection.md`'s disassembly section reads "not built; a reader uses the committed listings named in `data/expected/listings.ids`" and TOOL-02 exits with the reduced surface named.
-  4. `data/rights/inspection-output.json` (`disposition: owner-local-only`, `source: null`, nothing taken, tokens `trace-file`, `disassembly-dump`, `inspection-dump`), `data/expected/rights.ids` and the `docs/RIGHTS.md` row land in one commit, and `ivst` joins `tools/check/binary-ext.txt` and `.gitignore` in that same commit. The tool refuses an output path inside the work tree with `inspect-output-tree` beside its `refs/` positive and refuses an existing file, and `git ls-files | grep -E '\.ivst$'` is empty.
-  5. The tool is build-only and nothing it touches moves: `data/expected/pkg-install-files.ids` stays 11 with a `pkg-install` selftest that `ivs_inspect` is absent from the prefix, one `release-assets` case refuses it as an archive member, `ls tools/check/steps/*.sh | wc -l` reads 38, and no profile field, parameter digest, snapshot literal or golden moves (`goldens=29`, `faults=238`, `claims=29`, `provisional=28`).
+  1. `data/expected/source-candidates.ids` is committed with one line per candidate
+     (`<slug> <SRC-id> <admissibility>`) and a header naming the form commit sha and
+     `candidates=<n>`; the `sources` step prints `sources-candidates=<n>
+     admissible=<k>` from that file, and the ledger's set equality with `data/rights/`
+     and `data/sources.json` is checked in both directions, each direction with a
+     committed stand-in that fails for its own reason.
+  2. The class vocabulary names **at least six** document classes before the search,
+     and every class has at least one candidate row; fewer than six is kill condition
+     K1, not a degradation.
+  3. Every candidate that is read has a `data/rights/<slug>.json` row committed
+     **before** the first page is opened (the ancestry proved in the verify block), the
+     row's `taken` cell says what the read will produce, and a read submitted with no
+     row, a `refused` row, or a mismatched `SRC-` id is refused by name.
+  4. `docs/stic/source-forms.md` carries one pre-registered extraction form per
+     question with its accept/reject shape, its `form_sha256` is recomputed by the
+     gate, and the second-read protocol is registered as a mechanism whose reader row
+     for a non-admissible candidate is refused.
+  5. The six committed `no` verdicts in `docs/stic/reference-notes.md` cannot be
+     submitted as `prints-rule`: a control submits all six and is refused six times,
+     a near-miss (`partial`) is refused, and the corpus pin fails if a `no` line is
+     removed. `steps=38`, `faults=238`, `goldens=29`, `prefix-files=11`,
+     `rights-pinned=4/4` and `claims=29` all hold.
 **Plans**: 3 plans
-- [ ] 18-01-PLAN.md - freeze `docs/inspection.md` alone in wave 1, with the ancestry proof (W5)
-- [ ] 18-02-PLAN.md - the build-only tool: the report from the library, the trace from its own loop, the five reconciliation equalities, the breakpoint pair, the `step` surface, the rights row and the two build-only proofs
-- [ ] 18-03-PLAN.md - disassembly and the `ivs_asm` round trip (wave 3, droppable under the frozen page's own reversal condition)
-**Tier ceiling**: none - the tool is build-only and its output is repeatability information, never a claim.
-**Cost**: 2.96 hosted cpu-s against the 21 allowance, the largest line of the milestone, priced from an alternated local measurement (D-55) because it builds one new target under the existing presets and adds no step.
+- [ ] 21-01-PLAN.md — the closed list, the dispositions, the inventory and the two new `sources` stats (wave 1)
+- [ ] 21-02-PLAN.md — the rights rows, the naming-limb corrections and the `docs/RIGHTS.md` scope correction (wave 1, serial in commit)
+- [ ] 21-03-PLAN.md — the frozen forms, the second-read registration and the six-`no` corpus (wave 2)
+**Tier ceiling**: none - this phase adds no claim.
+**Cost**: 1.425 hosted cpu-s against the 21 allowance. The phase expects `reprice` by
+construction: the last four boundary movements of the median were -142, +205, +5 and
+-1 cpu-s, three larger than its line.
 
-### Phase 19: Discriminating the Display Path
+### Phase 22: Decide What a Source Prints, or Close the List
 
-**Goal**: The four rival display-path rules are separated diagonally by authored
-guests, so that the default is either decided by discrimination - both settings
-pinned and every dependent expectation retargeted in one commit - or recorded
-unchanged with the rivals named.
-**Depends on**: Phase 18, and `18-02` specifically: without the trace, Phase 19 is deferred whole to v0.4.1
-**Requirements**: VID-07
+**Goal**: The four rival display-path rules are either decided from a document the
+engine did not produce, with the whole retarget chain in one commit and both settings
+pinned, or the document class is closed with a bounded, final negative that retires
+six source resolvers and names the D10-VID-08 packet as the only recorded resolver.
+**Depends on**: Phase 21 (the `admissible` count, the read dispositions, the frozen form and the second-read mechanism)
+**Requirements**: VID-09
 **Success Criteria** (what must be TRUE):
-  1. Four authored guests exist, one per rival rule, each with one machine-state observable and a liveness guard that a committed stand-in fails: G1 a WRITE to `$0020` at a cycle inside the 2000-to-2900 gap (frame 0 `displayed`), G2 a WRITE outside both window candidates with the display latch clear (`stic.blocked_writes`), G3 a READ of `$0020` with no write (frame 0 `displayed`), G4 one WRITE never re-strobed (`displayed` for frames 0, 1 and 2). No criterion, id or guard reads a pixel or a human judgement.
-  2. The four fields are swept as 16 cells and the sweep is diagonal: G1's observation moves if and only if `stic.reg_window_cpu_cycles` flips, G2's if and only if `stic.access_gating_when_off` flips, G3's if and only if the `$0020` row of `stic.access_effects` flips, and G4's if and only if the display-latch rule flips, each with the other three at their default - and the latch rule is a row in `data/expected/profile-fields.ids` before it is swept. A guest that moves under two fields is re-derived, and a committed `mutant` row over the diagonal check is shown able to fail.
-  3. Exactly one of two exits is recorded. **Exit A:** the decided default is pinned by two ids, one per setting, each building the alternate parameter row explicitly, and one commit carries the whole `GUARDRAILS-v0.4` **W1** chain - the profile field with its tag and cite, `data/expected/profile-fields.ids`, the parameter digest, every snapshot literal in `data/expected/ivsn-literals.ids`, any moved golden retargeted in place, the moved `stic` inventory ids, the append-only C-row note and the prose - with the commit's file list equal to the enumeration written into the phase record before the commit. **Exit B:** the record reads "default unchanged, observation appended, rivals named", which is `Complete` for VID-07 on its own stated terms. A mismatch between the enumeration and the commit's file list is a stop, not a re-bless.
-  4. In both exits the four rival rows in `data/discrepancies.json` carry the appended observation, the field stays tagged `unknown-default-chosen` (D-51: an observation is not a hardware probe), no claim cites the observation, `claims=29` and `provisional=28` are unchanged, `goldens=29` (a moved golden is retargeted, never added), and no claim, tier or golden records a digest, size, path or name of an operator file.
-  5. The owner-local sweep (`19-02`) is contained as a throwaway probe and is nobody's exit criterion: it lives under `refs/` only, is bounded by a wall-clock limit and a run count, its output is refused outside `refs/` on the `tools/flatwrap` precedent, and it is `skip-ok` (exit 13, `missing-fixture`) in both test inventories. Its absence, or a run that ends inconclusive, leaves criteria 1 to 4 standing: no criterion of this phase depends on a human act.
-**Plans**: 3/3 plans executed
-- [x] 19-01-PLAN.md - the four authored guests with one machine-state observable and a liveness guard each, the three branches that make the unreachable fields movable, and the display-latch field row with its whole W1 chain (wave 1)
-- [x] 19-02-PLAN.md - the bounded `refs/`-only owner-local probe, `skip-ok` in both inventories (wave 2)
-- [x] 19-03-PLAN.md - the sixteen-cell diagonal sweep with its committed stand-in, both exits' commit shapes written before the measurement, and the exit the measurement decides (wave 3). The measurement decided **Exit B**: the sixteen cells are diagonal (masks 0xAAAA, 0xCCCC, 0xF0F0, 0xFF00) and no cell prefers a setting, so the record reads "default unchanged, observation appended, rivals named", the four rival rows C1, C6, C82 and C94 carry the observation, and every display-path field stays tagged `unknown-default-chosen` (D-51)
-**Tier ceiling**: none - the field stays `unknown-default-chosen` even when a default is decided.
-**Cost**: 1.64 hosted cpu-s against the 21 allowance, for four discrimination ids and two pinning ids per decided field inside the existing `stic` suite. Registered as faults the same cases would cost 1.76 and move `faults=238`, which is why they are ids.
+  1. The tree is in exactly one of two named exits, decided by printed counts
+     (`admissible=0 => B`; `admissible>=1 and prints-rule=0 => B`; `prints-rule>=1 =>
+     A`), and the phase record states which in one of the two literal forms.
+  2. `data/sources/verdict.json` carries one row per candidate with its disposition,
+     `SRC-` id, pdf page, a paraphrase of at most 40 words with no quotation marks, and
+     the second-read reference; the second read is a blinded record and a disagreement
+     is resolved from the source and counted.
+  3. **Exit A only:** the pre-committed enumeration is an ancestor of one deciding
+     commit, that commit's file list equals the enumeration in both directions, the
+     field's tag moves to the document's tier on a `capture: hashed` source, both
+     settings are pinned by one id each building the alternate parameter row
+     explicitly, the parameter digest and every snapshot literal move in that commit,
+     and at most one `source-expectation` claim cites the field with its standing
+     computed by D-50.
+  4. **Exit B only:** the diff of `data/profiles/`, `data/expected/ivsn-literals.ids`,
+     `data/stic/rules.json`, `data/golden/` and `data/expected/pkg-install-files.ids`
+     is empty; C7, C81, C86, C96, C97 and C98 each gain an appended dated resolver line
+     and keep their `open` status; `discrepancies.ids` does not move; `claims=29` and
+     `provisional=28`.
+  5. The project's own records cannot be the deciding source: `reference-notes.md` and
+     `rules.json` submitted as deciding are refused by name, and an emulator or wiki
+     source is refused by its registry tier. `steps=38`, `faults=238`, `goldens=29`
+     hold in both exits.
+**Plans**: 3 plans
+- [ ] 22-01-PLAN.md — the read pass over the admissible set; the only committed output is `verdict.json` (wave 1)
+- [ ] 22-02-PLAN.md — the blind second read, a fresh reader per family (wave 2)
+- [ ] 22-03-PLAN.md — the exit commit: Exit A's W1′ chain or Exit B's appended resolver lines (wave 3)
+**Tier ceiling**: Exit B none; Exit A at most one claim, `source-expectation`,
+standing computed by D-50. Nothing reaches `measured-hardware`.
+**Cost**: 0.310 hosted cpu-s against the 21 allowance, priced at the more expensive
+exit.
 
-### Phase 20: Route, Witness and Release Posture
+### Phase 23: A Way to Look
 
-**Goal**: An operator can reach the instrument, the D10-VID-08 hardware question
-is a named packet of the exact trace lines a probe must contradict, and the
-release decision is recomputed rather than quoted.
-**Depends on**: Phase 19 (its four guests define the trace lines the packet names); if Phase 19 was deferred, the packet is marked "unproduced by instrument" and this phase still lands
-**Requirements**: VID-08
+**Goal**: A person can see and hear their own content's run through one documented,
+build-only, operator-local command, without shipping a host and without weakening a
+single refusal.
+**Depends on**: Nothing (independent of 21 and 22; it feeds Phase 24 only as an exit record)
+**Requirements**: TOOL-10
 **Success Criteria** (what must be TRUE):
-  1. `docs/inspection.md` carries an operator section whose command lines run as written against a project-authored scenario (build, `trace`, `break`, `dis`, read the output under `refs/`), and `docs/owner-images.md` names the instrument in the owner-local route. The naming limb widens by this one exact page and by zero rights tokens: `data/expected/rights-pinned.ids` stays at four pairs.
-  2. `data/expected/handoffs.ids` gains exactly one row, `D10-VID-08 not-performed evidence: none`, so the claims step prints `handoffs=9`; `docs/handoffs.md` carries the packet's section and `docs/stic/d10-procedure.md` carries the anchor that section cites.
-  3. The packet names the exact trace lines a hardware probe must contradict - the record fields and, per guest, the observable line and its two candidate values under the rival rules from Phase 19 - as a list a probe's capture is compared against. No claim cites the row: the claim-artifact predicate refuses a handoff id, and that refusal is shown able to fail on a committed stand-in.
-  4. The packet's own status line reads either the four rival candidates from Phase 19's guests or "unproduced by instrument", naming the trace lines as specified in `docs/inspection.md`, and no criterion anywhere in this milestone requires the packet's answer or the D11 sweep to be performed - the packet is a row, not a gate.
-  5. The release-decision line is recomputed per `.planning/ops/RELEASE-OPS.md` section (i) and reads: the release ships the static package and the source archive, which carries the source of the build-only tools and of the build-only host shim; no shared object, no built host shim, no built inspection tool, no trace or disassembly output, no content - with `data/expected/pkg-install-files.ids` still 11 and `release-assets` unchanged.
-**Plans:** 2 plans
+  1. `docs/presenting.md` is committed before `tools/present/` exists, proved by
+     `git merge-base --is-ancestor <doc commit> <first tool commit>`; it states the
+     command surface, the containment rule, the "operator preview palette, not STIC
+     colour data" label, the sentence "a picture or a sound a person judges is never
+     evidence", and the statement that the limb is not a D-31 reversal.
+  2. The limb writes at most two operator-named files and refuses, each beside its
+     positive: an output whose physical parent is inside the work tree except under the
+     ignored `refs/` (literal, `..` and symlink spellings), an existing path (left
+     byte-identical), and any extension but `.ppm` and `.wav`. Three committed ids run
+     on zero-filled files the test makes, never an owner image.
+  3. The limb links no runner code: the built artifact imports no `ivs_runner_*`
+     symbol, a stand-in that links the runner is rejected, and
+     `git diff --name-only <phase-21-close> <phase-23-close> -- runner/` is empty.
+     The runner's two owner-content refusal blocks still name exactly the five
+     derived-art options, and `frame-ppm-user-content` is still before `ex_create`.
+  4. `data/rights/presented-owner-art.json` (`owner-local-only`, `source: null`,
+     nothing taken, tokens `presented-art`/`presented-frame`), `rights.ids`,
+     `docs/RIGHTS.md` and the naming limb's scope land in one commit, and
+     `rights-pinned` stays 4/4.
+  5. The limb is build-only and nothing it touches moves:
+     `data/expected/pkg-install-files.ids` stays 11 with a `pkg-install` selftest that
+     the binary is absent, one `release-assets` case refuses it as an archive member,
+     no new binary extension or `.gitignore` line is added, and no frame, audio, trace
+     or disassembly artifact is tracked. `steps=38`, `faults=238`, `goldens=29`,
+     `claims=29` hold.
+**Plans**: 2 plans
+- [ ] 23-01-PLAN.md - freeze `docs/presenting.md` alone in wave 1, with the ancestry proof
+- [ ] 23-02-PLAN.md - the tool, the rights row, the containment refusals, the link-closure id, the D-31 non-regression id and their stand-ins
+**Tier ceiling**: none - the limb is build-only and its output is operator-local.
+**Cost**: 1.335 hosted cpu-s against the 21 allowance; the largest line of the
+milestone. Droppable: dropping it returns 1.335 and costs the only owner-visible
+deliverable.
 
-Plans:
-- [ ] `20-01-PLAN.md` - the operator page and the owner route: an appended `## The operator route` section in `docs/inspection.md` whose every line is executed as written, and the instrument named in `docs/owner-images.md`, with the naming limb widened by one page and zero rights tokens (wave 1, tracer)
-- [ ] `20-02-PLAN.md` - the VID-08 packet, the ninth handoff row and the recomputed release-decision line: the exact trace lines and the two candidate values per guest, the row no claim can cite with its refusal shown on the committed stand-in, and the release line re-run clause by clause (wave 2)
-**Tier ceiling**: none - the packet is a handoff row.
-**Cost**: 0.02 hosted cpu-s against the 21 allowance: one handoff row, one document section and a recomputed release line, with no new id in the gate.
+### Phase 24: Route, Witness and Close
+
+**Goal**: The milestone closes on a state a stranger can check: the Ubuntu container
+gate has actually run with its log copied first, a clean-state limb can see the special
+paths `git status` cannot, the packet and ledger are reconciled for the exit taken, and
+the release decision is one recomputed line.
+**Depends on**: Phases 21, 22 and 23-or-its-drop-record
+**Requirements**: EV-09
+**Success Criteria** (what must be TRUE):
+  1. `docker info` is probed at the phase's start commit; `tools/gate-linux.sh` runs
+     with its container, image and volume named `ivs-gate-linux`; `build/gate-linux.log`
+     is copied before anything else runs; its summary token string equals the macOS
+     gate's byte for byte, or a visible `not run` line with the probe's rc and a carried
+     debt row is recorded - never a pass. The `ivs-*` container, image and volume are
+     gone afterwards.
+  2. A clean-state limb inside the existing `hygiene` step counts named paths from an
+     ids file, fails on a planted FIFO for its own stated reason, passes on a cleaned
+     tree, and prints its own selftest count. `fifo.in`, `fifo.out` and `two.bin` are
+     removed, or each is accepted as debt with the reason and an owner-facing line.
+  3. The packet, the ledger and the six resolver rows are reconciled for the exit the
+     tree is in: on Exit A the packet says the probe now confirms rather than decides
+     and the row stays `not-performed` with `handoffs=9`; on Exit B the packet is named
+     the only recorded resolver and the six rows are still `open` with an appended
+     pointer.
+  4. Every sentence the milestone falsified is corrected inline **and** by an appended
+     amendment: `docs/handoffs.md` H16-2, `docs/owner-images.md` "What this route does
+     not do", `docs/runner.md`'s "the only way anyone sees the owner's own run", and
+     the D11 "state of this host" line made host-independent.
+  5. The cost window is recomputed by arithmetic at the close commit and charged
+     against the 21 hosted cpu-s allowance with one checkpoint word per phase; the
+     release decision is one recomputed line, `RELEASE-OPS.md` (i.4) appended only if
+     Phase 23 shipped; and the close record carries the nine sections of
+     `GUARDRAILS-v0.5` §7 with the four dispositions this milestone owes.
+**Plans**: 3 plans
+- [ ] 24-01-PLAN.md — the container gate actually run and the `ivs-` naming (wave 1)
+- [ ] 24-02-PLAN.md — the special-path limb and the three root files (wave 1, different files)
+- [ ] 24-03-PLAN.md — records, packet/ledger, stale-text sweep, release line, close (wave 2)
+**Tier ceiling**: none - the packet is a handoff row and the dispositions are records.
+**Cost**: 0.365 hosted cpu-s against the 21 allowance.
+## Coverage (v0.5.0)
+
+| Requirement | Phase |
+|-------------|-------|
+| ORACLE-01 | 21 |
+| VID-09 | 22 |
+| TOOL-10 | 23 (droppable) |
+| EV-09 | 24 |
+
+Mapped: 4/4 v0.5.0 requirements, each to exactly one phase. No orphans, no
+duplicates. The droppable phase is 23: dropping it touches no other requirement's
+status, and TOOL-10 is recorded `Dropped` with its reversal condition. VID-09's Exit B
+is `Complete` on its own stated terms - a bounded, final negative is a result. If
+VID-09 takes Exit B **and** TOOL-10 is dropped, kill condition K2 fires: the records
+land and the milestone is re-scoped to the variant matrix rather than released.
 
 ## Coverage (v0.4.0)
 
@@ -450,3 +554,15 @@ The milestone adds zero new gate steps, faults or goldens, and at most one claim
 
 
 
+### v0.5.0 — scoped 2026-11-27 (not started)
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 21. The Closed Source Ledger and the Acquisition Contract | 0/3 | Pending | — |
+| 22. Decide What a Source Prints, or Close the List | 0/3 | Pending | — |
+| 23. A Way to Look | 0/2 | Pending | — |
+| 24. Route, Witness and Close | 0/3 | Pending | — |
+
+**v0.5.0 is scoped and not started:** eleven plans, four phases, zero new gate steps,
+faults or goldens, `claims ∈ {29,30}` conditional on the exit, and 3.44 of the 21
+hosted cpu-s allowance.
