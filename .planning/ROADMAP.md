@@ -300,8 +300,8 @@ page-reading verdicts as the must-fail corpus.
      boundary because nothing can be minted before Phase 22's deciding commit.
 **Plans**: 3 plans
 - [ ] 21-01-PLAN.md — the closed list, the dispositions, the inventory and the two new `sources` stats (wave 1)
-- [ ] 21-02-PLAN.md — the rights rows, the naming-limb corrections and the `docs/RIGHTS.md` scope correction (wave 1, serial in commit)
-- [ ] 21-03-PLAN.md — the frozen forms, the second-read registration and the six-`no` corpus (wave 2)
+- [ ] 21-02-PLAN.md — the rights rows, the naming-limb corrections and the `docs/RIGHTS.md` scope correction (wave 2, serial in commit after 21-01)
+- [ ] 21-03-PLAN.md — the frozen forms, the second-read registration and the six-`no` corpus (wave 2, serial in commit after 21-02)
 **Tier ceiling**: none - this phase adds no claim.
 **Cost**: 1.425 hosted cpu-s against the 21 allowance. The phase expects `reprice` by
 construction: the last four boundary movements of the median were -142, +205, +5 and
