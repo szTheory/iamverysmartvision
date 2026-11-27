@@ -299,7 +299,10 @@ page-reading verdicts as the must-fail corpus.
      `rights-pinned=4/4` all hold, and the claim count is `29` at this phase's
      boundary because nothing can be minted before Phase 22's deciding commit.
 **Plans**: 3 plans
+**Wave 1**
 - [ ] 21-01-PLAN.md — the closed list, the dispositions, the inventory and the two new `sources` stats (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 21-02-PLAN.md — the rights rows, the naming-limb corrections and the `docs/RIGHTS.md` scope correction (wave 2, serial in commit after 21-01)
 - [ ] 21-03-PLAN.md — the frozen forms, the second-read registration and the six-`no` corpus (wave 2, serial in commit after 21-02)
 **Tier ceiling**: none - this phase adds no claim.

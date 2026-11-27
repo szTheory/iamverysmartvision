@@ -2,13 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v0.5.0
 milestone_name: The Source Verdict and the Way to Look
-status: planning
-last_updated: "2026-11-27T20:58:16.333Z"
+current_phase: 21
+current_phase_name: The Closed Source Ledger and the Acquisition Contract
+status: executing
+stopped_at: Milestone v0.5.0 scoped and committed — no phase plan exists yet
+last_updated: "2026-11-27T22:40:04.891Z"
 last_activity: 2026-11-27
+last_activity_desc: Milestone v0.5.0 started
+state_head: a6698342ee71e6fa0e7ab0fcaa25da08cae761b1
 progress:
   total_phases: 4
-  completed_phases: 0
-  total_plans: 0
+  completed_phases: 8
+  total_plans: 3
   completed_plans: 0
   percent: 0
 ---
@@ -25,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 21 (The Closed Source Ledger and the Acquisition Contract) — READY TO EXECUTE
 Plan: —
-Status: Defining requirements
+Status: Ready to execute
 Last activity: 2026-11-27 — Milestone v0.5.0 started
 
 
@@ -98,6 +103,30 @@ milestone close").
   whose evidence is nine digest lines, and the CONTEXT's deferred list refuses a
   window explicitly. No UI-SPEC is generated and the skip is recorded rather
   than silently taken.
+- **[Phase 21] The decision-coverage gate is overridden as `could-not-parse` for
+  the same reason as Phases 13 and 15** (measured on `21-CONTEXT.md`: `reason:
+  could-not-parse`, `total: null`, `covered: null`). Smart-discuss writes its
+  decisions with no `D-NN` prefix, so `check.decision-coverage-plan` extracts no
+  bullet; the three plans cite the frozen ids directly instead — D-59 (the
+  closed rights-first ledger with a final negative), D-24 (the read shape), D-58
+  (the standing cost allowance), D-60 (a field takes a document's tier only on a
+  hashed tier 1–3 source) and W11–W13 — and each plan's `must_haves` restates
+  the property it discharges. Re-writing the discuss record to quiet a scanner
+  is the anti-pattern; the override is recorded here instead.
+- **[Phase 21] `workflow.ui_phase`'s `plan:pre` UI hook was skipped.** The
+  `ui-plan-gate` heuristic matched the token "page" in the phase goal's phrase
+  "before any page is opened" and reported `frontend: true`
+  (`matchedToken: page`, `block: false`). Phase 21 is records and CMake gate work
+  that opens no document page and adds no presentation surface, so a UI-SPEC
+  would be a design contract for nothing. Recorded rather than silently taken.
+- **[Phase 21] The decision that carries the phase is a delegated one and owes a
+  `PROJECT.md` row.** `GUARDRAILS-v0.5` W11.3 freezes **one** seven-word
+  disposition vocabulary while `v0.5.0-scoping-3` §2.2 and `-1` §2 require **two
+  stored axes** (`admissibility` + `read_disposition`), and W11.3's words contain
+  no word for `admissible`, so `admissible=<k>` would have no source. The plans
+  implement the two axes and supersede W11.3 by an **appended** line plus a
+  mapping table, and land the `PROJECT.md` decision row in the same phase. This
+  is a delegated decision under `.planning/AUTONOMY.md` §1, not an owner ask.
 
 ## Releases
 
