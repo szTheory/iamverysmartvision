@@ -9,7 +9,7 @@
 # cross-file limbs the schema DSL cannot express. Each inner pass line is filtered out of stdout and
 # its stats merged into this step's ONE pass line (the steps/video.sh idiom).
 # Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake).
-# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines>.
+# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines> ledger-freeze=<matched>/<required> sources-selftest=<ok>/<total>.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
 : "${CHECK_DIR:?CHECK_DIR is not set}"
@@ -70,6 +70,136 @@ done > "$tmp/unknown"
 cat "$tmp/unknown"
 [ -s "$tmp/unknown" ] && rc=1
 
+# ---- the in-step selftest (lesson 34) --------------------------------------------------------
+# A constructed CORRECT tree must pass (limb 1) and three constructed wrong ones must each fail for
+# their own stated reason (limb 2). The tree is built here from here-documents and only the two limbs
+# are run on it - never this step, which would recurse. The case names come from
+# data/expected/sources-selftests.ids, so the inventory and the harness cannot disagree: a name this
+# step does not implement is refused by name (sources-selftest-missing).
+selftest_case() {
+  _c=$1
+  _d="$tmp/self/$_c"
+  _t="$_d/tree"
+  mkdir -p "$_t/data/sources" "$_t/data/expected" || return 1
+  cat > "$_t/data/sources.json" <<'JSON'
+{ "sources": [
+  { "id": "SRC-self-candidate",
+    "capture": "hashed",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "local_path": "refs/SRC-self-candidate.pdf",
+    "authority_tier": "tier1-primary-doc" }
+] }
+JSON
+  cat > "$_t/data/sources/candidates.json" <<'JSON'
+{ "schema_version": 1,
+  "note": "Selftest ledger fixture; no page was opened.",
+  "candidates": [
+    { "id": "self-candidate", "class": "datasheet", "title": "Selftest candidate document",
+      "src_id": "SRC-self-candidate", "admissibility": "admissible",
+      "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." }
+  ] }
+JSON
+  printf 'self-candidate SRC-self-candidate admissible\n' \
+    > "$_t/data/expected/source-candidates.ids"
+  cat > "$_t/data/expected/source-classes.ids" <<'IDS'
+application-note
+datasheet
+part-number-cross-reference
+patent
+service-manual
+trade-press-teardown
+IDS
+  cat > "$_t/data/expected/source-deciding-tiers.ids" <<'IDS'
+tier1-primary-doc
+tier2-first-party-adjacent
+tier3-service-hw
+IDS
+  _want=""
+  case $_c in
+    ledger-good) ;;
+    ledger-empty-ids)
+      : > "$_t/data/expected/source-candidates.ids"
+      _want="-- FAIL source-ledger-empty: data/expected/source-candidates.ids" ;;
+    ledger-empty-classes)
+      : > "$_t/data/expected/source-classes.ids"
+      _want="-- FAIL source-ledger-empty: data/expected/source-classes.ids" ;;
+    ledger-class-unknown)
+      cat > "$_t/data/sources/candidates.json" <<'JSON'
+{ "schema_version": 1,
+  "note": "Selftest ledger fixture with one row whose class the vocabulary does not hold.",
+  "candidates": [
+    { "id": "self-candidate", "class": "datasheet", "title": "Selftest candidate document",
+      "src_id": "SRC-self-candidate", "admissibility": "admissible",
+      "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." },
+    { "id": "self-unknown", "class": "not-a-class", "title": "Selftest unknown-class row",
+      "src_id": "-", "admissibility": "unreachable",
+      "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." }
+  ] }
+JSON
+      printf 'self-candidate SRC-self-candidate admissible\nself-unknown - unreachable\n' \
+        > "$_t/data/expected/source-candidates.ids"
+      _want="-- FAIL source-candidates-unknown-class:" ;;
+    *)
+      printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
+      return 2 ;;
+  esac
+  # Re-take the pin over this case's own bytes, so the freeze is quiet and the case's own finding is
+  # the only reason the limb refuses (A3).
+  : > "$_t/data/expected/source-ledger-freeze.ids"
+  for _p in data/sources/candidates.json data/expected/source-candidates.ids; do
+    _h=$(cmake -E sha256sum "$_t/$_p" | awk '{print $1}')
+    printf '%s %s\n' "$_p" "$_h" >> "$_t/data/expected/source-ledger-freeze.ids"
+  done
+  cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake" \
+    > "$_d/ledger.out" 2>&1
+  _lrc=$?
+  cmake -DROOT="$_t" -DKIND=source-candidates -P "$CHECK_DIR/records.cmake" \
+    > "$_d/records.out" 2>&1
+  _rrc=$?
+  cat "$_d/ledger.out" "$_d/records.out" > "$_d/out"
+  if [ "$_c" = ledger-good ]; then
+    if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && grep -q '^-- sources-ledger pass ' "$_d/out"; then
+      return 0
+    fi
+    printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
+      "the constructed correct tree did not pass (ledger rc=$_lrc records rc=$_rrc)"
+    return 1
+  fi
+  if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ]; then
+    printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
+      "the mutated tree still passed (ledger rc=$_lrc records rc=$_rrc)"
+    return 1
+  fi
+  if grep -q -F -e "$_want" "$_d/out"; then
+    return 0
+  fi
+  printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" "expected '$_want' and it did not appear"
+  return 1
+}
+
+st_ok=0
+st_total=0
+if [ -f "$ROOT/data/expected/sources-selftests.ids" ]; then
+  awk '/^#/ { next } NF { print $1 }' "$ROOT/data/expected/sources-selftests.ids" \
+    > "$tmp/selftest.names"
+else
+  : > "$tmp/selftest.names"
+fi
+if [ ! -s "$tmp/selftest.names" ]; then
+  printf -- '-- FAIL sources-selftest-missing: %s\n' data/expected/sources-selftests.ids
+  rc=1
+else
+  while IFS= read -r _case; do
+    st_total=$((st_total + 1))
+    if selftest_case "$_case"; then
+      st_ok=$((st_ok + 1))
+    else
+      rc=1
+    fi
+  done < "$tmp/selftest.names"
+fi
+
 [ "$rc" -eq 0 ] || exit 1
 [ -n "$sstats" ] && [ -n "$cstats" ] && [ -n "$lstats" ] || exit 1
-printf -- '-- sources pass %s %s %s\n' "$sstats" "$cstats" "$lstats"
+printf -- '-- sources pass %s %s %s sources-selftest=%s/%s\n' \
+  "$sstats" "$cstats" "$lstats" "$st_ok" "$st_total"

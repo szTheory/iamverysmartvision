@@ -1,0 +1,10 @@
+# Owning plan 21-01 (ORACLE-01, D-59, GUARDRAILS-v0.5 W11.1 / W13): the closed ledger's freeze pin.
+# One "<path> <sha256>" line per pinned ledger file, recomputed on every gate run with
+# cmake -E sha256sum (tools/check/sources-ledger.cmake) and never a sha typed into a comment.
+# The line order is <path> <sha256>, the reverse of the tool's "<hex>  <path>", so the fields are
+# swapped on read. The denominator of the ledger-freeze stat is the named expected path set in
+# tools/check/sources-ledger.cmake, not the number of lines below: a deleted line reads 1/2.
+# The header carries no form-commit sha, because a commit cannot name itself (W1 deviation); the
+# sha is written into this header by 21-03 Task 3 once it exists, as form-commit=<sha>.
+data/sources/candidates.json 0d98dd765aeee46575ba99d74d914b91ed2d90ae4e03aaa06fc2d6bc6a307ee1
+data/expected/source-candidates.ids 8353395053dc76126c0a54abbf1381e8e5db6529af8fdaaa9db7ba917eb6d5e1
