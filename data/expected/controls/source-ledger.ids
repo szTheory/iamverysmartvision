@@ -4,3 +4,7 @@
 # source-ledger-drift proves BOTH directions of the set equality in one run and forbids the widened
 # freeze finding a checker that re-pinned from the mutated tree would print for the untouched list.
 source-ledger-drift
+# source-ledger-freeze-ids proves the OTHER pinned file: its overlay changes only the frozen list's
+# header, so the id set is unchanged and the record is pristine - the case the drift overlay, which
+# edits the record, cannot reach. Its FORBID refuses the record's finding and the id-extra token.
+source-ledger-freeze-ids

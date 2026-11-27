@@ -1,2 +1,3 @@
 FAIL source-ledger-id-missing: toy-candidate
 FAIL source-ledger-id-extra: toy-extra-candidate
+FAIL source-ledger-freeze-stale: data/sources/candidates.json

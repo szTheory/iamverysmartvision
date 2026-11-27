@@ -177,3 +177,90 @@ gate: PASS steps=38/38 controls=406/406 ... sources=17 refs-verified=3/4 sources
 `sources=17` is `13 + m` with `m = 4`; `sources-candidates=9` is `5 + m` with `m = 4`; `admissible=2` is
 `2 + j` with `j = 0` (no obtained row was hashed at a deciding tier, because no bytes were obtained).
 `refs-verified=3/4` is unmoved: the denominator counts `capture: hashed` rows only, and none was added.
+
+## Task 3: the two-file freeze pin, its two stand-ins, and the empty guards proved on a constructed tree
+
+### The pin over both ledger files
+
+`data/expected/source-ledger-freeze.ids` holds two `<path> <sha256>` lines, taken with
+`cmake -E sha256sum` **after** Task 2's last edit to each file:
+
+```
+data/sources/candidates.json 0d98dd765aeee46575ba99d74d914b91ed2d90ae4e03aaa06fc2d6bc6a307ee1
+data/expected/source-candidates.ids 8353395053dc76126c0a54abbf1381e8e5db6529af8fdaaa9db7ba917eb6d5e1
+```
+
+`sources-ledger.cmake` recomputes both with `cmake -E sha256sum`, takes the leading hex run (the tool
+prints `<hex>  <path>`, two spaces), and refuses by name: `source-ledger-freeze-missing: <path>` for an
+absent, empty or line-less pin file, and `source-ledger-freeze-stale: <path>` for a digest that does not
+match, a required file that is missing (`(missing)`), a hash that fails (`(hash failed)`), or a required
+path with no pin line at all (`(no pin line)`). The stat is `ledger-freeze=<matched>/<required>` with the
+**denominator named in the script** (`data/sources/candidates.json`,
+`data/expected/source-candidates.ids`; 21-03 widens it with the forms file) and the numerator counted
+only where a recomputed digest matched, so a deleted pin line reads `1/2` and not `1/1`.
+
+The toy tree carries its own pin over its own bytes, with the same two-path denominator.
+
+### The two stand-ins, one per pinned file
+
+| control | overlay edits | `EXPECT` | `FORBID` |
+|---|---|---|---|
+| `source-ledger-drift` | the **record** (`data/sources/candidates.json`: toy row removed, `toy-extra-candidate` added) | `source-ledger-id-missing: toy-candidate`, `source-ledger-id-extra: toy-extra-candidate`, `source-ledger-freeze-stale: data/sources/candidates.json` | `source-ledger-freeze-stale: data/expected/source-candidates.ids` |
+| `source-ledger-freeze-ids` | the **frozen list only** (`data/expected/source-candidates.ids`: the header's `candidates=1.` becomes `candidates=2.`, data lines untouched) | `source-ledger-freeze-stale: data/expected/source-candidates.ids` | `source-ledger-freeze-stale: data/sources/candidates.json`, `source-ledger-id-extra` |
+
+One overlay can carry three findings because one step run gives three independent reasons; the two
+pinned files cannot share one overlay, because the ids-only overlay is exactly the case the record
+overlay cannot reach (the id set is unchanged and the record is pristine, so the pin is the only reason
+the limb refuses). Controls: 406 → 407.
+
+### The in-step selftest: one correct construction and three mutations
+
+`sources.sh` reads `data/expected/sources-selftests.ids`, refuses a name it does not implement
+(`sources-selftest-missing: <name>`), and prints `sources-selftest=<ok>/<total>` on its pass line. Each
+case builds a synthetic minimal tree from here-documents inside the step — `data/sources.json` with one
+`capture: hashed` tier-1 row, the ledger, the frozen list, the six-class vocabulary, the deciding-tier
+ceiling and a pin re-taken over that case's own bytes — and runs **only** `sources-ledger.cmake` and
+`records.cmake` on it, never the step itself.
+
+| case | construction | required outcome |
+|---|---|---|
+| `ledger-good` | the tree as built | `sources-ledger` and `records` both exit 0 and a `-- sources-ledger pass ` line is printed |
+| `ledger-empty-ids` | the frozen list emptied | non-zero exit **and** `-- FAIL source-ledger-empty: data/expected/source-candidates.ids` |
+| `ledger-empty-classes` | the class vocabulary emptied | non-zero exit **and** `-- FAIL source-ledger-empty: data/expected/source-classes.ids` |
+| `ledger-class-unknown` | one row with `class: not-a-class` plus its ids line | non-zero exit **and** `-- FAIL source-candidates-unknown-class:` |
+
+**Liveness proved twice, on throwaway copies of the step (lesson 34).** A copy whose `ledger-empty-ids`
+case expected `-- FAIL source-ledger-nope: x` printed
+`-- FAIL sources-selftest-ledger-empty-ids: expected '-- FAIL source-ledger-nope: x' and it did not appear`
+and exited 1; a copy whose `ledger-empty-classes` mutation no longer emptied the vocabulary printed
+`-- FAIL sources-selftest-ledger-empty-classes: the mutated tree still passed (ledger rc=0 records rc=0)`
+and exited 1. Both copies were removed. The real tree prints `sources-selftest=4/4`.
+
+### Measured at this commit
+
+```
+-- sources pass sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 ledger-ids=9/9 ledger-freeze=2/2 sources-selftest=4/4
+control ok   _good/sources
+control ok   source-ledger-drift
+control ok   source-ledger-freeze-ids
+controls=407/407
+```
+
+Both shells end on the same line (compared with `cmp`):
+
+```
+gate: PASS steps=38/38 controls=407/407 ...
+```
+
+### Deviation (W1), one sentence
+
+The frozen list's header carries `candidates=<n>` and not the form-commit sha, because a commit cannot
+name itself; the sha is written afterwards into `docs/stic/source-ledger.md`, this pin file's header
+(`form-commit=<sha>`) and `21-03-SUMMARY.md`, and the freeze stays content-addressed either way.
+
+### One extra stat, recorded
+
+The limb also prints `ledger-ids=<ledger rows>/<frozen lines>`, which the plan's predicted pass line
+does not name. It is a diagnostic for the two-direction equality, no `<verify>` depends on it, and it is
+kept rather than removed because the tracer commit already printed it and the number is the size of the
+comparison the limb performs.
