@@ -34,7 +34,7 @@ Last activity: 2026-11-27 — Milestone v0.5.0 started
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.5` §2, formerly `GUARDRAILS-v0.4` §2.4)
 
 One line per phase boundary, recomputed by arithmetic from `.planning/ci-runs.tsv` and charged
-against the 21 hosted cpu-s allowance. The vocabulary is exactly three words. The four lines
+against the 21 hosted cpu-s allowance. The vocabulary is exactly three words. The three lines
 below are **v0.4.0 history**, kept as recorded; v0.5.0's checkpoints begin at Phase 21 and use
 the same rule (D-58: the allowance is a standing constant; its `r`-headroom derivation is retired).
 At the v0.5.0 opening the last-five medians recompute to `cpu_s` **388**, `build_s` **37**,
