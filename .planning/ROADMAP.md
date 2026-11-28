@@ -135,10 +135,12 @@ files.
 | 24. Route, Witness and Close | 0/3 | Pending | — |
 
 **Current milestone:** v0.5.0 "The Source Verdict and the Way to Look", scoped by
-this roadmap on 2026-11-27 and **not started**. Eleven plans over four phases. The
+this roadmap on 2026-11-27 and **in execution**: Phases 21, 22 and 23 are complete and
+Phase 24 reads `0/3` above until its close lands. Eleven plans over four phases. The
 milestone adds zero new gate steps, faults or goldens; `claims ∈ {29,30}` and
-`provisional ∈ {28,29}` are **conditional on the exit** the tree is in; and it prices
-3.44 of the 21 hosted cpu-s allowance with a hard ceiling of 5.6.
+`provisional ∈ {28,29}` are **conditional on the exit** the tree is in, which is
+`exit B — the list is closed, nothing was decided`; and it prices 3.435 of the 21
+hosted cpu-s allowance with a hard ceiling of 5.6.
 <details>
 <summary>✅ v0.1.0 Machine Core Foundations (Phases 1 to 8) — SHIPPED 2026-11-24</summary>
 
@@ -262,7 +264,7 @@ records the read plans `not-run` and lands Exit B's artefacts anyway.
 
 **Cost:** the allowance is 21 hosted cpu-s carried forward as a standing constant
 (D-58; its `r`-headroom derivation is retired), hard ceiling 5.6. This milestone prices
-3.44 (21 = 1.425, 22 = 0.310, 23 = 1.335, 24 = 0.365). A phase is priced from an
+3.435 (21 = 1.425, 22 = 0.310, 23 = 1.335, 24 = 0.365, summed). A phase is priced from an
 alternated local measurement times 1.675 and the hosted row is recorded to monitor, not
 to decide (D-55).
 
@@ -594,15 +596,17 @@ The milestone adds zero new gate steps, faults or goldens, and at most one claim
 
 
 
-### v0.5.0 — scoped 2026-11-27 (not started)
+### v0.5.0 — scoped 2026-11-27 (in execution)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 21. The Closed Source Ledger and the Acquisition Contract | 0/3 | Pending | — |
-| 22. Decide What a Source Prints, or Close the List | 0/3 | Pending | — |
-| 23. A Way to Look | 0/2 | Pending | — |
+| 21. The Closed Source Ledger and the Acquisition Contract | 3/3 | Complete | 2026-11-28 |
+| 22. Decide What a Source Prints, or Close the List | 3/3 | Complete | 2026-11-28 |
+| 23. A Way to Look | 2/2 | Complete | 2026-11-28 |
 | 24. Route, Witness and Close | 0/3 | Pending | — |
 
-**v0.5.0 is scoped and not started:** eleven plans, four phases, zero new gate steps,
-faults or goldens, `claims ∈ {29,30}` conditional on the exit, and 3.44 of the 21
-hosted cpu-s allowance.
+**v0.5.0 is in execution:** eleven plans, four phases, zero new gate steps,
+faults or goldens, `claims ∈ {29,30}` conditional on the exit, and 3.435 of the 21
+hosted cpu-s allowance recomputed from the four phase prices
+(`1.425 + 0.310 + 1.335 + 0.365`). This block is reconciled with the authoritative
+phase table above at the v0.5.0 close (plan 24-03).

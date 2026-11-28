@@ -131,7 +131,7 @@ SKIPPED owner-run: no operator images (D11)
 ```
 
 and exits `77`.
-That is the state of this host, and it is why the ledger row is `not-performed` rather than a gap in the inventory: the item is named, the procedure exists, and no image exists here to read.
+That is the state of any host with no operator image, and it is why the ledger row is `not-performed` rather than a gap in the inventory: the item is named, the procedure exists, and no image exists on that host to read.
 The owner-local invocation, once the images and the digest lock are in place, is `sh tools/owner-run.sh refs/FX-owner-exec.bin refs/FX-owner-grom.bin`.
 
 ## H16-1: a real frontend loading the build-only shared object
@@ -171,7 +171,7 @@ The route loads the owner's EXEC image, GROM image and wrapped cartridge contain
 
 - The deterministic identity of such a run is that run's own report: its loader lines and its outcome, read on the owner's machine.
 - It is not any picture or sample file: for a scenario with a `content <role> user` line the runner refuses the frame, video, golden, audio and psg-log output options, so the route writes no file of what the images caused, and no derived file of owner content may be written into the repository. The one exception since plan 23-02 is the build-only presentation limb of `docs/presenting.md`: it writes at most two files the operator names, outside the work tree or under the ignored `refs/`, and never into a tracked path.
-- The picture and the sound can only be judged through a frontend that presents them, which is `H16-1`'s act: the object plus the owner's images in a frontend the owner chooses.
+- The picture and the sound cannot be judged by this route: they are judged either through the build-only presentation limb of `docs/presenting.md`, which writes at most two files the operator names and presents nothing by itself, or through a frontend that presents them, which is `H16-1`'s act: the object plus the owner's images in a frontend the owner chooses.
 
 What a person judges is whether the picture is the one their program intends and whether the sound is the one it intends.
 The project states nothing about either: it names no digest of any owner image, it says no real EXEC, GROM or commercial cartridge is known to behave in any particular way on this core, and a judgement of a picture or a sound is a judgement about one person's observation on one day.
@@ -201,3 +201,19 @@ They are offered, not performed, and a later milestone opens this packet and cit
 
 The row's disposition changes and the note names what was judged, the row still carries `evidence: none`, and a claim that wants to rest on the result must be raised by a separate decision — never by editing this packet and never by editing a row's last two tokens.
 A reported result is a fact about one person's judgement on one day; the project records it as such and does not promote it to a tier.
+
+## Appended amendment A-24-01 (Phase 24, 2026-11-28): `H16-2`'s "only through a frontend" clause is corrected
+
+**What was believed.** `H16-2` said the picture and the sound "can only be judged through a frontend that presents them, which is `H16-1`'s act". That was true when it was written: the route wrote no file of what the images caused, and a screen or a speaker was the only place a picture or a sound could be met.
+
+**What changed.** Plan 23-02 shipped the build-only presentation limb of `docs/presenting.md` — the target `ivs_present`, no install rule, no archive member — which writes at most two files the operator names, outside the work tree or under the ignored `refs/`. The limb presents nothing by itself: it writes files and stops, so the judgement of a picture or a sound written through it is made by the person who reads those files, and `H16-1`'s frontend act remains the other route. "Only through a frontend" is therefore false, and the clause above is rewritten in place to name both routes.
+
+**What did not change.** The row stays `not-performed` with `evidence: none`, no claim cites it, no exit criterion of any phase rests on it, and `handoffs` is still 9. The correction is a statement about which route a person may take, not a result about anyone's image.
+
+## Appended amendment A-24-02 (Phase 24, 2026-11-28): the D11 line is about a host with no operator image, not about this host
+
+**What was believed.** The `D11` section said "That is the state of this host", which reads as a status for the item rather than as a property of one machine. The item's status is `not-performed` because no hardware probe and no owner image have produced an answer; a host that happens to carry no image is a fact about that host.
+
+**What changed.** The sentence above now says it of any host with no operator image, and the reason it gives — the item is named, the procedure exists, and no image exists on that host to read — is unchanged in substance. The `SKIPPED owner-run: no operator images (D11)` line above it is a verbatim quotation of `tools/owner-run.sh:45` and is left alone: it was true when it was written and it is true now.
+
+**What did not change.** `D11` stays `not-performed` with `evidence: none`, `handoffs` is still 9, and no claim cites the row.
