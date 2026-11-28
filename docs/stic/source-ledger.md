@@ -157,7 +157,7 @@ asserted.
 
 ## K1 amendment (2026-11-27, appended — the paragraphs above are not edited)
 
-The six-class vocabulary was named before the search. Five classes yielded a candidate after 22 recorded queries across two programmatic identity endpoints; `trade-press-teardown` yielded none. K1's clause therefore fired and its consequence is binding: the milestone must not report an unbounded negative. The list is closed at nine candidates, the vocabulary stays at six, and no row was fabricated to reach it.
+The six-class vocabulary was named before the search. Five classes yielded a candidate after 28 recorded queries across two programmatic identity endpoints, 18 of them aimed at this one class; `trade-press-teardown` yielded none. K1's clause therefore fired and its consequence is binding: the milestone must not report an unbounded negative. The list is closed at nine candidates, the vocabulary stays at six, and no row was fabricated to reach it.
 
 `ORACLE-01` is accepted on its own text: every candidate carries a disposition, every candidate carries a rights row committed before any read, every question carries a pre-registered form, the second read is registered as a mechanism, the six committed `no` verdicts are the must-fail corpus, and the gate prints `sources-candidates=9 admissible=2` from this ledger file. What is not delivered is universal per-class coverage.
 

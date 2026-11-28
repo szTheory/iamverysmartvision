@@ -144,8 +144,8 @@ this class rather than a datasheet. Bytes were not obtained: `capture: reference
 the registry, `admissibility: unreachable` and `read_disposition: not-held` on the ledger row,
 `taken: nothing`.
 
-**Kill condition K1 — `trade-press-teardown` has no candidate row.** Twenty attempts (Q4, Q6–Q10, Q12,
-Q15–Q19, Q22–Q24, Q26) across the archive.org advanced-search endpoint produced no document whose
+**Kill condition K1 — `trade-press-teardown` has no candidate row.** Eighteen attempts (Q4, Q6–Q10, Q12,
+Q15–Q19, Q22–Q24, Q26–Q28) across the archive.org advanced-search endpoint produced no document whose
 identity names it as a trade-press teardown of the Intellivision. The nearest hits are magazine issues
 that merely mention the console (`electronic-games-1982-07`, the `magazine_rack` run) and Mattel's own
 catalogues; naming one of those as a `trade-press-teardown` candidate would be a classification the
@@ -397,7 +397,7 @@ table above records each one. This session added **two** more, both against
 | `patent` | 1 (`mattel-patent-graphics-de3248224`) | named through the Google Patents search endpoint, `unreachable` |
 | `application-note` | 1 (`gi-an-0505d-speech-chipset`) | named by Q14/Q25 (title carries `AN-0505D`), `unreachable` |
 | `part-number-cross-reference` | 1 (`tilton-intv-pinouts`) | already registered at `tier4-community`, `inadmissible-tier` / `read-refused` |
-| `trade-press-teardown` | **0** | 22 attempts (Q4, Q6–Q10, Q12, Q15–Q19, Q22–Q24, Q26–Q28) over two endpoints named no document whose identity is a period trade-press teardown of this console |
+| `trade-press-teardown` | **0** | 18 attempts (Q4, Q6–Q10, Q12, Q15–Q19, Q22–Q24, Q26–Q28) over two endpoints named no document whose identity is a period trade-press teardown of this console |
 
 **Per candidate, final state:** 9 rows, 7 keys each — `admissible` 2 (`gi-1980-catalog`,
 `gi-1982-catalog`, both already `capture: hashed` with a 64-hex digest and a `refs/` path at
