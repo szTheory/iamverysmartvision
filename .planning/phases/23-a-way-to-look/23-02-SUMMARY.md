@@ -75,7 +75,7 @@ metrics:
   tasks: 3
   files: 69
 actuals:
-  tokens: 36944
+  tokens: 36815
   tasks: 3
   commits: 3
   plan_head_before: 5471c3690b3d5f2ac4afd4292c2a048d08203db7
