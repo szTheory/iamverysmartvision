@@ -1,0 +1,17 @@
+# Owning plan 21-01: the known-good tree's freeze pin, one "<path> <sha256>" line per pinned ledger
+# file, taken over this tree's own bytes and recomputed on every gate run. Same eight-path
+# denominator as the real tree: plan 21-03 widened it with the forms page, the security audit
+# (SECURITY.md F-01, F-04) widened it again with the deciding-tier ceiling and the class vocabulary,
+# and plan 22-01 widened it to eight with the verdict record, its frozen copy and the second-read
+# instance. The source-ledger-drift overlay edits the record and the source-ledger-freeze-ids overlay
+# edits the frozen list, so each stand-in leaves exactly one of these lines stale. Every control that
+# replaces this file wholesale carries all eight lines, and its three 22-01 lines are the three below
+# byte for byte, because none of those overlays edits any of the three.
+data/sources/candidates.json c7c3b6856b1bd3b3f0cd6b8c01cda95679d3c47fc2436dc932d92b0b9f8443d6
+data/expected/source-candidates.ids b774cbf3e0880c539c15fa28386af9b0541e72081e420e1d5467ab1fdc1739cc
+docs/stic/source-forms.md c9e524506f79a96905c96d9cb9d4ee574439d27ac839f34d03865fe85bb7888e
+data/expected/source-deciding-tiers.ids 5fe4bb368af75fc3ce1298747fc5585f551670590121b192482f7270e59cca07
+data/expected/source-classes.ids 5bae197f84be95d08ca0f68df192ca5485e24f4707b9dea848eccf3df830e8be
+data/sources/verdict.json 1b69dc48c54fa92556daf1db9a42788db1683a5036bc85905e018fa240e993b3
+data/expected/source-verdict-rows.ids 2e602c4f8fc7a5f1be3e0bd1b7fe6ce9427430dd0e16898747a1b11d999cc4fc
+data/stic/second-reader.json d300f115c9c8c66f13543495576633aeb0d7af5f39590db185496606b727bc4d

@@ -50,7 +50,18 @@
 # the constructed CORRECT example -- one `prints-rule` row, so sources-stats.cmake derives
 # prints-rule=1 and passes, which is the proof the count is not pinned at zero by construction -- and
 # verdict-stat-underived doctors that same line to prints-rule=9 on a tree holding one, which is the
-# shape a literal in place of the arithmetic produces. selftests=45.
+# shape a literal in place of the arithmetic produces.
+# Plan 22-02 appends three more, on the same inventory and at no new directory (A2: the unit is the
+# inventory the harness reads, not the case). Each proves one limb of the second-read join on a tree
+# the harness builds itself: ledger-verdict-second-read-missing re-points the scratch reading row's
+# `second_read` at a row id the scratch inventory does not hold, ledger-verdict-second-read-count
+# gives that row two references against its one question, and
+# ledger-verdict-second-read-disagrees puts a `prints-rule` row on the scratch block's `yes` key and
+# flips the referenced reader row to `resolved` with the same here-document the tree already carries,
+# so the refusal names the field taken from the question list at the reference's own position. The
+# scratch reading row itself moved from `second_read: -` to `second_read: selftest-family` in the same
+# edit, because the join refuses a `-` on a row that is not `not-read` and the constructed CORRECT
+# tree must stay satisfiable. selftests=48.
 ledger-good
 ledger-empty-ids
 ledger-empty-classes
@@ -96,3 +107,6 @@ ledger-verdict-format
 ledger-second-read-stale
 verdict-prints-rule-stat
 verdict-stat-underived
+ledger-verdict-second-read-missing
+ledger-verdict-second-read-count
+ledger-verdict-second-read-disagrees

@@ -54,9 +54,15 @@
 #   a verdict row names that the committed verdict block does not carry),
 #   source-verdict-contradicts-record: <id>/<key> (a verdict row whose disposition the block's
 #   answer for that key cannot support), source-verdict-partial-upgrade: <id>/<key> (a `prints-rule`
-#   row on a key the block answers `partial`: a partial is never upgraded to a rule).
+#   row on a key the block answers `partial`: a partial is never upgraded to a rule),
+#   source-verdict-second-read-missing: <id>/<ref> (a reading row whose `second_read` reference is not
+#   a line of data/expected/stic-second-read-rows.ids, or a `-` on a row that is not `not-read`),
+#   source-verdict-second-read-count: <id> (a reading row whose reference count differs from its
+#   question count), source-verdict-second-read-disagrees: <id>/<key> (a `prints-rule` row whose
+#   reader row for that field is `resolved`: a disagreement blocks the rule for that field only).
 # Stats: ledger-ids=<ledger rows>/<frozen lines>, verdict-ids=<verdict rows>/<frozen verdict lines>,
 #   verdict-columns=<verdict rows whose disposition column was compared>/<verdict rows>,
+#   verdict-second-read=<references that resolved>/<references the reading rows carry>,
 #   ledger-freeze=<matched>/<required>,
 #   ledger-columns=<rows whose three columns were compared>/<ledger rows>,
 #   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7 (a word whose
@@ -258,10 +264,57 @@ endif()
 # is never upgraded to a rule.
 set(VREC "data/sources/verdict.json")
 set(VROWS "data/expected/source-verdict-rows.ids")
+# The second-read instance's row verdicts, read ONCE into a global property (22-02, VID-09). The join
+# below asks "is this reader row's verdict `agree`?" once per reference, and a file re-read per
+# reference would be one parse per question key. The cache is keyed on nothing else because each
+# invocation of this script has one ROOT: the scratch trees are separate processes.
+function(vr_reader_verdict out id)
+  get_property(isset GLOBAL PROPERTY "VR-READER-VERDICTS" SET)
+  if(NOT isset)
+    set(ids "")
+    set(vers "")
+    if(EXISTS "${ROOT}/data/stic/second-reader.json")
+      file(READ "${ROOT}/data/stic/second-reader.json" rdoc)
+      string(JSON rtyp ERROR_VARIABLE rerr TYPE "${rdoc}")
+      if("${rerr}" STREQUAL "NOTFOUND")
+        json_type(rt "${rdoc}" rows)
+        if(rt STREQUAL "ARRAY")
+          string(JSON rn LENGTH "${rdoc}" rows)
+          if(rn GREATER 0)
+            math(EXPR rlast "${rn} - 1")
+            foreach(j RANGE 0 ${rlast})
+              string(JSON rrec GET "${rdoc}" rows ${j})
+              json_type(jt "${rrec}" id)
+              json_type(vt "${rrec}" verdict)
+              if(jt STREQUAL "STRING" AND vt STREQUAL "STRING")
+                string(JSON rid GET "${rrec}" id)
+                string(JSON rv GET "${rrec}" verdict)
+                list(APPEND ids "${rid}")
+                list(APPEND vers "${rv}")
+              endif()
+            endforeach()
+          endif()
+        endif()
+      endif()
+    endif()
+    set_property(GLOBAL PROPERTY "VR-READER-VERDICTS" "${ids}")
+    set_property(GLOBAL PROPERTY "VR-READER-VERDICT-VALUES" "${vers}")
+  endif()
+  get_property(ids GLOBAL PROPERTY "VR-READER-VERDICTS")
+  get_property(vers GLOBAL PROPERTY "VR-READER-VERDICT-VALUES")
+  set(v "")
+  list(FIND ids "${id}" vi)
+  if(vi GREATER -1)
+    list(GET vers ${vi} v)
+  endif()
+  set(${out} "${v}" PARENT_SCOPE)
+endfunction()
+
 set(v_ids "")
 set(v_src "")
 set(v_question "")
 set(v_disp "")
+set(v_second "")
 set(verdict_ok TRUE)
 if(NOT EXISTS "${ROOT}/${VREC}")
   gate_fail(source-verdict-empty "${VREC}")
@@ -292,7 +345,7 @@ else()
             if(vit STREQUAL "STRING")
               string(JSON vid GET "${vrec}" id)
               list(APPEND v_ids "${vid}")
-              foreach(_k src_id question disposition)
+              foreach(_k src_id question disposition second_read)
                 set(_v "")
                 json_type(_kt "${vrec}" ${_k})
                 if(_kt STREQUAL "STRING")
@@ -302,8 +355,10 @@ else()
                   list(APPEND v_src "${_v}")
                 elseif(_k STREQUAL "question")
                   list(APPEND v_question "${_v}")
-                else()
+                elseif(_k STREQUAL "disposition")
                   list(APPEND v_disp "${_v}")
+                else()
+                  list(APPEND v_second "${_v}")
                 endif()
               endforeach()
             endif()
@@ -433,6 +488,82 @@ if(nvid GREATER 0)
     endforeach()
   endforeach()
 endif()
+# ---- the second-read join (22-02, VID-09, T-22-07 / T-22-08) --------------------------------
+# A verdict row that answers a question claims a second read checked it, and this join is what makes
+# that claim mechanical rather than declared: (1) every reference resolves to a row id in
+# data/stic/second-read-rows.ids, which is the second-read family's OWN one-column inventory -- the
+# kind already proves that inventory equals the instance's rows exactly, so one file is the reference
+# set and there is no second copy to drift; (2) the number of references equals the number of question
+# keys, so four questions checked by one row and one question checked by four rows are both refused;
+# (3) a `prints-rule` row's every reference must be `agree`, because a `resolved` reader row is a
+# disagreement and a disagreement blocks the rule for THAT field and for no other -- the clause is
+# scoped to `prints-rule` rows, so `not-printed`, `prints-partial` and `prints-other-part` rows are not
+# examined by it at all. The stat is the join's own arithmetic: a join that stops joining reads 0/8
+# instead of printing nothing and looking healthy.
+# The frozen 40-word/no-quotation bound belongs to `paraphrase` and is proved on constructed rows by
+# 22-01's two paraphrase cases, and the kind refuses a reading row that carries a paraphrase as
+# source-verdict-paraphrase; this join adds no second name for it. Every real row carries `-` there
+# because a `not-printed` row has nothing to paraphrase.
+set(SREAD "data/expected/stic-second-read-rows.ids")
+ledger_first_fields(sread_refs "${SREAD}")
+set(sr_joined 0)
+set(sr_refs 0)
+if(nvid GREATER 0)
+  foreach(i RANGE 0 ${vidlast})
+    list(GET v_ids ${i} vid)
+    list(GET v_question ${i} vq)
+    list(GET v_disp ${i} vd)
+    list(GET v_second ${i} vsr)
+    # A `not-read` row answered no question, so it is joined to nothing -- the same rule the question
+    # and contradiction joins apply.
+    if(vd STREQUAL "not-read")
+      continue()
+    endif()
+    set(qkeys "")
+    if(NOT vq STREQUAL "-" AND NOT vq STREQUAL "")
+      string(REPLACE "," ";" qkeys "${vq}")
+    endif()
+    set(srefs "")
+    if(NOT vsr STREQUAL "-" AND NOT vsr STREQUAL "")
+      string(REPLACE "," ";" srefs "${vsr}")
+    endif()
+    list(LENGTH qkeys nq)
+    list(LENGTH srefs nr)
+    # A `-` on a row that is not `not-read` is a reference to nothing, and is refused by the same
+    # token an unresolvable reference is: both say the reading row has no check behind it.
+    if(nr EQUAL 0)
+      gate_fail(source-verdict-second-read-missing "${vid}/-")
+    endif()
+    foreach(rf IN LISTS srefs)
+      math(EXPR sr_refs "${sr_refs} + 1")
+      if("${rf}" IN_LIST sread_refs)
+        math(EXPR sr_joined "${sr_joined} + 1")
+      else()
+        gate_fail(source-verdict-second-read-missing "${vid}/${rf}")
+      endif()
+    endforeach()
+    if(NOT nr EQUAL nq)
+      gate_fail(source-verdict-second-read-count "${vid}")
+    endif()
+    if(vd STREQUAL "prints-rule")
+      set(pos 0)
+      foreach(rf IN LISTS srefs)
+        vr_reader_verdict(rv "${rf}")
+        if(rv STREQUAL "resolved")
+          # The key is taken from the question list at the same position, so the finding names the
+          # field the disagreement is about and not the reader row alone.
+          set(qk "${rf}")
+          if(pos LESS nq)
+            list(GET qkeys ${pos} qk)
+          endif()
+          gate_fail(source-verdict-second-read-disagrees "${vid}/${qk}")
+        endif()
+        math(EXPR pos "${pos} + 1")
+      endforeach()
+    endif()
+  endforeach()
+endif()
+gate_stat(verdict-second-read "${sr_joined}/${sr_refs}")
 list(LENGTH vf_slug nvfrozen)
 gate_stat(verdict-ids "${nvid}/${nvfrozen}")
 gate_stat(verdict-columns "${nvcol}/${nvid}")
