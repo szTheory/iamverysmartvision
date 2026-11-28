@@ -399,6 +399,19 @@ after, as predicted.
 - No `cleared` disposition was written anywhere, and no page text, image, scan, OCR dump or quotation
   entered any tracked path.
 
+## Bookkeeping
+
+`ROADMAP.md`'s Phase 22 row moved from `3 plans` to `1/3 plans executed` with `22-01` checked, and
+`STATE.md` moved to `Plan: 2 of 3` with the two decisions above, one performance-metric row and the
+session line, all via `gsd_run` (`roadmap.update-plan-progress`, `state.advance-plan`,
+`state.record-metric`, `state.add-decision`, `state.record-session`). `state.advance-plan` refused
+until the plan position was written in the labelled form its parser reads (`Plan: 1 of 3`); the
+previous `Plan: Not started` is not one of the three shapes it accepts, which is why the tool reported
+`plan_position_unreadable`. `.planning/state.json` and `.planning/config.json` are left uncommitted as
+`EXEC-RULES.md` requires. `VID-09` is **not** flipped: it stays `Pending`, and its registry rows and
+`Complete` flip are 22-03's Task 2, in one commit, for the two-direction reason `important-gates.sh`
+imposes.
+
 ## PLAN COMPLETE
 
 **Counts that moved:** `controls` 412 → 413; `source-verdict-rows` absent → 9; `prints-rule` absent →
