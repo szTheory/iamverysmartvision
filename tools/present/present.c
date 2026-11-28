@@ -176,6 +176,46 @@ static int pr_parse_frames(const char *a, uint32_t *out)
 
 /* ---- the output policy ---- */
 
+/* Fills `detail` with `lead` followed by `path`, into at most `cap` bytes and never one byte past them.
+ * This is a BOUNDED WRITER, not a silenced warning: the four details that name a PR_PATH_MAX (4096) byte
+ * directory -- `cannot resolve the output directory ...`, `cannot open ...`, `cannot stat ...` -- write
+ * into a PR_DETAIL_MAX (320) byte line, and GCC 13's -Wformat-truncation is right that a `%s` of a 4096
+ * byte array into a 320 byte buffer may be cut. The cut is intended and reachable; what must not happen is
+ * an unbounded format writing past the line. Here the copy stops at the destination's own end, so the
+ * truncation is impossible to get wrong rather than merely unreported.
+ *
+ * The bytes produced are identical to those of the `snprintf(detail, cap, "<lead>%s", path)` it replaces:
+ * `lead` whole when it fits, then as much of `path` as the room before the terminating NUL allows, and a
+ * NUL always. The longest lead at the four sites is 36 bytes (`cannot resolve the output directory `), so a
+ * maximal path leaves 283 of its bytes in the line -- a detail line names the path, it does not have to
+ * carry the whole of it, and `pr_refuse` prints the one line whatever its length. `cap` is 0 is not a
+ * shape any caller has (every one passes sizeof a PR_DETAIL_MAX buffer) and is handled so the writer is
+ * total: no byte is written and the caller still holds a zero-length line. */
+static void pr_detail_lead_path(char *detail, size_t cap, const char *lead, const char *path)
+{
+  size_t leadlen;
+  size_t pathlen;
+  size_t room;
+
+  if (cap == 0u) {
+    return;
+  }
+  leadlen = strlen(lead);
+  if (leadlen > cap - 1u) {
+    leadlen = cap - 1u;
+  }
+  (void)memcpy(detail, lead, leadlen);
+  room = cap - 1u - leadlen;
+  pathlen = strlen(path);
+  if (pathlen > room) {
+    pathlen = room;
+  }
+  if (pathlen > 0u) {
+    (void)memcpy(detail + leadlen, path, pathlen);
+  }
+  detail[leadlen + pathlen] = '\0';
+}
+
 /* Fills dir with the parent component of out -- everything before its last `/`, `.` when the path carries
  * none, and `/` when the parent is the root -- and returns 0, or -1 when the path does not fit `cap`. One
  * implementation, because the containment decision and the create-time identity re-check must split the
@@ -227,7 +267,7 @@ static int pr_inside_tree(const char *out, char *parent, size_t pcap, char *deta
     return -1;
   }
   if (realpath(dir, phys) == NULL) {
-    (void)snprintf(detail, cap, "cannot resolve the output directory %s", dir);
+    pr_detail_lead_path(detail, cap, "cannot resolve the output directory ", dir);
     return -1;
   }
   if (strlen(phys) >= pcap) {
@@ -303,7 +343,7 @@ static int pr_check_output(const char *out, pr_out_target *t, char *detail, size
     t->dir_fd = open(t->dir_phys, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
   } while (t->dir_fd < 0 && errno == EINTR);
   if (t->dir_fd < 0) {
-    (void)snprintf(detail, cap, "cannot open the output directory %s", t->dir_phys);
+    pr_detail_lead_path(detail, cap, "cannot open the output directory ", t->dir_phys);
     return PR_OPEN_REFUSED_TREE;
   }
   return PR_OPEN_OK;
@@ -334,11 +374,11 @@ static int pr_create_at(const char *out, const pr_out_target *t, int *fd_out, ch
     return PR_OPEN_REFUSED_TREE;
   }
   if (realpath(dir, phys) == NULL) {
-    (void)snprintf(detail, cap, "cannot resolve the output directory %s", dir);
+    pr_detail_lead_path(detail, cap, "cannot resolve the output directory ", dir);
     return PR_OPEN_REFUSED_TREE;
   }
   if (stat(phys, &now) != 0) {
-    (void)snprintf(detail, cap, "cannot stat the output directory %s", phys);
+    pr_detail_lead_path(detail, cap, "cannot stat the output directory ", phys);
     return PR_OPEN_REFUSED_TREE;
   }
   if (now.st_dev != held.st_dev || now.st_ino != held.st_ino) {
