@@ -1,39 +1,85 @@
 ---
 phase: 22-decide-what-a-source-prints-or-close-the-list
-verified: 2026-11-28T06:09:29Z
+verified: 2026-11-28T07:09:03Z
 status: passed
 score: 16/16
-verified_head: ec622192b681e7985e2f83cb34ee08fa75dff691
+verified_head: 53ac79411dffc86ff97b0bb878120a74ff4264c0
 phase_baseline: dd440651bdcec2bf825b8c4250ab361570191bf5
 pre_phase_commit: 4f574391
 exit: "exit B — the list is closed, nothing was decided"
 exit_pair_printed: "admissible=2 prints-rule=0"
-re_verification: false
+re_verification: true
+verified_prior_head: ec622192b681e7985e2f83cb34ee08fa75dff691
 covered_files:
+  - .planning/STATE.md
   - .planning/phases/22-decide-what-a-source-prints-or-close-the-list/22-01-PLAN.md
   - .planning/phases/22-decide-what-a-source-prints-or-close-the-list/22-01-SUMMARY.md
   - .planning/phases/22-decide-what-a-source-prints-or-close-the-list/22-02-PLAN.md
   - .planning/phases/22-decide-what-a-source-prints-or-close-the-list/22-02-SUMMARY.md
   - .planning/phases/22-decide-what-a-source-prints-or-close-the-list/22-03-PLAN.md
   - .planning/phases/22-decide-what-a-source-prints-or-close-the-list/22-03-SUMMARY.md
+  - .planning/phases/22-decide-what-a-source-prints-or-close-the-list/SECURITY.md
+  - .planning/state.json
   - data/discrepancies.json
+  - data/expected/controls/discrepancies.ids
+  - data/expected/controls/important-gates.ids
+  - data/expected/controls/rights.ids
+  - data/expected/discrepancies-selftests.ids
+  - data/expected/exit-negative.ids
+  - data/expected/important-gates-count.ids
   - data/expected/important-gates.ids
   - data/expected/source-verdict-rows.ids
+  - data/expected/sources-selftests.ids
   - data/sources/verdict.json
   - data/stic/second-reader.json
   - docs/stic/reference-notes.md
   - docs/stic/second-reader-protocol.md
+  - tools/check/controls/_good/tree/data/discrepancies.json
+  - tools/check/controls/_good/tree/data/expected/discrepancies-selftests.ids
+  - tools/check/controls/_good/tree/data/expected/exit-negative.ids
+  - tools/check/controls/_good/tree/data/expected/important-gates-count.ids
+  - tools/check/controls/discrepancies-bad-resolver/overlay/data/discrepancies.json
+  - tools/check/controls/discrepancies-duplicate-id/overlay/data/discrepancies.json
+  - tools/check/controls/discrepancies-missing-c17/overlay/data/discrepancies.json
+  - tools/check/controls/discrepancies-open-without-ukdc/overlay/data/discrepancies.json
+  - tools/check/controls/discrepancies-resolved-without-page/overlay/data/discrepancies.json
+  - tools/check/controls/exit-negative-retracted/CHECK
+  - tools/check/controls/exit-negative-retracted/EXPECT
+  - tools/check/controls/exit-negative-retracted/FORBID
+  - tools/check/controls/exit-negative-retracted/overlay/data/discrepancies.json
+  - tools/check/controls/exit-negative-retracted/overlay/data/expected/d10-measurements.ids
+  - tools/check/controls/important-gates-bad-req-phase5/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/important-gates-bad-req-phase6/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/important-gates-count-stale/CHECK
+  - tools/check/controls/important-gates-count-stale/DEVIATION
+  - tools/check/controls/important-gates-count-stale/EXPECT
+  - tools/check/controls/important-gates-count-stale/FORBID
+  - tools/check/controls/important-gates-count-stale/overlay/data/expected/important-gates.ids
+  - tools/check/controls/important-gates-req-uncovered-phase5/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/important-gates-req-uncovered-phase6/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/important-gates-req-uncovered-phase7/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/important-gates-uncovered-gate/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/important-gates-unknown-id-phase5/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/important-gates-unknown-id-phase6/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/important-gates-unknown-id/overlay/data/expected/important-gates-count.ids
+  - tools/check/controls/rights-naming-ledger-pages/EXPECT
+  - tools/check/controls/rights-naming-ledger-pages/overlay/docs/stic/second-reader-protocol.md
+  - tools/check/exit-negative.cmake
   - tools/check/kinds/source-verdict.cmake
+  - tools/check/rights-lib.cmake
   - tools/check/schema/source-verdict.txt
   - tools/check/sources-ledger.cmake
   - tools/check/sources-stats.cmake
+  - tools/check/steps/discrepancies.sh
+  - tools/check/steps/important-gates.sh
   - tools/check/steps/sources.sh
-covered_digest: "v4:sha256:02ef97cae135fdaf9b7e8dafbfe8c2fd6279066242fb1ad4dfdaf48a8047edd8"
+covered_digest: "v4:sha256:e0060c8ad1afe41db0743a1c88d9626263ac4fa0ae07835b18e38ebca5aae817"
 behavior_unverified: 0
 overrides_applied: 0
-gaps:
+gaps_closed:  # moved from `gaps:` verbatim; not one word of either entry altered
   - truth: "GUARDRAILS-v0.5 §2.1 I5: the phase-boundary checkpoint recomputes the last-five medians, charges the priced addition and writes ONE line with exactly one of the three vocabulary words — at every boundary and at the close"
     status: failed
+    closed_by: "0d336067 — the gap-closure commit recorded in the body section '## Gap closure (appended 2026-11-28, commit 0d336067)' below"
     reason: "Phase 22 is a boundary and wrote no checkpoint line. `.planning/STATE.md`'s `### Phase-boundary cost checkpoints` section holds lines for Phase 17, 18, 19 and 21 and none for Phase 22; no file in the phase directory, and neither the ROADMAP `**Cost**` line nor `PROJECT.md`'s Phase 22 paragraph, carries `discharged-within-allowance`, `reprice` or `lever-required`. 22-03-SUMMARY.md states the omission deliberately: '`.planning/STATE.md`'s cost checkpoint was **not** touched (that is the milestone close's I5 line)'. I5's own wording is 'at every boundary AND at the close', so deferring the boundary line to the close is a deviation that no record argues. The arithmetic itself is present and correct (see the Cost Checkpoint section of this report); only the vocabulary word and its one-line record are missing."
     artifacts:
       - path: ".planning/STATE.md"
@@ -46,6 +92,7 @@ gaps:
       - "One Phase 22 line in `.planning/STATE.md`'s phase-boundary checkpoint section, in the Phase 17/18/19/21 shape: the recomputed window (cpu_s 388, build_s 37, gate_s 117 over runs 45850438592, 45850984597, 45965306684, 46025270573, 46025721444), the priced addition 0.66, the charge 2.27 carried forward, the cumulative 2.93 of 21, and the word `reprice` with its reason"
   - truth: "A debt row whose 'Milestone' column names Phase 22 is closed by Phase 22, or re-pointed and disclosed"
     status: failed
+    closed_by: "0d336067 — the gap-closure commit recorded in the body section '## Gap closure (appended 2026-11-28, commit 0d336067)' below"
     reason: "`.planning/STATE.md:764` carries `F-07 — W11.2's append-only rule has no mechanism … | Open (SECURITY.md F-07) | Security audit 2026-11-28 | Phase 22, the phase that first reads a disposition`. Phase 22 read dispositions (`data/sources/verdict.json` is nine disposition rows) and neither closed F-07 nor re-pointed the row: it still reads `Open` with `Phase 22` as its milestone, and no file in the phase directory mentions `F-07` at all (`grep -rn F-07` over the phase directory returns nothing). 22-03-SUMMARY.md's `## Stated gaps` lists two gaps plus one restated limit and F-07 is not among them, so this is an un-disclosed stale pointer rather than a disclosed deferral. Phase 21's `SECURITY.md` still lists F-07 as one of six open items, so the finding is genuinely still open and the row is genuinely stale."
     artifacts:
       - path: ".planning/STATE.md"
@@ -454,3 +501,141 @@ Every other figure this report quotes is unmoved: `steps=38/38`, `faults=238/238
 `sh tools/gate.sh` and `dash tools/gate.sh` end on the same `gate: PASS steps=38/38 controls=416/416
 … gates=160 lines=435` line; the full line, both shells' exit codes and the `run-controls.sh` line are
 recorded verbatim in `SECURITY.md`'s `## High findings closed`.
+
+## Re-verification at 53ac7941 (appended 2026-11-28T07:09:03Z)
+
+The report above was written at `ec622192` (`verified_head: ec622192b681e7985e2f83cb34ee08fa75dff691`).
+Eight commits landed after it — `0d336067` (the two record gaps closed), `5709f8ea` (the verification
+commit), the four security fixes `4c950ed4`, `a9cc7b1d`, `96d90a89`, `bff6e553`, their record commit
+`10c24d7f`, and `53ac7941` — which is why the report was stale. **The four review fixes
+(`00360d07` CR-01, `07cfb064` CR-02, `e816baf1` WR-01, `b741f2d8` WR-03) are ancestors of
+`ec622192`** and were already re-proved there by mutation; they are re-confirmed below rather than
+re-litigated. Nothing above is deleted or reworded.
+
+**One structural change, stated.** The frontmatter array `gaps:` — which still held two entries with
+`status: failed` while the file's `status` read `passed` and `score` read `16/16` — has been renamed
+`gaps_closed:` and each entry given a `closed_by:` line. **Neither entry's text was altered**: `truth`,
+`status: failed`, `reason`, `artifacts` and `missing` are byte-identical to what this report carried,
+and `status: failed` is kept because it is the historical finding. The appended
+`## Gap closure (appended 2026-11-28, commit 0d336067)` section below had already declared both closed;
+the key rename only stops the frontmatter from telling a machine the opposite of what the body says.
+`re_verification` is now `true` and `verified_prior_head` names `ec622192`.
+
+### The gate at HEAD, both shells, this session
+
+```
+sh   tools/gate.sh → rc 0, 85 s wall, zero `^-- FAIL ` lines
+dash tools/gate.sh → rc 0,        zero `^-- FAIL ` lines, summary line byte-identical (diff empty)
+```
+
+The `discrepancies` and `sources` blocks, verbatim from this run:
+
+```
+-- discrepancies pass discrepancies=110 pending-resolvers=20 open=101 d10-items=47 exit-negative=6/6 exit-negative-derived=110/20/101 discrepancies-selftest=2/2
+-- source-classes-uncovered: trade-press-teardown (candidates=0 rights=0)
+-- sources pass sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 source-verdict-rows=9 prints-rule=0 ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9 ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1 sources-selftest=55/55
+```
+
+and `-- important-gates pass gates=160 lines=435`, `-- files pass tracked=3032 binaries-listed=0
+rights-pinned=4/4`, `-- manifests pass manifests=11 effective-yes=8 effective-no=3 rights=20
+rights-cleared=1`. `tracked=3032` = `git ls-files | wc -l` with a clean worktree and zero
+untracked-not-ignored files. The full summary line is identical to the one `SECURITY.md`'s
+`## High findings closed` records, token for token.
+
+### The 16 must-haves, re-confirmed at HEAD
+
+| Group | Count | At HEAD | Recomputed evidence |
+|---|---|---|---|
+| ROADMAP SC1–SC5 | 5 | ✓ 5 verified | SC1: the pair recomputed from the two records — `data/sources/candidates.json` 9 rows / 2 `admissible`, `data/sources/verdict.json` 9 rows / 0 `prints-rule`, dispositions {`not-read` 7, `not-printed` 2}, admissibility {`unreachable` 6, `admissible` 2, `inadmissible-tier` 1} → `admissible=2 ∧ prints-rule=0` ⇒ Exit B, and both numbers are printed by `tools/check/sources-stats.cmake` from those two files and nowhere else. SC2: 9 verdict rows, 7 keys each, id set == candidate set == frozen-copy set; `verdict-ids=9/9 verdict-columns=9/9`; `verdict-second-read=8/8`; the `blinded` limit stands unchanged in `advisory:`. SC3: N/A (Exit B) — the Exit-A artefacts are still absent. SC4: `git diff --name-only dd44065..HEAD` over `data/profiles/`, `data/expected/ivsn-literals.ids`, `data/stic/rules.json`, `data/golden/`, `data/expected/pkg-install-files.ids` prints **nothing**; `data/expected/discrepancies.ids` prints nothing; the six resolver rows are all `open` with the `pending:` anchor kept and the dated append present; `claims=29 provisional=28` (29 rows, 28 `provisional` + 1 `established`). SC5: control `source-ledger-independence` unchanged; `steps=38/38 faults=238/238 goldens=29` on the gate line |
+| `VID-09` clauses V1–V9 | 9 | ✓ 9 verified | V1 the pair is derived and printed (above). V2/V7 the protected paths and `data/rights/`, `data/expected/rights.ids`, `docs/RIGHTS.md` are empty-diff against `dd44065`. V3/V4/V5 the six rows: `status: open` on all six, dated append present on all six, `pending:` anchor on all six, `discrepancies=110 pending-resolvers=20 open=101` unmoved, `D10-VID-08` still the only recorded resolver. V6 `claims=29 provisional=28`, nothing minted. V8 nine candidate rows, six distinct class lines, six separate discrepancy rows, none merged. V9 `ledger-verdict-partial-upgrade` case present and registered as `source-verdict-partial-upgrade mutant ledger-verdict-partial-upgrade VID-09`; `sources-selftest=55/55` |
+| GUARDRAILS §2.1 I5 — the boundary checkpoint line and its word | 1 | ✓ **1 verified — gap 1 closed** | `.planning/STATE.md:85-98` carries `**Phase 22 — `reprice`**`: window recomputed at `e3d7a77` from `.planning/ci-runs.tsv` (**122** data rows, this session), last five `cpu_s` 530, 368, 388, 369, 589 → median **388**; `build_s` 49, 35, 37, 35, 52 → **37**; `gate_s` 164, 115, 117, 115, 172 → **117**; over runs `45850438592`, `45850984597`, `45965306684`, `46025270573`, `46025721444` — the same window as Phase 21's, because no hosted run was added. The phase's 0.66 charged against the 2.27 carry-forward = **29.1 percent**, **2.13×** the frozen 0.310 line, cumulative **2.93 of 21**, word **`reprice`**, with the reason it is neither `discharged-within-allowance` nor `lever-required` written in the same line |
+| The project's debt-row obligation | 1 | ✓ **1 verified — gap 2 closed** | `.planning/STATE.md:780`: F-07's row now reads `Open (`SECURITY.md` F-07; re-pointed at Phase 22's close) | Security audit 2026-11-28 | **Phase 24's records pass**`, with the sentence recording *why* Phase 22 did not close it (a derived disposition join, not an append-only inventory). Re-pointed and disclosed, which is the obligation's second branch. `grep -rn F-07` over the phase directory now returns hits (`SECURITY.md` lists it among the four left open) |
+
+**Score: 16/16.** The two gaps this report opened are closed at `0d336067` and confirmed at HEAD;
+`behavior_unverified: 0`, `overrides_applied: 0`, `human_verification: []` — unchanged and still
+correct: the exit is arithmetic, no tier moved, and the second read's isolation is recorded as the
+single enforced-order pass it was, so there is no judgement for a person to make.
+
+### The four closed review findings, re-confirmed at HEAD
+
+| Finding | Claim | Present at HEAD | Stand-in at HEAD | Mutation this session |
+|---|---|---|---|---|
+| **CR-01** a `not-read` row cannot hide an admissible candidate | `source-verdict-candidate-disposition` joins the row's disposition to the candidate's `admissibility` + `read_disposition` | ✓ `tools/check/sources-ledger.cmake:509-519`, both directions, refused by name | ✓ cases `ledger-verdict-not-read-admissible`, `ledger-verdict-read-unreachable` | ✓ **re-proved** — mutation D |
+| **CR-02** `sources-stats.cmake`'s own pass line carries its four tokens | `sources-stats-token-missing` / `-underived` judge the file's own line | ✓ both tokens in the file | ✓ cases `sources-stats-token-missing`, `sources-stats-token-underived` (inventory = 55 unique arms) | presence + stand-in (the equivalent limb was mutated for Phase 21's F-03 above) |
+| **WR-01** `docs/stic/reference-notes.md` is inside the freeze pin | ninth `FREEZE_REQUIRED` path | ✓ named ninth in `sources-ledger.cmake:657-666`, pin line present, `ledger-freeze=9/9` | ✓ case `ledger-verdict-page-stale` | presence + stand-in |
+| **WR-03** a duplicate slug in the frozen verdict copy is refused | `source-verdict-duplicate` | ✓ token present | ✓ case `ledger-verdict-copy-duplicate`; `verdict-ids=9/9` | presence + stand-in |
+
+The eight deferred findings are unchanged: 8 rows at `.planning/STATE.md:800-807` (WR-02, WR-04,
+WR-05, WR-06, IN-01–IN-04), owner `the records-pass executor`, milestone `Phase 24's records pass`.
+The `advisory:` note that the brief under-counted them (eight, not six) still holds.
+
+### The four closed security findings, re-confirmed at HEAD
+
+| Finding | Claim | Present at HEAD | Stand-in at HEAD | Mutation this session |
+|---|---|---|---|---|
+| **F-01** the exit's bounded final negative is checkable | `tools/check/exit-negative.cmake` re-derives the three counts at the print site **and** compares the six rows to `data/expected/exit-negative.ids` with the dated append required | ✓ both limbs, four refusal tokens (`-count-missing`, `-count-underived`, `-status`, `-retracted`) plus two inventory tokens; `data/expected/exit-negative.ids` = 6 rows; the step merges `exit-negative=6/6 exit-negative-derived=110/20/101` | ✓ two in-step cases (`data/expected/discrepancies-selftests.ids`, 2/2 on the gate line) and control `exit-negative-retracted` | ✓ **re-proved** — mutation C |
+| **F-02** one disposition vocabulary, an unknown word refused | the schema's `match disposition` is gone; `VOCAB_DISP` in the join is the one list | ✓ `sources-ledger.cmake:453` and `:482-485`; `tools/check/schema/source-verdict.txt` keeps `req disposition STRING` and carries no `match` | ✓ case `ledger-verdict-disposition-vocab`; `sources-selftest=55/55` | presence + stand-in |
+| **F-04** the second-read protocol page is inside the refused-spelling scan | `docs/stic/second-reader-protocol.md` is in `rights_scan_naming`'s exact-page set (nine → ten) | ✓ `tools/check/rights-lib.cmake:425-428` names **ten** exact pages, the protocol page last; deliberately not a pin, with the reason in the comment | ✓ control `rights-naming-ledger-pages` gained a third overlay page and a third `EXPECT` | presence + stand-in |
+| **F-05** the registry's own count is compared to a named expectation | `gates`/`lines` compared to `data/expected/important-gates-count.ids` | ✓ `steps/important-gates.sh:240-301`, three refusal tokens; the real file reads `gates 160` / `lines 435`, which is exactly what the step prints | ✓ control `important-gates-count-stale` (+ `DEVIATION`), and eleven per-tree count files | ✓ **re-proved** — mutation F |
+
+### Mutations re-proving the two highest-value ones (both phases' highest-value pair)
+
+Every mutation ran on a `git archive HEAD` copy under `mktemp -d`, with the freeze pin re-taken where
+the exploit needs it, and every copy was removed.
+
+| # | Exploit | Result |
+|---|---|---|
+| **C** | Phase 22 F-01: `C81` `open` → `withdrawn`, nothing else changed | rc **1**; the kind still printed `-- discrepancy pass records=110 discrepancies=110 pending-resolvers=20 open=100 d10-items=47` — the count moved — and the status limb refused it by name: `-- FAIL exit-negative-status: C81 (withdrawn, expected open)`. The two limbs interlock: one edit moves the printed count **and** the inventory status, and each refuses it on its own |
+| **D** | Phase 22 CR-01: `gi-1980-catalog` (`admissible` + `read-allowed-local-cache`) flipped to `not-read` with its four reading fields cleared, its frozen-copy line moved to `not-read`, **and both pin lines re-taken** over the mutated bytes | rc **1**, `-- FAIL source-verdict-candidate-disposition: gi-1980-catalog (not-read on admissible + read-allowed-local-cache)` — the join is what refuses it, not the pin |
+| **F** | Phase 22 F-05: delete `source-verdict-empty mutant ledger-verdict-empty VID-09` from the registry, leaving the count expectation standing | rc **1**, `-- FAIL important-gates-count-stale: gates (printed 159, expected 160)` and `-- FAIL important-gates-count-stale: lines (printed 434, expected 435)` |
+
+Phase 21's two highest-value ones (F-03 the derived counts, F-01 the pinned tier ceiling) were
+re-proved the same way in that phase's report; see its `## Re-verification at 53ac7941`.
+
+### Counts, restated at HEAD
+
+The `## Counts moved by the post-audit fixes` section above is correct and its figures are re-confirmed
+here rather than edited: `controls` **416/416**, `gates`/`lines` **160/435**,
+`sources-selftest` **55/55**, `tracked`/`files`/`hygiene-files` **3032**, `scanned` **732**,
+`discrepancies-selftest` **2/2**, `exit-negative` **6/6**, `exit-negative-derived` **110/20/101**. All
+the figures that section lists as unmoved are unmoved and recomputed this session: `steps=38/38`,
+`faults=238/238`, `goldens=29`, `prefix-files=11`, `handoffs=9`, `claims=29`, `provisional=28`,
+`rights-pinned=4/4`, `rights-cleared=1`, `rights=20`, `discrepancies=110`, `open=101`,
+`pending-resolvers=20`, `sources-candidates=9`, `admissible=2`, `source-verdict-rows=9`,
+`prints-rule=0`, `ledger-freeze=9/9`, `ledger-vocab=7/7`, `classes-covered=5/6`, `corpus-no=6`,
+`forms=10`, `verdict-second-read=8/8`, `verdict-ids=9/9`, `verdict-columns=9/9`, `rights-joined=9`.
+The `VID-09` registry is **19 rows** over **15 distinct gate names** (14 rows over 12 names at `ec622192`; the four fixes added five rows over three new names: `exit-negative`, `important-gates-count`, `source-verdict-disposition-vocab`).
+
+One figure in `SECURITY.md`'s audit section is commit-scoped and is not a HEAD claim: the audit's own
+baseline reads `controls=414/414 … gates=157 lines=430 … sources-selftest=54/54`, which is the tree it
+audited; the `## High findings closed` section at the end of that file carries the post-fix line quoted
+above and matches this run token for token.
+
+### Closing facts
+
+- **Exit statement (Phase 22):** `exit B — the list is closed, nothing was decided` —
+  `.planning/PROJECT.md:60`, `.planning/ROADMAP.md`'s Phase 22 `**Exit**`,
+  `docs/stic/reference-notes.md:295-298` and all three SUMMARYs. The only `exit A —` strings are D-61's
+  vocabulary definition, `GUARDRAILS-v0.5`'s definition, and the plans' predicted-token tables.
+- **Printed pair (Phase 22):** `admissible=2` and `prints-rule=0`, derived by
+  `tools/check/sources-stats.cmake` from `data/sources/candidates.json` and `data/sources/verdict.json`
+  and from nowhere else; printed as `sources-candidates=9 admissible=2 source-verdict-rows=9
+  prints-rule=0` on the `sources` pass line every run.
+- **Boundary cost word (Phase 22):** `reprice`, **0.66** charged against the **2.27** carry-forward
+  Phase 21's checkpoint required it to price from — `.planning/STATE.md:85-98`, cumulative **2.93 of 21**.
+  This re-verification charges nothing: it adds no control, step, fault, golden, registry row or
+  selftest case, and every one of those tokens is unmoved.
+- **K1 bound:** the sentence "the negative is bounded to the five populated classes … `trade-press-teardown`
+  is the sixth and holds no candidate" is in **7** committed places at HEAD — the six
+  `data/discrepancies.json` resolver rows (recomputed: 6 rows carry it) and the appended section in
+  `docs/stic/reference-notes.md` (1). `data/expected/source-classes.ids` still holds exactly six class
+  lines and `trade-press-teardown` is the empty one, printed every run.
+
+### Findings carried, not re-litigated
+
+The four `advisory:` entries stand unchanged: WR-06's unstated referent (booked at
+`.planning/STATE.md:803`), SC2's `blinded` limit (disclosed; under Exit B no tier moves, so D-60's
+blind-read precondition is not engaged), `.planning/state.json`'s committed-vs-`left uncommitted`
+disagreement (still observable — `53ac7941` is another commit that touched it), and the brief's
+six-vs-eight deferred count (the ledger's eight is right). None blocks a must-have and none is scored.
+`human_verification` remains **empty**.

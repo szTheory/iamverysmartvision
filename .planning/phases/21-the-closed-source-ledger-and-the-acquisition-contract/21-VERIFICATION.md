@@ -1,12 +1,14 @@
 ---
 phase: 21-the-closed-source-ledger-and-the-acquisition-contract
-verified: 2026-11-28T04:12:07Z
+verified: 2026-11-28T07:09:03Z
+verified_head: 53ac79411dffc86ff97b0bb878120a74ff4264c0
 status: passed
 score: 18/18 must-haves verified
 covered_files:
   - .planning/PROJECT.md
   - .planning/REQUIREMENTS.md
   - .planning/ROADMAP.md
+  - .planning/STATE.md
   - .planning/ci-runs.tsv
   - .planning/phases/21-the-closed-source-ledger-and-the-acquisition-contract/21-01-PLAN.md
   - .planning/phases/21-the-closed-source-ledger-and-the-acquisition-contract/21-01-SUMMARY.md
@@ -14,6 +16,10 @@ covered_files:
   - .planning/phases/21-the-closed-source-ledger-and-the-acquisition-contract/21-02-SUMMARY.md
   - .planning/phases/21-the-closed-source-ledger-and-the-acquisition-contract/21-03-PLAN.md
   - .planning/phases/21-the-closed-source-ledger-and-the-acquisition-contract/21-03-SUMMARY.md
+  - .planning/phases/21-the-closed-source-ledger-and-the-acquisition-contract/21-VALIDATION.md
+  - .planning/phases/21-the-closed-source-ledger-and-the-acquisition-contract/SECURITY.md
+  - data/expected/controls/rights.ids
+  - data/expected/controls/source-ledger.ids
   - data/expected/important-gates.ids
   - data/expected/rights.ids
   - data/expected/source-candidates.ids
@@ -29,22 +35,43 @@ covered_files:
   - data/rights/gi-an-0505d-speech-chipset.json
   - data/rights/gi-ay8910-manual.json
   - data/rights/ifixit-2609-service-manual.json
+  - data/rights/libretro-abi.json
   - data/rights/mattel-2609-subassembly-service-1978.json
   - data/rights/mattel-patent-graphics-de3248224.json
   - data/rights/tilton-intv-pinouts.json
   - data/sources/candidates.json
   - data/stic/second-reader.json
+  - docs/RIGHTS.md
   - docs/stic/reference-notes.md
   - docs/stic/source-forms.md
   - docs/stic/source-ledger.md
+  - tools/check/controls/_good/tree/data/expected/source-ledger-freeze.ids
+  - tools/check/controls/_good/tree/data/rights/toy-reference-doc.json
+  - tools/check/controls/rights-cleared-basis/CHECK
+  - tools/check/controls/rights-cleared-basis/EXPECT
+  - tools/check/controls/rights-cleared-basis/FORBID
+  - tools/check/controls/rights-cleared-basis/overlay/data/rights/toy-owner-image.json
+  - tools/check/controls/rights-cleared-basis/overlay/data/rights/toy-reference-doc.json
+  - tools/check/controls/rights-naming-ledger-pages/CHECK
+  - tools/check/controls/rights-naming-ledger-pages/EXPECT
+  - tools/check/controls/rights-naming-ledger-pages/FORBID
+  - tools/check/controls/rights-naming-ledger-pages/overlay/docs/stic/source-forms.md
+  - tools/check/controls/rights-naming-ledger-pages/overlay/docs/stic/source-ledger.md
+  - tools/check/controls/source-ledger-drift/overlay/data/expected/source-ledger-freeze.ids
+  - tools/check/controls/source-ledger-independence/overlay/data/expected/source-ledger-freeze.ids
+  - tools/check/controls/source-ledger-rights/overlay/data/expected/source-ledger-freeze.ids
+  - tools/check/controls/source-verdict-contradicts/overlay/data/expected/source-ledger-freeze.ids
   - tools/check/kinds/second-reader-stic.cmake
   - tools/check/kinds/source-candidates.cmake
+  - tools/check/rights-lib.cmake
   - tools/check/schema/second-reader-stic.txt
   - tools/check/schema/source-candidates.txt
   - tools/check/sources-ledger.cmake
+  - tools/check/sources-stats.cmake
   - tools/check/steps/sources.sh
-covered_digest: "v4:sha256:d71d7ef6e053c1b28e53bcd5c3e95f089703b037035a49b30ef69f0cfdd69470"
+covered_digest: "v4:sha256:36ae4a6b3d8296660422f6a8439831330837775b306ab780f5a7944c3ecad832"
 behavior_unverified: 0
+human_verification: []
 overrides_applied: 2
 overrides:
   - must_have: "The class vocabulary names at least six document classes before the search, and every class has at least one candidate row"
@@ -546,3 +573,152 @@ reversal clause. `human_verification` is empty: nothing here needs a person.
 
 One correction to my own previous report, recomputed this session: the `ORACLE-01` registry is 31 rows
 over **20** distinct gate names, not the 13 I previously stated.
+
+## Re-verification at 53ac7941 (appended 2026-11-28T07:09:03Z)
+
+The report above was written at `bae50e6` with `verified: 2026-11-28T04:12:07Z` and carried no
+`verified_head`; four `fix(21):` security commits and their records (`2cb5b66a`, `74a3497e`,
+`f3d0960d`, `a16a4012`, `9586a66b`) plus Phase 21's boundary checkpoint (`4f574391`) landed after it,
+and Phase 22 then landed 28 more commits on top (`4f574391..HEAD`, `git rev-list --count` = 28). That is why the report was stale: **not one must-have moved, but
+six of the figures it quoted as evidence did** (`ledger-freeze` 3/3 → 9/9 over nine pinned paths,
+`sources-selftest` 26/26 → 55/55, `controls` 410 → 416, `gates`/`lines` 143/409 → 160/435,
+`stic-read-rows` 4/3/1 → 8/7/1, `tracked` 2962 → 3032). Nothing above is deleted or reworded; this
+section restates the evidence at HEAD and records the re-scoring.
+
+**Nothing was re-litigated that the new commits do not touch.** No commit after `bae50e6` edits
+`data/sources/candidates.json`, `data/expected/source-candidates.ids`, `data/expected/source-classes.ids`
+except by pinning it, `docs/stic/source-forms.md`, `docs/stic/reference-notes.md`,
+`data/expected/verdict-corpus.ids` or the six `no` answers. So SC2's unmet clause, `classes-covered=5/6`,
+`trade-press-teardown`'s emptiness, the D-66 reading, the attempt count (28 / 18) and both overrides are
+exactly as scored.
+
+### The gate at HEAD, both shells, this session
+
+```
+sh   tools/gate.sh → rc 0, 85 s wall, zero `^-- FAIL ` lines, last line S
+dash tools/gate.sh → rc 0,        zero `^-- FAIL ` lines, last line byte-identical to S (diff empty)
+```
+
+`grep -c '^-- FAIL ' ` over both logs returns **0**. The two lines containing the substring `-- FAIL`
+are again the `-- runner-selftest proof …` lines (`tools/check/steps/runner-selftest.sh`), printed with
+a non-collected prefix by design. The fresh summary line is
+
+```
+gate: PASS steps=38/38 controls=416/416 api-calls=19 api-statuses=15 api-rows=61 pinned-defines=120 cc=AppleClang c-presets=2 fault-runs=238 core-imports=7 purity-selftest=7/7 ctest-runs=2 ci-runs=121 ci-uses=2 ci-workflows=2 ci-summary-selftest=11/11 claims=29 provisional=28 handoffs=9 cp1610-rows=74 patterns=1024 unclaimed=0 ambiguous=0 coincidences=1 agree=71 resolved=3 vectors=412 source=291 policy=121 rows-pending=0 policies-pending=0 bus-figure-pages=35 blind-files=12 second-read=12/12 scanned=732 waived=0 discrepancies=110 pending-resolvers=20 open=101 d10-items=47 exit-negative=6/6 exit-negative-derived=110/20/101 discrepancies-selftest=2/2 faults=238/238 tracked=3032 binaries-listed=0 rights-pinned=4/4 terms=9 doc-files=66 profile-keys=155 goldens=29 reports=31 host-dependent=3 release-only=2 mode=tree hygiene-files=3032 history-commits=1 gates=160 lines=435 input-rows=31 input-policies=11 input-profile-fields=31 files=3032 listings=7 listing-words=1386 manifests=11 effective-yes=8 effective-no=3 rights=20 rights-cleared=1 literal-rows=80 views=2 dump-lines=160 prefix-files=11 archive=members public-symbols=19 defined=141 hdr-alone=10/10 consumer-lines=164 cxx-link=ok pkg-selftest=21/21 records=155 fields=155 unknown-fields=48 psg-rules=21 psg-vectors=120 psg-policies=12 release-selftest=13/13 runner-files=18 cases=14 sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 source-verdict-rows=9 prints-rule=0 ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9 ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1 sources-selftest=55/55 state-rows=88 state-cuts=18 tests-expected=5114 tests-executed=5108 tests-skipped=6 tests-missing=0 docs=67 claim-refs=27 stic-rules=67 stic-rows=64 video-frames=26 video-hash-ties=18 video-frame-pairs=9 tags=10 tiers=8
+```
+
+and the `sources` step's own block, unchanged in its one informational shortfall:
+
+```
+-- source-classes-uncovered: trade-press-teardown (candidates=0 rights=0)
+-- sources pass sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 source-verdict-rows=9
+   prints-rule=0 ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9
+   ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7
+   corpus-no=6 forms=10 stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1
+   sources-selftest=55/55
+```
+
+`tracked=3032` is `git ls-files | wc -l` = 3032 with `git ls-files --others --exclude-standard` = 0 and
+a clean worktree, so no figure above is an artefact of this report existing.
+
+### Every must-have re-confirmed at HEAD
+
+The 18-item set and both D-66 overrides are unchanged. Recomputed this session from the file that
+produces each figure:
+
+| # | Must-have | Status at HEAD | Recomputed evidence |
+|---|---|---|---|
+| SC1 | Frozen list, `candidates=<n>` header, printed counts, set equality both ways, every `SRC-` id resolving | ✓ VERIFIED (one recorded deviation, unchanged) | `data/expected/source-candidates.ids` = 9 data lines, header `candidates=9`; 17 registry ids in `data/sources.json`; **zero** unresolved `src_id` in the record and **zero** in the frozen list, and the two `src_id` sets are equal; the two `source-ledger-drift` directions and `source-ledger-rights-orphan` still stand in |
+| SC2 | Six classes named; **every** class has a candidate row | ✗ NOT MET as written → **PASSED (override) under D-66** (finding unchanged) | `data/expected/source-classes.ids` = 6 lines; recomputed from `data/sources/candidates.json` (9 rows): `datasheet` 4, `service-manual` 2, `patent` 1, `application-note` 1, `part-number-cross-reference` 1, **`trade-press-teardown` 0** → `classes-covered=5/6`. **Strengthened since the report:** the class vocabulary is now the *fifth* `FREEZE_REQUIRED` path (`SECURITY.md` F-04), so the denominator can no longer shrink unnoticed |
+| SC3 | A `data/rights/` row committed before the first page, `taken` says what the read will produce, three refusals by name | ✓ VERIFIED | all 9 candidate slugs have a row; each of the 9 is `owner-local-only`, `taken: "nothing"`, `tokens: []`; `git merge-base --is-ancestor acfd41f cfc4131` → 0 and `cfc4131` → `HEAD` → 0; the three refusals are unchanged |
+| SC4 | One pre-registered form per question with accept/reject, digest recomputed by the gate, second read registered, non-admissible reader refused | ✓ VERIFIED — **figure re-stated** | `docs/stic/source-forms.md`: 10 form lines, 10 **distinct** question keys, key set equal to the verdict block's 10 keys, every line carrying `accept=` and `reject=`. The digest is now recomputed over **nine** `FREEZE_REQUIRED` paths (`ledger-freeze=9/9`, up from 3/3), proven live by `ledger-form-stale`. Second read: `stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1` — up from 4/3/1 because Phase 22 appended four display-path rows; the mechanism is unchanged and the non-admissible refusal still has its two cases |
+| SC5 | Six `no` verdicts cannot be `prints-rule`; six refusals plus a `partial`; corpus pin fails on removal; `steps=38 faults=238 goldens=29 prefix-files=11 rights-pinned=4/4 claims=29` | ✓ VERIFIED | verdict block = 10 lines, **6** `no`; `data/expected/verdict-corpus.ids` = 6 lines, set-equal to the extracted `no` set; control `source-verdict-contradicts` unchanged. Invariants recomputed: `ls tools/check/steps/*.sh \| wc -l` = 38 · `awk '!/^#/ && NF' data/expected/faults/*.ids` = 238 · `git ls-files data/golden \| grep -cE '^data/golden/[^/]+$'` = 29 · `pkg-install-files.ids` = 11 · `rights-pinned.ids` = 4 · `claims.ids` = 29 with `data/claims.json` at 28 `provisional` + 1 `established` |
+| O1 | One candidate list frozen at the form commit | ✓ VERIFIED | the pin is now nine lines (`ledger-freeze=9/9`); the form commit is re-derived as `cfc413157cb26e31166ae2d75deb5ec3e3a88d7c` by `git log --diff-filter=A -- docs/stic/source-forms.md`, one sha, ancestor of `HEAD`, matching all three records |
+| O2 | One disposition per candidate in a closed vocabulary | ✓ VERIFIED | 9 rows, 9 distinct ids, exactly **7** keys each; `admissibility` = {`unreachable` 6, `admissible` 2, `inadmissible-tier` 1}, `read_disposition` = {`not-held` 6, `read-allowed-local-cache` 2, `read-refused` 1}; `ledger-vocab=7/7` and the denotations are now pinned by word (`VOCAB_PAIRS`, case `ledger-vocab-denotation`) |
+| O3 | One `data/rights/` row per **document class** before the first read | ⚠ PARTIAL on the per-class reading → **PASSED (override) under D-66** (unchanged) | per candidate 9/9 (`rights-joined=9`); per class 5/6, the same K1 fact as SC2 |
+| O4 | One form per question with its accept/reject shape written down | ✓ VERIFIED | 10 / 10 / key sets equal; `forms=10` |
+| O5 | The second-read protocol registered as a mechanism | ✓ VERIFIED — **figure re-stated** | `stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1` (was 4/3/1; Phase 22's four rows) |
+| O6 | The six committed `no` verdicts as the must-fail corpus | ✓ VERIFIED | `corpus-no=6`, set-equal both directions, three tokens with stand-ins |
+| O7 | The gate prints the two counts from the ledger file | ✓ VERIFIED — **strengthened** | `sources-candidates=9 admissible=2` is now printed by `tools/check/sources-stats.cmake`, which re-derives both from `data/sources/candidates.json` with its own reader and refuses `sources-stat-missing` / `sources-stat-underived`; re-proved by mutation below |
+| O8 | A row added and a row deleted after the freeze each fail for their own reason | ✓ VERIFIED | `source-ledger-id-extra` / `source-ledger-id-missing`, one overlay, two EXPECT lines, FORBID on the freeze token |
+| O9 | A `prints-rule` over a committed `no` page reading is refused | ✓ VERIFIED | `verdict-contradicts-record`, six times, one per corpus member |
+| C1 | The tree is in exactly one of the two literal exits | ✓ VERIFIED | `.planning/PROJECT.md:54`, `.planning/ROADMAP.md` and `21-01/21-02/21-03-SUMMARY.md` carry `exit B — the list is closed, nothing was decided`; the only Exit A strings are the vocabulary definition and the plans' predicted-token tables |
+| C2 | No page opened, no `cleared` row added | ✓ VERIFIED | 20 rights rows; exactly **1** `cleared` (`libretro-abi`, pre-existing, `rights-cleared=1` unmoved). **Changed since the report:** F-02's fix added `basis: "D-48"` to that row and `D-48` is a row of `.planning/PROJECT.md`'s decision table (line 383) — the fix strengthened the row, it did not clear a second one. No page/image artifact in the phase diff; `git ls-files refs` = 0 |
+| C3 | The gate passes from a clean results directory | ✓ VERIFIED | `sh` rc 0 / `dash` rc 0, `steps=38/38 controls=416/416`, zero `^-- FAIL ` lines, byte-identical summary lines |
+| C4 | Record integrity: acceptance and every stated count agree with the files | ✓ VERIFIED — **figure re-stated** | `.planning/PROJECT.md:52-59` still states `ORACLE-01` accepted `Complete` under D-66 with K1 recorded and the bounded-negative obligation named; `REQUIREMENTS.md:162` = `Complete`; the `ORACLE-01` registry is now **38 rows over 23 distinct gate names** (was 31/20, because the four fixes and their records registered seven rows over three new gate names); the attempt count is still 28 / 18, recomputed from `21-01-SUMMARY.md`'s table |
+
+**Score unchanged: 18/18** (16 direct, 2 under the recorded D-66 override). `behavior_unverified: 0` —
+still no state transition or cancellation/cleanup/ordering invariant in this phase's must-haves.
+
+### The four closed highs, re-confirmed at HEAD, each with its stand-in
+
+| Finding | Claim | Present at HEAD | Stand-in present | Re-proved by mutation this session |
+|---|---|---|---|---|
+| **F-01** the deciding-tier ceiling is inside the freeze pin | `data/expected/source-deciding-tiers.ids` is the **fourth** `FREEZE_REQUIRED` path | ✓ `tools/check/sources-ledger.cmake:657-666` names nine paths, the ceiling fourth; the pin file carries its line | ✓ case `ledger-tier-ceiling-stale` in `data/expected/sources-selftests.ids`, arm in `steps/sources.sh` | ✓ **yes** — see mutation A |
+| **F-02** a `cleared` row needs a recorded basis | `rights-cleared-unexplained` fires when a `cleared` row names no basis or a basis nobody recorded | ✓ `tools/check/rights-lib.cmake:239`; `basis` is an optional grammar key; `libretro-abi` carries `basis: D-48` | ✓ control `rights-cleared-basis` (`CHECK/EXPECT/FORBID` + two overlay rows, both branches) | ✓ **yes** — see mutation E |
+| **F-03** the two ledger counts are derived at the print site | `tools/check/sources-stats.cmake` re-derives both and refuses a missing or underived token, including on its **own** line | ✓ file exists, 4 tokens, 4 refusal tokens; `steps/sources.sh` prints its derivation | ✓ cases `ledger-stat-missing`, `ledger-stat-underived`, `sources-stats-token-missing`, `sources-stats-token-underived` | ✓ **yes** — see mutation B, both limbs |
+| **F-04** the class vocabulary is inside the freeze pin | `data/expected/source-classes.ids` is the **fifth** `FREEZE_REQUIRED` path | ✓ same block; pin line present | ✓ case `ledger-class-vocab-stale` | not mutated (same mechanism as F-01, re-proved there) |
+
+The four "also closed" items are present too: `VOCAB_PAIRS` pins the seven W11.3 denotations by word
+(`sources-ledger.cmake:1003-1065`, token `source-ledger-vocab-denotation`, case
+`ledger-vocab-denotation`); `source-candidates-class mutant ledger-class-unknown ORACLE-01` is a
+registry row; and `rights_scan_naming`'s page set is **ten** exact pages, `docs/stic/source-ledger.md`
+and `docs/stic/source-forms.md` included, with control `rights-naming-ledger-pages` carrying a third
+overlay page (Phase 22's F-04 added `docs/stic/second-reader-protocol.md`).
+
+### Mutations re-proving them (all on `git archive HEAD` copies under `mktemp -d`, each removed)
+
+| # | Exploit | Command shape | Result |
+|---|---|---|---|
+| A | F-01: append `tier4-community` to the ceiling, then run the step | `printf 'tier4-community\n' >> data/expected/source-deciding-tiers.ids; ROOT=. CHECK_DIR=tools/check FILELIST=… sh tools/check/steps/sources.sh` | rc **1**, `-- FAIL source-ledger-freeze-stale: data/expected/source-deciding-tiers.ids` |
+| B | F-03: `gate_stat(admissible "${k}")` → `gate_stat(admissible "3")` (the record holds 2) | same step | rc **1**, `-- FAIL sources-stat-underived: admissible (printed 3, ledger 2)` |
+| B′ | F-03: the `gate_stat(admissible …)` call deleted | same step | rc **1**, `-- FAIL sources-stat-missing: admissible` |
+| E | F-02: `gi-1980-catalog` `owner-local-only` → `cleared`, no basis added | `… sh tools/check/steps/manifests.sh` | rc **1**, `-- FAIL rights-cleared-unexplained: gi-1980-catalog` |
+
+B′ also prints `sources-selftest-ledger-good: the constructed correct tree did not pass`, which is the
+liveness guard firing: the same deletion breaks the constructed correct tree, so it cannot pass unseen.
+
+### Figures in this report that the new commits moved, and why
+
+Every one is a *strengthening*, not a withdrawal; the verdicts above are unchanged.
+
+| Figure | Above | At HEAD | Cause |
+|---|---|---|---|
+| `ledger-freeze` | 3/3 | **9/9** | F-01 + F-04 (five), then Phase 22's three record paths and WR-01's ninth |
+| `sources-selftest` | 26/26 | **55/55** | 29 appended cases across the fixes and Phase 22; inventory = 55 data lines = 55 unique arms (61 arms, 6 appear twice) |
+| `controls` | 410/410 | **416/416** | six new control directories across both phases |
+| `gates` / `lines` | 143 / 409 | **160 / 435** | +26 registry rows over +17 distinct gate names across both phases; the four Phase 21 fixes alone added 7 rows over 3 new names |
+| `ORACLE-01` rows / names | 31 / 20 | **38 / 23** | the four fixes added 7 rows over 3 new gate names (`rights-cleared`, `source-candidates-class`, `sources-derived-stats`); the denotation row landed under the existing `source-ledger-vocab` |
+| `stic-read-rows` / `agree` / `resolved` | 4 / 3 / 1 | **8 / 7 / 1** | Phase 22's four display-path reader rows |
+| `scanned` | 726 | **732** | six new in-scope files: `data/sources/verdict.json`, `data/expected/source-verdict-rows.ids`, `data/expected/controls/source-verdict.ids`, `data/expected/discrepancies-selftests.ids`, `data/expected/exit-negative.ids`, `data/expected/important-gates-count.ids` (the naming-scan widenings added no file: both pages already existed) |
+| `tracked` / `files` / `hygiene-files` | 2962 | **3032** | 70 new files across both phases' fixes and records |
+| new tokens | — | `exit-negative=6/6`, `exit-negative-derived=110/20/101`, `discrepancies-selftest=2/2` | Phase 22's F-01 |
+
+`.planning/STATE.md:773-778` records the same closures and still says `ledger-freeze=5/5` for G-01/G-02:
+that is the figure **at the Phase 21 fix commit**, and at HEAD the same denominator is nine. Both are
+true of the commits they name; neither is a defect.
+
+### Closing facts
+
+- **Exit statement (Phase 21):** `exit B — the list is closed, nothing was decided` — `.planning/PROJECT.md:54`,
+  `.planning/ROADMAP.md`'s Phase 21 `**Exit**`, and all three SUMMARYs. The only Exit A strings in the
+  tree are D-61's vocabulary definition and the plans' predicted-token tables.
+- **Printed pair (Phase 21):** `sources-candidates=9 admissible=2` with `classes-covered=5/6` and
+  `trade-press-teardown` named as the uncovered class, printed every run by the `sources` step; the
+  boundary's claim pair is `claims=29 provisional=28`, both recomputed from `data/claims.json`
+  (29 rows, 28 `provisional` + 1 `established`).
+- **Boundary cost word (Phase 21):** `reprice`, **2.27** charged against the 21 hosted cpu-s allowance —
+  `.planning/STATE.md:68-83`, window `cpu_s` 388 / `build_s` 37 / `gate_s` 117 over runs
+  `45850438592`, `45850984597`, `45965306684`, `46025270573`, `46025721444`. The word is unchanged and
+  this re-verification charges nothing: no control, step, fault, golden or selftest case was added, and
+  `steps=38/38`, `controls=416/416`, `faults=238/238` and `goldens=29` are all unmoved by it.
+
+### Findings carried, not re-litigated
+
+The three ℹ️ Info rows in the Anti-patterns table above stand unchanged and still block nothing: the
+`seven rows` prose at `docs/stic/source-ledger.md:67` (re-read at HEAD, still six `not-held` rows
+against seven documents whose bytes were never obtained — cosmetic, no mechanism reads it), the
+one-commit-off provenance at `21-03-SUMMARY.md:199-201`, and `ROADMAP.md:326-328`'s commit-scoped
+`gates=133 lines=389`, which still recomputes exactly for `40fa551`. The two `advisory:` entries are
+unchanged. `human_verification` remains **empty**: nothing here needs a person, and the only human
+decision in play (D-66) is already recorded with its acceptor, its date and its reversal clause.
