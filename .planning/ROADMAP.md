@@ -411,7 +411,10 @@ single refusal.
      hold, and the claim count is unchanged from the exit the tree is in (`29`/`28`
      on Exit B, `30`/`29` on Exit A).
 **Plans**: 2 plans
+**Wave 1**
 - [ ] 23-01-PLAN.md - wave 1: freeze `docs/presenting.md` alone, with the ancestry proof
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 23-02-PLAN.md - wave 2, three commits: the rights row before any byte, then the tool `ivs-present`
   with its sources list, its two build-only proofs and one process id, then the five remaining
   `runner-process.present.*` ids, the three `present` registry rows and the `TOOL-10` flip with the toy
