@@ -7,28 +7,26 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
-## [0.4.0]
+## [0.5.0]
 
-Pre-release of a deterministic, headless machine core, its installed package and its build-only inspection instrument for the profile `intv-2609-ntsc-family-p1`; nothing downloadable executes a program, and a person builds the emulator from the source archive.
-This section is the pre-release of the exact commit tagged v0.4.0; the release's own date is on the releases page.
+Pre-release of a deterministic, headless machine core, its installed package, its build-only inspection instrument and its build-only presentation limb for the profile `intv-2609-ntsc-family-p1`; nothing downloadable executes a program, and a person builds the emulator from the source archive.
+This section is the pre-release of the exact commit tagged v0.5.0; the release's own date is on the releases page.
 
 ### What this release adds
 
-- **A cost window that is measured rather than quoted.** The hosted run window is recomputed by arithmetic from the committed run log at each plan's own start commit before anything is priced, and every phase boundary records exactly one checkpoint token. Three `reprice` checkpoints and one `discharged-within-allowance` were recorded this milestone, and no lever was invented to explain a runner event.
-- **The write side of the container format, documented.** `docs/formats/ivsc-v1.md` carries the eight typed refusal tokens of the wrap tool, in the append-only inventory's order, and one committed test id guards the join between the tool that writes a container and the shim that consumes it.
-- **An inspection instrument, and it is build-only.** `ivs-inspect` offers `trace`, `break`, `dis` and `step` over seams the core already exposed; it is never installed, it is outside the eleven-path prefix, and its output is an operator-local, rights-bearing artifact refused inside the work tree except under `refs/`. Its contract was frozen in `docs/inspection.md` before any code existed, and every later correction is a dated amendment rather than an edit.
-- **A reconciled trace, not a second report.** The instrument's cycle-stamped access trace reconciles with the runner's own report: the records are non-empty, their ticks are non-decreasing and not all equal, the last record's tick equals the report's own step end, and all nine digest lines are byte-identical to the same scenario run untraced. Breakpoints are asserted as a hit and a non-hit pair, and disassembly round-trips through the assembler.
-- **The four rival display-path rules separated, and the honest exit taken.** Four authored guests, swept as sixteen parameter rows, are diagonal: each moves under its own field and no other. Because a diagonal shows the rules separable while an engine agreeing with its own table is not an oracle, the record takes the second exit - the default is unchanged, the observation is appended, and the rivals are named. The field stays `unknown-default-chosen`.
-- **A hardware question written as a packet, not a wish.** The `D10-VID-08` handoff row names the exact trace lines a physical probe must contradict, with its disposition `not-performed` and its evidence `none`. No claim cites it, and no phase of this milestone required it to be answered.
-- **The release-decision line, recomputed.** Every clause is re-derived from a freshly built archive rather than quoted from an earlier record.
+- **The closed source ledger, with one disposition per candidate.** Every candidate the source list carried now has a recorded reading disposition in `data/sources/verdict.json`, and the closed list prints its own size: `sources-candidates=9`, `admissible=2`, `classes-covered=5/6`. The sixth class, `trade-press-teardown`, holds no candidate - the negative is bounded to the five populated classes and says so instead of inventing a row to reach six.
+- **A bounded final negative that retires six resolvers and closes no discrepancy.** Six source resolvers are retired with one appended dated sentence each and keep their `open` status, so `discrepancies=110`, `pending-resolvers=20` and `open=101` are where they were: a count going down is not evidence, and the gate now refuses a row whose status moved or whose sentence was retracted in place. The exit is `exit B — the list is closed, nothing was decided`, and the milestone mints no claim.
+- **A build-only presentation limb, and it is never installed or shipped.** `ivs-present` writes at most two files the operator names, outside the work tree or under the ignored `refs/`; it has no install rule, it is not an archive member, and both absences are gate cases rather than prose (`present-absent` in `pkg-install`, `present-unlisted-member` in `release-assets`). It presents nothing by itself: a picture or a sound written through it is judged by the person who reads those files.
+- **A clean-state limb that names its paths instead of walking the tree.** The `hygiene` step counts three named root paths from an inventory file, fires by name on a planted FIFO, and prints its own selftest count; a directory walk over the root would hang on the very defect the limb exists to find. The three inherited root paths this milestone found are removed, and their before-state is on the close record.
+- **The container gate restored as a phase exit, with its evidence kept.** The Ubuntu 24.04 container gate ran under one `ivs-` name for its container, image and volume, its log was copied before any other command ran, and the four `-Werror=format-truncation` sites its first run found were bounded by construction rather than silenced by a flag. No `ivs-` container, image or volume remains.
 
 ### What this release does not claim
 
-It contains no EXEC, GROM or commercial cartridge, and it asserts nothing about what any of them would do on this core. The display-path default is unchanged and its field remains `unknown-default-chosen`: the milestone separated the rival rules but did not decide one, and an observation is not a hardware probe. No claim reaches the `measured-hardware` tier, which needs a physical measurement this project has not made. [nc]
+It contains no EXEC, GROM or commercial cartridge, and it asserts nothing about what any of them would do on this core. The display-path field stays `unknown-default-chosen`: the milestone closed the candidate list and decided nothing, so no claim reaches the `measured-hardware` tier, which needs a physical measurement this project has not made. [nc]
 
 ### Rights
 
-No EXEC, GROM, MTE-201 image, commercial ROM, manual or overlay is included, redistributed or required by any check. The operator's own files stay on the operator's machine, and the instrument's output is never committed.
+No EXEC, GROM, MTE-201 image, commercial ROM, manual or overlay is included, redistributed or required by any check. The operator's own files stay on the operator's machine, and the instrument's and the limb's outputs are never committed.
 iamverysmartvision is not affiliated with or endorsed by Mattel, Intellivision Entertainment, Atari or any other rights holder.
 "Intellivision" and related names are trademarks of their respective owners.
 
@@ -68,6 +66,30 @@ iamverysmartvision is not affiliated with or endorsed by Mattel, Intellivision E
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
 
+## [0.4.0]
+
+Pre-release of a deterministic, headless machine core, its installed package and its build-only inspection instrument for the profile `intv-2609-ntsc-family-p1`; nothing downloadable executes a program, and a person builds the emulator from the source archive.
+This section is the pre-release of the exact commit tagged v0.4.0; the release's own date is on the releases page.
+
+### What this release adds
+
+- **A cost window that is measured rather than quoted.** The hosted run window is recomputed by arithmetic from the committed run log at each plan's own start commit before anything is priced, and every phase boundary records exactly one checkpoint token. Three `reprice` checkpoints and one `discharged-within-allowance` were recorded this milestone, and no lever was invented to explain a runner event.
+- **The write side of the container format, documented.** `docs/formats/ivsc-v1.md` carries the eight typed refusal tokens of the wrap tool, in the append-only inventory's order, and one committed test id guards the join between the tool that writes a container and the shim that consumes it.
+- **An inspection instrument, and it is build-only.** `ivs-inspect` offers `trace`, `break`, `dis` and `step` over seams the core already exposed; it is never installed, it is outside the eleven-path prefix, and its output is an operator-local, rights-bearing artifact refused inside the work tree except under `refs/`. Its contract was frozen in `docs/inspection.md` before any code existed, and every later correction is a dated amendment rather than an edit.
+- **A reconciled trace, not a second report.** The instrument's cycle-stamped access trace reconciles with the runner's own report: the records are non-empty, their ticks are non-decreasing and not all equal, the last record's tick equals the report's own step end, and all nine digest lines are byte-identical to the same scenario run untraced. Breakpoints are asserted as a hit and a non-hit pair, and disassembly round-trips through the assembler.
+- **The four rival display-path rules separated, and the honest exit taken.** Four authored guests, swept as sixteen parameter rows, are diagonal: each moves under its own field and no other. Because a diagonal shows the rules separable while an engine agreeing with its own table is not an oracle, the record takes the second exit - the default is unchanged, the observation is appended, and the rivals are named. The field stays `unknown-default-chosen`.
+- **A hardware question written as a packet, not a wish.** The `D10-VID-08` handoff row names the exact trace lines a physical probe must contradict, with its disposition `not-performed` and its evidence `none`. No claim cites it, and no phase of this milestone required it to be answered.
+- **The release-decision line, recomputed.** Every clause is re-derived from a freshly built archive rather than quoted from an earlier record.
+
+### What this release does not claim
+
+It contains no EXEC, GROM or commercial cartridge, and it asserts nothing about what any of them would do on this core. The display-path default is unchanged and its field remains `unknown-default-chosen`: the milestone separated the rival rules but did not decide one, and an observation is not a hardware probe. No claim reaches the `measured-hardware` tier, which needs a physical measurement this project has not made. [nc]
+
+### Rights
+
+No EXEC, GROM, MTE-201 image, commercial ROM, manual or overlay is included, redistributed or required by any check. The operator's own files stay on the operator's machine, and the instrument's output is never committed.
+iamverysmartvision is not affiliated with or endorsed by Mattel, Intellivision Entertainment, Atari or any other rights holder.
+"Intellivision" and related names are trademarks of their respective owners.
 ## [0.3.0]
 
 Pre-release of a deterministic, headless machine core and its installed package for the profile `intv-2609-ntsc-family-p1`; nothing downloadable executes a program, and a person builds the emulator from the source archive.
