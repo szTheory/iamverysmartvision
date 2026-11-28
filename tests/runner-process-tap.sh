@@ -3789,6 +3789,264 @@ else
 fi
 result runner-process.present.neg.present-output-tree
 
+# runner-process.present.neg.present-output-exists: an existing file OUTSIDE the work tree is refused, and the
+# refused invocation leaves it byte-identical - a writer that truncated first cannot pass on its exit status
+# alone, which is why the file is copied to a `.before` sibling and compared - while a path that does not exist
+# is created. The dangling-symlink limb is the third answer the page names: `lstat` is what makes a link a path
+# that exists rather than its target, so a link to nothing is a refusal and never a create.
+: > "$tmp/why"
+ok=1
+if [ -z "$present" ]; then
+  ok=0; why present-missing 'the tenth argument (ivs_present) is missing: the exists refusal cannot be run'
+else
+  mkdir -p "$tmp/pr" || exit 1
+  or_img "$tmp/pr/e.bin" 8192
+  or_img "$tmp/pr/g.bin" 2048
+  pr_run() {
+    _pn=$1; _pc=$2; _pg=$3; shift 3
+    run_one "$tmp" "pr-$_pn" env "CI=$_pc" "GITHUB_ACTIONS=$_pg" "TMPDIR=$tmp/pr" "$present" "$@"
+  }
+  rm -f "$tmp/pr/exists.ppm" "$tmp/pr/exists.ppm.before" "$tmp/pr/fresh.ppm" "$tmp/pr/fresh.wav" \
+    "$tmp/pr/dangling.ppm" "$tmp/pr/nowhere.ppm"
+  printf 'keep this file\n' > "$tmp/pr/exists.ppm"
+  cp "$tmp/pr/exists.ppm" "$tmp/pr/exists.ppm.before" || exit 1
+  pr_run exists '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$tmp/pr/exists.ppm" --audio-out "$tmp/pr/exists.wav"
+  [ "$rc" -eq 1 ] || { ok=0; why output-exists "the existing-path run exited $rc, expected 1"; }
+  [ ! -s "$tmp/runs/pr-exists.out" ] || { ok=0; why output-exists 'the existing-path run printed on stdout'; }
+  grep -q -F -e 'ivs-present: present-output-exists: ' "$tmp/runs/pr-exists.err" \
+    || { ok=0; why output-exists "the existing-path run did not refuse with the exists token: $(sed -n '1p' "$tmp/runs/pr-exists.err")"; }
+  cmp -s "$tmp/pr/exists.ppm" "$tmp/pr/exists.ppm.before" \
+    || { ok=0; why output-exists 'the refused run changed the file it refused to overwrite'; }
+  [ ! -e "$tmp/pr/exists.wav" ] || { ok=0; why output-exists 'the refused run created the sound it never reached'; }
+  pr_run fresh '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$tmp/pr/fresh.ppm" --audio-out "$tmp/pr/fresh.wav"
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] \
+    || { ok=0; why output-exists "a path that did not exist exited $rc (hung $hung): $(sed -n '1p' "$tmp/runs/pr-fresh.err")"; }
+  [ -s "$tmp/pr/fresh.ppm" ] || { ok=0; why output-exists 'a path that did not exist was not created'; }
+  [ -s "$tmp/pr/fresh.wav" ] || { ok=0; why output-exists 'the fresh sound path was not created'; }
+  ln -s "$tmp/pr/nowhere.ppm" "$tmp/pr/dangling.ppm" || exit 1
+  pr_run dangling '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$tmp/pr/dangling.ppm" --audio-out "$tmp/pr/dangling.wav"
+  [ "$rc" -eq 1 ] || { ok=0; why output-exists "the dangling-symlink run exited $rc, expected 1"; }
+  grep -q -F -e 'ivs-present: present-output-exists: ' "$tmp/runs/pr-dangling.err" \
+    || { ok=0; why output-exists "a dangling symlink was not refused as a path that exists: $(sed -n '1p' "$tmp/runs/pr-dangling.err")"; }
+  [ ! -e "$tmp/pr/nowhere.ppm" ] || { ok=0; why output-exists 'the dangling-symlink run created its target'; }
+  rm -f "$tmp/pr/exists.ppm" "$tmp/pr/exists.ppm.before" "$tmp/pr/fresh.ppm" "$tmp/pr/fresh.wav" \
+    "$tmp/pr/dangling.ppm" "$tmp/pr/dangling.wav" "$tmp/pr/nowhere.ppm"
+fi
+result runner-process.present.neg.present-output-exists
+
+# runner-process.present.neg.present-output-extension: three names refused with the extension token - a text
+# extension, an upper-case `.PPM` (the rule is case-sensitive) and a name with no dot at all - each leaving no
+# file, and the `.ppm`/`.wav` pair beside them accepted. The text-extension limb is the one that matters for
+# T-23-04: the extension refusal exists so an output cannot be given a TEXT extension and staged as text.
+: > "$tmp/why"
+ok=1
+if [ -z "$present" ]; then
+  ok=0; why present-missing 'the tenth argument (ivs_present) is missing: the extension refusal cannot be run'
+else
+  mkdir -p "$tmp/pr" || exit 1
+  or_img "$tmp/pr/e.bin" 8192
+  or_img "$tmp/pr/g.bin" 2048
+  pr_run() {
+    _pn=$1; _pc=$2; _pg=$3; shift 3
+    run_one "$tmp" "pr-$_pn" env "CI=$_pc" "GITHUB_ACTIONS=$_pg" "TMPDIR=$tmp/pr" "$present" "$@"
+  }
+  _i=0
+  for _p in "$tmp/pr/out.txt" "$tmp/pr/out.PPM" "$tmp/pr/out"; do
+    _i=$((_i + 1))
+    rm -f "$tmp/pr/out.txt" "$tmp/pr/out.PPM" "$tmp/pr/out" "$tmp/pr/ext$_i.wav"
+    pr_run "ext$_i" '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+      --frame-out "$_p" --audio-out "$tmp/pr/ext$_i.wav"
+    [ "$rc" -eq 1 ] || { ok=0; why output-extension "name $_i ($_p) exited $rc, expected 1"; }
+    [ ! -s "$tmp/runs/pr-ext$_i.out" ] || { ok=0; why output-extension "name $_i ($_p) printed on stdout"; }
+    [ "$(grep -c . "$tmp/runs/pr-ext$_i.err")" -eq 1 ] \
+      || { ok=0; why output-extension "name $_i ($_p) did not print exactly one stderr line"; }
+    grep -q -F -e 'ivs-present: present-output-extension: ' "$tmp/runs/pr-ext$_i.err" \
+      || { ok=0; why output-extension "name $_i ($_p) did not refuse with the extension token: $(sed -n '1p' "$tmp/runs/pr-ext$_i.err")"; }
+    [ ! -e "$_p" ] || { ok=0; why output-extension "name $_i ($_p) created a file"; }
+    [ ! -e "$tmp/pr/ext$_i.wav" ] || { ok=0; why output-extension "name $_i ($_p) created the accepted sound"; }
+  done
+  rm -f "$tmp/pr/ok.ppm" "$tmp/pr/ok.wav"
+  pr_run ext-ok '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$tmp/pr/ok.ppm" --audio-out "$tmp/pr/ok.wav"
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] \
+    || { ok=0; why output-extension "the .ppm/.wav pair exited $rc (hung $hung): $(sed -n '1p' "$tmp/runs/pr-ext-ok.err")"; }
+  [ -s "$tmp/pr/ok.ppm" ] || { ok=0; why output-extension 'the accepted pair created no picture'; }
+  [ -s "$tmp/pr/ok.wav" ] || { ok=0; why output-extension 'the accepted pair created no sound'; }
+  rm -f "$tmp/pr/ok.ppm" "$tmp/pr/ok.wav" "$tmp/pr/out.txt" "$tmp/pr/out.PPM" "$tmp/pr/out"
+fi
+result runner-process.present.neg.present-output-extension
+
+# runner-process.present.surface: the command surface and the token coverage, in both directions, plus the two
+# numbers the page freezes against the two the header defines. `--help` exits 0, writes nothing on stderr,
+# names all six options and prints no refusal token; a positional argument is a usage error with no token; and
+# every token the frozen page's block names is one the tool can print, and the other way round.
+#
+# The equivalence carries its own stand-ins, because a two-direction comparison nobody has seen fail is a guard
+# nobody has seen fire: pr_surface_diff is called on the real page and sources (both directions empty), on a
+# doctored copy that names a fourth spelling (the page-to-tool direction must be non-empty) and on a doctored
+# copy with one token deleted (the tool-to-page direction must be non-empty). Both copies are made at test time
+# under $tmp/pr and neither is committed. The reason string for a stand-in that does not fire is
+# surface-guard-dead, so a comparison that can no longer fail reads as a finding rather than as a pass.
+#
+# The bounds-drift limb is here for the same reason and is new: the page freezes two numbers and present.h
+# defines two constants, and nothing compared them before this id. A page number the header does not carry is a
+# bound the tool does not have; a header value absent from the page is a bound the page does not freeze. Its own
+# doctored copy makes the comparison demonstrably able to fail, with surface-bounds-drift as the reason a dead
+# stand-in reports.
+: > "$tmp/why"
+ok=1
+if [ -z "$present" ]; then
+  ok=0; why present-missing 'the tenth argument (ivs_present) is missing: the command surface cannot be run'
+else
+  mkdir -p "$tmp/pr" || exit 1
+  pr_run() {
+    _pn=$1; _pc=$2; _pg=$3; shift 3
+    run_one "$tmp" "pr-$_pn" env "CI=$_pc" "GITHUB_ACTIONS=$_pg" "TMPDIR=$tmp/pr" "$present" "$@"
+  }
+  pr_run help '' '' --help
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] || { ok=0; why surface "--help exited $rc (hung $hung)"; }
+  [ ! -s "$tmp/runs/pr-help.err" ] || { ok=0; why surface '--help wrote on stderr'; }
+  for _o in --exec --grom --cart --frames --frame-out --audio-out; do
+    grep -q -F -e "$_o" "$tmp/runs/pr-help.out" || { ok=0; why surface "--help does not name $_o"; }
+  done
+  if grep -q -E 'present-[a-z-]+' "$tmp/runs/pr-help.out"; then ok=0; why surface '--help printed a refusal token'; fi
+  pr_run usage '' '' foo
+  [ "$rc" -eq 2 ] || { ok=0; why surface "a positional argument exited $rc, expected 2"; }
+  [ ! -s "$tmp/runs/pr-usage.out" ] || { ok=0; why surface 'a positional argument printed on stdout'; }
+  grep -q -F -e 'usage error' "$tmp/runs/pr-usage.err" || { ok=0; why surface 'a positional argument printed no usage line'; }
+  if grep -q -E 'present-[a-z-]+' "$tmp/runs/pr-usage.err"; then ok=0; why surface 'a positional argument printed a refusal token'; fi
+  # pr_surface_diff <page> <source dir>: the two directions, each line prefixed with the direction it came from.
+  pr_surface_diff() {
+    sed -n '/^## Refusal tokens/,/^## Liveness guards/p' "$1" | grep -o -E 'present-[a-z-]+' | sort -u > "$tmp/pr/doc.tokens"
+    grep -h -o -E '"present-[a-z-]+"' "$2"/*.c | tr -d '"' | sort -u > "$tmp/pr/src.tokens"
+    comm -23 "$tmp/pr/doc.tokens" "$tmp/pr/src.tokens" | sed 's/^/page-only /'
+    comm -13 "$tmp/pr/doc.tokens" "$tmp/pr/src.tokens" | sed 's/^/tool-only /'
+  }
+  # pr_page_bounds <page>: every four-or-more-digit integer in the page's `## Liveness guards` block.
+  pr_page_bounds() {
+    sed -n '/^## Liveness guards/,/^## Rights/p' "$1" | grep -o -E '[0-9]{4,}' | sort -u
+  }
+  _d=$(pr_surface_diff "$root/docs/presenting.md" "$root/tools/present")
+  [ -z "$_d" ] || { ok=0; why surface-tokens "the page and the tool disagree: $(printf '%s ' $_d)"; }
+  [ "$(grep -c . "$tmp/pr/doc.tokens")" -eq 3 ] \
+    || { ok=0; why surface-tokens "the page's block holds $(grep -c . "$tmp/pr/doc.tokens") tokens, expected 3"; }
+  [ "$(grep -c . "$tmp/pr/src.tokens")" -eq 3 ] \
+    || { ok=0; why surface-tokens "the extraction found $(grep -c . "$tmp/pr/src.tokens") tokens in tools/present/*.c, expected 3"; }
+  awk '{ print } /^## Refusal tokens$/ { print ""; print "`present-output-extra`"; print "A fourth spelling, planted by the case." }' \
+    "$root/docs/presenting.md" > "$tmp/pr/page-extra.md"
+  grep -v -x -F -e '`present-output-exists`' "$root/docs/presenting.md" > "$tmp/pr/page-short.md"
+  _x=$(pr_surface_diff "$tmp/pr/page-extra.md" "$root/tools/present")
+  case $_x in *'page-only '*) ;; *) ok=0; why surface-guard-dead 'the page-extra stand-in produced no page-to-tool difference, so that direction cannot fail' ;; esac
+  _y=$(pr_surface_diff "$tmp/pr/page-short.md" "$root/tools/present")
+  case $_y in *'tool-only '*) ;; *) ok=0; why surface-guard-dead 'the page-short stand-in produced no tool-to-page difference, so that direction cannot fail' ;; esac
+  _hf=$(sed -n 's/^#define PR_FRAMES_MAX \([0-9][0-9]*\)u.*$/\1/p' "$root/tools/present/present.h")
+  _hb=$(sed -n 's/^#define PR_BYTES_MAX \([0-9][0-9]*\)u.*$/\1/p' "$root/tools/present/present.h")
+  [ -n "$_hf" ] && [ -n "$_hb" ] \
+    || { ok=0; why surface-bounds-drift 'present.h no longer defines PR_FRAMES_MAX and PR_BYTES_MAX in the shape this case reads'; }
+  _hset=$(printf '%s\n%s\n' "$_hf" "$_hb" | sort -u | tr '\n' ' ')
+  _pset=$(pr_page_bounds "$root/docs/presenting.md" | tr '\n' ' ')
+  [ "$_pset" = "$_hset" ] \
+    || { ok=0; why surface-bounds-drift "the page's guards block names '$_pset' and present.h defines '$_hset'"; }
+  sed 's/4194304/8388608/' "$root/docs/presenting.md" > "$tmp/pr/page-bounds.md"
+  _bset=$(pr_page_bounds "$tmp/pr/page-bounds.md" | tr '\n' ' ')
+  [ "$_bset" != "$_hset" ] \
+    || { ok=0; why surface-bounds-drift 'the bounds stand-in produced no difference, so the comparison cannot fail'; }
+  rm -f "$tmp/pr/page-extra.md" "$tmp/pr/page-short.md" "$tmp/pr/page-bounds.md" \
+    "$tmp/pr/doc.tokens" "$tmp/pr/src.tokens"
+fi
+result runner-process.present.surface
+
+# runner-process.present.link-closure: the artifact carries no runner name. The predicate is `nm -P` piped
+# through tools/check/core-symbols.sh:100-105's norm() recipe, COPIED into this case rather than reusing that
+# script: the script's export limb is pinned to the shim's nine names and its palette limb refuses names
+# matching palette|rgb|ppm|framepreview, which would fire on ivs_frameppm_palette under GNU ELF and not under
+# Darwin - a platform-split verdict. The -P is a recorded deviation from the research, and it is load-bearing:
+# BSD nm prints the address first and the name last, so bare nm makes norm() read a hex number and the
+# predicate matches nothing at all. Asserted: the artifact's set is non-empty (or the predicate is vacuous), it
+# holds at least one ^ivs_ name (the liveness guard - an artifact with no core name of its own proves nothing),
+# it holds ZERO ^ivs_runner_ names, $ivs_run fires the predicate (the stand-in that must fire) and $flatwrap
+# does not (a second negative, which also proves the predicate is not simply matching everything).
+: > "$tmp/why"
+ok=1
+if [ -z "$present" ]; then
+  ok=0; why present-missing 'the tenth argument (ivs_present) is missing: the link closure cannot be run'
+elif [ -z "$flatwrap" ]; then
+  ok=0; why link-closure 'the sixth argument (ivs_flatwrap) is missing: the second negative cannot be run'
+else
+  _pr_darwin=0
+  [ "$(uname -s 2> /dev/null)" = Darwin ] && _pr_darwin=1
+  pr_symbols() {
+    "${NM:-nm}" -P "$1" 2> /dev/null | awk -v darwin="$_pr_darwin" '
+      NF < 2 { next }
+      $1 ~ /:$/ { next }
+      { n = $1; sub(/@.*/, "", n); if (darwin && n ~ /^_/) n = substr(n, 2); if (n != "") print n }'
+  }
+  _ns=$(pr_symbols "$present" | grep -c .)
+  _ni=$(pr_symbols "$present" | grep -c '^ivs_')
+  _nr=$(pr_symbols "$present" | grep -c '^ivs_runner_')
+  _rr=$(pr_symbols "$ivs_run" | grep -c '^ivs_runner_')
+  _rf=$(pr_symbols "$flatwrap" | grep -c '^ivs_runner_')
+  [ "$_ns" -ge 1 ] || { ok=0; why link-closure 'the artifact was read as no symbols, so the predicate is vacuous'; }
+  [ "$_ni" -ge 1 ] || { ok=0; why link-closure 'the artifact carries no ivs_ name of its own'; }
+  [ "$_nr" -eq 0 ] \
+    || { ok=0; why link-closure "the artifact carries $_nr ivs_runner_ names: the limb links runner code, which is the D-31 regression and a stop rather than a reprice"; }
+  [ "$_rr" -ge 1 ] || { ok=0; why link-closure 'the predicate does not fire on ivs-run, so it cannot fail'; }
+  [ "$_rf" -eq 0 ] || { ok=0; why link-closure "the second negative carries $_rf ivs_runner_ names, so the predicate matches everything"; }
+fi
+result runner-process.present.link-closure
+
+# runner-process.present.d31-non-regression: the runner's refusals are byte-identical and the guard still sits
+# before the call. Three static assertions, each its own reason, and one honest note about overlap: limb (a)
+# restates what runner-process.record.command-line already pins and limb (c) is an inventory read rather than a
+# behavioural assertion, so the ONE fact this id contributes is limb (b) - the frame-ppm-user-content guard's
+# position relative to the ex_create(&x) CALL SITE, which no id asserted before this phase. The call site is the
+# LAST ex_create( line, never the first: the first is the definition at runner/exec.c:1428, so asserting against
+# it would pass from anywhere after the definition and would miss exactly the regression ROADMAP criterion 3
+# names - a guard moved after the call. Measured at the plan's start commit: guard 1541 < call 1542.
+: > "$tmp/why"
+ok=1
+rec_block() {
+  awk -v start="$2" 'NR < start { next } NR == start { p = 1 } p { print } p && NR > start && /^  }$/ { exit }' \
+    "$root/runner/main.c" > "$1"
+}
+_b1=$(grep -n -F -e 'if (frame_ppm_path != NULL || video_raw_path != NULL) {' "$root/runner/main.c" | sed -n 's/:.*//p')
+_b2=$(grep -n -F -e 'if (audio_raw_path != NULL || psg_log_path != NULL || audio_wav_path != NULL) {' "$root/runner/main.c" | sed -n 's/:.*//p')
+if [ -z "$_b1" ] || [ -z "$_b2" ]; then
+  ok=0; why d31-posture 'a content-user refusal block of runner/main.c is gone'
+else
+  mkdir -p "$tmp/pr" || exit 1
+  rec_block "$tmp/pr/block1" "$_b1"
+  rec_block "$tmp/pr/block2" "$_b2"
+  _o1=$(grep -o -E -- '--[a-z][a-z-]*' "$tmp/pr/block1" | sort -u | tr '\n' ' ')
+  _o2=$(grep -o -E -- '--[a-z][a-z-]*' "$tmp/pr/block2" | sort -u | tr '\n' ' ')
+  [ "$_o1" = '--frame-ppm --video-raw ' ] || { ok=0; why d31-posture "the frame refusal block names '$_o1', expected '--frame-ppm --video-raw '"; }
+  [ "$_o2" = '--audio-raw --audio-wav --psg-log-out ' ] || { ok=0; why d31-posture "the audio refusal block names '$_o2', expected '--audio-raw --audio-wav --psg-log-out '"; }
+  for _o in --record-input --replay-input; do
+    grep -q -F -e "$_o" "$tmp/pr/block1" && { ok=0; why d31-posture "the frame refusal block names $_o"; }
+    grep -q -F -e "$_o" "$tmp/pr/block2" && { ok=0; why d31-posture "the audio refusal block names $_o"; }
+  done
+  rm -f "$tmp/pr/block1" "$tmp/pr/block2"
+fi
+_guard=$(grep -n -F -e 'frame-ppm-user-content' "$root/runner/exec.c" | sed -n 's/:.*//p' | head -n 1)
+_call=$(grep -n -F -e 'ex_create(' "$root/runner/exec.c" | sed -n 's/:.*//p' | tail -n 1)
+if [ -z "$_guard" ] || [ -z "$_call" ]; then
+  ok=0; why d31-order 'the frame-ppm-user-content guard or the ex_create call site is gone from runner/exec.c'
+elif [ "$_guard" -lt "$_call" ]; then
+  : # the ordering criterion 3 names: the guard is decided before the instance is made
+else
+  ok=0; why d31-order "the frame-ppm-user-content guard is at line $_guard and the ex_create(&x) call site at $_call: the guard is not before the call"
+fi
+for _id in runner-process.operator.frame-ppm-refused-user-content runner-process.refuse-user.audio-raw \
+           runner-process.refuse-user.psg-log-out runner-process.refuse-user.audio-wav \
+           runner-process.cart-user.refuse-derived; do
+  grep -q -x -F -e "$_id" "$root/data/expected/tests/runner-process.ids" \
+    || { ok=0; why d31-posture "the committed D-31 id $_id is not in the suite's inventory, so it did not run"; }
+ done
+result runner-process.present.d31-non-regression
+
 # runner-process.judge.trace-empty: the `records > 0` guard's committed stand-in. The trace has an end record
 # and zero access records - what a tracer that recorded nothing would write - and is judged by ix_records, the
 # same function the real trace-records case uses. Declared token set: trace-records, and only that, because
