@@ -160,13 +160,17 @@ JSON
   # leaving a frozen line with no row -- so the second row is what makes ledger-verdict-id-missing a
   # check rather than an empty-record case. It is `unreachable`, so the deciding-source rules and the
   # admissible count are unmoved.
+  # The admissible row's `read_disposition` is `read-allowed-local-cache`, because its verdict row is a
+  # READING row and the review's CR-01 join now requires a reading row's candidate to be readable; the
+  # `unreachable` row is `not-held` and `not-read`, which is the shape the same join permits. A fixture
+  # that kept `not-held` here would be refused for a disagreement the harness itself created.
   cat > "$_t/data/sources/candidates.json" <<'JSON'
 { "schema_version": 1,
   "note": "Selftest ledger fixture; no page was opened.",
   "candidates": [
     { "id": "scratch-candidate", "class": "datasheet", "title": "Selftest candidate document",
       "src_id": "SRC-scratch-candidate", "admissibility": "admissible",
-      "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." },
+      "read_disposition": "read-allowed-local-cache", "note": "Selftest fixture; no page was opened." },
     { "id": "scratch-second", "class": "datasheet", "title": "Selftest second candidate document",
       "src_id": "SRC-scratch-second", "admissibility": "unreachable",
       "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." }
@@ -326,7 +330,7 @@ IDS
   "candidates": [
     { "id": "self-candidate", "class": "datasheet", "title": "Selftest candidate document",
       "src_id": "SRC-self-candidate", "admissibility": "admissible",
-      "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." },
+      "read_disposition": "read-allowed-local-cache", "note": "Selftest fixture; no page was opened." },
     { "id": "self-unknown", "class": "not-a-class", "title": "Selftest unknown-class row",
       "src_id": "-", "admissibility": "unreachable",
       "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." }
@@ -657,6 +661,26 @@ JSON
         "$_t/docs/stic/reference-notes.md" > "$_t/docs/stic/reference-notes.md.new"
       mv "$_t/docs/stic/reference-notes.md.new" "$_t/docs/stic/reference-notes.md"
       _want="-- FAIL verdict-duplicate: rows-per-frame-printed" ;;
+    ledger-verdict-not-read-admissible)
+      # Review CR-01, the exploit re-run as a stand-in: a candidate the closed list CAN read --
+      # `admissible` + `read-allowed-local-cache` -- recorded as one it never reached. Every reading
+      # field is cleared and the frozen copy moves with the record, so every join that reads a
+      # `not-read` row is skipped; before the fix this tree passed with every limb green.
+      _verdict_write "$_t" \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "-", "disposition": "not-read", "pdf_page": "-", "paraphrase": "-", "second_read": "-" }' \
+        "$_vr_second"
+      printf 'scratch-candidate not-read\nscratch-second not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL source-verdict-candidate-disposition: scratch-candidate" ;;
+    ledger-verdict-read-unreachable)
+      # Review CR-01, the other direction: a READING row about a document the list cannot reach. The
+      # unreachable row is given a question, a page and a resolving second read, so every other limb
+      # is quiet and the candidate-disposition comparison is the only reason the tree is refused.
+      _verdict_write "$_t" "$_vr_cand" \
+        '{ "id": "scratch-second", "src_id": "SRC-scratch-second", "question": "registers-printed", "disposition": "not-printed", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "selftest-family" }'
+      printf 'scratch-candidate not-printed\nscratch-second not-printed\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL source-verdict-candidate-disposition: scratch-second" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;

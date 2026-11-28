@@ -110,3 +110,12 @@ verdict-stat-underived
 ledger-verdict-second-read-missing
 ledger-verdict-second-read-count
 ledger-verdict-second-read-disagrees
+# The phase-22 code review (REVIEW.md CR-01) appends the two directions of one new comparison, on the
+# same inventory and at no new directory (A2: the unit is the inventory the harness reads, not the
+# case). ledger-verdict-not-read-admissible flips an `admissible` + `read-allowed-local-cache`
+# candidate to `not-read` -- the exploit that left every limb green at prints-rule=0 -- and
+# ledger-verdict-read-unreachable gives an `unreachable` candidate a reading row. Both are refused by
+# source-verdict-candidate-disposition, which is the join that stops a `not-read` row from skipping
+# every other join.
+ledger-verdict-not-read-admissible
+ledger-verdict-read-unreachable

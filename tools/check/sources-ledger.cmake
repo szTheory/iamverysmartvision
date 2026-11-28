@@ -50,7 +50,11 @@
 #   source-verdict-disposition-mismatch: <slug> (a frozen verdict line's second column and the same
 #   id's record row disagree about `disposition`; symmetric, so editing either file fires it once),
 #   source-verdict-candidate: <id> (a verdict row whose id is not a slug on the closed candidate
-#   list, or whose `src_id` is not that candidate's own), source-verdict-question: <id>/<key> (a key
+#   list, or whose `src_id` is not that candidate's own),
+#   source-verdict-candidate-disposition: <id> (a verdict row whose disposition disagrees with its
+#   candidate's own `admissibility` and `read_disposition`: a `not-read` row on a candidate the list
+#   can read -- `admissible` + `read-allowed-local-cache` -- or a reading row on one it cannot),
+#   source-verdict-question: <id>/<key> (a key
 #   a verdict row names that the committed verdict block does not carry),
 #   source-verdict-contradicts-record: <id>/<key> (a verdict row whose disposition the block's
 #   answer for that key cannot support), source-verdict-partial-upgrade: <id>/<key> (a `prints-rule`
@@ -120,6 +124,11 @@ set(row_ids "")
 # third columns are compared to these and to nothing else.
 set(row_src "")
 set(row_adm "")
+# The record's own `read_disposition`, parallel to the two above: the verdict record's disposition is
+# joined to it as well as to `admissibility` (review CR-01), because `not-read` is the one verdict
+# disposition that skips every join below and a candidate the list can read must never be recorded as
+# one it never reached.
+set(row_rd "")
 set(ledger_ok TRUE)
 if(NOT EXISTS "${ROOT}/${LEDGER}")
   set(ledger_ok FALSE)
@@ -156,8 +165,14 @@ else()
               if(at STREQUAL "STRING")
                 string(JSON radm GET "${rec}" admissibility)
               endif()
+              set(rrd "")
+              json_type(rdt "${rec}" read_disposition)
+              if(rdt STREQUAL "STRING")
+                string(JSON rrd GET "${rec}" read_disposition)
+              endif()
               list(APPEND row_src "${rsid}")
               list(APPEND row_adm "${radm}")
+              list(APPEND row_rd "${rrd}")
             endif()
           endforeach()
         endif()
@@ -438,9 +453,14 @@ if(nvid GREATER 0)
       math(EXPR nvcol "${nvcol} + 1")
     endif()
 
-    # (3) the candidate join: the row's id must be a slug on the closed list and its `src_id` must be
-    # that candidate's own, so a verdict about a document the list does not hold, or about a
-    # different document than the candidate names, is refused rather than believed.
+    # (3) the candidate join: the row's id must be a slug on the closed list, its `src_id` must be
+    # that candidate's own, and its disposition must agree with the candidate's `admissibility` and
+    # `read_disposition` (review CR-01), so a verdict about a document the list does not hold, about a
+    # different document than the candidate names, or about a document the list CAN read recorded as
+    # one it never reached, is refused rather than believed. The last comparison is what closes the
+    # free pass: `not-read` skips every join below, so without it an `admissible` +
+    # `read-allowed-local-cache` candidate flipped to `not-read` left every limb green at
+    # prints-rule=0, and the record silently stopped recording the reading the exit rests on.
     # The row is NOT skipped when its id is off the list: the joins below ask independent questions
     # about the same row, and one overlay must be able to prove several of them at once. Only the
     # `src_id` comparison needs the candidate row, so only that one is skipped.
@@ -451,6 +471,20 @@ if(nvid GREATER 0)
       list(GET row_src ${ci} csid)
       if(NOT vsrc STREQUAL csid)
         gate_fail(source-verdict-candidate "${vid} (src_id ${vsrc}, ledger ${csid})")
+      endif()
+      # The disposition half of the same join. `read-allowed-local-cache` is the only read
+      # disposition a reading row can rest on, and the two states that are not `admissible` cannot be
+      # read at all; `not-read` is legal only on a candidate the list cannot read. Both directions are
+      # one comparison over one row, refused by one token, so a copy of the record cannot disagree
+      # with the list about whether a document was reachable.
+      list(GET row_adm ${ci} cadm)
+      list(GET row_rd ${ci} crd)
+      if(vd STREQUAL "not-read")
+        if(cadm STREQUAL "admissible" AND crd STREQUAL "read-allowed-local-cache")
+          gate_fail(source-verdict-candidate-disposition "${vid} (not-read on ${cadm} + ${crd})")
+        endif()
+      elseif(NOT cadm STREQUAL "admissible" OR NOT crd STREQUAL "read-allowed-local-cache")
+        gate_fail(source-verdict-candidate-disposition "${vid} (${vd} on ${cadm} + ${crd})")
       endif()
     endif()
 
