@@ -97,6 +97,33 @@ At the v0.5.0 opening the last-five medians recompute to `cpu_s` **388**, `build
   tokens, stand-ins and re-run exploits, and `ledger-freeze` grew 8/8 to 9/9 as the page the
   joins read joined the pin.
 
+- **Phase 23 — `discharged-within-allowance`.** Window recomputed at the phase's close commit
+  `05a7efee` from `.planning/ci-runs.tsv` (122 rows): last-five medians `cpu_s` **388**,
+  `build_s` **37**, `gate_s` **117** over the same five runs (`45850438592`, `45850984597`,
+  `45965306684`, `46025270573`, `46025721444`) — still no hosted row this milestone, so the
+  median half of this checkpoint is arithmetic and not a new measurement. The frozen line was
+  **1.335** and the phase's measured addition is **1.335**: six process ids (0.60),
+  `present-absent` (0.05), `present-unlisted-member` (0.05), the two controls
+  `c-build-unlisted-present-source` and `rights-presented-owner-art` (0.62) and three registry
+  rows under one new gate name (0.015) — 0 percent over the line, inside the 25 percent reprice
+  band, so the word is `discharged-within-allowance` and not `reprice`. Charge **1.335**;
+  cumulative against the 21 hosted cpu-s allowance is **4.265** (20.3 percent), and the 5.6 hard
+  ceiling is not approached.
+
+- **Phase 24 — `discharged-within-allowance`.** Window recomputed at `9abdfdca`, the commit this
+  line was written against, from `.planning/ci-runs.tsv` (122 rows): last-five medians `cpu_s`
+  **388**, `build_s` **37**, `gate_s` **117** over runs `45850438592`, `45850984597`,
+  `45965306684`, `46025270573`, `46025721444` — the same five-run window the v0.5.0 opening
+  froze, because no hosted row has been added this milestone yet, so the median half is inside
+  the frozen figure plus 0.365 **trivially**; this is arithmetic, not a measurement, and the
+  phase's own push row lands one commit after the close rows with its word re-derived there. The
+  frozen line was **0.365** and the measured addition is **0.055**: the `hygiene` step's three
+  selftest cases (0.05) and one registry row (0.005), with `steps=38`, `faults=238`,
+  `goldens=29` and `controls=418` unmoved. The container gate this phase took is a local helper
+  and never enters this ledger. Charge **0.055**; cumulative against the 21 hosted cpu-s
+  allowance is **4.32** (20.6 percent). The milestone's four frozen prices sum to **3.435**
+  (`1.425 + 0.310 + 1.335 + 0.365`), which is the roadmap's figure and not this table's charge.
+
 ### Planning overrides recorded by the autonomous run
 
 The v0.2.0 overrides are archived with that milestone's phase records
