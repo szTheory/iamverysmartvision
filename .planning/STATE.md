@@ -5,17 +5,17 @@ milestone_name: The Source Verdict and the Way to Look
 current_phase: 22
 current_phase_name: Decide What a Source Prints, or Close the List
 status: executing
-stopped_at: "Completed 22-01-PLAN.md (exit B printed: admissible=2 prints-rule=0)"
-last_updated: "2026-11-28T04:48:51.554Z"
+stopped_at: Completed 22-02-PLAN.md (the blind second read and its join; verdict-second-read=8/8)
+last_updated: "2026-11-28T05:04:30.278Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 21 complete, transitioned to Phase 22
-state_head: c2565f1ef4390fda123b4dff9b796325bf2eaa2f
+state_head: 6bbb881d697b35af943ba6e23df9e37c853677a1
 progress:
   total_phases: 4
   completed_phases: 8
   total_plans: 6
-  completed_plans: 4
-  percent: 67
+  completed_plans: 5
+  percent: 83
 ---
 
 # Project State
@@ -31,9 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 22 — Decide What a Source Prints, or Close the List
-Plan: 2 of 3
-Status: Ready to execute
-Last activity: 2026-11-28 — plan 22-01 complete: the record pass and the printed exit pair
+Plan: 3 of 3
+Status: Ready to execute (22-03 is the last plan of the phase)
+Last activity: 2026-11-28 — plan 22-02 complete: the blind second read and its join
+(`verdict-second-read=8/8`; the pass's isolation level is recorded in the record's own `reader` string)
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.5` §2, formerly `GUARDRAILS-v0.4` §2.4)
@@ -359,6 +360,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 17 P02 | 96min | 3 tasks | 18 files |
 | Phase 17 P03 | 15min | 2 tasks | 5 files |
 | Phase 22 P01 | single session | 3 tasks | 22 files |
+| Phase 22 P02 | single session, two commits | 2 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -714,6 +716,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 17]: 17-03: lesson 32's three clauses are indented list items with the number inside the item, because the file's column-1 shape is `N. **title**` and a clause written as `1. ` at column 1 would read as lessons 1, 2 and 3 to anything that parses the file by that shape, including the check that the last numbered lesson is 32. The mechanical clause is carried by `count-gate mutant extra-file EV-08`, which points at the `pkg-install` step's existing `extra-file` case (also registered for PKG-01) rather than minting one: `check_inventory` reads the named file data/expected/pkg-install-files.ids and the case's committed stand-in plants share/ivs/stray.txt in a copy of the installed prefix, refused by the same function the real prefix is judged by and re-run on every gate run as `pkg-selftest=20/20`. The gate name is new because the row registers a contract, not a step, and that is what makes `gates` read 120. Clause 3 cites the already-registered `d09-06-registration mutant st-pass-line EV-07` row instead of duplicating it, and clause 2 has no mechanism at all — no gate step parses plans — so it is registered nowhere and the lesson says so in as many words. Baselines measured at start commit 1dc57c2 before the first edit: gates=119 lines=365, registry rows 365, tracked files 2808; after: gates=120 lines=366 with faults=238/238, goldens=29, claims=29, provisional=28, steps=38/38, prefix-files=11 unchanged. Two-shell sh and dash final lines cmp clean, and the container gate ran once after the log was copied aside: gate-linux: exit 0, gates=120 lines=366, gate-time total=258, no ivs- container left behind.
 - [Phase 22]: the exit pair is printed from two record files by sources-stats.cmake; the step prints that derivation and not either kind's line, so prints-rule cannot come from a literal
 - [Phase 22]: the record, its frozen copy and data/stic/second-reader.json are three of the eight pinned paths: the first two are where the pair is counted from and the third is the authority input 22-02's join refuses a rule on
+- [Phase 22]: the blind second read was one enforced-order pass by the executing agent, not an isolated reader, and the record says so in its own `reader` string: the answer was written before the committed block was opened, and the plan's prediction was already in context, so no independence is claimed
+- [Phase 22]: a `resolved` reader row blocks `prints-rule` for its own field only; the finding names the field taken from the question list at the reference's own position, and `not-printed`/`prints-partial`/`prints-other-part` rows are not examined by that clause
+- [Phase 22]: a fifth control overlay (source-verdict-record) holds the toy `data/stic/second-reader.json` pin line, so the toy line was re-taken in five overlay copies and not the four the plan named: a stale copy there is that control's forbidden token
 
 ### Pending Todos
 
@@ -831,8 +836,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-28T04:48:51.477Z
-Stopped at: Completed 22-01-PLAN.md (exit B printed: admissible=2 prints-rule=0)
+Last session: 2026-11-28T05:04:05.975Z
+Stopped at: Completed 22-02-PLAN.md (the blind second read and its join; verdict-second-read=8/8)
 Resume file: None
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
