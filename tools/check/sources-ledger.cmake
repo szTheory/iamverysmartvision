@@ -19,9 +19,25 @@
 #   source-ledger-vocab-missing: <path> (the ledger page that carries the seven-word mapping table is
 #   absent), source-ledger-vocab: <word> (a word of GUARDRAILS-v0.5 W11.3's closed vocabulary that
 #   the table does not carry), source-ledger-vocab-pair: <word> (a table line whose word or whose
-#   stored pair is outside the two closed vocabularies).
+#   stored pair is outside the two closed vocabularies),
+#   source-form-block-empty: <path> (the forms block extracted no form at all),
+#   source-form-format: <slug> (a form line outside the frozen form grammar, or a basis word outside
+#   the four), source-form-candidate: <slug> (a form whose candidate is not in the frozen list),
+#   source-form-question: <slug>/<key> (a form whose question key the verdict block does not carry),
+#   source-form-words: <slug> (a form line over 40 words or carrying a quotation mark),
+#   source-form-duplicate: <slug>/<key> (a second form on a question key already in the map),
+#   source-form-not-ancestor: <path> (the `ledger-sha256` line is absent or does not carry the
+#   recomputed digest of data/sources/candidates.json -- a different question from the file's own
+#   bytes, which the freeze limb alone compares),
+#   verdict-contradicts-record: <slug>/<key> (a form whose basis claims a rule or a part while the
+#   extracted verdict is `no`, or claims `not-printed` while it is `yes` or `partial`),
+#   verdict-contradicts-partial: <slug>/<key> (a form whose basis claims the rule while the extracted
+#   verdict is only `partial`: a partial is never upgraded to a rule),
+#   verdict-corpus-missing: <path> (no corpus pin), verdict-corpus-stale: <key> (a pin line with no
+#   `no` verdict in the verdict block), verdict-corpus-extra: <key> (a `no` verdict with no pin line).
 # Stats: ledger-ids=<ledger rows>/<frozen lines>, ledger-freeze=<matched>/<required>,
-#   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7.
+#   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7,
+#   forms=<question keys in the forms map>, corpus-no=<keys whose extracted verdict is `no`>.
 # The row grammar, the token audit, the inventory parity and the docs/RIGHTS.md row stay in
 # rights-lib.cmake. This file reads two cells -- `disposition` and `source` -- out of a row that the
 # manifests step has already judged, so one defect is never reported by two steps.
@@ -141,7 +157,8 @@ gate_stat(ledger-ids "${nrows}/${nfrozen}")
 set(FREEZE "data/expected/source-ledger-freeze.ids")
 set(FREEZE_REQUIRED
   "data/sources/candidates.json"
-  "data/expected/source-candidates.ids")
+  "data/expected/source-candidates.ids"
+  "docs/stic/source-forms.md")
 list(LENGTH FREEZE_REQUIRED nrequired)
 set(pin_pairs "")
 if(NOT EXISTS "${ROOT}/${FREEZE}")
@@ -471,5 +488,213 @@ foreach(w IN LISTS VOCAB_WORDS)
   endif()
 endforeach()
 gate_stat(ledger-vocab "${nvocab}/7")
+
+# ---- the two-grammar verdict join and the frozen forms block (21-03, W11) ----------------------
+# Two blocks of prose are machine-read here, each with the tree's own frozen-block idiom: the range
+# between a `##` heading and the NEXT `## ` heading. A `sed` range includes its closing delimiter, so
+# a line that begins with `#` is skipped by both loops.
+#
+# The verdict block is judged under the LOOSE grammar its ten committed lines actually satisfy -- the
+# key, then `: `, then yes/no/partial, then a parenthesised page list -- and never under the strict
+# shape rules, which those lines cannot meet: none carries an SRC- id and each carries two page runs.
+# The forms block is judged under its own grammar, keyed by QUESTION KEY and not by candidate slug:
+# the frozen list's floor is five and ten forms over ten keys would collapse onto a candidate's single
+# map entry, hiding the loss. Both delimiters are named here, so a heading renamed on either side
+# empties the join and is refused by name instead of quietly matching nothing.
+set(VERDICT_PAGE "docs/stic/reference-notes.md")
+set(FORMS_PAGE "docs/stic/source-forms.md")
+set(CORPUS "data/expected/verdict-corpus.ids")
+set(VERDICT_OPEN "## Page-reading verdict")
+set(FORMS_OPEN "## Forms")
+
+set(verdict_keys "")
+set(verdict_vals "")
+if(EXISTS "${ROOT}/${VERDICT_PAGE}")
+  file(READ "${ROOT}/${VERDICT_PAGE}" vdtxt)
+  gate_lines(vdlines "${vdtxt}")
+  set(invd FALSE)
+  foreach(l IN LISTS vdlines)
+    gate_unprotect(l "${l}")
+    string(STRIP "${l}" l)
+    if(l MATCHES "^## ")
+      if(l STREQUAL VERDICT_OPEN)
+        set(invd TRUE)
+      elseif(invd)
+        set(invd FALSE)
+      endif()
+      continue()
+    endif()
+    if(NOT invd OR l STREQUAL "")
+      continue()
+    endif()
+    string(REGEX MATCH "^([a-z0-9][a-z0-9-]*): (yes|no|partial) \\(" vm "${l}")
+    if(vm STREQUAL "")
+      continue()
+    endif()
+    list(APPEND verdict_keys "${CMAKE_MATCH_1}")
+    list(APPEND verdict_vals "${CMAKE_MATCH_2}")
+  endforeach()
+endif()
+
+# The `no` set, which is the corpus. Counted from the extraction and never from the pin.
+set(no_keys "")
+list(LENGTH verdict_keys nvk)
+if(nvk GREATER 0)
+  math(EXPR vlast "${nvk} - 1")
+  foreach(i RANGE 0 ${vlast})
+    list(GET verdict_keys ${i} vk)
+    list(GET verdict_vals ${i} vv)
+    if(vv STREQUAL "no")
+      list(APPEND no_keys "${vk}")
+    endif()
+  endforeach()
+endif()
+list(LENGTH no_keys ncorpus)
+gate_stat(corpus-no "${ncorpus}")
+
+# The corpus pin, both directions, with a missing pin refused by name.
+if(NOT EXISTS "${ROOT}/${CORPUS}")
+  gate_fail(verdict-corpus-missing "${CORPUS}")
+else()
+  ledger_first_fields(pinned "${CORPUS}")
+  if(pinned STREQUAL "")
+    gate_fail(verdict-corpus-missing "${CORPUS} (no pin line)")
+  endif()
+  foreach(k IN LISTS pinned)
+    if(NOT "${k}" IN_LIST no_keys)
+      gate_fail(verdict-corpus-stale "${k}")
+    endif()
+  endforeach()
+  foreach(k IN LISTS no_keys)
+    if(NOT "${k}" IN_LIST pinned)
+      gate_fail(verdict-corpus-extra "${k}")
+    endif()
+  endforeach()
+endif()
+
+# The forms block: its own grammar, and the question-key map it builds.
+set(form_keys "")
+set(form_slug "")
+set(form_basis "")
+set(ledger_sha "")
+if(NOT EXISTS "${ROOT}/${FORMS_PAGE}")
+  gate_fail(source-form-block-empty "${FORMS_PAGE} (missing)")
+else()
+  file(READ "${ROOT}/${FORMS_PAGE}" fdtxt)
+  gate_lines(fdlines "${fdtxt}")
+  set(informs FALSE)
+  set(nformlines 0)
+  foreach(l IN LISTS fdlines)
+    gate_unprotect(l "${l}")
+    string(STRIP "${l}" l)
+    if(l MATCHES "^## ")
+      if(l STREQUAL FORMS_OPEN)
+        set(informs TRUE)
+      elseif(informs)
+        set(informs FALSE)
+      endif()
+      continue()
+    endif()
+    if(NOT informs OR l STREQUAL "")
+      continue()
+    endif()
+    if(l MATCHES "^ledger-sha256: ([0-9a-fA-F]+)$")
+      set(ledger_sha "${CMAKE_MATCH_1}")
+      continue()
+    endif()
+    string(REGEX MATCH "^([a-z0-9][a-z0-9-]*): ([a-z0-9][a-z0-9-]*) basis=([a-z][a-z-]*) pages=[0-9][0-9,]* accept=[A-Za-z0-9_-]+ reject=[A-Za-z0-9_-]+$" fm "${l}")
+    if(fm STREQUAL "")
+      # A block line that is neither the digest nor a form: refused by the slug it does carry, if any.
+      set(badsl "?")
+      string(REGEX MATCH "^([a-z0-9][a-z0-9-]*):" bm "${l}")
+      if(NOT bm STREQUAL "")
+        set(badsl "${CMAKE_MATCH_1}")
+      endif()
+      gate_fail(source-form-format "${badsl}")
+      continue()
+    endif()
+    set(fsl "${CMAKE_MATCH_1}")
+    set(fkey "${CMAKE_MATCH_2}")
+    set(fbas "${CMAKE_MATCH_3}")
+    math(EXPR nformlines "${nformlines} + 1")
+    if(NOT "${fbas}" MATCHES "^(unread|prints-rule|prints-part|not-printed)$")
+      gate_fail(source-form-format "${fsl}")
+      continue()
+    endif()
+    if(NOT "${fsl}" IN_LIST frozen)
+      gate_fail(source-form-candidate "${fsl}")
+      continue()
+    endif()
+    if(NOT "${fkey}" IN_LIST verdict_keys)
+      gate_fail(source-form-question "${fsl}/${fkey}")
+      continue()
+    endif()
+    # The shape rule: at most 40 words and no quotation mark of either kind.
+    string(FIND "${l}" "\"" q1)
+    string(FIND "${l}" "'" q2)
+    if(q1 GREATER -1 OR q2 GREATER -1)
+      gate_fail(source-form-words "${fsl}")
+      continue()
+    endif()
+    string(REGEX REPLACE "[ \t]+" ";" fwords "${l}")
+    list(LENGTH fwords nwords)
+    if(nwords GREATER 40)
+      gate_fail(source-form-words "${fsl}")
+      continue()
+    endif()
+    if("${fkey}" IN_LIST form_keys)
+      gate_fail(source-form-duplicate "${fsl}/${fkey}")
+      continue()
+    endif()
+    list(APPEND form_keys "${fkey}")
+    list(APPEND form_slug "${fsl}")
+    list(APPEND form_basis "${fbas}")
+    # The join: the form's basis against the verdict the block holds for its key.
+    list(FIND verdict_keys "${fkey}" vi)
+    set(vv "")
+    if(vi GREATER -1)
+      list(GET verdict_vals ${vi} vv)
+    endif()
+    if(fbas STREQUAL "prints-rule")
+      if(vv STREQUAL "no")
+        gate_fail(verdict-contradicts-record "${fsl}/${fkey}")
+      elseif(vv STREQUAL "partial")
+        gate_fail(verdict-contradicts-partial "${fsl}/${fkey}")
+      endif()
+    elseif(fbas STREQUAL "prints-part")
+      if(vv STREQUAL "no")
+        gate_fail(verdict-contradicts-record "${fsl}/${fkey}")
+      endif()
+    elseif(fbas STREQUAL "not-printed")
+      if(vv STREQUAL "yes" OR vv STREQUAL "partial")
+        gate_fail(verdict-contradicts-record "${fsl}/${fkey}")
+      endif()
+    endif()
+  endforeach()
+  if(nformlines EQUAL 0)
+    gate_fail(source-form-block-empty "${FORMS_PAGE}")
+  endif()
+endif()
+
+# The `ledger-sha256` line: the form set cites the ledger freeze it was registered against. This is
+# a different question from the file's own bytes, which the freeze limb above compares and names
+# source-ledger-freeze-stale -- one comparison, one name.
+if(EXISTS "${ROOT}/${LEDGER}")
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E sha256sum "${ROOT}/${LEDGER}"
+                  OUTPUT_VARIABLE lhsum ERROR_QUIET RESULT_VARIABLE lhrc)
+  if(lhrc EQUAL 0)
+    string(STRIP "${lhsum}" lhsum)
+    string(REGEX MATCH "^[0-9a-fA-F]+" lhgot "${lhsum}")
+    if(ledger_sha STREQUAL "" OR NOT lhgot STREQUAL ledger_sha)
+      gate_fail(source-form-not-ancestor "${FORMS_PAGE}")
+    endif()
+  else()
+    gate_fail(source-form-not-ancestor "${FORMS_PAGE}")
+  endif()
+else()
+  gate_fail(source-form-not-ancestor "${FORMS_PAGE}")
+endif()
+list(LENGTH form_keys nforms)
+gate_stat(forms "${nforms}")
 
 gate_finish(sources-ledger)

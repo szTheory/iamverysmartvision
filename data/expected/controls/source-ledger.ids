@@ -23,3 +23,17 @@ source-ledger-independence
 # the four tokens are the only reasons the step refuses, and its FORBID names the two id-parity tokens
 # so a widened rule or a stale list is caught by name.
 source-ledger-rights
+# source-verdict-contradicts (plan 21-03) proves the form-to-verdict join from ONE overlay and in both
+# directions. It submits SIX forms at basis=prints-rule, one for each committed `no` key of the verdict
+# block -- registers-printed, color-stack-printed, display-enable-printed, colors-numbered-printed,
+# window-lengths-printed and bus-hold-printed -- so a join keyed to a single corpus key cannot pass,
+# and each is refused by verdict-contradicts-record. A SEVENTH form sits at basis=prints-rule on the toy
+# block's second `partial` key timing-figure-readable, refused by verdict-contradicts-partial, because
+# a partial is never upgraded to a rule. An EIGHTH form sits at basis=prints-part on the toy block's
+# first `partial` key backtab-format-printed and must be ACCEPTED by both contradiction tokens (its
+# FORBID names both, plus the freeze token), which is the proof that the predicate is not simply
+# refusing everything. The ninth form is basis=unread on a `yes` key, which requires nothing. The
+# ledger-sha256 line carries a wrong digest, so source-form-not-ancestor is the eighth EXPECT line; the
+# overlay re-takes all three pin lines so source-ledger-freeze-stale stays quiet and the eight tokens
+# are the only reasons the step refuses.
+source-verdict-contradicts

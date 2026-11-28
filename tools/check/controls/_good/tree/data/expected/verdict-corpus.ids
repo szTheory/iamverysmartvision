@@ -1,0 +1,10 @@
+# Control tree (plan 21-03): this tree's own pinned `no` corpus, taken over this tree's own verdict
+# block. Seven lines, because the toy block answers `no` seven times. The pin is per tree: a constant
+# copied from the real tree cannot hold here, and the positive run would then prove nothing.
+bus-hold-printed
+color-stack-printed
+colors-numbered-printed
+display-enable-printed
+registers-printed
+visible-geometry-printed
+window-lengths-printed

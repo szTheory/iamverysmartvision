@@ -9,7 +9,12 @@
 # cross-file limbs the schema DSL cannot express. Each inner pass line is filtered out of stdout and
 # its stats merged into this step's ONE pass line (the steps/video.sh idiom).
 # Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake).
-# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines> ledger-freeze=<matched>/<required> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 sources-selftest=<ok>/<total>.
+# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines> ledger-freeze=<matched>/<required> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> sources-selftest=<ok>/<total>.
+# Since plan 21-03 the ledger limb also extracts the verdict block and the frozen forms block from the
+# two prose pages, joins each form's basis to the verdict its question key carries under the loose
+# grammar the ten committed lines satisfy, and compares data/expected/verdict-corpus.ids in both
+# directions. docs/stic/source-forms.md is the third freeze-pin path, so its bytes are compared there
+# and nowhere else (one comparison, one name: source-ledger-freeze-stale).
 # Since plan 21-02 the ledger limb also joins the rights ledger by slug in both directions, counts the
 # classes that hold both a candidate row and a joined rights row, and reads the seven-word mapping
 # table out of docs/stic/source-ledger.md. A class short of the count prints one informational
@@ -143,6 +148,43 @@ read-decides: admissible + read-allowed-local-cache
 A cleared row admits a citable read, an owner-local-only row admits a local read only, and a refused
 row admits no read at all.
 MD
+  # The two pages 21-03's limbs read, and the corpus pin. The `ledger-sha256:` line is written as a
+  # placeholder here and filled with THIS tree's ledger digest after the case block below, so no case
+  # is refused for a digest it did not change. The one form names the key the verdict block carries
+  # and a slug that is on this tree's frozen list; the pin names the one `no` key.
+  cat > "$_t/docs/stic/source-forms.md" <<'MD'
+# Selftest extraction forms
+
+One form, written before the page it names was opened.
+
+## Forms
+
+ledger-sha256: PLACEHOLDER
+scratch-candidate: rows-per-frame-printed basis=unread pages=1 accept=scratch-accept reject=scratch-reject
+
+## Read order
+
+Read the form before the page that would answer it.
+
+## What is never written
+
+No page text and no verdict.
+MD
+  cat > "$_t/docs/stic/reference-notes.md" <<'MD'
+# Selftest reference notes
+
+## Page-reading verdict
+
+registers-printed: no (pdf 1)
+rows-per-frame-printed: yes (pdf 1)
+
+## Sources and method
+
+Nothing was read to write this fixture.
+MD
+  cat > "$_t/data/expected/verdict-corpus.ids" <<'IDS'
+registers-printed
+IDS
   cat > "$_t/data/expected/source-classes.ids" <<'IDS'
 application-note
 datasheet
@@ -200,10 +242,18 @@ JSON
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;
   esac
+  # The forms page cites the ledger it was registered against, so its digest line is re-filled from
+  # this tree's own bytes after the case mutation: a case is refused for its own finding, not for a
+  # digest it did not mean to change.
+  _h_led=$(cmake -E sha256sum "$_t/data/sources/candidates.json" | awk '{print $1}')
+  awk -v h="$_h_led" '/^ledger-sha256:/ { print "ledger-sha256: " h; next } { print }' \
+    "$_t/docs/stic/source-forms.md" > "$_t/docs/stic/source-forms.md.new"
+  mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
   # Re-take the pin over this case's own bytes, so the freeze is quiet and the case's own finding is
-  # the only reason the limb refuses (A3).
+  # the only reason the limb refuses (A3). Three paths, the same three the real tree pins.
   : > "$_t/data/expected/source-ledger-freeze.ids"
-  for _p in data/sources/candidates.json data/expected/source-candidates.ids; do
+  for _p in data/sources/candidates.json data/expected/source-candidates.ids \
+    docs/stic/source-forms.md; do
     _h=$(cmake -E sha256sum "$_t/$_p" | awk '{print $1}')
     printf '%s %s\n' "$_p" "$_h" >> "$_t/data/expected/source-ledger-freeze.ids"
   done
