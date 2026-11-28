@@ -8,7 +8,7 @@
 # (kinds/source-candidates.cmake and schema/source-candidates.txt) and sources-ledger.cmake for the
 # cross-file limbs the schema DSL cannot express. Each inner pass line is filtered out of stdout and
 # its stats merged into this step's ONE pass line (the steps/video.sh idiom).
-# Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake).
+# Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake), source-verdict-* (sources-ledger.cmake; `-candidate-disposition` and `-duplicate` are the phase-22 code review's CR-01 and WR-03), sources-stat-*/sources-stats-token-* (sources-stats.cmake; the `-token-*` pair is the review's CR-02 and judges that file's OWN pass line).
 # Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> source-verdict-rows=<n> prints-rule=<k> ledger-ids=<ledger rows>/<frozen lines> verdict-ids=<verdict rows>/<frozen verdict lines> ledger-freeze=<matched>/<required> ledger-columns=<rows whose three columns were compared>/<ledger rows> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> stic-read-rows=<n> stic-read-agree=<n> stic-read-resolved=<n> sources-selftest=<ok>/<total>.
 # The list above is exactly what the pass line carries, in the same order, including the three
 # `stic-read-*` numbers merged from the second-read invocation (review L-02: this header used to stop
@@ -696,6 +696,14 @@ JSON
       # the byte is appended AFTER the pin is re-taken (the post-pin block below), so the pin is stale
       # by exactly that byte and the freeze limb names the newly pinned page.
       _want="-- FAIL source-ledger-freeze-stale: docs/stic/reference-notes.md" ;;
+    ledger-verdict-copy-duplicate)
+      # Review WR-03: a SECOND line for a slug in the frozen verdict copy. The id sets are set
+      # comparisons in both directions and the disposition column takes the FIRST match, so this line
+      # used to be invisible while the stat read 2/3 and passed; the copy now refuses it by name. The
+      # second line carries a different disposition, so only the duplicate guard can be the reason.
+      printf 'scratch-candidate not-printed\nscratch-candidate not-read\nscratch-second not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL source-verdict-duplicate: scratch-candidate" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;

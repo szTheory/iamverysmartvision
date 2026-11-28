@@ -132,3 +132,9 @@ sources-stats-token-underived
 # the line is a finding and not an invisible edit. The corpus pin cannot see it, because it covers
 # only the `no` keys; the page is the ninth FREEZE_REQUIRED path for exactly that reason.
 ledger-verdict-page-stale
+# The phase-22 code review (REVIEW.md WR-03) appends ledger-verdict-copy-duplicate: a second line for
+# a slug in the frozen verdict copy. The id sets are set comparisons in both directions and the
+# disposition column is resolved with list(FIND), which takes the FIRST match, so the line used to be
+# invisible while verdict-ids read 2/3 and passed; the copy now refuses it by name, the same H-02
+# shape the verdict block and the forms map already carry.
+ledger-verdict-copy-duplicate

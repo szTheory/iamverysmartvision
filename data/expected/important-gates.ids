@@ -894,3 +894,8 @@ sources-stats-token mutant sources-stats-token-underived VID-09
 # whose non-`no` answers the corpus pin cannot see. The row names the in-step case that appends one
 # byte after the pin is taken and is refused by source-ledger-freeze-stale naming that page.
 source-ledger-freeze mutant ledger-verdict-page-stale VID-09
+# The phase-22 code review (REVIEW.md WR-03) appends one row under ONE new gate name for the frozen
+# verdict copy's duplicate guard: the id sets are set comparisons and list(FIND) takes the first match,
+# so a second line for a slug was invisible while verdict-ids read 9/10 and passed. The row names the
+# in-step case that appends the second line.
+source-verdict-duplicate mutant ledger-verdict-copy-duplicate VID-09
