@@ -197,7 +197,9 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/runner-process-tap.XXXXXX") || exit 1
 # Plan 23-02 adds the four presentation probe paths, for the same reason and with the same force: a
 # presented `.ppm` or `.wav` left in `build/` or `refs/` survives both `git ls-files` and `hygiene --tree`,
 # because both extensions are ignored, so nothing but this trap would remove it.
-trap 'rm -rf "$tmp"; rm -f "$root/build/inspect-probe.ivst" "$root/refs/inspect-probe.ivst" "$root/build/present-probe.ppm" "$root/build/present-probe.wav" "$root/refs/present-probe.ppm" "$root/refs/present-probe.wav"' EXIT
+# The two `runner/` probe paths are the mid-run parent-swap limb's (F-01): that limb requires the tree to
+# hold no presented file, so if its guard ever fails the file it proves must not survive the case.
+trap 'rm -rf "$tmp"; rm -f "$root/build/inspect-probe.ivst" "$root/refs/inspect-probe.ivst" "$root/build/present-probe.ppm" "$root/build/present-probe.wav" "$root/refs/present-probe.ppm" "$root/refs/present-probe.wav" "$root/runner/present-probe.ppm" "$root/runner/present-probe.wav"' EXIT
 trap 'exit 1' HUP INT TERM
 
 ifs0=$IFS
@@ -3644,7 +3646,8 @@ result runner-process.inspect.surface
 # caps that are a bound and never a truncation. The three tree spellings are the page's own - the literal
 # path, a path through `..`, and a path through a symlink to a directory inside the tree - and the fourth
 # limb is the case the page states in words, "a parent that cannot be resolved is a refusal and never a blind
-# write" (CR-01). The probe
+# write" (CR-01), and the fifth is F-01's: the parent is replaced DURING the run, which the pre-check cannot
+# see, and the create must still land nowhere but the directory containment approved. The probe
 # paths are cleared before every limb, because a leftover file would turn the next limb into an exists
 # refusal and the case would pass for the wrong reason. Both probe paths inside the work tree are also
 # held by the suite's EXIT trap.
@@ -3744,6 +3747,44 @@ else
   [ ! -e "$root/build/nodir" ] || { ok=0; why output-tree 'an unresolvable output parent was created'; }
   [ ! -e "$root/refs/present-probe.wav" ] \
     || { ok=0; why output-tree 'an unresolvable output parent created the accepted output before refusing'; }
+  # (b3) F-01's limb: the output's parent directory is REPLACED while the run is in progress. The approved
+  # directory is made, the run is started with the 2596-frame count (3.43 s measured), and 0.4 s in the
+  # parent is removed and replaced by a symlink to the tracked runner/ directory. Before the fix the create
+  # followed the path string and wrote a 45,806-byte picture and a 4,158,998-byte sound inside runner/ with
+  # exit 0, git status silent and the gate green (23-SECURITY.md F-01); the limb failed on exactly that.
+  # After it, the approved parent is held as an O_DIRECTORY descriptor across the run and the create is
+  # `openat` on that descriptor, so the swap cannot be followed: it is refused with the tree token and
+  # nothing is created.
+  #
+  # What IS raced: the instant the swap lands, 0.4 s into a run measured at 3.43 s (an 8.5x margin). The
+  # assertions are timing-independent in both directions -- a swap that lands before the pre-check is refused
+  # by the containment check (the parent is then a symlink into the tree) and one that lands after it is
+  # refused by the create-time identity re-check, and neither leaves a file -- so the case cannot pass for
+  # the wrong reason. What is NOT raced: the microseconds between that re-check and the openat. The
+  # descriptor is what makes that window harmless (openat cannot leave the approved directory) but no
+  # committed case can pin a window that narrow, and this comment says so rather than implying it is tested.
+  # A run that finished before the swap would exit 0 and fail the first assertion below, so the limb reports
+  # a false pass as a failure and never the other way round.
+  pr_clear
+  rm -rf "$tmp/pr/race"
+  rm -f "$root/runner/present-probe.ppm" "$root/runner/present-probe.wav"
+  mkdir -p "$tmp/pr/race" || exit 1
+  ( sleep 0.4; rm -rf "$tmp/pr/race"; ln -s "$root/runner" "$tmp/pr/race" ) > /dev/null 2>&1 &
+  _swapper=$!
+  pr_run race '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2596 \
+    --frame-out "$tmp/pr/race/present-probe.ppm" --audio-out "$tmp/pr/race/present-probe.wav"
+  wait "$_swapper" 2> /dev/null
+  [ "$hung" -eq 0 ] || { ok=0; why output-tree 'the mid-run parent swap was stopped by the watchdog'; }
+  [ -L "$tmp/pr/race" ] \
+    || { ok=0; why output-tree 'the mid-run parent swap did not take place, so this limb asserted nothing'; }
+  [ "$rc" -eq 1 ] \
+    || { ok=0; why output-tree "the mid-run parent swap exited $rc, expected 1 (a run that reports success has written into a directory nobody approved): $(sed -n '1p' "$tmp/runs/pr-race.err")"; }
+  pr_quiet race output-tree
+  grep -q -F -e 'ivs-present: present-output-tree: ' "$tmp/runs/pr-race.err" \
+    || { ok=0; why output-tree "the mid-run parent swap did not refuse with the tree token: $(sed -n '1p' "$tmp/runs/pr-race.err")"; }
+  [ ! -e "$root/runner/present-probe.ppm" ] && [ ! -e "$root/runner/present-probe.wav" ] \
+    || { ok=0; why output-tree 'the mid-run parent swap put a presented file inside runner/, which is a tracked path'; }
+  rm -rf "$tmp/pr/race"
   # (c) the positive beside them: the ignored refs/ write, which must be accepted, and the four permitted
   # readings of what it wrote.
   pr_clear
@@ -3802,13 +3843,18 @@ else
   grep -q -F -e '4194304-byte cap' "$tmp/runs/pr-b3000.err" \
     || { ok=0; why bounds-cap "--frames 3000 did not name the byte cap: $(sed -n '1p' "$tmp/runs/pr-b3000.err")"; }
   [ ! -e "$tmp/pr/a.ppm" ] && [ ! -e "$tmp/pr/a.wav" ] || { ok=0; why bounds-cap '--frames 3000 created a file'; }
-  # (d3) the removal: a second create that fails with ENOTDIR after the first file was written must leave
-  # that file gone. Both pre-checks pass (the parent realpath resolves, the extension is right, lstat fails
-  # with ENOTDIR), so the failure is the create's own.
+  # (d3) the removal: a second create that fails after the first file was written must leave that file gone.
+  # Both pre-checks pass (the parent realpath resolves, the extension is right, lstat fails), so the failure
+  # is the create's own. The failure is a base name of 304 bytes, one over NAME_MAX on every POSIX
+  # filesystem, which the create refuses with ENAMETOOLONG -- F-01's fix moved the parent-directory failure
+  # to the pre-check (the approved directory is opened there and held), so a parent that is a regular file
+  # is now a tree refusal before anything is created and can no longer reach this limb. A too-long name is
+  # the same shape the limb needs: nothing about it is visible to the pre-check, and it is root-proof,
+  # unlike a read-only directory.
   pr_clear
-  : > "$tmp/pr/afile"
+  _pr_long=$(printf '%0300d' 0 | tr '0' 'x')
   pr_run removal '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
-    --frame-out "$tmp/pr/removal.ppm" --audio-out "$tmp/pr/afile/removal.wav"
+    --frame-out "$tmp/pr/removal.ppm" --audio-out "$tmp/pr/$_pr_long.wav"
   [ "$rc" -eq 2 ] || { ok=0; why bounds-removal "the failed second create exited $rc, expected 2"; }
   pr_quiet removal bounds-removal
   pr_no_token removal bounds-removal
