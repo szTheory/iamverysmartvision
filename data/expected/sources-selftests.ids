@@ -28,7 +28,11 @@
 # directory: ledger-tier-ceiling-stale appends a fourth tier to the scratch ceiling after its pin is
 # taken, and ledger-class-vocab-stale deletes the one uncovered class after its pin is taken. Both are
 # refused by source-ledger-freeze-stale naming the file they changed and nothing else, which is the
-# stand-in for the two policy files the pin set now names. selftests=28.
+# stand-in for the two policy files the pin set now names.
+# SECURITY.md F-03 appends two more, on the same inventory: ledger-stat-missing deletes one token from
+# the real kind's pass line (the shape a deleted gate_stat call produces) and ledger-stat-underived
+# replaces its value with one the ledger does not hold (the shape a literal produces). Both are judged
+# by tools/check/sources-stats.cmake, which is the file the step prints its two counts from. selftests=30.
 ledger-good
 ledger-empty-ids
 ledger-empty-classes
@@ -57,3 +61,5 @@ ledger-tier-vocab
 ledger-second-read-bad-pdf
 ledger-tier-ceiling-stale
 ledger-class-vocab-stale
+ledger-stat-missing
+ledger-stat-underived

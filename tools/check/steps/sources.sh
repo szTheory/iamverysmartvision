@@ -37,10 +37,22 @@ printf '%s\n' "$out" | grep -v '^-- source pass '
 sstats=$(printf '%s\n' "$out" | sed -n 's/^-- source pass records=[0-9][0-9]* //p')
 
 # The closed candidate ledger (ORACLE-01, D-59, W11): the kind prints sources-candidates=<n>
-# admissible=<k>, both counted from data/sources/candidates.json and from nowhere else.
+# admissible=<k>, both counted from data/sources/candidates.json and from nowhere else. Its whole
+# output is kept, because the two counts are re-derived below and compared to this line.
 out=$(cmake -DROOT="$ROOT" -DKIND=source-candidates -P "$CHECK_DIR/records.cmake" 2>&1) || rc=1
 printf '%s\n' "$out" | grep -v '^-- source-candidates pass '
-cstats=$(printf '%s\n' "$out" | sed -n 's/^-- source-candidates pass records=[0-9][0-9]* //p')
+printf '%s\n' "$out" > "$tmp/cand.out"
+
+# The derived-stats limb (SECURITY.md F-03, ORACLE-01 clause 7, 21-VALIDATION G-04): the two counts
+# above are re-derived from the ledger file by sources-stats.cmake and compared to the kind's line,
+# and THIS derivation is what the pass line carries. A deleted gate_stat call is refused as
+# sources-stat-missing: <token> and a literal in its place as sources-stat-underived: <token>, so
+# Phase 22's entry gate cannot read a number the ledger does not hold. The numbers are the step's own
+# and not a second opinion printed beside the kind's: the merged line carries one value per count.
+out=$(cmake -DROOT="$ROOT" -DCHECK_DIR="$CHECK_DIR" -DSTEP_OUT="$tmp/cand.out" \
+  -P "$CHECK_DIR/sources-stats.cmake" 2>&1) || rc=1
+printf '%s\n' "$out" | grep -v '^-- sources-stats pass '
+cstats=$(printf '%s\n' "$out" | sed -n 's/^-- sources-stats pass //p')
 
 # The cross-file limbs the schema DSL cannot express: the two directions of the set equality
 # between the ledger and the frozen list, and the empty guards that stop it being vacuous.
@@ -406,6 +418,16 @@ JSON
       # vocabulary after the pin is taken, so the pin is stale by exactly that byte and the limb refuses
       # the file by name. Nothing else reads the deleted line on this tree.
       _want="-- FAIL source-ledger-freeze-stale: data/expected/source-classes.ids" ;;
+    ledger-stat-missing)
+      # SECURITY.md F-03, limb 2a: the kind's line has `admissible=<k>` deleted, which is the exact
+      # shape a deleted gate_stat call produces. The tree is the correct one; the doctoring happens in
+      # the stats block below, on the real kind's own output.
+      _want="-- FAIL sources-stat-missing: admissible" ;;
+    ledger-stat-underived)
+      # SECURITY.md F-03, limb 2b: the kind's line carries a value the ledger does not hold, which is
+      # what a literal in place of the arithmetic produces. The scratch tree holds one admissible row,
+      # so 99 is a number it cannot hold whatever else changes.
+      _want="-- FAIL sources-stat-underived: admissible (printed 99, ledger 1)" ;;
     ledger-second-read-bad-pdf)
       # The reader row's page field is not the `pdf <n>` form the schema cannot express, so the hook
       # must refuse it by name.
@@ -474,9 +496,31 @@ JSON
   cmake -DROOT="$_t" -DKIND=second-reader-stic -P "$CHECK_DIR/records.cmake" \
     > "$_d/second.out" 2>&1
   _src=$?
-  cat "$_d/ledger.out" "$_d/records.out" "$_d/second.out" > "$_d/out"
+  # The derived-stats limb (SECURITY.md F-03). Three cases exercise it: the correct tree, where both
+  # counts agree with the ledger (the liveness limb), a line with one token deleted -- exactly the
+  # shape a deleted gate_stat call produces -- and a line carrying a value the ledger does not hold,
+  # which is what a literal in place of the arithmetic produces. The checker is the real one and the
+  # input is the real kind's own output doctored by the one byte each exploit changes, so a case is
+  # refused for its own reason and not for a tree it did not mean to change.
+  _stc=0
+  case $_c in
+    ledger-good|ledger-stat-missing|ledger-stat-underived)
+      cp "$_d/records.out" "$_d/cand.out"
+      case $_c in
+        ledger-stat-missing) sed 's/ admissible=[0-9][0-9]*//' "$_d/cand.out" > "$_d/cand.new" ;;
+        ledger-stat-underived) sed 's/ admissible=[0-9][0-9]*/ admissible=99/' "$_d/cand.out" \
+          > "$_d/cand.new" ;;
+      esac
+      [ -f "$_d/cand.new" ] && mv "$_d/cand.new" "$_d/cand.out"
+      cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -DSTEP_OUT="$_d/cand.out" \
+        -P "$CHECK_DIR/sources-stats.cmake" > "$_d/stats.out" 2>&1
+      _stc=$?
+      ;;
+    *) : > "$_d/stats.out" ;;
+  esac
+  cat "$_d/ledger.out" "$_d/records.out" "$_d/second.out" "$_d/stats.out" > "$_d/out"
   if [ "$_c" = ledger-good ]; then
-    if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_src" -eq 0 ] \
+    if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_src" -eq 0 ] && [ "$_stc" -eq 0 ] \
       && grep -q '^-- sources-ledger pass ' "$_d/out"; then
       return 0
     fi
@@ -484,9 +528,9 @@ JSON
       "the constructed correct tree did not pass (ledger rc=$_lrc records rc=$_rrc second rc=$_src)"
     return 1
   fi
-  if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_src" -eq 0 ]; then
+  if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_src" -eq 0 ] && [ "$_stc" -eq 0 ]; then
     printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
-      "the mutated tree still passed (ledger rc=$_lrc records rc=$_rrc)"
+      "the mutated tree still passed (ledger rc=$_lrc records rc=$_rrc stats rc=$_stc)"
     return 1
   fi
   if grep -q -F -e "$_want" "$_d/out"; then
