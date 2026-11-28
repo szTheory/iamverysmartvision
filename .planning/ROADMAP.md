@@ -459,7 +459,7 @@ the release decision is one recomputed line.
      release decision is one recomputed line, `RELEASE-OPS.md` (i.4) appended only if
      Phase 23 shipped; and the close record carries the nine sections of
      `GUARDRAILS-v0.5` §7 with the four dispositions this milestone owes.
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 **Wave 1**
 - [x] 24-01-PLAN.md — the container gate actually run and the `ivs-` naming (wave 1)
 - [x] 24-02-PLAN.md — the special-path limb and the three root files (wave 1, different files)
