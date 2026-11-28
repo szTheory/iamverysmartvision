@@ -389,7 +389,7 @@ endfunction()
 # `refused` rows would make every pin stale on the first run. A `cleared` row's tokens are never
 # refused -- that is what clearing means.
 #
-# The scope is four path prefixes plus ten exact operator pages, never a directory glob: a glob would
+# The scope is four path prefixes plus eleven exact operator pages, never a directory glob: a glob would
 # sweep in the reference notes under docs/ that legitimately quote their sources, and every new page
 # would widen the rule silently. The controls prefix is excluded because control overlays are tracked
 # files under tools/, so without that exclusion the real tree would refuse its own test data and no
@@ -422,8 +422,18 @@ function(rights_scan_naming paths)
   # it, so the new scope is shown live rather than assumed. The page is NOT a freeze-pin path: no
   # checker reads it (only a comment in data/expected/stic-second-read-rows.ids names it), so it is
   # prose a person follows, not an authority input a join machine-reads.
+  # Eleven pages since plan 23-02 (TOOL-10, GUARDRAILS-v0.5 W12, W17): docs/presenting.md is the frozen
+  # oracle plan 23-01 committed before any path under tools/present/ existed, and the page the
+  # presentation limb is implemented against -- the likeliest place for a rights-bearing name of the
+  # new artifact class to land, and it was outside this scan. The page is clean: 0 hits for all 20
+  # refused and owner-local tokens of data/rights/*.json (the 18 the ledger held, plus the two the
+  # row plan 23-02 adds), measured with this function's own bounded match before the widening, so the
+  # widening moves no finding. The `rights-naming-ledger-pages` control plants a refused spelling in
+  # it, so the new scope is shown live rather than assumed. This comment does not spell either of the
+  # two new tokens, for the reason the paragraph above gives: this file is itself inside the scope.
   set(pages "README.md" "docs/running.md" "docs/owner-images.md" "docs/packaging.md"
             "docs/diagnostics.md" "docs/RIGHTS.md" "docs/handoffs.md"
+            "docs/presenting.md"
             "docs/stic/source-ledger.md" "docs/stic/source-forms.md"
             "docs/stic/second-reader-protocol.md")
   rights_rows(rows)

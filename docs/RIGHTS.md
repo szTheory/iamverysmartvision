@@ -45,6 +45,7 @@ A disposition is a decision about naming and shipping, not a finding about behav
 | a saved machine state | `owner-local-only` | may be read only from the owner's own files and never committed as a golden, a fixture or a claim artifact |
 | the core information strings | `owner-local-only` | may be read only from the owner's own build output and never committed |
 | an inspection trace or disassembly dump | `owner-local-only` | written by the build-only inspection instrument to a path the operator names, outside the work tree or under the ignored `refs/` directory, and never committed as a golden, a fixture, a CI artifact or a claim artifact |
+| a presented picture or sound of an owner run | `owner-local-only` | written by the build-only presentation limb to a path the operator names, outside the work tree or under the ignored `refs/` directory, and never committed as a golden, a fixture, a CI artifact or a claim artifact |
 
 ## The closed source list (2026-11-27)
 
@@ -88,7 +89,7 @@ The non-affiliation notice lives in the README.
 
 - The `manifests` step reads every `fixtures/<id>/manifest.json` and fails closed on a missing or misspelled key, an unproven `yes`, committed bytes without effective `yes`, or a digest that does not match.
 - The `files` step fails on any tracked path under `refs/`, any tracked `.env` file, any tracked file that is binary by name (`tools/check/binary-ext.txt`) or by content (a NUL byte, or mostly non-text bytes) and is not a committed output of an effective `yes` manifest, and any unlisted file inside a fixture directory.
-- The same step refuses a ledger row's refused spellings inside four path prefixes and nowhere else: `core/src/`, `runner/`, `tools/` (the control overlays under `tools/check/controls/` are exempt, or the tree would refuse its own test data) and `host/`; and additionally on seven pinned operator pages, which are `README.md`, `docs/running.md`, `docs/owner-images.md`, `docs/packaging.md`, `docs/diagnostics.md`, `docs/handoffs.md` and this page.
+- The same step refuses a ledger row's refused spellings inside four path prefixes and nowhere else: `core/src/`, `runner/`, `tools/` (the control overlays under `tools/check/controls/` are exempt, or the tree would refuse its own test data) and `host/`; and additionally on eleven pinned operator pages, which are `README.md`, `docs/running.md`, `docs/owner-images.md`, `docs/packaging.md`, `docs/diagnostics.md`, `docs/handoffs.md`, `docs/stic/source-ledger.md`, `docs/stic/source-forms.md`, `docs/stic/second-reader-protocol.md`, `docs/presenting.md` and this page.
   The list of pages is written in the check, not a directory glob, so naming a further page is a deliberate diff.
 - A spelling that was already there when the rule landed is suppressed only by a `(token, path)` pair in `data/expected/rights-pinned.ids`, written as two whitespace-separated fields: a tab or a run of spaces is a separator, in both directions.
   The list is read in both directions: an occurrence with no pair is refused, and a pair that matches nothing is refused too, so the list cannot rot into a wildcard and deleting a line is a behaviour change rather than a tidy-up.
