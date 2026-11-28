@@ -501,3 +501,72 @@ re-run in both shells on the tree that contains it, so the final measurement is 
 rights-cleared=1 prefix-files=11 ledger-freeze=3/3 classes-covered=5/6 corpus-no=6 forms=10
 stic-read-rows=4 stic-read-agree=3 stic-read-resolved=1 sources-selftest=8/8 claims=29 provisional=28
 handoffs=9`. The worktree is clean and no temp tree or scratch file is left behind.
+
+## Post-review amendments (2026-11-28, appended — the paragraphs above are not edited)
+
+The phase's code review (`REVIEW.md`, 2 high / 7 medium / 7 low) was answered by `gsd-code-fixer` in
+three commits: `a259e99`, `77b8ac6`, `2794ad9`. Both HIGH findings and all seven MEDIUM findings are
+closed; six LOW findings are deferred with a stated reason and one is accepted-and-stated. The full
+per-finding record, its evidence and the recomputation table are in `21-REVIEW-FIX.md`.
+
+**What moved, and why.** Two of the closed findings were "green while the record disagrees" holes, and
+closing them changed the numbers this summary quotes above:
+
+- `data/expected/source-candidates.ids` is a three-column copy of the record and only its first column
+  was compared to anything (H-01). All three columns are now compared, under two new tokens, and a new
+  `ledger-columns=<compared>/<ledger rows>` stat prints `9/9` so a vacuous comparison is visible.
+- the extracted verdict block accepted two lines for one question key, and both readers of the block
+  resolve a key to one value (H-02). A repeated key is now refused as `verdict-duplicate`.
+- fourteen tokens the three limbs can emit had no committed stand-in (M-06). Each now has an in-step
+  case on the inventory 21-01 paid for, and twenty `mutant` rows register them under `ORACLE-01`.
+
+**Recomputed counts, from the file that produces each** (not quoted from the paragraphs above):
+
+| Quantity | Before | After | Source of the number |
+|---|---|---|---|
+| `sources-selftests.ids` cases | 8 | **26** | `awk '!/^#/ && NF' … \| wc -l` |
+| `gates` | 133 | **143** | `important-gates` pass line and `awk '!/^#/ && NF {print $1}' … \| sort -u \| wc -l` |
+| `lines` | 389 | **409** | `important-gates` pass line and `awk '!/^#/ && NF' … \| wc -l` |
+| `ORACLE-01` rows | 11 | **31** | `awk '!/^#/ && NF && $4=="ORACLE-01"' … \| wc -l` |
+| `controls` | 410 | **410** (unchanged) | `ls -d tools/check/controls/*/ \| wc -l` = 411, minus `_good` |
+| `sources-selftest` | 8/8 | **26/26** | `sources` pass line |
+| `ledger-columns` | — (did not exist) | **9/9** | `sources` pass line |
+| `ledger-freeze` | 3/3 | **3/3** (unchanged) | `sources` pass line, `FREEZE_REQUIRED` length 3 |
+| freeze pin lines | 3 | **3** | `awk '!/^#/ && NF' data/expected/source-ledger-freeze.ids \| wc -l` |
+| `admissible` | 2 | **2** (unchanged) | `sources` pass line, arithmetic over the record |
+
+Unchanged, recomputed: `sources-candidates=9`, `ledger-ids=9/9`, `rights-joined=9`,
+`classes-covered=5/6`, `ledger-vocab=7/7`, `corpus-no=6`, `forms=10`, `stic-read-rows=4`,
+`stic-read-agree=3`, `stic-read-resolved=1`, `rights=20`, `rights-cleared=1`, `steps=38`,
+`faults=238`, `goldens=29`, `prefix-files=11`, `handoffs=9`, `claims=29`, `provisional=28`,
+`rights-pinned=4/4`.
+
+**Gate, both shells, on the tree these amendments are committed over (recorded verbatim):**
+
+```
+gate: PASS steps=38/38 controls=410/410 api-calls=19 api-statuses=15 api-rows=61 pinned-defines=120 cc=AppleClang c-presets=2 fault-runs=238 core-imports=7 purity-selftest=7/7 ctest-runs=2 ci-runs=121 ci-uses=2 ci-workflows=2 ci-summary-selftest=11/11 claims=29 provisional=28 handoffs=9 cp1610-rows=74 patterns=1024 unclaimed=0 ambiguous=0 coincidences=1 agree=71 resolved=3 vectors=412 source=291 policy=121 rows-pending=0 policies-pending=0 bus-figure-pages=35 blind-files=12 second-read=12/12 scanned=726 waived=0 discrepancies=110 pending-resolvers=20 open=101 d10-items=47 faults=238/238 tracked=2960 binaries-listed=0 rights-pinned=4/4 terms=9 doc-files=66 profile-keys=155 goldens=29 reports=31 host-dependent=3 release-only=2 mode=tree hygiene-files=2960 history-commits=1 gates=143 lines=409 input-rows=31 input-policies=11 input-profile-fields=31 files=2960 listings=7 listing-words=1386 manifests=11 effective-yes=8 effective-no=3 rights=20 rights-cleared=1 literal-rows=80 views=2 dump-lines=160 prefix-files=11 archive=members public-symbols=19 defined=141 hdr-alone=10/10 consumer-lines=164 cxx-link=ok pkg-selftest=21/21 records=155 fields=155 unknown-fields=48 psg-rules=21 psg-vectors=120 psg-policies=12 release-selftest=13/13 runner-files=18 cases=14 sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 ledger-ids=9/9 ledger-freeze=3/3 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=4 stic-read-agree=3 stic-read-resolved=1 sources-selftest=26/26 state-rows=88 state-cuts=18 tests-expected=5114 tests-executed=5108 tests-skipped=6 tests-missing=0 docs=67 claim-refs=27 stic-rules=67 stic-rows=64 video-frames=26 video-hash-ties=18 video-frame-pairs=9 tags=10 tiers=8
+```
+
+`sh tools/gate.sh` rc 0 in 132 s and `dash tools/gate.sh` rc 0 in 129 s, sequentially; `diff` of the two
+`gate: ` lines prints nothing, so both shells end on the same line. Zero `-- FAIL` lines in either log.
+`sh tools/check/run-controls.sh` printed `controls=410/410`. `tools/gate-linux.sh` was **not run**: this
+pass changed no C, no build file and no preset, and it is recorded as a visible not-run line rather than
+a pass.
+
+**Cost.** The three commits add no control directory, no step, no fault and no golden, so the priced
+`0.98 + 0.31 + 0.36 = 1.65` line is unchanged and no reprice is triggered. The fourteen new in-step
+cases cost wall time inside the existing `sources` step and no hosted cpu-s of their own: measured on
+this host, the step went from 1.91 s for 8 cases to 4.6 s for 26 (`/usr/bin/time -p`, two runs,
+4.66 / 4.58 s), and the gate's own `step-time sources` line reads 7 s (`sh`) and 5 s (`dash`) against
+2 s before. That is wall time inside a step the gate already runs, not a new priced quantity.
+
+**Nothing was opened.** `admissibility` is untouched, so `admissible=2` stands; no candidate carries
+`cleared`; no page text, image, scan, OCR dump or quotation was added to any tracked path. The two
+catalog rows' `read_disposition` moved from `not-held` to `read-allowed-local-cache` because the record
+already documented earlier-milestone reads of them (M-07), and their notes say so and say that this
+phase opened no page.
+
+**Open items carried forward:** `source-candidates-format` prints twice for one value (L-01, accepted
+and stated); `sources-inner-pass-line` does not exist (L-03); five copies of the three-column reader
+(L-04); the rights-row path is built from an unvalidated slug (L-05); `read-partial` and `read-decides`
+are indistinguishable in the stored pair (L-06).
