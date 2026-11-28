@@ -16,7 +16,8 @@ source-ledger-freeze-ids
 # source-ledger-independence plants one admissible row per deciding-source refusal: a project
 # path (source-ledger-project-own), a registry tier outside the ceiling (source-ledger-tier), and an
 # id that resolves nowhere (source-ledger-src-unresolved). Its FORBID refuses the digest token, so
-# the tier is proved to be the stated reason, and it re-takes all three pin lines.
+# the tier is proved to be the stated reason, and it re-takes all five pin lines (the security audit,
+# SECURITY.md F-01/F-04, widened the denominator from three paths to five).
 # Measured reason set (phase-21 code review, REVIEW.md M-02): the five EXPECT lines and nothing else.
 # Two of the five are not deciding-source tokens and are named rather than left unnamed: a project
 # path also fails the schema's src_id shape (source-candidates-format, the row is admissible and its
@@ -50,6 +51,6 @@ source-ledger-rights
 # FORBID names both, plus the freeze token), which is the proof that the predicate is not simply
 # refusing everything. The ninth form is basis=unread on a `yes` key, which requires nothing. The
 # ledger-sha256 line carries a wrong digest, so source-form-not-ancestor is the eighth EXPECT line; the
-# overlay re-takes all three pin lines so source-ledger-freeze-stale stays quiet and the eight tokens
+# overlay re-takes all five pin lines so source-ledger-freeze-stale stays quiet and the eight tokens
 # are the only reasons the step refuses.
 source-verdict-contradicts

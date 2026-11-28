@@ -180,11 +180,18 @@ gate_stat(ledger-ids "${nrows}/${nfrozen}")
 # REQUIRED set is named in this script and never read out of the pin file: a denominator counted by
 # the same loop that counts the numerator would read n/n after a deleted pin line and hide the
 # shortfall, so the numerator alone moves (1/2). 21-03 widens the set with docs/stic/source-forms.md.
+# The security audit (SECURITY.md F-01, F-04) widens it again, with the two POLICY files the ledger
+# machine reads as authority inputs: the deciding-tier ceiling (F-01, T-21-03) and the document-class
+# vocabulary (F-04, the denominator D-66's bounded negative rests on). Both were outside the pin, so
+# appending a tier or deleting a class left every limb green; a pin is only as strong as the set of
+# files named here, and this set is named in the script and never read out of the pin file.
 set(FREEZE "data/expected/source-ledger-freeze.ids")
 set(FREEZE_REQUIRED
   "data/sources/candidates.json"
   "data/expected/source-candidates.ids"
-  "docs/stic/source-forms.md")
+  "docs/stic/source-forms.md"
+  "data/expected/source-deciding-tiers.ids"
+  "data/expected/source-classes.ids")
 list(LENGTH FREEZE_REQUIRED nrequired)
 set(pin_pairs "")
 # A pin file that is absent or carries no line is ONE finding (source-ledger-freeze-missing), so the

@@ -24,7 +24,11 @@
 # ledger-form-words, ledger-form-duplicate, ledger-corpus-missing, ledger-corpus-extra,
 # ledger-candidate-unhashed, ledger-tier-vocab and ledger-second-read-bad-pdf. ledger-form-words is
 # reachable only because the page-text guard now runs BEFORE the shape rule: a line that satisfies the
-# shape has seven tokens, so the 40-word bound could not fire after it. selftests=26.
+# The security audit (SECURITY.md F-01, F-04) appends two more, on the same inventory and at no new
+# directory: ledger-tier-ceiling-stale appends a fourth tier to the scratch ceiling after its pin is
+# taken, and ledger-class-vocab-stale deletes the one uncovered class after its pin is taken. Both are
+# refused by source-ledger-freeze-stale naming the file they changed and nothing else, which is the
+# stand-in for the two policy files the pin set now names. selftests=28.
 ledger-good
 ledger-empty-ids
 ledger-empty-classes
@@ -51,3 +55,5 @@ ledger-corpus-extra
 ledger-candidate-unhashed
 ledger-tier-vocab
 ledger-second-read-bad-pdf
+ledger-tier-ceiling-stale
+ledger-class-vocab-stale
