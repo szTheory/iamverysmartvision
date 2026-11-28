@@ -272,3 +272,22 @@ and `unreachable` with `not-held` on its ledger row. The rights row for each can
 
 One class of the six, `trade-press-teardown`, ends with no candidate row after the bounded attempt.
 That is kill condition K1 and is recorded in the phase record rather than filled with an invented row.
+
+## Plan 21-03: the forms, the second read and the pinned corpus
+
+2026-11-28. The extraction forms now exist at `docs/stic/source-forms.md`: one form per question key in
+the verdict block above, each naming the candidate it would be read against, the basis the answer is
+expected to rest on, the pages that would carry it and the shape that would settle it each way. Every
+form carries `basis=unread`, because no page was opened to write it, and the forms block carries the
+digest of the closed list it was registered against, so a form set that outlived an edit to that list is
+refused rather than believed.
+
+The second-read protocol is registered as a schema instance inside the `sources` step, at
+`data/stic/second-reader.json` with its own inventory `data/expected/stic-second-read-rows.ids`: four
+rows, one per family the protocol names, each pointing at the committed dated record page it summarises.
+That is a review act under a committed protocol and not a handoff, so no handoff row was added.
+
+The six `no` lines above are the pinned corpus: `data/expected/verdict-corpus.ids` names them for this
+tree and the set is compared in both directions, so a `no` removed from the block and a pin line with no
+`no` behind it are each refused by name. Nothing above this section was changed to write it, no page
+number was added and no paraphrase was added.

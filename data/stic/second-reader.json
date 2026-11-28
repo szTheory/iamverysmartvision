@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "reader": "isolated model readers stic-blind-regs, stic-blind-cards, stic-blind-frames-a/b and stic-blind-geometry, each started from a blinded copy per docs/stic/second-reader-protocol.md; every pass was blind, the reader answered into a scratch file before the committed literal was opened",
+  "method": "render the page image with pdftoppm at 150 dpi and re-read every disagreement at 200 dpi, extract the listed fields into a scratch file before opening the committed literal, then a mechanical diff of those fields only",
+  "rows": [
+    {
+      "id": "register-literal",
+      "verdict": "agree",
+      "fields_checked": [
+        "role",
+        "class",
+        "w",
+        "r"
+      ],
+      "pdf": "pdf 191",
+      "note": "agrees on role and class for all 64 rows with no disagreement on either; the 128 w/r cells were answered unknown because no page states a mask, which is the protocol's answer and not a disagreement; pdf 191 of SRC-gi-1980-catalog"
+    },
+    {
+      "id": "card-bit-roles",
+      "verdict": "resolved",
+      "fields_checked": [
+        "foreground",
+        "background",
+        "card-number",
+        "select",
+        "advance"
+      ],
+      "pdf": "pdf 191",
+      "note": "resolved: two convention differences at bit 11 of the GROM and GRAM words, where the committed literal records the select role and the dedicated figures show the fixed cell, so the committed select stands as the two values of that bit; pdf 191 of SRC-gi-1980-catalog"
+    },
+    {
+      "id": "frames",
+      "verdict": "agree",
+      "fields_checked": [
+        "plane",
+        "header",
+        "bit-order",
+        "zero-cards",
+        "color-stack-advance",
+        "cut-off-column"
+      ],
+      "pdf": "pdf 191",
+      "note": "agrees on all ten planes, every one identical to the committed plane on all 96 rows; pdf 191 of SRC-gi-1980-catalog"
+    },
+    {
+      "id": "geometry",
+      "verdict": "agree",
+      "fields_checked": [
+        "grid",
+        "visible-of-grid",
+        "card-px",
+        "last-column-px",
+        "colors",
+        "backtab-words",
+        "row-lines",
+        "header-bytes",
+        "slot-bytes",
+        "display-off-fill"
+      ],
+      "pdf": "pdf 191",
+      "note": "agrees on the 14 sourced values after spelling normalisation, with six keys answered unknown (two project policy keys, two derived keys and two the pages do not print) and no disagreement on a sourced value; pdf 191 of SRC-gi-1980-catalog"
+    }
+  ]
+}

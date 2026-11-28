@@ -1,0 +1,10 @@
+# Owning plan 21-03 (ORACLE-01, W12): the four STIC second-read families, one row id per line.
+# This is the second-reader-stic kind's OWN one-column inventory, and not data/expected/stic-rules.ids:
+# that file holds the sixty-seven rule ids, so an exact inventory taken from it would force
+# sixty-seven second-read rows. rows=4.
+# The four ids are the four families docs/stic/second-reader-protocol.md names, and each has a
+# committed dated record page under docs/stic/second-read-record-*.md.
+card-bit-roles
+frames
+geometry
+register-literal
