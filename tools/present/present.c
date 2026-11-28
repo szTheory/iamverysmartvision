@@ -31,6 +31,19 @@
  * appear here. The artifact is named "a presented picture or sound" in prose; the row in data/rights/
  * carries the refused spellings, and tools/check/controls/rights-presented-owner-art proves both refused.
  *
+ * The containment decision and the create are the SAME decision, held across the run (F-01, T-23-04). The
+ * physical parent that containment approved is opened once, as an O_DIRECTORY descriptor, before the
+ * machine runs, and each output is created with `openat` on that descriptor rather than with a fresh open
+ * of the path string: a concurrent writer that replaces the path component during the 3.43 s of a
+ * 2596-frame run cannot redirect the create, because the descriptor pins the directory object and not its
+ * name. The identity is also re-checked immediately before the create -- `fstat` of the held descriptor
+ * against `stat` of the physical parent the path resolves to now -- so a swap is a NAMED refusal
+ * (`present-output-tree`, exit 1, one stderr line, no file) rather than a silent success in a directory
+ * the operator will not find. Recorded deviation from the frozen page: a parent whose identity changes
+ * during the run is refused even when the new parent is also outside the tree, which the page's "an output
+ * outside the tree is accepted" does not describe; the page describes a path, and a path that changes
+ * identity mid-run is not the path that was accepted.
+ *
  * Bounds (D23-09): a cap that is reached is a harness failure, never a truncation. The frame count and
  * the projected sound are checked before the machine runs (present_run.c) and the measured picture and
  * sound are checked again here, before the first write. A partial file this invocation created is removed
@@ -46,9 +59,17 @@
  * binary's own location would only move the boundary (a copy of the binary carries no tree with it), so
  * the limit is stated here rather than traded for a resolution that can fail on a PATH invocation. */
 
+/* The feature macros precede the first include here and nowhere else in this limb, the same rule
+ * runner/hostio.c and tools/bench/bench_host.c follow. The Apple define is tools/bench/bench_host.c:10's
+ * precedent: Apple libc hides O_NOFOLLOW -- the create's final-component half -- under a strict
+ * _POSIX_C_SOURCE, and O_NOFOLLOW is what names, at the create, the refusal O_EXCL already gives. */
 #define _POSIX_C_SOURCE 200809L
+#ifdef __APPLE__
+#define _DARWIN_C_SOURCE 1
+#endif
 
 #include <errno.h>
+#include <fcntl.h>
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -69,6 +90,15 @@
 static const char pr_tok_output_tree[] = "present-output-tree";
 static const char pr_tok_output_exists[] = "present-output-exists";
 static const char pr_tok_output_extension[] = "present-output-extension";
+
+/* One output's approved directory, held as a descriptor across the machine run (F-01). `dir_fd` is an
+ * O_DIRECTORY descriptor on the physical parent the containment decision approved, and it is the only
+ * handle the create uses; `dir_phys` is that parent's resolved spelling, kept for the re-check's detail
+ * and for the identity comparison. */
+typedef struct pr_out_target {
+  int dir_fd;                 /* -1 when no descriptor is held */
+  char dir_phys[PR_PATH_MAX]; /* the physical parent containment approved */
+} pr_out_target;
 
 /* The outcome of the output policy, in the frozen order: containment, extension, existence. */
 #define PR_OPEN_OK 0
@@ -146,41 +176,65 @@ static int pr_parse_frames(const char *a, uint32_t *out)
 
 /* ---- the output policy ---- */
 
+/* Fills dir with the parent component of out -- everything before its last `/`, `.` when the path carries
+ * none, and `/` when the parent is the root -- and returns 0, or -1 when the path does not fit `cap`. One
+ * implementation, because the containment decision and the create-time identity re-check must split the
+ * path the same way: two splitters would be two answers to one question. */
+static int pr_parent_of(const char *out, char *dir, size_t cap)
+{
+  const char *slash;
+  size_t n;
+
+  if (strlen(out) >= cap) {
+    return -1;
+  }
+  slash = strrchr(out, '/');
+  if (slash == NULL) {
+    (void)memcpy(dir, ".", 2u);
+    return 0;
+  }
+  n = (size_t)(slash - out);
+  if (n == 0u) {
+    dir[0] = '/';
+    dir[1] = '\0';
+    return 0;
+  }
+  (void)memcpy(dir, out, n);
+  dir[n] = '\0';
+  return 0;
+}
+
 /* 1 when the physical parent directory of out lies inside the work tree and is not under refs/, 0 when it
  * is outside or under refs/, -1 when the question cannot be answered (detail is then filled). The parent
  * is resolved physically, so a spelling through `..` or through a symlink to a directory inside the tree
  * gets the same answer as the literal path: tools/inspect/inspect.c:296-340's technique, copied verbatim
  * in behaviour with `ix_` -> `pr_`, and the one the frozen page's three spellings require. An
- * unresolvable parent is a refusal, never a blind write. */
-static int pr_inside_tree(const char *out, char *detail, size_t cap)
+ * unresolvable parent is a refusal, never a blind write. `parent` receives that resolved spelling, which
+ * is the directory the caller then holds open (F-01). */
+static int pr_inside_tree(const char *out, char *parent, size_t pcap, char *detail, size_t cap)
 {
   char root[PR_PATH_MAX];
   char dir[PR_PATH_MAX];
   char phys[PR_PATH_MAX];
-  char *slash;
   size_t rootlen;
 
   if (realpath(IVS_PRESENT_TREE_ROOT, root) == NULL) {
     (void)snprintf(detail, cap, "cannot resolve the work-tree root %s", IVS_PRESENT_TREE_ROOT);
     return -1;
   }
-  if (strlen(out) >= sizeof dir) {
+  if (pr_parent_of(out, dir, sizeof dir) != 0) {
     (void)snprintf(detail, cap, "the output path is too long");
     return -1;
-  }
-  (void)memcpy(dir, out, strlen(out) + 1u);
-  slash = strrchr(dir, '/');
-  if (slash == NULL) {
-    (void)memcpy(dir, ".", 2u);
-  } else if (slash == dir) {
-    dir[1] = '\0';
-  } else {
-    *slash = '\0';
   }
   if (realpath(dir, phys) == NULL) {
     (void)snprintf(detail, cap, "cannot resolve the output directory %s", dir);
     return -1;
   }
+  if (strlen(phys) >= pcap) {
+    (void)snprintf(detail, cap, "the output path is too long");
+    return -1;
+  }
+  (void)memcpy(parent, phys, strlen(phys) + 1u);
   rootlen = strlen(root);
   if (strcmp(phys, root) != 0 && !(strncmp(phys, root, rootlen) == 0 && phys[rootlen] == '/')) {
     return 0;
@@ -209,11 +263,17 @@ static int pr_extension_ok(const char *out)
 
 /* The frozen page's output policy, decided before anything is created, in its own order: the physical
  * tree check, then the extension, then existence (a dangling symlink included). The exclusive create
- * itself happens later, in main, because the two outputs are checked before either is created. */
-static int pr_check_output(const char *out, char *detail, size_t cap)
+ * itself happens later, in main, because the two outputs are checked before either is created. The
+ * approved directory is opened here, ONCE, and kept in `t`: this is the object the create is made
+ * against, so the decision and the write are one decision rather than two (F-01). */
+static int pr_check_output(const char *out, pr_out_target *t, char *detail, size_t cap)
 {
   struct stat sb;
-  int inside = pr_inside_tree(out, detail, cap);
+  int inside;
+
+  t->dir_fd = -1;
+  t->dir_phys[0] = '\0';
+  inside = pr_inside_tree(out, t->dir_phys, sizeof t->dir_phys, detail, cap);
 
   /* An unanswered containment question is a REFUSAL and never a blind write (CR-01):
    * docs/presenting.md:94 places the unresolvable parent inside the `present-output-tree` block, and the
@@ -235,6 +295,101 @@ static int pr_check_output(const char *out, char *detail, size_t cap)
     (void)snprintf(detail, cap, "the output %s already exists", out);
     return PR_OPEN_REFUSED_EXISTS;
   }
+  /* The approved directory, held from here to the create. A directory that cannot be opened as a
+   * directory is a refusal with the tree token and never a blind write: an output whose parent cannot be
+   * pinned is an output whose containment cannot be held, which is the same answer the page gives an
+   * unresolvable parent (CR-01). */
+  do {
+    t->dir_fd = open(t->dir_phys, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+  } while (t->dir_fd < 0 && errno == EINTR);
+  if (t->dir_fd < 0) {
+    (void)snprintf(detail, cap, "cannot open the output directory %s", t->dir_phys);
+    return PR_OPEN_REFUSED_TREE;
+  }
+  return PR_OPEN_OK;
+}
+
+/* Creates one output INSIDE the directory containment approved, and only there. `*fd_out` receives the
+ * descriptor on PR_OPEN_OK; every other return is a refusal or an error with `detail` filled. Two guards,
+ * one object: the identity re-check (`fstat` of the held descriptor against `stat` of the physical parent
+ * the path resolves to now) makes a parent replaced during the run a NAMED refusal instead of a success in
+ * a directory nobody will look in, and `openat` on the descriptor makes the window between that check and
+ * the create harmless -- the create cannot leave the approved directory even if the path is swapped in
+ * between. O_NOFOLLOW is the final component's half, kept explicit beside O_EXCL. */
+static int pr_create_at(const char *out, const pr_out_target *t, int *fd_out, char *detail, size_t cap)
+{
+  struct stat held;
+  struct stat now;
+  char dir[PR_PATH_MAX];
+  char phys[PR_PATH_MAX];
+  const char *base;
+  int fd;
+
+  if (t->dir_fd < 0 || fstat(t->dir_fd, &held) != 0) {
+    (void)snprintf(detail, cap, "the output directory of %s is no longer held", out);
+    return PR_OPEN_REFUSED_TREE;
+  }
+  if (pr_parent_of(out, dir, sizeof dir) != 0) {
+    (void)snprintf(detail, cap, "the output path is too long");
+    return PR_OPEN_REFUSED_TREE;
+  }
+  if (realpath(dir, phys) == NULL) {
+    (void)snprintf(detail, cap, "cannot resolve the output directory %s", dir);
+    return PR_OPEN_REFUSED_TREE;
+  }
+  if (stat(phys, &now) != 0) {
+    (void)snprintf(detail, cap, "cannot stat the output directory %s", phys);
+    return PR_OPEN_REFUSED_TREE;
+  }
+  if (now.st_dev != held.st_dev || now.st_ino != held.st_ino) {
+    (void)snprintf(detail, cap, "the output directory of %s changed during the run", out);
+    return PR_OPEN_REFUSED_TREE;
+  }
+  base = strrchr(out, '/');
+  base = base == NULL ? out : base + 1;
+  do {
+    fd = openat(t->dir_fd, base, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0666);
+  } while (fd < 0 && errno == EINTR);
+  if (fd < 0) {
+    /* O_EXCL refuses a symlink planted at the output path, and O_NOFOLLOW names the same refusal where a
+     * platform reports it as ELOOP instead: both keep T-23-07's answer -- the exists token, exit 1. */
+    if (errno == EEXIST || errno == ELOOP) {
+      (void)snprintf(detail, cap, "the output %s already exists", out);
+      return PR_OPEN_REFUSED_EXISTS;
+    }
+    (void)snprintf(detail, cap, "cannot create the output %s", out);
+    return PR_OPEN_ERROR;
+  }
+  *fd_out = fd;
+  return PR_OPEN_OK;
+}
+
+/* Creates one output inside its approved directory and hands back a FILE* with its identity read from this
+ * invocation's own descriptor. `*created` is set only once the pair is known, so cleanup removes only a
+ * file whose identity it holds (WR-02) -- including the one whose fdopen failed, which is this
+ * invocation's own create and would otherwise be left empty behind a refusal. */
+static int pr_open_output(const char *out, const pr_out_target *t, const char *what, FILE **fp,
+                          struct stat *st, int *created, char *detail, size_t cap)
+{
+  int fd = -1;
+  int r = pr_create_at(out, t, &fd, detail, cap);
+
+  if (r != PR_OPEN_OK) {
+    return r;
+  }
+  if (fstat(fd, st) != 0) {
+    (void)close(fd);
+    (void)snprintf(detail, cap, "cannot stat %s's file", what);
+    return PR_OPEN_ERROR;
+  }
+  *fp = fdopen(fd, "wb");
+  if (*fp == NULL) {
+    (void)close(fd);
+    *created = 1;
+    (void)snprintf(detail, cap, "cannot open %s's file for writing", what);
+    return PR_OPEN_ERROR;
+  }
+  *created = 1;
   return PR_OPEN_OK;
 }
 
@@ -271,6 +426,10 @@ int main(int argc, char **argv)
    * invocation did not create. */
   struct stat ff_st;
   struct stat af_st;
+  /* One held directory descriptor per output, opened by the containment decision and kept across the
+   * machine run: the create is `openat` on it, so the swap F-01 reproduced cannot redirect it. */
+  pr_out_target ff_dir = {-1, ""};
+  pr_out_target af_dir = {-1, ""};
   FILE *ff = NULL;
   FILE *af = NULL;
   int ff_created = 0;
@@ -355,8 +514,8 @@ int main(int argc, char **argv)
     return pr_usage("--frame-out and --audio-out name the same path");
   }
 
-  /* Both outputs, before either is created. */
-  switch (pr_check_output(frame_out, detail, sizeof detail)) {
+  /* Both outputs, before either is created, each with its approved directory held. */
+  switch (pr_check_output(frame_out, &ff_dir, detail, sizeof detail)) {
     case PR_OPEN_OK:
       break;
     case PR_OPEN_REFUSED_TREE:
@@ -368,7 +527,7 @@ int main(int argc, char **argv)
     default:
       return pr_error(detail);
   }
-  switch (pr_check_output(audio_out, detail, sizeof detail)) {
+  switch (pr_check_output(audio_out, &af_dir, detail, sizeof detail)) {
     case PR_OPEN_OK:
       break;
     case PR_OPEN_REFUSED_TREE:
@@ -420,17 +579,22 @@ int main(int argc, char **argv)
   memset(&af_st, 0, sizeof af_st);
 
   /* ---- the two files, written once, at the end: no write_at, no seek, no read-back hash ---- */
-  ff = fopen(frame_out, "wbx");
-  if (ff == NULL) {
-    rc = (errno == EEXIST) ? pr_refuse(pr_tok_output_exists, "the output already exists")
-                           : pr_error("cannot create the picture's file");
-    goto cleanup;
+  switch (pr_open_output(frame_out, &ff_dir, "the picture", &ff, &ff_st, &ff_created, detail, sizeof detail)) {
+    case PR_OPEN_OK:
+      break;
+    case PR_OPEN_REFUSED_TREE:
+      rc = pr_refuse(pr_tok_output_tree, detail);
+      goto cleanup;
+    case PR_OPEN_REFUSED_EXTENSION:
+      rc = pr_refuse(pr_tok_output_extension, detail);
+      goto cleanup;
+    case PR_OPEN_REFUSED_EXISTS:
+      rc = pr_refuse(pr_tok_output_exists, detail);
+      goto cleanup;
+    default:
+      rc = pr_error(detail);
+      goto cleanup;
   }
-  if (fstat(fileno(ff), &ff_st) != 0) {
-    rc = pr_error("cannot stat the picture's file");
-    goto cleanup;
-  }
-  ff_created = 1; /* set only once the pair is known: cleanup removes only a file whose identity it holds */
   if (fwrite(res.ppm, 1u, res.ppm_bytes, ff) != res.ppm_bytes) {
     rc = pr_error("cannot write the picture's file");
     goto cleanup;
@@ -444,17 +608,22 @@ int main(int argc, char **argv)
     }
   }
 
-  af = fopen(audio_out, "wbx");
-  if (af == NULL) {
-    rc = (errno == EEXIST) ? pr_refuse(pr_tok_output_exists, "the output already exists")
-                           : pr_error("cannot create the sound's file");
-    goto cleanup;
+  switch (pr_open_output(audio_out, &af_dir, "the sound", &af, &af_st, &af_created, detail, sizeof detail)) {
+    case PR_OPEN_OK:
+      break;
+    case PR_OPEN_REFUSED_TREE:
+      rc = pr_refuse(pr_tok_output_tree, detail);
+      goto cleanup;
+    case PR_OPEN_REFUSED_EXTENSION:
+      rc = pr_refuse(pr_tok_output_extension, detail);
+      goto cleanup;
+    case PR_OPEN_REFUSED_EXISTS:
+      rc = pr_refuse(pr_tok_output_exists, detail);
+      goto cleanup;
+    default:
+      rc = pr_error(detail);
+      goto cleanup;
   }
-  if (fstat(fileno(af), &af_st) != 0) {
-    rc = pr_error("cannot stat the sound's file");
-    goto cleanup;
-  }
-  af_created = 1; /* set only once the pair is known: cleanup removes only a file whose identity it holds */
   if (fwrite(wav_header, 1u, sizeof wav_header, af) != sizeof wav_header) {
     rc = pr_error("cannot write the sound's header");
     goto cleanup;
@@ -478,6 +647,13 @@ cleanup:
   }
   if (af != NULL) {
     (void)fclose(af);
+  }
+  /* The held directories are dropped last, after the writes and the removals that use them. */
+  if (ff_dir.dir_fd >= 0) {
+    (void)close(ff_dir.dir_fd);
+  }
+  if (af_dir.dir_fd >= 0) {
+    (void)close(af_dir.dir_fd);
   }
   if (rc != PR_EXIT_OK) {
     if (ff_created != 0) {
