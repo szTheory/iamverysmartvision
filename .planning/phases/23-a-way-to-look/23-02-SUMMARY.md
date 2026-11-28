@@ -260,8 +260,11 @@ nothing, `both shells agree` printed, and both captured files hash to
 **Task 3, block 8** — `phase-21-close=9586a66b832d9356fa2cb78407e3411d8c6b15d0 runner-paths=0` at the phase's
 last commit, not only at Task 2's.
 
-**Task 3, block 9** — `tracked=3059 artifacts-tracked=0`: the listing is non-empty (so the probe is not vacuous)
-and no tracked path ends `.ppm`, `.wav`, `.vraw` or `.ivst`.
+**Task 3, block 9** — `tracked=3060 artifacts-tracked=0` at the close commit `beecd856`: the listing is
+non-empty (so the probe is not vacuous) and no tracked path ends `.ppm`, `.wav`, `.vraw` or `.ivst`.
+`git ls-tree -r beecd856 --name-only | wc -l` → `3060`, which is one more than the `3059` the block was first
+recorded with: those figures were measured at `77012bf6`, and `beecd856` adds `23-02-SUMMARY.md` itself
+(23-REVIEW IN-03). The figure is a count of the close commit and is asserted in no direction.
 
 ## Counters, recomputed at the close commit
 
@@ -287,8 +290,10 @@ and no tracked path ends `.ppm`, `.wav`, `.vraw` or `.ivst`.
 | `provisional` | 28 | **28** | 28 | unmoved |
 | `docs` / `doc-files` | 68 / 67 | **68 / 67** | 68 / 67 | this plan adds no page |
 
-`tracked`, `files`, `hygiene-files` and `scanned` moved with the tree (3041 → 3059, and `scanned` 733 → 738)
-and are asserted in no direction, per PLAN-LESSONS lesson 32 clause 2.
+`tracked`, `files`, `hygiene-files` and `scanned` moved with the tree (3041 → 3060 at the close commit
+`beecd856`, and `scanned` 733 → 738) and are asserted in no direction, per PLAN-LESSONS lesson 32 clause 2.
+The three tree counts were first recorded as 3059, which is `77012bf6`; the close commit adds this summary
+(23-REVIEW IN-03).
 
 **Cost, recomputed and never quoted.** 6 × 0.10 + 0.05 + 0.05 + 0.31 + 0.31 + 3 × 0.005 = **1.335 hosted
 cpu-s** — the ROADMAP's Phase 23 line, 6.4 percent of the 21 allowance, and inside the 25 percent reprice
@@ -423,7 +428,8 @@ being stricter than the oracle would be a divergence from it. A stricter rule is
 decision, not an executor's choice.
 
 **6. [Not a deviation] The protected-branch guard fires on `main`.** As 23-01 recorded, `.planning/config.json`
-sets `git.branching_strategy: "none"` and every one of the tree's 3059 tracked paths is committed on `main`.
+sets `git.branching_strategy: "none"` and every one of the tree's 3060 tracked paths at the close commit
+`beecd856` is committed on `main`.
 All three commits landed on `main`, where the sequential dispatch reads them.
 
 ### Not deviations

@@ -114,11 +114,27 @@ static int pr_read_regular(const char *path, size_t cap, uint8_t *buf, size_t *l
   return PR_READ_OK;
 }
 
-/* Sets the reason and returns the tool's error status; the detail is already in res->detail. */
-static int pr_reason(pr_capture_result *res, int reason)
+/* The slot header's two integer shapes, read byte by byte and big-endian, exactly as
+ * core/src/stic/stic_frame.c:ivs_frame_be writes them (core/include/ivs/ivs_machine.h:114-126): offset 0
+ * be64 tick, 8 be64 index, 16 be32 width, 20 be32 height, 24 be32 flags, 28 be32 reserved. */
+static uint64_t pr_be64(const uint8_t *p)
 {
-  res->reason = reason;
-  return PR_EXIT_ERROR;
+  uint64_t v = 0u;
+  uint32_t k;
+  for (k = 0u; k < 8u; k++) {
+    v = (v << 8) | (uint64_t)p[k];
+  }
+  return v;
+}
+
+static uint32_t pr_be32(const uint8_t *p)
+{
+  uint32_t v = 0u;
+  uint32_t k;
+  for (k = 0u; k < 4u; k++) {
+    v = (v << 8) | (uint32_t)p[k];
+  }
+  return v;
 }
 
 int pr_capture(const pr_run_request *req, pr_capture_result *res)
@@ -157,10 +173,9 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
   int rc = PR_EXIT_OK;
 
   memset(res, 0, sizeof *res);
-  res->reason = PR_REASON_NONE;
   if (req->frames == 0u || req->frames > PR_FRAMES_MAX) {
     (void)snprintf(res->detail, sizeof res->detail, "the frame count is outside 1..%u", PR_FRAMES_MAX);
-    return pr_reason(res, PR_REASON_BOUND);
+    return PR_EXIT_ERROR;
   }
 
   /* ---- the three images, read before the instance exists ---- */
@@ -174,12 +189,12 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
     img[i] = malloc(img_cap[i] + 1u);
     if (img[i] == NULL) {
       (void)snprintf(res->detail, sizeof res->detail, "cannot allocate the %s image buffer", img_name[i]);
-      rc = pr_reason(res, PR_REASON_FILE);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
     if (pr_read_regular(img_path[i], img_cap[i], img[i], &img_len[i], res->detail, sizeof res->detail) !=
         PR_READ_OK) {
-      rc = pr_reason(res, PR_REASON_FILE);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
   }
@@ -192,19 +207,19 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
     if (st != IVS_OK) {
       (void)snprintf(res->detail, sizeof res->detail, "the profile %s is not registered (status %s)", pr_profile,
                      ivs_status_name(st));
-      rc = pr_reason(res, PR_REASON_FILE);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
   }
   if (sreq.align_bytes == 0u || (sreq.align_bytes & (sreq.align_bytes - 1u)) != 0u) {
     (void)snprintf(res->detail, sizeof res->detail, "the profile publishes no usable instance alignment");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   storage = malloc((size_t)sreq.size_bytes + (size_t)sreq.align_bytes);
   if (storage == NULL) {
     (void)snprintf(res->detail, sizeof res->detail, "cannot allocate the instance's storage");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   {
@@ -221,7 +236,7 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
     if (st != IVS_OK) {
       (void)snprintf(res->detail, sizeof res->detail, "the instance could not be created (status %s)",
                      ivs_status_name(st));
-      rc = pr_reason(res, PR_REASON_FILE);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
   }
@@ -240,7 +255,7 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
     if (st != IVS_OK) {
       (void)snprintf(res->detail, sizeof res->detail, "the %s image was refused (status %s, reason %" PRIu32 ")",
                      img_name[i], ivs_status_name(st), lrep.reason);
-      rc = pr_reason(res, PR_REASON_FILE);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
   }
@@ -248,7 +263,7 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
     ivs_status st = ivs_machine_reset(m, IVS_RESET_POWER_ON);
     if (st != IVS_OK) {
       (void)snprintf(res->detail, sizeof res->detail, "the power-on reset was refused (status %s)", ivs_status_name(st));
-      rc = pr_reason(res, PR_REASON_FILE);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
   }
@@ -262,18 +277,30 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
     if (st != IVS_OK) {
       (void)snprintf(res->detail, sizeof res->detail, "the instance information was refused (status %s)",
                      ivs_status_name(st));
-      rc = pr_reason(res, PR_REASON_FILE);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
   }
   if (info.video_slot_bytes == 0u || info.video_slot_bytes > PR_SLOT_MAX || info.video_bytes_per_frame == 0u) {
     (void)snprintf(res->detail, sizeof res->detail, "the profile publishes no usable video layout");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
+    goto done;
+  }
+  /* The slot must be at least its own header plus its own plane, or the converter's read of
+   * width x height bytes past the header is past the heap allocation rather than a refusal (IN-06).
+   * ivs_info publishes the two fields independently, so this is the seam's own proof and not a
+   * re-derivation of either; the multiplication is widened first, so a published geometry cannot wrap. */
+  if ((uint64_t)info.video_slot_bytes < (uint64_t)IVS_FRAME_HEADER_BYTES +
+                                          (uint64_t)info.video_width * (uint64_t)info.video_height) {
+    (void)snprintf(res->detail, sizeof res->detail,
+                   "the profile's %" PRIu32 "-byte slot cannot hold its %" PRIu32 "x%" PRIu32 " plane",
+                   info.video_slot_bytes, info.video_width, info.video_height);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   if (info.audio_bytes_per_frame == 0u || info.audio_sample_bytes == 0u) {
     (void)snprintf(res->detail, sizeof res->detail, "the profile publishes no usable audio layout");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   slot_bytes = (size_t)info.video_slot_bytes;
@@ -287,7 +314,7 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
   last_slot = malloc(slot_bytes);
   if (vid_buf == NULL || aud_buf == NULL || last_slot == NULL) {
     (void)snprintf(res->detail, sizeof res->detail, "cannot allocate the output buffers");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
 
@@ -302,7 +329,7 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
   if (ivs_refpcm_init(&rp, info.crystal_hz_num, info.crystal_hz_den, info.audio_sample_ticks, IVS_REFPCM_RATE_48000) !=
       IVS_REFPCM_OK) {
     (void)snprintf(res->detail, sizeof res->detail, "the reference converter refused the profile's timebase");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   total_in = (uint64_t)req->frames * (uint64_t)(info.audio_bytes_per_frame / info.audio_sample_bytes);
@@ -310,14 +337,14 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
   if (bound == SIZE_MAX) {
     (void)snprintf(res->detail, sizeof res->detail, "the projected sound of %" PRIu32 " frames does not fit a bound",
                    req->frames);
-    rc = pr_reason(res, PR_REASON_BOUND);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   if (IVS_REFPCM_WAV_HEADER_BYTES + 2u * (uint64_t)bound > (uint64_t)PR_BYTES_MAX) {
     (void)snprintf(res->detail, sizeof res->detail,
                    "the projected sound of %" PRIu32 " frames is %" PRIu64 " bytes, above the %u-byte cap", req->frames,
                    (uint64_t)IVS_REFPCM_WAV_HEADER_BYTES + 2u * (uint64_t)bound, PR_BYTES_MAX);
-    rc = pr_reason(res, PR_REASON_BOUND);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   /* The allocation carries one spare frame per call plus two: each call's own bound counts the implicit
@@ -328,7 +355,7 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
   pcm = malloc((size_t)pcm_cap * sizeof *pcm);
   if (pcm == NULL) {
     (void)snprintf(res->detail, sizeof res->detail, "cannot allocate the sound buffer");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
 
@@ -360,28 +387,50 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
     if (st != IVS_OK) {
       (void)snprintf(res->detail, sizeof res->detail, "the run was refused at frame %" PRIu32 " (status %s, reason %" PRIu32 ")",
                      i, ivs_status_name(st), rep.refusal_reason);
-      rc = pr_reason(res, PR_REASON_HARNESS);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
     now = rep.now_ticks;
     vgot = rep.video_bytes_written > vid_cap ? vid_cap : rep.video_bytes_written;
     if (vgot >= (uint64_t)slot_bytes) {
-      size_t slot = (size_t)(vgot / (uint64_t)slot_bytes - 1u) * slot_bytes;
-      memcpy(last_slot, vid_buf + slot, slot_bytes);
+      uint64_t slots = vgot / (uint64_t)slot_bytes;
+      uint64_t k;
+      /* THE CROSS-CHECK the frozen page names (docs/presenting.md:32) and this file used to only describe
+       * (CR-02): the header's be64 index field is read and compared with the count of slots this capture
+       * has already accepted, and its be32 width and height with the geometry ivs_info published. So the
+       * slot is checked to BE a frame of this instance and never a re-derivation of one, and the plane's
+       * meaning is still not parsed here: only the four header fields above are read. The index is
+       * `row->count`, counted from the power-on reset this capture performed, so the k-th accepted slot
+       * carries index k - 1; a skip is a harness failure rather than a picture of the wrong frame. */
+      for (k = 0u; k < slots; k++) {
+        const uint8_t *hdr = vid_buf + (size_t)k * slot_bytes;
+        uint64_t index = pr_be64(hdr + 8u);
+        uint32_t hdr_w = pr_be32(hdr + 16u);
+        uint32_t hdr_h = pr_be32(hdr + 20u);
+        if (index != res->frames_delivered || hdr_w != info.video_width || hdr_h != info.video_height) {
+          (void)snprintf(res->detail, sizeof res->detail,
+                         "the slot header of frame %" PRIu32 " says index %" PRIu64 " at %" PRIu32 "x%" PRIu32
+                         ", not index %" PRIu64 " at %" PRIu32 "x%" PRIu32,
+                         i, index, hdr_w, hdr_h, res->frames_delivered, info.video_width, info.video_height);
+          rc = PR_EXIT_ERROR;
+          goto done;
+        }
+        res->frames_delivered += 1u;
+      }
+      memcpy(last_slot, vid_buf + (size_t)(slots - 1u) * slot_bytes, slot_bytes);
       have_last_slot = 1;
-      res->frames_delivered += 1u;
     }
     nsamples = (size_t)((rep.audio_bytes_written > aud_cap ? aud_cap : rep.audio_bytes_written) /
                         (uint64_t)info.audio_sample_bytes);
     if (ivs_refpcm_feed(&rp, aud_buf, nsamples, pcm + res->pcm_frames, (size_t)(pcm_cap - (uint64_t)res->pcm_frames),
                         &produced) != IVS_REFPCM_OK) {
       (void)snprintf(res->detail, sizeof res->detail, "the reference converter refused the stream at frame %" PRIu32, i);
-      rc = pr_reason(res, PR_REASON_HARNESS);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
     if ((uint64_t)produced > pcm_cap - (uint64_t)res->pcm_frames) {
       (void)snprintf(res->detail, sizeof res->detail, "the sound buffer overflowed at frame %" PRIu32, i);
-      rc = pr_reason(res, PR_REASON_BOUND);
+      rc = PR_EXIT_ERROR;
       goto done;
     }
     res->pcm_frames += produced;
@@ -389,7 +438,7 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
 
   if (have_last_slot == 0) {
     (void)snprintf(res->detail, sizeof res->detail, "no frame was delivered in %" PRIu32 " frames", req->frames);
-    rc = pr_reason(res, PR_REASON_HARNESS);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
 
@@ -397,22 +446,23 @@ int pr_capture(const pr_run_request *req, pr_capture_result *res)
   ppm_bound = ivs_frameppm_bound(info.video_width, info.video_height);
   if (ppm_bound == 0u || ppm_bound == SIZE_MAX) {
     (void)snprintf(res->detail, sizeof res->detail, "the profile publishes no usable picture size");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   ppm = malloc(ppm_bound);
   if (ppm == NULL) {
     (void)snprintf(res->detail, sizeof res->detail, "cannot allocate the picture buffer");
-    rc = pr_reason(res, PR_REASON_FILE);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
-  /* The index plane starts past the 32-byte header; the header's be32 index field is the cross-check that
-   * the slot is a frame, never a re-derivation of one, so nothing here parses the plane's meaning. */
+  /* The index plane starts past the 32-byte header, whose fields were cross-checked against this capture's
+   * own slot count and ivs_info's geometry as each slot was accepted (see the delivery loop above), so
+   * nothing here parses the plane's meaning. */
   if (ivs_frameppm_convert(last_slot + IVS_FRAME_HEADER_BYTES, info.video_width, info.video_height, ppm, ppm_bound,
                            &ppm_written) != IVS_FRAMEPPM_OK ||
       ppm_written != ppm_bound) {
     (void)snprintf(res->detail, sizeof res->detail, "the picture conversion refused the last slot");
-    rc = pr_reason(res, PR_REASON_HARNESS);
+    rc = PR_EXIT_ERROR;
     goto done;
   }
   res->ppm = ppm;

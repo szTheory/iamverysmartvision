@@ -3642,7 +3642,9 @@ result runner-process.inspect.surface
 # two caps and its removal, in ONE id (plan 23-02, TOOL-10, D23-07, D23-08, D23-09). The frozen page is
 # docs/presenting.md: three refusal tokens, each beside the boundary that must still be accepted, and two
 # caps that are a bound and never a truncation. The three tree spellings are the page's own - the literal
-# path, a path through `..`, and a path through a symlink to a directory inside the tree - and the probe
+# path, a path through `..`, and a path through a symlink to a directory inside the tree - and the fourth
+# limb is the case the page states in words, "a parent that cannot be resolved is a refusal and never a blind
+# write" (CR-01). The probe
 # paths are cleared before every limb, because a leftover file would turn the next limb into an exists
 # refusal and the case would pass for the wrong reason. Both probe paths inside the work tree are also
 # held by the suite's EXIT trap.
@@ -3725,6 +3727,23 @@ else
     [ ! -e "$root/refs/present-probe.wav" ] \
       || { ok=0; why output-tree "spelling $_i ($_p) created the accepted output before refusing"; }
   done
+  # (b2) the case the page states in words rather than as a path spelling: "A parent that cannot be resolved
+  # is a refusal and never a blind write" (docs/presenting.md:94), and a refusal is exit 1 with one tokened
+  # line (:62). This limb is CR-01's: before the fix the same invocation printed an untokened exit 2, so a
+  # script that tells a refusal from a file error read a containment refusal as a file error. The parent does
+  # not exist, so nothing can be created there either way - which is why the two absences below are asserted
+  # as well as the token: both outputs are still decided before either is opened.
+  pr_clear
+  pr_run nodir '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$root/build/nodir/present-probe.ppm" --audio-out "$root/refs/present-probe.wav"
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 1 ] \
+    || { ok=0; why output-tree "an unresolvable output parent exited $rc (hung $hung), expected 1: $(sed -n '1p' "$tmp/runs/pr-nodir.err")"; }
+  pr_quiet nodir output-tree
+  grep -q -F -e 'ivs-present: present-output-tree: ' "$tmp/runs/pr-nodir.err" \
+    || { ok=0; why output-tree "an unresolvable output parent did not refuse with the tree token: $(sed -n '1p' "$tmp/runs/pr-nodir.err")"; }
+  [ ! -e "$root/build/nodir" ] || { ok=0; why output-tree 'an unresolvable output parent was created'; }
+  [ ! -e "$root/refs/present-probe.wav" ] \
+    || { ok=0; why output-tree 'an unresolvable output parent created the accepted output before refusing'; }
   # (c) the positive beside them: the ignored refs/ write, which must be accepted, and the four permitted
   # readings of what it wrote.
   pr_clear
@@ -3761,6 +3780,16 @@ else
     --frame-out "$tmp/pr/a.ppm" --audio-out "$tmp/pr/a.wav"
   [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] && [ -s "$tmp/pr/a.ppm" ] && [ -s "$tmp/pr/a.wav" ] \
     || { ok=0; why bounds-cap "--frames 100 exited $rc (hung $hung), expected 0 with both files"; }
+  # (d1b) the accepted count NEAREST the byte cap, which is the only limb that can catch a cap that binds too
+  # early (IN-07): 2596 frames is the largest count the 4,194,304-byte cap admits - its projected sound is
+  # under the cap and its measured sound is 4,158,998 bytes - and 2597 is the first it refuses, projecting
+  # 4,195,706 bytes. Without this limb a check comparing `2 x bound + 44` would pass every other limb while
+  # silently refusing legal runs.
+  pr_clear
+  pr_run f2596 '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2596 \
+    --frame-out "$tmp/pr/a.ppm" --audio-out "$tmp/pr/a.wav"
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] && [ -s "$tmp/pr/a.ppm" ] && [ -s "$tmp/pr/a.wav" ] \
+    || { ok=0; why bounds-cap "--frames 2596 exited $rc (hung $hung), expected 0 with both files: $(sed -n '1p' "$tmp/runs/pr-f2596.err")"; }
   # (d2) the byte cap: a LEGAL frame count whose projected sound (4,846,784 bytes) exceeds the
   # 4194304-byte cap. This is why the constant is 4 MiB and not 16 MiB - a cap the fixed profile can never
   # reach is a cap no case can falsify.
@@ -3896,6 +3925,10 @@ result runner-process.present.neg.present-output-extension
 # bound the tool does not have; a header value absent from the page is a bound the page does not freeze. Its own
 # doctored copy makes the comparison demonstrably able to fail, with surface-bounds-drift as the reason a dead
 # stand-in reports.
+#
+# The freeze limb is the page's own claim, which nothing read before IN-05: the text above `## Amendments`
+# digests to one pinned value, so an edit above the freeze line is caught here and an appended amendment is
+# not. Its stand-in is a doctored copy with the first heading changed.
 : > "$tmp/why"
 ok=1
 if [ -z "$present" ]; then
@@ -3954,8 +3987,26 @@ else
   _bset=$(pr_page_bounds "$tmp/pr/page-bounds.md" | tr '\n' ' ')
   [ "$_bset" != "$_hset" ] \
     || { ok=0; why surface-bounds-drift 'the bounds stand-in produced no difference, so the comparison cannot fail'; }
+  # pr_freeze <page>: the digest of every byte ABOVE the page's `## Amendments` heading. The page claims that
+  # comparison twice (:15 and :177: "the freeze check is a byte-prefix comparison over everything above that
+  # section") and no committed reader performed it (IN-05), so an edit above the freeze line was caught by
+  # nothing. Appending under `## Amendments` stays legal and does not move the digest - that is the whole of
+  # the page's own rule. The stand-in is a doctored copy with one character changed in the first heading, and
+  # surface-freeze is the reason a dead comparison reports.
+  pr_freeze() {
+    awk '/^## Amendments$/{ exit } { print }' "$1" > "$tmp/pr/page.prefix"
+    cmake -E sha256sum "$tmp/pr/page.prefix" | awk '{ print $1 }'
+  }
+  _freeze=$(pr_freeze "$root/docs/presenting.md")
+  [ "$_freeze" = 'cba35fb21d7b41c6a97e4638501b4fe12c8d579dd2ef9ce283a888fdba0828e4' ] \
+    || { ok=0; why surface-freeze "the text above docs/presenting.md's ## Amendments digests to $_freeze, not the frozen cba35fb2...: an edit above the freeze line is a recorded deviation under ## Amendments, never a page edit"; }
+  sed 's/^# The presentation limb$/# The presentation limb (planted)/' "$root/docs/presenting.md" \
+    > "$tmp/pr/page-edited.md"
+  _freeze2=$(pr_freeze "$tmp/pr/page-edited.md")
+  [ "$_freeze2" != "$_freeze" ] \
+    || { ok=0; why surface-freeze 'the page-edited stand-in produced no digest difference, so the freeze check cannot fail'; }
   rm -f "$tmp/pr/page-extra.md" "$tmp/pr/page-short.md" "$tmp/pr/page-bounds.md" \
-    "$tmp/pr/doc.tokens" "$tmp/pr/src.tokens"
+    "$tmp/pr/page-edited.md" "$tmp/pr/page.prefix" "$tmp/pr/doc.tokens" "$tmp/pr/src.tokens"
 fi
 result runner-process.present.surface
 
@@ -4030,7 +4081,12 @@ else
   done
   rm -f "$tmp/pr/block1" "$tmp/pr/block2"
 fi
-_guard=$(grep -n -F -e 'frame-ppm-user-content' "$root/runner/exec.c" | sed -n 's/:.*//p' | head -n 1)
+# The guard is anchored on the ex_observe STATEMENT, never on the first mention of the token (IN-04): a
+# comment, a refusal table or a doc line above the real guard would otherwise become the asserted "guard",
+# and the ordering comparison would pass with the statement itself moved below the call - the exact
+# regression ROADMAP criterion 3 names. The anchored text is the statement, so its first match IS the guard.
+_guard=$(grep -n -F -e 'ex_observe(&x, IVS_RUNNER_OBS_HARNESS_FAIL, "frame-ppm-user-content")' "$root/runner/exec.c" \
+  | sed -n 's/:.*//p' | head -n 1)
 _call=$(grep -n -F -e 'ex_create(' "$root/runner/exec.c" | sed -n 's/:.*//p' | tail -n 1)
 if [ -z "$_guard" ] || [ -z "$_call" ]; then
   ok=0; why d31-order 'the frame-ppm-user-content guard or the ex_create call site is gone from runner/exec.c'

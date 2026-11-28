@@ -51,15 +51,6 @@
 #define PR_EXIT_REFUSED 1
 #define PR_EXIT_ERROR 2
 
-/* Why a capture refused. PR_REASON_NONE is the only value a completed capture reports; the others exist
- * so a caller's detail can say which bound or which file class stopped it, and so the tool never reports
- * a bound failure as a refusal with a token (D23-09: a passing cap is a harness failure, never a
- * truncation). */
-#define PR_REASON_NONE 0
-#define PR_REASON_FILE 1    /* an image could not be read, or the instance could not be made */
-#define PR_REASON_BOUND 2   /* a projected or measured output exceeds a cap of this header */
-#define PR_REASON_HARNESS 3 /* the core refused a run, or delivered no frame */
-
 /* One invocation's inputs: the three images and the frame count. There is no scenario argument and no
  * profile argument; the profile is a constant of the limb, because the frozen page says so. */
 typedef struct pr_run_request {
@@ -70,24 +61,27 @@ typedef struct pr_run_request {
 } pr_run_request;
 
 /* One invocation's outputs. ppm and pcm are the tool's own allocations, handed to the caller to write and
- * free; detail carries the reason a failed capture gives. The counts are the real ones, so the caller's
- * post-capture cap check is measured and not projected. */
+ * free; detail carries the text a failed capture gives. The counts are the real ones, so the caller's
+ * post-capture cap check is measured and not projected. frames_delivered is read: it is the expected
+ * slot-header index of the next delivered slot, which is how present_run.c cross-checks the header (and
+ * why this struct has no separate "reason" code -- a field the caller never read is a field the next
+ * reader would have trusted). */
 typedef struct pr_capture_result {
   uint8_t *ppm;
   size_t ppm_bytes;
   int16_t *pcm;
   size_t pcm_frames;
   uint64_t frames_delivered;
-  int reason;
   char detail[PR_DETAIL_MAX];
 } pr_capture_result;
 
 /* The machine drive and the capture (present_run.c): loads the three images into one instance, advances
  * req->frames frame events, converts the last delivered slot with ivs_frameppm_convert and the whole
- * audio stream with ivs_refpcm_feed, and returns PR_EXIT_OK, or PR_EXIT_ERROR with res->reason and
- * res->detail filled. It links no runner code: runner/frame_export.c is compiled in as a source and
- * tools/pcm's ivs_refpcm is a static library, so neither the runner library nor its export callbacks are
- * reachable from here. Every capacity it allocates comes from ivs_info, never from a literal. */
+ * audio stream with ivs_refpcm_feed, and returns PR_EXIT_OK, or PR_EXIT_ERROR with res->detail filled
+ * (the class of failure the frozen page puts at exit 2, never a tokened refusal). It links no runner code:
+ * runner/frame_export.c is compiled in as a source and tools/pcm's ivs_refpcm is a static library, so
+ * neither the runner library nor its export callbacks are reachable from here. Every capacity it allocates
+ * comes from ivs_info, never from a literal. */
 int pr_capture(const pr_run_request *req, pr_capture_result *res);
 
 #endif
