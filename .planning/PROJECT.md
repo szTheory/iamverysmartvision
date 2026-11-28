@@ -51,6 +51,10 @@ D-30 only if Phase 23 ships a new build-only target; no API break, no format cha
 **Phases:** 21 to 24. **Droppable:** Phase 23, pre-authorized.
 **Claims are conditional on the exit:** `claims ∈ {29,30}` and
 `provisional ∈ {28,29}`, with every phase record stating which exit the tree is in.
+**Phase 21 exit (recorded at its close):** `exit B — the list is closed, nothing was decided`.
+The closed list prints `sources-candidates=9 admissible=2` and `classes-covered=5/6`, with the class
+`trade-press-teardown` uncovered; that is kill condition K1, so `ORACLE-01` stays `Pending`, no
+`data/expected/important-gates.ids` row was added and no candidate row was invented to reach six.
 
 ## Shipped Milestone: v0.4.0 Inspectable Machine, One Default Decided (SHIPPED 2026-11-27)
 

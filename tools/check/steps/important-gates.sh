@@ -122,8 +122,12 @@
 # Resolution of <id> by mechanism:
 #   fault    first column of any data/expected/faults/*.ids (judged by faults-verdict);
 #   control  first column of any data/expected/controls/*.ids (run by tools/check/run-controls.sh);
-#   mutant   a case of data/expected/pkg-selftests.ids, data/expected/ci-summary-selftests.ids or
-#            data/expected/runner-selftest.ids (in-step selftests), or a test id `<suite>.judge.<slug>`
+#   mutant   a case of data/expected/pkg-selftests.ids, data/expected/ci-summary-selftests.ids,
+#            data/expected/runner-selftest.ids or data/expected/sources-selftests.ids (in-step
+#            selftests; the fourth inventory was added by 21-03 so an in-step case of the `sources`
+#            step can be registered by name, and it is read here even on the K1 branch where no row
+#            names one, because the reader loop and the registry are separate acts), or a test id
+#            `<suite>.judge.<slug>`
 #            or `<suite>.mutant.<slug>` of any data/expected/tests/*.ids (suite self-controls, judged by
 #            tests-inventory).
 # Tokens: important-gates-unknown-id: line <n> (not 4 columns, unknown mechanism, bad gate name,
@@ -192,7 +196,7 @@ if [ -f "$exp/important-gates-excluded.ids" ]; then
   done < "$tmp/excl.bad"
 fi
 
-# The three inventories, one `<mechanism> <id>` line each.
+# The four inventories, one `<mechanism> <id>` line each.
 : > "$tmp/known"
 for f in "$exp"/faults/*.ids; do
   [ -f "$f" ] || continue
@@ -202,7 +206,8 @@ for f in "$exp"/controls/*.ids; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "control", $1 }' "$f" >> "$tmp/known"
 done
-for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-selftest.ids"; do
+for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-selftest.ids" \
+  "$exp/sources-selftests.ids"; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "mutant", $1 }' "$f" >> "$tmp/known"
 done

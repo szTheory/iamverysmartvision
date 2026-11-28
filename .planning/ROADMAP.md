@@ -305,11 +305,22 @@ page-reading verdicts as the must-fail corpus.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 21-02-PLAN.md — the rights rows, the naming-limb corrections and the `docs/RIGHTS.md` scope correction (wave 2, serial in commit after 21-01)
-- [ ] 21-03-PLAN.md — the frozen forms, the second-read registration and the six-`no` corpus (wave 2, serial in commit after 21-02)
+- [x] 21-03-PLAN.md — the frozen forms, the second-read registration and the six-`no` corpus (wave 2, serial in commit after 21-02)
 **Tier ceiling**: none - this phase adds no claim.
 **Cost**: 1.425 hosted cpu-s against the 21 allowance. The phase expects `reprice` by
 construction: the last four boundary movements of the median were -142, +205, +5 and
--1 cpu-s, three larger than its line.
+-1 cpu-s, three larger than its line. The three plans price 0.98 + 0.31 + 0.36 = 1.65,
+15.8 percent over the line and inside the 25 percent repricing trigger (1.78125), so
+the band imposes nothing; the I5 line at this boundary records `reprice` as the
+expected word and not as a consequence of the band.
+**Exit**: `exit B — the list is closed, nothing was decided`. The closed list prints
+`sources-candidates=9 admissible=2` and `classes-covered=5/6`, with the class
+`trade-press-teardown` uncovered: kill condition K1 stands, `ORACLE-01` stays
+`Pending`, no registry row was added and the tree stays at `gates=123 lines=378`. The
+list was closed by construction; this is not a negative result. What would unblock it
+is one document of that class whose identity can be established at a deciding tier:
+an identity endpoint or archive that returns such a document, or an owner act that
+obtains one.
 
 ### Phase 22: Decide What a Source Prints, or Close the List
 

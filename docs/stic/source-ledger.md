@@ -117,3 +117,28 @@ the pin; it does not re-run the search, and it does not re-open the list inside 
   committed anywhere, and the copies live only in the ignored `refs/` directory.
 - It does not decide whether a document's author had the authority to license it. A hash establishes
   identity, not rights.
+
+## The form commit
+
+**The form commit** is the plan 21-03 commit that landed `docs/stic/source-forms.md` plus its line in
+`data/expected/source-ledger-freeze.ids`: the commit that made the extraction forms exist and pinned
+their bytes in the same act. It is found, never remembered:
+`git log --diff-filter=A --format=%H -- docs/stic/source-forms.md` must print exactly one commit.
+
+Phase 22's ancestry proof descends from **that** commit and not from the phase close. The difference
+matters because the phase close is written after the last plan, so a proof anchored there would accept
+a rights row or a page reading committed between the forms and the close; anchored at the form commit it
+accepts only what was committed before the forms existed, which is exactly the set the freeze covers.
+
+`form-commit: cfc413157cb26e31166ae2d75deb5ec3e3a88d7c`
+
+A commit cannot name itself, so the sha is written afterwards, in three places: this section, the header
+comment of `data/expected/source-ledger-freeze.ids` as `form-commit=<sha>`, and the plan's own summary
+as `form-commit: <sha>`. All three carry the same sha, and the verify block re-derives it from the log
+and compares rather than trusting any of them.
+
+The one-commit freeze 21-CONTEXT.md asks for — the candidate list, the classes, the forms, the rights
+rows and the second-read registration in one commit — is impossible under the frozen three-plan split,
+because the rights rows need the list and the forms need the rights rows. Defining the form commit here
+is the recorded deviation (W2), and it is what makes the ancestry relation checkable rather than
+asserted.
