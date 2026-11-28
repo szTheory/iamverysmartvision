@@ -4,18 +4,18 @@ milestone: v0.5.0
 milestone_name: The Source Verdict and the Way to Look
 current_phase: 22
 current_phase_name: Decide What a Source Prints, or Close the List
-status: planning
-stopped_at: Phase 21 complete, ready to plan Phase 22
-last_updated: "2026-11-28T02:44:22.232Z"
-last_activity: 2026-11-27
+status: executing
+stopped_at: "Completed 22-01-PLAN.md (exit B printed: admissible=2 prints-rule=0)"
+last_updated: "2026-11-28T04:48:51.554Z"
+last_activity: 2026-11-28
 last_activity_desc: Phase 21 complete, transitioned to Phase 22
-state_head: 39cc252196f478363284a8bab2f906c4b9376005
+state_head: c2565f1ef4390fda123b4dff9b796325bf2eaa2f
 progress:
   total_phases: 4
   completed_phases: 8
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_plans: 6
+  completed_plans: 4
+  percent: 67
 ---
 
 # Project State
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 22 — Decide What a Source Prints, or Close the List
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-11-27 — Phase 21 complete, transitioned to Phase 22
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-11-28 — plan 22-01 complete: the record pass and the printed exit pair
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.5` §2, formerly `GUARDRAILS-v0.4` §2.4)
@@ -358,6 +358,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 17 P01 | 19min | 2 tasks | 1 files |
 | Phase 17 P02 | 96min | 3 tasks | 18 files |
 | Phase 17 P03 | 15min | 2 tasks | 5 files |
+| Phase 22 P01 | single session | 3 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -711,6 +712,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 17]: The eight flatwrap refusal tokens are documented in the inventory's append-only order, each alone on its line, with the trigger and the accepted boundary; the inventory itself is unchanged at the start commit.
 - [Phase 17]: The flatwrap-to-shim join is one committed id with five limbs and no typed digest value, and its must-fail stand-in is the case's own second container judged by the same shim_join, so plan 15's two-id precedent is not repeated and the 0.10 cpu-s line holds.
 - [Phase 17]: 17-03: lesson 32's three clauses are indented list items with the number inside the item, because the file's column-1 shape is `N. **title**` and a clause written as `1. ` at column 1 would read as lessons 1, 2 and 3 to anything that parses the file by that shape, including the check that the last numbered lesson is 32. The mechanical clause is carried by `count-gate mutant extra-file EV-08`, which points at the `pkg-install` step's existing `extra-file` case (also registered for PKG-01) rather than minting one: `check_inventory` reads the named file data/expected/pkg-install-files.ids and the case's committed stand-in plants share/ivs/stray.txt in a copy of the installed prefix, refused by the same function the real prefix is judged by and re-run on every gate run as `pkg-selftest=20/20`. The gate name is new because the row registers a contract, not a step, and that is what makes `gates` read 120. Clause 3 cites the already-registered `d09-06-registration mutant st-pass-line EV-07` row instead of duplicating it, and clause 2 has no mechanism at all — no gate step parses plans — so it is registered nowhere and the lesson says so in as many words. Baselines measured at start commit 1dc57c2 before the first edit: gates=119 lines=365, registry rows 365, tracked files 2808; after: gates=120 lines=366 with faults=238/238, goldens=29, claims=29, provisional=28, steps=38/38, prefix-files=11 unchanged. Two-shell sh and dash final lines cmp clean, and the container gate ran once after the log was copied aside: gate-linux: exit 0, gates=120 lines=366, gate-time total=258, no ivs- container left behind.
+- [Phase 22]: the exit pair is printed from two record files by sources-stats.cmake; the step prints that derivation and not either kind's line, so prints-rule cannot come from a literal
+- [Phase 22]: the record, its frozen copy and data/stic/second-reader.json are three of the eight pinned paths: the first two are where the pair is counted from and the third is the authority input 22-02's join refuses a rule on
 
 ### Pending Todos
 
@@ -828,8 +831,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-27T20:58:00.000Z
-Stopped at: Phase 21 complete, ready to plan Phase 22
+Last session: 2026-11-28T04:48:51.477Z
+Stopped at: Completed 22-01-PLAN.md (exit B printed: admissible=2 prints-rule=0)
 Resume file: None
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
