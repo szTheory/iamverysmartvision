@@ -1,0 +1,4 @@
+# The control tree's important-gate registry count (SECURITY.md F-05, VID-09). Columns: <token> <n>.
+# The toy registry holds 56 rows over 52 distinct gate names; the real tree's file states its own.
+gates 52
+lines 56

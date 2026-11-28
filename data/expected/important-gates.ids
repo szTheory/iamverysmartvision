@@ -919,3 +919,9 @@ exit-negative control exit-negative-retracted VID-09
 # an unknown word is refused by name; the row names the in-step case that writes the audit's own
 # `prints-rule-claimed` row.
 source-verdict-disposition-vocab mutant ledger-verdict-disposition-vocab VID-09
+# The phase-22 security audit (SECURITY.md F-05, T-22-16's completeness half) appends one row under ONE
+# new gate name for the registry's own count: `gates` and `lines` were printed and compared to nothing,
+# so deleting a `VID-09` row left `gates=156 lines=429` at rc 0. The count is now compared to
+# data/expected/important-gates-count.ids, which every tree carries for its own registry; the row names
+# the control that deletes one row and leaves the expectation standing.
+important-gates-count control important-gates-count-stale VID-09

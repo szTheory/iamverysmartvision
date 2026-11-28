@@ -1,0 +1,12 @@
+# The important-gate registry's own count, compared to a named expectation (SECURITY.md F-05, the
+# audit's T-22-16 completeness half, VID-09). Columns: <token> <n>, one line per token the step prints.
+# Why it exists: `gates` and `lines` were printed by tools/check/steps/important-gates.sh and compared
+# to NOTHING, so deleting one `VID-09` registry row left `-- important-gates pass gates=156 lines=429`
+# at rc 0 (measured). The eight rows plan 22-03 landed are what make this phase's refusals
+# non-vacuous, and the only trace of their loss was a number in a run log.
+# Every tree that carries a registry carries the count that registry holds -- the toy trees under
+# tools/check/controls/ carry their own, because their registry is a different registry. A tree with no
+# count file is refused by name (important-gates-count-inventory-missing), so deleting this file cannot
+# silence the limb. A deleted (or added) row is now a two-line diff at worst and a finding at least.
+gates 160
+lines 435
