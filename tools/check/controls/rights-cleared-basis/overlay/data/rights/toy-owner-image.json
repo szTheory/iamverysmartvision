@@ -1,0 +1,9 @@
+{
+  "id": "toy-owner-image",
+  "item": "a toy owner image",
+  "disposition": "cleared",
+  "source": "SRC-bsr-2609",
+  "taken": "nothing",
+  "tokens": ["toy-image"],
+  "note": "Control tree only: the disposition is flipped from owner-local-only to cleared and nothing else is added, which is exactly the one-word edit SECURITY.md F-02 demonstrated. The source resolves, so the basis is the only reason this row can be refused."
+}

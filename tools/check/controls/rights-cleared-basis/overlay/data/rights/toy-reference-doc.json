@@ -1,0 +1,10 @@
+{
+  "id": "toy-reference-doc",
+  "item": "a toy reference document",
+  "disposition": "cleared",
+  "basis": "D99",
+  "source": "SRC-bsr-2609",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Control tree only: a basis is present and it names no row of the decision table, so the row is refused for naming a decision nobody recorded rather than for naming none."
+}
