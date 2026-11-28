@@ -1,3 +1,5 @@
 FAIL source-ledger-project-own: toy-project-candidate
 FAIL source-ledger-tier: toy-tier-candidate
 FAIL source-ledger-src-unresolved: toy-unresolved-candidate
+FAIL source-candidates-format: toy-project-candidate/src_id
+FAIL source-unknown-ref: SRC-toy-absent

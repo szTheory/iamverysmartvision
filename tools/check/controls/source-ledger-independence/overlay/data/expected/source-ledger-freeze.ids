@@ -1,6 +1,9 @@
-# Owning plan 21-01: the source-ledger-independence control's own pin, both lines re-taken over this
-# overlay's bytes so the freeze stays quiet and the three deciding-source tokens are the only reasons
-# the limb refuses (A3).
+# Owning plan 21-02, re-taken by the phase-21 code review (REVIEW.md M-01/M-02): this
+# overlay's own pin, ALL THREE lines re-taken over the bytes this overlay plants, including the
+# forms page the overlay carries so the form-ancestor limb is quiet. A two-line pin dropped
+# docs/stic/source-forms.md and made the freeze limb refuse the tree for a reason the control
+# does not name; the third line is what M-01 restored. Three paths, the same denominator as
+# tools/check/sources-ledger.cmake names.
 data/sources/candidates.json 7c3954c6bf68cabeea3f4c58f938c8e442678bf9795f7736c98c31ec0720ee13
 data/expected/source-candidates.ids c97b0bb8bb4e109ec3568a69347d7cab444076ecbf2cb7518b7b325beb6ffa27
-docs/stic/source-forms.md c9e524506f79a96905c96d9cb9d4ee574439d27ac839f34d03865fe85bb7888e
+docs/stic/source-forms.md 88f1b5d43854bde0110f970961a56d47529c65782bd0c632df8decbd50761df6
