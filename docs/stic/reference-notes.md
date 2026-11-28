@@ -291,3 +291,31 @@ The six `no` lines above are the pinned corpus: `data/expected/verdict-corpus.id
 tree and the set is compared in both directions, so a `no` removed from the block and a pin line with no
 `no` behind it are each refused by name. Nothing above this section was changed to write it, no page
 number was added and no paraphrase was added.
+
+## The closed list and the exit it lands (2026-11-28)
+
+Plan 22-03, and the close of this milestone's question. The exit, in the one literal form the
+guardrails allow: `exit B — the list is closed, nothing was decided`.
+
+That sentence is the record of a printed pair and not of an opinion. `data/sources/candidates.json`
+holds the nine candidates the closed list was frozen at, of which `admissible=2`; `data/sources/verdict.json`
+holds one reading disposition per candidate; and the `sources` step prints `admissible=2 prints-rule=0`
+from those two files and from nowhere else, through `tools/check/sources-stats.cmake` — the same shape
+Phase 21 introduced for `admissible`, derived at the print site, so a literal in either place is refused.
+
+The ten lines of `## Page-reading verdict` above are unchanged by this section. On the pages they name
+they answer `no` for `registers-printed`, `display-enable-printed`, `window-lengths-printed` and
+`bus-hold-printed`, and those four answers are what `prints-rule=0` counts: no admissible document
+prints a rival display-path rule, so no display field is decided and nothing moves.
+
+The negative is bounded to the five populated classes of data/expected/source-classes.ids; trade-press-teardown is the sixth and holds no candidate, so nothing here is claimed about it.
+
+The D10-VID-08 packet of `docs/handoffs.md` is the only recorded resolver of these questions and stays
+`not-performed` with `evidence: none`. A negative retires the source resolver and closes no
+discrepancy: C7, C81, C86, C96, C97 and C98 each keep their `id` and their `open` status in
+`data/discrepancies.json`, and each carries one appended `resolver` sentence naming this closed list as
+the list that was searched.
+
+No page text, page image, scan or excerpt is committed here, and no claim is minted: `claims=29` and
+`provisional=28` is the pair this exit fixes (D-61, W14.1). The list is closed at nine candidates and
+six classes, and re-opening either is a next milestone's row.

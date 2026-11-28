@@ -57,6 +57,21 @@ The closed list prints `sources-candidates=9 admissible=2` and `classes-covered=
 candidate row was invented to reach six. **`ORACLE-01` is accepted `Complete` under D-66**: the
 requirement quantifies over candidates, not classes, and K1 binds the claim — Phase 22's negative must
 be bounded to the five populated classes and must name `trade-press-teardown`.
+**Phase 22 exit (recorded at its close):** exit B — the list is closed, nothing was decided. The
+`data/sources/verdict.json` record gives one reading disposition per candidate, and the `sources` step
+prints `admissible=2` and `prints-rule=0` from the two record files and from nowhere else, so the exit is
+arithmetic over committed files and not a judgement. The ten committed verdict lines of
+`docs/stic/reference-notes.md` are unchanged and answer `no` for `registers-printed`,
+`display-enable-printed`, `window-lengths-printed` and `bus-hold-printed` on the pages they name, and
+those four answers are what `prints-rule=0` counts. Six source resolvers are retired to the closed list —
+C7, C81, C86, C96, C97 and C98 each gain one appended dated `resolver` sentence and each keeps its `id`
+and its `open` status, with `discrepancies.ids` unmoved — and the D10-VID-08 packet stays the only
+recorded resolver, `not-performed` with `evidence: none`. **The negative is bounded, per D-66:** it covers
+the five populated classes of `data/expected/source-classes.ids` and names `trade-press-teardown` as the
+sixth, which holds no candidate. **Exit B mints nothing** — `claims=29` and `provisional=28`, and the
+diff of `data/profiles/`, `data/expected/ivsn-literals.ids`, `data/stic/rules.json`, `data/golden/` and
+`data/expected/pkg-install-files.ids` is empty — and `W13`'s retarget enumeration is the empty set,
+stated in the phase record rather than committed as a placeholder.
 
 ## Shipped Milestone: v0.4.0 Inspectable Machine, One Default Decided (SHIPPED 2026-11-27)
 
