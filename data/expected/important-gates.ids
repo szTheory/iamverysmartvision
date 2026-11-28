@@ -822,3 +822,56 @@ source-ledger-vocab mutant ledger-vocab-denotation ORACLE-01
 # so GUARDRAILS-v0.5 I7 ("a must-fail mechanism registered under its requirement") was unmet for it.
 # The row is a pointer to a case plan 21-01 already committed; no new mechanism, no new case.
 source-candidates-class mutant ledger-class-unknown ORACLE-01
+# Phase 22 VID-09 plan 22-03 (the source verdict, the blind second read and the exit): eight rows
+# over EIGHT distinct gate names, one row per mechanism, and between them all THIRTEEN tokens this
+# phase adds are registered. A row per case would have been sixteen and a row per token fifteen,
+# against a phase line of 0.04 hosted cpu-s, so the registration is at token-group granularity --
+# F-09/G-03's shape -- and it works because a `control` row registers EVERY finding its EXPECT file
+# requires, so the two controls carry eight of the thirteen between them. The token-to-mechanism map,
+# token by token, so a later reader can see which of the thirteen would go unregistered if a row were
+# deleted:
+#   source-verdict-id-missing              control  source-verdict-record      (EXPECT)
+#   source-verdict-id-extra                control  source-verdict-record      (EXPECT)
+#   source-verdict-candidate               control  source-verdict-record      (EXPECT)
+#   source-verdict-paraphrase              control  source-verdict-record      (EXPECT)
+#   source-verdict-contradicts-record      control  source-verdict-record      (EXPECT)
+#   source-verdict-second-read-missing     control  source-verdict-second-read (EXPECT)
+#   source-verdict-second-read-count       control  source-verdict-second-read (EXPECT)
+#   source-verdict-second-read-disagrees   control  source-verdict-second-read (EXPECT)
+#   source-verdict-empty                   mutant   ledger-verdict-empty
+#   source-verdict-disposition-mismatch    mutant   ledger-verdict-disposition-mismatch
+#   source-verdict-question                mutant   ledger-verdict-question
+#   source-verdict-partial-upgrade         mutant   ledger-verdict-partial-upgrade
+#   source-verdict-format                  mutant   ledger-verdict-format
+# The five tokens neither control's single overlay requires get their own `mutant` row over the
+# in-step case that fires them, because a control EXPECT is one overlay's findings and cannot carry a
+# finding that overlay does not produce. Every `mutant` id below is a line of
+# data/expected/sources-selftests.ids, which is the fourth inventory this step reads, so no inventory
+# edit is needed here.
+# Why each group is here:
+#   - the set and column equalities can pass vacuously, so they are registered as a `control`;
+#   - the empty guard (`source-verdict-empty`) is what makes them non-vacuous;
+#   - the contradiction and partial-upgrade rules are the machine form of "a source does not print a
+#     rule the page says it does not print", and a `partial` upgraded to a rule is a different defect
+#     from a `no` submitted as a rule, so each has its own gate name;
+#   - the question join refuses a key the committed block does not carry;
+#   - the format rule is what keeps a `not-read` row from carrying a page;
+#   - the paraphrase bound is the only rule standing between this phase and a quoted passage;
+#   - the second-read join and its disagreement rule are what make prints-rule=0 a CHECKED reading
+#     rather than one reader's word;
+#   - `verdict-prints-rule-stat` is registered because the count the exit rests on must be proved able
+#     to read 1 rather than only ever 0, which is the constructed CORRECT example, not a refusal.
+# The rows and the VID-09 flip land in ONE commit for the derived-accepted-set reason this step states:
+# it derives its accepted set from the requirement records' Complete ids and refuses a row naming a
+# Pending requirement, so a row cannot precede the flip and the flip cannot land without the rows. The
+# toy registry, the toy selftest inventory, both toy requirement records and all nine overlays move in
+# that same commit, because a `mutant` row naming a case no inventory holds is important-gates-unknown-id
+# on an otherwise green tree.
+source-verdict-record control source-verdict-record VID-09
+source-verdict-empty mutant ledger-verdict-empty VID-09
+source-verdict-disposition mutant ledger-verdict-disposition-mismatch VID-09
+source-verdict-question mutant ledger-verdict-question VID-09
+source-verdict-partial-upgrade mutant ledger-verdict-partial-upgrade VID-09
+source-verdict-format mutant ledger-verdict-format VID-09
+source-verdict-prints-rule mutant verdict-prints-rule-stat VID-09
+source-verdict-second-read control source-verdict-second-read VID-09
