@@ -458,8 +458,11 @@ the release decision is one recomputed line.
      Phase 23 shipped; and the close record carries the nine sections of
      `GUARDRAILS-v0.5` §7 with the four dispositions this milestone owes.
 **Plans**: 3 plans
+**Wave 1**
 - [ ] 24-01-PLAN.md — the container gate actually run and the `ivs-` naming (wave 1)
 - [ ] 24-02-PLAN.md — the special-path limb and the three root files (wave 1, different files)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 24-03-PLAN.md — records, packet/ledger, stale-text sweep, release line, close (wave 2)
 **Tier ceiling**: none - the packet is a handoff row and the dispositions are records.
 **Cost**: 0.365 hosted cpu-s against the 21 allowance.
