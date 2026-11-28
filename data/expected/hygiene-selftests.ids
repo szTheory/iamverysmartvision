@@ -1,0 +1,17 @@
+# In-step selftest cases of the `hygiene` step (plan 24-02, EV-09, D24-05, W15, D-63).
+# One case name per line; '#' comments and blank lines are skipped. The step refuses a name it does
+# not implement (hygiene-selftest-missing), refuses an implemented arm this file does not name
+# (hygiene-selftest-dead), and refuses a case whose own comparison fails (hygiene-selftest-broken),
+# so an inventory line and an arm cannot disagree in either direction (T-24-07). The count on the
+# step's pass line (hygiene-selftest=<ok>/<total>) is this file's line count and the arms that
+# matched, never a literal. `important-gates` resolves a `mutant` registry row through this file,
+# so the row `hygiene mutant hygiene-special-path EV-09` (plan 24-03) names a case held here.
+#
+# The guard D24-05 fixes is three limbs, and every name below has an arm in tools/hygiene.sh:
+#   hygiene-special-path    a named path that is a named pipe must fire hygiene-special-path
+#   hygiene-tracked-quiet   a TRACKED regular file at the same name must print nothing
+#   hygiene-root-leftover   an UNTRACKED regular file at depth 1 must fire hygiene-root-leftover
+# Each fixture is built and removed by its own case under the step's own mktemp directory (D24-17):
+# no control directory can carry this defect, because MAKE has no FIFO verb and build_tree copies
+# with cp -R.
+hygiene-special-path

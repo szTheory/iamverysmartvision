@@ -1,0 +1,24 @@
+# Owning plan 24-02 (EV-09, D24-15, D24-06, W15, D-63): the named root paths the clean-state limb
+# counts. One path per line, relative to the repository root, '#' comments and blank lines skipped.
+#
+# This file is the WHOLE bound on the limb's read. Nothing here is opened and nothing here is
+# walked: a recursive content reader over the repository root blocks forever on a named pipe
+# (measured at plan time: `timeout 5 grep -rl zzzznotfound .` returns 124, killed at the bound),
+# which is the one failure this design must make impossible (W15.1, W15.2, T-24-05). The limb
+# `stat`s the paths this file names and opens none of them.
+#
+# Two rules read this list, because no single walk sees both defects: `find -maxdepth 1 -type f`
+# prints two.bin and neither FIFO, and `find -maxdepth 1 ! -type f ! -type d` prints both FIFOs
+# and not two.bin (both measured). A named path that is a FIFO, a socket, a block or character
+# device or a dangling symlink is `hygiene-special-path`; a named regular file at depth 1 that git
+# does not track is `hygiene-root-leftover`.
+#
+# The three paths below were the v0.4.0 close's blind spot: `git status --porcelain` and
+# `git ls-files --others --exclude-standard` print nothing for any of them, and `git check-ignore`
+# exits 1 for both FIFOs while printing `.gitignore:11:*.bin` for two.bin (measured). Plan 24-02
+# removed them after capturing their before-state; the names stay so the next one is named rather
+# than walked into. *.bin stays in .gitignore (W15.4): removing it to make two.bin visible would
+# delete a rights refusal.
+fifo.in
+fifo.out
+two.bin
