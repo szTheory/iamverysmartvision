@@ -3,19 +3,18 @@ gsd_state_version: "1.0"
 milestone: v0.5.0
 milestone_name: The Source Verdict and the Way to Look
 current_phase: 24
-current_phase_name: Route, Witness and Close
-status: executing
-stopped_at: Phase 23 complete, ready to plan Phase 24
-last_updated: "2026-11-28T19:50:55.430Z"
+status: completed
+stopped_at: Phase 24 complete — all phases complete
+last_updated: "2026-11-28T22:27:38.696Z"
 last_activity: 2026-11-28
-last_activity_desc: Phase 23 complete, transitioned to Phase 24
-state_head: 02abb267e6da2ff23972f191ecc5d6a89afaff82
+last_activity_desc: Phase 24 complete
+state_head: 43e516a0ed9647da0725d92325d840b1abb11ff9
 progress:
   total_phases: 4
   completed_phases: 8
   total_plans: 11
-  completed_plans: 8
-  percent: 73
+  completed_plans: 11
+  percent: 100
 ---
 
 # Project State
@@ -30,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 24 (Route, Witness and Close) — READY TO EXECUTE
+Phase: 24
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-11-28 — Phase 23 complete, transitioned to Phase 24
+Status: All phases complete
+Last activity: 2026-11-28 — Phase 24 complete
 (`verdict-second-read=8/8`; the pass's isolation level is recorded in the record's own `reader` string)
 
 
@@ -204,7 +203,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 155
+- Total plans completed: 158
 - Average duration: -
 - Total execution time: -
 
@@ -232,6 +231,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 21 | 3 | - | - |
 | 22 | 3 | - | - |
 | 23 | 2 | - | - |
+| 24 | 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -906,7 +906,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-11-28T05:21:19.640Z
-Stopped at: Phase 23 complete, ready to plan Phase 24
+Stopped at: Phase 24 complete — all phases complete
 Resume file: None
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
