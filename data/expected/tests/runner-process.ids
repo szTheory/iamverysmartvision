@@ -307,3 +307,20 @@ runner-process.judge.break-always-hits
 # in the same case, and every present invocation clears CI and GITHUB_ACTIONS because the gate itself
 # runs inside GitHub Actions where CI=true is exported.
 runner-process.present.neg.present-output-tree
+# Plan 23-02 (TOOL-10, D23-07): the other two refusals of the frozen page, each beside the boundary that
+# must still be accepted - the existing path (a dangling symlink included) that must stay byte-identical,
+# and the fresh path that must be created; the three bad names refused and the .ppm/.wav pair accepted.
+runner-process.present.neg.present-output-exists
+runner-process.present.neg.present-output-extension
+# Plan 23-02 (TOOL-10, D23-23): the command surface - --help names the six options and prints no token, a
+# positional argument is a usage error - with the two-direction token comparison and the page-vs-header bounds
+# comparison, each carrying its own doctored-copy stand-in so neither can pass by being unable to fail.
+runner-process.present.surface
+# Plan 23-02 (TOOL-10, D23-02): the link closure. nm -P through core-symbols.sh's norm() recipe copied into the
+# case: zero ivs_runner_ names in the artifact, at least one ivs_ name (the liveness guard), ivs-run as the
+# stand-in that must fire and ivs_flatwrap as the second negative.
+runner-process.present.link-closure
+# Plan 23-02 (TOOL-10, D23-04): the D-31 non-regression. The one fact no earlier id asserted is the
+# frame-ppm-user-content guard's position before the ex_create(&x) CALL SITE (the last ex_create( line, never
+# the definition), so a guard moved after the call fails here with d31-order.
+runner-process.present.d31-non-regression

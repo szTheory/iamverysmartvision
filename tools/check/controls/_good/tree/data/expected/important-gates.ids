@@ -72,3 +72,8 @@ toy-source-corpus mutant ledger-corpus-stale ORACLE-01
 # step reads for `mutant` rows of the sources step; the toy tree's accepted set needs at least one
 # mechanism per accepted requirement, and one line is enough.
 toy-verdict-record mutant ledger-verdict-contradicts VID-09
+# Phase 23 (plan 23-02): one toy line for the Phase 23 requirement TOOL-10. It resolves to the toy controls
+# inventory's own `toy-control` id, because this step needs at least one mechanism per accepted requirement and
+# a control row is the cheapest one the toy tree already has. Appended at the END of every registry so the two
+# controls whose EXPECT names a line number keep their line numbers.
+toy-present control toy-control TOOL-10

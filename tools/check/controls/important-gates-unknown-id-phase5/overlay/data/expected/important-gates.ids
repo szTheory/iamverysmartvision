@@ -64,3 +64,4 @@ toy-phase18 fault GOOD_FAULT TOOL-99
 # control that overlays a whole-file toy registry.
 toy-source-corpus mutant ledger-corpus-stale ORACLE-01
 toy-verdict-record mutant ledger-verdict-contradicts VID-09
+toy-present control toy-control TOOL-10

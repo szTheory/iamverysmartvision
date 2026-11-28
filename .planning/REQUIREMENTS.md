@@ -161,7 +161,7 @@ appears in exactly one phase.
 |-------------|-------|--------|
 | ORACLE-01 | Phase 21 | Complete |
 | VID-09 | Phase 22 | Complete |
-| TOOL-10 | Phase 23 | Pending |
+| TOOL-10 | Phase 23 | Complete |
 | EV-09 | Phase 24 | Pending |
 
 **Coverage:**

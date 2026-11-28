@@ -925,3 +925,28 @@ source-verdict-disposition-vocab mutant ledger-verdict-disposition-vocab VID-09
 # data/expected/important-gates-count.ids, which every tree carries for its own registry; the row names
 # the control that deletes one row and leaves the expectation standing.
 important-gates-count control important-gates-count-stale VID-09
+# Phase 23 TOOL-10 plan 23-02 (the presentation limb, D23-16): THREE rows under ONE new gate name `present`,
+# because every mechanism the limb adds is a control directory, an in-step case or a test id inside something
+# that already runs -- zero new steps, zero new faults and zero new goldens. The name is new because the rows
+# register the limb rather than a step, which is the plan 14-04 `flatwrap` shape and why `gates` moves by one.
+#   present control c-build-unlisted-present-source TOOL-10  the sources-list entry, proved live by the control
+#                                                            plan 23-02 Task 2 added: a tracked tools/present/*.c
+#                                                            the build's ivs-present-sources.txt does not list.
+#   present mutant present-absent TOOL-10                    the build-only absence: a bin/ivs-present planted in
+#                                                            a copy of the installed prefix refused as
+#                                                            pkg-inventory-extra, so the limb cannot acquire an
+#                                                            install rule unnoticed (T-23-05).
+#   present control rights-presented-owner-art TOOL-10       the ledger row's two refused spellings, each planted
+#                                                            in a different tools/present source, so the artifact
+#                                                            class is refused in a code prefix and not only on a
+#                                                            page (T-23-09).
+# `present-unlisted-member` of the release-assets step is deliberately NOT registered: that inventory is not one
+# of the five this step reads for `mutant` rows, so a row naming it would be refused as
+# important-gates-unknown-id. The case is proved by its own step's pass line.
+# The rows and the TOOL-10 flip land in one commit because this step refuses a row naming a Pending requirement
+# AND a Complete requirement with no row; the toy registry, its count, the ten whole-file overlay registries,
+# the nine overlay counts and the two toy requirement records gain their toy-present line in the same commit for
+# the same two-direction reason.
+present control c-build-unlisted-present-source TOOL-10
+present mutant present-absent TOOL-10
+present control rights-presented-owner-art TOOL-10

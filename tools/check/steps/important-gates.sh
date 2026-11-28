@@ -119,6 +119,11 @@
 #            commit and these rows in Task 3's: this step derives its accepted set from the traceability table
 #            and refuses a row naming a Pending requirement, so the derived-accepted-set rule (2.14) is what
 #            forces the split, which 18-02-SUMMARY.md records as a deviation)
+#   Phase 23 TOOL-10 plan 23-02 (one new gate name `present` over three rows: the sources-list control, the
+#            present-absent in-step selftest and the ledger control; every mechanism is a control directory,
+#            an in-step case or a test id rather than a new step, so zero new steps, faults and goldens, and
+#            the toy registry, its count, the ten overlay registries, the nine overlay counts and the two toy
+#            requirement records gain their toy-present line in the same commit)
 # Resolution of <id> by mechanism:
 #   fault    first column of any data/expected/faults/*.ids (judged by faults-verdict);
 #   control  first column of any data/expected/controls/*.ids (run by tools/check/run-controls.sh);
