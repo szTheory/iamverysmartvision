@@ -2,5 +2,5 @@
 # Columns: <token> <n>. The overlay replaces the registry, so it carries the count the
 # replacement holds; a tree that replaced the registry without its count would refuse
 # every row it kept, which is the finding this limb exists for.
-gates 52
-lines 56
+gates 53
+lines 57

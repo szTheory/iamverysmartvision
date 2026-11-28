@@ -77,3 +77,4 @@ toy-verdict-record mutant ledger-verdict-contradicts VID-09
 # a control row is the cheapest one the toy tree already has. Appended at the END of every registry so the two
 # controls whose EXPECT names a line number keep their line numbers.
 toy-present control toy-control TOOL-10
+toy-hygiene mutant hygiene-special-path EV-09
