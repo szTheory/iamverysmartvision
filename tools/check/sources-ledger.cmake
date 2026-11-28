@@ -49,6 +49,9 @@
 #   hold), source-verdict-id-extra: <id> (a record row the frozen verdict copy does not hold),
 #   source-verdict-disposition-mismatch: <slug> (a frozen verdict line's second column and the same
 #   id's record row disagree about `disposition`; symmetric, so editing either file fires it once),
+#   source-verdict-duplicate: <slug> (a slug the frozen verdict copy carries on more than one line;
+#   the id sets are set comparisons and the disposition column takes the FIRST match, so a second
+#   line is invisible to every refusal while the stat's numerator and denominator disagree),
 #   source-verdict-candidate: <id> (a verdict row whose id is not a slug on the closed candidate
 #   list, or whose `src_id` is not that candidate's own),
 #   source-verdict-candidate-disposition: <id> (a verdict row whose disposition disagrees with its
@@ -401,6 +404,15 @@ if(EXISTS "${ROOT}/${VROWS}")
     endif()
     string(REGEX REPLACE "[ \t]+" ";" f "${l}")
     list(GET f 0 s)
+    # One line per slug (review WR-03). The id-set equality below is a set comparison in both
+    # directions and the disposition column is resolved with list(FIND), which takes the FIRST match,
+    # so a second line for a slug is invisible to every refusal while the stat's numerator and
+    # denominator disagree (measured: verdict-ids=9/10, green). The verdict block and the forms map
+    # already refuse a duplicate by name; this copy is the third reader with the same rule.
+    if("${s}" IN_LIST vf_slug)
+      gate_fail(source-verdict-duplicate "${s}")
+      continue()
+    endif()
     set(sd "")
     list(LENGTH f nf)
     if(nf GREATER 1)
