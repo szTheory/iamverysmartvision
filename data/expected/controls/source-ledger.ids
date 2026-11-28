@@ -3,6 +3,11 @@
 # positive run (run-controls.sh good_one) is the guard that the limb is not refusing everything.
 # source-ledger-drift proves BOTH directions of the set equality in one run and forbids the widened
 # freeze finding a checker that re-pinned from the mutated tree would print for the untouched list.
+# Measured reason set (phase-21 code review, REVIEW.md M-02): exactly the three EXPECT lines. The
+# overlay edits the record, so it also carries a forms page whose ledger-sha256 names the mutated
+# record and a three-line pin over its own bytes, which is what keeps source-form-not-ancestor and
+# the other two freeze lines quiet -- before that the limb also refused source-form-not-ancestor,
+# which no line here named.
 source-ledger-drift
 # source-ledger-freeze-ids proves the OTHER pinned file: its overlay changes only the frozen list's
 # header, so the id set is unchanged and the record is pristine - the case the drift overlay, which
@@ -11,7 +16,15 @@ source-ledger-freeze-ids
 # source-ledger-independence plants one admissible row per deciding-source refusal: a project
 # path (source-ledger-project-own), a registry tier outside the ceiling (source-ledger-tier), and an
 # id that resolves nowhere (source-ledger-src-unresolved). Its FORBID refuses the digest token, so
-# the tier is proved to be the stated reason, and it re-takes both pin lines.
+# the tier is proved to be the stated reason, and it re-takes all three pin lines.
+# Measured reason set (phase-21 code review, REVIEW.md M-02): the five EXPECT lines and nothing else.
+# Two of the five are not deciding-source tokens and are named rather than left unnamed: a project
+# path also fails the schema's src_id shape (source-candidates-format, the row is admissible and its
+# src_id is not an SRC- id) and an unresolved id is cited in a tracked json file, so the SRC-token
+# scan refuses it (source-unknown-ref). Neither can be made quiet without deleting the row that
+# proves the mechanism, so both are EXPECT lines. The overlay carries three rights rows and a forms
+# page so the rights join and the form-ancestor limb are quiet: before that the limb refused six
+# rights tokens and source-form-not-ancestor as well, none of which this inventory named.
 source-ledger-independence
 # source-ledger-rights proves all four reasons the join between the closed list and the rights ledger
 # refuses, from ONE overlay: a candidate with no rights row and no inventory line
@@ -19,9 +32,12 @@ source-ledger-independence
 # row names a different document (-source-mismatch), and a rights row whose source is a document the
 # closed list owns while the row is not a candidate (-rights-orphan). One directory carries four
 # reasons because a control directory is priced at 0.31 hosted cpu-s; four directories would cost 1.24
-# against the phase's 1.425 line. Its overlay re-takes both pin lines, so the freeze stays quiet and
-# the four tokens are the only reasons the step refuses, and its FORBID names the two id-parity tokens
-# so a widened rule or a stale list is caught by name.
+# against the phase's 1.425 line. Its overlay re-takes ALL THREE pin lines and carries the forms page
+# whose ledger-sha256 names its own mutated record, so the freeze and the form-ancestor limbs stay
+# quiet and the four tokens are the only reasons the step refuses (measured: exactly four -- the
+# earlier two-line pin dropped docs/stic/source-forms.md and the limb refused
+# source-ledger-freeze-stale for a reason this inventory did not name, REVIEW.md M-01). Its FORBID
+# names the two id-parity tokens so a widened rule or a stale list is caught by name.
 source-ledger-rights
 # source-verdict-contradicts (plan 21-03) proves the form-to-verdict join from ONE overlay and in both
 # directions. It submits SIX forms at basis=prints-rule, one for each committed `no` key of the verdict

@@ -1,2 +1,9 @@
+# Owning plan 21-02, re-taken by the phase-21 code review (REVIEW.md M-01/M-02): this
+# overlay's own pin, ALL THREE lines re-taken over the bytes this overlay plants, including the
+# forms page the overlay carries so the form-ancestor limb is quiet. A two-line pin dropped
+# docs/stic/source-forms.md and made the freeze limb refuse the tree for a reason the control
+# does not name; the third line is what M-01 restored. Three paths, the same denominator as
+# tools/check/sources-ledger.cmake names.
 data/sources/candidates.json 99d95050b5e9209fe5ea55d53e07a708f21d538230327e1f2838f545418f9c80
 data/expected/source-candidates.ids ff1a9283474becd2d7fb14c251e0d2d1987c8633f03b89673a5ceeafe2c606ac
+docs/stic/source-forms.md 5f338ada382ca840ffacf57027fd55e7597628aaab75caa136e9ff523b3b8afb

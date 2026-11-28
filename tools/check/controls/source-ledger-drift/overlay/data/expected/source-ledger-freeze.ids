@@ -1,0 +1,9 @@
+# Owning plan 21-01, re-taken by the phase-21 code review (REVIEW.md M-02): the drift overlay
+# carries its own pin so the ONE stale line is the record line its EXPECT names. The frozen
+# list keeps the good tree's committed digest (the overlay does not touch it, which is the
+# control's point), and the forms page line is this overlay's own, because the overlay plants
+# a forms page whose ledger-sha256 names the mutated record: without it the form-ancestor limb
+# refused the tree for a reason the control does not name.
+data/sources/candidates.json c7c3b6856b1bd3b3f0cd6b8c01cda95679d3c47fc2436dc932d92b0b9f8443d6
+data/expected/source-candidates.ids b774cbf3e0880c539c15fa28386af9b0541e72081e420e1d5467ab1fdc1739cc
+docs/stic/source-forms.md 701c8215e938fab5d83df5786ef0575238e13e04749a9a2b23f6f677769deb0f

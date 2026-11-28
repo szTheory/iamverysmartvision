@@ -1,0 +1,10 @@
+# Owning plan 21-02, extended by the phase-21 code review (REVIEW.md M-02): the control tree's rights
+# inventory plus one row per planted candidate, so the forward join is quiet on this tree and the
+# three deciding-source tokens are the reasons the limb refuses. The three rows the good tree already
+# carries stay, because the reverse join reads every row in data/rights/.
+toy-candidate
+toy-owner-image
+toy-project-candidate
+toy-reference-doc
+toy-tier-candidate
+toy-unresolved-candidate
