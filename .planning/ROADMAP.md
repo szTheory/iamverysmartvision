@@ -363,9 +363,9 @@ six source resolvers and names the D10-VID-08 packet as the only recorded resolv
      `rules.json` submitted as deciding are refused by name, and an emulator or wiki
      source is refused by its registry tier. `steps=38`, `faults=238`, `goldens=29`
      hold in both exits.
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 - [x] 22-01-PLAN.md — the read pass over the admissible set; the only committed output is `verdict.json` (wave 1)
-- [ ] 22-02-PLAN.md — the blind second read, a fresh reader per family (wave 2)
+- [x] 22-02-PLAN.md — the blind second read, one enforced-order pass and its recorded isolation level (wave 2)
 - [ ] 22-03-PLAN.md — the exit commit: Exit A's W1′ chain or Exit B's appended resolver lines (wave 3)
 **Tier ceiling**: Exit B none; Exit A at most one claim, `source-expectation`,
 standing computed by D-50. Nothing reaches `measured-hardware`.
