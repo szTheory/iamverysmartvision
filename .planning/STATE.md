@@ -2,14 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v0.5.0
 milestone_name: The Source Verdict and the Way to Look
-current_phase: 22
-current_phase_name: Decide What a Source Prints, or Close the List
-status: executing
-stopped_at: Completed 22-03-PLAN.md (exit B; gates=154 lines=424; VID-09 Complete)
-last_updated: "2026-11-28T05:21:19.712Z"
+current_phase: 23
+current_phase_name: A Way to Look
+status: planning
+stopped_at: Phase 22 complete, ready to plan Phase 23
+last_updated: "2026-11-28T06:10:21.983Z"
 last_activity: 2026-11-28
-last_activity_desc: Phase 21 complete, transitioned to Phase 22
-state_head: 562f24e8f8e4a58a1671ef83517c5e72dcaf41e7
+last_activity_desc: Phase 22 complete, transitioned to Phase 23
+state_head: 5709f8eae4b823e856fb8a23e9c4b6e271c9b678
 progress:
   total_phases: 4
   completed_phases: 8
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 22 — Decide What a Source Prints, or Close the List
-Plan: 3 of 3
-Status: Ready to execute (22-03 is the last plan of the phase)
-Last activity: 2026-11-28 — plan 22-02 complete: the blind second read and its join
+Phase: 23 — A Way to Look
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-28 — Phase 22 complete, transitioned to Phase 23
 (`verdict-second-read=8/8`; the pass's isolation level is recorded in the record's own `reader` string)
 
 
@@ -177,7 +177,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 150
+- Total plans completed: 153
 - Average duration: -
 - Total execution time: -
 
@@ -203,6 +203,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 19 | 3 | - | - |
 | 20 | 2 | - | - |
 | 21 | 3 | - | - |
+| 22 | 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -781,6 +782,14 @@ Refreshed by plan 08-21 from `.planning/phases/08-stic-completion-save-state-per
 | Evidence | **F-11 — the frozen list's header `candidates=<n>` is compared to nothing**: setting it to 12 over a 9-row list and re-pinning reads `ledger-ids=9/9`. Low because the bytes are pinned, so only a re-pinned edit can move it. | Open (`SECURITY.md` F-11) | Security audit 2026-11-28 | Phase 24's records pass |
 | Evidence | **F-12 — a FIFO at `data/rights/*.json` hangs `sources-ledger.cmake`** (`file(GLOB)` then `file(READ)`; measured, killed at 20 s). Not reachable through git and not reachable from `FILELIST`, so it needs a locally hand-crafted tree. | Open, low (`SECURITY.md` F-12) | Security audit 2026-11-28 | Next milestone, with the W15 named-path limb |
 | Evidence | **F-13 — the in-step selftest inventory is unbounded**: N lines in `data/expected/sources-selftests.ids` build N trees and run three cmake scripts each, so a tracked-file edit is a linear cost multiplier on every gate run. Advisory: an actor who can edit tracked files has larger levers. | Open, advisory (`SECURITY.md` F-13) | Security audit 2026-11-28 | Next milestone's cost review |
+| Evidence | **F-01 (Phase 22) — the exit's bounded final negative was retirable with the gate green**: the six `resolver` rows' `open` status was a count compared to nothing (`open=100`, rc 0) and their appended `closed-negative:` sentence was compared to nothing (`open=101`, rc 0). This is Phase 21 F-03's shape on the phase's own subject. | **Closed** by `fix(22): F-01 make the exit's bounded final negative checkable` (`4c950ed4`): `tools/check/exit-negative.cmake` re-derives the three counts at the print site and compares the six rows to `data/expected/exit-negative.ids` with their dated append required; tokens `exit-negative-count-{missing,underived}`, `exit-negative-{status,retracted}`; stand-ins are the two in-step cases plus the `exit-negative-retracted` control; both exploits re-run and refused, and an appended re-open accepted. Evidence: `SECURITY.md` `## High findings closed` (F-01), T-22-13 now CLOSED | Phase 22 close | Closed post-audit |
+| Evidence | **F-02 (Phase 22) — the five-word disposition vocabulary was written twice**, so a sixth schema-legal word made every join skip the row (`prints-rule=0`, green). | **Closed** by `fix(22): F-02 write the disposition vocabulary once and refuse an unknown word` (`a9cc7b1d`): the schema's `match disposition` is gone, `VOCAB_DISP` in the join is the one list, and an unknown word is `source-verdict-disposition-vocab: <id>`; stand-in `ledger-verdict-disposition-vocab`; the audit's `prints-rule-claimed` row re-run and refused. Evidence: `SECURITY.md` F-02 | Phase 22 close | Closed post-audit |
+| Evidence | **F-04 (Phase 22) — the second-read protocol page was outside the refused-spelling scan**: three planted spellings left seven scanning steps green (Phase 21 F-08's shape one phase later). | **Closed** by `fix(22): F-04 put the second-read protocol page inside the naming scan` (`96d90a89`): the page joins `rights_scan_naming`'s exact-page set (nine → ten), measured 0 hits for all 18 refused and owner-local tokens before the widening; the `rights-naming-ledger-pages` control plants a spelling in it; the audit's three spellings re-run and refused. The pin half is deliberately not taken (no checker reads the page) and that decision is stated in `rights-lib.cmake`. Evidence: `SECURITY.md` F-04 | Phase 22 close | Closed post-audit |
+| Evidence | **F-05 (Phase 22) — the `important-gates` registry's count was compared to nothing**: deleting one `VID-09` row read `gates=156 lines=429` at rc 0, so 12 of the 13 rows could be deleted one at a time. | **Closed** by `fix(22): F-05 compare the registry's own count to a named expectation` (`bff6e553`): `gates`/`lines` are compared to `data/expected/important-gates-count.ids`, carried per tree (real, good tree, nine registry overlays); tokens `important-gates-count-{inventory-missing,missing,stale}`; stand-in the `important-gates-count-stale` control; the audit's deletion re-run and refused on both tokens. Evidence: `SECURITY.md` F-05 | Phase 22 close | Closed post-audit |
+| Evidence | **F-03 (Phase 22) — a duplicate JSON member key defeats the paraphrase bound**: `"paraphrase": "<55 words incl. a quotation>", "paraphrase": "-"` passes every limb once the pin is re-taken, because `string(JSON …)` returns the last value and `kinds/source-verdict.cmake` bounds only that one. Same class as the accepted `.planning/` residual but on the one column that is supposed to be bounded. Needs the kind to count `"<key>":` occurrences in each row's raw text and refuse a repeated key by name, and the limit stated in the kind's header where the bound is claimed. | Open, medium (`SECURITY.md` F-03) | Security audit 2026-11-28 | Phase 24's records pass (owner: the records-pass executor) |
+| Evidence | **F-06 (Phase 22) — a FIFO at `data/rights/*.json` hangs `sources-ledger.cmake`** (`file(GLOB)` then `file(READ)` at `:870-873`; measured `timeout 15` → rc 124, no output). Not reachable through git, so it needs a locally hand-crafted tree. | Open, low (`SECURITY.md` F-06) — the **same item** as the Phase 21 `F-12` row above, carried rather than re-opened; no second row of debt is booked for it | Security audit 2026-11-28 | Next milestone, with the W15 named-path limb |
+| Evidence | **F-07 (Phase 22) — `data/expected/sources-selftests.ids` is unbounded**: each line builds a tree and runs five cmake scripts, and this audit's F-02 fix grew it 54 → 55. Advisory: an actor who can edit tracked files has larger levers. | Open, advisory (`SECURITY.md` F-07) — the **same item** as the Phase 21 `F-13` row above, carried rather than re-opened, with the count updated | Security audit 2026-11-28 | Next milestone's cost review |
+| Evidence | **F-08 (Phase 22) — at `prints-rule=0` the eight reader `verdict` cells are joined to nothing**, and `important-gates.ids` said otherwise. Confirmed by the audit: the disagreement clause is scoped to `prints-rule` rows and this tree holds none, so flipping a reader row's `verdict` with the pin re-taken leaves the ledger green. Needs either a join of every reading row's references to their verdicts (printing the count actually consulted) or the registry sentence softened. | Open, low (`SECURITY.md` F-08) — the **same item** as the `WR-05 (Phase 22 review)` row above, now confirmed by the audit; one owner, one closure route | Security audit 2026-11-28 | Phase 24's records pass (owner: the records-pass executor) |
 | Evidence | **20 generic `records.cmake` DSL tokens are newly reachable** through the two new kinds and have no stand-in (6 confirmed by mutation); the 35 hook/limb tokens do all have one. | Open (`21-VALIDATION.md`) | Phase 21 close | Phase 24's records pass |
 | Integration | **W3** the `flatwrap` → host-shim join is true today but no committed case guards it: `runner-process.host.digests` loads the `ivs_pack` image and `pack.judge.flatwrap-roundtrip` loads a wrap output through the *runner*, so the two writers (each restating the 8 magic bytes) could diverge with both suites green. The integration check measured them byte-identical on 2026-11-26 | **Closed** by plan 17-02 (`be69a5e`): `runner-process.judge.flatwrap-shim` asserts the shim's digest against the container the tool wrote, with a committed replay stand-in | Phase 16 close | Closed at the v0.4.0 close |
 | Integration | **W4** none of the eight `flatwrap` typed tokens appears under `docs/`: the write-side contract lives only in `tools/flatwrap/flatwrap.c` and `data/expected/flat-refusals.ids`, and `docs/formats/ivsc-v1.md` is a parser spec with no writer section. The load side and the six derived-output refusals are documented | **Closed** by plan 17-02 (`4e0c894`): `docs/formats/ivsc-v1.md` carries `## Wrap tool refusals`, the eight tokens in the inventory's order, `diff`-silent | Phase 16 close | Closed at the v0.4.0 close |
@@ -863,7 +872,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-11-28T05:21:19.640Z
-Stopped at: Completed 22-03-PLAN.md (exit B; gates=154 lines=424; VID-09 Complete)
+Stopped at: Phase 22 complete, ready to plan Phase 23
 Resume file: None
 
 The stale Phase 13 note that stood here (record that phase's hosted row with

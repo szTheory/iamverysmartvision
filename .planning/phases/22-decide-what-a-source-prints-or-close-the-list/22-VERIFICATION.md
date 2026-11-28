@@ -424,3 +424,33 @@ moves to 16/16 because the two records now say what the tree already did.
 No new evidence, no new mechanism and no count moved. `sh tools/gate.sh` and `dash tools/gate.sh`
 were green on the fixed tree before this commit (`gate: PASS steps=38/38 controls=414/414 …
 gates=157 lines=430`), and this commit touches `.planning/` only.
+
+## Counts moved by the post-audit fixes (appended 2026-11-28)
+
+This report's verdict is unchanged — `status: passed`, `score: 16/16`, and no criterion, requirement
+or check it judged has been withdrawn. Four findings from the phase's security audit were closed
+after it was written (`SECURITY.md` `## High findings closed`, commits `4c950ed4`, `a9cc7b1d`,
+`96d90a89`, `bff6e553`), and the counts this report quotes at lines 116, 124, 149, 251, 252 and 425
+moved. They are restated here rather than edited above, so the report a reader of this phase finds
+still says what the tree held when it was verified.
+
+| Figure | Quoted above | Now | Why |
+|---|---|---|---|
+| `controls` | 414/414 | **416/416** | two control directories added (`exit-negative-retracted`, `important-gates-count-stale`) |
+| `gates` / `lines` | 157 / 430 | **160 / 435** | five registry rows: three for the exit-negative limbs, one for the disposition vocabulary, one for the registry count |
+| `sources-selftest` | 54/54 | **55/55** | one appended case (`ledger-verdict-disposition-vocab`) |
+| `tracked` / `files` / `hygiene-files` | 3003 | **3032** | 27 new files (two checkers' worth of limbs, two selftest inventories, the registry count expectation and its eleven per-tree copies, two control directories, two good-tree fixtures, one overlay page) |
+| `scanned` | 729 | **732** | three more files inside the denylist/text scan's scope; no scan was narrowed |
+| `discrepancies-selftest` | — (new token) | **2/2** | F-01's count limb, proved on every gate run |
+| `exit-negative` | — (new token) | **6/6** | F-01's claim limb: the six retired resolvers still carry their status and their dated append |
+| `exit-negative-derived` | — (new token) | **110/20/101** | F-01's independent derivation of `discrepancies`/`pending-resolvers`/`open` |
+
+Every other figure this report quotes is unmoved: `steps=38/38`, `faults=238/238`, `goldens=29`,
+`prefix-files=11`, `handoffs=9`, `claims=29`, `provisional=28`, `rights-pinned=4/4`,
+`rights-cleared=1`, `rights=20`, `discrepancies=110`, `open=101`, `pending-resolvers=20`,
+`sources-candidates=9`, `admissible=2`, `source-verdict-rows=9`, `prints-rule=0`,
+`ledger-freeze=9/9`, `ledger-vocab=7/7`, `classes-covered=5/6`, `corpus-no=6`.
+
+`sh tools/gate.sh` and `dash tools/gate.sh` end on the same `gate: PASS steps=38/38 controls=416/416
+… gates=160 lines=435` line; the full line, both shells' exit codes and the `run-controls.sh` line are
+recorded verbatim in `SECURITY.md`'s `## High findings closed`.
