@@ -1,0 +1,10 @@
+# Owning plan 21-02: the control tree's rights inventory with the rights-join stand-in's rows.
+# toy-norights-candidate is deliberately absent, so the forward join refuses it as
+# source-ledger-rights-missing; toy-orphan-rights is present and is on no line of the frozen
+# candidate list, so the reverse join refuses it as source-ledger-rights-orphan.
+toy-candidate
+toy-mismatch-candidate
+toy-orphan-rights
+toy-owner-image
+toy-refused-candidate
+toy-reference-doc

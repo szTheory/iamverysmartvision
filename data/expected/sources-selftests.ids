@@ -2,8 +2,12 @@
 # step, one case name per line. Read by tools/check/steps/sources.sh, which refuses a name it does not
 # know (sources-selftest-missing) and prints sources-selftest=<ok>/<total> on its pass line.
 # Each case builds a synthetic minimal tree under the step's own temp directory and runs only
-# sources-ledger.cmake and records.cmake on it, never the step itself. selftests=4.
+# sources-ledger.cmake and records.cmake on it, never the step itself. selftests=5.
+# Plan 21-02 appends ledger-vocab-missing: the fifth case deletes one word from the scratch mapping
+# table and requires source-ledger-vocab: <word>, so a word that quietly vanishes from the table is a
+# failure rather than a W9 surface narrowed without a diff.
 ledger-good
 ledger-empty-ids
 ledger-empty-classes
 ledger-class-unknown
+ledger-vocab-missing

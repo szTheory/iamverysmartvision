@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "note": "Known-good control tree closed source ledger with the rights-join stand-in's three planted candidates. One overlay carries four findings because one step run gives four independent reasons.",
+  "candidates": [
+    {
+      "id": "toy-candidate",
+      "class": "datasheet",
+      "title": "Example candidate entry",
+      "src_id": "SRC-gi-1980-catalog",
+      "admissibility": "admissible",
+      "read_disposition": "not-held",
+      "note": "Example entry for the control tree; no page was opened."
+    },
+    {
+      "id": "toy-mismatch-candidate",
+      "class": "patent",
+      "title": "Planted candidate whose rights row cites a different document",
+      "src_id": "SRC-gi-1980-catalog",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Planted row: its rights row names SRC-bsr-2609 while this row names SRC-gi-1980-catalog, so the join must refuse it as source-ledger-rights-source-mismatch."
+    },
+    {
+      "id": "toy-norights-candidate",
+      "class": "datasheet",
+      "title": "Planted candidate with no rights row and no inventory line",
+      "src_id": "SRC-gi-1980-catalog",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Planted row: it has neither a data/rights/ row nor a data/expected/rights.ids line, so the forward join must refuse it as source-ledger-rights-missing."
+    },
+    {
+      "id": "toy-refused-candidate",
+      "class": "service-manual",
+      "title": "Planted candidate whose rights row is refused",
+      "src_id": "SRC-gi-cp1600-um-1975",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Planted row: its rights row carries disposition refused, so the forward join must refuse it as source-ledger-rights-not-clearable."
+    }
+  ]
+}

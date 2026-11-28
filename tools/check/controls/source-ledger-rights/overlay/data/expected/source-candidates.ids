@@ -1,0 +1,8 @@
+# Owning plan 21-02: the known-good tree's frozen candidate list with the rights-join stand-in's
+# three planted candidates. The list equals the ledger in both directions, so the FORBID tokens
+# source-ledger-id-missing and source-ledger-id-extra stay quiet and the four rights findings are the
+# only reasons the step refuses. candidates=4.
+toy-candidate SRC-gi-1980-catalog admissible
+toy-mismatch-candidate SRC-gi-1980-catalog unreachable
+toy-norights-candidate SRC-gi-1980-catalog unreachable
+toy-refused-candidate SRC-gi-cp1600-um-1975 unreachable

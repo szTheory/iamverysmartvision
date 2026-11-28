@@ -377,8 +377,7 @@ function(rights_scan_naming paths)
     set(inscope FALSE)
     # `host/` joined the code prefixes at the milestone close (integration check W2, 2026-11-26): plan
     # 15-01 created a code directory the rule's three prefixes did not cover, so a refused spelling
-    # could have landed there unseen. It is clean today (0 hits for all fifteen refused and
-    # owner-local tokens), so the widening moves no finding; it closes the surface.
+    # could have landed there unseen. It is clean today (0 hits for all 18 refused and owner-local tokens), so the widening moves no finding; it closes the surface. The number is recomputed from data/rights/*.json and never quoted: plan 21-02 measured it with a command and corrected the stale word in the same edit that rejoined these lines.
     if(p MATCHES "^(core/src/|runner/|tools/|host/)" AND NOT p MATCHES "^tools/check/controls/")
       set(inscope TRUE)
     else()

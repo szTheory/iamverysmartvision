@@ -1,0 +1,9 @@
+{
+  "id": "toy-mismatch-candidate",
+  "item": "a toy candidate whose rights row cites another document",
+  "disposition": "owner-local-only",
+  "source": "SRC-bsr-2609",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Control-tree row: the disposition is clearable and the source resolves, but it names a different document than the candidate row does, so the join must refuse it as a source mismatch and not as a missing or unclearable row."
+}

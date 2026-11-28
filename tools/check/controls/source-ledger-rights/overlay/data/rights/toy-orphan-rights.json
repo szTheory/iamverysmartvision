@@ -1,0 +1,9 @@
+{
+  "id": "toy-orphan-rights",
+  "item": "a toy rights row for a document the closed list owns",
+  "disposition": "owner-local-only",
+  "source": "SRC-gi-1980-catalog",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Control-tree row: its source is a document the frozen candidate list owns, while its own slug is on no line of that list, so the reverse join must refuse it as an orphan. Neither pinned ledger file changes, so no re-pin is needed for this row."
+}
