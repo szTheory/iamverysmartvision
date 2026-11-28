@@ -129,9 +129,9 @@ files.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 21. The Closed Source Ledger and the Acquisition Contract | 2/3 | Pending | — |
-| 22. Decide What a Source Prints, or Close the List | 0/3 | Pending | — |
-| 23. A Way to Look | 0/2 | Pending | — |
+| 21. The Closed Source Ledger and the Acquisition Contract | 3/3 | Complete | 2026-11-28 |
+| 22. Decide What a Source Prints, or Close the List | 3/3 | Complete | 2026-11-28 |
+| 23. A Way to Look | 2/2 | Complete | 2026-11-28 |
 | 24. Route, Witness and Close | 0/3 | Pending | — |
 
 **Current milestone:** v0.5.0 "The Source Verdict and the Way to Look", scoped by
@@ -410,12 +410,12 @@ single refusal.
      or disassembly artifact is tracked. `steps=38`, `faults=238` and `goldens=29`
      hold, and the claim count is unchanged from the exit the tree is in (`29`/`28`
      on Exit B, `30`/`29` on Exit A).
-**Plans**: 2 plans
+**Plans**: 2/2 plans complete
 **Wave 1**
-- [ ] 23-01-PLAN.md - wave 1: freeze `docs/presenting.md` alone, with the ancestry proof
+- [x] 23-01-PLAN.md - wave 1: freeze `docs/presenting.md` alone, with the ancestry proof
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 23-02-PLAN.md - wave 2, three commits: the rights row before any byte, then the tool `ivs-present`
+- [x] 23-02-PLAN.md - wave 2, three commits: the rights row before any byte, then the tool `ivs-present`
   with its sources list, its two build-only proofs and one process id, then the five remaining
   `runner-process.present.*` ids, the three `present` registry rows and the `TOOL-10` flip with the toy
   mirror

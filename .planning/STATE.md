@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.5.0
 milestone_name: The Source Verdict and the Way to Look
-current_phase: 23
-current_phase_name: A Way to Look
-status: executing
-stopped_at: Phase 22 complete, ready to plan Phase 23
-last_updated: "2026-11-28T17:06:39.384Z"
+current_phase: 24
+current_phase_name: Route, Witness and Close
+status: planning
+stopped_at: Phase 23 complete, ready to plan Phase 24
+last_updated: "2026-11-28T18:36:15.813Z"
 last_activity: 2026-11-28
-last_activity_desc: Phase 22 complete, transitioned to Phase 23
-state_head: 50e417258aedf21629a47c230b68aa896cf71569
+last_activity_desc: Phase 23 complete, transitioned to Phase 24
+state_head: 9540d08a9801684e938acb8a30d7f83daf165ccc
 progress:
   total_phases: 4
   completed_phases: 8
   total_plans: 8
-  completed_plans: 6
-  percent: 75
+  completed_plans: 8
+  percent: 100
 ---
 
 # Project State
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 23 (A Way to Look) — READY TO EXECUTE
+Phase: 24 — Route, Witness and Close
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-11-28 — Phase 22 complete, transitioned to Phase 23
+Status: Ready to plan
+Last activity: 2026-11-28 — Phase 23 complete, transitioned to Phase 24
 (`verdict-second-read=8/8`; the pass's isolation level is recorded in the record's own `reader` string)
 
 
@@ -177,7 +177,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 153
+- Total plans completed: 155
 - Average duration: -
 - Total execution time: -
 
@@ -204,6 +204,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 20 | 2 | - | - |
 | 21 | 3 | - | - |
 | 22 | 3 | - | - |
+| 23 | 2 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -872,7 +873,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-11-28T05:21:19.640Z
-Stopped at: Phase 22 complete, ready to plan Phase 23
+Stopped at: Phase 23 complete, ready to plan Phase 24
 Resume file: None
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
