@@ -10,6 +10,6 @@
 # deviation): form-commit=cfc413157cb26e31166ae2d75deb5ec3e3a88d7c is the 21-03 commit that landed
 # docs/stic/source-forms.md plus the third pin line below. Phase 22's ancestry proof descends from it.
 # form-commit=cfc413157cb26e31166ae2d75deb5ec3e3a88d7c
-data/sources/candidates.json 0d98dd765aeee46575ba99d74d914b91ed2d90ae4e03aaa06fc2d6bc6a307ee1
-data/expected/source-candidates.ids 8353395053dc76126c0a54abbf1381e8e5db6529af8fdaaa9db7ba917eb6d5e1
-docs/stic/source-forms.md 2bd9d8b7a731cc5aabd188513c2c9ea02fe618e3c55ce9ecfb67ddab5e13c79e
+data/sources/candidates.json 44bb3516f8de6e62a5d5e2acf86b286baaea1d75c36094e159befec22a1cf597
+data/expected/source-candidates.ids 3aa1b104b9a9e6e427eeec2e692e1451d093632e42e1925fa6745d0a591f5fdc
+docs/stic/source-forms.md 9ca67025f5bef0c9d48e2278154cb728332da693de562bf9954751e5d0c8dc9d
