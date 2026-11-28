@@ -301,7 +301,7 @@ page-reading verdicts as the must-fail corpus.
      removed. `steps=38`, `faults=238`, `goldens=29`, `prefix-files=11`,
      `rights-pinned=4/4` all hold, and the claim count is `29` at this phase's
      boundary because nothing can be minted before Phase 22's deciding commit.
-**Plans**: 3 plans
+**Plans**: 3/3 plans complete
 **Wave 1**
 - [x] 21-01-PLAN.md — the closed list, the dispositions, the inventory and the two new `sources` stats (wave 1)
 
