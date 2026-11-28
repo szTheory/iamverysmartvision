@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+# The read-disposition record for the closed candidate list (VID-09, GUARDRAILS-v0.5 W14). Records are
+# the elements of verdicts; an id is the candidate's slug, so the record joins the closed list by name
+# and a verdict about a document the list does not hold is refused by tools/check/sources-ledger.cmake.
+# Exactly seven keys per row and no eighth. No inventory line: read_ids appends whole lines
+# (lib.cmake:99), so a two-column ids file cannot be this kind's inventory - the two-direction set
+# equality and the disposition-column equality both live in tools/check/sources-ledger.cmake, which
+# compares the id sets both ways and then the second column of every frozen line to the row of the
+# same id.
+# The `question` and `second_read` columns are comma-joined key lists with NO space after a comma and
+# the `pdf_page` column is a `pdf <n>[, <n>...]` string, because the DSL splits a directive on
+# whitespace and a space-carrying regex cannot be written: the page form is checked by the hook.
+file data/sources/verdict.json
+topkeys schema_version note read_date verdicts
+top schema_version NUMBER
+top note STRING
+top read_date STRING
+top verdicts ARRAY
+array verdicts
+idkey id
+keys id src_id question disposition pdf_page paraphrase second_read
+req id STRING
+req src_id STRING
+req question STRING
+req disposition STRING
+req pdf_page STRING
+req paraphrase STRING
+req second_read STRING
+match id ^[a-z0-9][a-z0-9-]*$
+match src_id ^SRC-[a-z0-9-]+$
+match disposition ^(prints-rule|prints-partial|prints-other-part|not-printed|not-read)$
+hook source-verdict

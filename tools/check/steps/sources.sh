@@ -9,7 +9,7 @@
 # cross-file limbs the schema DSL cannot express. Each inner pass line is filtered out of stdout and
 # its stats merged into this step's ONE pass line (the steps/video.sh idiom).
 # Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake).
-# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines> ledger-freeze=<matched>/<required> ledger-columns=<rows whose three columns were compared>/<ledger rows> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> stic-read-rows=<n> stic-read-agree=<n> stic-read-resolved=<n> sources-selftest=<ok>/<total>.
+# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> source-verdict-rows=<n> prints-rule=<k> ledger-ids=<ledger rows>/<frozen lines> verdict-ids=<verdict rows>/<frozen verdict lines> ledger-freeze=<matched>/<required> ledger-columns=<rows whose three columns were compared>/<ledger rows> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> stic-read-rows=<n> stic-read-agree=<n> stic-read-resolved=<n> sources-selftest=<ok>/<total>.
 # The list above is exactly what the pass line carries, in the same order, including the three
 # `stic-read-*` numbers merged from the second-read invocation (review L-02: this header used to stop
 # at sources-selftest while the line went on to print them).
@@ -43,12 +43,20 @@ out=$(cmake -DROOT="$ROOT" -DKIND=source-candidates -P "$CHECK_DIR/records.cmake
 printf '%s\n' "$out" | grep -v '^-- source-candidates pass '
 printf '%s\n' "$out" > "$tmp/cand.out"
 
-# The derived-stats limb (SECURITY.md F-03, ORACLE-01 clause 7, 21-VALIDATION G-04): the two counts
-# above are re-derived from the ledger file by sources-stats.cmake and compared to the kind's line,
+# The read-disposition record (VID-09, W14): the source-verdict kind prints source-verdict-rows=<n>
+# and prints-rule=<k>, both counted from data/sources/verdict.json and from nowhere else. Its whole
+# output is APPENDED to the same temp file the derived-stats limb is handed, so that limb sees both
+# kinds' lines and the step still has one -DSTEP_OUT parameter.
+out=$(cmake -DROOT="$ROOT" -DKIND=source-verdict -P "$CHECK_DIR/records.cmake" 2>&1) || rc=1
+printf '%s\n' "$out" | grep -v '^-- source-verdict pass '
+printf '%s\n' "$out" >> "$tmp/cand.out"
+
+# The derived-stats limb (SECURITY.md F-03, ORACLE-01 clause 7, 21-VALIDATION G-04): the counts above
+# are re-derived from the two record files by sources-stats.cmake and compared to their kinds' lines,
 # and THIS derivation is what the pass line carries. A deleted gate_stat call is refused as
-# sources-stat-missing: <token> and a literal in its place as sources-stat-underived: <token>, so
-# Phase 22's entry gate cannot read a number the ledger does not hold. The numbers are the step's own
-# and not a second opinion printed beside the kind's: the merged line carries one value per count.
+# sources-stat-missing: <token> and a literal in its place as sources-stat-underived: <token>, so the
+# phase's exit cannot read a number the records do not hold. The numbers are the step's own and not a
+# second opinion printed beside the kinds': the merged line carries one value per count.
 out=$(cmake -DROOT="$ROOT" -DCHECK_DIR="$CHECK_DIR" -DSTEP_OUT="$tmp/cand.out" \
   -P "$CHECK_DIR/sources-stats.cmake" 2>&1) || rc=1
 printf '%s\n' "$out" | grep -v '^-- sources-stats pass '
@@ -223,6 +231,26 @@ IDS
   ] }
 JSON
   printf 'selftest-family\n' > "$_t/data/expected/stic-second-read-rows.ids"
+  # The read-disposition record and its two-column frozen copy (22-01, VID-09). Both are needed by the
+  # constructed correct tree: the verdict id-set limb refuses an absent record or an absent copy by
+  # name, so without them every case below would fail for a reason it did not mean to change. The one
+  # row is `not-printed` on the scratch block's one `no` key, and every reading field it does not use
+  # is `-`, which is what the kind requires of a reading row.
+  cat > "$_t/data/sources/verdict.json" <<'JSON'
+{ "schema_version": 1,
+  "note": "Selftest verdict fixture; no page was opened.",
+  "read_date": "2026-11-28",
+  "verdicts": [
+    { "id": "scratch-candidate",
+      "src_id": "SRC-scratch-candidate",
+      "question": "registers-printed",
+      "disposition": "not-printed",
+      "pdf_page": "pdf 1",
+      "paraphrase": "-",
+      "second_read": "-" }
+  ] }
+JSON
+  printf 'scratch-candidate not-printed\n' > "$_t/data/expected/source-verdict-rows.ids"
   cat > "$_t/data/expected/source-classes.ids" <<'IDS'
 application-note
 datasheet
@@ -472,14 +500,15 @@ JSON
     "$_t/docs/stic/source-forms.md" > "$_t/docs/stic/source-forms.md.new"
   mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
   # Re-take the pin over this case's own bytes, so the freeze is quiet and the case's own finding is
-  # the only reason the limb refuses (A3). Five paths, the same five the real tree pins: the security
-  # audit (SECURITY.md F-01, F-04) added the deciding-tier ceiling and the class vocabulary, and a
-  # scratch pin that still named three paths would make every case refuse 2/5 for a reason it did not
-  # mean to change.
+  # the only reason the limb refuses (A3). EIGHT paths, the same eight the real tree pins: the security
+  # audit (SECURITY.md F-01, F-04) added the deciding-tier ceiling and the class vocabulary, and 22-01
+  # added the verdict record, its frozen copy and the second-read instance. A scratch pin that still
+  # named five paths would make every case refuse 5/8 for a reason it did not mean to change.
   : > "$_t/data/expected/source-ledger-freeze.ids"
   for _p in data/sources/candidates.json data/expected/source-candidates.ids \
     docs/stic/source-forms.md data/expected/source-deciding-tiers.ids \
-    data/expected/source-classes.ids; do
+    data/expected/source-classes.ids data/sources/verdict.json \
+    data/expected/source-verdict-rows.ids data/stic/second-reader.json; do
     _h=$(cmake -E sha256sum "$_t/$_p" | awk '{print $1}')
     printf '%s %s\n' "$_p" "$_h" >> "$_t/data/expected/source-ledger-freeze.ids"
   done
@@ -501,6 +530,9 @@ JSON
   cmake -DROOT="$_t" -DKIND=source-candidates -P "$CHECK_DIR/records.cmake" \
     > "$_d/records.out" 2>&1
   _rrc=$?
+  cmake -DROOT="$_t" -DKIND=source-verdict -P "$CHECK_DIR/records.cmake" \
+    > "$_d/verdict.out" 2>&1
+  _vrc=$?
   cmake -DROOT="$_t" -DKIND=second-reader-stic -P "$CHECK_DIR/records.cmake" \
     > "$_d/second.out" 2>&1
   _src=$?
@@ -513,7 +545,7 @@ JSON
   _stc=0
   case $_c in
     ledger-good|ledger-stat-missing|ledger-stat-underived)
-      cp "$_d/records.out" "$_d/cand.out"
+      cat "$_d/records.out" "$_d/verdict.out" > "$_d/cand.out"
       case $_c in
         ledger-stat-missing) sed 's/ admissible=[0-9][0-9]*//' "$_d/cand.out" > "$_d/cand.new" ;;
         ledger-stat-underived) sed 's/ admissible=[0-9][0-9]*/ admissible=99/' "$_d/cand.out" \
@@ -526,19 +558,21 @@ JSON
       ;;
     *) : > "$_d/stats.out" ;;
   esac
-  cat "$_d/ledger.out" "$_d/records.out" "$_d/second.out" "$_d/stats.out" > "$_d/out"
+  cat "$_d/ledger.out" "$_d/records.out" "$_d/verdict.out" "$_d/second.out" "$_d/stats.out" \
+    > "$_d/out"
   if [ "$_c" = ledger-good ]; then
-    if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_src" -eq 0 ] && [ "$_stc" -eq 0 ] \
-      && grep -q '^-- sources-ledger pass ' "$_d/out"; then
+    if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_vrc" -eq 0 ] && [ "$_src" -eq 0 ] \
+      && [ "$_stc" -eq 0 ] && grep -q '^-- sources-ledger pass ' "$_d/out"; then
       return 0
     fi
     printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
-      "the constructed correct tree did not pass (ledger rc=$_lrc records rc=$_rrc second rc=$_src)"
+      "the constructed correct tree did not pass (ledger rc=$_lrc records rc=$_rrc verdict rc=$_vrc second rc=$_src)"
     return 1
   fi
-  if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_src" -eq 0 ] && [ "$_stc" -eq 0 ]; then
+  if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_vrc" -eq 0 ] && [ "$_src" -eq 0 ] \
+    && [ "$_stc" -eq 0 ]; then
     printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
-      "the mutated tree still passed (ledger rc=$_lrc records rc=$_rrc stats rc=$_stc)"
+      "the mutated tree still passed (ledger rc=$_lrc records rc=$_rrc verdict rc=$_vrc stats rc=$_stc)"
     return 1
   fi
   if grep -q -F -e "$_want" "$_d/out"; then

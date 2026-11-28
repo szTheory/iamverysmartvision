@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "note": "The read-disposition record for the closed candidate list (VID-09, GUARDRAILS-v0.5 W14). One row per candidate, exactly seven keys and no eighth. This is a RECORD pass over committed evidence and not a read: no page was opened by the phase that wrote it, and every row's disposition is either not-read (a document the closed list never reached) or not-printed (a document whose pages an earlier milestone read for these questions and whose answers are committed in docs/stic/reference-notes.md). The paraphrase column is '-' on every real row because nothing was paraphrased, and the record carries no page text, page image, scan or OCR dump anywhere.",
+  "read_date": "2026-11-28",
+  "verdicts": [
+    {
+      "id": "gi-1980-catalog",
+      "src_id": "SRC-gi-1980-catalog",
+      "question": "registers-printed,display-enable-printed,window-lengths-printed,bus-hold-printed",
+      "disposition": "not-printed",
+      "pdf_page": "pdf 191, 192, 193, 199",
+      "paraphrase": "-",
+      "second_read": "registers-printed,display-enable-printed,window-lengths-printed,bus-hold-printed"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "note": "Known-good control tree read-disposition record. One row for the one candidate: a record pass over this tree's own committed verdict block, and no page was opened.",
+  "read_date": "2026-11-28",
+  "verdicts": [
+    {
+      "id": "toy-candidate",
+      "src_id": "SRC-gi-1980-catalog",
+      "question": "registers-printed,display-enable-printed,window-lengths-printed,bus-hold-printed",
+      "disposition": "not-printed",
+      "pdf_page": "pdf 1",
+      "paraphrase": "-",
+      "second_read": "registers-printed,display-enable-printed,window-lengths-printed,bus-hold-printed"
+    }
+  ]
+}

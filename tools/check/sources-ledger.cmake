@@ -43,8 +43,12 @@
 #   the corpus pin and the form-to-verdict join both resolve a key to ONE value, so a second line
 #   silently overrides the first and no pin re-take is needed to hide it),
 #   verdict-corpus-missing: <path> (no corpus pin), verdict-corpus-stale: <key> (a pin line with no
-#   `no` verdict in the verdict block), verdict-corpus-extra: <key> (a `no` verdict with no pin line).
-# Stats: ledger-ids=<ledger rows>/<frozen lines>, ledger-freeze=<matched>/<required>,
+#   `no` verdict in the verdict block), verdict-corpus-extra: <key> (a `no` verdict with no pin line),
+#   source-verdict-empty: <path> (a verdict record or a frozen verdict copy that is absent, empty or
+#   carries no row), source-verdict-id-missing: <id> (a frozen verdict line the record does not
+#   hold), source-verdict-id-extra: <id> (a record row the frozen verdict copy does not hold).
+# Stats: ledger-ids=<ledger rows>/<frozen lines>, verdict-ids=<verdict rows>/<frozen verdict lines>,
+#   ledger-freeze=<matched>/<required>,
 #   ledger-columns=<rows whose three columns were compared>/<ledger rows>,
 #   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7 (a word whose
 #   denotation is wrong still counts as found: the denotation has its own token, and a stat for it
@@ -179,6 +183,79 @@ list(LENGTH row_ids nrows)
 list(LENGTH frozen nfrozen)
 gate_stat(ledger-ids "${nrows}/${nfrozen}")
 
+# ---- the verdict record's id set against its frozen copy (VID-09, W14) -------------------------
+# data/sources/verdict.json is the read-disposition record and data/expected/source-verdict-rows.ids
+# is its two-column frozen copy ("<slug> <disposition>"). The copy is read by the joins below and is
+# not a second source of truth, so its id set is compared to the record's in BOTH directions with a
+# distinct token per direction -- the phase-21 code review's H-01 lesson, applied before it can be
+# found again. An absent or empty record and an absent or empty copy are refused by name, so the
+# equality of two empty sets cannot pass as agreement. The frozen copy is read with the same
+# first-field reader the candidate list uses, because read_ids appends whole lines.
+set(VREC "data/sources/verdict.json")
+set(VROWS "data/expected/source-verdict-rows.ids")
+set(v_ids "")
+set(verdict_ok TRUE)
+if(NOT EXISTS "${ROOT}/${VREC}")
+  gate_fail(source-verdict-empty "${VREC}")
+  set(verdict_ok FALSE)
+else()
+  file(SIZE "${ROOT}/${VREC}" vrsz)
+  if(vrsz EQUAL 0)
+    gate_fail(source-verdict-empty "${VREC} (empty)")
+    set(verdict_ok FALSE)
+  else()
+    file(READ "${ROOT}/${VREC}" vrdoc)
+    string(JSON vrt ERROR_VARIABLE vre TYPE "${vrdoc}")
+    if(NOT "${vre}" STREQUAL "NOTFOUND")
+      gate_fail(source-verdict-empty "${VREC}")
+      set(verdict_ok FALSE)
+    else()
+      json_type(vct "${vrdoc}" verdicts)
+      if(NOT vct STREQUAL "ARRAY")
+        gate_fail(source-verdict-empty "${VREC}")
+        set(verdict_ok FALSE)
+      else()
+        string(JSON vrn LENGTH "${vrdoc}" verdicts)
+        if(vrn GREATER 0)
+          math(EXPR vrlast "${vrn} - 1")
+          foreach(i RANGE 0 ${vrlast})
+            string(JSON vrec GET "${vrdoc}" verdicts ${i})
+            json_type(vit "${vrec}" id)
+            if(vit STREQUAL "STRING")
+              string(JSON vid GET "${vrec}" id)
+              list(APPEND v_ids "${vid}")
+            endif()
+          endforeach()
+        endif()
+        if(v_ids STREQUAL "")
+          gate_fail(source-verdict-empty "${VREC}")
+          set(verdict_ok FALSE)
+        endif()
+      endif()
+    endif()
+  endif()
+endif()
+ledger_first_fields(vfrozen "${VROWS}")
+if(vfrozen STREQUAL "")
+  gate_fail(source-verdict-empty "${VROWS}")
+  set(verdict_ok FALSE)
+endif()
+if(verdict_ok)
+  foreach(x IN LISTS vfrozen)
+    if(NOT "${x}" IN_LIST v_ids)
+      gate_fail(source-verdict-id-missing "${x}")
+    endif()
+  endforeach()
+  foreach(x IN LISTS v_ids)
+    if(NOT "${x}" IN_LIST vfrozen)
+      gate_fail(source-verdict-id-extra "${x}")
+    endif()
+  endforeach()
+endif()
+list(LENGTH v_ids nvid)
+list(LENGTH vfrozen nvfrozen)
+gate_stat(verdict-ids "${nvid}/${nvfrozen}")
+
 # ---- the freeze pin -------------------------------------------------------------------------
 # One "<path> <sha256>" line per pinned ledger file, recomputed here with cmake -E sha256sum. The
 # REQUIRED set is named in this script and never read out of the pin file: a denominator counted by
@@ -189,13 +266,20 @@ gate_stat(ledger-ids "${nrows}/${nfrozen}")
 # vocabulary (F-04, the denominator D-66's bounded negative rests on). Both were outside the pin, so
 # appending a tier or deleting a class left every limb green; a pin is only as strong as the set of
 # files named here, and this set is named in the script and never read out of the pin file.
+# 22-01 (VID-09, W14) widens it to EIGHT with the three files the phase's exit number rests on: the
+# verdict record and its frozen copy are the two files `prints-rule` is counted from, and
+# data/stic/second-reader.json is the authority input the second-read join refuses a rule on, so
+# freezing it here pins that authority before the join exists.
 set(FREEZE "data/expected/source-ledger-freeze.ids")
 set(FREEZE_REQUIRED
   "data/sources/candidates.json"
   "data/expected/source-candidates.ids"
   "docs/stic/source-forms.md"
   "data/expected/source-deciding-tiers.ids"
-  "data/expected/source-classes.ids")
+  "data/expected/source-classes.ids"
+  "data/sources/verdict.json"
+  "data/expected/source-verdict-rows.ids"
+  "data/stic/second-reader.json")
 list(LENGTH FREEZE_REQUIRED nrequired)
 set(pin_pairs "")
 # A pin file that is absent or carries no line is ONE finding (source-ledger-freeze-missing), so the
