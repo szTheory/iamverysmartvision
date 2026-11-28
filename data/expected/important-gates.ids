@@ -912,3 +912,10 @@ source-verdict-duplicate mutant ledger-verdict-copy-duplicate VID-09
 exit-negative mutant exit-negative-count-missing VID-09
 exit-negative mutant exit-negative-count-underived VID-09
 exit-negative control exit-negative-retracted VID-09
+# The phase-22 security audit (SECURITY.md F-02) appends one row under ONE new gate name for the
+# record's disposition vocabulary: the five words the joins branch on were written twice (this schema
+# and the join's `if/elseif` chain), so a sixth schema-legal word made every join skip the row while
+# `prints-rule=0` stayed green. The vocabulary is now the `VOCAB_DISP` list in sources-ledger.cmake and
+# an unknown word is refused by name; the row names the in-step case that writes the audit's own
+# `prints-rule-claimed` row.
+source-verdict-disposition-vocab mutant ledger-verdict-disposition-vocab VID-09

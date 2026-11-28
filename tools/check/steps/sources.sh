@@ -8,7 +8,7 @@
 # (kinds/source-candidates.cmake and schema/source-candidates.txt) and sources-ledger.cmake for the
 # cross-file limbs the schema DSL cannot express. Each inner pass line is filtered out of stdout and
 # its stats merged into this step's ONE pass line (the steps/video.sh idiom).
-# Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake), source-verdict-* (sources-ledger.cmake; `-candidate-disposition` and `-duplicate` are the phase-22 code review's CR-01 and WR-03), sources-stat-*/sources-stats-token-* (sources-stats.cmake; the `-token-*` pair is the review's CR-02 and judges that file's OWN pass line).
+# Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake), source-verdict-* (sources-ledger.cmake; `-candidate-disposition` and `-duplicate` are the phase-22 code review's CR-01 and WR-03, and `-disposition-vocab` is the phase-22 security audit's F-02 -- the record's disposition vocabulary, now named once), sources-stat-*/sources-stats-token-* (sources-stats.cmake; the `-token-*` pair is the review's CR-02 and judges that file's OWN pass line).
 # Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> source-verdict-rows=<n> prints-rule=<k> ledger-ids=<ledger rows>/<frozen lines> verdict-ids=<verdict rows>/<frozen verdict lines> ledger-freeze=<matched>/<required> ledger-columns=<rows whose three columns were compared>/<ledger rows> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> stic-read-rows=<n> stic-read-agree=<n> stic-read-resolved=<n> sources-selftest=<ok>/<total>.
 # The list above is exactly what the pass line carries, in the same order, including the three
 # `stic-read-*` numbers merged from the second-read invocation (review L-02: this header used to stop
@@ -704,6 +704,18 @@ JSON
       printf 'scratch-candidate not-printed\nscratch-candidate not-read\nscratch-second not-read\n' \
         > "$_t/data/expected/source-verdict-rows.ids"
       _want="-- FAIL source-verdict-duplicate: scratch-candidate" ;;
+    ledger-verdict-disposition-vocab)
+      # SECURITY.md F-02, the audit's exploit re-run as a stand-in: a disposition word outside the five
+      # the joins branch on. The schema no longer lists the words (one source of truth), so this row
+      # reaches the join, which refuses it BY NAME instead of falling through every `if/elseif` branch
+      # and joining the row to nothing while `prints-rule=0` stayed green. The frozen copy moves with
+      # the record, so the column equality is quiet and the vocabulary is the only reason.
+      _verdict_write "$_t" \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "registers-printed", "disposition": "prints-rule-claimed", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "selftest-family" }' \
+        "$_vr_second"
+      printf 'scratch-candidate prints-rule-claimed\nscratch-second not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL source-verdict-disposition-vocab: scratch-candidate" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;

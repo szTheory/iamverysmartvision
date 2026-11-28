@@ -138,3 +138,10 @@ ledger-verdict-page-stale
 # invisible while verdict-ids read 2/3 and passed; the copy now refuses it by name, the same H-02
 # shape the verdict block and the forms map already carry.
 ledger-verdict-copy-duplicate
+# The security audit (SECURITY.md F-02, the audit's T-22-03 gap) appends one case, on the same
+# inventory and at no new directory (A2: the unit is the inventory the harness reads, not the case).
+# ledger-verdict-disposition-vocab writes a record row whose disposition is outside the five words the
+# joins branch on -- the audit's `prints-rule-claimed` -- and moves the frozen copy with it, so
+# source-verdict-disposition-vocab: <id> is the only reason the limb refuses. The schema no longer
+# lists the words, so the row reaches the join: one vocabulary, refused by name.
+ledger-verdict-disposition-vocab
