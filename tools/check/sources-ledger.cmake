@@ -441,6 +441,17 @@ if(verdict_ok)
   endforeach()
 endif()
 
+# The disposition vocabulary: ONE source of truth (SECURITY.md F-02, the audit's T-22-03 gap).
+# The five words the joins below branch on were written TWICE -- in this file's `if/elseif` chain and
+# as `match disposition` in schema/source-verdict.txt -- with nothing tying the two together, so a
+# sixth word added to the schema was accepted by every join and skipped all three: measured
+# `prints-rule-claimed` on `gi-1980-catalog` over its four `no` keys left `-- sources pass ...
+# prints-rule=0` green with the row joined to nothing. The schema no longer lists the words; this list
+# is the vocabulary, and a record row outside it is refused by name instead of falling through the
+# chain in silence. The words themselves are the five the joins distinguish, which is why the chain
+# still names each one: the LIST is the vocabulary, the branches are its semantics.
+set(VOCAB_DISP not-read not-printed prints-partial prints-other-part prints-rule)
+
 # (2) the disposition column, and (3)-(5) the three joins, per record row in document order. The
 # column equality is symmetric over one id, so editing either file fires it once and neither file is
 # trusted over the other. The stat makes a vacuous pass visible: a run that compared no column at all
@@ -463,6 +474,14 @@ if(nvid GREATER 0)
         gate_fail(source-verdict-disposition-mismatch "${vid} (copy ${fdisp}, record ${vd})")
       endif()
       math(EXPR nvcol "${nvcol} + 1")
+    endif()
+
+    # (2b) the vocabulary. A word outside the five the joins branch on has no defined join semantics,
+    # so the row is refused by name and skipped rather than joined to nothing; the frozen-copy column
+    # above has already been compared, so this refusal loses no other check.
+    if(NOT "${vd}" IN_LIST VOCAB_DISP)
+      gate_fail(source-verdict-disposition-vocab "${vid}")
+      continue()
     endif()
 
     # (3) the candidate join: the row's id must be a slug on the closed list, its `src_id` must be

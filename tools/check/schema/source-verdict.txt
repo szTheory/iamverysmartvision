@@ -28,5 +28,11 @@ req paraphrase STRING
 req second_read STRING
 match id ^[a-z0-9][a-z0-9-]*$
 match src_id ^SRC-[a-z0-9-]+$
-match disposition ^(prints-rule|prints-partial|prints-other-part|not-printed|not-read)$
+# No `match disposition` here (SECURITY.md F-02, the audit's T-22-03 gap): the five words the joins
+# branch on used to be written twice, once as this regex and once as the `if/elseif` chain in
+# tools/check/sources-ledger.cmake, with nothing tying the two together -- so a sixth word added here
+# was accepted by every join and skipped all three in silence. The vocabulary now lives in ONE place,
+# the `VOCAB_DISP` list in sources-ledger.cmake, which refuses a row outside it by name
+# (`source-verdict-disposition-vocab: <id>`). The `req disposition STRING` above still holds, so the
+# field is still required; only its closed membership moved.
 hook source-verdict
