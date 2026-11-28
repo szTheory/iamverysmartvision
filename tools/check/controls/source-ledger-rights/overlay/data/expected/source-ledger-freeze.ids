@@ -9,6 +9,11 @@
 # overlay edits none of data/sources/verdict.json, data/expected/source-verdict-rows.ids or
 # data/stic/second-reader.json. A copy that named seven would refuse 7/8 for a path it never
 # touched, and source-ledger-independence's bare FORBID token turns that into a red control.
+# Phase 22's code review (REVIEW.md WR-01) widened the denominator to NINE with
+# docs/stic/reference-notes.md, the page the corpus pin, the question join and the contradiction
+# join machine-read; its non-`no` answers were mutable while the corpus pin covered only the `no`
+# keys. Every control that replaces this file wholesale names all nine paths, and this copy's
+# other eight lines are unchanged.
 data/sources/candidates.json 99d95050b5e9209fe5ea55d53e07a708f21d538230327e1f2838f545418f9c80
 data/expected/source-candidates.ids ff1a9283474becd2d7fb14c251e0d2d1987c8633f03b89673a5ceeafe2c606ac
 docs/stic/source-forms.md 5f338ada382ca840ffacf57027fd55e7597628aaab75caa136e9ff523b3b8afb
@@ -17,3 +22,4 @@ data/expected/source-classes.ids 5bae197f84be95d08ca0f68df192ca5485e24f4707b9dea
 data/sources/verdict.json 7b9623f7d37467376f0c6a376ae91fd49d1751d23d4196c559b4220848962e08
 data/expected/source-verdict-rows.ids 311e03cdf9f75c4d91459720b4384f1bc99e63f5604aba7b48951a1a88872a18
 data/stic/second-reader.json 2d6812acd395c7786aa62b89ea8d1c7a422479c285a3a190b39f2f9ae357af9d
+docs/stic/reference-notes.md 6491f5d99efdfaaf90e9c846150ad28bb335a2df2d731a6f3d209d21826e6e51

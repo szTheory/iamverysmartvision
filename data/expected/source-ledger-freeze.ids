@@ -23,6 +23,11 @@
 # set in tools/check/sources-ledger.cmake, so a deleted line reads 7/8, never 7/7. A control overlay
 # that replaces this file wholesale must name all eight paths: a copy that named seven refuses 7/8 for
 # a path it never touched.
+# Phase 22's code review (REVIEW.md WR-01) widened the denominator to NINE with
+# docs/stic/reference-notes.md, the page the corpus pin, the question join and the contradiction
+# join machine-read; its non-`no` answers were mutable while the corpus pin covered only the `no`
+# keys. Every control that replaces this file wholesale names all nine paths, and this copy's
+# other eight lines are unchanged.
 data/sources/candidates.json 44bb3516f8de6e62a5d5e2acf86b286baaea1d75c36094e159befec22a1cf597
 data/expected/source-candidates.ids 3aa1b104b9a9e6e427eeec2e692e1451d093632e42e1925fa6745d0a591f5fdc
 docs/stic/source-forms.md 9ca67025f5bef0c9d48e2278154cb728332da693de562bf9954751e5d0c8dc9d
@@ -31,3 +36,4 @@ data/expected/source-classes.ids 4372893bb8c416a7462948da2522da032ee18eb629709f8
 data/sources/verdict.json 18a3960f89dfeddc38756124fde88a598fbee0d9c6c5b711225aacaa82f9755b
 data/expected/source-verdict-rows.ids 9ee43b227fe81403c36d12feff558b2e90a4127d5063cba9a81077d1bd32573d
 data/stic/second-reader.json ae303e5d10529b60a45b8f3e29f480c907000afc2d1a9801a90b89815091bf47
+docs/stic/reference-notes.md 2a7ad2c484b918a0f3b9265663a9c10af5b6c3bceb0b35b5dcbc8bad4d05c476

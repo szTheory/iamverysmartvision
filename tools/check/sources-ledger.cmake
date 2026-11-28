@@ -616,6 +616,12 @@ gate_stat(verdict-columns "${nvcol}/${nvid}")
 # verdict record and its frozen copy are the two files `prints-rule` is counted from, and
 # data/stic/second-reader.json is the authority input the second-read join refuses a rule on, so
 # freezing it here pins that authority before the join exists.
+# The phase-22 code review (REVIEW.md WR-01) widens it to NINE with docs/stic/reference-notes.md, the
+# page whose `## Page-reading verdict` block three joins machine-read: the corpus pin, the question
+# join and the contradiction join. It was outside the pin while 22-01 added two more joins onto it, so
+# `backtab-format-printed: partial` -> `yes` with the pin re-taken left every limb green -- and that
+# `partial` is exactly the answer the page's own prose cites as moving CR-01/CR-02/STIC-R03 to tier 1.
+# The corpus pin covers only the `no` keys, so every non-`no` answer was mutable without a finding.
 set(FREEZE "data/expected/source-ledger-freeze.ids")
 set(FREEZE_REQUIRED
   "data/sources/candidates.json"
@@ -625,7 +631,8 @@ set(FREEZE_REQUIRED
   "data/expected/source-classes.ids"
   "data/sources/verdict.json"
   "data/expected/source-verdict-rows.ids"
-  "data/stic/second-reader.json")
+  "data/stic/second-reader.json"
+  "docs/stic/reference-notes.md")
 list(LENGTH FREEZE_REQUIRED nrequired)
 set(pin_pairs "")
 # A pin file that is absent or carries no line is ONE finding (source-ledger-freeze-missing), so the

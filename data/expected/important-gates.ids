@@ -889,3 +889,8 @@ source-verdict-candidate-disposition mutant ledger-verdict-read-unreachable VID-
 # own reason; the cases run a doctored copy of the checker because no tree input can reproduce it.
 sources-stats-token mutant sources-stats-token-missing VID-09
 sources-stats-token mutant sources-stats-token-underived VID-09
+# The phase-22 code review (REVIEW.md WR-01) appends one row under the existing `source-ledger-freeze`
+# gate name for the ninth pin path, docs/stic/reference-notes.md -- the page three joins machine-read
+# whose non-`no` answers the corpus pin cannot see. The row names the in-step case that appends one
+# byte after the pin is taken and is refused by source-ledger-freeze-stale naming that page.
+source-ledger-freeze mutant ledger-verdict-page-stale VID-09

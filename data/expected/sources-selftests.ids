@@ -127,3 +127,8 @@ ledger-verdict-read-unreachable
 # sources-stats-token-underived (the call replaced by a literal), each refused by name.
 sources-stats-token-missing
 sources-stats-token-underived
+# The phase-22 code review (REVIEW.md WR-01) appends ledger-verdict-page-stale: one byte appended to
+# docs/stic/reference-notes.md AFTER its pin is taken, so a non-`no` answer flipped without re-taking
+# the line is a finding and not an invisible edit. The corpus pin cannot see it, because it covers
+# only the `no` keys; the page is the ninth FREEZE_REQUIRED path for exactly that reason.
+ledger-verdict-page-stale
