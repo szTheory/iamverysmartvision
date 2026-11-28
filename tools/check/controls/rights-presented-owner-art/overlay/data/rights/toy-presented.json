@@ -1,0 +1,9 @@
+{
+  "id": "toy-presented",
+  "item": "a toy presented artifact",
+  "disposition": "owner-local-only",
+  "source": null,
+  "taken": "nothing",
+  "tokens": ["presented-art", "presented-frame"],
+  "note": "Control-tree row: the toy presentation limb writes a toy presented picture or sound to a path the operator names, outside the work tree or under the ignored refs/ directory, and nothing is taken."
+}

@@ -1,0 +1,17 @@
+files
+# Control rights-presented-owner-art (plan 23-02, TOOL-10, GUARDRAILS-v0.5 W12): the artifact class
+# plan 23-02 adds to the ledger, refused in a CODE prefix rather than only on a page. One overlay buys
+# two independent reasons, because both spellings of the one row are planted in one directory the toy
+# tree does not have today: the overlay creates tools/present/, which is what makes the code-prefix half
+# of the rule -- and not only the page half -- the thing under test.
+#
+# Why this comment is here and not in FORBID: run-controls.sh reads every non-empty FORBID line as a
+# FORBIDDEN TOKEN and matches it as a substring of the step's output, so a comment line there would be a
+# third, unmatchable token and the file would no longer hold exactly the two the EXPECT design names.
+#
+# What this control deliberately does NOT cover, and why: rights-doc-row, rights-id-missing and
+# rights-id-extra are emitted by tools/check/manifests.cmake, and this control's CHECK is `files`, so a
+# FORBID line naming them could never fire and would read as coverage that does not exist. The ledger's
+# three directions are covered where they are produced -- the `manifests` step's own pass line
+# (`rights=21`) and its three tokens, plus plan 23-02 Task 1's verify block -- and this control covers
+# the two spellings the new row refuses.

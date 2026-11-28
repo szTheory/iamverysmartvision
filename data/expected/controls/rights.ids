@@ -71,3 +71,11 @@ rights-cleared-basis
 # so the third EXPECT line is the new scope's stand-in. The page measured 0 hits for all 18 refused and
 # owner-local tokens before the widening, so the widening moves no finding on the real tree.
 rights-naming-ledger-pages
+# Plan 23-02 (TOOL-10, GUARDRAILS-v0.5 W12, W17): the presentation limb's artifact class, proved refused
+# in a code prefix rather than only on a page. The overlay creates tools/present/ (the toy tree has no
+# such directory) and plants each of the row's two spellings in a different source there, so one
+# directory buys two independent reasons and the code-prefix half of the naming rule is the thing under
+# test. It deliberately does not name the ledger's own three directions: those are emitted by
+# tools/check/manifests.cmake and this control's CHECK is `files`, so a FORBID line for them could
+# never fire. See the control's CHECK file for the full note.
+rights-presented-owner-art
