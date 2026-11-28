@@ -768,7 +768,16 @@ source-candidates-drift mutant ledger-empty-ids ORACLE-01
 source-ledger-columns mutant ledger-src-mismatch ORACLE-01
 source-ledger-columns mutant ledger-admissibility-mismatch ORACLE-01
 verdict-duplicate mutant ledger-verdict-duplicate ORACLE-01
+# The security audit (SECURITY.md F-01, F-04) appends two rows under the existing
+# `source-ledger-freeze` gate name, because the pin set gained two policy files and each gain needs a
+# stand-in that fails for its own reason: ledger-tier-ceiling-stale appends a fourth tier to the
+# ceiling after its pin is taken, and ledger-class-vocab-stale deletes the one uncovered class after
+# its pin is taken. Both are in-step cases of the `sources` step under
+# data/expected/sources-selftests.ids: zero new steps, zero new faults, zero new goldens, zero new
+# control directories, and no new PRICED quantity.
 source-ledger-freeze mutant ledger-freeze-missing ORACLE-01
+source-ledger-freeze mutant ledger-tier-ceiling-stale ORACLE-01
+source-ledger-freeze mutant ledger-class-vocab-stale ORACLE-01
 source-ledger-vocab mutant ledger-vocab-page-missing ORACLE-01
 source-ledger-vocab mutant ledger-vocab-missing ORACLE-01
 source-ledger-vocab mutant ledger-vocab-pair ORACLE-01

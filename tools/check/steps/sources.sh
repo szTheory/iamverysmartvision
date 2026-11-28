@@ -394,6 +394,18 @@ JSON
       # invented a tag would refuse every real row for the wrong reason.
       printf 'tier9-invented\n' >> "$_t/data/expected/source-deciding-tiers.ids"
       _want="-- FAIL source-ledger-tier-vocab: tier9-invented" ;;
+    ledger-tier-ceiling-stale)
+      # SECURITY.md F-01, the exploit re-run as a stand-in: a fourth tier is appended to the ceiling, and
+      # the tag vocabulary is widened with it so the ceiling's own vocabulary limb stays quiet -- the
+      # byte is appended AFTER the pin is re-taken (the post-pin block below), because the finding is
+      # the pin. On the real tree the tag already exists, so the pin is the only reason there too.
+      printf 'tier4-community\n' >> "$_t/data/expected/source-authority-tags.ids"
+      _want="-- FAIL source-ledger-freeze-stale: data/expected/source-deciding-tiers.ids" ;;
+    ledger-class-vocab-stale)
+      # SECURITY.md F-04, the exploit re-run as a stand-in: the one uncovered class is deleted from the
+      # vocabulary after the pin is taken, so the pin is stale by exactly that byte and the limb refuses
+      # the file by name. Nothing else reads the deleted line on this tree.
+      _want="-- FAIL source-ledger-freeze-stale: data/expected/source-classes.ids" ;;
     ledger-second-read-bad-pdf)
       # The reader row's page field is not the `pdf <n>` form the schema cannot express, so the hook
       # must refuse it by name.
@@ -430,10 +442,14 @@ JSON
     "$_t/docs/stic/source-forms.md" > "$_t/docs/stic/source-forms.md.new"
   mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
   # Re-take the pin over this case's own bytes, so the freeze is quiet and the case's own finding is
-  # the only reason the limb refuses (A3). Three paths, the same three the real tree pins.
+  # the only reason the limb refuses (A3). Five paths, the same five the real tree pins: the security
+  # audit (SECURITY.md F-01, F-04) added the deciding-tier ceiling and the class vocabulary, and a
+  # scratch pin that still named three paths would make every case refuse 2/5 for a reason it did not
+  # mean to change.
   : > "$_t/data/expected/source-ledger-freeze.ids"
   for _p in data/sources/candidates.json data/expected/source-candidates.ids \
-    docs/stic/source-forms.md; do
+    docs/stic/source-forms.md data/expected/source-deciding-tiers.ids \
+    data/expected/source-classes.ids; do
     _h=$(cmake -E sha256sum "$_t/$_p" | awk '{print $1}')
     printf '%s %s\n' "$_p" "$_h" >> "$_t/data/expected/source-ledger-freeze.ids"
   done
@@ -442,6 +458,12 @@ JSON
   case $_c in
     ledger-form-stale) printf '# stale byte\n' >> "$_t/docs/stic/source-forms.md" ;;
     ledger-freeze-missing) rm -f "$_t/data/expected/source-ledger-freeze.ids" ;;
+    ledger-tier-ceiling-stale)
+      printf 'tier4-community\n' >> "$_t/data/expected/source-deciding-tiers.ids" ;;
+    ledger-class-vocab-stale)
+      grep -v '^trade-press-teardown$' "$_t/data/expected/source-classes.ids" \
+        > "$_t/data/expected/source-classes.ids.new"
+      mv "$_t/data/expected/source-classes.ids.new" "$_t/data/expected/source-classes.ids" ;;
   esac
   cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake" \
     > "$_d/ledger.out" 2>&1

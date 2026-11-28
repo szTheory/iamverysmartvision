@@ -10,6 +10,12 @@
 # deviation): form-commit=cfc413157cb26e31166ae2d75deb5ec3e3a88d7c is the 21-03 commit that landed
 # docs/stic/source-forms.md plus the third pin line below. Phase 22's ancestry proof descends from it.
 # form-commit=cfc413157cb26e31166ae2d75deb5ec3e3a88d7c
+# The security audit (SECURITY.md F-01, F-04) widened the set from three paths to five: the
+# deciding-tier ceiling and the document-class vocabulary are policy files the ledger machine reads as
+# authority inputs, and both were mutable with every limb green. The denominator is still the named
+# set in tools/check/sources-ledger.cmake, so a deleted line reads 4/5, never 4/4.
 data/sources/candidates.json 44bb3516f8de6e62a5d5e2acf86b286baaea1d75c36094e159befec22a1cf597
 data/expected/source-candidates.ids 3aa1b104b9a9e6e427eeec2e692e1451d093632e42e1925fa6745d0a591f5fdc
 docs/stic/source-forms.md 9ca67025f5bef0c9d48e2278154cb728332da693de562bf9954751e5d0c8dc9d
+data/expected/source-deciding-tiers.ids ca2d826b80be5f0db469c31ea5befcadde6d052dee2735ace176ccbff4e9a16e
+data/expected/source-classes.ids 4372893bb8c416a7462948da2522da032ee18eb629709f899e95231fc46b2ba4

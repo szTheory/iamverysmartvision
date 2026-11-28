@@ -109,17 +109,29 @@ it is a later plan's decision.
 
 ## The freeze
 
-Three files are pinned as `<path> <sha256>` lines in `data/expected/source-ledger-freeze.ids`: the
-record `data/sources/candidates.json`, the frozen list `data/expected/source-candidates.ids` and the
-forms page `docs/stic/source-forms.md` (the third was added by plan 21-03). The `sources` step
+Five files are pinned as `<path> <sha256>` lines in `data/expected/source-ledger-freeze.ids`: the
+record `data/sources/candidates.json`, the frozen list `data/expected/source-candidates.ids`, the
+forms page `docs/stic/source-forms.md` (the third was added by plan 21-03), and the two policy files
+the ledger machine reads as authority inputs — the deciding-tier ceiling
+`data/expected/source-deciding-tiers.ids` and the document-class vocabulary
+`data/expected/source-classes.ids` (the fourth and fifth were added by the security audit,
+`SECURITY.md` F-01 and F-04, because each was mutable with every limb green). The `sources` step
 recomputes each digest with `cmake -E sha256sum` on every run
 (`source-ledger-freeze-stale: <path>`). The pin is a compared digest and never a sha typed into a
 comment. The denominator is named in the script rather than counted from the pin file, so a deleted
-pin line reads `2/3` and not `2/2`.
+pin line reads `4/5` and not `4/4`.
 
 The list is append-only after the freeze, in both directions: a row added after it and a row deleted
 after it are both failures, each with a committed stand-in. A later finder appends a row and re-takes
 the pin; it does not re-run the search, and it does not re-open the list inside this milestone.
+
+The ceiling and the class vocabulary are pinned rather than compared to a required set written into
+the script, and that choice is deliberate: the same script is also pointed at the known-good control
+tree, whose ceiling names two tiers and not three, so a literal required set would refuse that tree for
+holding a narrower vocabulary than the real one. A recomputed digest holds on both trees and is the
+shape the other three pin lines already use. The two stand-ins are `ledger-tier-ceiling-stale` and
+`ledger-class-vocab-stale`: each appends (or deletes) one line after the pin is taken, and each is
+refused by `source-ledger-freeze-stale` naming the file it changed and nothing else.
 
 ## What this ledger does not decide
 
