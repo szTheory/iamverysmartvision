@@ -411,8 +411,11 @@ single refusal.
      hold, and the claim count is unchanged from the exit the tree is in (`29`/`28`
      on Exit B, `30`/`29` on Exit A).
 **Plans**: 2 plans
-- [ ] 23-01-PLAN.md - freeze `docs/presenting.md` alone in wave 1, with the ancestry proof
-- [ ] 23-02-PLAN.md - the tool, the rights row, the containment refusals, the link-closure id, the D-31 non-regression id and their stand-ins
+- [ ] 23-01-PLAN.md - wave 1: freeze `docs/presenting.md` alone, with the ancestry proof
+- [ ] 23-02-PLAN.md - wave 2, three commits: the rights row before any byte, then the tool `ivs-present`
+  with its sources list, its two build-only proofs and one process id, then the five remaining
+  `runner-process.present.*` ids, the three `present` registry rows and the `TOOL-10` flip with the toy
+  mirror
 **Tier ceiling**: none - the limb is build-only and its output is operator-local.
 **Cost**: 1.335 hosted cpu-s against the 21 allowance; the largest line of the
 milestone. Droppable: dropping it returns 1.335 and costs the only owner-visible
