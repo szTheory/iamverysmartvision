@@ -5,17 +5,17 @@ milestone_name: The Source Verdict and the Way to Look
 current_phase: 22
 current_phase_name: Decide What a Source Prints, or Close the List
 status: executing
-stopped_at: Completed 22-02-PLAN.md (the blind second read and its join; verdict-second-read=8/8)
-last_updated: "2026-11-28T05:04:30.278Z"
+stopped_at: Completed 22-03-PLAN.md (exit B; gates=154 lines=424; VID-09 Complete)
+last_updated: "2026-11-28T05:21:19.712Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 21 complete, transitioned to Phase 22
-state_head: 6bbb881d697b35af943ba6e23df9e37c853677a1
+state_head: 562f24e8f8e4a58a1671ef83517c5e72dcaf41e7
 progress:
   total_phases: 4
   completed_phases: 8
   total_plans: 6
-  completed_plans: 5
-  percent: 83
+  completed_plans: 6
+  percent: 100
 ---
 
 # Project State
@@ -361,6 +361,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 17 P03 | 15min | 2 tasks | 5 files |
 | Phase 22 P01 | single session | 3 tasks | 22 files |
 | Phase 22 P02 | single session, two commits | 2 tasks | 21 files |
+| Phase 22 P03 | single session | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -719,6 +720,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 22]: the blind second read was one enforced-order pass by the executing agent, not an isolated reader, and the record says so in its own `reader` string: the answer was written before the committed block was opened, and the plan's prediction was already in context, so no independence is claimed
 - [Phase 22]: a `resolved` reader row blocks `prints-rule` for its own field only; the finding names the field taken from the question list at the reference's own position, and `not-printed`/`prints-partial`/`prints-other-part` rows are not examined by that clause
 - [Phase 22]: a fifth control overlay (source-verdict-record) holds the toy `data/stic/second-reader.json` pin line, so the toy line was re-taken in five overlay copies and not the four the plan named: a stale copy there is that control's forbidden token
+- [Phase 22]: the exit statement is written in its one literal form and the other form appears nowhere in this phase's records; PROJECT.md's frozen D-61 row, which quotes both forms by design, is asserted byte-unchanged rather than reworded to satisfy a grep
+- [Phase 22]: the six appended resolver sentences follow each row's existing pending: sentence inside the same JSON string, so the schema anchor and pending-resolvers=20 are unmoved and no discrepancy is closed
 
 ### Pending Todos
 
@@ -836,8 +839,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-28T05:04:05.975Z
-Stopped at: Completed 22-02-PLAN.md (the blind second read and its join; verdict-second-read=8/8)
+Last session: 2026-11-28T05:21:19.640Z
+Stopped at: Completed 22-03-PLAN.md (exit B; gates=154 lines=424; VID-09 Complete)
 Resume file: None
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
