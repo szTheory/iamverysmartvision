@@ -114,6 +114,14 @@ tier1-primary-doc
 tier2-first-party-adjacent
 tier3-service-hw
 IDS
+  # The authority-tag vocabulary the ceiling is checked against: without it every ceiling line would
+  # be refused as an invented tag and the constructed correct tree could not pass.
+  cat > "$_t/data/expected/source-authority-tags.ids" <<'IDS'
+tier1-primary-doc
+tier2-first-party-adjacent
+tier3-service-hw
+unknown-default-chosen
+IDS
   _want=""
   case $_c in
     ledger-good) ;;

@@ -1,0 +1,5 @@
+# Owning plan 21-01: the source-ledger-independence control's own pin, both lines re-taken over this
+# overlay's bytes so the freeze stays quiet and the three deciding-source tokens are the only reasons
+# the limb refuses (A3).
+data/sources/candidates.json 7c3954c6bf68cabeea3f4c58f938c8e442678bf9795f7736c98c31ec0720ee13
+data/expected/source-candidates.ids c97b0bb8bb4e109ec3568a69347d7cab444076ecbf2cb7518b7b325beb6ffa27

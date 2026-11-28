@@ -248,3 +248,27 @@ windows apply while the display is off); C82 alone carries two of the four. Labe
   `unknown-default-chosen` even though every one of them is now movable and measured. The resolvers are
   unchanged: C1 and C82 wait on the D10-VID-08 owner diagnostic, C94 on its own measurement, and this
   milestone mints no claim from the sweep.
+
+## The closed source ledger (2026-11-27)
+
+A closed candidate list for this phase's questions now exists at `data/sources/candidates.json`, with its
+frozen three-column companion `data/expected/source-candidates.ids`, its document-class vocabulary
+`data/expected/source-classes.ids`, its deciding-tier ceiling `data/expected/source-deciding-tiers.ids`
+and its freeze pin `data/expected/source-ledger-freeze.ids` (plan 21-01). The list holds 9 candidate
+rows, of which 2 are `admissible`, and both numbers are counted from `data/sources/candidates.json` and
+printed on the `sources` step's pass line as `sources-candidates=<n> admissible=<k>`.
+
+The ten page-reading verdict lines above are the must-fail corpus this ledger is judged against: six of
+them answer `no` for a page of the 1980 and 1982 catalogs, and a candidate that a later record submits
+as the source of one of those facts while this verdict says `no` is a contradiction the phase refuses.
+The two `admissible` rows are the two catalogs those lines name, so the corpus and the ledger join by
+the registry id and not by title.
+
+No page of any candidate was opened by this phase. The candidates named here were named from
+programmatic identity and search endpoints that return an identifier and a title; a document whose
+bytes were not obtained is `capture: reference-only` in `data/sources.json` with every hash field null,
+and `unreachable` with `not-held` on its ledger row. The rights row for each candidate lands in plan
+21-02, before Phase 22 opens any page, and nothing from any page is committed here.
+
+One class of the six, `trade-press-teardown`, ends with no candidate row after the bounded attempt.
+That is kill condition K1 and is recorded in the phase record rather than filled with an invented row.
