@@ -498,7 +498,8 @@ This document evolves at phase transitions and milestone boundaries.
 Look. The milestone ritual ran end to end: the rolling roadmap was re-triaged, the
 state recomputed (last-five hosted medians `cpu_s` 388 / `build_s` 37 / `gate_s` 117
 over runs `45850438592`, `45850984597`, `45965306684`, `46025270573`, `46025721444`;
-`steps=38`, `faults=238`, `goldens=29`, `claims=29`, `provisional=28`,
+`steps=38`, `faults=238`, `goldens=29`, `claims=29` and `provisional=28` — the pair
+Exit B fixes, `exit B — the list is closed, nothing was decided` —
 `prefix-files=11`, `handoffs=9`, `rights-pinned=4/4`), a four-lens milestone-choice
 fan-out was auto-selected, and a five-point upstream scoping pass was frozen in
 `.planning/MILESTONE-CONTEXT.md` and the five `.planning/research/v0.5.0-scoping-*.md`
