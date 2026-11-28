@@ -4,19 +4,23 @@ slug: the-closed-source-ledger-and-the-acquisition-contract
 status: findings
 asvs_level: 1
 block_on: high
+# Post-audit: the four high findings are closed (see `## High findings closed`). The counts below are
+# the OPEN set. Two mediums (F-06, F-07) and four lows (F-10 to F-13) stay open as debt rows, so
+# `status` stays `findings` while `threats_open` reads 0 and no finding at or above `block_on` remains.
 requirement: ORACLE-01
 commit_range: b3391d1..HEAD
 audited: 2026-11-28
 auditor: gsd-security-auditor
 threats_total: 18
-threats_closed: 12
+threats_closed: 14
 threats_accepted: 4
-threats_open: 2
+threats_open: 0
 findings:
-  high: 4
-  medium: 4
-  low: 5
-  total: 13
+  high: 0
+  medium: 2
+  low: 4
+  total: 6
+findings_closed: 7
 ---
 
 # Phase 21 — Security audit (ASVS L1)
@@ -53,11 +57,11 @@ positive `_good/sources` control were run separately: `control ok _good/sources`
 |---|---|---|---|---|---|---|
 | **T-21-01** | Tampering | high | mitigate | **Yes.** `cmake -E sha256sum` recomputed per run against `FREEZE_REQUIRED` (`tools/check/sources-ledger.cmake:184-187, 230-268`); denominator named in the script, not counted from the pin file | control `source-ledger-drift` (3 EXPECT incl. `source-ledger-freeze-stale: data/sources/candidates.json`, FORBID the ids file) + case `ledger-form-stale`; re-ran: `control ok` | **CLOSED** |
 | **T-21-02** | Repudiation | high | mitigate | **Yes.** two-direction set equality with distinct tokens (`:213-222`), `source-ledger-empty` on all three files (`:150-176`), three-column equality (`:299-334`) | control `source-ledger-drift` (id-missing + id-extra) and `source-ledger-freeze-ids` (list-only edit, FORBID the record's token); cases `ledger-empty-ids/-classes`, `ledger-src-mismatch`, `ledger-admissibility-mismatch` | **CLOSED** |
-| **T-21-03** | Spoofing | high | mitigate | **Defeatable.** The rule is present (`source-candidates.cmake:222-225`) but its input `data/expected/source-deciding-tiers.ids` is **not** in `FREEZE_REQUIRED` and no count is enforced — see **F-01** | control `source-ledger-independence` proves the token fires; my mutation proves the *ceiling itself* moves with no failure | **OPEN** |
+| **T-21-03** | Spoofing | high | mitigate | **Yes, since the audit's fix.** The rule is present (`source-candidates.cmake:222-225`) and its input `data/expected/source-deciding-tiers.ids` is now the fourth `FREEZE_REQUIRED` line, recomputed every run — **F-01 closed** | control `source-ledger-independence` proves the token fires; case `ledger-tier-ceiling-stale` proves the ceiling's own bytes are compared | **CLOSED** |
 | **T-21-04** | Info disclosure | critical | mitigate | **Yes, as recorded.** No page opened (registry-only commits, `refs/` gitignored); `binary-ext.txt`, the NUL rule and the denylist unchanged; the residual is written at `docs/provenance.md:103-104` and never called checked | Attempt 3 below reproduces the residual and confirms it is declared, not claimed closed | **ACCEPTED** (declared residual) |
 | **T-21-05** | DoS (of the gate) | high | mitigate | **Yes.** The toy mirror satisfies every new limb; its ceiling names only tiers its own tag file holds (`steps/sources.sh:404-412`), its pin is over its own bytes (`:429-437`) | fresh run: `control ok _good/sources`, `controls=5/5`, full gate 38/38 | **CLOSED** |
 | **T-21-06** | Info disclosure | critical | mitigate | **Yes.** three forward tokens (`sources-ledger.cmake:369-400`), row grammar kept in `rights-lib.cmake` | control `source-ledger-rights` (4 EXPECT, FORBID the id-set tokens) | **CLOSED** |
-| **T-21-07** | Elevation of a claim | high | mitigate | **No mechanism.** The stated mitigation is a *state* (`rights-cleared` stays 1), not a rule: nothing refuses a new `cleared` row — see **F-02** | mutation: `rights-cleared=1 → 2`, `manifests` and `sources` both green | **OPEN** |
+| **T-21-07** | Elevation of a claim | high | mitigate | **Yes, since the audit's fix.** The stated mitigation was a *state*; it is now a rule: a `cleared` row must name a decision row of `.planning/PROJECT.md` or be refused as `rights-cleared-unexplained` — **F-02 closed** | control `rights-cleared-basis` proves both branches (no basis, and a basis nobody recorded) | **CLOSED** |
 | **T-21-08** | Repudiation | medium | mitigate | **Yes.** `rights-doc-row` requires the `item` phrase verbatim (`rights-lib.cmake:262-276`) | control `rights-ledger`; the phrase is committed in `docs/RIGHTS.md` in the same commit | **CLOSED** |
 | **T-21-09** | Tampering | medium | mitigate | **Yes.** `source-ledger-rights-orphan` reverse direction (`sources-ledger.cmake:402-427`) | control `source-ledger-rights` EXPECT line `toy-orphan-rights` | **CLOSED** |
 | **T-21-10** | Tampering | medium | mitigate | **Yes.** The scope sentence matches the code: four prefixes (`core/src/`, `runner/`, `tools/`, `host/`) and seven pages (`rights-lib.cmake:359-381`); the token count recomputes to **18** from `data/rights/*.json` | recomputed 18 and 4/7 by hand this session; `files` step green | **CLOSED** |
@@ -70,9 +74,10 @@ positive `_good/sources` control were run separately: `control ok _good/sources`
 | **T-21-17** | Info disclosure | critical | mitigate | **Yes, as recorded.** No page opened; strict shape rules on appended lines; residual at `docs/provenance.md:103-104`; `binary-ext.txt`, NUL rule and denylist unchanged | Attempt 3 reproduces it; the record declares it | **ACCEPTED** (declared residual) |
 | **T-21-SC** | Tampering (supply chain) | high | mitigate | **Yes.** `git diff --name-only b3391d1..HEAD` over build/dependency surfaces returns only four `tools/check/*.cmake` files: no `CMakeLists.txt`, no `cmake/`, no package manager, no new dependency, no build target | `git diff` in this session | **CLOSED** |
 
-**Counts:** 18 declared threats — **12 CLOSED**, **4 ACCEPTED** (T-21-04, T-21-11, T-21-16, T-21-17),
-**2 OPEN** (T-21-03, T-21-07). Both open threats are `high`, i.e. at or above the `block_on` threshold,
-so `threats_open = 2`.
+**Counts (post-audit):** 18 declared threats — **14 CLOSED**, **4 ACCEPTED** (T-21-04, T-21-11,
+T-21-16, T-21-17), **0 OPEN**. As audited the counts read 12 CLOSED and 2 OPEN (T-21-03, T-21-07, both
+`high`, i.e. at or above the `block_on` threshold); the `## High findings closed` section below closes
+both, so `threats_open = 0` and no finding at or above `block_on` remains.
 
 **Unregistered flags.** `21-03-SUMMARY.md:426` carries a `## Threat flags` section stating "None new".
 I disagree in one respect: the phase introduced a machine-read **rights disposition** (`cleared` vs
@@ -301,6 +306,11 @@ pin the counts** — and the medium findings are each a few lines. Before Phase 
 `admissible=<k>` as its entry gate, F-01, F-02, F-03 and F-04 should be closed, because Phase 22 is the
 phase that would move the ceiling and read the count.
 
+**Discharged.** All four were closed in four `fix(21):` commits, and so were G-03, G-05 and F-08; see
+`## High findings closed` at the foot of this file for each fix, its token, its stand-in and the re-run
+of its exploit. The six items still open are F-06, F-07 and F-10 to F-13, all medium or low, each a
+distinct mechanism, each carried as a debt row in `STATE.md`.
+
 ## SECURITY AUDIT COMPLETE
 
 **Phase:** 21 — The Closed Source Ledger and the Acquisition Contract
@@ -308,3 +318,225 @@ phase that would move the ceiling and read the count.
 **Findings:** 4 high · 4 medium · 5 low = **13**
 **Threats:** 18 declared — 12 closed · 4 accepted (T-21-04, T-21-11, T-21-16, T-21-17) · **2 open** (T-21-03, T-21-07)
 **ASVS level:** 1 · **block_on:** high · **`threats_open`:** 2
+
+---
+
+## High findings closed
+
+**Closed at** `HEAD` after `6b0566d`, in four `fix(21):` commits (one per finding, with F-01 and F-04
+sharing one mechanism and one commit) plus one `docs(21):` commit for these records. **The four exploits were re-run on a `git archive HEAD` copy under
+`/tmp`, never on the tree**, and each is now refused by name. Nothing here opens a page, writes a
+`cleared` disposition, or commits a page text, image, scan, OCR dump or quotation — `rights-cleared`
+is still 1 and the only rights row that moved is the one whose basis was already recorded.
+
+**Both shells on the fixed tree, this session:** `sh tools/gate.sh` rc 0 and `dash tools/gate.sh`
+rc 0, zero `^-- FAIL ` lines in either log, summary lines byte-identical (`diff` empty):
+
+```
+gate: PASS steps=38/38 controls=412/412 … sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 ledger-ids=9/9 ledger-freeze=5/5 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=4 stic-read-agree=3 stic-read-resolved=1 sources-selftest=31/31 … gates=146 lines=416
+```
+
+`gate-time total=69` (`sh`) and `73` (`dash`). The invariants the fixes were required to keep are
+unmoved and recomputed from their own files: `steps=38`, `faults=238`, `goldens=29`,
+`prefix-files=11`, `handoffs=9`, `claims=29`, `provisional=28`, `rights-pinned=4/4`,
+`rights-cleared=1`. The tokens that were allowed to move did: `ledger-freeze` 3/3 → **5/5**,
+`sources-selftest` 26/26 → **31/31**, `controls` 410 → **412**, `gates` 143 → **146**, `lines`
+409 → **416**. `sources-candidates=9 admissible=2 classes-covered=5/6` are unchanged, which is the
+point: the fixes hold the numbers, they do not move them.
+
+### F-01 — the deciding-tier ceiling is now inside the freeze pin (T-21-03)
+
+**Fix.** `data/expected/source-deciding-tiers.ids` is the fourth line of `FREEZE_REQUIRED`
+(`tools/check/sources-ledger.cmake`) and of `data/expected/source-ledger-freeze.ids`, recomputed with
+`cmake -E sha256sum` on every run. The denominator is still the named set in the script, so a deleted
+pin line reads 4/5 and never 4/4. The five control overlays that re-take the pin now re-take five
+lines, and the in-step selftest tree re-takes five.
+
+**Shape, and why not a required set written into the script.** The same script is pointed at the
+known-good control tree, whose ceiling names two tiers and not three (its own tag vocabulary holds
+only those two). A literal required set would refuse that tree for holding a narrower vocabulary than
+the real one, and widening the toy vocabulary to reach a real-tree tier is the repair the phase
+already rejected. A recomputed digest holds on both trees and is the shape the other three pin lines
+already use.
+
+**New token.** None. The refusal is `source-ledger-freeze-stale: <path>`, which already has a
+registered row and three stand-ins; the *file* it names is new.
+
+**Stand-in.** In-step case `ledger-tier-ceiling-stale` (registered under `ORACLE-01` as
+`source-ledger-freeze mutant ledger-tier-ceiling-stale`): it appends `tier4-community` to the scratch
+ceiling **after** the pin is taken, and widens the scratch tag vocabulary with it so the ceiling's own
+vocabulary limb stays quiet — on the real tree the tag already exists, so the pin is the only reason
+there too.
+
+**Re-run of the original exploit** (append the tier, then run the step):
+
+```
+$ printf 'tier4-community\n' >> data/expected/source-deciding-tiers.ids
+$ ROOT=. CHECK_DIR=tools/check FILELIST=… sh tools/check/steps/sources.sh
+-- FAIL source-ledger-freeze-stale: data/expected/source-deciding-tiers.ids
+rc=1
+```
+
+One finding, naming the file that changed. Before the fix the same edit printed
+`-- sources pass … admissible=3` at rc 0.
+
+### F-02 — a `cleared` disposition now needs a recorded basis (T-21-07)
+
+**Fix.** The stated mitigation was a *state* (`rights-cleared` stays 1), not a rule. `rights-lib.cmake`
+now carries the rule: `basis` is an optional key of the row grammar and a **`cleared` disposition must
+carry it**; its value must be a decision id and that id must be a row of the decision table in
+`.planning/PROJECT.md`, read once per run and fail-closed when the file is absent. A row with no basis,
+or with a basis nobody recorded, is `rights-cleared-unexplained: <slug>`.
+
+**Shape chosen, and why.** The row grammar already lives in `rights-lib.cmake`, and the tree's idiom
+for "a recorded condition holds" is a *named record*, not a pin: `rights-doc-row` already requires a
+row's `item` phrase verbatim in `docs/RIGHTS.md`, and `rights-source-unresolved` already resolves a
+`source` against the registry. So the basis resolves against the project's own decision record, which
+is where this project keeps owner decisions and where D-66 itself lives. The rule is deliberately
+one-directional — it refuses an unexplained `cleared` and **accepts** a `cleared` that names its basis,
+because a later owner decision is legitimate and is not this gate's to deny — and it refuses exactly
+the state the phase's own record says the tree is in: every candidate row is `owner-local-only` at this
+boundary. A basis on a non-`cleared` row is inert and is not a finding, so one word of prose cannot
+fail the gate.
+
+**Rejected shape.** Pinning the cleared set in a `data/expected/rights-cleared.ids` inventory, compared
+in both directions. It refuses a second cleared row only until the inventory line is added in the same
+commit, which is the same review property the audit rejected for the ceiling, and it never asks the row
+to say what it rests on.
+
+**New token.** `rights-cleared-unexplained: <slug>`, registered as
+`rights-cleared control rights-cleared-basis ORACLE-01` under a new gate name.
+
+**Stand-in.** Control `rights-cleared-basis` (CHECK `manifests`), one overlay carrying **both**
+branches: `toy-owner-image` flipped from `owner-local-only` to `cleared` with nothing added (the
+one-word edit) and `toy-reference-doc` carrying `basis: D99`, an id nobody recorded. Its FORBID names
+`rights-source-missing` and `rights-source-unresolved`, so the basis is provably the only reason either
+row is refused. The good tree's own `toy-reference-doc` gains `basis: D2` (a row its `.planning/PROJECT.md`
+carries) so the toy tree satisfies the new limb.
+
+**Re-run of the original exploit** (`gi-1980-catalog`: `owner-local-only` → `cleared`, note rewritten):
+
+```
+$ ROOT=. CHECK_DIR=tools/check FILELIST=… sh tools/check/steps/manifests.sh
+-- FAIL rights-cleared-unexplained: gi-1980-catalog
+```
+
+One finding, naming the row. Before the fix the same edit printed
+`-- manifests pass … rights=20 rights-cleared=2` and `-- sources pass …`, both rc 0.
+
+`libretro-abi` gains `basis: D-48` — the recorded decision that no header is vendored — which is what
+its own `note` already cited. `rights-cleared` stays 1.
+
+### F-03 — the two printed counts are derived at the print site
+
+**Fix.** New `tools/check/sources-stats.cmake` derives `sources-candidates` and `admissible` from
+`data/sources/candidates.json` with its own reader, sharing no counter with the
+`source-candidates` kind, and refuses by name when the kind's pass line lacks a token
+(`sources-stat-missing: <token>`) or carries a value that is not the ledger's
+(`sources-stat-underived: <token> (printed <p>, ledger <k>)`). `steps/sources.sh` prints **this**
+derivation, so the merged line carries one value per count and the number Phase 22 reads cannot come
+from a literal even if both limbs were bypassed. A missing inner pass line is a refusal, not a silent
+omission.
+
+**New tokens.** `sources-stat-missing`, `sources-stat-underived`, registered as two `mutant` rows under
+the new gate name `sources-derived-stats`.
+
+**Stand-ins.** `ledger-stat-missing` deletes one token from the **real kind's own** pass line and
+`ledger-stat-underived` replaces its value with one the one-row scratch ledger cannot hold. Both run
+the real checker on real kind output doctored by the one byte each exploit changes, so a case is
+refused for its own reason. `ledger-good` gained the stats limb as its liveness guard.
+
+**Re-runs of the original exploits.**
+
+```
+(a) delete gate_stat(admissible "${k}") from kinds/source-candidates.cmake
+    -- FAIL sources-stat-missing: admissible
+    -- FAIL sources-selftest-ledger-good: the constructed correct tree did not pass (ledger rc=0 records rc=0 second rc=0)
+    step rc=1
+
+(b) replace the arithmetic with the literal 2 and add a third admissible row (ledger holds 3)
+    -- FAIL sources-stat-underived: admissible (printed 2, ledger 3)
+    step rc=1
+```
+
+(a)'s extra lines are the liveness guard firing: the same deletion also breaks the constructed correct
+tree, which is the second reason it cannot pass unseen. Before the fix (a) left `admissible=` absent at
+rc 0 and (b) printed `admissible=2` over three admissible rows at rc 0.
+
+### F-04 — the class vocabulary is now inside the freeze pin
+
+**Fix.** `data/expected/source-classes.ids` is the fifth line of `FREEZE_REQUIRED` and of the pin
+file, by the same mechanism and in the same commit as F-01, so `ledger-freeze` reads **5/5** and the
+denominator of `classes-covered` cannot shrink unnoticed.
+
+**New token.** None (the refusal is `source-ledger-freeze-stale: <path>`).
+
+**Stand-in.** In-step case `ledger-class-vocab-stale` (registered as
+`source-ledger-freeze mutant ledger-class-vocab-stale`): it deletes `trade-press-teardown` **after**
+the pin is taken, so the pin is stale by exactly that byte and nothing else reads the deleted line.
+
+**Re-run of the original exploit** (delete the one uncovered class):
+
+```
+$ grep -v '^trade-press-teardown$' data/expected/source-classes.ids > x && mv x data/expected/source-classes.ids
+$ ROOT=. CHECK_DIR=tools/check FILELIST=… sh tools/check/steps/sources.sh
+-- FAIL source-ledger-freeze-stale: data/expected/source-classes.ids
+rc=1
+```
+
+One finding, naming the file. Before the fix the same edit printed `classes-covered=5/5` and no
+uncovered-class line, at rc 0.
+
+### Also closed, by the same mechanism
+
+**G-05 / REVIEW L-06 / F-05 — the W11.3 denotations are pinned by word.** `VOCAB_PAIRS` in
+`sources-ledger.cmake` pins each of the seven words to the pair the table states; a legal pair that is
+not that word's pair is `source-ledger-vocab-denotation: <word>` (new token, registered as
+`source-ledger-vocab mutant ledger-vocab-denotation`). Stand-in `ledger-vocab-denotation` re-points
+`read-decides` at `held-unread`'s pair, where both values stay inside the closed vocabularies and the
+word is still present, so the denotation is the only reason the limb refuses. Re-run:
+`-- FAIL source-ledger-vocab-denotation: read-decides`, step rc 1 (before: `ledger-vocab=7/7`, rc 0).
+
+**G-03 / F-09 — `source-candidates-unknown-class` is registered.** One `mutant` row under the new gate
+name `source-candidates-class`, pointing at the case plan 21-01 already committed. I7 is met for the
+token that was the exception.
+
+**F-08 — the phase's two new pages are inside the refused-spelling scan.** `rights_scan_naming`'s page
+set is nine exact pages now, `docs/stic/source-ledger.md` and `docs/stic/source-forms.md` included.
+Both are clean today, so the widening moves no finding; control `rights-naming-ledger-pages` plants the
+toy ledger's refused spelling in each and is the stand-in that the new scope is live. Re-run (the three
+spellings the audit typed into both pages):
+
+```
+-- FAIL rights-token: cartridge-dump docs/stic/source-forms.md
+-- FAIL rights-token: cartridge-dump docs/stic/source-ledger.md
+-- FAIL rights-token: page-render docs/stic/source-forms.md
+-- FAIL rights-token: page-render docs/stic/source-ledger.md
+-- FAIL rights-token: screenshot docs/stic/source-forms.md
+-- FAIL rights-token: screenshot docs/stic/source-ledger.md
+step rc=1
+```
+
+Before the fix the same edit produced no finding from any of the six scanning steps.
+
+### Still open, and why they are not in this batch
+
+The four closed highs were one class — **the policy files the ledger machine reads are outside the
+freeze pin, and one rights disposition had no invariant** — and one mechanism covers them. What is
+left is a different class and each item is a distinct mechanism, so each stays a debt row in
+`STATE.md`:
+
+- **F-06 (medium, G-06a)** — the `form-commit` sha is machine-read by nothing and both records that
+  carry it are unpinned. Needs a pure cross-check that the records agree (no git, so the history-blind
+  container gate can run it).
+- **F-07 (medium)** — W11.2's append-only rule has no mechanism: an in-place `read_disposition` edit
+  passes once the pin is re-taken. The audit's own recommendation is to state it as a review act or to
+  keep an append-only `id`+`read_disposition` inventory.
+- **F-10 (low, G-06b)** — a selftest `case` arm with no inventory line is silently dead; the step
+  refuses one direction only. Needs a `sources-selftest-dead: <name>` token and one row.
+- **F-11 (low)** — the frozen list's header `candidates=<n>` is compared to nothing.
+- **F-12 (low)** — a FIFO at `data/rights/*.json` hangs `sources-ledger.cmake`; not git-reachable.
+- **F-13 (low)** — the in-step selftest inventory is unbounded; advisory.
+
+`threats_open` is now 0 and no finding at or above `block_on: high` remains, so Phase 22's entry gate
+may consume `admissible=2` from the derived line.
