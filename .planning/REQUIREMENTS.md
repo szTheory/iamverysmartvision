@@ -1,9 +1,22 @@
+# Requirements Archive: v0.5.0 The Source Verdict and the Way to Look
+
+**Archived:** 2026-11-28
+**Status:** SHIPPED
+
+No milestone is open. This file is kept in place as the v0.5.0 record; the archive holds
+the copy taken at the close in `.planning/milestones/v0.5.0-REQUIREMENTS.md` (the two
+`Scope record` pointers below were re-pointed at that copy after it was taken), and
+`/gsd-new-milestone` replaces this file wholesale when the next milestone (v0.6.0) is
+defined.
+
+---
+
 # Requirements: iamverysmartvision
 
 **Milestone:** v0.5.0 The Source Verdict and the Way to Look
 **Defined:** 2026-11-27
 **Core Value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Scope record:** `.planning/MILESTONE-CONTEXT.md`. **Guardrails:** `.planning/ops/GUARDRAILS-v0.5.md`.
+**Scope record:** `.planning/milestones/v0.5.0-CONTEXT.md`. **Guardrails:** `.planning/ops/GUARDRAILS-v0.5.md`.
 
 The v0.4.0 set (5 requirements, all Complete) is archived in
 `.planning/milestones/v0.4.0-REQUIREMENTS.md`; v0.3.0 (9 Complete), v0.2.0 (8
@@ -180,4 +193,4 @@ stated terms — a bounded, final negative is a result.
 ---
 *Requirements defined: 2026-11-27*
 *Last updated: 2026-11-27 at the v0.5.0 opening, from the frozen upstream set
-(`.planning/MILESTONE-CONTEXT.md` and the five `v0.5.0-scoping-*.md` records).*
+(`.planning/milestones/v0.5.0-CONTEXT.md` and the five `v0.5.0-scoping-*.md` records).*

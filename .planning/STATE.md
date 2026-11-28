@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v0.5.0
 milestone_name: The Source Verdict and the Way to Look
 current_phase: 24
-status: completed
-stopped_at: Phase 24 complete — all phases complete
-last_updated: "2026-11-28T22:27:38.696Z"
+status: Awaiting next milestone
+stopped_at: Milestone v0.5.0 complete and archived — ready for a new milestone
+last_updated: "2026-11-28T23:13:43.000Z"
 last_activity: 2026-11-28
-last_activity_desc: Phase 24 complete
-state_head: 43e516a0ed9647da0725d92325d840b1abb11ff9
+last_activity_desc: Milestone v0.5.0 completed and archived
+state_head: c1e199d73c86e51a1e01f08c4daebf45bcb5ce41
 progress:
   total_phases: 4
   completed_phases: 8
@@ -24,15 +24,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 21 — The Closed Source Ledger and the Acquisition Contract
-**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` (frozen 2026-11-27) and the five `.planning/research/v0.5.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.5.md`. **Claims are conditional on the exit:** `claims ∈ {29,30}` and `provisional ∈ {28,29}`, with every phase record stating which exit the tree is in.
+**Current focus:** none — v0.5.0 is archived and no milestone is open; the next milestone (v0.6.0) starts with `/gsd-new-milestone`
+**Milestone scope:** `.planning/milestones/v0.5.0-CONTEXT.md` (the frozen 2026-11-27 scope, archived at the close) and the five `.planning/research/v0.5.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.5.md`. **The claims pair was conditional on the exit:** `claims ∈ {29,30}` and `provisional ∈ {28,29}`; the tree closed on `exit B`, so `claims=29` and `provisional=28`.
 
 ## Current Position
 
-Phase: 24
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-11-28 — Phase 24 complete
+Phase: Milestone v0.5.0 complete and archived
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-28 — Milestone v0.5.0 completed and archived
 (`verdict-second-read=8/8`; the pass's isolation level is recorded in the record's own `reader` string)
 
 
@@ -911,9 +911,15 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-28T05:21:19.640Z
-Stopped at: Phase 24 complete — all phases complete
+Last session: 2026-11-28T23:13:43.000Z
+Stopped at: Milestone v0.5.0 complete and archived — ready for a new milestone
 Resume file: None
+
+The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
+`v0.5.0-ROADMAP.md`, `v0.5.0-REQUIREMENTS.md`, `v0.5.0-CONTEXT.md`, `v0.5.0-phases/` (the four
+phase directories, 48 files) and the two records `v0.5.0-MILESTONE-AUDIT.md` (status `tech_debt`)
+and `v0.5.0-MILESTONE-CLOSE.md`; `MILESTONES.md` holds the shipped entry. The next version is
+v0.6.0, started with `/gsd-new-milestone`.
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
 `sh tools/ci-record.sh <run-id>`) is removed: Phase 13 closed in v0.3.0 and its hosted rows are in
@@ -922,9 +928,10 @@ read it would re-ask a question a record already answers.
 
 ## Recorded Constraints for the Next Milestone
 
-Binding on v0.5.0, not suggestions. Each came from a recorded decision, a
-recomputed figure or an owner hard stop. The full set is
-`.planning/ops/GUARDRAILS-v0.5.md` and `.planning/MILESTONE-CONTEXT.md`.
+These were binding on v0.5.0, not suggestions. Each came from a recorded decision, a
+recomputed figure or an owner hard stop. The set is archived with the milestone in
+`.planning/ops/GUARDRAILS-v0.5.md` and `.planning/milestones/v0.5.0-CONTEXT.md`; v0.6.0's
+own ritual writes the set that binds it.
 
 1. **Cost is `cpu_s`, and the allowance is a standing constant (D-58).** 21 hosted
    cpu-s, hard ceiling 5.6; the `r`-headroom derivation is retired. Recomputed at
@@ -978,12 +985,14 @@ recomputed figure or an owner hard stop. The full set is
 
 ## Operator Next Steps
 
-The milestone is fully scoped and committed. After `/clear`, run one command:
+No milestone is open and nothing is in flight. After `/clear`, run one command:
 
 ```
-/gsd-autonomous
+/gsd-new-milestone
 ```
 
-The orchestrator drives discuss → plan → execute → verify per phase, keeps `main`
-green, triages PRs, records every CI row, runs the container gate and the
-clean-state close, and stops only at the hard stops in `.planning/AUTONOMY.md` §1.
+It runs the standing ritual in `.planning/ops/MILESTONE-RITUAL.md` — re-triage the
+rolling roadmap, recompute every figure, fan out the milestone choice and the upstream
+scoping pass — and hands back one `/gsd-autonomous` command for the milestone it freezes.
+The carried debt it must price is `.planning/milestones/v0.5.0-MILESTONE-AUDIT.md` §13
+(twenty rows, none of them blocking).

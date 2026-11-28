@@ -1,5 +1,32 @@
 # Milestones
 
+## v0.5.0 The Source Verdict and the Way to Look (Shipped: 2026-11-28)
+
+**Phases completed:** 4 phases, 11 plans, 30 tasks
+**Scoped:** 2026-11-27 · **Closed:** 2026-11-28 · **Exit taken:** `exit B — the list is closed, nothing was decided`
+
+| Phase | Plans | Requirement | Verdict (decided from the tree, not from a phase record) |
+|---|---|---|---|
+| 21. The Closed Source Ledger and the Acquisition Contract | 3/3 | `ORACLE-01` | `closed_with_recorded_deviation` — 9 of 10 literal clauses; K1's second clause fired (`trade-press-teardown` holds no candidate) and D-66 bounds the negative to `classes-covered=5/6` |
+| 22. Decide What a Source Prints, or Close the List | 3/3 | `VID-09` | `closed` — Exit B, 9 of 9 clauses |
+| 23. A Way to Look | 2/2 | `TOOL-10` | `closed` — all clauses |
+| 24. Route, Witness and Close | 3/3 | `EV-09` | `closed_with_two_unmet_literal_clauses` — 5 of 7 (the container gate's summary token string differs from the macOS one by five tokens, and the `ivs-gate-linux` image half rests on the first run) |
+
+**Key accomplishments:**
+- The search became a closed object before a page was opened: `data/expected/source-candidates.ids` freezes nine candidates over six document classes with `sources-candidates=9 admissible=2` printed from the ledger, nine `data/rights/` rows all `owner-local-only` with `taken: "nothing"`, ten pre-registered extraction forms over ten question keys, and the six committed `no` verdicts as a must-fail corpus (`corpus-no=6`) with a contradiction control that fires six times plus a `partial` near-miss. K1's second clause fired and was recorded rather than filled: `-- source-classes-uncovered: trade-press-teardown (candidates=0 rights=0)` prints on every run.
+- The display-path question closed by arithmetic, not by fit: `prints-rule=0` over nine verdict rows, six source resolvers (C7, C81, C86, C96, C97, C98) retired with one appended dated sentence each while keeping their `open` status, `discrepancies=110 pending-resolvers=20 open=101` unmoved from v0.4.0's close, and `claims=29` / `provisional=28` — no claim minted, no default chosen.
+- A person can see and hear their own run: `ivs-present` shipped build-only, with `docs/presenting.md` committed at `a01da9b1` before `tools/present/present.c` at `cc82530e` (ancestry proved), six committed boundary ids each pairing a refusal with its positive, its own `owner-local-only` rights row, `prefix-files=11` unmoved and both absences as gate cases — `present-absent` in `pkg-selftest=22/22` and `present-unlisted-member` in `release-selftest=14/14`.
+- The close is a state a stranger can check: the Ubuntu 24.04 container gate actually ran at `0d451ff2` with its log copied first and `gate-linux: exit 0`, zero `-- FAIL` lines, and the `ivs-gate-linux` container, image and volume removed; a clean-state limb inside the existing `hygiene` step fails on a planted FIFO for its own stated reason (`hygiene-selftest=3/3`), and `fifo.in`, `fifo.out` and `two.bin` are gone.
+- Zero new gate steps, faults or goldens: `steps=38/38 controls=418/418 faults=238/238 goldens=29 prefix-files=11 rights-pinned=4/4 handoffs=9`, byte-identical under `sh` and `dash`. The cost window was recomputed by arithmetic to `cpu_s` 387 / `build_s` 35 / `gate_s` 120, and the milestone charges 4.32 of the 21 hosted cpu-s allowance against a frozen 3.435 of prices and a hard ceiling of 5.6.
+
+**What it did not decide:** no display-path default. `VID-09` took Exit B, so the four rival rules stay separable and the `D10-VID-08` packet remains the only recorded resolver — the milestone closes an obtainable document class, it does not choose a setting.
+
+**Audit:** `.planning/milestones/v0.5.0-MILESTONE-AUDIT.md` — status `tech_debt`: 4/4 requirements delivered (2 clean, 2 on recorded terms), 4/4 phases, 11/11 plans, 64/64 must-haves, 7/7 stated limits honoured, no kill condition escalated. The debt is the audit's own twenty rows (section 13), every one marked `blocks archive? no`; the largest are a records pass owed to v0.6.0 and the false green a macOS-only gate gave Phase 23's new C.
+
+**Release:** `READY, NOT PUBLISHED` — the software version is `0.5.0` across all five files that carry it and `CHANGELOG.md` has its `## [0.5.0]` section, but no `v0.5.0` tag and no release exist; the push and the release are cut from the tested commit by the orchestrator.
+
+---
+
 ## v0.4.0 v0.4.0 (Shipped: 2026-11-27)
 
 **Phases completed:** 4 phases, 11 plans, 12 tasks
