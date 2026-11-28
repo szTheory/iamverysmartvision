@@ -705,3 +705,42 @@ stic-disc mutant stic.judge.disc-g3-dead VID-07
 stic-disc mutant stic.judge.disc-g4-dead VID-07
 stic-disc mutant stic.judge.disc-equivalence-dead VID-07
 stic-disc mutant stic.judge.disc-diagonal-two-fields VID-07
+# Phase 21 ORACLE-01 plan 21-03 (the closed source ledger and the acquisition contract): eleven rows
+# over TEN distinct gate names, because three groups of mechanisms share one control directory each and
+# a directory is priced at 0.31 hosted cpu-s. What each group is, and why it shares:
+#   - `source-ledger-independence` carries the two independence refusals (a project-authored path and a
+#     registry tier outside the ceiling) as two gate names, because a control directory is one overlay
+#     and one overlay can plant several findings with a distinct reason each; two directories for one
+#     overlay's two EXPECT lines would double the price of the same proof.
+#   - `source-ledger-rights` carries both directions of the ledger-to-rights join (a candidate with no
+#     clearable row, and a rights row whose slug is on no list line), for the same reason and from one
+#     overlay whose four reasons are already named.
+#   - `source-verdict-contradicts` carries the THREE verdict mechanisms: a `no` submitted as a rule, a
+#     `partial` upgraded to a rule, and a form whose `ledger-sha256` line is not the frozen list's.
+#     `verdict-contradicts-partial` gets its OWN gate name rather than sharing
+#     `verdict-contradicts-record`, because a `partial` upgraded to a rule is a different defect from a
+#     `no` submitted as a rule: it is refused by its own token and it has its own EXPECT line, so folding
+#     it into the record's gate name would register a mechanism whose failure reason is not the one the
+#     gate name states. The directory is shared; the gate names are not.
+#   - `source-candidates-drift` carries two rows: the set equality itself (control `source-ledger-drift`)
+#     and the empty-list guard (in-step case `ledger-empty-ids`), because the guard is what makes the
+#     drift comparison non-vacuous - an empty list equals an empty rights set and would pass silently.
+#   - `verdict-corpus-stale` is a `mutant` row resolved to the in-step case `ledger-corpus-stale` under
+#     `data/expected/sources-selftests.ids`, because the corpus pin has no control directory of its own:
+#     the case builds a synthetic tree, removes one `no` verdict line the pin still names, and requires
+#     the refusal, so the mechanism is a suite self-control and not a directory.
+# The rows and the ORACLE-01 flip land in ONE commit for the derived-accepted-set reason this step
+# states: it refuses a row naming a Pending requirement and refuses a Complete requirement with no row,
+# so the two directions move together or neither moves. Nothing here opens a page, decides a field or
+# mints a claim: every row registers a refusal over files already committed.
+source-candidates-drift control source-ledger-drift ORACLE-01
+oracle-project-authored control source-ledger-independence ORACLE-01
+oracle-tier-insufficient control source-ledger-independence ORACLE-01
+source-ledger-freeze control source-ledger-freeze-ids ORACLE-01
+source-ledger-rights control source-ledger-rights ORACLE-01
+source-ledger-rights-orphan control source-ledger-rights ORACLE-01
+verdict-contradicts-record control source-verdict-contradicts ORACLE-01
+verdict-contradicts-partial control source-verdict-contradicts ORACLE-01
+source-form-not-ancestor control source-verdict-contradicts ORACLE-01
+verdict-corpus-stale mutant ledger-corpus-stale ORACLE-01
+source-candidates-drift mutant ledger-empty-ids ORACLE-01

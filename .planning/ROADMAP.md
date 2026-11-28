@@ -226,6 +226,8 @@ gate is resolved by its named authority.
 | D-62 The present limb is a build-only operator-local host, not a D-31 reversal | Rights + architecture | Delegated decision 2026-11-27 | Phase 23 |
 | D-63 The clean-state check sees special paths by name, never by a directory walk | Architecture | Delegated decision 2026-11-27 | Phase 24 |
 | D-64 The ledger stores two axes; W11.3's seven-word vocabulary is superseded for that field by an appended line | Evidence + rights | Delegated decision 2026-11-27; supersedes W11.3 for the disposition field only, and W11.3's words survive as the mapping table in `docs/stic/source-ledger.md` | Phase 21 |
+| D-65 The extraction forms carry a frozen machine-readable block; the candidate row gains no eighth key | Evidence + rights | Delegated decision 2026-11-27 (plan 21-03); the row's seven keys are frozen and the row shape is a W9 surface | Phase 21 |
+| D-66 K1 fired, and the milestone's negative is bounded rather than the phase withheld | Evidence + rights | Delegated decision 2026-11-27 (plan 21-03); K1 constrains the **claim**, not the phase, so `ORACLE-01` is accepted on its own text and per-class coverage is recorded as `classes-covered=5/6` | Phase 21 |
 | OQ8 Snapshot persistence policy | Architecture | Delegated decision (Phase 8) | Done |
 | OQ11 Performance targets | Architecture | Delegated decision (PRF-01 sets none) | Done |
 
@@ -315,12 +317,19 @@ the band imposes nothing; the I5 line at this boundary records `reprice` as the
 expected word and not as a consequence of the band.
 **Exit**: `exit B — the list is closed, nothing was decided`. The closed list prints
 `sources-candidates=9 admissible=2` and `classes-covered=5/6`, with the class
-`trade-press-teardown` uncovered: kill condition K1 stands, `ORACLE-01` stays
-`Pending`, no registry row was added and the tree stays at `gates=123 lines=378`. The
-list was closed by construction; this is not a negative result. What would unblock it
-is one document of that class whose identity can be established at a deciding tier:
-an identity endpoint or archive that returns such a document, or an owner act that
-obtains one.
+`trade-press-teardown` uncovered. The list was closed by construction; this is not a
+negative result. What would unblock it is one document of that class whose identity can
+be established at a deciding tier: an identity endpoint or archive that returns such a
+document, or an owner act that obtains one.
+**K1 and the flip** (D-66): K1's clause fired and its consequence binds the **claim** —
+the milestone must not report an unbounded negative — so the list is closed at nine
+candidates and the vocabulary stays at six, with no row fabricated to reach it.
+`ORACLE-01` is therefore accepted on its own text, and the eleven registry rows over ten
+distinct gate names land with the flip in one commit: `gates=133 lines=389`, and
+Phase 22's Exit B wording is bounded to the five populated classes and names
+`trade-press-teardown` as a class with no candidate. Reversal: a later finder appends a
+candidate row, a registry row and a rights row in one commit and re-runs
+`classes-covered`; nothing is edited in place.
 
 ### Phase 22: Decide What a Source Prints, or Close the List
 
