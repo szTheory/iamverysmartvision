@@ -801,3 +801,12 @@ second-reader-format mutant ledger-second-read-bad-pdf ORACLE-01
 # .planning/PROJECT.md or be refused by rights-cleared-unexplained. One control directory, zero new
 # steps, zero new faults, zero new goldens.
 rights-cleared control rights-cleared-basis ORACLE-01
+# The security audit (SECURITY.md F-03, ORACLE-01 clause 7, 21-VALIDATION G-04): the two counts the
+# `sources` pass line prints were a free variable -- deleting the gate_stat call left the step at rc 0
+# with `admissible=` gone, and replacing the arithmetic with a literal printed a number the ledger did
+# not hold, while Phase 22's entry gate reads that number. tools/check/sources-stats.cmake now derives
+# both counts from data/sources/candidates.json and refuses a token that vanished or disagrees. Two
+# `mutant` rows, one gate name, both resolved to in-step cases of the `sources` step under
+# data/expected/sources-selftests.ids: zero new steps, zero new faults, zero new goldens.
+sources-derived-stats mutant ledger-stat-missing ORACLE-01
+sources-derived-stats mutant ledger-stat-underived ORACLE-01
