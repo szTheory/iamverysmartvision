@@ -170,7 +170,7 @@ The procedure is the three-command route of `docs/owner-images.md` ("The route f
 The route loads the owner's EXEC image, GROM image and wrapped cartridge container through `tools/owner-run.sh`; the images stay in the ignored `refs/` directory and are never committed.
 
 - The deterministic identity of such a run is that run's own report: its loader lines and its outcome, read on the owner's machine.
-- It is not any picture or sample file: for a scenario with a `content <role> user` line the runner refuses the frame, video, golden, audio and psg-log output options, so the route writes no file of what the images caused, and no derived file of owner content may be written into the repository.
+- It is not any picture or sample file: for a scenario with a `content <role> user` line the runner refuses the frame, video, golden, audio and psg-log output options, so the route writes no file of what the images caused, and no derived file of owner content may be written into the repository. The one exception since plan 23-02 is the build-only presentation limb of `docs/presenting.md`: it writes at most two files the operator names, outside the work tree or under the ignored `refs/`, and never into a tracked path.
 - The picture and the sound can only be judged through a frontend that presents them, which is `H16-1`'s act: the object plus the owner's images in a frontend the owner chooses.
 
 What a person judges is whether the picture is the one their program intends and whether the sound is the one it intends.

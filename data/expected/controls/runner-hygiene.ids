@@ -5,7 +5,13 @@
 # Plan 07-03 (D-17) adds the same two guards for tools/asm: SPDX and the c-build unlisted-source guard.
 # Plan 08-18 (D-21) adds tools/bench to the SPDX pattern and the c-build unlisted-source guard (c-build-unlisted-bench-source).
 # Plan 14-01 (D-47) adds tools/flatwrap to the SPDX pattern and the c-build unlisted-source guard
-# (c-build-unlisted-flatwrap-source, the last line).
+# (c-build-unlisted-flatwrap-source).
+# Plan 23-02 (TOOL-10, GUARDRAILS-v0.5 W12): tools/present/ joins the SPDX/ASCII scope and the c-build
+# unlisted-source guard the same way tools/inspect/ did in plan 18-02 -- a scope widening plus one control,
+# not a new check. The control plants a tracked tools/present/extra.c the build's ivs-present-sources.txt
+# does not list, so the new module line is proved live rather than assumed; the toy project writes the
+# ninth list (ivs-present-sources.txt) in the same commit, or _good/c-build and every c-build control
+# would go red together (c-build-unlisted-present-source, the last line).
 integrity-missing-spdx-runner
 integrity-missing-spdx-tools-c
 integrity-non-ascii-runner
@@ -19,3 +25,4 @@ c-build-unlisted-asm-source
 runner-scan-header-tools-other
 c-build-unlisted-bench-source
 c-build-unlisted-flatwrap-source
+c-build-unlisted-present-source
