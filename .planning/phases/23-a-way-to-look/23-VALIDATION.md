@@ -21,18 +21,18 @@ created: "2026-11-28"
 |----------|-------|
 | **Framework** | `ctest` + the project's TAP shell suites + the `tools/gate.sh` step/control runner |
 | **Config file** | `tests/CMakeLists.txt` (suite registration), `tools/gate.sh` (step order), `tools/check/run-controls.sh` (controls) |
-| **Quick run command** | `cmake --build --preset dev --target ivs_present && sh tests/runner-process-tap.sh "$PWD" build/dev/runner/ivs-run build/dev/tools/pack/ivs-pack build/dev/images Debug build/dev/tools/flatwrap/ivs-flatwrap build/dev/host/libivs_retro.so build/dev/tests/ivs_host_harness build/dev/tools/inspect/ivs-inspect build/dev/tools/present/ivs-present` |
+| **Quick run command** | `cmake --build --preset dev --target ivs_present && sh tests/runner-process-tap.sh "$PWD" build/dev/runner/ivs-run build/dev/tools/pack/ivs-pack build/dev/images Debug build/dev/tools/flatwrap/ivs_flatwrap build/dev/host/libivs_retro.so build/dev/tests/ivs_host_harness build/dev/tools/inspect/ivs-inspect build/dev/tools/present/ivs-present` |
 | **Full suite command** | `sh tools/gate.sh` (measured this session: `gate-time total=82`, `gate-cpu user=148.91 sys=145.27`) |
-| **Estimated runtime** | ~82 s full gate; ~5 s for the one suite plus a control |
+| **Estimated runtime** | ~82 s full gate; measured this session: the four consistency steps (`files`, `manifests`, `integrity`, `important-gates`) 3 s together, `tools/check/run-controls.sh` 31 s |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** `cmake --build --preset dev --target ivs_present` + the one affected suite (`sh tests/runner-process-tap.sh …` for a present id, `sh tools/check/run-controls.sh` for a control) + the cheap consistency steps (`files`, `manifests`, `integrity`, `important-gates`)
-- **After every plan wave:** `sh tools/gate.sh`, both shells sequentially and compared (lesson 33)
-- **Before `/gsd:verify-work`:** Full suite must be green, plus the two verify-block probes (the page's ancestry, `git diff --name-only <phase-21-close> <phase-23-close> -- runner/` empty)
-- **Max feedback latency:** 90 seconds (the full gate)
+- **After every task commit:** `cmake --build --preset dev --target ivs_present` + the one affected suite (`sh tests/runner-process-tap.sh …` for a present id, `sh tools/check/run-controls.sh` for a control) + the cheap consistency steps (`files`, `manifests`, `integrity`, `important-gates`). Measured: four steps 3 s, controls 31 s — the pair of them is the per-task loop and it fits the 90 s budget with room to spare
+- **After every plan wave:** `sh tools/gate.sh` **and** `dash tools/gate.sh`, sequentially and compared byte for byte (lesson 33). Measured: one shell ~82 s, the pair ~164 s — which is why the pair is the wave-exit sampling and never the per-task loop, and why a task's own verify block runs one shell at most
+- **Before `/gsd:verify-work`:** Full suite must be green, plus the three verify-block probes (the page's ancestry `git merge-base --is-ancestor <doc-commit> <first-tool-commit>`, the empty `runner/` diff `git diff --name-only 9586a66..HEAD -- runner/`, and `git ls-files | grep -E '\.(ppm|wav|vraw|ivst)$'` printing nothing)
+- **Max feedback latency:** 90 seconds (one full gate run, 82 s measured). A block that runs both shells costs about 164 s and is a wave-exit cost, not a per-task one — the plans state which block is which
 
 ---
 
@@ -40,14 +40,16 @@ created: "2026-11-28"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 23-01-01 | 01 | 1 | TOOL-10 (criterion 1) | — | the page is frozen alone, before any tool path exists | verify-block probe | `git log --diff-filter=A --format=%H -- docs/presenting.md` → one sha; `git ls-tree -r --name-only <sha> \| grep -c '^tools/present/'` → 0; `git merge-base --is-ancestor <doc> <first tool commit>` → 0 | ❌ W0 (the page) | ⬜ pending |
+| 23-01-01 | 01 | 1 | TOOL-10 (criterion 1) | — | the page is frozen alone, before any tool path exists | verify-block probe | `git log --diff-filter=A --format=%H -- docs/presenting.md` → one sha; `git ls-tree -r --name-only <sha>` → 0 paths under `tools/present/`; `git show --pretty=format: --name-only <sha>` → one path. The fourth half, `git merge-base --is-ancestor <doc-commit> <first-tool-commit>`, is executed by **23-02 Task 2** because the tool commit does not exist in wave 1 | ❌ W0 (the page) | ⬜ pending |
+| 23-02-01 | 02 | 2 | TOOL-10 (criterion 2) | T-23-04 | `CI=1` and `GITHUB_ACTIONS=1` are refused before anything else: exit 2, one stderr line, no token, no file; every other present invocation runs through `pr_run` with both variables empty | process id (limb of `present-output-tree`) | `runner-process.present.neg.present-output-tree` (the `ci-refusal` limb; the helper is `pr_run`, because `.github/workflows/gate.yml:21` runs the gate with `CI=true`) | ❌ W1 | ⬜ pending |
+| 23-02-01 | 02 | 2 | TOOL-10 (criterion 2) | T-23-08 | the two bounds are a bound and never a truncation: `--frames 3601`/`0` are usage errors, `--frames 3000` is refused by the byte cap, `--frames 100` is accepted, and a failed second create removes the first file | process id (limbs of `present-output-tree`) | `runner-process.present.neg.present-output-tree` (the `bounds-cap` and `bounds-removal` limbs) | ❌ W1 | ⬜ pending |
 | 23-02-01 | 02 | 2 | TOOL-10 (criterion 2) | T-23-01 | three in-tree spellings refused, the `refs/` positive succeeds, the two files written | process id | `runner-process.present.neg.present-output-tree` (positive limb in the same id) | ❌ W1 | ⬜ pending |
 | 23-02-01 | 02 | 2 | TOOL-10 (criterion 2) | T-23-01 | an existing path is refused and left byte-identical | process id | `runner-process.present.neg.present-output-exists` | ❌ W1 | ⬜ pending |
 | 23-02-01 | 02 | 2 | TOOL-10 (criterion 2) | T-23-01 | any name not ending `.ppm`/`.wav` is refused | process id | `runner-process.present.neg.present-output-extension` | ❌ W1 | ⬜ pending |
-| 23-02-02 | 02 | 2 | TOOL-10 (criterion 3) | T-23-02 | the artifact imports no `ivs_runner_*`; the predicate fires on `ivs-run` and stays quiet on `ivs-flatwrap`; `nm` is non-empty and carries an `ivs_` name | process id | `runner-process.present.link-closure` | ❌ W1 | ⬜ pending |
+| 23-02-02 | 02 | 2 | TOOL-10 (criterion 3) | T-23-02 | the artifact imports no `ivs_runner_*`; the predicate fires on `ivs-run` and stays quiet on `ivs_flatwrap`; `nm` is non-empty and carries an `ivs_` name | process id | `runner-process.present.link-closure` | ❌ W1 | ⬜ pending |
 | 23-02-02 | 02 | 2 | TOOL-10 (criterion 3) | T-23-03 | the two owner-content blocks name exactly five options; `frame-ppm-user-content` precedes `ex_create` | process id (static source assertion) | `runner-process.present.d31-non-regression` | ❌ W1 | ⬜ pending |
-| 23-02-02 | 02 | 2 | TOOL-10 (criterion 3) | T-23-02 | no positional argument, `--help` names the six options, every printed token is named in the page and vice versa | process id | `runner-process.present.surface` | ❌ W1 | ⬜ pending |
-| 23-02-02 | 02 | 2 | TOOL-10 (criterion 3) | — | no file under `runner/` changed across the phase | verify-block probe | `git diff --name-only <phase-21-close> <phase-23-close> -- runner/` prints nothing | ✅ existing | ⬜ pending |
+| 23-02-02 | 02 | 2 | TOOL-10 (criterion 3) | T-23-02 | no positional argument, `--help` names the six options, every printed token is named in the page and vice versa, and the comparison's own stand-in proves it can fail | process id | `runner-process.present.surface` (two doctored page copies make each direction report a difference) | ❌ W1 | ⬜ pending |
+| 23-02-02 | 02 | 2 | TOOL-10 (criterion 3) | — | no file under `runner/` changed across the phase | verify-block probe | `git diff --name-only 9586a66..HEAD -- runner/` prints nothing (and the probe exits 1 when the sha does not resolve, so an unresolved literal cannot read as a clean diff) | ✅ existing | ⬜ pending |
 | 23-02-03 | 02 | 2 | TOOL-10 (criterion 4) | T-23-04 | the rights row parses, is in `rights.ids`, its `item` is verbatim in `docs/RIGHTS.md`, `rights-pinned` stays 4/4, both tokens are refused where planted | control | `rights-presented-owner-art` (`CHECK files`; `EXPECT FAIL rights-token: presented-art tools/present/…`) | ❌ W1 | ⬜ pending |
 | 23-02-04 | 02 | 2 | TOOL-10 (criterion 5) | — | the binary is absent from the 11-file prefix | in-step selftest | `pkg-install` `present-absent` (planted `bin/ivs-present` → `pkg-inventory-extra: bin/ivs-present`) | ❌ W1 | ⬜ pending |
 | 23-02-04 | 02 | 2 | TOOL-10 (criterion 5) | — | the binary is absent from a release archive | `release-assets` case | `present-unlisted-member` (extensionless `bin/ivs-present` → `release-assets-extra-member`, with the two negative limbs required not to fire) | ❌ W1 | ⬜ pending |
@@ -68,6 +70,7 @@ created: "2026-11-28"
 - [ ] `tools/check/controls/_good/tree/CMakeLists.txt` (the ninth `file(WRITE …)`) + `tools/check/controls/_good/tree/tools/present/good.c`.
 - [ ] `data/expected/important-gates.ids` (+ `important-gates-count.ids`) and the toy registry pair + the toy `.planning/REQUIREMENTS.md` — one commit, together with the TOOL-10 flip.
 - [ ] `tools/check/integrity.cmake`'s C pattern gains `present`.
+- [ ] `tests/runner-process-tap.sh`'s `pr_run` helper — every present invocation clears `CI` and `GITHUB_ACTIONS`, because the gate runs inside GitHub Actions with `CI=true` exported and the tool refuses first.
 - Framework install: none — `ctest`, the TAP suites and the gate already exist.
 
 ---
