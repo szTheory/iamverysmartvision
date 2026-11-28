@@ -123,10 +123,12 @@
 #   fault    first column of any data/expected/faults/*.ids (judged by faults-verdict);
 #   control  first column of any data/expected/controls/*.ids (run by tools/check/run-controls.sh);
 #   mutant   a case of data/expected/pkg-selftests.ids, data/expected/ci-summary-selftests.ids,
-#            data/expected/runner-selftest.ids or data/expected/sources-selftests.ids (in-step
-#            selftests; the fourth inventory was added by 21-03 so an in-step case of the `sources`
-#            step can be registered by name, and it is read here even on the K1 branch where no row
-#            names one, because the reader loop and the registry are separate acts), or a test id
+#            data/expected/runner-selftest.ids, data/expected/sources-selftests.ids or
+#            data/expected/discrepancies-selftests.ids (in-step selftests; the fourth inventory was
+#            added by 21-03 so an in-step case of the `sources` step can be registered by name, the
+#            fifth by the phase-22 security audit's F-01 so the `discrepancies` step's two count
+#            cases can be, and every one of them is read here even where no row names a case,
+#            because the reader loop and the registry are separate acts), or a test id
 #            `<suite>.judge.<slug>`
 #            or `<suite>.mutant.<slug>` of any data/expected/tests/*.ids (suite self-controls, judged by
 #            tests-inventory).
@@ -196,7 +198,7 @@ if [ -f "$exp/important-gates-excluded.ids" ]; then
   done < "$tmp/excl.bad"
 fi
 
-# The four inventories, one `<mechanism> <id>` line each.
+# The five inventories, one `<mechanism> <id>` line each.
 : > "$tmp/known"
 for f in "$exp"/faults/*.ids; do
   [ -f "$f" ] || continue
@@ -207,7 +209,7 @@ for f in "$exp"/controls/*.ids; do
   awk '/^#/ { next } NF { print "control", $1 }' "$f" >> "$tmp/known"
 done
 for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-selftest.ids" \
-  "$exp/sources-selftests.ids"; do
+  "$exp/sources-selftests.ids" "$exp/discrepancies-selftests.ids"; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "mutant", $1 }' "$f" >> "$tmp/known"
 done
