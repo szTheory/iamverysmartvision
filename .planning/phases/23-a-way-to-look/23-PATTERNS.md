@@ -2,8 +2,8 @@
 
 **Mapped:** 2026-11-28
 **Tree:** `d545b25b` (three docs commits on `fc2a6ee6`; no code has moved)
-**Files analyzed:** 33 (8 created, 25 modified)
-**Analogs found:** 33 / 33 — every file has a committed, tracked analog; this phase invents no
+**Files analyzed:** 32 (9 created, 23 modified)
+**Analogs found:** 32 / 32 — every file has a committed, tracked analog; this phase invents no
 mechanism.
 
 Read alongside `23-CONTEXT.md` (the frozen decisions) and `23-RESEARCH.md` (the measurements).
