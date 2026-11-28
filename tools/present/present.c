@@ -35,12 +35,20 @@
  * the projected sound are checked before the machine runs (present_run.c) and the measured picture and
  * sound are checked again here, before the first write. A partial file this invocation created is removed
  * only when its device and inode pair still matches the pair kept from the create, so a file someone else
- * put at that path is never deleted by this limb. */
+ * put at that path is never deleted by this limb; a file whose identity was never read is never removed.
+ *
+ * Stated limit of the containment rule (WR-01). "The work tree" in the frozen page means the tree this
+ * BINARY was configured against: IVS_PRESENT_TREE_ROOT is ${PROJECT_SOURCE_DIR} baked in at configure
+ * time (tools/present/CMakeLists.txt), not a property of the invocation. Within that tree the rule is
+ * exact for every spelling, and it fails closed when the root no longer resolves, but a second checkout
+ * of this repository -- a second clone, a `git worktree`, or a copy taken with `git archive` -- is
+ * physically outside that directory and is therefore accepted. Resolving the root at run time from the
+ * binary's own location would only move the boundary (a copy of the binary carries no tree with it), so
+ * the limit is stated here rather than traded for a resolution that can fail on a PATH invocation. */
 
 #define _POSIX_C_SOURCE 200809L
 
 #include <errno.h>
-#include <fcntl.h>
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -207,8 +215,12 @@ static int pr_check_output(const char *out, char *detail, size_t cap)
   struct stat sb;
   int inside = pr_inside_tree(out, detail, cap);
 
+  /* An unanswered containment question is a REFUSAL and never a blind write (CR-01):
+   * docs/presenting.md:94 places the unresolvable parent inside the `present-output-tree` block, and the
+   * page defines a refusal at :62 as exit 1 with one tokened stderr line. The detail pr_inside_tree filled
+   * is kept verbatim, so the operator still reads which directory or root could not be resolved. */
   if (inside < 0) {
-    return PR_OPEN_ERROR;
+    return PR_OPEN_REFUSED_TREE;
   }
   if (inside != 0) {
     (void)snprintf(detail, cap, "the output %s is inside the work tree outside refs/", out);
@@ -250,9 +262,13 @@ int main(int argc, char **argv)
   uint32_t frames = 0u;
   int have_frames = 0;
   char detail[PR_DETAIL_MAX];
+  char msg[PR_DETAIL_MAX];
   pr_run_request req;
   pr_capture_result res;
   uint8_t wav_header[IVS_REFPCM_WAV_HEADER_BYTES];
+  /* Zeroed, and read only after the fstat that fills them has succeeded (WR-02): an identity that was
+   * never observed is never compared and never unlinked, so a failed fstat cannot remove a file this
+   * invocation did not create. */
   struct stat ff_st;
   struct stat af_st;
   FILE *ff = NULL;
@@ -305,7 +321,10 @@ int main(int argc, char **argv)
         return pr_usage("--frames takes one count");
       }
       if (!pr_parse_frames(v, &frames)) {
-        return pr_usage("--frames must be a whole count from 1 to 3600");
+        /* The bound is printed FROM the macro, like the byte cap below: a literal here would let the tool
+         * print a bound it does not enforce and no id would notice (IN-02). */
+        (void)snprintf(msg, sizeof msg, "--frames must be a whole count from 1 to %u", PR_FRAMES_MAX);
+        return pr_usage(msg);
       }
       have_frames = 1;
       i++;
@@ -397,6 +416,9 @@ int main(int argc, char **argv)
     return pr_error("the sound's declared length does not fit a WAV header");
   }
 
+  memset(&ff_st, 0, sizeof ff_st);
+  memset(&af_st, 0, sizeof af_st);
+
   /* ---- the two files, written once, at the end: no write_at, no seek, no read-back hash ---- */
   ff = fopen(frame_out, "wbx");
   if (ff == NULL) {
@@ -404,11 +426,11 @@ int main(int argc, char **argv)
                            : pr_error("cannot create the picture's file");
     goto cleanup;
   }
-  ff_created = 1;
   if (fstat(fileno(ff), &ff_st) != 0) {
     rc = pr_error("cannot stat the picture's file");
     goto cleanup;
   }
+  ff_created = 1; /* set only once the pair is known: cleanup removes only a file whose identity it holds */
   if (fwrite(res.ppm, 1u, res.ppm_bytes, ff) != res.ppm_bytes) {
     rc = pr_error("cannot write the picture's file");
     goto cleanup;
@@ -428,11 +450,11 @@ int main(int argc, char **argv)
                            : pr_error("cannot create the sound's file");
     goto cleanup;
   }
-  af_created = 1;
   if (fstat(fileno(af), &af_st) != 0) {
     rc = pr_error("cannot stat the sound's file");
     goto cleanup;
   }
+  af_created = 1; /* set only once the pair is known: cleanup removes only a file whose identity it holds */
   if (fwrite(wav_header, 1u, sizeof wav_header, af) != sizeof wav_header) {
     rc = pr_error("cannot write the sound's header");
     goto cleanup;

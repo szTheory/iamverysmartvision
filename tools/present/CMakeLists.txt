@@ -16,7 +16,13 @@
 # exactly that, with ivs-run as the stand-in that must fire.
 #
 # IVS_PRESENT_TREE_ROOT is the configure-time work-tree root the output rule compares against, resolved
-# physically at run time. IVS_PRESENT_SOURCES (relative to tools/present/) is written repo-relative to the
+# physically at run time. What the frozen page calls "the work tree" is therefore THIS checkout -- the tree
+# the binary was configured against -- and not a property of the invocation (WR-01, stated in present.c's
+# header): a second checkout of the repository is physically outside it and is accepted, and a build whose
+# source tree has moved refuses every output (fail closed). Resolving the root at run time from the binary's
+# own location was considered and rejected: a binary copied out of its tree has no tree to resolve, so the
+# rule would either refuse every output on a PATH invocation or move the boundary rather than close it.
+# IVS_PRESENT_SOURCES (relative to tools/present/) is written repo-relative to the
 # build tree (ivs-present-sources.txt) like the lists of the other tools, so the c-build step finds a
 # tracked tools/present/*.c that is not compiled. runner/frame_export.c is deliberately NOT listed there:
 # it is already a line of ivs-runner-sources.txt, and a second listing would make the c-build step see one
