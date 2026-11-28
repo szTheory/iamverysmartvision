@@ -11,5 +11,9 @@
 # Plan 23-02 (TOOL-10): three `present` rows under one new gate name move `gates` 160 -> 161 and `lines`
 # 435 -> 438. Both numbers were recomputed from this run's own pass line over the registry file and written
 # from that, never incremented by hand.
-gates 161
-lines 438
+# Plan 24-03 (the v0.5.0 close, EV-09): one `hygiene` row moves `gates` 161 -> 162 and `lines` 438 -> 439. Both
+# were recomputed from the registry itself after the append
+# (`awk '!/^#/ && NF {n++; x[$1]=1} END {for (y in x) ng++; print ng, n}' data/expected/important-gates.ids`),
+# not incremented by hand, and the eleven toy registries and their counts move in the same commit.
+gates 162
+lines 439

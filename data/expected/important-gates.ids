@@ -950,3 +950,11 @@ important-gates-count control important-gates-count-stale VID-09
 present control c-build-unlisted-present-source TOOL-10
 present mutant present-absent TOOL-10
 present control rights-presented-owner-art TOOL-10
+# Phase 24 plan 24-03 (the close, EV-09): ONE row, and the gate name is new for the same reason `present` was
+# in plan 23-02 -- the row registers a contract, not a step, and `steps` is the pinned invariant (38), not gate
+# names. `hygiene-special-path` is the clean-state limb plan 24-02 put inside the existing `hygiene` step: the
+# step names `data/expected/root-paths.ids` and refuses a FIFO, socket, device or dangling symlink at one of
+# those names by name, in under a second, where a directory walk over the root would block on the very defect
+# the limb exists to find. The row lands with the EV-09 flip in one commit because this step refuses a row
+# naming a Pending requirement AND a Complete requirement with no row.
+hygiene mutant hygiene-special-path EV-09
