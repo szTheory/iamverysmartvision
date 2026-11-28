@@ -23,7 +23,9 @@
 #   source-ledger-vocab-missing: <path> (the ledger page that carries the seven-word mapping table is
 #   absent), source-ledger-vocab: <word> (a word of GUARDRAILS-v0.5 W11.3's closed vocabulary that
 #   the table does not carry), source-ledger-vocab-pair: <word> (a table line whose word or whose
-#   stored pair is outside the two closed vocabularies),
+#   stored pair is outside the two closed vocabularies), source-ledger-vocab-denotation: <word> (a
+#   table line whose stored pair is legal but is not the pair that word denotes: the denotation is
+#   pinned by word, so a word re-pointed at another word's pair is refused by name),
 #   source-form-block-empty: <path> (the forms block extracted no form at all),
 #   source-form-format: <slug> (a form line outside the frozen form grammar, or a basis word outside
 #   the four), source-form-candidate: <slug> (a form whose candidate is not in the frozen list),
@@ -44,7 +46,9 @@
 #   `no` verdict in the verdict block), verdict-corpus-extra: <key> (a `no` verdict with no pin line).
 # Stats: ledger-ids=<ledger rows>/<frozen lines>, ledger-freeze=<matched>/<required>,
 #   ledger-columns=<rows whose three columns were compared>/<ledger rows>,
-#   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7,
+#   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7 (a word whose
+#   denotation is wrong still counts as found: the denotation has its own token, and a stat for it
+#   would be a second name for one number),
 #   forms=<question keys in the forms map>, corpus-no=<keys whose extracted verdict is `no`>.
 # The row grammar, the token audit, the inventory parity and the docs/RIGHTS.md row stay in
 # rights-lib.cmake. This file reads two cells -- `disposition` and `source` -- out of a row that the
@@ -520,6 +524,22 @@ set(VOCAB_WORDS refused-tier refused-project-own refused-rights not-held held-un
   read-decides)
 set(VOCAB_ADM admissible inadmissible-rights inadmissible-tier unreachable not-a-document)
 set(VOCAB_RD read-allowed-local-cache read-refused not-held)
+# Each word's DENOTATION, pinned as "<word>|<admissibility>|<read_disposition>", the second field
+# empty for a word the table states as one value (REVIEW L-06, 21-VALIDATION G-05, SECURITY.md F-05).
+# Membership in the two vocabularies cannot see a word re-pointed at ANOTHER WORD's legal pair:
+# rewriting `read-decides: admissible + read-allowed-local-cache` to `admissible + not-held` left the
+# limb green at ledger-vocab=7/7, so the CONTEXT decision's stated purpose -- "so no committed case
+# citing an old word is silently re-pointed" -- was not sampled at all. The table lives here and not in
+# a file because the seven words are a closed vocabulary this script already names, and a word with no
+# line here is refused by name rather than skipped.
+set(VOCAB_PAIRS
+  "refused-tier|inadmissible-tier|"
+  "refused-project-own|not-a-document|"
+  "refused-rights|inadmissible-rights|"
+  "not-held|unreachable|not-held"
+  "held-unread|admissible|not-held"
+  "read-partial|admissible|read-allowed-local-cache"
+  "read-decides|admissible|read-allowed-local-cache")
 set(vocab_seen "")
 if(NOT EXISTS "${ROOT}/${VOCAB_PAGE}")
   gate_fail(source-ledger-vocab-missing "${VOCAB_PAGE}")
@@ -558,6 +578,22 @@ else()
     endif()
     if(NOT r STREQUAL "" AND NOT "${r}" IN_LIST VOCAB_RD)
       gate_fail(source-ledger-vocab-pair "${w}")
+      continue()
+    endif()
+    # The denotation. A word whose stored pair is legal but is not the pair the table states is refused
+    # by its WORD, so a silent re-pointing is a finding and never a moved count.
+    set(want_pair "")
+    foreach(p IN LISTS VOCAB_PAIRS)
+      string(FIND "${p}" "|" b1)
+      string(SUBSTRING "${p}" 0 ${b1} pw)
+      if(pw STREQUAL w)
+        math(EXPR b2 "${b1} + 1")
+        string(SUBSTRING "${p}" ${b2} -1 want_pair)
+        break()
+      endif()
+    endforeach()
+    if(want_pair STREQUAL "" OR NOT "${a}|${r}" STREQUAL "${want_pair}")
+      gate_fail(source-ledger-vocab-denotation "${w}")
       continue()
     endif()
   endforeach()

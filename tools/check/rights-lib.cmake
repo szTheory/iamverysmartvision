@@ -389,7 +389,7 @@ endfunction()
 # `refused` rows would make every pin stale on the first run. A `cleared` row's tokens are never
 # refused -- that is what clearing means.
 #
-# The scope is four path prefixes plus seven exact operator pages, never a directory glob: a glob would
+# The scope is four path prefixes plus nine exact operator pages, never a directory glob: a glob would
 # sweep in the reference notes under docs/ that legitimately quote their sources, and every new page
 # would widen the rule silently. The controls prefix is excluded because control overlays are tracked
 # files under tools/, so without that exclusion the real tree would refuse its own test data and no
@@ -407,8 +407,15 @@ function(rights_scan_naming paths)
   # plan-directory path, and `-` is a member of the boundary class, so the widening moves no finding;
   # it makes the rule cover the page a person actually reads. This comment does not spell the token,
   # because this file is itself inside the scanned scope.
+  # Nine pages since the security audit (SECURITY.md F-08): docs/stic/source-ledger.md and
+  # docs/stic/source-forms.md are the two pages plan 21-01 and 21-03 created, and they were the most
+  # likely place for a rights-bearing name to land while being outside this scan. Both are clean today
+  # (0 hits for all 18 refused and owner-local tokens), so the widening moves no finding; it closes the
+  # surface the phase itself opened. The `rights-naming-ledger-pages` control plants a refused spelling
+  # in both and is the stand-in that the new scope is live.
   set(pages "README.md" "docs/running.md" "docs/owner-images.md" "docs/packaging.md"
-            "docs/diagnostics.md" "docs/RIGHTS.md" "docs/handoffs.md")
+            "docs/diagnostics.md" "docs/RIGHTS.md" "docs/handoffs.md"
+            "docs/stic/source-ledger.md" "docs/stic/source-forms.md")
   rights_rows(rows)
   set(refused "")
   foreach(r IN LISTS rows)

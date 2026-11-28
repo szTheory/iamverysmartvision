@@ -344,6 +344,14 @@ JSON
         "$_t/docs/stic/source-ledger.md" > "$_t/docs/stic/source-ledger.md.new"
       mv "$_t/docs/stic/source-ledger.md.new" "$_t/docs/stic/source-ledger.md"
       _want="-- FAIL source-ledger-vocab-pair: held-unread" ;;
+    ledger-vocab-denotation)
+      # SECURITY.md F-05 (REVIEW L-06), the exploit re-run as a stand-in: `read-decides` is re-pointed at
+      # `held-unread`'s pair. Both values stay inside the two closed vocabularies and the word is still
+      # present, so the pair limb and the word limb are quiet and the denotation is the only reason.
+      sed 's|^read-decides: admissible + read-allowed-local-cache$|read-decides: admissible + not-held|' \
+        "$_t/docs/stic/source-ledger.md" > "$_t/docs/stic/source-ledger.md.new"
+      mv "$_t/docs/stic/source-ledger.md.new" "$_t/docs/stic/source-ledger.md"
+      _want="-- FAIL source-ledger-vocab-denotation: read-decides" ;;
     ledger-form-block-empty)
       # The block's heading is renamed, so the extraction finds no form at all: a renamed delimiter
       # must empty the block and be refused, never quietly match nothing.

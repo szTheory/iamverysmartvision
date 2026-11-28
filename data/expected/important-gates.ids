@@ -810,3 +810,15 @@ rights-cleared control rights-cleared-basis ORACLE-01
 # data/expected/sources-selftests.ids: zero new steps, zero new faults, zero new goldens.
 sources-derived-stats mutant ledger-stat-missing ORACLE-01
 sources-derived-stats mutant ledger-stat-underived ORACLE-01
+# The security audit (SECURITY.md F-05, REVIEW L-06, 21-VALIDATION G-05): W11.3's seven words were
+# checked for membership in two closed vocabularies and never for their DENOTATION, so re-pointing
+# `read-decides` at `held-unread`'s pair left ledger-vocab=7/7 green -- the CONTEXT decision's stated
+# purpose ("no committed case citing an old word is silently re-pointed") was unsampled. The
+# denotations are now pinned word by word in tools/check/sources-ledger.cmake and a mismatch is
+# refused by its word. One `mutant` row under the existing `source-ledger-vocab` gate name.
+source-ledger-vocab mutant ledger-vocab-denotation ORACLE-01
+# The security audit (SECURITY.md F-09, 21-VALIDATION G-03): `source-candidates-unknown-class` was the
+# one token whose only stand-in, the in-step case ledger-class-unknown, had no registry row anywhere,
+# so GUARDRAILS-v0.5 I7 ("a must-fail mechanism registered under its requirement") was unmet for it.
+# The row is a pointer to a case plan 21-01 already committed; no new mechanism, no new case.
+source-candidates-class mutant ledger-class-unknown ORACLE-01

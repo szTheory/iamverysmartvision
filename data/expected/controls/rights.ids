@@ -59,3 +59,10 @@ rights-naming
 # recorded decision. Its FORBID names the two source tokens, so the basis is provably the only reason
 # either row is refused.
 rights-cleared-basis
+# The security audit (SECURITY.md F-08): the phase's own two new pages, docs/stic/source-ledger.md and
+# docs/stic/source-forms.md, were outside rights_scan_naming's page set -- the most likely place for a
+# rights-bearing name to land, and the cheapest closure in the tree. Both pages join the set; this
+# control plants the toy ledger's refused spelling in each, so the widened scope is shown live rather
+# than assumed. Its FORBID names a stale pin and the code-prefix finding, so neither can stand in for
+# the page finding.
+rights-naming-ledger-pages
