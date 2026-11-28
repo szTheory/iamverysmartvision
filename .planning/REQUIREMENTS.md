@@ -35,7 +35,7 @@ A's source is `tier1-primary-doc`.
   and a candidate submitted as `prints-rule` while its committed page reading says
   `no` is refused.
 
-- [ ] **VID-09**: The four rival display-path rules are either decided from a
+- [x] **VID-09**: The four rival display-path rules are either decided from a
   document the engine did not produce, or the document class is closed — and the
   tree is in exactly one of two named exits, decided by printed counts. **Exit A:**
   a `capture: hashed` tier 1–3 source prints the rule; the pre-committed retarget
@@ -160,7 +160,7 @@ appears in exactly one phase.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | ORACLE-01 | Phase 21 | Complete |
-| VID-09 | Phase 22 | Pending |
+| VID-09 | Phase 22 | Complete |
 | TOOL-10 | Phase 23 | Pending |
 | EV-09 | Phase 24 | Pending |
 

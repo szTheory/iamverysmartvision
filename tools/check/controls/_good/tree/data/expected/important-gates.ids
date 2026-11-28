@@ -67,3 +67,8 @@ toy-phase18 fault GOOD_FAULT TOOL-99
 # for `mutant` rows of the sources step - the corpus pin has no control directory of its own, so the
 # mechanism the row registers is a suite self-control rather than a directory.
 toy-source-corpus mutant ledger-corpus-stale ORACLE-01
+# Phase 22 (plan 22-03): one toy line for the Phase 22 requirement VID-09. It resolves to the in-step
+# case ledger-verdict-contradicts of data/expected/sources-selftests.ids, which is the inventory this
+# step reads for `mutant` rows of the sources step; the toy tree's accepted set needs at least one
+# mechanism per accepted requirement, and one line is enough.
+toy-verdict-record mutant ledger-verdict-contradicts VID-09
