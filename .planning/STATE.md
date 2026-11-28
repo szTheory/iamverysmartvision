@@ -64,6 +64,23 @@ At the v0.5.0 opening the last-five medians recompute to `cpu_s` **388**, `build
   Phase charge **1.21** of the 1.64 line (0.65 in-process ids + 0.40 process ids + 0.16 registry
   rows and controls).
 
+- **Phase 21 — `reprice`.** Window recomputed at the phase's close commit `9586a66` from
+  `.planning/ci-runs.tsv` (122 rows): last-five medians `cpu_s` **388**, `build_s` **37**,
+  `gate_s` **117** over runs `45850438592`, `45850984597`, `45965306684`, `46025270573`,
+  `46025721444` — the same five-run window frozen at the v0.5.0 opening, because **no hosted run
+  was added this milestone yet**, so this checkpoint is arithmetic and not a new measurement; the
+  push run's own row lands at the milestone close. The phase's frozen line was **1.425**; the
+  plans priced **1.65** (five controls, one selftest inventory, one registry-row block) and the
+  security close added two control directories (**2.25–2.27** as recorded in `21-SECURITY.md`'s
+  cost deviation and `21-VALIDATION.md`), which is **+58 percent** over the line and **past** the
+  25 percent trigger (**1.78125**), so the word is `reprice`, not
+  `discharged-within-allowance`. Charge **2.27** against the 21 hosted cpu-s allowance (10.8
+  percent); the 5.6 hard ceiling is not approached. What moved the line is the one thing this
+  phase's own audits proved was worth it: four high-severity evidence-integrity holes (an
+  unpinned tier ceiling, an unpinned class vocabulary, an underived printed count, and a `cleared`
+  rights row with no invariant) were each closed with a token, a stand-in and a re-run exploit.
+  The next phase's plan must price from 2.27 rather than from 1.425.
+
 ### Planning overrides recorded by the autonomous run
 
 The v0.2.0 overrides are archived with that milestone's phase records
