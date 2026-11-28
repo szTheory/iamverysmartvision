@@ -124,17 +124,25 @@
 # its existing-path refusal - and every one of them asserts a domain (a record count, a tick domain, a
 # witness pair between two documents), never a bare exit status. Missing the argument, each case is `not ok`
 # with that reason, never a skip: the same rule the sixth, seventh and eighth arguments follow.
-# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>]
+# Since plan 23-02 (TOOL-10): the tenth argument is the build-only presentation limb ivs-present, also a
+# `$<TARGET_FILE:...>` path CMake provides. The presentation cases drive it as an operator does - the CI
+# refusal, the three in-tree spellings of one output, the `refs/` write beside them, both caps with their
+# removal, and the command surface - and every one of them asserts the four readings the frozen page
+# permits of either file (the `.ppm`'s `P6` magic and its exact bound, the `.wav`'s `RIFF` magic with its
+# rate and its declared length, and non-emptiness), never a pixel, a sample or a digest. Missing the
+# argument, each case is `not ok` with that reason, never a skip.
+# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>]
 # Exit: 0 pass, 1 fail, 77 every case skipped.
 # Env: IVS_TEST_NONCE, IVS_TEST_OUT_DIR, IVS_RUNNER_PROCESS_TIMEOUT.
 LC_ALL=C; export LC_ALL
-usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>]'
-[ "$#" -ge 4 ] && [ "$#" -le 9 ] || { printf '%s\n' "$usage" >&2; exit 1; }
+usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>]'
+[ "$#" -ge 4 ] && [ "$#" -le 10 ] || { printf '%s\n' "$usage" >&2; exit 1; }
 config=${5:-}
 flatwrap_arg=${6:-}
 shim_arg=${7:-}
 harness_arg=${8:-}
 inspect_arg=${9:-}
+present_arg=${10:-}
 # Absolute paths: the cwd case runs from another directory.
 abs_dir() { (cd "$1" 2> /dev/null && pwd -P); }
 abs_file() { _d=$(abs_dir "$(dirname "$1")") && printf '%s/%s\n' "$_d" "$(basename "$1")"; }
@@ -157,6 +165,11 @@ inspect=
 if [ -n "$inspect_arg" ]; then
   inspect=$(abs_file "$inspect_arg") || { printf 'runner-process-tap: no %s\n' "$inspect_arg" >&2; exit 1; }
   [ -x "$inspect" ] || { printf 'runner-process-tap: %s is not executable\n' "$inspect" >&2; exit 1; }
+fi
+present=
+if [ -n "$present_arg" ]; then
+  present=$(abs_file "$present_arg") || { printf 'runner-process-tap: no %s\n' "$present_arg" >&2; exit 1; }
+  [ -x "$present" ] || { printf 'runner-process-tap: %s is not executable\n' "$present" >&2; exit 1; }
 fi
 harness=
 if [ -n "$harness_arg" ]; then
@@ -181,7 +194,10 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/runner-process-tap.XXXXXX") || exit 1
 # interrupted run, and naming both paths here means no limb has to remember them. The HUP/INT/TERM trap
 # below exits, and the exit runs this one, so every trappable signal is covered; a SIGKILL cannot be
 # trapped, which is why the limb also clears both paths before it writes them.
-trap 'rm -rf "$tmp"; rm -f "$root/build/inspect-probe.ivst" "$root/refs/inspect-probe.ivst"' EXIT
+# Plan 23-02 adds the four presentation probe paths, for the same reason and with the same force: a
+# presented `.ppm` or `.wav` left in `build/` or `refs/` survives both `git ls-files` and `hygiene --tree`,
+# because both extensions are ignored, so nothing but this trap would remove it.
+trap 'rm -rf "$tmp"; rm -f "$root/build/inspect-probe.ivst" "$root/refs/inspect-probe.ivst" "$root/build/present-probe.ppm" "$root/build/present-probe.wav" "$root/refs/present-probe.ppm" "$root/refs/present-probe.wav"' EXIT
 trap 'exit 1' HUP INT TERM
 
 ifs0=$IFS
@@ -3621,6 +3637,157 @@ else
     || { ok=0; why surface-tokens "the frozen page names a token the tool cannot print: $(tr '\n' ' ' < "$tmp/ix.unprinted.tokens")"; }
 fi
 result runner-process.inspect.surface
+
+# runner-process.present.neg.present-output-tree: the presentation limb's output policy, its CI refusal, its
+# two caps and its removal, in ONE id (plan 23-02, TOOL-10, D23-07, D23-08, D23-09). The frozen page is
+# docs/presenting.md: three refusal tokens, each beside the boundary that must still be accepted, and two
+# caps that are a bound and never a truncation. The three tree spellings are the page's own - the literal
+# path, a path through `..`, and a path through a symlink to a directory inside the tree - and the probe
+# paths are cleared before every limb, because a leftover file would turn the next limb into an exists
+# refusal and the case would pass for the wrong reason. Both probe paths inside the work tree are also
+# held by the suite's EXIT trap.
+#
+# Every invocation goes through pr_run, which passes `env "CI=" "GITHUB_ACTIONS="` the way the owner-run
+# cases do. That is load-bearing and not stylistic: run_one clears neither variable, .github/workflows/
+# gate.yml runs `sh tools/gate.sh` inside GitHub Actions where `CI=true` is exported, and the limb refuses
+# first when either is non-empty - so an unqualified invocation would pass locally and fail in CI. Exactly
+# one limb sets CI=1 and one sets GITHUB_ACTIONS=1, and both must refuse.
+#
+# The four readings this case takes of the two outputs are the ONLY ones the frozen page permits: the
+# `.ppm`'s `P6` magic and its exact ivs_frameppm_bound(159, 96) size, the `.wav`'s `RIFF` magic with its
+# rate and its 44 + 2n length, and non-emptiness. No pixel, no sample, no digest: a picture or a sound a
+# person judges is never evidence.
+: > "$tmp/why"
+ok=1
+if [ -z "$present" ]; then
+  ok=0; why present-missing 'the tenth argument (ivs_present) is missing: the output policy cannot be run'
+else
+  mkdir -p "$root/build" "$root/refs" "$tmp/pr" "$tmp/pr/linkdir" || exit 1
+  ln -sfn "$root/build" "$tmp/pr/linkdir/inside" || exit 1
+  or_img "$tmp/pr/e.bin" 8192
+  or_img "$tmp/pr/g.bin" 2048
+  # pr_run <name> <CI> <GITHUB_ACTIONS> <arguments...>: the limb as run pr-<name>. The two variables are the
+  # helper's second and third arguments so a limb that wants CI=1 says so at the call site; every other
+  # invocation passes '' ''. $present is the resolved absolute path, because run_one cds into $tmp.
+  pr_run() {
+    _pn=$1; _pc=$2; _pg=$3; shift 3
+    run_one "$tmp" "pr-$_pn" env "CI=$_pc" "GITHUB_ACTIONS=$_pg" "TMPDIR=$tmp/pr" "$present" "$@"
+  }
+  pr_clear() {
+    rm -f "$root/build/present-probe.ppm" "$root/build/present-probe.wav" "$root/refs/present-probe.ppm" \
+      "$root/refs/present-probe.wav" "$tmp/pr/a.ppm" "$tmp/pr/a.wav" "$tmp/pr/removal.ppm"
+  }
+  # pr_quiet <name> <reason>: the run printed nothing on stdout and exactly one stderr line.
+  pr_quiet() {
+    [ ! -s "$tmp/runs/pr-$1.out" ] || { ok=0; why "$2" "$1 printed on stdout"; }
+    [ "$(grep -c . "$tmp/runs/pr-$1.err")" -eq 1 ] || { ok=0; why "$2" "$1 did not print exactly one stderr line"; }
+  }
+  # pr_no_token <name> <reason>: the one stderr line carries no refusal token. Separate from pr_quiet because
+  # the three output refusals DO carry one - that is what a named refusal is - so a shared token check would
+  # make every tree limb fail on the token it is supposed to print.
+  pr_no_token() {
+    if grep -q -E 'present-[a-z-]+' "$tmp/runs/pr-$1.err"; then ok=0; why "$2" "$1 printed a refusal token"; fi
+  }
+  # (a) the CI refusal, in both variables, and no file either way.
+  pr_clear
+  pr_run ci 1 '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$root/refs/present-probe.ppm" --audio-out "$root/refs/present-probe.wav"
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 2 ] || { ok=0; why ci-refusal "CI=1 exited $rc (hung $hung), expected 2"; }
+  pr_quiet ci ci-refusal
+  pr_no_token ci ci-refusal
+  grep -q -F -e 'ivs-present: refusing to run in CI' "$tmp/runs/pr-ci.err" \
+    || { ok=0; why ci-refusal "CI=1 did not refuse with the CI line: $(sed -n '1p' "$tmp/runs/pr-ci.err")"; }
+  [ ! -e "$root/refs/present-probe.ppm" ] && [ ! -e "$root/refs/present-probe.wav" ] \
+    || { ok=0; why ci-refusal 'CI=1 created an output file'; }
+  pr_clear
+  pr_run gha '' 1 --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$root/refs/present-probe.ppm" --audio-out "$root/refs/present-probe.wav"
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 2 ] || { ok=0; why ci-refusal "GITHUB_ACTIONS=1 exited $rc (hung $hung), expected 2"; }
+  pr_quiet gha ci-refusal
+  pr_no_token gha ci-refusal
+  grep -q -F -e 'ivs-present: refusing to run in CI' "$tmp/runs/pr-gha.err" \
+    || { ok=0; why ci-refusal "GITHUB_ACTIONS=1 did not refuse with the CI line: $(sed -n '1p' "$tmp/runs/pr-gha.err")"; }
+  [ ! -e "$root/refs/present-probe.ppm" ] && [ ! -e "$root/refs/present-probe.wav" ] \
+    || { ok=0; why ci-refusal 'GITHUB_ACTIONS=1 created an output file'; }
+  # (b) the three spellings of an in-tree output, each refused with the tree token and no file left.
+  _i=0
+  for _p in "$root/build/present-probe.ppm" "$root/tools/../build/present-probe.ppm" \
+            "$tmp/pr/linkdir/inside/present-probe.ppm"; do
+    _i=$((_i + 1))
+    pr_clear
+    pr_run "tree$_i" '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+      --frame-out "$_p" --audio-out "$root/refs/present-probe.wav"
+    [ "$rc" -eq 1 ] || { ok=0; why output-tree "spelling $_i ($_p) exited $rc, expected 1"; }
+    pr_quiet "tree$_i" output-tree
+    grep -q -F -e 'ivs-present: present-output-tree: ' "$tmp/runs/pr-tree$_i.err" \
+      || { ok=0; why output-tree "spelling $_i ($_p) did not refuse with the tree token: $(sed -n '1p' "$tmp/runs/pr-tree$_i.err")"; }
+    [ ! -e "$root/build/present-probe.ppm" ] || { ok=0; why output-tree "spelling $_i ($_p) left a file behind"; }
+    [ ! -e "$root/refs/present-probe.wav" ] \
+      || { ok=0; why output-tree "spelling $_i ($_p) created the accepted output before refusing"; }
+  done
+  # (c) the positive beside them: the ignored refs/ write, which must be accepted, and the four permitted
+  # readings of what it wrote.
+  pr_clear
+  pr_run refs '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$root/refs/present-probe.ppm" --audio-out "$root/refs/present-probe.wav"
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] \
+    || { ok=0; why output-tree "the write under refs/ exited $rc (hung $hung): $(sed -n '1p' "$tmp/runs/pr-refs.err")"; }
+  [ -s "$root/refs/present-probe.ppm" ] || { ok=0; why output-tree 'the write under refs/ created no picture'; }
+  [ -s "$root/refs/present-probe.wav" ] || { ok=0; why output-tree 'the write under refs/ created no sound'; }
+  [ "$(head -c 2 "$root/refs/present-probe.ppm")" = 'P6' ] || { ok=0; why output-tree 'the picture does not begin with P6'; }
+  _ppm_size=$(wc -c < "$root/refs/present-probe.ppm" | tr -d ' ')
+  [ "$_ppm_size" = 45806 ] \
+    || { ok=0; why output-tree "the picture is $_ppm_size bytes, not ivs_frameppm_bound(159, 96) = 45806"; }
+  [ "$(head -c 4 "$root/refs/present-probe.wav")" = 'RIFF' ] || { ok=0; why output-tree 'the sound does not begin with RIFF'; }
+  _rate=$(od -An -tu4 -j24 -N4 "$root/refs/present-probe.wav" | tr -d ' ')
+  [ "$_rate" = 48000 ] || { ok=0; why output-tree "the sound declares rate $_rate, not 48000"; }
+  _wav_size=$(wc -c < "$root/refs/present-probe.wav" | tr -d ' ')
+  [ "$_wav_size" -ge 44 ] && [ $(((_wav_size - 44) % 2)) -eq 0 ] \
+    || { ok=0; why output-tree "the sound is $_wav_size bytes, not 44 + 2n"; }
+  # (d1) the frame cap: two usage errors, and the legal count beside them that must be accepted.
+  for _f in 3601 0; do
+    pr_clear
+    pr_run "fc$_f" '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames "$_f" \
+      --frame-out "$tmp/pr/a.ppm" --audio-out "$tmp/pr/a.wav"
+    [ "$rc" -eq 2 ] || { ok=0; why bounds-cap "--frames $_f exited $rc, expected 2"; }
+    pr_quiet "fc$_f" bounds-cap
+    pr_no_token "fc$_f" bounds-cap
+    grep -q -F -e 'ivs-present: usage error' "$tmp/runs/pr-fc$_f.err" \
+      || { ok=0; why bounds-cap "--frames $_f did not print a usage error: $(sed -n '1p' "$tmp/runs/pr-fc$_f.err")"; }
+    [ ! -e "$tmp/pr/a.ppm" ] && [ ! -e "$tmp/pr/a.wav" ] || { ok=0; why bounds-cap "--frames $_f created a file"; }
+  done
+  pr_clear
+  pr_run f100 '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 100 \
+    --frame-out "$tmp/pr/a.ppm" --audio-out "$tmp/pr/a.wav"
+  [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] && [ -s "$tmp/pr/a.ppm" ] && [ -s "$tmp/pr/a.wav" ] \
+    || { ok=0; why bounds-cap "--frames 100 exited $rc (hung $hung), expected 0 with both files"; }
+  # (d2) the byte cap: a LEGAL frame count whose projected sound (4,846,784 bytes) exceeds the
+  # 4194304-byte cap. This is why the constant is 4 MiB and not 16 MiB - a cap the fixed profile can never
+  # reach is a cap no case can falsify.
+  pr_clear
+  pr_run b3000 '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 3000 \
+    --frame-out "$tmp/pr/a.ppm" --audio-out "$tmp/pr/a.wav"
+  [ "$rc" -eq 2 ] || { ok=0; why bounds-cap "--frames 3000 exited $rc, expected 2"; }
+  pr_quiet b3000 bounds-cap
+  pr_no_token b3000 bounds-cap
+  grep -q -F -e '4194304-byte cap' "$tmp/runs/pr-b3000.err" \
+    || { ok=0; why bounds-cap "--frames 3000 did not name the byte cap: $(sed -n '1p' "$tmp/runs/pr-b3000.err")"; }
+  [ ! -e "$tmp/pr/a.ppm" ] && [ ! -e "$tmp/pr/a.wav" ] || { ok=0; why bounds-cap '--frames 3000 created a file'; }
+  # (d3) the removal: a second create that fails with ENOTDIR after the first file was written must leave
+  # that file gone. Both pre-checks pass (the parent realpath resolves, the extension is right, lstat fails
+  # with ENOTDIR), so the failure is the create's own.
+  pr_clear
+  : > "$tmp/pr/afile"
+  pr_run removal '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
+    --frame-out "$tmp/pr/removal.ppm" --audio-out "$tmp/pr/afile/removal.wav"
+  [ "$rc" -eq 2 ] || { ok=0; why bounds-removal "the failed second create exited $rc, expected 2"; }
+  pr_quiet removal bounds-removal
+  pr_no_token removal bounds-removal
+  [ ! -e "$tmp/pr/removal.ppm" ] \
+    || { ok=0; why bounds-removal 'the picture this run created survived the failed second create'; }
+  pr_clear
+fi
+result runner-process.present.neg.present-output-tree
 
 # runner-process.judge.trace-empty: the `records > 0` guard's committed stand-in. The trace has an end record
 # and zero access records - what a tracer that recorded nothing would write - and is judged by ix_records, the

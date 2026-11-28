@@ -46,6 +46,9 @@ add_subdirectory(tools/flatwrap)
 # Inspection instrument (Phase 18, plan 18-02, TOOL-02, TOOL-09): build-only executable ivs-inspect, no
 # install rule, so it is never shipped and the installed prefix keeps its eleven paths.
 add_subdirectory(tools/inspect)
+# Presentation limb (Phase 23, plan 23-02, TOOL-10): build-only executable ivs-present, no install rule, so
+# it is never shipped and the installed prefix keeps its eleven paths.
+add_subdirectory(tools/present)
 # Host shim (plan 15-01, TOOL-08, D-48, D-35): a build-only SHARED target with no install rule, so the
 # installed package keeps its eleven paths and the release ships no shared object.
 add_subdirectory(host)

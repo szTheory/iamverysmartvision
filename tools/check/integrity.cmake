@@ -81,7 +81,7 @@ foreach(p IN LISTS paths)
   if(p MATCHES "^tools/.*[.](sh|cmake)$" OR p MATCHES "^[.]github/workflows/[^/]*[.]yml$"
      OR p MATCHES "^(core|include|tests|host)/.*[.](c|h|sh|cmake)$" OR p MATCHES "^cmake/.*[.]cmake$"
      OR p MATCHES "^CMakeLists[.]txt$" OR p MATCHES "^(core|include|tests|runner|host)/(.*/)?CMakeLists[.]txt$"
-     OR p MATCHES "^runner/.*[.](c|h|sh|cmake)$" OR p MATCHES "^tools/(pack|cart|pcm|asm|bench|flatwrap|inspect)/.*[.](c|h)$")
+     OR p MATCHES "^runner/.*[.](c|h|sh|cmake)$" OR p MATCHES "^tools/(pack|cart|pcm|asm|bench|flatwrap|inspect|present)/.*[.](c|h)$")
     string(FIND "${content}" "SPDX-License-Identifier: MIT" pos)
     if(pos EQUAL -1)
       gate_fail(integrity-missing-spdx "${p}")
