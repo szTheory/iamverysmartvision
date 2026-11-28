@@ -142,3 +142,11 @@ rows and the second-read registration in one commit — is impossible under the 
 because the rights rows need the list and the forms need the rights rows. Defining the form commit here
 is the recorded deviation (W2), and it is what makes the ancestry relation checkable rather than
 asserted.
+
+## K1 amendment (2026-11-27, appended — the paragraphs above are not edited)
+
+The six-class vocabulary was named before the search. Five classes yielded a candidate after 22 recorded queries across two programmatic identity endpoints; `trade-press-teardown` yielded none. K1's clause therefore fired and its consequence is binding: the milestone must not report an unbounded negative. The list is closed at nine candidates, the vocabulary stays at six, and no row was fabricated to reach it.
+
+`ORACLE-01` is accepted on its own text: every candidate carries a disposition, every candidate carries a rights row committed before any read, every question carries a pre-registered form, the second read is registered as a mechanism, the six committed `no` verdicts are the must-fail corpus, and the gate prints `sources-candidates=9 admissible=2` from this ledger file. What is not delivered is universal per-class coverage.
+
+Phase 22's Exit B wording is therefore bounded to the five populated classes and names `trade-press-teardown` as a class with no candidate. Reversal: a later finder who names a trade-press teardown appends a candidate row, a registry row and a rights row in one commit and re-runs `classes-covered`; nothing is edited in place [nc].

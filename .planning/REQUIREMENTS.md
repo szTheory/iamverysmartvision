@@ -21,7 +21,7 @@ A's source is `tier1-primary-doc`.
 
 ### Evidence and the oracle
 
-- [ ] **ORACLE-01**: The milestone's search for a document the engine did not
+- [x] **ORACLE-01**: The milestone's search for a document the engine did not
   produce is a **closed, rights-first object committed before any page is opened**:
   one candidate list frozen at the form commit (`data/expected/source-candidates.ids`,
   one line per candidate with its `SRC-` id and admissibility), one disposition per
@@ -159,7 +159,7 @@ appears in exactly one phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ORACLE-01 | Phase 21 | Pending |
+| ORACLE-01 | Phase 21 | Complete |
 | VID-09 | Phase 22 | Pending |
 | TOOL-10 | Phase 23 | Pending |
 | EV-09 | Phase 24 | Pending |

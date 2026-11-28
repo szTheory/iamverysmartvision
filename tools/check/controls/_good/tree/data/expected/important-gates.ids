@@ -62,3 +62,8 @@ toy-phase16 fault GOOD_FAULT PKG-96
 toy-phase17 fault GOOD_FAULT EV-97
 toy-phase18 fault GOOD_FAULT TOOL-98
 toy-phase18 fault GOOD_FAULT TOOL-99
+# Phase 21 (plan 21-03): one toy line for the Phase 21 requirement ORACLE-01. It resolves to the in-step
+# case ledger-corpus-stale of data/expected/sources-selftests.ids, which is the inventory this step reads
+# for `mutant` rows of the sources step - the corpus pin has no control directory of its own, so the
+# mechanism the row registers is a suite self-control rather than a directory.
+toy-source-corpus mutant ledger-corpus-stale ORACLE-01
