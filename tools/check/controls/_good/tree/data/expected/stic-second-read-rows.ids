@@ -1,2 +1,12 @@
-# Control tree (plan 21-03): the second-reader-stic kind's own one-column inventory. rows=1.
+# Control tree (plan 21-03): the second-reader-stic kind's own one-column inventory. rows=5.
+# Widened from one to five by plan 22-02: the toy verdict record's one reading row carries four
+# question keys and four `second_read` references (22-01 wrote them), and the second-read join
+# resolves every reference against THIS file, so a toy tree without these four lines refuses
+# source-verdict-second-read-missing four times and -count once on its own positive run. The four
+# ids are the four display-path question keys, and `toy-family` stays: it is the disagreement
+# fixture the source-verdict-second-read control flips to `resolved`.
+bus-hold-printed
+display-enable-printed
+registers-printed
 toy-family
+window-lengths-printed

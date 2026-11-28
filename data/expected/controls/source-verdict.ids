@@ -19,4 +19,16 @@
 # the derived-stats limb therefore refuses its two tokens as missing. Neither is forbidden and neither
 # is an EXPECT line, because a control that required them would couple itself to an incidental
 # consequence of how a failing kind reports.
+#
+# Owning plan 22-02 (VID-09, T-22-07 / T-22-08): the second-read join's committed stand-in. One
+# overlay carries three files and its EXPECT names exactly three tokens, each for its own reason --
+# source-verdict-second-read-missing for a reference that resolves to nothing, -count for two
+# references against one question, and -disagrees for a `prints-rule` row whose referenced reader row
+# is `resolved`. Its FORBID names the two findings a WIDER rule would print and this one must not:
+# source-verdict-contradicts-record (the row claims the rule on a key the committed block answers
+# `yes`, so no contradiction exists and a checker that treated a `yes` key as a contradiction would
+# print one) and source-ledger-freeze-stale (the overlay re-takes the three pin lines its own bytes
+# move and names all eight required paths). One directory carries three reasons because a control
+# directory is priced at 0.31 hosted cpu-s (A2's unit is the directory, not the token).
 source-verdict-record
+source-verdict-second-read

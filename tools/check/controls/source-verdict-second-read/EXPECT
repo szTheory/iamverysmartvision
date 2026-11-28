@@ -1,0 +1,3 @@
+FAIL source-verdict-second-read-missing: toy-candidate/toy-absent
+FAIL source-verdict-second-read-count: toy-candidate
+FAIL source-verdict-second-read-disagrees: toy-candidate/rows-per-frame-printed

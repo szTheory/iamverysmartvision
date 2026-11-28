@@ -280,7 +280,11 @@ JSON
   # name, so without them every case below would fail for a reason it did not mean to change. The two
   # rows are one reading row (`not-printed` on the block's one `no` key, every unused field `-`) and
   # one `not-read` row, so both shapes the kind distinguishes are present in the base tree.
-  _vr_cand='{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "registers-printed", "disposition": "not-printed", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }'
+  # The reading row names the one reader row this tree carries (`selftest-family`, written above and
+  # present in its own inventory), because 22-02's second-read join refuses a `-` on a row that is not
+  # `not-read`: a scratch row left at `-` would turn the constructed CORRECT tree red the moment that
+  # join lands, and the case that must pass is the one that proves the join is satisfiable at all.
+  _vr_cand='{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "registers-printed", "disposition": "not-printed", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "selftest-family" }'
   _vr_second='{ "id": "scratch-second", "src_id": "SRC-scratch-second", "question": "-", "disposition": "not-read", "pdf_page": "-", "paraphrase": "-", "second_read": "-" }'
   _verdict_write "$_t" "$_vr_cand" "$_vr_second"
   printf 'scratch-candidate not-printed\nscratch-second not-read\n' \
@@ -549,7 +553,7 @@ JSON
       # A `prints-rule` row on the block's `partial` key: a partial is never upgraded to a rule. The
       # frozen copy moves with the record so the column equality stays quiet.
       _verdict_write "$_t" \
-        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "backtab-format-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }' \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "backtab-format-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "selftest-family" }' \
         "$_vr_second"
       printf 'scratch-candidate prints-rule\nscratch-second not-read\n' \
         > "$_t/data/expected/source-verdict-rows.ids"
@@ -578,13 +582,44 @@ JSON
       printf 'scratch-candidate not-read\nscratch-second not-read\n' \
         > "$_t/data/expected/source-verdict-rows.ids"
       _want="-- FAIL source-verdict-format: scratch-candidate/pdf_page" ;;
+    ledger-verdict-second-read-missing)
+      # A reference that is not a line of the second-read inventory: a reading row claiming a check
+      # nothing performed. The count stays one to one, so the unresolvable reference is the only
+      # reason this tree is refused.
+      sed 's|"second_read": "selftest-family"|"second_read": "not-a-reader-row"|' \
+        "$_t/data/sources/verdict.json" > "$_t/data/sources/verdict.json.new"
+      mv "$_t/data/sources/verdict.json.new" "$_t/data/sources/verdict.json"
+      _want="-- FAIL source-verdict-second-read-missing: scratch-candidate/not-a-reader-row" ;;
+    ledger-verdict-second-read-count)
+      # Two references against one question: a row may not claim two checks for one field, and the
+      # parity is what refuses four questions checked by one row as well.
+      sed 's|"second_read": "selftest-family"|"second_read": "selftest-family,selftest-family"|' \
+        "$_t/data/sources/verdict.json" > "$_t/data/sources/verdict.json.new"
+      mv "$_t/data/sources/verdict.json.new" "$_t/data/sources/verdict.json"
+      _want="-- FAIL source-verdict-second-read-count: scratch-candidate" ;;
+    ledger-verdict-second-read-disagrees)
+      # A `prints-rule` row on the scratch block's `yes` key whose referenced reader row is
+      # `resolved`: a disagreement blocks the rule for that field and for no other field, so the token
+      # names the key taken from the question list at the reference's own position. The reader row is
+      # built from the same here-document the tree already carries, never from a second one.
+      _verdict_write "$_t" \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "rows-per-frame-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "selftest-family" }' \
+        "$_vr_second"
+      printf 'scratch-candidate prints-rule\nscratch-second not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      sed 's|"verdict": "agree"|"verdict": "resolved"|' "$_t/data/stic/second-reader.json" \
+        > "$_t/data/stic/second-reader.json.new"
+      mv "$_t/data/stic/second-reader.json.new" "$_t/data/stic/second-reader.json"
+      _want="-- FAIL source-verdict-second-read-disagrees: scratch-candidate/rows-per-frame-printed" ;;
     verdict-prints-rule-stat)
       # The constructed CORRECT example for the new count: one `prints-rule` row on the block's `yes`
       # key, so sources-stats.cmake derives prints-rule=1 and PASSES. This is the proof that the count
       # is not pinned at zero by construction; the pass branch below requires both the pass and the
-      # value, so a count that silently stopped counting cannot satisfy it.
+      # value, so a count that silently stopped counting cannot satisfy it. Its reference is the
+      # tree's one reader row at `agree`, so 22-02's disagreement clause is quiet here and the row is
+      # a rule the join permits.
       _verdict_write "$_t" \
-        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "rows-per-frame-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }' \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "rows-per-frame-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "selftest-family" }' \
         "$_vr_second"
       printf 'scratch-candidate prints-rule\nscratch-second not-read\n' \
         > "$_t/data/expected/source-verdict-rows.ids"
@@ -593,7 +628,7 @@ JSON
       # The same tree, with the kind's line doctored in the stats block below to a value the record
       # does not hold: the shape a literal in place of the arithmetic produces, on the new count.
       _verdict_write "$_t" \
-        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "rows-per-frame-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }' \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "rows-per-frame-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "selftest-family" }' \
         "$_vr_second"
       printf 'scratch-candidate prints-rule\nscratch-second not-read\n' \
         > "$_t/data/expected/source-verdict-rows.ids"
