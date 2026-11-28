@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.5.0
 milestone_name: The Source Verdict and the Way to Look
-current_phase: 21
-current_phase_name: The Closed Source Ledger and the Acquisition Contract
-status: executing
-stopped_at: Milestone v0.5.0 scoped and committed — no phase plan exists yet
-last_updated: "2026-11-27T22:40:04.891Z"
+current_phase: 22
+current_phase_name: Decide What a Source Prints, or Close the List
+status: planning
+stopped_at: Phase 21 complete, ready to plan Phase 22
+last_updated: "2026-11-28T02:44:22.232Z"
 last_activity: 2026-11-27
-last_activity_desc: Milestone v0.5.0 started
-state_head: a6698342ee71e6fa0e7ab0fcaa25da08cae761b1
+last_activity_desc: Phase 21 complete, transitioned to Phase 22
+state_head: 39cc252196f478363284a8bab2f906c4b9376005
 progress:
   total_phases: 4
   completed_phases: 8
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 21 (The Closed Source Ledger and the Acquisition Contract) — READY TO EXECUTE
-Plan: —
-Status: Ready to execute
-Last activity: 2026-11-27 — Milestone v0.5.0 started
+Phase: 22 — Decide What a Source Prints, or Close the List
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-27 — Phase 21 complete, transitioned to Phase 22
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.5` §2, formerly `GUARDRAILS-v0.4` §2.4)
@@ -144,7 +144,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 147
+- Total plans completed: 150
 - Average duration: -
 - Total execution time: -
 
@@ -169,6 +169,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 18 | 3 | - | - |
 | 19 | 3 | - | - |
 | 20 | 2 | - | - |
+| 21 | 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -725,6 +726,13 @@ Concerns:
 Refreshed by plan 08-21 from `.planning/phases/08-stic-completion-save-state-performance-baselines/08-ACCEPTED-DEBT.md`. Phase 8 resolved none of the four earlier rows, so none is removed; each keeps its status and gets the milestone it now waits for. Refreshed again by plan 09-09 (2026-11-25): the gate-hardening row (IN-01 to IN-04), the memmap-gen row and the machine-digest comment row are closed, the seven draft `VALIDATION.md` files of Phases 2 to 8 are now one row each (cited to `08-ACCEPTED-DEBT.md` section 1, never rewritten), and the two items Phase 9 declined plus the nine deferred registrations of D-09-06 have rows of their own. The "Milestone" column says when the item is next looked at, and "next milestone" means the one that follows the first.
 
 | Category | Item | Status | Deferred At | Milestone |
+| Evidence | **G-01 — `data/expected/source-classes.ids` is not in the freeze pin.** Deleting a class line leaves the gate green and silently shrinks `classes-covered`, which would dissolve D-66's bounded negative. | Open (audited, `21-VALIDATION.md` G-01) | Phase 21 close | Phase 24's records pass, or the next phase that touches the freeze pin |
+| Evidence | **G-02 — the deciding-tier ceiling is not pinned.** Appending `tier4-community` to `data/expected/source-deciding-tiers.ids` leaves the gate green, which is the c2 emulator/wiki threat re-opened. | Open (`21-VALIDATION.md` G-02) | Phase 21 close | Phase 24's records pass |
+| Evidence | **G-03 — `ledger-class-unknown` has no `important-gates.ids` row** (an I7 violation). | Open (`21-VALIDATION.md` G-03) | Phase 21 close | Phase 24's records pass |
+| Evidence | **G-04 — the two printed counts (`sources-candidates`, `admissible`) are not pinned**: deleting the `gate_stat` leaves the step green with the token gone. | Open (`21-VALIDATION.md` G-04) | Phase 21 close | Phase 24's records pass |
+| Evidence | **G-05 — W11.3's denotations are unpinned**: a wrong mapping-table pair still reads `ledger-vocab=7/7`. | Open (`21-VALIDATION.md` G-05, `REVIEW.md` L-06) | Phase 21 close | Phase 24's records pass |
+| Evidence | **G-06 — two trusted one-offs**: the form-commit sha is unchecked and the selftest inventory↔arm parity is a hand `diff`, so an arm with no name is silently dead while the comment says they "cannot disagree". | Open (`21-VALIDATION.md` G-06) | Phase 21 close | Phase 24's records pass |
+| Evidence | **20 generic `records.cmake` DSL tokens are newly reachable** through the two new kinds and have no stand-in (6 confirmed by mutation); the 35 hook/limb tokens do all have one. | Open (`21-VALIDATION.md`) | Phase 21 close | Phase 24's records pass |
 | Integration | **W3** the `flatwrap` → host-shim join is true today but no committed case guards it: `runner-process.host.digests` loads the `ivs_pack` image and `pack.judge.flatwrap-roundtrip` loads a wrap output through the *runner*, so the two writers (each restating the 8 magic bytes) could diverge with both suites green. The integration check measured them byte-identical on 2026-11-26 | **Closed** by plan 17-02 (`be69a5e`): `runner-process.judge.flatwrap-shim` asserts the shim's digest against the container the tool wrote, with a committed replay stand-in | Phase 16 close | Closed at the v0.4.0 close |
 | Integration | **W4** none of the eight `flatwrap` typed tokens appears under `docs/`: the write-side contract lives only in `tools/flatwrap/flatwrap.c` and `data/expected/flat-refusals.ids`, and `docs/formats/ivsc-v1.md` is a parser spec with no writer section. The load side and the six derived-output refusals are documented | **Closed** by plan 17-02 (`4e0c894`): `docs/formats/ivsc-v1.md` carries `## Wrap tool refusals`, the eight tokens in the inventory's order, `diff`-silent | Phase 16 close | Closed at the v0.4.0 close |
 
@@ -798,7 +806,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-11-27T20:58:00.000Z
-Stopped at: Milestone v0.5.0 scoped and committed — no phase plan exists yet
+Stopped at: Phase 21 complete, ready to plan Phase 22
 Resume file: None
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
