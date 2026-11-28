@@ -547,8 +547,13 @@ Unchanged, recomputed: `sources-candidates=9`, `ledger-ids=9/9`, `rights-joined=
 gate: PASS steps=38/38 controls=410/410 api-calls=19 api-statuses=15 api-rows=61 pinned-defines=120 cc=AppleClang c-presets=2 fault-runs=238 core-imports=7 purity-selftest=7/7 ctest-runs=2 ci-runs=121 ci-uses=2 ci-workflows=2 ci-summary-selftest=11/11 claims=29 provisional=28 handoffs=9 cp1610-rows=74 patterns=1024 unclaimed=0 ambiguous=0 coincidences=1 agree=71 resolved=3 vectors=412 source=291 policy=121 rows-pending=0 policies-pending=0 bus-figure-pages=35 blind-files=12 second-read=12/12 scanned=726 waived=0 discrepancies=110 pending-resolvers=20 open=101 d10-items=47 faults=238/238 tracked=2960 binaries-listed=0 rights-pinned=4/4 terms=9 doc-files=66 profile-keys=155 goldens=29 reports=31 host-dependent=3 release-only=2 mode=tree hygiene-files=2960 history-commits=1 gates=143 lines=409 input-rows=31 input-policies=11 input-profile-fields=31 files=2960 listings=7 listing-words=1386 manifests=11 effective-yes=8 effective-no=3 rights=20 rights-cleared=1 literal-rows=80 views=2 dump-lines=160 prefix-files=11 archive=members public-symbols=19 defined=141 hdr-alone=10/10 consumer-lines=164 cxx-link=ok pkg-selftest=21/21 records=155 fields=155 unknown-fields=48 psg-rules=21 psg-vectors=120 psg-policies=12 release-selftest=13/13 runner-files=18 cases=14 sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 ledger-ids=9/9 ledger-freeze=3/3 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=4 stic-read-agree=3 stic-read-resolved=1 sources-selftest=26/26 state-rows=88 state-cuts=18 tests-expected=5114 tests-executed=5108 tests-skipped=6 tests-missing=0 docs=67 claim-refs=27 stic-rules=67 stic-rows=64 video-frames=26 video-hash-ties=18 video-frame-pairs=9 tags=10 tiers=8
 ```
 
-`sh tools/gate.sh` rc 0 in 132 s and `dash tools/gate.sh` rc 0 in 129 s, sequentially; `diff` of the two
-`gate: ` lines prints nothing, so both shells end on the same line. Zero `-- FAIL` lines in either log.
+**Post-amendment confirmation.** The gate was re-run in both shells after this section's last content
+change, on the tree that contains it, so the measurement is not a pre-record one: `sh tools/gate.sh`
+rc 0 and `dash tools/gate.sh` rc 0, sequentially, zero `-- FAIL` lines in either log, and `diff` of the
+two `gate: ` summary lines prints nothing, so both shells end on the same line. Only wall time moves
+between runs (observed `gate-time total` 122–137 s across the runs of this pass, which is a measurement
+of the host and not of the tree); every summary-line token — including `gates=143 lines=409` and
+`sources-selftest=26/26` — was identical in all of them. Zero `-- FAIL` lines in either log.
 `sh tools/check/run-controls.sh` printed `controls=410/410`. `tools/gate-linux.sh` was **not run**: this
 pass changed no C, no build file and no preset, and it is recorded as a visible not-run line rather than
 a pass.
