@@ -743,7 +743,9 @@ stic-disc mutant stic.judge.disc-diagonal-two-fields VID-07
 # The phase-21 code review (REVIEW.md H-01, H-02, M-05, M-06) adds twenty rows over ten more gate
 # names, every one a `mutant` row resolved to an in-step case of the `sources` step under
 # data/expected/sources-selftests.ids: zero new steps, zero new faults, zero new goldens, zero new
-# control directories, and no new runtime cost (the registry is read by a pure checker). They are
+# control directories, and no new PRICED quantity (these rows are read by a pure checker; the cases
+# they name cost wall time inside the `sources` step the gate already runs and no hosted cpu-s of
+# their own). They are
 # registered because the review found that fourteen tokens these limbs can emit had no committed
 # stand-in at all, and that the three holes it did find (the frozen list's uncompared columns, a
 # duplicated verdict key, and an any-one-cite admissibility rule) were green with no mechanism named.
