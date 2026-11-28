@@ -62,3 +62,19 @@ toy-phase16 fault GOOD_FAULT PKG-96
 toy-phase17 fault GOOD_FAULT EV-97
 toy-phase18 fault GOOD_FAULT TOOL-98
 toy-phase18 fault GOOD_FAULT TOOL-99
+# Phase 21 (plan 21-03): one toy line for the Phase 21 requirement ORACLE-01. It resolves to the in-step
+# case ledger-corpus-stale of data/expected/sources-selftests.ids, which is the inventory this step reads
+# for `mutant` rows of the sources step - the corpus pin has no control directory of its own, so the
+# mechanism the row registers is a suite self-control rather than a directory.
+toy-source-corpus mutant ledger-corpus-stale ORACLE-01
+# Phase 22 (plan 22-03): one toy line for the Phase 22 requirement VID-09. It resolves to the in-step
+# case ledger-verdict-contradicts of data/expected/sources-selftests.ids, which is the inventory this
+# step reads for `mutant` rows of the sources step; the toy tree's accepted set needs at least one
+# mechanism per accepted requirement, and one line is enough.
+toy-verdict-record mutant ledger-verdict-contradicts VID-09
+# Phase 23 (plan 23-02): one toy line for the Phase 23 requirement TOOL-10. It resolves to the toy controls
+# inventory's own `toy-control` id, because this step needs at least one mechanism per accepted requirement and
+# a control row is the cheapest one the toy tree already has. Appended at the END of every registry so the two
+# controls whose EXPECT names a line number keep their line numbers.
+toy-present control toy-control TOOL-10
+toy-hygiene mutant hygiene-special-path EV-09

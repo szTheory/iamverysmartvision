@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "note": "The closed source-candidate ledger (ORACLE-01, D-59, GUARDRAILS-v0.5 W11). One row per candidate document, exactly seven keys and no eighth. The two stored axes are admissibility and read_disposition; admissible is arithmetic over this file and nothing else. A candidate is named from a programmatic identity or search endpoint, and Phase 21 opened no page of any candidate. A row is appended, never edited: a changed disposition is a new appended row. A class with no row at all is kill condition K1 and is reported in the phase record, never filled with an invented row.",
+  "candidates": [
+    {
+      "id": "ay-3-8910-datasheet",
+      "class": "datasheet",
+      "title": "General Instrument AY-3-8910 IC datasheet (archive.org item)",
+      "src_id": "SRC-ay-3-8910-datasheet",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Named on 2026-11-27 by the plan 21-01 attempt through the archive.org advanced-search endpoint (query: AY-3-8910 datasheet), which returned the item identifier and its title. The bytes were not obtained and no copy was fetched, so the row is reference-only in the registry and nothing was read."
+    },
+    {
+      "id": "gi-1980-catalog",
+      "class": "datasheet",
+      "title": "GI Microelectronics Data Catalog, 1980",
+      "src_id": "SRC-gi-1980-catalog",
+      "admissibility": "admissible",
+      "read_disposition": "read-allowed-local-cache",
+      "note": "Named and hashed by the phase-1 research download on 2026-11-09 and re-fetched into the gitignored cache and hash-compared by plan 05-01 on 2026-11-12. Its pages were read by an EARLIER milestone and not by this phase: the phase-6 second-read records under docs/stic/second-read-record-*.md (dated 2026-11-12) and the four rows of data/stic/second-reader.json register reads of pdf 191 of this document. read_disposition is therefore read-allowed-local-cache and not not-held, and not-held is scoped to what this phase opened (REVIEW.md M-07). No page was opened by this phase and nothing from any page is quoted in a tracked path. Classified datasheet because the STIC and PSG pages are the manufacturer's data-book pages."
+    },
+    {
+      "id": "gi-1982-catalog",
+      "class": "datasheet",
+      "title": "GI Microelectronics Data Catalog, 1982",
+      "src_id": "SRC-gi-1982-catalog",
+      "admissibility": "admissible",
+      "read_disposition": "read-allowed-local-cache",
+      "note": "The second catalog edition, already registered and hashed by the phase-1 research download on 2026-11-09 and hash-compared by plan 05-01 on 2026-11-12. Its pages were read by an EARLIER milestone and not by this phase: the phase-6 verdict block in docs/stic/reference-notes.md records 150 dpi renders of its pdf 462, 463, 464 and 470 and the comparison of pdf 462 against the 1980 page. read_disposition is therefore read-allowed-local-cache and not not-held, on the same scoping as the 1980 row (REVIEW.md M-07). No page was opened by this phase. It carries the same STIC and PSG pages as the 1980 edition, so it is a second member of the datasheet class rather than a second document for the same question."
+    },
+    {
+      "id": "gi-an-0505d-speech-chipset",
+      "class": "application-note",
+      "title": "General Instrument application note AN-0505D, CTS256A-AL2 Code-to-Speech Chipset (10 Dec 1986)",
+      "src_id": "SRC-gi-an-0505d-speech-chipset",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Named on 2026-11-27 by the plan 21-01 attempt through the archive.org advanced-search endpoint (query: identifier:bitsavers_gi*), which returned the item identifier and its title. The title identifies it as a manufacturer application note (AN-0505D) for the CTS256A-AL2/SP0256A-AL2 code-to-speech chipset. The bytes were not obtained and no copy was fetched, so the row is reference-only in the registry and nothing was read."
+    },
+    {
+      "id": "gi-ay8910-manual",
+      "class": "datasheet",
+      "title": "GI AY-3-8910/8912 Programmable Sound Generator Data Manual (third-party reprint copy)",
+      "src_id": "SRC-gi-ay8910-manual",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Already registered and already recorded as not obtained: plan 05-01 could not reach the copy the Phase 5 discuss recorded, and the registry row names the 1980 catalog that prints the same register text. No new attempt was made and no copy was fetched in this phase, so nothing was read."
+    },
+    {
+      "id": "ifixit-2609-service-manual",
+      "class": "service-manual",
+      "title": "Intellivision Model 2609 service manual scan on iFixit",
+      "src_id": "SRC-ifixit-2609-service-manual",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Already registered: the host serves an HTML viewer page rather than a document file, and the viewer content was never read. No new attempt was made in this phase and nothing was read."
+    },
+    {
+      "id": "mattel-2609-subassembly-service-1978",
+      "class": "service-manual",
+      "title": "Mattel Intellivision Subassembly Service Manual, 1978 (archive.org item)",
+      "src_id": "SRC-mattel-2609-subassembly-service-1978",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Named on 2026-11-27 by the plan 21-01 attempt through the archive.org advanced-search endpoint (query: intellivision service manual), which returned the item identifier, title and year. The bytes were not obtained and no copy was fetched, so the row is reference-only in the registry and nothing was read."
+    },
+    {
+      "id": "mattel-patent-graphics-de3248224",
+      "class": "patent",
+      "title": "Mattel patent DE3248224A1, Generator for Graphic Effects (priority 1981-12-31)",
+      "src_id": "SRC-mattel-patent-graphics-de3248224",
+      "admissibility": "unreachable",
+      "read_disposition": "not-held",
+      "note": "Named on 2026-11-27 by the plan 21-01 attempt through the Google Patents search endpoint (query: phrase video game, assignee Mattel, priority before 1990-01-01), which returned the publication number, title, inventor, assignee and priority date. The document was named and not obtained: no copy was fetched and no page of it was opened."
+    },
+    {
+      "id": "tilton-intv-pinouts",
+      "class": "part-number-cross-reference",
+      "title": "Intellivision Controller Pinouts (J. Tilton, 06/28/98), web-archive capture of a 2006 page",
+      "src_id": "SRC-tilton-intv-pinouts",
+      "admissibility": "inadmissible-tier",
+      "read_disposition": "read-refused",
+      "note": "Already registered at tier4-community, which the deciding-tier ceiling excludes, so it can never be a deciding source for a display-path field whatever its content. No new attempt was made in this phase and nothing was read."
+    }
+  ]
+}

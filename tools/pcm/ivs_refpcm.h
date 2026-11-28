@@ -10,8 +10,10 @@
  * reproduces itself, nothing more). The levels it turns are post-mixer amplitude indices; the analogue
  * constants are the DAC table below, which only this tool and the tests read (D-11): the core never does.
  *
- * WHERE IT LIVES. tools/pcm is an internal static target, linked only by the runner's operator-side
- * `--audio-wav` and by suite runner, with no install rule. No PCM, resampling, filtering, DAC-table use
+ * WHERE IT LIVED, AND WHO ELSE LINKS IT NOW. tools/pcm is an internal static target, linked only by the
+ * runner's operator-side `--audio-wav`, by suite runner, and since plan 23-02 (TOOL-10) by the build-only
+ * presentation limb of tools/present, which uses ivs_refpcm_init/out_bound/feed/wav_header for the sound
+ * it writes to an operator-named path; with no install rule in any of them. No PCM, resampling, filtering, DAC-table use
  * or WAV code exists in ivs_core or in any installed artifact (the install inventory and the
  * defined-symbol rule of core-symbols.sh prove it). Reversal trigger: an adapter that must produce
  * bit-identical PCM across hosts promotes this module to an installed ivs::refpcm target, still outside

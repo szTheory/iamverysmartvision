@@ -1,0 +1,14 @@
+# Owning plan 21-03 (ORACLE-01, GUARDRAILS-v0.5 W11): the pinned `no` corpus.
+# Source file: docs/stic/reference-notes.md, block `## Page-reading verdict`.
+# One line per question key whose extracted verdict there is `no`, sorted, no other field. The set is
+# compared in BOTH directions by tools/check/sources-ledger.cmake: a line here with no `no` verdict in
+# the file is verdict-corpus-stale: <key>, a `no` verdict with no line here is
+# verdict-corpus-extra: <key>, and a missing file is verdict-corpus-missing. corpus-no=6.
+# The pin is per tree. The known-good control tree carries its own file with its own set, because a
+# constant taken from this tree cannot hold where the verdict block is a different one (trap T7).
+bus-hold-printed
+color-stack-printed
+colors-numbered-printed
+display-enable-printed
+registers-printed
+window-lengths-printed

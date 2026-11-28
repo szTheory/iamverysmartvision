@@ -1,0 +1,5 @@
+# In-step selftest cases of the `discrepancies` step on the control tree (SECURITY.md F-01, VID-09).
+# The same two names as the real tree's inventory: each case doctors THIS run's kind pass line, so the
+# cases are tree-independent and a control run exercises the same liveness as a real run.
+exit-negative-count-missing
+exit-negative-count-underived

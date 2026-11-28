@@ -1,0 +1,5 @@
+FAIL source-verdict-id-missing: toy-candidate
+FAIL source-verdict-id-extra: toy-extra
+FAIL source-verdict-candidate: toy-extra
+FAIL source-verdict-paraphrase: toy-extra
+FAIL source-verdict-contradicts-record: toy-extra/registers-printed

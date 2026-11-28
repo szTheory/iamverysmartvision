@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "reader": "control-tree fixture; no reader ran and no page was opened",
+  "method": "control-tree fixture; no render and no diff",
+  "rows": [
+    {
+      "id": "toy-family",
+      "verdict": "resolved",
+      "fields_checked": [
+        "field"
+      ],
+      "pdf": "pdf 1",
+      "note": "control-tree fixture citing SRC-gi-1980-catalog, flipped to `resolved` so the second-read join refuses a `prints-rule` row that leans on this field"
+    },
+    {
+      "id": "registers-printed",
+      "verdict": "agree",
+      "fields_checked": [
+        "field"
+      ],
+      "pdf": "pdf 1",
+      "note": "control-tree fixture citing SRC-gi-1980-catalog; the row the toy verdict record's first reference resolves to"
+    },
+    {
+      "id": "display-enable-printed",
+      "verdict": "agree",
+      "fields_checked": [
+        "field"
+      ],
+      "pdf": "pdf 1",
+      "note": "control-tree fixture citing SRC-gi-1980-catalog; the row the toy verdict record's second reference resolves to"
+    },
+    {
+      "id": "window-lengths-printed",
+      "verdict": "agree",
+      "fields_checked": [
+        "field"
+      ],
+      "pdf": "pdf 1",
+      "note": "control-tree fixture citing SRC-gi-1980-catalog; the row the toy verdict record's third reference resolves to"
+    },
+    {
+      "id": "bus-hold-printed",
+      "verdict": "agree",
+      "fields_checked": [
+        "field"
+      ],
+      "pdf": "pdf 1",
+      "note": "control-tree fixture citing SRC-gi-1980-catalog; the row the toy verdict record's fourth reference resolves to"
+    }
+  ]
+}

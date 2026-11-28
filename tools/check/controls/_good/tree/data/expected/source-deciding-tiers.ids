@@ -1,0 +1,7 @@
+# Owning plan 21-01: the known-good tree's deciding-tier ceiling. Two lines, because the toy
+# source-authority-tags.ids and the toy data/tiers.json hold tier1-primary-doc,
+# tier2-first-party-adjacent and unknown-default-chosen and nothing else: a toy file naming the real
+# tree's third tier would be refused by this plan's own source-ledger-tier-vocab rule, and widening
+# the toy tag vocabulary to reach a real-tree tier would be the wrong repair.
+tier1-primary-doc
+tier2-first-party-adjacent

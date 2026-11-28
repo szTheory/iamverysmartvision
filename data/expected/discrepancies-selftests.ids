@@ -1,0 +1,10 @@
+# In-step selftest cases of the `discrepancies` step (SECURITY.md F-01, the audit's T-22-13, VID-09).
+# One case name per line; the step refuses a name it does not implement by name
+# (discrepancies-selftest-missing), and the `important-gates` step resolves a `mutant` registry row
+# through this file, so an inventory line and a case cannot disagree.
+# Each case is a DOCTORED copy of THIS run's kind pass line, because the finding is a deleted (or
+# literal-replaced) `gate_stat` call inside kinds/discrepancy.cmake and no tree input can reproduce
+# it: the record and the derivation would simply agree on whatever the tree holds. The tree under
+# test is the real one, so a case is refused for the one token its mutation removed or moved.
+exit-negative-count-missing
+exit-negative-count-underived

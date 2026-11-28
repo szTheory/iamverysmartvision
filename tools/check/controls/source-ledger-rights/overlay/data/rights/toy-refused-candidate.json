@@ -1,0 +1,9 @@
+{
+  "id": "toy-refused-candidate",
+  "item": "a toy refused candidate document",
+  "disposition": "refused",
+  "source": "SRC-gi-cp1600-um-1975",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Control-tree row: a refused disposition is never clearable, so the forward join must refuse the candidate by name rather than admit a read of it."
+}

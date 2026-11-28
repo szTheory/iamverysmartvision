@@ -36,3 +36,9 @@ host-so-absent
 # inspection tool cannot acquire an install rule unnoticed and the eleven-path inventory stays the thing that makes
 # its absence a check. The install inventory itself is not touched: eleven paths before and after.
 inspect-absent
+# Plan 23-02 (TOOL-10, D23-01, GUARDRAILS-v0.5 W12): a bin/ivs-present planted in a copy of the installed
+# prefix must be refused as pkg-inventory-extra by the same check_inventory the real prefix is judged by, so
+# the build-only presentation limb cannot acquire an install rule unnoticed and the eleven-path inventory
+# stays the thing that makes its absence a check. The install inventory itself is not touched: eleven paths
+# before and after, which is the whole point of the case.
+present-absent

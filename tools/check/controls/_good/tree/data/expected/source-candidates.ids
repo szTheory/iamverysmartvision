@@ -1,0 +1,3 @@
+# Owning plan 21-01: the known-good tree's frozen candidate list, one line per candidate,
+# "<slug> <SRC-id-or-dash> <admissibility>". candidates=1.
+toy-candidate SRC-gi-1980-catalog admissible

@@ -4,6 +4,8 @@ delete data/cp1610/second-reader.json
 delete data/discrepancies.json
 delete data/profiles/intv-2609-ntsc-family-p1.json
 delete data/sources.json
+delete data/sources/candidates.json
+delete data/sources/verdict.json
 delete data/tiers.json
 delete data/cp1610/vectors/toy.json
 delete data/cp1610/vector-review.json
@@ -13,3 +15,5 @@ delete data/stic/rules.json
 delete docs/stic/reference-notes.md
 delete data/rights/toy-owner-image.json
 delete data/rights/toy-reference-doc.json
+delete data/rights/toy-candidate.json
+delete data/stic/second-reader.json

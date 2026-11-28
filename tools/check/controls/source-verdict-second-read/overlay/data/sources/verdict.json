@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "note": "Stand-in for the read-disposition record: the toy row claiming the rule on a key the committed block answers `yes`, carrying TWO second-read references against ONE question, one of which resolves to nothing. Three independent reasons to refuse and two findings that must stay quiet.",
+  "read_date": "2026-11-28",
+  "verdicts": [
+    {
+      "id": "toy-candidate",
+      "src_id": "SRC-gi-1980-catalog",
+      "question": "rows-per-frame-printed",
+      "disposition": "prints-rule",
+      "pdf_page": "pdf 1",
+      "paraphrase": "-",
+      "second_read": "toy-family,toy-absent"
+    }
+  ]
+}

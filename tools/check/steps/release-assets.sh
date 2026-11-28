@@ -25,6 +25,11 @@
 #                               and the case's negative limb requires that neither the binary-member rule nor the
 #                               missing-member rule fired - the binary rule needs a dot in the base name, so a run
 #                               that reported this member would have passed for a reason other than this one)
+#         present-unlisted-member an extensionless bin/ivs-present member the list does not name is reported by
+#                               name through the SAME extra-member limb (plan 23-02: the build-only presentation
+#                               limb of TOOL-10 is a non-member too, and the eleven-path inventory has no bin/
+#                               entry), and the case's negative limb requires that neither the binary-member rule
+#                               nor the missing-member rule fired - for the reason inspect-unlisted-member states
 #         outer-name-pass       a clean archive whose outer name is ivs-test.tar.gz passes
 #       Five cases (plan 08-02, D-30) judge the version and changelog modes on synthetic inputs, each
 #       a header with the three IVS_API_VERSION defines plus a config version file with a
@@ -209,6 +214,22 @@ run_case() {
         || { detail="cannot build the archive"; return 1; }
       runlib "$c" install a.tar.gz ivs-x include/ivs/ivs.h lib/libivs_core.a
       wantfail "$c" 'release-assets-extra-member: bin/ivs-inspect' || return 1
+      if grep -q -e 'release-assets-binary-member' -e 'release-assets-missing-member' "$tmp/$c/lib.out"; then
+        detail="the extension rule saw the extensionless member, or a listed path went missing"
+        return 1
+      fi
+      ;;
+    present-unlisted-member)
+      # The build-only presentation limb is not a release member (plan 23-02, TOOL-10, D23-01): an extensionless
+      # bin/ivs-present the list does not name is refused by the existing extra-member limb, with no new rule,
+      # control or step. The negative limb is what makes the reading falsifiable - the binary rule is
+      # extension-only (k >= 2 needs a dot in the base name), so it cannot see this member at all, and a run that
+      # reported either of those two tokens passed for a reason other than the one this case names. That is the
+      # window T-23-05 exists to close: a look limb that becomes a shipped host.
+      mkdir -p "$tmp/$c" && mkarch "$c" a.tar.gz ivs-x include/ivs/ivs.h lib/libivs_core.a bin/ivs-present \
+        || { detail="cannot build the archive"; return 1; }
+      runlib "$c" install a.tar.gz ivs-x include/ivs/ivs.h lib/libivs_core.a
+      wantfail "$c" 'release-assets-extra-member: bin/ivs-present' || return 1
       if grep -q -e 'release-assets-binary-member' -e 'release-assets-missing-member' "$tmp/$c/lib.out"; then
         detail="the extension rule saw the extensionless member, or a listed path went missing"
         return 1

@@ -83,7 +83,7 @@ sh tools/owner-run.sh --record --cart refs/FX-owner-cart.ivsc refs/FX-owner-exec
 The three files live in `refs/` (the section "Where the files live" below), and the container the second command writes is the wrap tool's output: derived material of content the owner holds, in the same class as the flat file it came from, and never a tracked path.
 `--record` writes the owner digest lock from the two images and goes on with the run; it refuses to replace an existing lock, so a later run of the same files is the `--cart`-only form of the same command.
 
-The picture and the sound of such a run belong to a frontend to present, not to this route: for a scenario with a `content <role> user` line the runner refuses the frame, video, golden, audio and psg-log output options, so the route writes no file of what the images caused (the section "The template scenario and the gate" below).
+The picture and the sound of such a run are not this route's to present: for a scenario with a `content <role> user` line the runner refuses the frame, video, golden, audio and psg-log output options, so the route writes no file of what the images caused (the section "The template scenario and the gate" below). The exception since plan 23-02 is the build-only presentation limb of `docs/presenting.md`, which writes at most two files the operator names, outside the work tree or under the ignored `refs/`, and never into a tracked path; the limb presents nothing by itself, so a picture or a sound written through it is judged by the person who reads those files, and a picture met on a screen is judged through a frontend, which is `H16-1`'s act.
 What a run shows is the owner's private observation and nothing else, and the project states no result about it.
 
 The rehearsal of this route is `sh tools/release-rehearse.sh --release --source-route`, which performs exactly these three commands against the archive it unpacks and builds, on project-made zero-filled images of the shapes above rather than on any file of the owner's.
@@ -191,3 +191,11 @@ Nothing derived from the images is kept in the repository.
 
 D11 is open and is not performed by this project: no real EXEC, GROM or commercial content has been run, and no result about any of them is stated or implied.
 The procedure pages `docs/stic/d10-procedure.md` and `docs/input/d10-procedure.md` point here from their `owner-exec` sections.
+
+## Appended amendment A-24-03 (Phase 24, 2026-11-28): the presentation claim in the three-command route
+
+**What was believed.** The route's own paragraph said the picture and the sound "belong to a frontend to present, not to this route". That was true when it was written, and it is still true of the route: the runner refuses the frame, video, golden, audio and psg-log output options for a scenario with a `content <role> user` line, so the three commands write no file of what the images caused.
+
+**What changed.** Plan 23-02 shipped the build-only presentation limb of `docs/presenting.md`, which writes at most two files the operator names, outside the work tree or under the ignored `refs/`, and never into a tracked path. That commit added the exception clause to this paragraph inline and did not add a note recording why, which is the gap this amendment closes. "Belong to a frontend to present" is too narrow now that a picture can also be written to a file and read there, so the clause above names both routes: the limb, which presents nothing by itself, and `H16-1`'s frontend act.
+
+**What did not change.** The section "What this route does not do" is untouched: its four bullets are all still true. The route writes no file of owner content, the project states no result about any image, `D11` stays `not-performed` with `evidence: none`, and no claim is minted here.

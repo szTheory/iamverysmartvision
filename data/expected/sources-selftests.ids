@@ -1,0 +1,147 @@
+# Owning plan 21-01 (ORACLE-01, GUARDRAILS-v0.5 W11): the in-step selftest cases of the sources
+# step, one case name per line. Read by tools/check/steps/sources.sh, which refuses a name it does not
+# know (sources-selftest-missing) and prints sources-selftest=<ok>/<total> on its pass line.
+# Each case builds a synthetic minimal tree under the step's own temp directory and runs only
+# sources-ledger.cmake and records.cmake on it, never the step itself. selftests=5.
+# Plan 21-02 appends ledger-vocab-missing: the fifth case deletes one word from the scratch mapping
+# table and requires source-ledger-vocab: <word>, so a word that quietly vanishes from the table is a
+# failure rather than a W9 surface narrowed without a diff.
+# Plan 21-03 appends three more, all on the inventory 21-01 paid for and at no added charge (A2):
+# ledger-form-stale appends one byte to the scratch forms page after its pin is taken, so the freeze
+# limb refuses it by name; ledger-corpus-stale removes one `no` verdict line while the corpus pin still
+# names it; ledger-second-read-nonadmissible re-cites the scratch second-read row to a document the
+# closed list does not hold.
+# The code review of this phase (REVIEW.md H-01, H-02, M-05) appends four more, all on the same
+# inventory: ledger-src-mismatch and ledger-admissibility-mismatch move one cell of the record away
+# from the frozen list's copy so the three-column equality refuses it by name (the two directions of
+# the H-01 defect); ledger-verdict-duplicate adds a second line for one question key, which both the
+# corpus pin and the form join used to resolve to one value silently (H-02); and
+# ledger-second-read-mixed-cite re-cites the scratch reader row to one admissible and one
+# non-admissible document, which the any-one-cite rule accepted (M-05).
+# M-06's remaining fourteen tokens gain a case each below, on the same inventory and at no new
+# directory: ledger-freeze-missing, ledger-vocab-page-missing, ledger-vocab-pair,
+# ledger-form-block-empty, ledger-form-format, ledger-form-off-list, ledger-form-question,
+# ledger-form-words, ledger-form-duplicate, ledger-corpus-missing, ledger-corpus-extra,
+# ledger-candidate-unhashed, ledger-tier-vocab and ledger-second-read-bad-pdf. ledger-form-words is
+# reachable only because the page-text guard now runs BEFORE the shape rule: a line that satisfies the
+# The security audit (SECURITY.md F-01, F-04) appends two more, on the same inventory and at no new
+# directory: ledger-tier-ceiling-stale appends a fourth tier to the scratch ceiling after its pin is
+# taken, and ledger-class-vocab-stale deletes the one uncovered class after its pin is taken. Both are
+# refused by source-ledger-freeze-stale naming the file they changed and nothing else, which is the
+# stand-in for the two policy files the pin set now names.
+# SECURITY.md F-03 appends two more, on the same inventory: ledger-stat-missing deletes one token from
+# the real kind's pass line (the shape a deleted gate_stat call produces) and ledger-stat-underived
+# replaces its value with one the ledger does not hold (the shape a literal produces). Both are judged
+# by tools/check/sources-stats.cmake, which is the file the step prints its two counts from.
+# SECURITY.md F-05 (REVIEW L-06) appends ledger-vocab-denotation: `read-decides` is re-pointed at
+# `held-unread`'s pair, both values stay inside the closed vocabularies and the word is still present,
+# so source-ledger-vocab-denotation is the only reason the limb refuses.
+# Plan 22-01 appends fourteen more, on the same inventory and at no new directory (A2: the unit is the
+# inventory the harness reads, not the case). Twelve prove a token this plan added, each failing for
+# its own stated reason on a tree the harness builds itself: ledger-verdict-empty,
+# ledger-verdict-id-missing and ledger-verdict-id-extra (the empty guard and the two directions of the
+# record's id-set equality), ledger-verdict-disposition-mismatch (the frozen copy's second column),
+# ledger-verdict-candidate (the candidate join), ledger-verdict-question (the question join),
+# ledger-verdict-contradicts and ledger-verdict-partial-upgrade (the two contradiction directions),
+# ledger-verdict-paraphrase-words and ledger-verdict-paraphrase-quote (the frozen bound's two halves,
+# reachable only on constructed rows because every real row carries `-`), ledger-verdict-format (a
+# `not-read` row carrying a page) and ledger-second-read-stale (one byte appended to the third new pin
+# path after its pin is taken). The other two are the count's two limbs: verdict-prints-rule-stat is
+# the constructed CORRECT example -- one `prints-rule` row, so sources-stats.cmake derives
+# prints-rule=1 and passes, which is the proof the count is not pinned at zero by construction -- and
+# verdict-stat-underived doctors that same line to prints-rule=9 on a tree holding one, which is the
+# shape a literal in place of the arithmetic produces.
+# Plan 22-02 appends three more, on the same inventory and at no new directory (A2: the unit is the
+# inventory the harness reads, not the case). Each proves one limb of the second-read join on a tree
+# the harness builds itself: ledger-verdict-second-read-missing re-points the scratch reading row's
+# `second_read` at a row id the scratch inventory does not hold, ledger-verdict-second-read-count
+# gives that row two references against its one question, and
+# ledger-verdict-second-read-disagrees puts a `prints-rule` row on the scratch block's `yes` key and
+# flips the referenced reader row to `resolved` with the same here-document the tree already carries,
+# so the refusal names the field taken from the question list at the reference's own position. The
+# scratch reading row itself moved from `second_read: -` to `second_read: selftest-family` in the same
+# edit, because the join refuses a `-` on a row that is not `not-read` and the constructed CORRECT
+# tree must stay satisfiable. selftests=48.
+ledger-good
+ledger-empty-ids
+ledger-empty-classes
+ledger-class-unknown
+ledger-vocab-missing
+ledger-form-stale
+ledger-corpus-stale
+ledger-second-read-nonadmissible
+ledger-src-mismatch
+ledger-admissibility-mismatch
+ledger-verdict-duplicate
+ledger-second-read-mixed-cite
+ledger-freeze-missing
+ledger-vocab-page-missing
+ledger-vocab-pair
+ledger-form-block-empty
+ledger-form-format
+ledger-form-off-list
+ledger-form-question
+ledger-form-words
+ledger-form-duplicate
+ledger-corpus-missing
+ledger-corpus-extra
+ledger-candidate-unhashed
+ledger-tier-vocab
+ledger-second-read-bad-pdf
+ledger-tier-ceiling-stale
+ledger-class-vocab-stale
+ledger-stat-missing
+ledger-stat-underived
+ledger-vocab-denotation
+ledger-verdict-empty
+ledger-verdict-id-missing
+ledger-verdict-id-extra
+ledger-verdict-disposition-mismatch
+ledger-verdict-candidate
+ledger-verdict-question
+ledger-verdict-contradicts
+ledger-verdict-partial-upgrade
+ledger-verdict-paraphrase-words
+ledger-verdict-paraphrase-quote
+ledger-verdict-format
+ledger-second-read-stale
+verdict-prints-rule-stat
+verdict-stat-underived
+ledger-verdict-second-read-missing
+ledger-verdict-second-read-count
+ledger-verdict-second-read-disagrees
+# The phase-22 code review (REVIEW.md CR-01) appends the two directions of one new comparison, on the
+# same inventory and at no new directory (A2: the unit is the inventory the harness reads, not the
+# case). ledger-verdict-not-read-admissible flips an `admissible` + `read-allowed-local-cache`
+# candidate to `not-read` -- the exploit that left every limb green at prints-rule=0 -- and
+# ledger-verdict-read-unreachable gives an `unreachable` candidate a reading row. Both are refused by
+# source-verdict-candidate-disposition, which is the join that stops a `not-read` row from skipping
+# every other join.
+ledger-verdict-not-read-admissible
+ledger-verdict-read-unreachable
+# The phase-22 code review (REVIEW.md CR-02) appends the two limbs of the pass line
+# sources-stats.cmake prints for ITSELF -- the line the step merges into `-- sources pass` and the one
+# the exit pair is read off. No tree input can reproduce a deleted (or literal-replaced) gate_stat call
+# in that file, so each case runs a copy of the real checker with exactly one line changed on the
+# constructed correct tree: sources-stats-token-missing (the call deleted) and
+# sources-stats-token-underived (the call replaced by a literal), each refused by name.
+sources-stats-token-missing
+sources-stats-token-underived
+# The phase-22 code review (REVIEW.md WR-01) appends ledger-verdict-page-stale: one byte appended to
+# docs/stic/reference-notes.md AFTER its pin is taken, so a non-`no` answer flipped without re-taking
+# the line is a finding and not an invisible edit. The corpus pin cannot see it, because it covers
+# only the `no` keys; the page is the ninth FREEZE_REQUIRED path for exactly that reason.
+ledger-verdict-page-stale
+# The phase-22 code review (REVIEW.md WR-03) appends ledger-verdict-copy-duplicate: a second line for
+# a slug in the frozen verdict copy. The id sets are set comparisons in both directions and the
+# disposition column is resolved with list(FIND), which takes the FIRST match, so the line used to be
+# invisible while verdict-ids read 2/3 and passed; the copy now refuses it by name, the same H-02
+# shape the verdict block and the forms map already carry.
+ledger-verdict-copy-duplicate
+# The security audit (SECURITY.md F-02, the audit's T-22-03 gap) appends one case, on the same
+# inventory and at no new directory (A2: the unit is the inventory the harness reads, not the case).
+# ledger-verdict-disposition-vocab writes a record row whose disposition is outside the five words the
+# joins branch on -- the audit's `prints-rule-claimed` -- and moves the frozen copy with it, so
+# source-verdict-disposition-vocab: <id> is the only reason the limb refuses. The schema no longer
+# lists the words, so the row reaches the join: one vocabulary, refused by name.
+ledger-verdict-disposition-vocab

@@ -76,7 +76,7 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.4.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.5.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
@@ -152,3 +152,26 @@ Only the consumer's stdout is kept, as `build/gate/pkg-consumer.txt`; everything
 - Static linking only: no shared library is built or tested.
 - The CMake floor: 3.25 is the declared minimum of the project, its presets and the consumer, but only 3.28.3 (the hosted Ubuntu image) and 4.4.3 (the local machine) are exercised (D-35).
 - Platforms: the consumer is built on macOS with Apple clang and on Ubuntu with GCC, both 64-bit; the frozen size of the run request (64 bytes) holds only where pointers are 64 bits wide, and the consumer prints a visible skip for that size elsewhere.
+
+## Appended amendment A-24-04 (Phase 24, 2026-11-28): the version figure, and the limb this page does not name
+
+**What moved.** The `## Version rule` section above said the software version is `0.4.0 today`. Plan 24-03 moved
+`IVS_API_VERSION_MINOR` from `4u` to `5u` under D-30's minor-bump rule, because Phase 23 shipped a new
+build-only target, so the figure is now `0.5.0` and the sentence above says so. The rule it illustrates did not
+move: the macros in `ivs.h` are still the one place the software version is written, and the root
+`CMakeLists.txt` still derives the project and package versions from them, so the package version and the
+header version agree without a second edit.
+
+**What a bump touches here.** Three committed files move with the macro and this page is not one of them beyond
+its figure: `core/include/ivs/ivs.h` (the macro), `tests/machine/machine_create.c` (the assertion that pins it,
+which would otherwise turn the suite red) and `data/expected/pkg-consumer.golden` (the consumer's own
+`version package=0.5.0 header=0.5.0 api=0x000500 library=0x000500 tie=yes` line, which the `pkg-install` step
+compares byte for byte). `CMakeLists.txt` is untouched because it derives the version rather than stating it.
+
+**What this page still does not name.** It does not mention the build-only presentation limb of
+`docs/presenting.md` (`grep -n 'present' docs/packaging.md` prints nothing before this note), so a reader who
+comes here to learn what a release carries will not learn that `ivs-present` exists, that it has no install
+rule, or that it is never an archive member. That is recorded as debt at the v0.5.0 close rather than written
+here: a documentation page for the limb is a capability, and the closing phase's out-of-scope list refuses new
+capabilities. What is true today is stated in `.planning/ops/RELEASE-OPS.md` section (i.4) with the check that
+holds each clause.

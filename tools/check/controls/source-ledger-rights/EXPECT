@@ -1,0 +1,4 @@
+FAIL source-ledger-rights-missing: toy-norights-candidate
+FAIL source-ledger-rights-not-clearable: toy-refused-candidate
+FAIL source-ledger-rights-source-mismatch: toy-mismatch-candidate
+FAIL source-ledger-rights-orphan: toy-orphan-rights
