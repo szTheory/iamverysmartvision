@@ -691,6 +691,11 @@ JSON
       # a number the records do not hold. The scratch tree holds two verdict rows, so 9 cannot be its
       # derivation whatever else changes.
       _want="-- FAIL sources-stats-token-underived: source-verdict-rows (printed 9, derived 2)" ;;
+    ledger-verdict-page-stale)
+      # Review WR-01: the page three joins machine-read is now a pin path. Nothing is changed here;
+      # the byte is appended AFTER the pin is re-taken (the post-pin block below), so the pin is stale
+      # by exactly that byte and the freeze limb names the newly pinned page.
+      _want="-- FAIL source-ledger-freeze-stale: docs/stic/reference-notes.md" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -707,11 +712,15 @@ JSON
   # audit (SECURITY.md F-01, F-04) added the deciding-tier ceiling and the class vocabulary, and 22-01
   # added the verdict record, its frozen copy and the second-read instance. A scratch pin that still
   # named five paths would make every case refuse 5/8 for a reason it did not mean to change.
+  # NINE paths since the phase-22 code review (REVIEW.md WR-01): the verdict page three joins read is
+  # now pinned, so a scratch pin that named eight would make every case refuse 8/9 for a reason it did
+  # not mean to change.
   : > "$_t/data/expected/source-ledger-freeze.ids"
   for _p in data/sources/candidates.json data/expected/source-candidates.ids \
     docs/stic/source-forms.md data/expected/source-deciding-tiers.ids \
     data/expected/source-classes.ids data/sources/verdict.json \
-    data/expected/source-verdict-rows.ids data/stic/second-reader.json; do
+    data/expected/source-verdict-rows.ids data/stic/second-reader.json \
+    docs/stic/reference-notes.md; do
     _h=$(cmake -E sha256sum "$_t/$_p" | awk '{print $1}')
     printf '%s %s\n' "$_p" "$_h" >> "$_t/data/expected/source-ledger-freeze.ids"
   done
@@ -731,6 +740,11 @@ JSON
       # the second-read instance AFTER its pin is taken, so the freeze limb refuses that path by name
       # and a `verdict` cell flipped without re-taking the line is a finding and not an invisible edit.
       printf '# stale byte\n' >> "$_t/data/stic/second-reader.json" ;;
+    ledger-verdict-page-stale)
+      # Review WR-01, the exploit re-run: one byte appended to the verdict page AFTER its pin is
+      # taken, so a non-`no` answer flipped without re-taking the line is a finding and not an
+      # invisible edit. The corpus pin cannot see it -- it covers only the `no` keys.
+      printf '# stale byte\n' >> "$_t/docs/stic/reference-notes.md" ;;
   esac
   cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake" \
     > "$_d/ledger.out" 2>&1
