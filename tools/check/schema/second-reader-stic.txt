@@ -1,0 +1,28 @@
+# Second-reader verdicts for the four STIC families (docs/stic/second-reader-protocol.md, ORACLE-01,
+# plan 21-03). A SECOND schema instance and not a reuse of schema/second-reader.txt: the `file` and
+# `inventory` lines are different, and the inventory is its OWN one-column file rather than
+# data/expected/stic-rules.ids, because that file holds sixty-seven rule ids and an exact inventory
+# would force sixty-seven second-read rows.
+# A schema regex cannot hold a space (the DSL splits lines on whitespace), so the `pdf <n>` form of the
+# pdf key is checked by the hook, as it is for the CP-1610 family. The hook also refuses a row whose
+# note cites no `admissible` candidate (second-reader-stic-non-admissible), which is the machine form of
+# "a reader row for a non-admissible candidate is refused".
+file data/stic/second-reader.json
+topkeys schema_version reader method rows
+top schema_version NUMBER
+top reader STRING
+top method STRING
+top rows ARRAY
+array rows
+idkey id
+inventory data/expected/stic-second-read-rows.ids
+keys id verdict fields_checked pdf note
+req id STRING
+req verdict STRING
+req fields_checked ARRAY
+req pdf STRING
+req note STRING
+match verdict ^(agree|resolved)$
+nonblank fields_checked
+when verdict=resolved nonblank note
+hook second-reader-stic

@@ -45,6 +45,14 @@ out=$(cmake -DROOT="$ROOT" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledge
 printf '%s\n' "$out" | grep -v '^-- sources-ledger pass '
 lstats=$(printf '%s\n' "$out" | sed -n 's/^-- sources-ledger pass //p')
 
+# The second-read family (21-03, W12), registered as a schema INSTANCE inside this step and not as a
+# step of its own: a new schema, a new instance, a new one-column inventory and this third invocation.
+# Its stat names carry the `stic-read-` prefix precisely so the CP-1610 family's agree/resolved are not
+# shadowed on the one merged pass line.
+out=$(cmake -DROOT="$ROOT" -DKIND=second-reader-stic -P "$CHECK_DIR/records.cmake" 2>&1) || rc=1
+printf '%s\n' "$out" | grep -v '^-- second-reader-stic pass '
+rstats=$(printf '%s\n' "$out" | sed -n 's/^-- second-reader-stic pass records=[0-9][0-9]* //p')
+
 # Registered ids come from the inventory (the record check proves registry and inventory are equal).
 : > "$tmp/ids"
 if [ -f "$ROOT/data/expected/sources.ids" ]; then
@@ -90,7 +98,8 @@ selftest_case() {
   _c=$1
   _d="$tmp/self/$_c"
   _t="$_d/tree"
-  mkdir -p "$_t/data/sources" "$_t/data/expected" "$_t/data/rights" "$_t/docs/stic" || return 1
+  mkdir -p "$_t/data/sources" "$_t/data/expected" "$_t/data/rights" "$_t/data/stic" \
+    "$_t/docs/stic" || return 1
   cat > "$_t/data/sources.json" <<'JSON'
 { "sources": [
   { "id": "SRC-scratch-candidate",
@@ -185,6 +194,20 @@ MD
   cat > "$_t/data/expected/verdict-corpus.ids" <<'IDS'
 registers-printed
 IDS
+  # The second-read instance and its own one-column inventory, because the third records.cmake
+  # invocation runs on this scratch tree too: the row cites the scratch candidate, which is
+  # `admissible`, so the constructed correct tree is quiet and one case has one note to change.
+  cat > "$_t/data/stic/second-reader.json" <<'JSON'
+{ "schema_version": 1,
+  "reader": "selftest fixture; no reader ran and no page was opened",
+  "method": "selftest fixture; no render and no diff",
+  "rows": [
+    { "id": "selftest-family", "verdict": "agree", "fields_checked": [ "field" ],
+      "pdf": "pdf 1",
+      "note": "selftest fixture citing SRC-scratch-candidate" }
+  ] }
+JSON
+  printf 'selftest-family\n' > "$_t/data/expected/stic-second-read-rows.ids"
   cat > "$_t/data/expected/source-classes.ids" <<'IDS'
 application-note
 datasheet
@@ -238,6 +261,25 @@ JSON
         > "$_t/docs/stic/source-ledger.md.new"
       mv "$_t/docs/stic/source-ledger.md.new" "$_t/docs/stic/source-ledger.md"
       _want="-- FAIL source-ledger-vocab: read-decides" ;;
+    ledger-form-stale)
+      # Nothing to change here: the forms file is mutated AFTER the pin is re-taken below, so the pin
+      # is stale by exactly the byte this case adds. That is the one case where the pin must not be
+      # re-taken over the mutated bytes (A3's exception). One comparison, one name: the freeze limb's.
+      _want="-- FAIL source-ledger-freeze-stale: docs/stic/source-forms.md" ;;
+    ledger-corpus-stale)
+      # One `no` verdict line removed from the scratch block while the corpus pin still names it: the
+      # pin has a line with no `no` verdict behind it.
+      grep -v '^registers-printed: no ' "$_t/docs/stic/reference-notes.md" \
+        > "$_t/docs/stic/reference-notes.md.new"
+      mv "$_t/docs/stic/reference-notes.md.new" "$_t/docs/stic/reference-notes.md"
+      _want="-- FAIL verdict-corpus-stale: registers-printed" ;;
+    ledger-second-read-nonadmissible)
+      # The one reader row re-cited to a document the closed list does not hold at all: a second read
+      # of an unreachable document is refused by name, and the token carries the row and the cite.
+      sed 's|SRC-scratch-candidate|SRC-gi-1980-catalog|' "$_t/data/stic/second-reader.json" \
+        > "$_t/data/stic/second-reader.json.new"
+      mv "$_t/data/stic/second-reader.json.new" "$_t/data/stic/second-reader.json"
+      _want="-- FAIL second-reader-stic-non-admissible: selftest-family/SRC-gi-1980-catalog" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -257,22 +299,31 @@ JSON
     _h=$(cmake -E sha256sum "$_t/$_p" | awk '{print $1}')
     printf '%s %s\n' "$_p" "$_h" >> "$_t/data/expected/source-ledger-freeze.ids"
   done
+  # The post-pin mutation: the one case whose finding IS the freeze, so its byte is added after the
+  # pin is taken and the pin is deliberately not re-taken (A3's stated exception).
+  case $_c in
+    ledger-form-stale) printf '# stale byte\n' >> "$_t/docs/stic/source-forms.md" ;;
+  esac
   cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake" \
     > "$_d/ledger.out" 2>&1
   _lrc=$?
   cmake -DROOT="$_t" -DKIND=source-candidates -P "$CHECK_DIR/records.cmake" \
     > "$_d/records.out" 2>&1
   _rrc=$?
-  cat "$_d/ledger.out" "$_d/records.out" > "$_d/out"
+  cmake -DROOT="$_t" -DKIND=second-reader-stic -P "$CHECK_DIR/records.cmake" \
+    > "$_d/second.out" 2>&1
+  _src=$?
+  cat "$_d/ledger.out" "$_d/records.out" "$_d/second.out" > "$_d/out"
   if [ "$_c" = ledger-good ]; then
-    if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && grep -q '^-- sources-ledger pass ' "$_d/out"; then
+    if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_src" -eq 0 ] \
+      && grep -q '^-- sources-ledger pass ' "$_d/out"; then
       return 0
     fi
     printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
-      "the constructed correct tree did not pass (ledger rc=$_lrc records rc=$_rrc)"
+      "the constructed correct tree did not pass (ledger rc=$_lrc records rc=$_rrc second rc=$_src)"
     return 1
   fi
-  if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ]; then
+  if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_src" -eq 0 ]; then
     printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
       "the mutated tree still passed (ledger rc=$_lrc records rc=$_rrc)"
     return 1
@@ -307,6 +358,6 @@ else
 fi
 
 [ "$rc" -eq 0 ] || exit 1
-[ -n "$sstats" ] && [ -n "$cstats" ] && [ -n "$lstats" ] || exit 1
-printf -- '-- sources pass %s %s %s sources-selftest=%s/%s\n' \
-  "$sstats" "$cstats" "$lstats" "$st_ok" "$st_total"
+[ -n "$sstats" ] && [ -n "$cstats" ] && [ -n "$lstats" ] && [ -n "$rstats" ] || exit 1
+printf -- '-- sources pass %s %s %s %s sources-selftest=%s/%s\n' \
+  "$sstats" "$cstats" "$lstats" "$rstats" "$st_ok" "$st_total"

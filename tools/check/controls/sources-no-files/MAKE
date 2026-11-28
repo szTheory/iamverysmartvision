@@ -15,3 +15,4 @@ delete docs/stic/reference-notes.md
 delete data/rights/toy-owner-image.json
 delete data/rights/toy-reference-doc.json
 delete data/rights/toy-candidate.json
+delete data/stic/second-reader.json

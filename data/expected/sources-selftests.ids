@@ -6,8 +6,16 @@
 # Plan 21-02 appends ledger-vocab-missing: the fifth case deletes one word from the scratch mapping
 # table and requires source-ledger-vocab: <word>, so a word that quietly vanishes from the table is a
 # failure rather than a W9 surface narrowed without a diff.
+# Plan 21-03 appends three more, all on the inventory 21-01 paid for and at no added charge (A2):
+# ledger-form-stale appends one byte to the scratch forms page after its pin is taken, so the freeze
+# limb refuses it by name; ledger-corpus-stale removes one `no` verdict line while the corpus pin still
+# names it; ledger-second-read-nonadmissible re-cites the scratch second-read row to a document the
+# closed list does not hold. selftests=8.
 ledger-good
 ledger-empty-ids
 ledger-empty-classes
 ledger-class-unknown
 ledger-vocab-missing
+ledger-form-stale
+ledger-corpus-stale
+ledger-second-read-nonadmissible
