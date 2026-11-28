@@ -582,3 +582,123 @@ FOUND: /tmp/g24-01.run /tmp/g24-01.mac /tmp/lin.token /tmp/mac.token /tmp/tok.de
 ```
 
 ## Self-Check: PASSED
+
+---
+
+## Addendum (after the plan closed): the portability fix, and the container gate is now GREEN
+
+This section is appended, not woven in: every line above it is the record as it stood when the plan
+closed, and rewriting those measured figures to include a later fix would make them unmeasurable from
+the commits they name. What follows is the follow-up the **Deferred Issues** section asked for.
+
+### The fix
+
+`18359769` — `fix(24-01): bound the four long-path detail writes so GCC 13 compiles present.c`
+(`tools/present/present.c`, +44/−4, one file).
+
+The four `-Werror=format-truncation` sites named above now go through one bounded writer,
+`pr_detail_lead_path(detail, cap, lead, path)`, which copies `lead` and then as much of `path` as the
+room before the terminating NUL allows — the destination's own end is the stop condition, so the copy
+cannot pass it:
+
+| Was (line at `ae6a3882`) | Now |
+|---|---|
+| `230` `snprintf(detail, cap, "cannot resolve the output directory %s", dir)` | `pr_detail_lead_path(detail, cap, "cannot resolve the output directory ", dir)` |
+| `306` `snprintf(detail, cap, "cannot open the output directory %s", t->dir_phys)` | `pr_detail_lead_path(detail, cap, "cannot open the output directory ", t->dir_phys)` |
+| `337` `snprintf(detail, cap, "cannot resolve the output directory %s", dir)` | `pr_detail_lead_path(detail, cap, "cannot resolve the output directory ", dir)` |
+| `341` `snprintf(detail, cap, "cannot stat the output directory %s", phys)` | `pr_detail_lead_path(detail, cap, "cannot stat the output directory ", phys)` |
+
+No `#pragma`, no `-Wno-format-truncation`, no widened buffer, no cast. The truncation the compiler
+warned about is real and stays reachable — a `PR_PATH_MAX` (4096) byte directory named in a
+`PR_DETAIL_MAX` (320) byte line is cut at 283 bytes after the longest lead (36 bytes) — but it is now
+impossible to get wrong by construction instead of merely unreported. Nothing else moved: the tokens,
+the three exit statuses, `PR_PATH_MAX`/`PR_DETAIL_MAX`/`PR_BYTES_MAX`/`PR_FRAMES_MAX`, the
+`O_DIRECTORY` descriptor, the `openat` create and the `fstat`/`stat` identity re-check are untouched,
+and `docs/presenting.md` and `runner/` are byte-identical (`git diff --name-only 9586a66 HEAD -- runner/`
+prints nothing).
+
+**The bytes are the same bytes.** The writer was checked against the `snprintf` it replaces, in a
+throwaway `/tmp` harness: 1500 cases over random leads (0–59 bytes) and paths (0–4095 bytes) at caps
+1, 2, 37, 40, 320 and 4096, comparing the **whole** 320-byte buffers with both pre-filled with `0x7f` —
+so a stray write past `cap` would show as a mismatch too. `cases=1500 mismatches=0`. The liveness guard
+is a stand-in built from the same source with the room clamp removed: it segfaults (rc 139) instead of
+reporting zero, so the check can fail.
+
+### The evidence, macOS first
+
+- `cmake --build --preset dev --target ivs_present` — clean, `[2/3] Linking C executable
+  tools/present/ivs-present`.
+- `ctest -R '^runner-process$'` — `1/1 Test #22: runner-process ... Passed 27.58 sec`. Run directly, the
+  tap prints `173` `ok` lines with `rc=0`, and all six presentation ids are green:
+  `present.neg.present-output-tree` (163), `present.neg.present-output-exists` (164),
+  `present.neg.present-output-extension` (165), `present.surface` (166), `present.link-closure` (167),
+  `present.d31-non-regression` (168).
+- `sh tools/check/run-controls.sh` — `controls=418/418`.
+- `sh tools/gate.sh` — `gate: PASS steps=38/38`, `gate-time total=164`, zero `-- FAIL` lines.
+- `bash tools/gate.sh` — `gate: PASS steps=38/38`, `gate-time total=174`, zero `-- FAIL` lines. The two
+  `gate: ` summary lines are **byte-identical** (`cmp` silent, 1954 bytes each), so the shell the gate
+  runs under moves only the clock.
+
+Every pinned token in the brief is unmoved on macOS: `steps=38/38 faults=238 goldens=29 prefix-files=11
+handoffs=9 rights-pinned=4/4 claims=29 provisional=28 gates=161 lines=438 controls=418`.
+
+### The second container run: green
+
+`docker tag ubuntu:24.04 ivs-gate-linux`, then `GATE_LINUX_IMAGE=ivs-gate-linux sh tools/gate-linux.sh`,
+log copied to `/tmp/gate-linux.24-01b.log` as the very next command. **rc 0**, 560 lines,
+`grep -c '^-- FAIL'` → `0`, `grep -nE 'error:|warning:'` → nothing. The five steps that failed at
+`ae6a3882` all pass, each on its own line:
+
+```
+-- c-build pass cc=GNU c-presets=2
+-- c-tests pass ctest-runs=2
+-- golden pass goldens=29 reports=31 host-dependent=3 release-only=2
+-- memmap pass literal-rows=80 views=2 dump-lines=160
+-- tests-inventory pass tests-expected=5126 tests-executed=5120 tests-skipped=6 tests-missing=0
+```
+
+The second run's summary line, verbatim:
+
+```
+gate: PASS steps=38/38 controls=418/418 api-calls=19 api-statuses=15 api-rows=61 pinned-defines=120 cc=GNU c-presets=2 fault-runs=238 core-imports=5 purity-selftest=7/7 ctest-runs=2 ci-runs=121 ci-uses=2 ci-workflows=2 ci-summary-selftest=11/11 claims=29 provisional=28 handoffs=9 cp1610-rows=74 patterns=1024 unclaimed=0 ambiguous=0 coincidences=1 agree=71 resolved=3 vectors=412 source=291 policy=121 rows-pending=0 policies-pending=0 bus-figure-pages=35 blind-files=12 second-read=12/12 scanned=740 waived=0 discrepancies=110 pending-resolvers=20 open=101 d10-items=47 exit-negative=6/6 exit-negative-derived=110/20/101 discrepancies-selftest=2/2 faults=238/238 tracked=3076 binaries-listed=0 rights-pinned=4/4 terms=9 doc-files=67 profile-keys=155 goldens=29 reports=31 host-dependent=3 release-only=2 mode=tree hygiene-files=3076 hygiene-selftest=3/3 history-commits=1 gates=161 lines=438 input-rows=31 input-policies=11 input-profile-fields=31 files=3076 listings=7 listing-words=1386 manifests=11 effective-yes=8 effective-no=3 rights=21 rights-cleared=1 literal-rows=80 views=2 dump-lines=160 prefix-files=11 archive=sha256 public-symbols=19 defined=141 hdr-alone=10/10 consumer-lines=164 cxx-link=ok pkg-selftest=22/22 records=155 fields=155 unknown-fields=48 psg-rules=21 psg-vectors=120 psg-policies=12 release-selftest=14/14 runner-files=18 cases=14 sources=17 refs-verified=0/4 sources-candidates=9 admissible=2 source-verdict-rows=9 prints-rule=0 ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9 ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1 sources-selftest=55/55 state-rows=88 state-cuts=18 tests-expected=5126 tests-executed=5120 tests-skipped=6 tests-missing=0 docs=68 claim-refs=27 stic-rules=67 stic-rows=64 video-frames=26 video-hash-ties=18 video-frame-pairs=9 tags=10 tiers=8
+```
+
+```
+gate-time total=698
+gate-linux: exit 0 (log build/gate-linux.log)
+```
+
+**The delta against macOS is now four tokens, and it was seventeen.** `diff` of the two summary lines
+split into `key=value` tokens, sorted:
+
+```
+7c7   archive=members      -> archive=sha256
+13c13 cc=AppleClang        -> cc=GNU
+24c24 core-imports=7       -> core-imports=5
+83c83 refs-verified=3/4    -> refs-verified=0/4
+```
+
+All four are the platform differences plan 24-01 already recorded and could not explain (`refs-verified`
+still needs the one question the **Deferred Issues** section asks), and all four sit on steps that PASS in
+both environments. Nothing was widened to produce this: the 13 tokens that vanished did so because the
+five steps they lived on stopped failing.
+
+### The three resources, removed
+
+Container and volume are removed by `tools/gate-linux.sh` itself (`--rm`, and the `EXIT` trap on the
+volume); the caller-owned tag was dropped explicitly. `docker rm -f ivs-gate-linux` and
+`docker volume rm ivs-gate-linux` were no-ops, `docker rmi ivs-gate-linux` untagged the image. The three
+empty-list proofs, taken after the run:
+
+```
+$ docker ps -a --filter 'name=ivs-' --format '{{.Names}}'          # (no output)
+$ docker images --format '{{.Repository}}:{{.Tag}}' | grep '^ivs-'  # (no output)
+$ docker volume ls --format '{{.Name}}' | grep '^ivs-'              # (no output)
+```
+
+### What this unblocks, and what it does not
+
+`EV-09`'s first criterion — a container-gate run whose evidence survived **and** a green limb — is now
+measurable at `18359769`: the log is preserved, the run exited 0, and `-- FAIL` is zero. The registry row
+and the flip are still plan 24-03's to land, and the `refs-verified=0/4` question above is still open, so
+this addendum claims the limb is green and claims nothing else.
