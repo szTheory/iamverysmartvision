@@ -2,7 +2,14 @@
 # Hook for kind source-candidates (ORACLE-01, D-59, GUARDRAILS-v0.5 W11): the closed source ledger.
 # Failure tokens: source-candidates-unknown-class: <id>/<class> (a class the frozen vocabulary does
 #   not hold), source-candidates-unhashed: <id>/<src> (an admissible row whose registry entry is not
-#   capture: hashed with a 64-hex sha256 and a refs/ local_path named after it).
+#   capture: hashed with a 64-hex sha256 and a refs/ local_path named after it),
+#   source-ledger-project-own: <id> (an admissible row whose src_id is a project path, so the
+#   "deciding" source is a document the engine produced), source-ledger-src-unresolved: <id> (an
+#   admissible row whose src_id resolves nowhere in data/sources.json), source-ledger-tier:
+#   <id>/<tier> (the registry's authority_tier is outside data/expected/source-deciding-tiers.ids),
+#   source-ledger-tier-vocab: <tier> (a ceiling line the authority-tag vocabulary does not hold).
+# The tier, the capture, the digest and the local_path are read from the registry and never from the
+# candidate row, so a row cannot declare its own authority.
 # Stats: sources-candidates=<n> admissible=<k>, both counted from this record file and from nowhere
 #   else: admissible = count(admissibility == admissible) is arithmetic over the ledger.
 # The registry is read once into global properties and cached, exactly as records.cmake's enum_ids
@@ -43,6 +50,29 @@ function(sc_classes out)
     set_property(GLOBAL PROPERTY "SC_CLASSES_SET" TRUE)
   endif()
   get_property(vals GLOBAL PROPERTY "SC_CLASSES")
+  set(${out} "${vals}" PARENT_SCOPE)
+endfunction()
+
+# The deciding-tier ceiling and the authority-tag vocabulary, each read once.
+function(sc_deciding_tiers out)
+  get_property(cached GLOBAL PROPERTY "SC_DECIDING_SET")
+  if(NOT cached)
+    sc_first_fields(vals "data/expected/source-deciding-tiers.ids")
+    set_property(GLOBAL PROPERTY "SC_DECIDING" "${vals}")
+    set_property(GLOBAL PROPERTY "SC_DECIDING_SET" TRUE)
+  endif()
+  get_property(vals GLOBAL PROPERTY "SC_DECIDING")
+  set(${out} "${vals}" PARENT_SCOPE)
+endfunction()
+
+function(sc_authority_tags out)
+  get_property(cached GLOBAL PROPERTY "SC_TAGS_SET")
+  if(NOT cached)
+    sc_first_fields(vals "data/expected/source-authority-tags.ids")
+    set_property(GLOBAL PROPERTY "SC_TAGS" "${vals}")
+    set_property(GLOBAL PROPERTY "SC_TAGS_SET" TRUE)
+  endif()
+  get_property(vals GLOBAL PROPERTY "SC_TAGS")
   set(${out} "${vals}" PARENT_SCOPE)
 endfunction()
 
@@ -123,8 +153,8 @@ function(hook_record id rec)
     gate_fail(source-candidates-unknown-class "${id}/${cls}")
   endif()
 
-  # (2) An admissible row must resolve to a hashed registry row at the deciding tier. Task 4 adds the
-  # project-own and the tier refusals; this commit carries what the tracer slice needs.
+  # (2) The deciding-source rules, in this order per row so the token that fires is the intended
+  # one: project-own, then unresolved, then capture/digest/local_path, then the tier.
   set(adm "")
   json_type(at "${rec}" admissibility)
   if(at STREQUAL "STRING")
@@ -139,7 +169,25 @@ function(hook_record id rec)
   if(st STREQUAL "STRING")
     string(JSON src GET "${rec}" src_id)
   endif()
+
+  # (2a) A deciding source is a document the engine did not produce. A src_id shaped like a project
+  # path is refused by MEANING here; the schema's `match src_id` also fires source-candidates-format
+  # on the same value, which is the shape refusal and not a duplicate. The row is skipped from the
+  # registry lookups, because a path is not a registry id and would only add a second, weaker reason.
+  if("${src}" MATCHES "^(docs|data|core|runner|tests|tools|cmake)/")
+    gate_fail(source-ledger-project-own "${id}")
+    return()
+  endif()
+
   sc_registry(cap sha lp tier "${src}")
+
+  # (2b) The id must resolve in the registry at all.
+  if(cap STREQUAL "" AND sha STREQUAL "" AND lp STREQUAL "" AND tier STREQUAL "")
+    gate_fail(source-ledger-src-unresolved "${id}")
+    return()
+  endif()
+
+  # (2c) A digest, a refs/ path and capture: hashed.
   set(ok TRUE)
   if(NOT cap STREQUAL "hashed")
     set(ok FALSE)
@@ -161,9 +209,27 @@ function(hook_record id rec)
   if(NOT ok)
     gate_fail(source-candidates-unhashed "${id}/${src}")
   endif()
+
+  # (2d) The tier ceiling. data/tiers.json's where_allowed admits tier4-community and cannot express
+  # D-60's ceiling, so the deciding subset is its own file. A ceiling line that is not in the
+  # authority-tag vocabulary at all is refused once, in hook_finish.
+  sc_deciding_tiers(deciding)
+  if(NOT "${tier}" IN_LIST deciding)
+    gate_fail(source-ledger-tier "${id}/${tier}")
+  endif()
 endfunction()
 
 function(hook_finish)
+  # (3) The ceiling may not name a tier the vocabulary does not hold: a ceiling file that invented a
+  # tag would refuse every real row for the wrong reason, and the toy tree would have to widen its
+  # own tag vocabulary to reach a real-tree tier.
+  sc_deciding_tiers(deciding)
+  sc_authority_tags(tags)
+  foreach(t IN LISTS deciding)
+    if(NOT "${t}" IN_LIST tags)
+      gate_fail(source-ledger-tier-vocab "${t}")
+    endif()
+  endforeach()
   gate_count(n sc-total)
   gate_count(k sc-admissible)
   gate_stat(sources-candidates "${n}")

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "note": "Known-good control tree closed source ledger, mutated by the source-ledger-independence control: three admissible rows added, one per deciding-source refusal. The toy row is kept, so the set equality stays quiet.",
+  "candidates": [
+    {
+      "id": "toy-candidate",
+      "class": "datasheet",
+      "title": "Example candidate entry",
+      "src_id": "SRC-gi-1980-catalog",
+      "admissibility": "admissible",
+      "read_disposition": "not-held",
+      "note": "Example entry for the control tree; no page was opened."
+    },
+    {
+      "id": "toy-project-candidate",
+      "class": "datasheet",
+      "title": "Example candidate whose deciding source is the project's own notes",
+      "src_id": "docs/stic/reference-notes.md",
+      "admissibility": "admissible",
+      "read_disposition": "not-held",
+      "note": "Planted by the source-ledger-independence control: a project path is a document the engine produced, so it can never be a deciding source."
+    },
+    {
+      "id": "toy-tier-candidate",
+      "class": "datasheet",
+      "title": "Example candidate whose registry tier is outside the deciding ceiling",
+      "src_id": "SRC-toy-unknown",
+      "admissibility": "admissible",
+      "read_disposition": "not-held",
+      "note": "Planted by the source-ledger-independence control: the registry row is capture: hashed with a 64-hex digest and a refs/ path, so the digest rule stays quiet and the tier is the only reason the limb refuses."
+    },
+    {
+      "id": "toy-unresolved-candidate",
+      "class": "datasheet",
+      "title": "Example candidate whose source id resolves nowhere in the registry",
+      "src_id": "SRC-toy-absent",
+      "admissibility": "admissible",
+      "read_disposition": "not-held",
+      "note": "Planted by the source-ledger-independence control: no registry row carries this id."
+    }
+  ]
+}

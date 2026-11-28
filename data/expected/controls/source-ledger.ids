@@ -8,3 +8,8 @@ source-ledger-drift
 # header, so the id set is unchanged and the record is pristine - the case the drift overlay, which
 # edits the record, cannot reach. Its FORBID refuses the record's finding and the id-extra token.
 source-ledger-freeze-ids
+# source-ledger-independence plants one admissible row per deciding-source refusal: a project
+# path (source-ledger-project-own), a registry tier outside the ceiling (source-ledger-tier), and an
+# id that resolves nowhere (source-ledger-src-unresolved). Its FORBID refuses the digest token, so
+# the tier is proved to be the stated reason, and it re-takes both pin lines.
+source-ledger-independence
