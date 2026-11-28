@@ -363,14 +363,18 @@ six source resolvers and names the D10-VID-08 packet as the only recorded resolv
      `rules.json` submitted as deciding are refused by name, and an emulator or wiki
      source is refused by its registry tier. `steps=38`, `faults=238`, `goldens=29`
      hold in both exits.
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans complete
 - [x] 22-01-PLAN.md — the read pass over the admissible set; the only committed output is `verdict.json` (wave 1)
 - [x] 22-02-PLAN.md — the blind second read, one enforced-order pass and its recorded isolation level (wave 2)
-- [ ] 22-03-PLAN.md — the exit commit: Exit A's W1′ chain or Exit B's appended resolver lines (wave 3)
+- [x] 22-03-PLAN.md — the exit commit: the appended resolver lines, the appended verdict section, the `VID-09` acceptance and its registry rows (wave 3)
+**Exit**: exit B — the list is closed, nothing was decided. `admissible=2` and `prints-rule=0` are printed by the `sources` step from `data/sources/candidates.json` and `data/sources/verdict.json`; `W13`'s retarget enumeration is the empty set and no placeholder list is committed.
 **Tier ceiling**: Exit B none; Exit A at most one claim, `source-expectation`,
 standing computed by D-50. Nothing reaches `measured-hardware`.
 **Cost**: 0.310 hosted cpu-s against the 21 allowance, priced at the more expensive
-exit.
+exit. The boundary checkpoint (`4f57439`) recorded `reprice` at 2.27 charged against
+21 and required the next phase to price from there; the three plans price 0.31 + 0.31 +
+0.04 = 0.66, which is 29.1 percent of that repriced allowance and 2.13 times the
+frozen 0.310 line this entry still prints.
 
 ### Phase 23: A Way to Look
 
