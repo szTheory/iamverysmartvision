@@ -875,3 +875,10 @@ source-verdict-partial-upgrade mutant ledger-verdict-partial-upgrade VID-09
 source-verdict-format mutant ledger-verdict-format VID-09
 source-verdict-prints-rule mutant verdict-prints-rule-stat VID-09
 source-verdict-second-read control source-verdict-second-read VID-09
+# The phase-22 code review (REVIEW.md CR-01) appends two rows under ONE new gate name, one per
+# direction of the new comparison, each naming the in-step case of data/expected/sources-selftests.ids
+# that fails for that token's own reason: an `admissible` + `read-allowed-local-cache` candidate may
+# not be recorded `not-read` (the free pass through every join), and a candidate the list cannot read
+# may not carry a reading row.
+source-verdict-candidate-disposition mutant ledger-verdict-not-read-admissible VID-09
+source-verdict-candidate-disposition mutant ledger-verdict-read-unreachable VID-09

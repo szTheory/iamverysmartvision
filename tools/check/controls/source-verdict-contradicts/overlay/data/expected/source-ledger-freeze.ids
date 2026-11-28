@@ -9,7 +9,7 @@
 # overlay edits none of data/sources/verdict.json, data/expected/source-verdict-rows.ids or
 # data/stic/second-reader.json. A copy that named seven would refuse 7/8 for a path it never
 # touched, and source-ledger-independence's bare FORBID token turns that into a red control.
-data/sources/candidates.json c7c3b6856b1bd3b3f0cd6b8c01cda95679d3c47fc2436dc932d92b0b9f8443d6
+data/sources/candidates.json ea31bd9c83478912b383a178436db6c7a2e4643ec72dc866184d4c8b5dcfecd9
 data/expected/source-candidates.ids b774cbf3e0880c539c15fa28386af9b0541e72081e420e1d5467ab1fdc1739cc
 docs/stic/source-forms.md 674246ee3ed4b3426252dcbcbb92c4fa0ac53fc8b5c3f3b60d8a071ae49959d7
 data/expected/source-deciding-tiers.ids 5fe4bb368af75fc3ce1298747fc5585f551670590121b192482f7270e59cca07

@@ -6,7 +6,7 @@ one per basis the positive run needs: a part on a `partial` key (accepted), `not
 
 ## Forms
 
-ledger-sha256: c7c3b6856b1bd3b3f0cd6b8c01cda95679d3c47fc2436dc932d92b0b9f8443d6
+ledger-sha256: ea31bd9c83478912b383a178436db6c7a2e4643ec72dc866184d4c8b5dcfecd9
 toy-candidate: backtab-format-printed basis=prints-part pages=1 accept=toy-field-layout reject=toy-address-only
 toy-candidate: registers-printed basis=not-printed pages=1 accept=toy-still-absent reject=toy-address-appears
 toy-candidate: rows-per-frame-printed basis=unread pages=1 accept=toy-frame-line-count reject=toy-card-rows-only

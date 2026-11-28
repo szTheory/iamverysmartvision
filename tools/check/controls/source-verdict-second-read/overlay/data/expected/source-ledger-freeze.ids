@@ -7,9 +7,9 @@
 # edits the frozen list, so each stand-in leaves exactly one of these lines stale. Every control that
 # replaces this file wholesale carries all eight lines, and its three 22-01 lines are the three below
 # byte for byte, because none of those overlays edits any of the three.
-data/sources/candidates.json c7c3b6856b1bd3b3f0cd6b8c01cda95679d3c47fc2436dc932d92b0b9f8443d6
+data/sources/candidates.json ea31bd9c83478912b383a178436db6c7a2e4643ec72dc866184d4c8b5dcfecd9
 data/expected/source-candidates.ids b774cbf3e0880c539c15fa28386af9b0541e72081e420e1d5467ab1fdc1739cc
-docs/stic/source-forms.md c9e524506f79a96905c96d9cb9d4ee574439d27ac839f34d03865fe85bb7888e
+docs/stic/source-forms.md 66e329d3462447b75212acb6fefbb869e543b3681174bb33c26015be1267ed1e
 data/expected/source-deciding-tiers.ids 5fe4bb368af75fc3ce1298747fc5585f551670590121b192482f7270e59cca07
 data/expected/source-classes.ids 5bae197f84be95d08ca0f68df192ca5485e24f4707b9dea848eccf3df830e8be
 data/sources/verdict.json 1b69dc48c54fa92556daf1db9a42788db1683a5036bc85905e018fa240e993b3

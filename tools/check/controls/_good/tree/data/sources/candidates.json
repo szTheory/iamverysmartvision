@@ -8,7 +8,7 @@
       "title": "Example candidate entry",
       "src_id": "SRC-gi-1980-catalog",
       "admissibility": "admissible",
-      "read_disposition": "not-held",
+      "read_disposition": "read-allowed-local-cache",
       "note": "Example entry for the control tree; no page was opened."
     }
   ]
