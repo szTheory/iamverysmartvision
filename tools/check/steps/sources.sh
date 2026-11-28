@@ -117,6 +117,28 @@ cat "$tmp/unknown"
 # are run on it - never this step, which would recurse. The case names come from
 # data/expected/sources-selftests.ids, so the inventory and the harness cannot disagree: a name this
 # step does not implement is refused by name (sources-selftest-missing).
+# Write a scratch verdict record from one or two row lines (each a JSON object, no trailing comma).
+# The record is written by a writer rather than by a here-document per case because the cases below
+# change one cell at a time: a row is a shell string, and the writer owns the envelope so no case can
+# change the top level by accident and be refused for a reason it did not mean.
+_verdict_write() {
+  _vt=$1
+  _vr1=$2
+  _vr2=$3
+  {
+    printf '{\n'
+    printf '  "schema_version": 1,\n'
+    printf '  "note": "Selftest verdict fixture; no page was opened.",\n'
+    printf '  "read_date": "2026-11-28",\n'
+    printf '  "verdicts": [\n'
+    printf '    %s' "$_vr1"
+    if [ -n "$_vr2" ]; then
+      printf ',\n    %s' "$_vr2"
+    fi
+    printf '\n  ]\n}\n'
+  } > "$_vt/data/sources/verdict.json"
+}
+
 selftest_case() {
   _c=$1
   _d="$tmp/self/$_c"
@@ -132,16 +154,25 @@ selftest_case() {
     "authority_tier": "tier1-primary-doc" }
 ] }
 JSON
+  # TWO candidates: the admissible one the deciding-source rules exercise, and an unreachable one the
+  # verdict record needs. A one-row ledger cannot show both directions of the verdict record's id-set
+  # equality -- deleting the only record row empties the record (source-verdict-empty) instead of
+  # leaving a frozen line with no row -- so the second row is what makes ledger-verdict-id-missing a
+  # check rather than an empty-record case. It is `unreachable`, so the deciding-source rules and the
+  # admissible count are unmoved.
   cat > "$_t/data/sources/candidates.json" <<'JSON'
 { "schema_version": 1,
   "note": "Selftest ledger fixture; no page was opened.",
   "candidates": [
     { "id": "scratch-candidate", "class": "datasheet", "title": "Selftest candidate document",
       "src_id": "SRC-scratch-candidate", "admissibility": "admissible",
+      "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." },
+    { "id": "scratch-second", "class": "datasheet", "title": "Selftest second candidate document",
+      "src_id": "SRC-scratch-second", "admissibility": "unreachable",
       "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." }
   ] }
 JSON
-  printf 'scratch-candidate SRC-scratch-candidate admissible\n' \
+  printf 'scratch-candidate SRC-scratch-candidate admissible\nscratch-second SRC-scratch-second unreachable\n' \
     > "$_t/data/expected/source-candidates.ids"
   # The rights row and its inventory line, because the join 21-02 landed in sources-ledger.cmake is
   # the first limb that reads data/rights/: without them ledger-good refuses
@@ -157,7 +188,16 @@ JSON
   "tokens": [],
   "note": "Selftest fixture row, written before any page is opened; owner-local-only because no rights review was performed, and nothing was taken." }
 JSON
-  printf 'scratch-candidate\n' > "$_t/data/expected/rights.ids"
+  cat > "$_t/data/rights/scratch-second.json" <<'JSON'
+{ "id": "scratch-second",
+  "item": "a selftest second candidate document",
+  "disposition": "owner-local-only",
+  "source": "SRC-scratch-second",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Selftest fixture row, written before any page is opened; owner-local-only because no rights review was performed, and nothing was taken." }
+JSON
+  printf 'scratch-candidate\nscratch-second\n' > "$_t/data/expected/rights.ids"
   # The ledger page the disposition-word limb reads: all seven W11.3 words, so ledger-good passes and
   # ledger-vocab-missing has exactly one word to delete.
   cat > "$_t/docs/stic/source-ledger.md" <<'MD'
@@ -202,6 +242,9 @@ Read the form before the page that would answer it.
 
 No page text and no verdict.
 MD
+  # Three answers on three keys, one per verdict the joins distinguish: `no` (the corpus and the
+  # not-printed basis), `yes` (the rule's basis) and `partial` (the near-miss a rule may never be
+  # upgraded from). The `partial` line is what makes ledger-verdict-partial-upgrade reachable.
   cat > "$_t/docs/stic/reference-notes.md" <<'MD'
 # Selftest reference notes
 
@@ -209,6 +252,7 @@ MD
 
 registers-printed: no (pdf 1)
 rows-per-frame-printed: yes (pdf 1)
+backtab-format-printed: partial (pdf 1)
 
 ## Sources and method
 
@@ -233,24 +277,14 @@ JSON
   printf 'selftest-family\n' > "$_t/data/expected/stic-second-read-rows.ids"
   # The read-disposition record and its two-column frozen copy (22-01, VID-09). Both are needed by the
   # constructed correct tree: the verdict id-set limb refuses an absent record or an absent copy by
-  # name, so without them every case below would fail for a reason it did not mean to change. The one
-  # row is `not-printed` on the scratch block's one `no` key, and every reading field it does not use
-  # is `-`, which is what the kind requires of a reading row.
-  cat > "$_t/data/sources/verdict.json" <<'JSON'
-{ "schema_version": 1,
-  "note": "Selftest verdict fixture; no page was opened.",
-  "read_date": "2026-11-28",
-  "verdicts": [
-    { "id": "scratch-candidate",
-      "src_id": "SRC-scratch-candidate",
-      "question": "registers-printed",
-      "disposition": "not-printed",
-      "pdf_page": "pdf 1",
-      "paraphrase": "-",
-      "second_read": "-" }
-  ] }
-JSON
-  printf 'scratch-candidate not-printed\n' > "$_t/data/expected/source-verdict-rows.ids"
+  # name, so without them every case below would fail for a reason it did not mean to change. The two
+  # rows are one reading row (`not-printed` on the block's one `no` key, every unused field `-`) and
+  # one `not-read` row, so both shapes the kind distinguishes are present in the base tree.
+  _vr_cand='{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "registers-printed", "disposition": "not-printed", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }'
+  _vr_second='{ "id": "scratch-second", "src_id": "SRC-scratch-second", "question": "-", "disposition": "not-read", "pdf_page": "-", "paraphrase": "-", "second_read": "-" }'
+  _verdict_write "$_t" "$_vr_cand" "$_vr_second"
+  printf 'scratch-candidate not-printed\nscratch-second not-read\n' \
+    > "$_t/data/expected/source-verdict-rows.ids"
   cat > "$_t/data/expected/source-classes.ids" <<'IDS'
 application-note
 datasheet
@@ -464,6 +498,106 @@ JSON
       # what a literal in place of the arithmetic produces. The scratch tree holds one admissible row,
       # so 99 is a number it cannot hold whatever else changes.
       _want="-- FAIL sources-stat-underived: admissible (printed 99, ledger 1)" ;;
+    ledger-second-read-stale)
+      # Nothing to change here: the second-read instance is mutated AFTER the pin is re-taken below, so
+      # the pin is stale by exactly the byte this case adds (the A3 exception shape ledger-form-stale
+      # uses). This is the stand-in for the third path 22-01 added to the pin set.
+      _want="-- FAIL source-ledger-freeze-stale: data/stic/second-reader.json" ;;
+    ledger-verdict-empty)
+      # The record emptied: the equality of two empty sets must not pass as agreement, so the limb
+      # refuses the absence by name.
+      : > "$_t/data/sources/verdict.json"
+      _want="-- FAIL source-verdict-empty: data/sources/verdict.json" ;;
+    ledger-verdict-id-missing)
+      # One record row deleted while its frozen line stays: the direction the frozen copy covers.
+      _verdict_write "$_t" "$_vr_cand" ""
+      _want="-- FAIL source-verdict-id-missing: scratch-second" ;;
+    ledger-verdict-id-extra)
+      # The mirrored direction: the frozen line removed while the record row stays. One line out of a
+      # two-file equality, which is the same limb as a record row added with no frozen line -- the limb
+      # sees the two sets and not which file moved.
+      printf 'scratch-candidate not-printed\n' > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL source-verdict-id-extra: scratch-second" ;;
+    ledger-verdict-disposition-mismatch)
+      # One cell moved in the record only. `prints-other-part` on a `no` key is a legal pair, so the
+      # contradiction join is quiet and the column equality is the only reason.
+      sed 's|"disposition": "not-printed"|"disposition": "prints-other-part"|' \
+        "$_t/data/sources/verdict.json" > "$_t/data/sources/verdict.json.new"
+      mv "$_t/data/sources/verdict.json.new" "$_t/data/sources/verdict.json"
+      _want="-- FAIL source-verdict-disposition-mismatch: scratch-candidate" ;;
+    ledger-verdict-candidate)
+      # A record row for a slug the closed list does not hold, with its frozen line so the id sets stay
+      # equal: the candidate join is the only reason.
+      _verdict_write "$_t" "$_vr_cand" \
+        '{ "id": "scratch-not-a-candidate", "src_id": "SRC-gi-1980-catalog", "question": "-", "disposition": "not-read", "pdf_page": "-", "paraphrase": "-", "second_read": "-" }'
+      printf 'scratch-candidate not-printed\nscratch-not-a-candidate not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL source-verdict-candidate: scratch-not-a-candidate" ;;
+    ledger-verdict-question)
+      # A key the committed block does not carry: the join would have nothing to answer.
+      sed 's|"question": "registers-printed"|"question": "not-a-question-key"|' \
+        "$_t/data/sources/verdict.json" > "$_t/data/sources/verdict.json.new"
+      mv "$_t/data/sources/verdict.json.new" "$_t/data/sources/verdict.json"
+      _want="-- FAIL source-verdict-question: scratch-candidate/not-a-question-key" ;;
+    ledger-verdict-contradicts)
+      # A `not-printed` row on the block's `yes` key: the answer cannot support the disposition.
+      sed 's|"question": "registers-printed"|"question": "rows-per-frame-printed"|' \
+        "$_t/data/sources/verdict.json" > "$_t/data/sources/verdict.json.new"
+      mv "$_t/data/sources/verdict.json.new" "$_t/data/sources/verdict.json"
+      _want="-- FAIL source-verdict-contradicts-record: scratch-candidate/rows-per-frame-printed" ;;
+    ledger-verdict-partial-upgrade)
+      # A `prints-rule` row on the block's `partial` key: a partial is never upgraded to a rule. The
+      # frozen copy moves with the record so the column equality stays quiet.
+      _verdict_write "$_t" \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "backtab-format-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }' \
+        "$_vr_second"
+      printf 'scratch-candidate prints-rule\nscratch-second not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL source-verdict-partial-upgrade: scratch-candidate/backtab-format-printed" ;;
+    ledger-verdict-paraphrase-words)
+      # A paraphrase over the frozen 40-word bound. This branch is reachable ONLY here: every real row
+      # of this phase carries `-`, so the bound is proved on a constructed row and not on emptiness.
+      _p41=$(awk 'BEGIN { printf "one"; for (i = 2; i <= 41; i++) printf " word%d", i }')
+      _verdict_write "$_t" \
+        "{ \"id\": \"scratch-candidate\", \"src_id\": \"SRC-scratch-candidate\", \"question\": \"registers-printed\", \"disposition\": \"not-printed\", \"pdf_page\": \"pdf 1\", \"paraphrase\": \"$_p41\", \"second_read\": \"-\" }" \
+        "$_vr_second"
+      _want="-- FAIL source-verdict-paraphrase: scratch-candidate" ;;
+    ledger-verdict-paraphrase-quote)
+      # A quotation mark in the paraphrase: the other half of the same bound, a different detail. The
+      # row is short, so only the mark can be the reason.
+      _verdict_write "$_t" \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "registers-printed", "disposition": "not-printed", "pdf_page": "pdf 1", "paraphrase": "a paraphrase with a \" mark", "second_read": "-" }' \
+        "$_vr_second"
+      _want="-- FAIL source-verdict-paraphrase: scratch-candidate" ;;
+    ledger-verdict-format)
+      # A `not-read` row carrying a page number: a row that was never read has no page, refused by
+      # field. The frozen copy moves with it so the column equality is quiet.
+      _verdict_write "$_t" \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "-", "disposition": "not-read", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }' \
+        "$_vr_second"
+      printf 'scratch-candidate not-read\nscratch-second not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL source-verdict-format: scratch-candidate/pdf_page" ;;
+    verdict-prints-rule-stat)
+      # The constructed CORRECT example for the new count: one `prints-rule` row on the block's `yes`
+      # key, so sources-stats.cmake derives prints-rule=1 and PASSES. This is the proof that the count
+      # is not pinned at zero by construction; the pass branch below requires both the pass and the
+      # value, so a count that silently stopped counting cannot satisfy it.
+      _verdict_write "$_t" \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "rows-per-frame-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }' \
+        "$_vr_second"
+      printf 'scratch-candidate prints-rule\nscratch-second not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="" ;;
+    verdict-stat-underived)
+      # The same tree, with the kind's line doctored in the stats block below to a value the record
+      # does not hold: the shape a literal in place of the arithmetic produces, on the new count.
+      _verdict_write "$_t" \
+        '{ "id": "scratch-candidate", "src_id": "SRC-scratch-candidate", "question": "rows-per-frame-printed", "disposition": "prints-rule", "pdf_page": "pdf 1", "paraphrase": "-", "second_read": "-" }' \
+        "$_vr_second"
+      printf 'scratch-candidate prints-rule\nscratch-second not-read\n' \
+        > "$_t/data/expected/source-verdict-rows.ids"
+      _want="-- FAIL sources-stat-underived: prints-rule (printed 9, ledger 1)" ;;
     ledger-second-read-bad-pdf)
       # The reader row's page field is not the `pdf <n>` form the schema cannot express, so the hook
       # must refuse it by name.
@@ -523,6 +657,11 @@ JSON
       grep -v '^trade-press-teardown$' "$_t/data/expected/source-classes.ids" \
         > "$_t/data/expected/source-classes.ids.new"
       mv "$_t/data/expected/source-classes.ids.new" "$_t/data/expected/source-classes.ids" ;;
+    ledger-second-read-stale)
+      # The third path 22-01 added to the pin, proved live rather than assumed: one byte appended to
+      # the second-read instance AFTER its pin is taken, so the freeze limb refuses that path by name
+      # and a `verdict` cell flipped without re-taking the line is a finding and not an invisible edit.
+      printf '# stale byte\n' >> "$_t/data/stic/second-reader.json" ;;
   esac
   cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake" \
     > "$_d/ledger.out" 2>&1
@@ -544,11 +683,15 @@ JSON
   # refused for its own reason and not for a tree it did not mean to change.
   _stc=0
   case $_c in
-    ledger-good|ledger-stat-missing|ledger-stat-underived)
+    ledger-good|ledger-stat-missing|ledger-stat-underived|verdict-prints-rule-stat|verdict-stat-underived)
+      # Both kinds' output, concatenated, because sources-stats.cmake reads one inner pass line per
+      # kind: a file holding only the candidate line would refuse both verdict tokens as missing.
       cat "$_d/records.out" "$_d/verdict.out" > "$_d/cand.out"
       case $_c in
         ledger-stat-missing) sed 's/ admissible=[0-9][0-9]*//' "$_d/cand.out" > "$_d/cand.new" ;;
         ledger-stat-underived) sed 's/ admissible=[0-9][0-9]*/ admissible=99/' "$_d/cand.out" \
+          > "$_d/cand.new" ;;
+        verdict-stat-underived) sed 's/ prints-rule=[0-9][0-9]*/ prints-rule=9/' "$_d/cand.out" \
           > "$_d/cand.new" ;;
       esac
       [ -f "$_d/cand.new" ] && mv "$_d/cand.new" "$_d/cand.out"
@@ -560,15 +703,25 @@ JSON
   esac
   cat "$_d/ledger.out" "$_d/records.out" "$_d/verdict.out" "$_d/second.out" "$_d/stats.out" \
     > "$_d/out"
-  if [ "$_c" = ledger-good ]; then
+  case $_c in
+    ledger-good|verdict-prints-rule-stat)
     if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_vrc" -eq 0 ] && [ "$_src" -eq 0 ] \
       && [ "$_stc" -eq 0 ] && grep -q '^-- sources-ledger pass ' "$_d/out"; then
+      # verdict-prints-rule-stat is the constructed correct example for the NEW count: passing is not
+      # enough, the derived number must be the one the tree holds.
+      if [ "$_c" = verdict-prints-rule-stat ] \
+        && ! grep -q -E '^-- sources-stats pass .*prints-rule=1' "$_d/out"; then
+        printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
+          "the derived prints-rule count was not 1 on a tree holding one"
+        return 1
+      fi
       return 0
     fi
     printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
       "the constructed correct tree did not pass (ledger rc=$_lrc records rc=$_rrc verdict rc=$_vrc second rc=$_src)"
     return 1
-  fi
+    ;;
+  esac
   if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_vrc" -eq 0 ] && [ "$_src" -eq 0 ] \
     && [ "$_stc" -eq 0 ]; then
     printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \

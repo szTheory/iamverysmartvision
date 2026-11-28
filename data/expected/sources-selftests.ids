@@ -35,7 +35,22 @@
 # by tools/check/sources-stats.cmake, which is the file the step prints its two counts from.
 # SECURITY.md F-05 (REVIEW L-06) appends ledger-vocab-denotation: `read-decides` is re-pointed at
 # `held-unread`'s pair, both values stay inside the closed vocabularies and the word is still present,
-# so source-ledger-vocab-denotation is the only reason the limb refuses. selftests=31.
+# so source-ledger-vocab-denotation is the only reason the limb refuses.
+# Plan 22-01 appends fourteen more, on the same inventory and at no new directory (A2: the unit is the
+# inventory the harness reads, not the case). Twelve prove a token this plan added, each failing for
+# its own stated reason on a tree the harness builds itself: ledger-verdict-empty,
+# ledger-verdict-id-missing and ledger-verdict-id-extra (the empty guard and the two directions of the
+# record's id-set equality), ledger-verdict-disposition-mismatch (the frozen copy's second column),
+# ledger-verdict-candidate (the candidate join), ledger-verdict-question (the question join),
+# ledger-verdict-contradicts and ledger-verdict-partial-upgrade (the two contradiction directions),
+# ledger-verdict-paraphrase-words and ledger-verdict-paraphrase-quote (the frozen bound's two halves,
+# reachable only on constructed rows because every real row carries `-`), ledger-verdict-format (a
+# `not-read` row carrying a page) and ledger-second-read-stale (one byte appended to the third new pin
+# path after its pin is taken). The other two are the count's two limbs: verdict-prints-rule-stat is
+# the constructed CORRECT example -- one `prints-rule` row, so sources-stats.cmake derives
+# prints-rule=1 and passes, which is the proof the count is not pinned at zero by construction -- and
+# verdict-stat-underived doctors that same line to prints-rule=9 on a tree holding one, which is the
+# shape a literal in place of the arithmetic produces. selftests=45.
 ledger-good
 ledger-empty-ids
 ledger-empty-classes
@@ -67,3 +82,17 @@ ledger-class-vocab-stale
 ledger-stat-missing
 ledger-stat-underived
 ledger-vocab-denotation
+ledger-verdict-empty
+ledger-verdict-id-missing
+ledger-verdict-id-extra
+ledger-verdict-disposition-mismatch
+ledger-verdict-candidate
+ledger-verdict-question
+ledger-verdict-contradicts
+ledger-verdict-partial-upgrade
+ledger-verdict-paraphrase-words
+ledger-verdict-paraphrase-quote
+ledger-verdict-format
+ledger-second-read-stale
+verdict-prints-rule-stat
+verdict-stat-underived
