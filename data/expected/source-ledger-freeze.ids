@@ -14,8 +14,20 @@
 # deciding-tier ceiling and the document-class vocabulary are policy files the ledger machine reads as
 # authority inputs, and both were mutable with every limb green. The denominator is still the named
 # set in tools/check/sources-ledger.cmake, so a deleted line reads 4/5, never 4/4.
+# Plan 22-01 (VID-09, W14) widened the set from five paths to EIGHT and named three more for three
+# reasons: data/sources/verdict.json and data/expected/source-verdict-rows.ids are the two files the
+# printed pair is counted from (source-verdict-rows and prints-rule are derived from the first and
+# compared to the second's column), and data/stic/second-reader.json is the authority input the
+# second-read join refuses a `prints-rule` on -- a row at `resolved` blocks the rule for that field,
+# so freezing it here pins that authority before the join exists. The denominator is still the named
+# set in tools/check/sources-ledger.cmake, so a deleted line reads 7/8, never 7/7. A control overlay
+# that replaces this file wholesale must name all eight paths: a copy that named seven refuses 7/8 for
+# a path it never touched.
 data/sources/candidates.json 44bb3516f8de6e62a5d5e2acf86b286baaea1d75c36094e159befec22a1cf597
 data/expected/source-candidates.ids 3aa1b104b9a9e6e427eeec2e692e1451d093632e42e1925fa6745d0a591f5fdc
 docs/stic/source-forms.md 9ca67025f5bef0c9d48e2278154cb728332da693de562bf9954751e5d0c8dc9d
 data/expected/source-deciding-tiers.ids ca2d826b80be5f0db469c31ea5befcadde6d052dee2735ace176ccbff4e9a16e
 data/expected/source-classes.ids 4372893bb8c416a7462948da2522da032ee18eb629709f899e95231fc46b2ba4
+data/sources/verdict.json 23836d7157b8d06b90cd1b93fac6784d995124b8b4552699b73deaa12f2f3eb5
+data/expected/source-verdict-rows.ids f81d56cdefa6a830f9f31bf988b17687648c28138c118e45392b5b9f1f0d8ae8
+data/stic/second-reader.json ea1128c6166a4a0e0ee494e561707b4b50d2e7db491bf5ae078355ee155f7d93

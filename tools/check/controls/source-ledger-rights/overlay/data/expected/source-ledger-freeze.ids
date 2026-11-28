@@ -4,8 +4,16 @@
 # quiet. A two-line pin dropped docs/stic/source-forms.md and made the freeze limb refuse the tree for
 # a reason the control does not name; the third line is what M-01 restored. Five paths, the same
 # denominator as tools/check/sources-ledger.cmake names.
+# 22-01 widened the denominator to eight paths; this copy names every path the script requires,
+# and its three 22-01 lines are the good tree's own toy pin lines byte for byte, because this
+# overlay edits none of data/sources/verdict.json, data/expected/source-verdict-rows.ids or
+# data/stic/second-reader.json. A copy that named seven would refuse 7/8 for a path it never
+# touched, and source-ledger-independence's bare FORBID token turns that into a red control.
 data/sources/candidates.json 99d95050b5e9209fe5ea55d53e07a708f21d538230327e1f2838f545418f9c80
 data/expected/source-candidates.ids ff1a9283474becd2d7fb14c251e0d2d1987c8633f03b89673a5ceeafe2c606ac
 docs/stic/source-forms.md 5f338ada382ca840ffacf57027fd55e7597628aaab75caa136e9ff523b3b8afb
 data/expected/source-deciding-tiers.ids 5fe4bb368af75fc3ce1298747fc5585f551670590121b192482f7270e59cca07
 data/expected/source-classes.ids 5bae197f84be95d08ca0f68df192ca5485e24f4707b9dea848eccf3df830e8be
+data/sources/verdict.json 7b9623f7d37467376f0c6a376ae91fd49d1751d23d4196c559b4220848962e08
+data/expected/source-verdict-rows.ids 311e03cdf9f75c4d91459720b4384f1bc99e63f5604aba7b48951a1a88872a18
+data/stic/second-reader.json f5e0cadff9527121496027f60365dc309f4983656369b2f5df25f8ea3c6a665f

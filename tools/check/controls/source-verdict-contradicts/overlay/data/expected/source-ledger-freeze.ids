@@ -4,8 +4,16 @@
 # pin is a different question from whether the file's `ledger-sha256` line names the ledger digest.
 # The security audit (SECURITY.md F-01, F-04) widened the denominator to five paths; this overlay edits
 # neither the ceiling nor the class vocabulary, so those two lines are the good tree's.
+# 22-01 widened the denominator to eight paths; this copy names every path the script requires,
+# and its three 22-01 lines are the good tree's own toy pin lines byte for byte, because this
+# overlay edits none of data/sources/verdict.json, data/expected/source-verdict-rows.ids or
+# data/stic/second-reader.json. A copy that named seven would refuse 7/8 for a path it never
+# touched, and source-ledger-independence's bare FORBID token turns that into a red control.
 data/sources/candidates.json c7c3b6856b1bd3b3f0cd6b8c01cda95679d3c47fc2436dc932d92b0b9f8443d6
 data/expected/source-candidates.ids b774cbf3e0880c539c15fa28386af9b0541e72081e420e1d5467ab1fdc1739cc
 docs/stic/source-forms.md 674246ee3ed4b3426252dcbcbb92c4fa0ac53fc8b5c3f3b60d8a071ae49959d7
 data/expected/source-deciding-tiers.ids 5fe4bb368af75fc3ce1298747fc5585f551670590121b192482f7270e59cca07
 data/expected/source-classes.ids 5bae197f84be95d08ca0f68df192ca5485e24f4707b9dea848eccf3df830e8be
+data/sources/verdict.json 7b9623f7d37467376f0c6a376ae91fd49d1751d23d4196c559b4220848962e08
+data/expected/source-verdict-rows.ids 311e03cdf9f75c4d91459720b4384f1bc99e63f5604aba7b48951a1a88872a18
+data/stic/second-reader.json f5e0cadff9527121496027f60365dc309f4983656369b2f5df25f8ea3c6a665f
