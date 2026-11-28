@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "note": "Stand-in for the read-disposition record: ONE row, for a slug the closed list does not hold, claiming the rule against a committed `no`, carrying a paraphrase over the frozen bound, and citing a second-read row that exists. Five independent reasons to refuse and two findings that must stay quiet.",
+  "read_date": "2026-11-28",
+  "verdicts": [
+    {
+      "id": "toy-extra",
+      "src_id": "SRC-gi-1980-catalog",
+      "question": "registers-printed",
+      "disposition": "prints-rule",
+      "pdf_page": "pdf 1",
+      "paraphrase": "the overlay writes one forty one word paraphrase so that the frozen bound on this column is reached and refused by name rather than silently accepted as page text which is what the bound exists to prevent in every tracked path",
+      "second_read": "toy-family"
+    }
+  ]
+}

@@ -5,7 +5,16 @@
 # earlier milestone read for these questions).
 # Failure tokens: source-verdict-format: <id>/<field> (a page field outside the `pdf <n>[, <n>...]`
 #   form, a `not-read` row carrying anything but `-` in its four reading fields, or a reading row
-#   carrying `-` where a question and a page are required).
+#   carrying `-` where a question and a page are required), source-verdict-paraphrase: <id> (a
+#   paraphrase over the frozen 40-word bound, or carrying a quotation mark of either kind).
+# The paraphrase bound is the phase's page-text guard: a paraphrase is the only column that could
+# carry page text into a tracked path, so it is bounded at 40 whitespace-separated words and refuses
+# a `"` and any non-ASCII byte (a curly quotation mark of either kind is outside ASCII, which is why
+# the ban needs no non-ASCII literal in this file). EVERY REAL ROW of this phase carries `-` in that
+# column -- a `not-read` row has nothing to paraphrase and a `not-printed` row has nothing that was
+# printed -- so this branch is reached only by the constructed rows the in-step harness builds, and
+# the bound is proved on those and not on the real tree. That is stated here so a reader knows the
+# real rows do not exercise it: a bound exercised only by emptiness is a check that cannot fail.
 # Stats: source-verdict-rows=<n> (rows in this record file and nowhere else), prints-rule=<k>
 #   (count(disposition == prints-rule), arithmetic over this file).
 # The `pdf <n>` form is checked here and not in the schema, because the DSL splits a directive on
@@ -41,6 +50,28 @@ function(hook_record id rec)
   json_type(st "${rec}" second_read)
   if(st STREQUAL "STRING")
     string(JSON second_read GET "${rec}" second_read)
+  endif()
+
+  # The page-text guard runs BEFORE any other shape rule on this field, which is the only order in
+  # which it can fire (the phase-21 lesson from source-form-words): a paraphrase that satisfies a
+  # shape rule could otherwise be refused for the shape and never for being page text.
+  if(NOT paraphrase STREQUAL "-")
+    set(quotes "")
+    string(FIND "${paraphrase}" "\"" qq)
+    if(qq GREATER -1)
+      set(quotes "quotation-mark")
+    elseif(NOT "${paraphrase}" MATCHES "^[ -~]*$")
+      set(quotes "non-ascii-quotation-mark")
+    endif()
+    if(NOT quotes STREQUAL "")
+      gate_fail(source-verdict-paraphrase "${id}")
+    else()
+      string(REGEX REPLACE "[ \t]+" ";" pwords "${paraphrase}")
+      list(LENGTH pwords npw)
+      if(npw GREATER 40)
+        gate_fail(source-verdict-paraphrase "${id}")
+      endif()
+    endif()
   endif()
 
   # A row that was never read carries `-` in every reading field: there is no question it answered,

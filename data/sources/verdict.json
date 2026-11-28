@@ -1,8 +1,17 @@
 {
   "schema_version": 1,
-  "note": "The read-disposition record for the closed candidate list (VID-09, GUARDRAILS-v0.5 W14). One row per candidate, exactly seven keys and no eighth. This is a RECORD pass over committed evidence and not a read: no page was opened by the phase that wrote it, and every row's disposition is either not-read (a document the closed list never reached) or not-printed (a document whose pages an earlier milestone read for these questions and whose answers are committed in docs/stic/reference-notes.md). The paraphrase column is '-' on every real row because nothing was paraphrased, and the record carries no page text, page image, scan or OCR dump anywhere.",
+  "note": "The read-disposition record for the closed candidate list (VID-09, GUARDRAILS-v0.5 W14). One row per candidate, exactly seven keys and no eighth. This is a RECORD pass over committed evidence and not a read: no page was opened by the phase that wrote it, and every row's disposition is either not-read (a document the closed list never reached, so nothing was read and nothing decides) or not-printed (a document whose pages an earlier milestone read for these questions and whose answers are committed in docs/stic/reference-notes.md). The seven not-read rows are the seven candidates the list cannot reach; the two not-printed rows are the two General Instrument catalogs, the only admissible candidates, and each cites the committed lines' own pages. The paraphrase column is '-' on every row because nothing was paraphrased, and the record carries no page text, page image, scan or OCR dump anywhere. The negative this record states is bounded to the five populated document classes: trade-press-teardown has no candidate at all (kill condition K1, PROJECT.md D-66), so no row here speaks for it.",
   "read_date": "2026-11-28",
   "verdicts": [
+    {
+      "id": "ay-3-8910-datasheet",
+      "src_id": "SRC-ay-3-8910-datasheet",
+      "question": "-",
+      "disposition": "not-read",
+      "pdf_page": "-",
+      "paraphrase": "-",
+      "second_read": "-"
+    },
     {
       "id": "gi-1980-catalog",
       "src_id": "SRC-gi-1980-catalog",
@@ -11,6 +20,69 @@
       "pdf_page": "pdf 191, 192, 193, 199",
       "paraphrase": "-",
       "second_read": "registers-printed,display-enable-printed,window-lengths-printed,bus-hold-printed"
+    },
+    {
+      "id": "gi-1982-catalog",
+      "src_id": "SRC-gi-1982-catalog",
+      "question": "registers-printed,display-enable-printed,window-lengths-printed,bus-hold-printed",
+      "disposition": "not-printed",
+      "pdf_page": "pdf 462, 463, 464, 470",
+      "paraphrase": "-",
+      "second_read": "registers-printed,display-enable-printed,window-lengths-printed,bus-hold-printed"
+    },
+    {
+      "id": "gi-an-0505d-speech-chipset",
+      "src_id": "SRC-gi-an-0505d-speech-chipset",
+      "question": "-",
+      "disposition": "not-read",
+      "pdf_page": "-",
+      "paraphrase": "-",
+      "second_read": "-"
+    },
+    {
+      "id": "gi-ay8910-manual",
+      "src_id": "SRC-gi-ay8910-manual",
+      "question": "-",
+      "disposition": "not-read",
+      "pdf_page": "-",
+      "paraphrase": "-",
+      "second_read": "-"
+    },
+    {
+      "id": "ifixit-2609-service-manual",
+      "src_id": "SRC-ifixit-2609-service-manual",
+      "question": "-",
+      "disposition": "not-read",
+      "pdf_page": "-",
+      "paraphrase": "-",
+      "second_read": "-"
+    },
+    {
+      "id": "mattel-2609-subassembly-service-1978",
+      "src_id": "SRC-mattel-2609-subassembly-service-1978",
+      "question": "-",
+      "disposition": "not-read",
+      "pdf_page": "-",
+      "paraphrase": "-",
+      "second_read": "-"
+    },
+    {
+      "id": "mattel-patent-graphics-de3248224",
+      "src_id": "SRC-mattel-patent-graphics-de3248224",
+      "question": "-",
+      "disposition": "not-read",
+      "pdf_page": "-",
+      "paraphrase": "-",
+      "second_read": "-"
+    },
+    {
+      "id": "tilton-intv-pinouts",
+      "src_id": "SRC-tilton-intv-pinouts",
+      "question": "-",
+      "disposition": "not-read",
+      "pdf_page": "-",
+      "paraphrase": "-",
+      "second_read": "-"
     }
   ]
 }

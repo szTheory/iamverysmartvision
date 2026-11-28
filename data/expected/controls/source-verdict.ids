@@ -1,0 +1,22 @@
+# Owning plan 22-01 (VID-09, GUARDRAILS-v0.5 W14): the read-disposition record's committed stand-in.
+# Each EXPECT line names the token the limb must print for its own stated reason, and the good-tree
+# positive run (run-controls.sh good_one) is the guard that the limb is not refusing everything.
+# source-verdict-record replaces the toy record with ONE row for a slug the closed list does not hold,
+# so five independent reasons fire from one overlay -- the two directions of the id-set equality
+# (source-verdict-id-missing for the toy candidate the record dropped, source-verdict-id-extra for the
+# planted slug), the candidate join (source-verdict-candidate), the frozen paraphrase bound
+# (source-verdict-paraphrase, on a 41-word paraphrase) and the contradiction join
+# (source-verdict-contradicts-record on registers-printed, which this tree's verdict block answers
+# `no`). One directory carries five reasons because a control directory is priced at 0.31 hosted
+# cpu-s and four directories would cost 1.24 against the phase's 0.310 line.
+# Its FORBID names the two findings a WIDER rule would print and this one must not: the second-read
+# join's token (reserved for 22-02, quiet here because the row's `toy-family` reference exists and the
+# count is one question to one reference) and the freeze token (quiet because the overlay re-takes its
+# own record line and names all eight required paths).
+# Measured reason set: the five EXPECT lines, plus two `sources-stat-missing` findings
+# (source-verdict-rows and prints-rule) that are a consequence of the same mutation and not a sixth
+# reason: the record kind refuses the 41-word paraphrase, a kind that refuses prints no pass line, and
+# the derived-stats limb therefore refuses its two tokens as missing. Neither is forbidden and neither
+# is an EXPECT line, because a control that required them would couple itself to an incidental
+# consequence of how a failing kind reports.
+source-verdict-record

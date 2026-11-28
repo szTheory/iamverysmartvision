@@ -46,8 +46,17 @@
 #   `no` verdict in the verdict block), verdict-corpus-extra: <key> (a `no` verdict with no pin line),
 #   source-verdict-empty: <path> (a verdict record or a frozen verdict copy that is absent, empty or
 #   carries no row), source-verdict-id-missing: <id> (a frozen verdict line the record does not
-#   hold), source-verdict-id-extra: <id> (a record row the frozen verdict copy does not hold).
+#   hold), source-verdict-id-extra: <id> (a record row the frozen verdict copy does not hold),
+#   source-verdict-disposition-mismatch: <slug> (a frozen verdict line's second column and the same
+#   id's record row disagree about `disposition`; symmetric, so editing either file fires it once),
+#   source-verdict-candidate: <id> (a verdict row whose id is not a slug on the closed candidate
+#   list, or whose `src_id` is not that candidate's own), source-verdict-question: <id>/<key> (a key
+#   a verdict row names that the committed verdict block does not carry),
+#   source-verdict-contradicts-record: <id>/<key> (a verdict row whose disposition the block's
+#   answer for that key cannot support), source-verdict-partial-upgrade: <id>/<key> (a `prints-rule`
+#   row on a key the block answers `partial`: a partial is never upgraded to a rule).
 # Stats: ledger-ids=<ledger rows>/<frozen lines>, verdict-ids=<verdict rows>/<frozen verdict lines>,
+#   verdict-columns=<verdict rows whose disposition column was compared>/<verdict rows>,
 #   ledger-freeze=<matched>/<required>,
 #   ledger-columns=<rows whose three columns were compared>/<ledger rows>,
 #   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7 (a word whose
@@ -183,17 +192,76 @@ list(LENGTH row_ids nrows)
 list(LENGTH frozen nfrozen)
 gate_stat(ledger-ids "${nrows}/${nfrozen}")
 
-# ---- the verdict record's id set against its frozen copy (VID-09, W14) -------------------------
+# ---- the committed verdict block, extracted once (21-03, W11) ---------------------------------
+# The block is judged under the LOOSE grammar its ten committed lines actually satisfy -- the key,
+# then `: `, then yes/no/partial, then a parenthesised page list -- and never under the strict shape
+# rules, which those lines cannot meet: none carries an SRC- id and each carries two page runs. It is
+# extracted HERE and once, before the verdict record's joins below, because those joins read it and a
+# second reader of the same block would be a second grammar; the corpus pin below counts `no_keys`
+# from this same extraction and never from the pin. The delimiter is named, so a heading renamed
+# empties the join and is refused by name instead of quietly matching nothing.
+set(VERDICT_PAGE "docs/stic/reference-notes.md")
+set(VERDICT_OPEN "## Page-reading verdict")
+set(verdict_keys "")
+set(verdict_vals "")
+if(EXISTS "${ROOT}/${VERDICT_PAGE}")
+  file(READ "${ROOT}/${VERDICT_PAGE}" vdtxt)
+  gate_lines(vdlines "${vdtxt}")
+  set(invd FALSE)
+  foreach(l IN LISTS vdlines)
+    gate_unprotect(l "${l}")
+    string(STRIP "${l}" l)
+    if(l MATCHES "^## ")
+      if(l STREQUAL VERDICT_OPEN)
+        set(invd TRUE)
+      elseif(invd)
+        set(invd FALSE)
+      endif()
+      continue()
+    endif()
+    if(NOT invd OR l STREQUAL "")
+      continue()
+    endif()
+    string(REGEX MATCH "^([a-z0-9][a-z0-9-]*): (yes|no|partial) \\(" vm "${l}")
+    if(vm STREQUAL "")
+      continue()
+    endif()
+    # One key, one verdict (review H-02). Both readers of this block resolve a key to ONE value --
+    # the corpus pin compares membership of `no_keys`, and the joins below take the FIRST match -- so
+    # a second line for a key silently overrides the first while the pin still names it. The forms
+    # map has its own duplicate guard; the verdict block needs the same one, and the duplicate is
+    # refused instead of appended so no count downstream is decided by which line won.
+    if("${CMAKE_MATCH_1}" IN_LIST verdict_keys)
+      gate_fail(verdict-duplicate "${CMAKE_MATCH_1}")
+      continue()
+    endif()
+    list(APPEND verdict_keys "${CMAKE_MATCH_1}")
+    list(APPEND verdict_vals "${CMAKE_MATCH_2}")
+  endforeach()
+endif()
+
+# ---- the verdict record: its id set, its frozen column, and the three joins (VID-09, W14) ------
 # data/sources/verdict.json is the read-disposition record and data/expected/source-verdict-rows.ids
 # is its two-column frozen copy ("<slug> <disposition>"). The copy is read by the joins below and is
-# not a second source of truth, so its id set is compared to the record's in BOTH directions with a
-# distinct token per direction -- the phase-21 code review's H-01 lesson, applied before it can be
-# found again. An absent or empty record and an absent or empty copy are refused by name, so the
-# equality of two empty sets cannot pass as agreement. The frozen copy is read with the same
-# first-field reader the candidate list uses, because read_ids appends whole lines.
+# not a second source of truth, so (1) its id set is compared to the record's in BOTH directions with
+# a distinct token per direction, and (2) its second column is compared to the record's `disposition`
+# of the same id -- the phase-21 code review's H-01 lesson, applied before it can be found again.
+# An absent or empty record and an absent or empty copy are refused by name, so the equality of two
+# empty sets cannot pass as agreement. Both files are read here and not through read_ids, because a
+# two-column file cannot be that reader's input (lib.cmake:99 appends whole lines).
+# The record is then joined three ways and each join is a refusal, never a note: (3) the CANDIDATE
+# join against the closed list already read above into `row_ids`/`row_src` -- one parse of the
+# candidate ledger, shared with the id-set and column limbs -- so a verdict about a document the list
+# does not hold, or about a different document than the candidate names, is refused; (4) the QUESTION
+# join against the committed verdict block, so a key no page answered is refused; and (5) the
+# CONTRADICTION join, so a disposition the block's answer cannot support is refused and a `partial`
+# is never upgraded to a rule.
 set(VREC "data/sources/verdict.json")
 set(VROWS "data/expected/source-verdict-rows.ids")
 set(v_ids "")
+set(v_src "")
+set(v_question "")
+set(v_disp "")
 set(verdict_ok TRUE)
 if(NOT EXISTS "${ROOT}/${VREC}")
   gate_fail(source-verdict-empty "${VREC}")
@@ -224,6 +292,20 @@ else()
             if(vit STREQUAL "STRING")
               string(JSON vid GET "${vrec}" id)
               list(APPEND v_ids "${vid}")
+              foreach(_k src_id question disposition)
+                set(_v "")
+                json_type(_kt "${vrec}" ${_k})
+                if(_kt STREQUAL "STRING")
+                  string(JSON _v GET "${vrec}" ${_k})
+                endif()
+                if(_k STREQUAL "src_id")
+                  list(APPEND v_src "${_v}")
+                elseif(_k STREQUAL "question")
+                  list(APPEND v_question "${_v}")
+                else()
+                  list(APPEND v_disp "${_v}")
+                endif()
+              endforeach()
             endif()
           endforeach()
         endif()
@@ -235,26 +317,125 @@ else()
     endif()
   endif()
 endif()
-ledger_first_fields(vfrozen "${VROWS}")
-if(vfrozen STREQUAL "")
+# The frozen copy's two columns, as two parallel lists.
+set(vf_slug "")
+set(vf_disp "")
+if(EXISTS "${ROOT}/${VROWS}")
+  file(READ "${ROOT}/${VROWS}" vftxt)
+  gate_lines(vflines "${vftxt}")
+  foreach(l IN LISTS vflines)
+    gate_unprotect(l "${l}")
+    string(STRIP "${l}" l)
+    if(l STREQUAL "" OR l MATCHES "^#")
+      continue()
+    endif()
+    string(REGEX REPLACE "[ \t]+" ";" f "${l}")
+    list(GET f 0 s)
+    set(sd "")
+    list(LENGTH f nf)
+    if(nf GREATER 1)
+      list(GET f 1 sd)
+    endif()
+    list(APPEND vf_slug "${s}")
+    list(APPEND vf_disp "${sd}")
+  endforeach()
+endif()
+if(vf_slug STREQUAL "")
   gate_fail(source-verdict-empty "${VROWS}")
   set(verdict_ok FALSE)
 endif()
+
+# (1) both directions of the id-set equality.
 if(verdict_ok)
-  foreach(x IN LISTS vfrozen)
+  foreach(x IN LISTS vf_slug)
     if(NOT "${x}" IN_LIST v_ids)
       gate_fail(source-verdict-id-missing "${x}")
     endif()
   endforeach()
   foreach(x IN LISTS v_ids)
-    if(NOT "${x}" IN_LIST vfrozen)
+    if(NOT "${x}" IN_LIST vf_slug)
       gate_fail(source-verdict-id-extra "${x}")
     endif()
   endforeach()
 endif()
+
+# (2) the disposition column, and (3)-(5) the three joins, per record row in document order. The
+# column equality is symmetric over one id, so editing either file fires it once and neither file is
+# trusted over the other. The stat makes a vacuous pass visible: a run that compared no column at all
+# prints 0/<n> instead of a denominator that silently vanished.
+set(nvcol 0)
 list(LENGTH v_ids nvid)
-list(LENGTH vfrozen nvfrozen)
+if(nvid GREATER 0)
+  math(EXPR vidlast "${nvid} - 1")
+  foreach(i RANGE 0 ${vidlast})
+    list(GET v_ids ${i} vid)
+    list(GET v_src ${i} vsrc)
+    list(GET v_question ${i} vq)
+    list(GET v_disp ${i} vd)
+
+    # (2) the frozen copy's second column against this row's disposition.
+    list(FIND vf_slug "${vid}" fi)
+    if(fi GREATER -1)
+      list(GET vf_disp ${fi} fdisp)
+      if(NOT fdisp STREQUAL vd)
+        gate_fail(source-verdict-disposition-mismatch "${vid} (copy ${fdisp}, record ${vd})")
+      endif()
+      math(EXPR nvcol "${nvcol} + 1")
+    endif()
+
+    # (3) the candidate join: the row's id must be a slug on the closed list and its `src_id` must be
+    # that candidate's own, so a verdict about a document the list does not hold, or about a
+    # different document than the candidate names, is refused rather than believed.
+    # The row is NOT skipped when its id is off the list: the joins below ask independent questions
+    # about the same row, and one overlay must be able to prove several of them at once. Only the
+    # `src_id` comparison needs the candidate row, so only that one is skipped.
+    list(FIND row_ids "${vid}" ci)
+    if(ci LESS 0)
+      gate_fail(source-verdict-candidate "${vid} (id not on the closed list)")
+    else()
+      list(GET row_src ${ci} csid)
+      if(NOT vsrc STREQUAL csid)
+        gate_fail(source-verdict-candidate "${vid} (src_id ${vsrc}, ledger ${csid})")
+      endif()
+    endif()
+
+    # A `not-read` row answered no question, so it is joined to nothing: there is no key to look up
+    # and no answer it could contradict.
+    if(vd STREQUAL "not-read")
+      continue()
+    endif()
+
+    # (4) the question join and (5) the contradiction join, key by key. The `question` field is a
+    # comma-joined list with NO space after a comma, so the split is exact.
+    string(REPLACE "," ";" qkeys "${vq}")
+    foreach(qk IN LISTS qkeys)
+      list(FIND verdict_keys "${qk}" qi)
+      if(qi LESS 0)
+        gate_fail(source-verdict-question "${vid}/${qk}")
+        continue()
+      endif()
+      list(GET verdict_vals ${qi} qv)
+      if(vd STREQUAL "not-printed" OR vd STREQUAL "prints-other-part")
+        if(NOT qv STREQUAL "no")
+          gate_fail(source-verdict-contradicts-record "${vid}/${qk} (${vd} on ${qv})")
+        endif()
+      elseif(vd STREQUAL "prints-partial")
+        if(NOT qv STREQUAL "yes" AND NOT qv STREQUAL "partial")
+          gate_fail(source-verdict-contradicts-record "${vid}/${qk} (${vd} on ${qv})")
+        endif()
+      elseif(vd STREQUAL "prints-rule")
+        if(qv STREQUAL "no")
+          gate_fail(source-verdict-contradicts-record "${vid}/${qk} (prints-rule on no)")
+        elseif(qv STREQUAL "partial")
+          gate_fail(source-verdict-partial-upgrade "${vid}/${qk} (prints-rule on partial)")
+        endif()
+      endif()
+    endforeach()
+  endforeach()
+endif()
+list(LENGTH vf_slug nvfrozen)
 gate_stat(verdict-ids "${nvid}/${nvfrozen}")
+gate_stat(verdict-columns "${nvcol}/${nvid}")
 
 # ---- the freeze pin -------------------------------------------------------------------------
 # One "<path> <sha256>" line per pinned ledger file, recomputed here with cmake -E sha256sum. The
@@ -696,61 +877,15 @@ if(EXISTS "${ROOT}/${VOCAB_PAGE}")
 endif()
 gate_stat(ledger-vocab "${nvocab}/7")
 
-# ---- the two-grammar verdict join and the frozen forms block (21-03, W11) ----------------------
-# Two blocks of prose are machine-read here, each with the tree's own frozen-block idiom: the range
-# between a `##` heading and the NEXT `## ` heading. A `sed` range includes its closing delimiter, so
-# a line that begins with `#` is skipped by both loops.
-#
-# The verdict block is judged under the LOOSE grammar its ten committed lines actually satisfy -- the
-# key, then `: `, then yes/no/partial, then a parenthesised page list -- and never under the strict
-# shape rules, which those lines cannot meet: none carries an SRC- id and each carries two page runs.
+# ---- the frozen forms block and the `no` corpus (21-03, W11) -----------------------------------
 # The forms block is judged under its own grammar, keyed by QUESTION KEY and not by candidate slug:
 # the frozen list's floor is five and ten forms over ten keys would collapse onto a candidate's single
-# map entry, hiding the loss. Both delimiters are named here, so a heading renamed on either side
-# empties the join and is refused by name instead of quietly matching nothing.
-set(VERDICT_PAGE "docs/stic/reference-notes.md")
+# map entry, hiding the loss. Its delimiter is named here, so a heading renamed empties the join and
+# is refused by name instead of quietly matching nothing. The verdict block this join reads was
+# extracted ONCE near the top of this file, together with the verdict record's own joins.
 set(FORMS_PAGE "docs/stic/source-forms.md")
 set(CORPUS "data/expected/verdict-corpus.ids")
-set(VERDICT_OPEN "## Page-reading verdict")
 set(FORMS_OPEN "## Forms")
-
-set(verdict_keys "")
-set(verdict_vals "")
-if(EXISTS "${ROOT}/${VERDICT_PAGE}")
-  file(READ "${ROOT}/${VERDICT_PAGE}" vdtxt)
-  gate_lines(vdlines "${vdtxt}")
-  set(invd FALSE)
-  foreach(l IN LISTS vdlines)
-    gate_unprotect(l "${l}")
-    string(STRIP "${l}" l)
-    if(l MATCHES "^## ")
-      if(l STREQUAL VERDICT_OPEN)
-        set(invd TRUE)
-      elseif(invd)
-        set(invd FALSE)
-      endif()
-      continue()
-    endif()
-    if(NOT invd OR l STREQUAL "")
-      continue()
-    endif()
-    string(REGEX MATCH "^([a-z0-9][a-z0-9-]*): (yes|no|partial) \\(" vm "${l}")
-    if(vm STREQUAL "")
-      continue()
-    endif()
-    # One key, one verdict (review H-02). Both readers of this block resolve a key to ONE value --
-    # the corpus pin compares membership of `no_keys`, and the form-to-verdict join takes the FIRST
-    # match -- so a second line for a key silently overrides the first while the pin still names it.
-    # The forms map has its own duplicate guard; the verdict block needs the same one, and the
-    # duplicate is refused instead of appended so no count downstream is decided by which line won.
-    if("${CMAKE_MATCH_1}" IN_LIST verdict_keys)
-      gate_fail(verdict-duplicate "${CMAKE_MATCH_1}")
-      continue()
-    endif()
-    list(APPEND verdict_keys "${CMAKE_MATCH_1}")
-    list(APPEND verdict_vals "${CMAKE_MATCH_2}")
-  endforeach()
-endif()
 
 # The `no` set, which is the corpus. Counted from the extraction and never from the pin.
 set(no_keys "")
