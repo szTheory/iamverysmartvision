@@ -31,7 +31,7 @@ milestone in `.planning/REQUIREMENTS.md`. Archived milestone roadmaps live under
 ### Near — v0.5.0 "The Source Verdict and the Way to Look"
 
 Selected 2026-11-27 by a four-lens fan-out and a five-point upstream scoping pass
-(`.planning/MILESTONE-CONTEXT.md`; the five scoping outputs are frozen in
+(`.planning/milestones/v0.5.0-CONTEXT.md`; the five scoping outputs are frozen in
 `.planning/research/v0.5.0-scoping-*.md`). Phases continue the numbering at 21.
 
 **Why this one, in one line:** v0.4.0 separated the four rival display-path rules
@@ -125,22 +125,28 @@ files.
 
 ## Phases
 
-### v0.5.0 - The Source Verdict and the Way to Look
+<details>
+<summary>✅ v0.5.0 The Source Verdict and the Way to Look (Phases 21 to 24) — SHIPPED 2026-11-28</summary>
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 21. The Closed Source Ledger and the Acquisition Contract | 3/3 | Complete | 2026-11-28 |
-| 22. Decide What a Source Prints, or Close the List | 3/3 | Complete | 2026-11-28 |
-| 23. A Way to Look | 2/2 | Complete | 2026-11-28 |
-| 24. Route, Witness and Close | 0/3 | Pending | — |
+- [x] Phase 21: The Closed Source Ledger and the Acquisition Contract (3/3 plans) — completed 2026-11-28
+- [x] Phase 22: Decide What a Source Prints, or Close the List (3/3 plans) — completed 2026-11-28
+- [x] Phase 23: A Way to Look (2/2 plans) — completed 2026-11-28
+- [x] Phase 24: Route, Witness and Close (3/3 plans) — completed 2026-11-28
 
-**Current milestone:** v0.5.0 "The Source Verdict and the Way to Look", scoped by
-this roadmap on 2026-11-27 and **in execution**: Phases 21, 22 and 23 are complete and
-Phase 24 reads `0/3` above until its close lands. Eleven plans over four phases. The
+</details>
+
+**No milestone is open.** v0.5.0 "The Source Verdict and the Way to Look" was scoped by
+this roadmap on 2026-11-27 and **archived** on 2026-11-28: the milestone record is
+`.planning/milestones/v0.5.0-ROADMAP.md`, its requirements are
+`v0.5.0-REQUIREMENTS.md`, its frozen scope is `v0.5.0-CONTEXT.md`, its four phase
+directories are under `v0.5.0-phases/`, and the close record is
+`v0.5.0-MILESTONE-CLOSE.md` in the same directory. Eleven plans over four phases. The
 milestone adds zero new gate steps, faults or goldens; `claims ∈ {29,30}` and
-`provisional ∈ {28,29}` are **conditional on the exit** the tree is in, which is
-`exit B — the list is closed, nothing was decided`; and it prices 3.435 of the 21
-hosted cpu-s allowance with a hard ceiling of 5.6.
+`provisional ∈ {28,29}` were **conditional on the exit**, and the exit the tree closed in
+is `exit B — the list is closed, nothing was decided` (`claims=29`, `provisional=28`); and
+it prices 3.435 of the 21 hosted cpu-s allowance with a hard ceiling of 5.6. The next
+version is v0.6.0, started with `/gsd-new-milestone`.
+
 <details>
 <summary>✅ v0.1.0 Machine Core Foundations (Phases 1 to 8) — SHIPPED 2026-11-24</summary>
 
@@ -459,7 +465,7 @@ the release decision is one recomputed line.
      release decision is one recomputed line, `RELEASE-OPS.md` (i.4) appended only if
      Phase 23 shipped; and the close record carries the nine sections of
      `GUARDRAILS-v0.5` §7 with the four dispositions this milestone owes.
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 **Wave 1**
 - [x] 24-01-PLAN.md — the container gate actually run and the `ivs-` naming (wave 1)
 - [x] 24-02-PLAN.md — the special-path limb and the three root files (wave 1, different files)
@@ -596,17 +602,18 @@ The milestone adds zero new gate steps, faults or goldens, and at most one claim
 
 
 
-### v0.5.0 — scoped 2026-11-27 (in execution)
+### v0.5.0 — scoped 2026-11-27, closed 2026-11-28
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 21. The Closed Source Ledger and the Acquisition Contract | 3/3 | Complete | 2026-11-28 |
 | 22. Decide What a Source Prints, or Close the List | 3/3 | Complete | 2026-11-28 |
 | 23. A Way to Look | 2/2 | Complete | 2026-11-28 |
-| 24. Route, Witness and Close | 0/3 | Pending | — |
+| 24. Route, Witness and Close | 3/3 | Complete | 2026-11-28 |
 
-**v0.5.0 is in execution:** eleven plans, four phases, zero new gate steps,
+**v0.5.0 closed 2026-11-28:** eleven plans, four phases, zero new gate steps,
 faults or goldens, `claims ∈ {29,30}` conditional on the exit, and 3.435 of the 21
 hosted cpu-s allowance recomputed from the four phase prices
 (`1.425 + 0.310 + 1.335 + 0.365`). This block is reconciled with the authoritative
-phase table above at the v0.5.0 close (plan 24-03).
+phase table above at the v0.5.0 close (plan 24-03), and the four rows above are the same four
+rows as that table: all four phases `Complete` on 2026-11-28.

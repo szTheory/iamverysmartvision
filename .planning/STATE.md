@@ -3,19 +3,18 @@ gsd_state_version: "1.0"
 milestone: v0.5.0
 milestone_name: The Source Verdict and the Way to Look
 current_phase: 24
-current_phase_name: Route, Witness and Close
-status: executing
-stopped_at: Phase 23 complete, ready to plan Phase 24
-last_updated: "2026-11-28T19:50:55.430Z"
+status: Awaiting next milestone
+stopped_at: Milestone v0.5.0 complete and archived — ready for a new milestone
+last_updated: "2026-11-28T23:13:43.000Z"
 last_activity: 2026-11-28
-last_activity_desc: Phase 23 complete, transitioned to Phase 24
-state_head: 02abb267e6da2ff23972f191ecc5d6a89afaff82
+last_activity_desc: Milestone v0.5.0 completed and archived
+state_head: c1e199d73c86e51a1e01f08c4daebf45bcb5ce41
 progress:
   total_phases: 4
   completed_phases: 8
   total_plans: 11
-  completed_plans: 8
-  percent: 73
+  completed_plans: 11
+  percent: 100
 ---
 
 # Project State
@@ -25,15 +24,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 21 — The Closed Source Ledger and the Acquisition Contract
-**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` (frozen 2026-11-27) and the five `.planning/research/v0.5.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.5.md`. **Claims are conditional on the exit:** `claims ∈ {29,30}` and `provisional ∈ {28,29}`, with every phase record stating which exit the tree is in.
+**Current focus:** none — v0.5.0 is archived and no milestone is open; the next milestone (v0.6.0) starts with `/gsd-new-milestone`
+**Milestone scope:** `.planning/milestones/v0.5.0-CONTEXT.md` (the frozen 2026-11-27 scope, archived at the close) and the five `.planning/research/v0.5.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.5.md`. **The claims pair was conditional on the exit:** `claims ∈ {29,30}` and `provisional ∈ {28,29}`; the tree closed on `exit B`, so `claims=29` and `provisional=28`.
 
 ## Current Position
 
-Phase: 24 (Route, Witness and Close) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-11-28 — Phase 23 complete, transitioned to Phase 24
+Phase: Milestone v0.5.0 complete and archived
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-28 — Milestone v0.5.0 completed and archived
 (`verdict-second-read=8/8`; the pass's isolation level is recorded in the record's own `reader` string)
 
 
@@ -204,7 +203,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 155
+- Total plans completed: 158
 - Average duration: -
 - Total execution time: -
 
@@ -232,6 +231,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 21 | 3 | - | - |
 | 22 | 3 | - | - |
 | 23 | 2 | - | - |
+| 24 | 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -773,6 +773,11 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 23]: six of the plan's own `<automated>` commands could not run as written (wrong artifact names `ivs_pack`/`libivs_retro.dylib`, an anchored `^ok runner-process` grep, a `_good/pkg-install` control that cannot exist, `ROOT=.` breaking the `cd`-ing step, a one-preset test count, and a `FORBID` comment read as a third token) — recorded as a planning lesson in `23-VERIFICATION.md` and `23-VALIDATION.md` §2, not as phase failures; the delivered tree is green under the commands that exist
 - [Phase 23]: `runner/frame_export.h`'s stale "one consumer" sentence is deliberately **not** corrected, because ROADMAP criterion 3 requires `git diff --name-only <phase-21-close> <phase-23-close> -- runner/` to be empty; the criterion outranks the comment, and the deviation is recorded in `23-02-SUMMARY.md`
 
+- [v0.5.0 close]: the audit's M-01 was a real close blocker, not a rounding difference — four hosted runs were missing from `.planning/ci-runs.tsv` (`46026555910`, `46026960695`, `46195293244`, `46195570451`). Completed from their own ids, the last-five window is `cpu_s` **387** / `build_s` **35** / `gate_s` **120** and Phase 24 is `discharged-within-allowance` (387 ≤ 388 + 0.365); with only the two newest rows it would have been 424 and `reprice`. The window is arithmetic over the file and the word is path-dependent, which is why an incomplete ledger is a blocker.
+- [v0.5.0 close]: the audit's M-02 was real too — `ROADMAP.md` carried two stale `24 … 0/3 Pending` rows and an "in execution" block that plan 24-03 had recorded as "reconciled". Both tables and both prose blocks now read all four phases `Complete` on 2026-11-28, and the reconciliation is checked by reading the rows rather than by grepping for one stale phrase.
+- [v0.5.0 close]: the audit's M-04 stands as **carried debt with a reason**, not as a silent gap: Phase 24 has no `24-SECURITY.md` and no `24-REVIEW.md`, and `24-VALIDATION.md` is `draft`. Phase 24 adds no *capability*, but it is **not** source-free: `git diff --stat 05a7efee HEAD -- . ':!.planning'` measures **44 files**, led by `tools/hygiene.sh` **+146** (the clean-state limb EV-09 rests on) and `tools/gate-linux.sh` **+35** (the `ivs-gate-linux` naming), plus the GCC `format-truncation` portability fix in `tools/present/present.c`. The honest reason the skip is carried rather than a gap is narrower: the limb reads named paths and opens none of them, `gate-linux.sh` is a local pre-push helper that never enters CI, and the only code that handles operator-named output paths is `present.c`, whose surface Phase 23's `threats_open: 0` audit covers and whose four diagnostics the container gate itself forced closed. That is a judgement, not a measurement, and it is booked as debt (audit M-04/T-03) rather than claimed as done. The debt is booked for v0.6.0's records pass rather than claimed as done.
+- [v0.5.0 close]: the audit's M-05 is the milestone's most important lesson: **W16's container gate did not run at Phases 22 and 23, and Phase 23's new C limb did not compile under GCC 13.** Its `passed` verdict was a false green on Linux until Phase 24's first container run found four `-Werror=format-truncation` sites. A phase that adds C cannot be called green on a macOS-only gate.
+
 ### Pending Todos
 
 None yet.
@@ -829,6 +834,7 @@ Refreshed by plan 08-21 from `.planning/phases/08-stic-completion-save-state-per
 | Integration | **W4** none of the eight `flatwrap` typed tokens appears under `docs/`: the write-side contract lives only in `tools/flatwrap/flatwrap.c` and `data/expected/flat-refusals.ids`, and `docs/formats/ivsc-v1.md` is a parser spec with no writer section. The load side and the six derived-output refusals are documented | **Closed** by plan 17-02 (`4e0c894`): `docs/formats/ivsc-v1.md` carries `## Wrap tool refusals`, the eight tokens in the inventory's order, `diff`-silent | Phase 16 close | Closed at the v0.4.0 close |
 
 |----------|------|--------|-------------|-----------|
+| Evidence | **M-04 (v0.5.0 audit) — Phase 24 has no `24-SECURITY.md`, no `24-REVIEW.md`, and `24-VALIDATION.md` is `draft`.** Phase 24 is not source-free (44 non-`.planning` files, led by `tools/hygiene.sh` +146 and `tools/gate-linux.sh` +35), so the skip is a judgement about a bounded surface, not a measurement. | Open, low (`v0.5.0-MILESTONE-AUDIT.md` M-04/T-03) | v0.5.0 close | v0.6.0's records pass |
 | Gate hardening | IN-01 whole `SRC-` token match; IN-02 fail glossary/sources on zero documents; IN-04 require each step's pass line; IN-03 anchor manifest outputs to their own fixture dir; IN-05 runner-selftest coverage of remaining tokens; denylist grep status 2 read as no-hit (`denylist.sh`); `--tree` grep-error control | **IN-01 to IN-04 closed by Phase 9** (plan 09-09 update): IN-01 `sources-src-token-whole`, IN-02 the glossary/sources zero-document controls and their verification (09-07 items 1 and 2), IN-03 `manifests-output-anchor` (09-07 item 4), IN-04 `control-pass-line-not-last` (09-06) plus the three 09-07 controls. IN-05, the denylist status-2 reading and the `--tree` grep-error control stay open, low severity (01-REVIEW.md, 01-SECURITY.md residual risks) | Phase 1 | IN-05 and the two remaining items: next milestone, a gate-hardening quick task |
 | Gate speed | Run negative controls in parallel if the hosted gate step passes ~30 s | Watching; now governed by the cost rule of `.planning/CI-EFFICIENCY.md` (median `r` 7.80 at the Phase 8 close against the budget 7.8 and the line 8.3; the hosted gate step reads 113 s on run 43732465524); the lever order is recorded there. **Phase 9 (plan 09-09) did not land it**: the phase priced three controls plus one verification plus one step-side mechanism for EV-03 (amendment A-02) and no more, and running negative controls in parallel moves no figure this phase measured, so the idea stays a watching item, governed by the cost rule | Phase 1 | Next milestone: the cost rule decides |
 | Gate hardening | memmap-gen-* gate-level controls of cmake/IvsMemmapTable.cmake (needs a dedicated toy memmap profile fixture and a way for a pure step to run the generator; 03-04, 03-05, 03-06 open item) | **Closed by 09-07 item 5**: the generator now runs under the gate, `memmap-generator-refused` is the control and `memmap-generator-missing` its liveness guard (plan 09-09 update) | Phase 3 | Closed 2026-11-25 |
@@ -905,9 +911,15 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-28T05:21:19.640Z
-Stopped at: Phase 23 complete, ready to plan Phase 24
+Last session: 2026-11-28T23:13:43.000Z
+Stopped at: Milestone v0.5.0 complete and archived — ready for a new milestone
 Resume file: None
+
+The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
+`v0.5.0-ROADMAP.md`, `v0.5.0-REQUIREMENTS.md`, `v0.5.0-CONTEXT.md`, `v0.5.0-phases/` (the four
+phase directories, 48 files) and the two records `v0.5.0-MILESTONE-AUDIT.md` (status `tech_debt`)
+and `v0.5.0-MILESTONE-CLOSE.md`; `MILESTONES.md` holds the shipped entry. The next version is
+v0.6.0, started with `/gsd-new-milestone`.
 
 The stale Phase 13 note that stood here (record that phase's hosted row with
 `sh tools/ci-record.sh <run-id>`) is removed: Phase 13 closed in v0.3.0 and its hosted rows are in
@@ -916,9 +928,10 @@ read it would re-ask a question a record already answers.
 
 ## Recorded Constraints for the Next Milestone
 
-Binding on v0.5.0, not suggestions. Each came from a recorded decision, a
-recomputed figure or an owner hard stop. The full set is
-`.planning/ops/GUARDRAILS-v0.5.md` and `.planning/MILESTONE-CONTEXT.md`.
+These were binding on v0.5.0, not suggestions. Each came from a recorded decision, a
+recomputed figure or an owner hard stop. The set is archived with the milestone in
+`.planning/ops/GUARDRAILS-v0.5.md` and `.planning/milestones/v0.5.0-CONTEXT.md`; v0.6.0's
+own ritual writes the set that binds it.
 
 1. **Cost is `cpu_s`, and the allowance is a standing constant (D-58).** 21 hosted
    cpu-s, hard ceiling 5.6; the `r`-headroom derivation is retired. Recomputed at
@@ -972,12 +985,14 @@ recomputed figure or an owner hard stop. The full set is
 
 ## Operator Next Steps
 
-The milestone is fully scoped and committed. After `/clear`, run one command:
+No milestone is open and nothing is in flight. After `/clear`, run one command:
 
 ```
-/gsd-autonomous
+/gsd-new-milestone
 ```
 
-The orchestrator drives discuss → plan → execute → verify per phase, keeps `main`
-green, triages PRs, records every CI row, runs the container gate and the
-clean-state close, and stops only at the hard stops in `.planning/AUTONOMY.md` §1.
+It runs the standing ritual in `.planning/ops/MILESTONE-RITUAL.md` — re-triage the
+rolling roadmap, recompute every figure, fan out the milestone choice and the upstream
+scoping pass — and hands back one `/gsd-autonomous` command for the milestone it freezes.
+The carried debt it must price is `.planning/milestones/v0.5.0-MILESTONE-AUDIT.md` §13
+(twenty rows, none of them blocking).
