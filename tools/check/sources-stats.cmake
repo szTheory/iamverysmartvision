@@ -27,7 +27,15 @@
 #
 # Failure tokens: sources-stat-missing: <token> (the owning inner pass line carries no such token, or
 #   there is no such inner pass line at all), sources-stat-underived: <token> (the token's value is
-#   not the record's, or the record cannot be read at all).
+#   not the record's, or the record cannot be read at all),
+#   sources-stats-token-missing: <token> (THIS file's own pass line would lack one of the four tokens
+#   it is responsible for -- the shape a deleted gate_stat call below produces, which no other reader
+#   can see because the line simply prints one number fewer at rc 0),
+#   sources-stats-token-underived: <token> (THIS file's own pass line would carry a value that is not
+#   the derivation -- the shape a literal in place of the arithmetic produces).
+# The two limbs above judge the KINDS' lines; the last two judge the line this file prints, which is
+# the one the step merges into `-- sources pass` and the one the phase's exit pair is read off. A
+# file that exists because a deleted gate_stat is invisible must not be blind to its own.
 # Success line: "sources-stats pass sources-candidates=<n> admissible=<k> source-verdict-rows=<m>
 #   prints-rule=<p>".
 cmake_minimum_required(VERSION 3.25)
@@ -153,4 +161,44 @@ gate_stat(sources-candidates "${nout}")
 gate_stat(admissible "${kout}")
 gate_stat(source-verdict-rows "${mout}")
 gate_stat(prints-rule "${pout}")
+
+# ---- the file's OWN pass line (review CR-02) ---------------------------------------------------
+# The four calls above register the line gate_finish() prints, and that line is what the step merges
+# into `-- sources pass` and what the phase's exit pair is read off. Nothing else samples it: a
+# deleted gate_stat call removes the token at rc 0, and a literal in its place prints a number the
+# records do not hold, with every limb above still green (the `prints-rule` token was covered only
+# incidentally by the step's `verdict-prints-rule-stat` case). So the set this file is about to print
+# is read back out of GATE_STATS -- the same property gate_finish prints, not a restatement of the
+# intent -- and compared to the required set and to the derivation. This is the same two-limb rule the
+# file already applies to the kinds' lines, turned on its own.
+set(STATS_REQUIRED
+  "sources-candidates|${nout}"
+  "admissible|${kout}"
+  "source-verdict-rows|${mout}"
+  "prints-rule|${pout}")
+get_property(printed GLOBAL PROPERTY GATE_STATS)
+foreach(pair IN LISTS STATS_REQUIRED)
+  string(FIND "${pair}" "|" bar)
+  string(SUBSTRING "${pair}" 0 ${bar} name)
+  math(EXPR boff "${bar} + 1")
+  string(SUBSTRING "${pair}" ${boff} -1 want)
+  set(got "MISSING")
+  foreach(p IN LISTS printed)
+    string(FIND "${p}" "=" eq)
+    if(eq GREATER -1)
+      string(SUBSTRING "${p}" 0 ${eq} k)
+      if(k STREQUAL name)
+        math(EXPR voff "${eq} + 1")
+        string(SUBSTRING "${p}" ${voff} -1 got)
+        break()
+      endif()
+    endif()
+  endforeach()
+  if(got STREQUAL "MISSING")
+    gate_fail(sources-stats-token-missing "${name}")
+  elseif(NOT got STREQUAL want)
+    gate_fail(sources-stats-token-underived "${name} (printed ${got}, derived ${want})")
+  endif()
+endforeach()
+
 gate_finish(sources-stats)
