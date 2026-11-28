@@ -129,7 +129,7 @@ files.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 21. The Closed Source Ledger and the Acquisition Contract | 0/3 | Pending | — |
+| 21. The Closed Source Ledger and the Acquisition Contract | 2/3 | Pending | — |
 | 22. Decide What a Source Prints, or Close the List | 0/3 | Pending | — |
 | 23. A Way to Look | 0/2 | Pending | — |
 | 24. Route, Witness and Close | 0/3 | Pending | — |
@@ -301,10 +301,10 @@ page-reading verdicts as the must-fail corpus.
      boundary because nothing can be minted before Phase 22's deciding commit.
 **Plans**: 3 plans
 **Wave 1**
-- [ ] 21-01-PLAN.md — the closed list, the dispositions, the inventory and the two new `sources` stats (wave 1)
+- [x] 21-01-PLAN.md — the closed list, the dispositions, the inventory and the two new `sources` stats (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 21-02-PLAN.md — the rights rows, the naming-limb corrections and the `docs/RIGHTS.md` scope correction (wave 2, serial in commit after 21-01)
+- [x] 21-02-PLAN.md — the rights rows, the naming-limb corrections and the `docs/RIGHTS.md` scope correction (wave 2, serial in commit after 21-01)
 - [ ] 21-03-PLAN.md — the frozen forms, the second-read registration and the six-`no` corpus (wave 2, serial in commit after 21-02)
 **Tier ceiling**: none - this phase adds no claim.
 **Cost**: 1.425 hosted cpu-s against the 21 allowance. The phase expects `reprice` by
