@@ -52,3 +52,36 @@ The reader reports only that it finished and how many lines it wrote.
 2. Spawn one fresh subagent per file with no prior conversation, whose prompt contains only the blinded copy path, this protocol's path and the instruction to follow it exactly; run them in parallel batches of at most 4; pass no committed value, plan text, SUMMARY text, CONTEXT text or other readers' output.
 3. After each batch check that each output exists and has the expected number of lines; replace a failed reader with a new fresh subagent, never by resuming it.
 4. Diff each derived file against the committed file, resolve every disagreement from the sources, record the counts in `docs/stic/second-read-record-<family>.md` and never edit a derived file afterwards.
+
+## The page-reading family (appended 2026-11-27)
+
+This section is appended to the page above and changes nothing in it. It names the inputs and the
+output of the second family, the one that re-derives the four display-path answers of
+`data/sources/verdict.json` rather than a Phase 6 oracle file.
+
+**Blinded input.** The page render only: the pages the four questions name, 1980 pdf 191, 192, 193 and
+199 and 1982 pdf 462, 463, 464 and 470, rendered at 150 dpi with
+`pdftoppm -r 150 -png -f <n> -l <n> -singlefile` into the ignored `refs/pages/`. Nothing else.
+
+**Forbidden inputs.** The committed verdict block of `docs/stic/reference-notes.md`, the forms page
+`docs/stic/source-forms.md`, the verdict record `data/sources/verdict.json`, the output of any other
+reader, and the git history of any path. The block is the answer being checked, so handing it to the
+reader makes the check a copy of itself.
+
+**Output.** One line per question, `<key>: (yes|no|partial) (pdf <n>)`, written into
+`build/review/derived/page-reading-<n>.txt` before the committed block is opened, plus one note file
+naming the pages read and the reason for each answer in a sentence that restates nothing a page says.
+A page that prints none of it is answered `no` and nothing else is written. No page text, no page
+image, no scan and no OCR dump is written anywhere, and nothing derived from a page is committed
+beyond the row's one word, its page number, its field list and its dated note.
+
+**Resolution rule.** A disagreement is resolved from the page and recorded: the row's `verdict` is
+`resolved`, its `note` says what disagreed and which value stands. A `resolved` row blocks the rule
+for that field and for no other field, so it is a finding about one question and never about the
+phase.
+
+**Isolation level is recorded, never assumed.** If the pass is not one fresh isolated reader per
+family, the instance's `reader` string says which property it has: an enforced order with the answer
+written first, and no isolation, is written as exactly that. A single pass that carried the expected
+answer in its own context records a re-derivation under an enforced order and makes no independence
+claim.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "reader": "isolated model readers stic-blind-regs, stic-blind-cards, stic-blind-frames-a/b and stic-blind-geometry, each started from a blinded copy per docs/stic/second-reader-protocol.md; every pass was blind, the reader answered into a scratch file before the committed literal was opened",
-  "method": "render the page image with pdftoppm at 150 dpi and re-read every disagreement at 200 dpi, extract the listed fields into a scratch file before opening the committed literal, then a mechanical diff of those fields only",
+  "reader": "isolated model readers stic-blind-regs, stic-blind-cards, stic-blind-frames-a/b and stic-blind-geometry, each started from a blinded copy per docs/stic/second-reader-protocol.md; every pass was blind, the reader answered into a scratch file before the committed literal was opened. The page-reading family of 2026-11-27 was a SINGLE pass by the executing agent and not an isolated reader: the answer was written into build/review/derived/page-reading-191.txt and page-reading-193.txt before docs/stic/reference-notes.md was opened, so the order was enforced and no isolation was had. The executing agent's own context already carried the plan's prediction that the four answers would be no, so this pass records a re-derivation under an enforced order and claims nothing about independence.",
+  "method": "render the page image with pdftoppm at 150 dpi and re-read every disagreement at 200 dpi, extract the listed fields into a scratch file before opening the committed literal, then a mechanical diff of those fields only. The page-reading family of 2026-11-27 rendered its eight pages with `pdftoppm -r 150 -png -f <n> -l <n> -singlefile` into the ignored refs/pages/, wrote the four answers into build/review/derived/page-reading-<n>.txt before the committed block of docs/stic/reference-notes.md was opened, and then diffed them line by line", 
   "rows": [
     {
       "id": "register-literal",
@@ -59,6 +59,53 @@
       ],
       "pdf": "pdf 191",
       "note": "agrees on the 14 sourced values after spelling normalisation, with six keys answered unknown (two project policy keys, two derived keys and two the pages do not print) and no disagreement on a sourced value; pdf 191 of SRC-gi-1980-catalog"
+    },
+    {
+      "id": "registers-printed",
+      "verdict": "agree",
+      "fields_checked": [
+        "register-map",
+        "register-address",
+        "bit-field",
+        "strobe-address"
+      ],
+      "pdf": "pdf 191",
+      "note": "2026-11-27; answered from the 150 dpi renders of pdf 191 and pdf 462 (the two editions of the first STIC page), checked against pdf 192, 193, 199 and 462, 463, 464, 470; none of the four register fields is present, and the answer written before the committed line was opened matches it; SRC-gi-1980-catalog and SRC-gi-1982-catalog"
+    },
+    {
+      "id": "display-enable-printed",
+      "verdict": "agree",
+      "fields_checked": [
+        "display-enable-register",
+        "display-off-bit",
+        "blanking-control"
+      ],
+      "pdf": "pdf 191",
+      "note": "2026-11-27; answered from the 150 dpi renders of pdf 191 and pdf 462, checked against pdf 192, 193, 199 and 462, 463, 464, 470; no field that enables or disables the display is present, and the answer written before the committed line was opened matches it; SRC-gi-1980-catalog and SRC-gi-1982-catalog"
+    },
+    {
+      "id": "window-lengths-printed",
+      "verdict": "agree",
+      "fields_checked": [
+        "active-line-count",
+        "blanking-interval",
+        "line-duration",
+        "window-extent"
+      ],
+      "pdf": "pdf 193",
+      "note": "2026-11-27; answered from the 150 dpi renders of pdf 193 and pdf 464 (the two editions of the timing page), checked against pdf 191, 192, 199 and 462, 463, 470; the page labels its lines and gives no duration or interval for any of the four window fields, and the answer written before the committed line was opened matches it; SRC-gi-1980-catalog and SRC-gi-1982-catalog"
+    },
+    {
+      "id": "bus-hold-printed",
+      "verdict": "agree",
+      "fields_checked": [
+        "hold-time",
+        "address-hold",
+        "data-hold",
+        "strobe-hold"
+      ],
+      "pdf": "pdf 193",
+      "note": "2026-11-27; answered from the 150 dpi renders of pdf 193 and pdf 464 and the electrical table on pdf 192 and pdf 463, checked against pdf 191, 199 and 462, 470; the table gives set-up, overlap and turn-on and turn-off delays and no hold field, and the answer written before the committed line was opened matches it; SRC-gi-1980-catalog and SRC-gi-1982-catalog"
     }
   ]
 }
