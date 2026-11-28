@@ -15,3 +15,5 @@
 # no control directory can carry this defect, because MAKE has no FIFO verb and build_tree copies
 # with cp -R.
 hygiene-special-path
+hygiene-tracked-quiet
+hygiene-root-leftover
