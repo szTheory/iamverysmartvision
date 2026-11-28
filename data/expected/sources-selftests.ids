@@ -32,7 +32,10 @@
 # SECURITY.md F-03 appends two more, on the same inventory: ledger-stat-missing deletes one token from
 # the real kind's pass line (the shape a deleted gate_stat call produces) and ledger-stat-underived
 # replaces its value with one the ledger does not hold (the shape a literal produces). Both are judged
-# by tools/check/sources-stats.cmake, which is the file the step prints its two counts from. selftests=30.
+# by tools/check/sources-stats.cmake, which is the file the step prints its two counts from.
+# SECURITY.md F-05 (REVIEW L-06) appends ledger-vocab-denotation: `read-decides` is re-pointed at
+# `held-unread`'s pair, both values stay inside the closed vocabularies and the word is still present,
+# so source-ledger-vocab-denotation is the only reason the limb refuses. selftests=31.
 ledger-good
 ledger-empty-ids
 ledger-empty-classes
@@ -63,3 +66,4 @@ ledger-tier-ceiling-stale
 ledger-class-vocab-stale
 ledger-stat-missing
 ledger-stat-underived
+ledger-vocab-denotation
