@@ -438,3 +438,43 @@ plan updates.
 `prints-rule=0`, `docs=67`, `doc-files=66`.
 
 **Exit, in the one literal form that applies:** `exit B — the list is closed, nothing was decided`.
+
+## Code review fix pass (2026-11-28)
+
+`/gsd:code-review --fix` closed the two high findings and the two cheapest medium findings of this
+phase's `REVIEW.md` in four commits, one per finding, on the main checkout (`use_worktrees` is
+`false`). Each fix keeps the phase's exit pair and every invariant; each new refusal has a liveness
+guard, a committed stand-in and a `VID-09` registry row in the same commit. The details, the tokens,
+the stand-ins and the re-run exploits are in `REVIEW.md` `## Findings closed`.
+
+**Commits:** `00360d0` CR-01 (`source-verdict-candidate-disposition`), `07cfb064` CR-02
+(`sources-stats-token-missing` / `-underived`), `e816baf1` WR-01 (the ninth freeze path
+`docs/stic/reference-notes.md`), `b741f2d8` WR-03 (`source-verdict-duplicate`).
+
+**Counts that moved, recomputed from the files:** `gates` 154 → **157**, `lines` 424 → **430** (six
+registry rows, three new gate names); `ledger-freeze` 8/8 → **9/9**; `sources-selftest` 48/48 →
+**54/54** (six appended cases); `tracked`/`files`/`hygiene-files` 3002 → **3003** (`REVIEW.md`).
+**Unmoved:** `steps=38/38`, `controls=414/414` (no control directory was added), `faults=238/238`,
+`goldens=29`, `prefix-files=11`, `handoffs=9`, `claims=29`, `provisional=28`, `rights-pinned=4/4`,
+`rights-cleared=1`, `discrepancies=110`, `open=101`, `pending-resolvers=20`, `sources-candidates=9`,
+`admissible=2`, `classes-covered=5/6`, `corpus-no=6`, `prints-rule=0`, `source-verdict-rows=9`,
+`verdict-second-read=8/8`, `verdict-ids=9/9`, `verdict-columns=9/9`, `docs=67`, `doc-files=66`.
+`refs-verified` reads `3/4` on the real tree (three hashed candidates are in the local cache; the
+review's `0/4` was a `git archive` copy without `refs/`).
+
+**Gate, `sh tools/gate.sh`, rc 0 (recorded verbatim):**
+
+```
+gate: PASS steps=38/38 controls=414/414 api-calls=19 api-statuses=15 api-rows=61 pinned-defines=120 cc=AppleClang c-presets=2 fault-runs=238 core-imports=7 purity-selftest=7/7 ctest-runs=2 ci-runs=121 ci-uses=2 ci-workflows=2 ci-summary-selftest=11/11 claims=29 provisional=28 handoffs=9 cp1610-rows=74 patterns=1024 unclaimed=0 ambiguous=0 coincidences=1 agree=71 resolved=3 vectors=412 source=291 policy=121 rows-pending=0 policies-pending=0 bus-figure-pages=35 blind-files=12 second-read=12/12 scanned=729 waived=0 discrepancies=110 pending-resolvers=20 open=101 d10-items=47 faults=238/238 tracked=3003 binaries-listed=0 rights-pinned=4/4 terms=9 doc-files=66 profile-keys=155 goldens=29 reports=31 host-dependent=3 release-only=2 mode=tree hygiene-files=3003 history-commits=1 gates=157 lines=430 input-rows=31 input-policies=11 input-profile-fields=31 files=3003 listings=7 listing-words=1386 manifests=11 effective-yes=8 effective-no=3 rights=20 rights-cleared=1 literal-rows=80 views=2 dump-lines=160 prefix-files=11 archive=members public-symbols=19 defined=141 hdr-alone=10/10 consumer-lines=164 cxx-link=ok pkg-selftest=21/21 records=155 fields=155 unknown-fields=48 psg-rules=21 psg-vectors=120 psg-policies=12 release-selftest=13/13 runner-files=18 cases=14 sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 source-verdict-rows=9 prints-rule=0 ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9 ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1 sources-selftest=54/54 state-rows=88 state-cuts=18 tests-expected=5114 tests-executed=5108 tests-skipped=6 tests-missing=0 docs=67 claim-refs=27 stic-rules=67 stic-rows=64 video-frames=26 video-hash-ties=18 video-frame-pairs=9 tags=10 tiers=8
+```
+
+**Gate, `dash tools/gate.sh`, rc 0 (recorded verbatim; `diff` against the `sh` line prints nothing):**
+
+```
+gate: PASS steps=38/38 controls=414/414 api-calls=19 api-statuses=15 api-rows=61 pinned-defines=120 cc=AppleClang c-presets=2 fault-runs=238 core-imports=7 purity-selftest=7/7 ctest-runs=2 ci-runs=121 ci-uses=2 ci-workflows=2 ci-summary-selftest=11/11 claims=29 provisional=28 handoffs=9 cp1610-rows=74 patterns=1024 unclaimed=0 ambiguous=0 coincidences=1 agree=71 resolved=3 vectors=412 source=291 policy=121 rows-pending=0 policies-pending=0 bus-figure-pages=35 blind-files=12 second-read=12/12 scanned=729 waived=0 discrepancies=110 pending-resolvers=20 open=101 d10-items=47 faults=238/238 tracked=3003 binaries-listed=0 rights-pinned=4/4 terms=9 doc-files=66 profile-keys=155 goldens=29 reports=31 host-dependent=3 release-only=2 mode=tree hygiene-files=3003 history-commits=1 gates=157 lines=430 input-rows=31 input-policies=11 input-profile-fields=31 files=3003 listings=7 listing-words=1386 manifests=11 effective-yes=8 effective-no=3 rights=20 rights-cleared=1 literal-rows=80 views=2 dump-lines=160 prefix-files=11 archive=members public-symbols=19 defined=141 hdr-alone=10/10 consumer-lines=164 cxx-link=ok pkg-selftest=21/21 records=155 fields=155 unknown-fields=48 psg-rules=21 psg-vectors=120 psg-policies=12 release-selftest=13/13 runner-files=18 cases=14 sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 source-verdict-rows=9 prints-rule=0 ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9 ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1 sources-selftest=54/54 state-rows=88 state-cuts=18 tests-expected=5114 tests-executed=5108 tests-skipped=6 tests-missing=0 docs=67 claim-refs=27 stic-rules=67 stic-rows=64 video-frames=26 video-hash-ties=18 video-frame-pairs=9 tags=10 tiers=8
+```
+
+**Deferred with an owner:** WR-02, WR-04, WR-05, WR-06 and IN-01 to IN-04 each have a row in
+`.planning/STATE.md` (`## Deferred Items`) naming the owner and the milestone that next looks at it.
+No rights grant was made, no page was opened or rendered, and no page text, image, scan or quotation
+was committed.
