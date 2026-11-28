@@ -60,3 +60,9 @@ toy-phase16 fault GOOD_FAULT PKG-96
 toy-phase17 fault GOOD_FAULT EV-97
 toy-phase18 fault GOOD_FAULT TOOL-98
 toy-phase18 fault GOOD_FAULT TOOL-99
+# Phase 21 (plan 21-03): one toy line for ORACLE-01, as this step's header prescribes for every
+# control that overlays a whole-file toy registry.
+toy-source-corpus mutant ledger-corpus-stale ORACLE-01
+toy-verdict-record mutant ledger-verdict-contradicts VID-09
+toy-present control toy-control TOOL-10
+toy-hygiene mutant hygiene-special-path EV-09

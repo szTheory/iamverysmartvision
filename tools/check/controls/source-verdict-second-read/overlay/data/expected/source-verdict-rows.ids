@@ -1,0 +1,5 @@
+# Owning plan 22-02: the stand-in's frozen two-column copy, with the same row's second column moved
+# to `prints-rule` so the column equality 22-01 landed stays quiet. The control's three reasons are
+# the second-read join's, and a stale copy column would be a fourth that the control does not name.
+# rows=1 prints-rule=1.
+toy-candidate prints-rule

@@ -1,0 +1,11 @@
+# Owning plan 21-01 (ORACLE-01, D-59, GUARDRAILS-v0.5 W11): the closed document-class vocabulary,
+# one class per line, sorted. classes=6.
+# Exactly these six and no seventh. The two GI catalogs are the datasheet members (the STIC and PSG
+# pages are the manufacturer's data-book pages), and a class appended after the list is visible would
+# weaken the "named before the search" property that kill condition K1 measures.
+application-note
+datasheet
+part-number-cross-reference
+patent
+service-manual
+trade-press-teardown

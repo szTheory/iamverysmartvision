@@ -49,7 +49,7 @@
 #   c++ link   (D-38) tests/installed-consumer/main.cpp compiled and linked by ${CXX:-c++}
 #              -std=c++17 directly against the installed headers and archive, then run; a
 #              visible `-- pkg-cxx-link SKIP` line without a C++ compiler.
-#   selftest   twenty-one in-step cases (D-40, exact inventory data/expected/pkg-selftests.ids), each on a
+#   selftest   twenty-two in-step cases (D-40, exact inventory data/expected/pkg-selftests.ids), each on a
 #              copy or the deleted prefix and each required to fail for its intended reason:
 #              core-src-include, missing-symbol, ghost-decl, unprefixed, extra-file, baked-path,
 #              version-refused (the next minor, the next major and an older minor are refused;
@@ -69,7 +69,11 @@
 #              cannot acquire an install rule unnoticed - the eleven-path inventory is what makes its absence a check),
 #              and, from plan 18-02, inspect-absent (a planted bin/ivs-inspect in a copy of the installed prefix:
 #              pkg-inventory-extra, so the build-only inspection tool of TOOL-02 cannot acquire an install rule
-#              unnoticed either, and the same eleven-path inventory is what makes its absence a check).
+#              unnoticed either, and the same eleven-path inventory is what makes its absence a check), and, from
+#              plan 23-02, present-absent (the same case for the build-only presentation limb of TOOL-10: a
+#              planted bin/ivs-present must be refused as pkg-inventory-extra, so the limb cannot acquire an
+#              install rule unnoticed and the eleven-path inventory stays the thing that makes its absence a
+#              check).
 # Every temp file is under one mktemp dir outside the repo, removed on exit; the step writes
 # nothing else but build/gate/pkg-consumer.txt. Logs are printed only on failure.
 # Tokens: pkg-install-no-tree: <path>, pkg-install-failed: <what>, pkg-install-relocate: <what>,
@@ -689,6 +693,18 @@ run_case() {
       if check_inventory "$d/prefix" > "$d/out"; then detail="inventory passed"; return 1; fi
       grep -q -x -F -e '-- FAIL pkg-inventory-extra: bin/ivs-inspect' "$d/out" \
         || { detail="no pkg-inventory-extra: bin/ivs-inspect"; return 1; }
+      ;;
+    present-absent)
+      # The presentation limb (plan 23-02, TOOL-10, D23-01) is a NON-member in the same sense as the inspection
+      # tool and the host object: its own target, no install rule, outside the eleven-path prefix. The eleven-path
+      # inventory is what makes its absence a check rather than a statement - a future install(TARGETS
+      # ivs_present ...) fails here first, by name, before it can reach a release, which is exactly the window
+      # T-23-05 exists to close.
+      cp -R "$pb" "$d/prefix" || { detail="copy"; return 1; }
+      mkdir -p "$d/prefix/bin" && printf 'x\n' > "$d/prefix/bin/ivs-present"
+      if check_inventory "$d/prefix" > "$d/out"; then detail="inventory passed"; return 1; fi
+      grep -q -x -F -e '-- FAIL pkg-inventory-extra: bin/ivs-present' "$d/out" \
+        || { detail="no pkg-inventory-extra: bin/ivs-present"; return 1; }
       ;;
     baked-path)
       cp -R "$pb" "$d/prefix" || { detail="copy"; return 1; }

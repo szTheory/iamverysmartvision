@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 # tools/pcm (D7 decided as D-21, plan 05-10): ivs_refpcm, the pure integer reference PCM converter
 # ("reference conversion v1, converter repeatability only"). An internal STATIC library linked ONLY by
-# the runner library (the operator-side --audio-wav) and by suite runner; it has NO install rule and no
+# the runner library (the operator-side --audio-wav), by suite runner, and since plan 23-02 (TOOL-10) by
+# the build-only presentation limb of tools/present (its sound output); it has NO install rule and no
 # core dependency (no PCM, resampling, filtering, DAC-table use or WAV code exists in ivs_core or in any
 # installed artifact; core-symbols.sh and the exact install inventory prove it). Like tools/pack, the
 # explicit source list is written repo-relative to the build tree (ivs-pcm-sources.txt) so the c-build

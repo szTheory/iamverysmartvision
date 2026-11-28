@@ -1,0 +1,2 @@
+source-ledger-freeze-stale: data/sources/candidates.json
+source-ledger-id-extra

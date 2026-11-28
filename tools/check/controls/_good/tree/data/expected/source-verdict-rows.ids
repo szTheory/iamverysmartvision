@@ -1,0 +1,5 @@
+# Owning plan 22-01: the known-good tree's frozen two-column copy of data/sources/verdict.json, one
+# line per verdict row, "<slug> <disposition>". rows=1 prints-rule=0. The toy copy names the toy
+# candidate and the disposition its own verdict block supports: the four display-path keys the block
+# answers `no` for are `not-printed`, so the question and contradiction joins are quiet on this tree.
+toy-candidate not-printed

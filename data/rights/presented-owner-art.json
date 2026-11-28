@@ -1,0 +1,9 @@
+{
+  "id": "presented-owner-art",
+  "item": "a presented picture or sound of an owner run",
+  "disposition": "owner-local-only",
+  "source": null,
+  "taken": "nothing",
+  "tokens": ["presented-art", "presented-frame"],
+  "note": "Owner-local only: a presented picture or a sound of an owner's own run is written by the build-only presentation limb of plan 23-02 (TOOL-10) to a path the operator names, outside the work tree or under the ignored refs/ directory. It is never committed - not as a golden, not as a fixture, not as a CI artifact and not as a claim artifact - whatever its content, and nothing is taken by this phase: the limb reads only images the operator already holds and adds no core function, no sink and no installed file."
+}

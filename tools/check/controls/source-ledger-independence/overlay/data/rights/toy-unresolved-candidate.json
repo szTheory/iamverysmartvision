@@ -1,0 +1,9 @@
+{
+  "id": "toy-unresolved-candidate",
+  "item": "a toy candidate whose source id resolves nowhere in the registry",
+  "disposition": "owner-local-only",
+  "source": "SRC-toy-absent",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Control-tree row added by the phase-21 code review (REVIEW.md M-02) so the rights join is quiet and the unresolved-id refusal is the only reason this candidate is refused. Nothing was taken and the row is owner-local-only."
+}

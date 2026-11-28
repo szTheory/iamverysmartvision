@@ -2,14 +2,32 @@
 # One id per line, sorted; read by tools/check/rights-lib.cmake, which refuses a row with no line
 # here (rights-id-extra) and a line here with no row (rights-id-missing). Plan 13-02 appends the
 # nine remaining rows of this phase; the file is a membership baseline, not an optional set.
+# Plan 21-02 (2026-11-27, ORACLE-01, GUARDRAILS-v0.5 W12.1) appends one row per candidate of the
+# closed source ledger, written before any page of any candidate is opened: every one of them is
+# owner-local-only with an empty token array, so no rights grant is made and this file is still a
+# membership baseline in both directions.
+ay-3-8910-datasheet
 bank-modes
 cfg-container
 commercial-rom
 core-info-strings
 exec-image
 flat-cartridge-image
+gi-1980-catalog
+gi-1982-catalog
+gi-an-0505d-speech-chipset
+gi-ay8910-manual
 grom-image
+ifixit-2609-service-manual
 inspection-output
 libretro-abi
+mattel-2609-subassembly-service-1978
+mattel-patent-graphics-de3248224
+presented-owner-art
 rendered-frame
 save-state
+tilton-intv-pinouts
+# Plan 23-02 (TOOL-10, GUARDRAILS-v0.5 W12, W17): the presentation limb's artifact class, written
+# before any path under tools/present/ exists because a rights row committed after the bytes it
+# governs is the inversion the rule exists to prevent. owner-local-only, source null, taken
+# "nothing", and two refused spellings that occur nowhere in the naming scope today.

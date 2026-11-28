@@ -243,6 +243,40 @@ build-only tools and of the build-only host shim, and the install archive carrie
 with no built object. What was wrong was the arithmetic behind five numbers, not the sentence they support.
 This is `20-SECURITY.md`'s recorded debt `R-20-01`, discharged here.
 
+### (i.4) The line recomputed at the v0.5.0 close, with Phase 23 shipped
+
+Appended by plan 24-03 at the v0.5.0 close. Neither (i.2), (i.3) nor anything before them is edited: the record
+of what was said then is append-only, and this note says what is true now. The diff of this file contains no
+removed line.
+
+> the release ships the static package and the source archive, which carries the source of the build-only tools and of the build-only host shim; no shared object, no built host shim, no built inspection tool, no built present tool, no presented picture or sound, no trace or disassembly output, no content
+
+That is (i.2)'s line with the two clauses this milestone owes inserted before `no content`, because Phase 23
+shipped a new build-only target. (i.2) said the clause set would be recomputed when a limb that writes a
+picture or a sound existed; `23-02` shipped it, and this note is that recomputation. The claim table does not
+move: the tree is on `exit B — the list is closed, nothing was decided`, so `claims=29` and `provisional=28`
+are what Exit B fixes and no claim is minted by a release line.
+
+The commit: the close rows commit of plan 24-03. Every value below was read from this tree by the command
+beside it; none is copied from the v0.4.0 close or quoted from an earlier note.
+
+| clause | the check that holds it | the value read from this tree |
+|---|---|---|
+| no built present tool | zero `ivs-present` members in either archive; the `pkg-install` selftest `present-absent`; no `bin/` line in the eleven-path inventory | `git ls-files tools/present/` prints four files, none of them a binary; `pkg-selftest=22/22` with `present-absent` among its twenty-two; `prefix-files=11` |
+| no built present tool, in the source archive | the source archive carries `tools/present/`'s source only; the `release-assets` case `present-unlisted-member` refuses the built limb as an archive member | `grep -x present-unlisted-member data/expected/release-assets-selftests.ids` prints it; `release-selftest=14/14` |
+| no presented picture or sound | the limb writes at most two files the operator names, outside the work tree or under the ignored `refs/`; `.ppm` and `.wav` are ignored by path and binary by name, so neither can be committed by accident | `grep -n 'ppm\|wav' .gitignore` prints `*.wav` and `*.ppm`; `grep -n 'ppm\|wav' tools/check/binary-ext.txt` prints both; `git ls-files` names no such path |
+| the install archive is unchanged by the limb | `pkg-install`'s inventory against `data/expected/pkg-install-files.ids` | eleven paths, `prefix-files=11`, `pkg-selftest=22/22` |
+
+What did **not** move: `data/expected/pkg-install-files.ids` still holds eleven paths, the install archive's
+member list equals that list in both directions, and the `release-assets` step's case list gained one entry
+(`present-unlisted-member`, 13 to 14) because the limb it refuses is new.
+
+One gap is recorded rather than closed: `docs/packaging.md` does not mention the present limb —
+`grep -n 'present' docs/packaging.md` prints nothing — so an operator who reads the packaging page will not
+learn from it that `ivs-present` exists. The close record's section 6 carries the consequence and the debt
+row, and no page was written here because a documentation page for the limb is a capability this phase's
+out-of-scope list refuses.
+
 ## (j) The owner route, rehearsed from the source archive (plan 16-02, PKG-06, GUARDRAILS-v0.3 V10 and section 2.10)
 
 The route is the three commands of `docs/owner-images.md` ("The route from the source archive, in three

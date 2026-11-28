@@ -5,11 +5,15 @@
 # (a)): CONTEXT fixes one file per row, so there is no single data/rights.json collection and no
 # schema-language kind. The exact key set lives here, in one place, rather than in a schema file.
 # A row is: id, item, disposition in {cleared, refused, owner-local-only}, source (a SRC- id or
-# null), taken ("nothing" is legal), tokens (an array; an empty array is a recorded answer) and note.
+# null), taken ("nothing" is legal), tokens (an array; an empty array is a recorded answer), note and
+# an optional basis (required by a `cleared` disposition: a decision id that is a row of
+# .planning/PROJECT.md's decision table -- SECURITY.md F-02).
 # Tokens: rights-ledger-empty: <dir>, rights-unlisted: <path>, rights-parse: <path>,
 #   rights-missing-key: <slug>/<key>,
 #   rights-format: <slug>/<key>, rights-unknown-key: <slug>/<key>, rights-id-mismatch: <path>,
-#   rights-disposition: <slug>, rights-blank: <slug>/<key>, rights-token-format: <slug>/<token>,
+#   rights-disposition: <slug>, rights-cleared-unexplained: <slug> (a `cleared` disposition that
+#   names no recorded decision as its basis), rights-blank: <slug>/<key>,
+#   rights-token-format: <slug>/<token>,
 #   rights-source-missing: <slug>, rights-source-unresolved: <slug>/<src>,
 #   rights-duplicate-id: <id>, rights-id-missing: <id>, rights-id-extra: <id>,
 #   rights-doc-missing: docs/RIGHTS.md, rights-doc-row: <id>, plus the three
@@ -25,7 +29,9 @@
 #   before gate_finish(manifests). The position is load-bearing: gate_finish() prints GATE_STATS in
 #   insertion order, so registering the two rights stats last is what makes the step's printed
 #   success line equal the order its own header documents.
-# Stats: rights=<n> (ledger paths selected from FILELIST), rights-cleared=<k>.
+# Stats: rights=<n> (ledger paths selected from FILELIST), rights-cleared=<k> (rows whose disposition
+#   is `cleared`; the count is a report and the rule above is what holds it, so a second cleared row is
+#   refused by name unless it names a recorded decision).
 # Limit: the ledger answers "may this be named, read or shipped". It cannot decide whether the
 #   author of a licence statement had the authority to give it.
 cmake_minimum_required(VERSION 3.25)
@@ -59,10 +65,18 @@ endfunction()
 # skips that row's value rules: a row whose `disposition` is missing is refused once, by name, and
 # is not also judged against the disposition enum for a value it does not have. The `rights-ledger`
 # control leans on this, so the short-circuit is a contract, not an optimisation.
+# A spec beginning `?` names an OPTIONAL key: it is allowed and type-checked when present, and its
+# absence is not a finding. `basis` is the one such key (SECURITY.md F-02): it is required only of a
+# `cleared` row, which is a different rule from "this key must exist" and is judged below, by name.
 function(rights_shape out_bad slug obj)
   set(bad FALSE)
   set(allowed "")
   foreach(spec IN LISTS ARGN)
+    set(opt FALSE)
+    if("${spec}" MATCHES "^[?]")
+      set(opt TRUE)
+      string(SUBSTRING "${spec}" 1 -1 spec)
+    endif()
     string(FIND "${spec}" ":" c)
     string(SUBSTRING "${spec}" 0 ${c} key)
     math(EXPR c1 "${c} + 1")
@@ -71,8 +85,10 @@ function(rights_shape out_bad slug obj)
     list(APPEND allowed "${key}")
     json_type(t "${obj}" "${key}")
     if(t STREQUAL "MISSING")
-      gate_fail(rights-missing-key "${slug}/${key}")
-      set(bad TRUE)
+      if(NOT opt)
+        gate_fail(rights-missing-key "${slug}/${key}")
+        set(bad TRUE)
+      endif()
     elseif(NOT "${t}" IN_LIST types)
       gate_fail(rights-format "${slug}/${key}")
       set(bad TRUE)
@@ -138,6 +154,15 @@ function(rights_check)
     endif()
   endforeach()
   rights_source_ids(srcids)
+  # The project's decision table, read once. A cleared row's `basis` must be a row of it: the record
+  # that grants a disposition is the record this project keeps owner decisions in, and a missing or
+  # unreadable file yields the empty text, which refuses every cleared row rather than accepting one
+  # nobody recorded (fail-closed, the same posture as rights_source_ids above).
+  set(decisions "")
+  set(decisions_path ".planning/PROJECT.md")
+  if(EXISTS "${ROOT}/${decisions_path}")
+    file(READ "${ROOT}/${decisions_path}" decisions)
+  endif()
   set(doc_path "docs/RIGHTS.md")
   set(ids "")
   set(doc_ids "")
@@ -170,7 +195,7 @@ function(rights_check)
 
     rights_shape(shape_bad "${slug}" "${doc}"
       "id:STRING" "item:STRING" "disposition:STRING" "source:STRING|NULL"
-      "taken:STRING" "tokens:ARRAY" "note:STRING")
+      "taken:STRING" "tokens:ARRAY" "note:STRING" "?basis:STRING")
     if(shape_bad)
       continue()
     endif()
@@ -185,8 +210,34 @@ function(rights_check)
     if(NOT "${disposition}" MATCHES "^(cleared|refused|owner-local-only)$")
       gate_fail(rights-disposition "${slug}")
     endif()
+
+    # A `cleared` disposition is an owner rights decision, so the row must name the decision it rests
+    # on (SECURITY.md F-02, T-21-07). Before this rule `rights-cleared` was a printed count compared to
+    # nothing: a one-word edit turned "nothing may be named" into "facts may be named" and only the
+    # count moved, which no limb refused. The rule refuses the state the phase's own record says the
+    # tree is in -- every candidate row is `owner-local-only` at this boundary -- and it accepts a
+    # cleared row that names its basis, because a later owner decision is legitimate and is not this
+    # gate's to deny. `basis` is read only when the disposition is `cleared`; a basis on any other row
+    # is inert and is not a finding, so one word of prose cannot fail the gate. A basis must be a
+    # decision id AND a row of the project's decision table, so "the note says so" is not a basis and
+    # neither is an id nobody recorded.
     if(disposition STREQUAL "cleared")
       math(EXPR ncleared "${ncleared} + 1")
+      set(basis_ok FALSE)
+      json_type(bt "${doc}" basis)
+      if(bt STREQUAL "STRING")
+        string(JSON basis GET "${doc}" basis)
+        string(STRIP "${basis}" basis)
+        if(NOT basis STREQUAL "" AND basis MATCHES "^D-?[0-9]+$")
+          string(FIND "${decisions}" "| ${basis} |" at)
+          if(at GREATER -1)
+            set(basis_ok TRUE)
+          endif()
+        endif()
+      endif()
+      if(NOT basis_ok)
+        gate_fail(rights-cleared-unexplained "${slug}")
+      endif()
     endif()
 
     # item, taken and note must say something. tokens is deliberately absent from this list: an
@@ -338,7 +389,7 @@ endfunction()
 # `refused` rows would make every pin stale on the first run. A `cleared` row's tokens are never
 # refused -- that is what clearing means.
 #
-# The scope is four path prefixes plus seven exact operator pages, never a directory glob: a glob would
+# The scope is four path prefixes plus eleven exact operator pages, never a directory glob: a glob would
 # sweep in the reference notes under docs/ that legitimately quote their sources, and every new page
 # would widen the rule silently. The controls prefix is excluded because control overlays are tracked
 # files under tools/, so without that exclusion the real tree would refuse its own test data and no
@@ -356,8 +407,35 @@ function(rights_scan_naming paths)
   # plan-directory path, and `-` is a member of the boundary class, so the widening moves no finding;
   # it makes the rule cover the page a person actually reads. This comment does not spell the token,
   # because this file is itself inside the scanned scope.
+  # Nine pages since the security audit (SECURITY.md F-08): docs/stic/source-ledger.md and
+  # docs/stic/source-forms.md are the two pages plan 21-01 and 21-03 created, and they were the most
+  # likely place for a rights-bearing name to land while being outside this scan. Both are clean today
+  # (0 hits for all 18 refused and owner-local tokens), so the widening moves no finding; it closes the
+  # surface the phase itself opened. The `rights-naming-ledger-pages` control plants a refused spelling
+  # in both and is the stand-in that the new scope is live.
+  # Ten pages since the phase-22 security audit (SECURITY.md F-04, its T-22-14):
+  # docs/stic/second-reader-protocol.md is the page plan 22-02 wrote the render method and the page
+  # numbers into, and it was outside this scan -- the most likely place for a rights-bearing name to
+  # land, which is Phase 21's F-08 shape recurring one phase later. It is clean today: 0 hits for all
+  # 18 refused and owner-local tokens of data/rights/*.json, measured before the widening, so the
+  # widening moves no finding. The `rights-naming-ledger-pages` control plants a refused spelling in
+  # it, so the new scope is shown live rather than assumed. The page is NOT a freeze-pin path: no
+  # checker reads it (only a comment in data/expected/stic-second-read-rows.ids names it), so it is
+  # prose a person follows, not an authority input a join machine-reads.
+  # Eleven pages since plan 23-02 (TOOL-10, GUARDRAILS-v0.5 W12, W17): docs/presenting.md is the frozen
+  # oracle plan 23-01 committed before any path under tools/present/ existed, and the page the
+  # presentation limb is implemented against -- the likeliest place for a rights-bearing name of the
+  # new artifact class to land, and it was outside this scan. The page is clean: 0 hits for all 20
+  # refused and owner-local tokens of data/rights/*.json (the 18 the ledger held, plus the two the
+  # row plan 23-02 adds), measured with this function's own bounded match before the widening, so the
+  # widening moves no finding. The `rights-naming-ledger-pages` control plants a refused spelling in
+  # it, so the new scope is shown live rather than assumed. This comment does not spell either of the
+  # two new tokens, for the reason the paragraph above gives: this file is itself inside the scope.
   set(pages "README.md" "docs/running.md" "docs/owner-images.md" "docs/packaging.md"
-            "docs/diagnostics.md" "docs/RIGHTS.md" "docs/handoffs.md")
+            "docs/diagnostics.md" "docs/RIGHTS.md" "docs/handoffs.md"
+            "docs/presenting.md"
+            "docs/stic/source-ledger.md" "docs/stic/source-forms.md"
+            "docs/stic/second-reader-protocol.md")
   rights_rows(rows)
   set(refused "")
   foreach(r IN LISTS rows)
@@ -377,8 +455,7 @@ function(rights_scan_naming paths)
     set(inscope FALSE)
     # `host/` joined the code prefixes at the milestone close (integration check W2, 2026-11-26): plan
     # 15-01 created a code directory the rule's three prefixes did not cover, so a refused spelling
-    # could have landed there unseen. It is clean today (0 hits for all fifteen refused and
-    # owner-local tokens), so the widening moves no finding; it closes the surface.
+    # could have landed there unseen. It is clean today (0 hits for all 18 refused and owner-local tokens), so the widening moves no finding; it closes the surface. The number is recomputed from data/rights/*.json and never quoted: plan 21-02 measured it with a command and corrected the stale word in the same edit that rejoined these lines.
     if(p MATCHES "^(core/src/|runner/|tools/|host/)" AND NOT p MATCHES "^tools/check/controls/")
       set(inscope TRUE)
     else()

@@ -1,0 +1,8 @@
+# Owning plan 21-01 (ORACLE-01, D-60, GUARDRAILS-v0.5 W1'): the deciding-tier ceiling.
+# A registry row at a tier this file does not name cannot make a candidate admissible. It is a file
+# and not a literal because data/tiers.json cannot express the ceiling: its where_allowed column for
+# tier4-community reads "profile fields, discrepancy resolutions, claims", so tier4 is admitted there.
+# data/expected/source-authority-tags.ids stays the vocabulary; this file is the subset.
+tier1-primary-doc
+tier2-first-party-adjacent
+tier3-service-hw

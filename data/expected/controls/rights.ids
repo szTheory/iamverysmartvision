@@ -51,3 +51,31 @@ rights-ledger
 # rule that ignored the pin would print the pinned finding, and a rule that silently dropped a bad
 # line would print neither of the other two.
 rights-naming
+# The security audit (SECURITY.md F-02, T-21-07) closes the one disposition that had no invariant: a
+# `cleared` row is an owner rights decision, and it must name a decision row of .planning/PROJECT.md or
+# be refused by name. One overlay carries both branches, because a control directory is priced and one
+# directory shows two reasons: toy-owner-image is flipped from owner-local-only to cleared with nothing
+# added (the one-word edit the audit demonstrated), and toy-reference-doc carries a basis that names no
+# recorded decision. Its FORBID names the two source tokens, so the basis is provably the only reason
+# either row is refused.
+rights-cleared-basis
+# The security audit (SECURITY.md F-08): the phase's own two new pages, docs/stic/source-ledger.md and
+# docs/stic/source-forms.md, were outside rights_scan_naming's page set -- the most likely place for a
+# rights-bearing name to land, and the cheapest closure in the tree. Both pages join the set; this
+# control plants the toy ledger's refused spelling in each, so the widened scope is shown live rather
+# than assumed. Its FORBID names a stale pin and the code-prefix finding, so neither can stand in for
+# the page finding.
+# The phase-22 security audit (SECURITY.md F-04, its T-22-14) is the same shape one phase later:
+# docs/stic/second-reader-protocol.md, the page plan 22-02 wrote the render method and the page numbers
+# into, was outside the set. It joins the set and this control plants the same refused spelling in it,
+# so the third EXPECT line is the new scope's stand-in. The page measured 0 hits for all 18 refused and
+# owner-local tokens before the widening, so the widening moves no finding on the real tree.
+rights-naming-ledger-pages
+# Plan 23-02 (TOOL-10, GUARDRAILS-v0.5 W12, W17): the presentation limb's artifact class, proved refused
+# in a code prefix rather than only on a page. The overlay creates tools/present/ (the toy tree has no
+# such directory) and plants each of the row's two spellings in a different source there, so one
+# directory buys two independent reasons and the code-prefix half of the naming rule is the thing under
+# test. It deliberately does not name the ledger's own three directions: those are emitted by
+# tools/check/manifests.cmake and this control's CHECK is `files`, so a FORBID line for them could
+# never fire. See the control's CHECK file for the full note.
+rights-presented-owner-art

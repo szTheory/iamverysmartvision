@@ -1,0 +1,9 @@
+{
+  "id": "toy-tier-candidate",
+  "item": "a toy candidate whose registry tier is outside the deciding ceiling",
+  "disposition": "owner-local-only",
+  "source": "SRC-toy-unknown",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Control-tree row added by the phase-21 code review (REVIEW.md M-02) so the rights join is quiet and the tier refusal is the only reason this candidate is refused. Nothing was taken and the row is owner-local-only."
+}

@@ -132,7 +132,151 @@ if [ "$mode" = --tree ]; then
     if file_leaks "$f" "$EMAIL" "$EMAIL_OK" "" "${f#./}"; then found email "${f#./}"; fi
   done < "$tmp/c.email"
 
-  if [ "$fail" -eq 0 ]; then printf -- '-- hygiene pass mode=tree hygiene-files=%s\n' "$n"; fi
+  # ---- the clean-state limb (plan 24-02, EV-09, D24-04, D24-15, W15) -------------------------
+  # The named-path reader: it prints one `<token> <rel>` line per finding among the paths $2 names,
+  # resolved against root $1, and opens NO file it tests. $2 is already filtered (no comments, no
+  # blank lines). data/expected/root-paths.ids is the whole bound on the read, so the named pipe
+  # that blocks a recursive reader over the root (measured: rc 124) is a `[ -p ]` test here and
+  # never a read (W15.2, T-24-05). A path that is not there is not a finding.
+  # Two rules, because no single walk sees both defects: `find -maxdepth 1 -type f` prints two.bin
+  # and neither FIFO, `find -maxdepth 1 ! -type f ! -type d` prints both FIFOs and not two.bin
+  # (both measured, T-24-06).
+  root_path_findings() {
+    _rr_root=$1
+    while IFS= read -r _rr_rel; do
+      [ -n "$_rr_rel" ] || continue
+      _rr_p=$_rr_root/$_rr_rel
+      if [ ! -e "$_rr_p" ] && [ ! -L "$_rr_p" ]; then continue; fi
+      # A dangling symlink is a special path too, and `[ -e ]` is false for it, so `[ -L ]` is the
+      # only probe that sees it.
+      if [ -L "$_rr_p" ] && [ ! -e "$_rr_p" ]; then
+        printf 'special-path %s\n' "$_rr_rel"
+        continue
+      fi
+      if [ -p "$_rr_p" ] || [ -S "$_rr_p" ] || [ -b "$_rr_p" ] || [ -c "$_rr_p" ]; then
+        printf 'special-path %s\n' "$_rr_rel"
+        continue
+      fi
+      # The leftover rule: a named regular file at depth 1 that git does not track. It is
+      # UNTRACKED, a superset of D24-05's literal "ignored": `git check-ignore` needs an ignore
+      # file, the toy tree carries none (so sixteen controls would turn red) and W15.4 forbids
+      # weakening the real one. The ids file is the bound, so the superset can only fire on a path
+      # this record already named.
+      case $_rr_rel in */*) continue ;; esac
+      if [ ! -f "$_rr_p" ]; then continue; fi
+      # A tree that is not a git work tree has no index to be untracked against, so the rule is
+      # skipped there and never fired -- every control tree is such a tree (T-24-08).
+      if ! git -C "$_rr_root" rev-parse --git-dir > /dev/null 2>&1; then continue; fi
+      if ! git -C "$_rr_root" ls-files --error-unmatch -- "$_rr_rel" > /dev/null 2>&1; then
+        printf 'root-leftover %s\n' "$_rr_rel"
+      fi
+    done < "$2"
+    return 0
+  }
+
+  # A missing or pathless inventory is refused by name, never read as clean (fail closed).
+  rpids=$root/data/expected/root-paths.ids
+  : > "$tmp/rootpaths"
+  if [ -s "$rpids" ]; then
+    grep -v -e '^#' -e '^[[:space:]]*$' "$rpids" > "$tmp/rootpaths" || :
+  fi
+  if [ ! -s "$tmp/rootpaths" ]; then
+    found unreadable "root-paths.ids"
+  else
+    root_path_findings "$root" "$tmp/rootpaths" > "$tmp/rootfind" || :
+    while IFS= read -r _l; do
+      [ -n "$_l" ] || continue
+      found "${_l%% *}" "${_l#* }"
+    done < "$tmp/rootfind"
+  fi
+
+  # ---- the in-step selftest (lesson 34) -----------------------------------------------------
+  # The count on the pass line is this inventory's line count and the arms that matched, never a
+  # literal, and the comparison runs in BOTH directions (T-24-07): an inventory name with no arm is
+  # `hygiene-selftest-missing`, an arm this file does not name is `hygiene-selftest-dead`, and a
+  # case whose own comparison fails is `hygiene-selftest-broken`. Each fixture is built under $tmp
+  # and removed by the trap above, so no control directory carries it (D24-17).
+  HYG_CASES='hygiene-special-path hygiene-tracked-quiet hygiene-root-leftover'
+  st_ok=0
+  st_total=0
+  : > "$tmp/st.names"
+  if [ -s "$root/data/expected/hygiene-selftests.ids" ]; then
+    grep -v -e '^#' -e '^[[:space:]]*$' "$root/data/expected/hygiene-selftests.ids" \
+      > "$tmp/st.names" || :
+  fi
+  if [ ! -s "$tmp/st.names" ]; then
+    found selftest-missing "data/expected/hygiene-selftests.ids"
+  fi
+  for _c in $HYG_CASES; do
+    if ! grep -q -x -F -e "$_c" "$tmp/st.names"; then found selftest-dead "$_c"; fi
+  done
+  while IFS= read -r _c; do
+    st_total=$((st_total + 1))
+    _scr=$tmp/st.$st_total
+    rm -rf "$_scr"
+    mkdir "$_scr"
+    _names=$_scr/names.ids
+    _want=
+    _n=0
+    case $_c in
+      hygiene-special-path)
+        # A named path that is a named pipe must fire, by name: the limb's reason for existing.
+        if mkfifo "$_scr/fifo.in" 2> /dev/null; then
+          printf 'fifo.in\n' > "$_names"
+          _want='special-path fifo.in'
+          _n=1
+        else
+          found selftest-setup "mkfifo $_c"
+          continue
+        fi ;;
+      hygiene-tracked-quiet)
+        # The specificity guard: a TRACKED regular file at the same name must print NOTHING, so a
+        # limb that refuses every named path fails here. `git add -f` so a global ignore file cannot
+        # turn the case into a setup failure and hide the guard.
+        if ( cd "$_scr" && git init -q --template= && : > fifo.in && git add -f fifo.in ) \
+            > /dev/null 2>&1; then
+          printf 'fifo.in\n' > "$_names"
+          _want=
+          _n=0
+        else
+          found selftest-setup "git init $_c"
+          continue
+        fi ;;
+      hygiene-root-leftover)
+        # The liveness guard for the case above: an UNTRACKED regular file at depth 1 must fire.
+        if ( cd "$_scr" && git init -q --template= && : > two.bin ) > /dev/null 2>&1; then
+          printf 'two.bin\n' > "$_names"
+          _want='root-leftover two.bin'
+          _n=1
+        else
+          found selftest-setup "git init $_c"
+          continue
+        fi ;;
+      *)
+        found selftest-missing "$_c"
+        continue ;;
+    esac
+    _got=$(root_path_findings "$_scr" "$_names")
+    _cnt=$(printf '%s\n' "$_got" | grep -c . || true)
+    _ok=0
+    if [ "$_n" -eq 0 ]; then
+      if [ -z "$_got" ]; then _ok=1; fi
+    else
+      if [ "$_cnt" -eq "$_n" ]; then
+        if printf '%s\n' "$_got" | grep -q -x -F -e "$_want"; then _ok=1; fi
+      fi
+    fi
+    if [ "$_ok" -eq 1 ]; then
+      st_ok=$((st_ok + 1))
+    else
+      found selftest-broken "$_c"
+    fi
+  done < "$tmp/st.names"
+
+  if [ "$fail" -eq 0 ]; then
+    printf -- '-- hygiene pass mode=tree hygiene-files=%s hygiene-selftest=%s/%s\n' \
+      "$n" "$st_ok" "$st_total"
+  fi
   [ "$fail" -eq 0 ]
   exit $?
 fi

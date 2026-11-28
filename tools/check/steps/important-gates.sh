@@ -119,14 +119,31 @@
 #            commit and these rows in Task 3's: this step derives its accepted set from the traceability table
 #            and refuses a row naming a Pending requirement, so the derived-accepted-set rule (2.14) is what
 #            forces the split, which 18-02-SUMMARY.md records as a deviation)
+#   Phase 23 TOOL-10 plan 23-02 (one new gate name `present` over three rows: the sources-list control, the
+#            present-absent in-step selftest and the ledger control; every mechanism is a control directory,
+#            an in-step case or a test id rather than a new step, so zero new steps, faults and goldens, and
+#            the toy registry, its count, the ten overlay registries, the nine overlay counts and the two toy
+#            requirement records gain their toy-present line in the same commit)
 # Resolution of <id> by mechanism:
 #   fault    first column of any data/expected/faults/*.ids (judged by faults-verdict);
 #   control  first column of any data/expected/controls/*.ids (run by tools/check/run-controls.sh);
-#   mutant   a case of data/expected/pkg-selftests.ids, data/expected/ci-summary-selftests.ids or
-#            data/expected/runner-selftest.ids (in-step selftests), or a test id `<suite>.judge.<slug>`
+#   mutant   a case of data/expected/pkg-selftests.ids, data/expected/ci-summary-selftests.ids,
+#            data/expected/runner-selftest.ids, data/expected/sources-selftests.ids,
+#            data/expected/discrepancies-selftests.ids or data/expected/hygiene-selftests.ids
+#            (in-step selftests; the fourth inventory was added by 21-03 so an in-step case of the
+#            `sources` step can be registered by name, the fifth by the phase-22 security audit's
+#            F-01 so the `discrepancies` step's two count cases can be, the sixth by plan 24-02 so
+#            the `hygiene` step's clean-state case `hygiene-special-path` can be registered by name
+#            for EV-09, and every one of them is read here even where no row names a case, because
+#            the reader loop and the registry are separate acts), or a test id
+#            `<suite>.judge.<slug>`
 #            or `<suite>.mutant.<slug>` of any data/expected/tests/*.ids (suite self-controls, judged by
 #            tests-inventory).
-# Tokens: important-gates-unknown-id: line <n> (not 4 columns, unknown mechanism, bad gate name,
+# Tokens: important-gates-count-inventory-missing: <path> (the count expectation is absent or holds
+#   no row), important-gates-count-missing: <token> (the expectation names no such token),
+#   important-gates-count-stale: <token> (printed <p>, expected <e>) -- the registry's own count is
+#   compared to a named expectation, so a deleted row is a finding (SECURITY.md F-05);
+#   important-gates-unknown-id: line <n> (not 4 columns, unknown mechanism, bad gate name,
 #   or a requirement outside the derived accepted set) or <mechanism> <id> line <n> (the id is in no
 #   inventory of its mechanism); important-gates-complete-uncovered: <REQ> (a requirement marked
 #   Complete in a record with neither a registry line nor a row in the exclusion ledger);
@@ -192,7 +209,7 @@ if [ -f "$exp/important-gates-excluded.ids" ]; then
   done < "$tmp/excl.bad"
 fi
 
-# The three inventories, one `<mechanism> <id>` line each.
+# The six inventories, one `<mechanism> <id>` line each.
 : > "$tmp/known"
 for f in "$exp"/faults/*.ids; do
   [ -f "$f" ] || continue
@@ -202,7 +219,9 @@ for f in "$exp"/controls/*.ids; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "control", $1 }' "$f" >> "$tmp/known"
 done
-for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-selftest.ids"; do
+for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-selftest.ids" \
+  "$exp/sources-selftests.ids" "$exp/discrepancies-selftests.ids" \
+  "$exp/hygiene-selftests.ids"; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "mutant", $1 }' "$f" >> "$tmp/known"
 done
@@ -218,8 +237,32 @@ else
   cp "$reg" "$tmp/reg"
 fi
 
+# The registry's own count, compared to a named expectation (SECURITY.md F-05, T-22-16's completeness
+# half). `gates` and `lines` were printed by this step and compared to NOTHING, so deleting one
+# `VID-09` row left `gates=156 lines=429` at rc 0 (measured) -- and the eight rows plan 22-03 landed
+# are what make this phase's refusals non-vacuous. The expectation is a committed two-line file, one
+# line per token, so a deleted (or added) row is a finding and not a number that simply moved; it is
+# per-tree because a control tree's toy registry is a different registry, and every tree that carries
+# a registry carries the count that registry holds. A tree with no count file is refused by name, so
+# deleting the expectation cannot silence the limb.
+cnt="$exp/important-gates-count.ids"
+cntok=0
+: > "$tmp/count.raw"
+if [ ! -f "$cnt" ]; then
+  printf 'important-gates-count-inventory-missing %s\n' \
+    "data/expected/important-gates-count.ids" >> "$find"
+else
+  awk '/^#/ { next } NF { print $1, $2 }' "$cnt" > "$tmp/count.raw"
+  if [ ! -s "$tmp/count.raw" ]; then
+    printf 'important-gates-count-inventory-missing %s\n' \
+      "data/expected/important-gates-count.ids (no row)" >> "$find"
+  else
+    cntok=1
+  fi
+fi
+
 awk -v knownf="$tmp/known" -v find="$find" -v stats="$tmp/stats" -v reqf="$tmp/complete" \
-    -v excf="$tmp/excluded" '
+    -v excf="$tmp/excluded" -v countf="$tmp/count.raw" -v cntok="$cntok" '
   function bad(t, d) { printf "%s %s\n", t, d >> find }
   BEGIN {
     while ((getline l < knownf) > 0) known[l] = 1
@@ -228,6 +271,11 @@ awk -v knownf="$tmp/known" -v find="$find" -v stats="$tmp/stats" -v reqf="$tmp/c
     close(reqf)
     while ((getline l < excf) > 0) if (l != "") excluded[l] = 1
     close(excf)
+    while ((getline l < countf) > 0) {
+      split(l, cw, /[ \t]+/)
+      want[cw[1]] = cw[2]
+    }
+    close(countf)
     for (i = 1; i <= nreq; i++) if (!(reqs[i] in excluded)) accepted[reqs[i]] = 1
     lines = 0; ngates = 0
   }
@@ -250,6 +298,16 @@ awk -v knownf="$tmp/known" -v find="$find" -v stats="$tmp/stats" -v reqf="$tmp/c
     for (x in excluded) if (!(x in complete)) bad("important-gates-excluded-stale", x)
     for (i = 1; i <= nreq; i++) if (!(reqs[i] in covered) && !(reqs[i] in excluded)) \
       bad("important-gates-uncovered-gate", reqs[i])
+    # The count expectation, one refusal per token: a token the file does not name is refused by
+    # name, and a value the registry does not hold is refused with both numbers printed.
+    if (cntok == 1) {
+      if (!("gates" in want)) bad("important-gates-count-missing", "gates")
+      else if (want["gates"] != ngates) \
+        bad("important-gates-count-stale", "gates (printed " ngates ", expected " want["gates"] ")")
+      if (!("lines" in want)) bad("important-gates-count-missing", "lines")
+      else if (want["lines"] != lines) \
+        bad("important-gates-count-stale", "lines (printed " lines ", expected " want["lines"] ")")
+    }
     print "gates=" ngates " lines=" lines > stats
   }
 ' "$tmp/reg" || printf 'important-gates-unknown-id %s\n' "awk error" >> "$find"

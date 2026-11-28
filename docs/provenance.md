@@ -99,6 +99,9 @@ Whether a page cite matches the cited page is also a review question.
 The blind second reader, who checks a cite without seeing the claim first, mitigates the page-cite risk.
 Whether the no-copy rule was followed is confirmed only by review against the consultation log and the checklist above.
 This is recorded as a residual risk.
+The paraphrase judgment for a page reading is a review act under `docs/stic/second-reader-protocol.md`, and no committed check can make it: the extraction forms, the form-to-verdict join and the pinned `no` corpus refuse a form that contradicts a committed verdict, and none of them can tell whether a paraphrase of a page was faithful.
+`.planning/` ships in the source archive and is outside the denylist scan and the naming scope, so a passage typed into a phase record is caught by nothing, and the same is true of a passage typed into a tracked text file.
+That is recorded here as a residual, and it is never described as checked.
 
 ## What this file does not do
 

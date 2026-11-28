@@ -1,0 +1,26 @@
+# Owning plan 21-01, re-taken by the phase-21 code review (REVIEW.md M-02) and again by the security
+# audit (SECURITY.md F-01, F-04): the drift overlay carries its own pin so the ONE stale line is the
+# record line its EXPECT names. The frozen list keeps the good tree's committed digest (the overlay
+# does not touch it, which is the control's point), and the forms page line is this overlay's own,
+# because the overlay plants a forms page whose ledger-sha256 names the mutated record: without it the
+# form-ancestor limb refused the tree for a reason the control does not name. The ceiling and class
+# lines are the good tree's, because this overlay edits neither policy file.
+# 22-01 widened the denominator to eight paths; this copy names every path the script requires,
+# and its three 22-01 lines are the good tree's own toy pin lines byte for byte, because this
+# overlay edits none of data/sources/verdict.json, data/expected/source-verdict-rows.ids or
+# data/stic/second-reader.json. A copy that named seven would refuse 7/8 for a path it never
+# touched, and source-ledger-independence's bare FORBID token turns that into a red control.
+# Phase 22's code review (REVIEW.md WR-01) widened the denominator to NINE with
+# docs/stic/reference-notes.md, the page the corpus pin, the question join and the contradiction
+# join machine-read; its non-`no` answers were mutable while the corpus pin covered only the `no`
+# keys. Every control that replaces this file wholesale names all nine paths, and this copy's
+# other eight lines are unchanged.
+data/sources/candidates.json ea31bd9c83478912b383a178436db6c7a2e4643ec72dc866184d4c8b5dcfecd9
+data/expected/source-candidates.ids b774cbf3e0880c539c15fa28386af9b0541e72081e420e1d5467ab1fdc1739cc
+docs/stic/source-forms.md 701c8215e938fab5d83df5786ef0575238e13e04749a9a2b23f6f677769deb0f
+data/expected/source-deciding-tiers.ids 5fe4bb368af75fc3ce1298747fc5585f551670590121b192482f7270e59cca07
+data/expected/source-classes.ids 5bae197f84be95d08ca0f68df192ca5485e24f4707b9dea848eccf3df830e8be
+data/sources/verdict.json 7b9623f7d37467376f0c6a376ae91fd49d1751d23d4196c559b4220848962e08
+data/expected/source-verdict-rows.ids 311e03cdf9f75c4d91459720b4384f1bc99e63f5604aba7b48951a1a88872a18
+data/stic/second-reader.json 2d6812acd395c7786aa62b89ea8d1c7a422479c285a3a190b39f2f9ae357af9d
+docs/stic/reference-notes.md 6491f5d99efdfaaf90e9c846150ad28bb335a2df2d731a6f3d209d21826e6e51

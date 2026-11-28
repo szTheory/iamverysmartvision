@@ -1,0 +1,6 @@
+# Owning plan 21-01: the known-good tree's frozen candidate list as the source-ledger-independence
+# control sees it, one line per candidate. candidates=4.
+toy-candidate SRC-gi-1980-catalog admissible
+toy-project-candidate docs/stic/reference-notes.md admissible
+toy-tier-candidate SRC-toy-unknown admissible
+toy-unresolved-candidate SRC-toy-absent admissible

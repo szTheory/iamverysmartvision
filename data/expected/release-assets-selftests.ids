@@ -25,3 +25,9 @@ so-member
 # cannot see a name with no dot, so this is the phase's one release-assets case and it replaces the .ivst archive
 # case rather than joining it (the .ivst refusal is already proved by the files-unlisted-binary-ivst control).
 inspect-unlisted-member
+# Plan 23-02 (TOOL-10, D23-01): a synthetic install archive carrying an extensionless bin/ivs-present the list
+# does not name is refused as release-assets-extra-member by the EXISTING extra-member limb, and the case also
+# requires that neither release-assets-binary-member nor release-assets-missing-member fired - the
+# extension-only binary rule cannot see a name with no dot, so this is the phase's one release-assets case and
+# it adds no new rule, control or step.
+present-unlisted-member

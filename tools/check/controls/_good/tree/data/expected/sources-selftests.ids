@@ -1,0 +1,15 @@
+# Owning plan 21-01: the known-good tree's copy of the sources step's in-step selftest cases. It must
+# name the same eight cases as the real tree, because the step refuses a name it does not know and the
+# toy run reads this file. selftests=9.
+# Plan 22-03 appends ledger-verdict-contradicts, the case the toy registry's VID-09
+# `mutant` row resolves to: the toy registry may only name a case this inventory holds,
+# and the case arm itself is the shared harness 22-01 wrote, so the name is the whole edit.
+ledger-good
+ledger-empty-ids
+ledger-empty-classes
+ledger-class-unknown
+ledger-vocab-missing
+ledger-form-stale
+ledger-corpus-stale
+ledger-second-read-nonadmissible
+ledger-verdict-contradicts

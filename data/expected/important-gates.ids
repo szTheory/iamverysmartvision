@@ -705,3 +705,256 @@ stic-disc mutant stic.judge.disc-g3-dead VID-07
 stic-disc mutant stic.judge.disc-g4-dead VID-07
 stic-disc mutant stic.judge.disc-equivalence-dead VID-07
 stic-disc mutant stic.judge.disc-diagonal-two-fields VID-07
+# Phase 21 ORACLE-01 plan 21-03 (the closed source ledger and the acquisition contract): eleven rows
+# over TEN distinct gate names, because three groups of mechanisms share one control directory each and
+# a directory is priced at 0.31 hosted cpu-s. What each group is, and why it shares:
+#   - `source-ledger-independence` carries the THREE independence refusals (a project-authored path, a
+#     registry tier outside the ceiling, and an id that resolves nowhere) as three gate names, because
+#     a control directory is one overlay and one overlay can plant several findings with a distinct
+#     reason each; three directories for one overlay's three deciding-source EXPECT lines would triple
+#     the price of the same proof. The control also carries two refusals its overlay cannot avoid -- a
+#     project path is not an SRC- id, so the schema's shape rule fires, and an unresolved id is cited
+#     in a tracked json file, so the SRC-token scan fires -- and both are EXPECT lines in its own file
+#     rather than unnamed extras (phase-21 code review, REVIEW.md M-02).
+#   - `source-ledger-rights` carries all four reasons of the ledger-to-rights join in BOTH directions
+#     (a candidate with no inventory line, a candidate whose row is refused, a candidate whose row
+#     names a different document, and a rights row whose slug is on no list line), for the same reason
+#     and from one overlay whose four reasons are already named. Earlier wording here counted two of
+#     the four and described them as "both directions", which named neither the source-mismatch nor
+#     the not-clearable refusal its EXPECT requires (REVIEW.md L-07).
+#   - `source-verdict-contradicts` carries the THREE verdict mechanisms: a `no` submitted as a rule, a
+#     `partial` upgraded to a rule, and a form whose `ledger-sha256` line is not the frozen list's.
+#     `verdict-contradicts-partial` gets its OWN gate name rather than sharing
+#     `verdict-contradicts-record`, because a `partial` upgraded to a rule is a different defect from a
+#     `no` submitted as a rule: it is refused by its own token and it has its own EXPECT line, so folding
+#     it into the record's gate name would register a mechanism whose failure reason is not the one the
+#     gate name states. The directory is shared; the gate names are not.
+#   - `source-candidates-drift` carries two rows: the set equality itself (control `source-ledger-drift`)
+#     and the empty-list guard (in-step case `ledger-empty-ids`), because the guard is what makes the
+#     drift comparison non-vacuous - an empty list equals an empty rights set and would pass silently.
+#   - `verdict-corpus-stale` is a `mutant` row resolved to the in-step case `ledger-corpus-stale` under
+#     `data/expected/sources-selftests.ids`, because the corpus pin has no control directory of its own:
+#     the case builds a synthetic tree, removes one `no` verdict line the pin still names, and requires
+#     the refusal, so the mechanism is a suite self-control and not a directory.
+# The rows and the ORACLE-01 flip land in ONE commit for the derived-accepted-set reason this step
+# states: it refuses a row naming a Pending requirement and refuses a Complete requirement with no row,
+# so the two directions move together or neither moves. Nothing here opens a page, decides a field or
+# mints a claim: every row registers a refusal over files already committed.
+# The phase-21 code review (REVIEW.md H-01, H-02, M-05, M-06) adds twenty rows over ten more gate
+# names, every one a `mutant` row resolved to an in-step case of the `sources` step under
+# data/expected/sources-selftests.ids: zero new steps, zero new faults, zero new goldens, zero new
+# control directories, and no new PRICED quantity (these rows are read by a pure checker; the cases
+# they name cost wall time inside the `sources` step the gate already runs and no hosted cpu-s of
+# their own). They are
+# registered because the review found that fourteen tokens these limbs can emit had no committed
+# stand-in at all, and that the three holes it did find (the frozen list's uncompared columns, a
+# duplicated verdict key, and an any-one-cite admissibility rule) were green with no mechanism named.
+# Each row below names the case that fails for that token's own stated reason; the case is what makes
+# deleting the check visible, and the row is what makes the case a registered mechanism rather than a
+# private one. `source-ledger-freeze` keeps its existing gate name and gains a `mutant` row beside its
+# `control` row, because a deleted pin file and a stale pin line are one gate name with two
+# mechanisms; the other nine names are new because each registers a different refusal.
+source-candidates-drift control source-ledger-drift ORACLE-01
+oracle-project-authored control source-ledger-independence ORACLE-01
+oracle-tier-insufficient control source-ledger-independence ORACLE-01
+source-ledger-freeze control source-ledger-freeze-ids ORACLE-01
+source-ledger-rights control source-ledger-rights ORACLE-01
+source-ledger-rights-orphan control source-ledger-rights ORACLE-01
+verdict-contradicts-record control source-verdict-contradicts ORACLE-01
+verdict-contradicts-partial control source-verdict-contradicts ORACLE-01
+source-form-not-ancestor control source-verdict-contradicts ORACLE-01
+verdict-corpus-stale mutant ledger-corpus-stale ORACLE-01
+source-candidates-drift mutant ledger-empty-ids ORACLE-01
+source-ledger-columns mutant ledger-src-mismatch ORACLE-01
+source-ledger-columns mutant ledger-admissibility-mismatch ORACLE-01
+verdict-duplicate mutant ledger-verdict-duplicate ORACLE-01
+# The security audit (SECURITY.md F-01, F-04) appends two rows under the existing
+# `source-ledger-freeze` gate name, because the pin set gained two policy files and each gain needs a
+# stand-in that fails for its own reason: ledger-tier-ceiling-stale appends a fourth tier to the
+# ceiling after its pin is taken, and ledger-class-vocab-stale deletes the one uncovered class after
+# its pin is taken. Both are in-step cases of the `sources` step under
+# data/expected/sources-selftests.ids: zero new steps, zero new faults, zero new goldens, zero new
+# control directories, and no new PRICED quantity.
+source-ledger-freeze mutant ledger-freeze-missing ORACLE-01
+source-ledger-freeze mutant ledger-tier-ceiling-stale ORACLE-01
+source-ledger-freeze mutant ledger-class-vocab-stale ORACLE-01
+source-ledger-vocab mutant ledger-vocab-page-missing ORACLE-01
+source-ledger-vocab mutant ledger-vocab-missing ORACLE-01
+source-ledger-vocab mutant ledger-vocab-pair ORACLE-01
+source-form-grammar mutant ledger-form-block-empty ORACLE-01
+source-form-grammar mutant ledger-form-format ORACLE-01
+source-form-grammar mutant ledger-form-words ORACLE-01
+source-form-grammar mutant ledger-form-duplicate ORACLE-01
+source-form-join mutant ledger-form-off-list ORACLE-01
+source-form-join mutant ledger-form-question ORACLE-01
+verdict-corpus mutant ledger-corpus-missing ORACLE-01
+verdict-corpus mutant ledger-corpus-extra ORACLE-01
+source-candidates-unhashed mutant ledger-candidate-unhashed ORACLE-01
+source-ledger-tier-vocab mutant ledger-tier-vocab ORACLE-01
+second-reader-admissible mutant ledger-second-read-nonadmissible ORACLE-01
+second-reader-admissible mutant ledger-second-read-mixed-cite ORACLE-01
+second-reader-format mutant ledger-second-read-bad-pdf ORACLE-01
+# The security audit (SECURITY.md F-02, T-21-07): a `cleared` disposition had no invariant -- the
+# stated mitigation was a state (`rights-cleared` stays 1), not a rule -- so a one-word edit turned
+# "nothing may be named" into "facts may be named" with only the printed count moving. The new gate
+# name registers the rule that replaces the state: a cleared row must name a decision row of
+# .planning/PROJECT.md or be refused by rights-cleared-unexplained. One control directory, zero new
+# steps, zero new faults, zero new goldens.
+rights-cleared control rights-cleared-basis ORACLE-01
+# The security audit (SECURITY.md F-03, ORACLE-01 clause 7, 21-VALIDATION G-04): the two counts the
+# `sources` pass line prints were a free variable -- deleting the gate_stat call left the step at rc 0
+# with `admissible=` gone, and replacing the arithmetic with a literal printed a number the ledger did
+# not hold, while Phase 22's entry gate reads that number. tools/check/sources-stats.cmake now derives
+# both counts from data/sources/candidates.json and refuses a token that vanished or disagrees. Two
+# `mutant` rows, one gate name, both resolved to in-step cases of the `sources` step under
+# data/expected/sources-selftests.ids: zero new steps, zero new faults, zero new goldens.
+sources-derived-stats mutant ledger-stat-missing ORACLE-01
+sources-derived-stats mutant ledger-stat-underived ORACLE-01
+# The security audit (SECURITY.md F-05, REVIEW L-06, 21-VALIDATION G-05): W11.3's seven words were
+# checked for membership in two closed vocabularies and never for their DENOTATION, so re-pointing
+# `read-decides` at `held-unread`'s pair left ledger-vocab=7/7 green -- the CONTEXT decision's stated
+# purpose ("no committed case citing an old word is silently re-pointed") was unsampled. The
+# denotations are now pinned word by word in tools/check/sources-ledger.cmake and a mismatch is
+# refused by its word. One `mutant` row under the existing `source-ledger-vocab` gate name.
+source-ledger-vocab mutant ledger-vocab-denotation ORACLE-01
+# The security audit (SECURITY.md F-09, 21-VALIDATION G-03): `source-candidates-unknown-class` was the
+# one token whose only stand-in, the in-step case ledger-class-unknown, had no registry row anywhere,
+# so GUARDRAILS-v0.5 I7 ("a must-fail mechanism registered under its requirement") was unmet for it.
+# The row is a pointer to a case plan 21-01 already committed; no new mechanism, no new case.
+source-candidates-class mutant ledger-class-unknown ORACLE-01
+# Phase 22 VID-09 plan 22-03 (the source verdict, the blind second read and the exit): eight rows
+# over EIGHT distinct gate names, one row per mechanism, and between them all THIRTEEN tokens this
+# phase adds are registered. A row per case would have been sixteen and a row per token fifteen,
+# against a phase line of 0.04 hosted cpu-s, so the registration is at token-group granularity --
+# F-09/G-03's shape -- and it works because a `control` row registers EVERY finding its EXPECT file
+# requires, so the two controls carry eight of the thirteen between them. The token-to-mechanism map,
+# token by token, so a later reader can see which of the thirteen would go unregistered if a row were
+# deleted:
+#   source-verdict-id-missing              control  source-verdict-record      (EXPECT)
+#   source-verdict-id-extra                control  source-verdict-record      (EXPECT)
+#   source-verdict-candidate               control  source-verdict-record      (EXPECT)
+#   source-verdict-paraphrase              control  source-verdict-record      (EXPECT)
+#   source-verdict-contradicts-record      control  source-verdict-record      (EXPECT)
+#   source-verdict-second-read-missing     control  source-verdict-second-read (EXPECT)
+#   source-verdict-second-read-count       control  source-verdict-second-read (EXPECT)
+#   source-verdict-second-read-disagrees   control  source-verdict-second-read (EXPECT)
+#   source-verdict-empty                   mutant   ledger-verdict-empty
+#   source-verdict-disposition-mismatch    mutant   ledger-verdict-disposition-mismatch
+#   source-verdict-question                mutant   ledger-verdict-question
+#   source-verdict-partial-upgrade         mutant   ledger-verdict-partial-upgrade
+#   source-verdict-format                  mutant   ledger-verdict-format
+# The five tokens neither control's single overlay requires get their own `mutant` row over the
+# in-step case that fires them, because a control EXPECT is one overlay's findings and cannot carry a
+# finding that overlay does not produce. Every `mutant` id below is a line of
+# data/expected/sources-selftests.ids, which is the fourth inventory this step reads, so no inventory
+# edit is needed here.
+# Why each group is here:
+#   - the set and column equalities can pass vacuously, so they are registered as a `control`;
+#   - the empty guard (`source-verdict-empty`) is what makes them non-vacuous;
+#   - the contradiction and partial-upgrade rules are the machine form of "a source does not print a
+#     rule the page says it does not print", and a `partial` upgraded to a rule is a different defect
+#     from a `no` submitted as a rule, so each has its own gate name;
+#   - the question join refuses a key the committed block does not carry;
+#   - the format rule is what keeps a `not-read` row from carrying a page;
+#   - the paraphrase bound is the only rule standing between this phase and a quoted passage;
+#   - the second-read join and its disagreement rule are what make prints-rule=0 a CHECKED reading
+#     rather than one reader's word;
+#   - `verdict-prints-rule-stat` is registered because the count the exit rests on must be proved able
+#     to read 1 rather than only ever 0, which is the constructed CORRECT example, not a refusal.
+# The rows and the VID-09 flip land in ONE commit for the derived-accepted-set reason this step states:
+# it derives its accepted set from the requirement records' Complete ids and refuses a row naming a
+# Pending requirement, so a row cannot precede the flip and the flip cannot land without the rows. The
+# toy registry, the toy selftest inventory, both toy requirement records and all nine overlays move in
+# that same commit, because a `mutant` row naming a case no inventory holds is important-gates-unknown-id
+# on an otherwise green tree.
+source-verdict-record control source-verdict-record VID-09
+source-verdict-empty mutant ledger-verdict-empty VID-09
+source-verdict-disposition mutant ledger-verdict-disposition-mismatch VID-09
+source-verdict-question mutant ledger-verdict-question VID-09
+source-verdict-partial-upgrade mutant ledger-verdict-partial-upgrade VID-09
+source-verdict-format mutant ledger-verdict-format VID-09
+source-verdict-prints-rule mutant verdict-prints-rule-stat VID-09
+source-verdict-second-read control source-verdict-second-read VID-09
+# The phase-22 code review (REVIEW.md CR-01) appends two rows under ONE new gate name, one per
+# direction of the new comparison, each naming the in-step case of data/expected/sources-selftests.ids
+# that fails for that token's own reason: an `admissible` + `read-allowed-local-cache` candidate may
+# not be recorded `not-read` (the free pass through every join), and a candidate the list cannot read
+# may not carry a reading row.
+source-verdict-candidate-disposition mutant ledger-verdict-not-read-admissible VID-09
+source-verdict-candidate-disposition mutant ledger-verdict-read-unreachable VID-09
+# The phase-22 code review (REVIEW.md CR-02) appends two rows under ONE new gate name for the two
+# limbs of sources-stats.cmake's OWN pass line, the line the step merges and the exit pair is read
+# off: a deleted gate_stat call left the step green with the token gone, which is the exact defect
+# that file exists to prevent for the kinds' lines. Each row names the in-step case that fails for its
+# own reason; the cases run a doctored copy of the checker because no tree input can reproduce it.
+sources-stats-token mutant sources-stats-token-missing VID-09
+sources-stats-token mutant sources-stats-token-underived VID-09
+# The phase-22 code review (REVIEW.md WR-01) appends one row under the existing `source-ledger-freeze`
+# gate name for the ninth pin path, docs/stic/reference-notes.md -- the page three joins machine-read
+# whose non-`no` answers the corpus pin cannot see. The row names the in-step case that appends one
+# byte after the pin is taken and is refused by source-ledger-freeze-stale naming that page.
+source-ledger-freeze mutant ledger-verdict-page-stale VID-09
+# The phase-22 code review (REVIEW.md WR-03) appends one row under ONE new gate name for the frozen
+# verdict copy's duplicate guard: the id sets are set comparisons and list(FIND) takes the first match,
+# so a second line for a slug was invisible while verdict-ids read 9/10 and passed. The row names the
+# in-step case that appends the second line.
+source-verdict-duplicate mutant ledger-verdict-copy-duplicate VID-09
+# The phase-22 security audit (SECURITY.md F-01, the audit's T-22-13) appends three rows under ONE new
+# gate name for the exit's bounded final negative, the phase's own subject. The audit retired it with
+# two one-line edits and the gate green: a resolver row's `open` status was a count compared to nothing
+# (`open=100`, rc 0) and its appended `closed-negative:` sentence was compared to nothing (`open=101`,
+# rc 0). Limb 1 re-derives `discrepancies`/`pending-resolvers`/`open` from the record and compares them
+# to the kind's own pass line, so a deleted or literal `gate_stat` call at the print site is a finding:
+# its two rows name the in-step cases that doctor THIS run's kind line, because no tree input can
+# reproduce a checker mutation. Limb 2 compares the six rows to data/expected/exit-negative.ids and
+# requires each row's dated append to still be present, so a retraction or a status flip is a finding:
+# its row names the control that performs both edits in one overlay.
+exit-negative mutant exit-negative-count-missing VID-09
+exit-negative mutant exit-negative-count-underived VID-09
+exit-negative control exit-negative-retracted VID-09
+# The phase-22 security audit (SECURITY.md F-02) appends one row under ONE new gate name for the
+# record's disposition vocabulary: the five words the joins branch on were written twice (this schema
+# and the join's `if/elseif` chain), so a sixth schema-legal word made every join skip the row while
+# `prints-rule=0` stayed green. The vocabulary is now the `VOCAB_DISP` list in sources-ledger.cmake and
+# an unknown word is refused by name; the row names the in-step case that writes the audit's own
+# `prints-rule-claimed` row.
+source-verdict-disposition-vocab mutant ledger-verdict-disposition-vocab VID-09
+# The phase-22 security audit (SECURITY.md F-05, T-22-16's completeness half) appends one row under ONE
+# new gate name for the registry's own count: `gates` and `lines` were printed and compared to nothing,
+# so deleting a `VID-09` row left `gates=156 lines=429` at rc 0. The count is now compared to
+# data/expected/important-gates-count.ids, which every tree carries for its own registry; the row names
+# the control that deletes one row and leaves the expectation standing.
+important-gates-count control important-gates-count-stale VID-09
+# Phase 23 TOOL-10 plan 23-02 (the presentation limb, D23-16): THREE rows under ONE new gate name `present`,
+# because every mechanism the limb adds is a control directory, an in-step case or a test id inside something
+# that already runs -- zero new steps, zero new faults and zero new goldens. The name is new because the rows
+# register the limb rather than a step, which is the plan 14-04 `flatwrap` shape and why `gates` moves by one.
+#   present control c-build-unlisted-present-source TOOL-10  the sources-list entry, proved live by the control
+#                                                            plan 23-02 Task 2 added: a tracked tools/present/*.c
+#                                                            the build's ivs-present-sources.txt does not list.
+#   present mutant present-absent TOOL-10                    the build-only absence: a bin/ivs-present planted in
+#                                                            a copy of the installed prefix refused as
+#                                                            pkg-inventory-extra, so the limb cannot acquire an
+#                                                            install rule unnoticed (T-23-05).
+#   present control rights-presented-owner-art TOOL-10       the ledger row's two refused spellings, each planted
+#                                                            in a different tools/present source, so the artifact
+#                                                            class is refused in a code prefix and not only on a
+#                                                            page (T-23-09).
+# `present-unlisted-member` of the release-assets step is deliberately NOT registered: that inventory is not one
+# of the five this step reads for `mutant` rows, so a row naming it would be refused as
+# important-gates-unknown-id. The case is proved by its own step's pass line.
+# The rows and the TOOL-10 flip land in one commit because this step refuses a row naming a Pending requirement
+# AND a Complete requirement with no row; the toy registry, its count, the ten whole-file overlay registries,
+# the nine overlay counts and the two toy requirement records gain their toy-present line in the same commit for
+# the same two-direction reason.
+present control c-build-unlisted-present-source TOOL-10
+present mutant present-absent TOOL-10
+present control rights-presented-owner-art TOOL-10
+# Phase 24 plan 24-03 (the close, EV-09): ONE row, and the gate name is new for the same reason `present` was
+# in plan 23-02 -- the row registers a contract, not a step, and `steps` is the pinned invariant (38), not gate
+# names. `hygiene-special-path` is the clean-state limb plan 24-02 put inside the existing `hygiene` step: the
+# step names `data/expected/root-paths.ids` and refuses a FIFO, socket, device or dangling symlink at one of
+# those names by name, in under a second, where a directory walk over the root would block on the very defect
+# the limb exists to find. The row lands with the EV-09 flip in one commit because this step refuses a row
+# naming a Pending requirement AND a Complete requirement with no row.
+hygiene mutant hygiene-special-path EV-09

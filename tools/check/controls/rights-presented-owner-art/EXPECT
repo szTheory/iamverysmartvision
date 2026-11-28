@@ -1,0 +1,2 @@
+FAIL rights-token: presented-art tools/present/planted.c
+FAIL rights-token: presented-frame tools/present/planted_frame.c

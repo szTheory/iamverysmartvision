@@ -7,3 +7,14 @@ discrepancies-resolved-without-page
 profile-conflict-unknown-id
 discrepancies-d10-missing
 discrepancies-d10-unknown
+
+# The security audit (SECURITY.md F-01, the audit's T-22-13): the exit's bounded final negative.
+# The control tree's one `open` row is flipped to `withdrawn` AND its dated `closed-negative:` append
+# is retracted in place, the `pending:` anchor kept -- the audit's two one-line exploits, in one
+# overlay, because a control directory is priced and one directory shows two reasons. Both used to be
+# green (measured: `open=100` at rc 0, and `open=101` at rc 0); the status and the claim are things the
+# gate compares now. Its FORBID names the two count tokens, so a checker that refused the whole line
+# rather than the two rows would be caught by name. `discrepancies-missing-key` prints
+# exit-negative-retracted: C1 as collateral: it deletes the resolver, so the claim is gone for the same
+# reason, and that control names only its own schema finding.
+exit-negative-retracted
