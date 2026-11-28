@@ -1,0 +1,8 @@
+FAIL verdict-contradicts-record: toy-candidate/registers-printed
+FAIL verdict-contradicts-record: toy-candidate/color-stack-printed
+FAIL verdict-contradicts-record: toy-candidate/display-enable-printed
+FAIL verdict-contradicts-record: toy-candidate/colors-numbered-printed
+FAIL verdict-contradicts-record: toy-candidate/window-lengths-printed
+FAIL verdict-contradicts-record: toy-candidate/bus-hold-printed
+FAIL verdict-contradicts-partial: toy-candidate/timing-figure-readable
+FAIL source-form-not-ancestor: docs/stic/source-forms.md

@@ -1,0 +1,3 @@
+verdict-contradicts-record: toy-candidate/backtab-format-printed
+verdict-contradicts-partial: toy-candidate/backtab-format-printed
+source-ledger-freeze-stale: docs/stic/source-forms.md

@@ -1,6 +1,8 @@
 # Owning plan 21-01: the known-good tree's freeze pin, one "<path> <sha256>" line per pinned ledger
-# file, taken over this tree's own bytes and recomputed on every gate run. Same two-path denominator
-# as the real tree. The source-ledger-drift overlay edits the record and the source-ledger-freeze-ids
-# overlay edits the frozen list, so each stand-in leaves exactly one of these two lines stale.
+# file, taken over this tree's own bytes and recomputed on every gate run. Same three-path
+# denominator as the real tree since plan 21-03, which widened it with the forms page. The
+# source-ledger-drift overlay edits the record and the source-ledger-freeze-ids overlay edits the
+# frozen list, so each stand-in leaves exactly one of these lines stale.
 data/sources/candidates.json c7c3b6856b1bd3b3f0cd6b8c01cda95679d3c47fc2436dc932d92b0b9f8443d6
 data/expected/source-candidates.ids b774cbf3e0880c539c15fa28386af9b0541e72081e420e1d5467ab1fdc1739cc
+docs/stic/source-forms.md c9e524506f79a96905c96d9cb9d4ee574439d27ac839f34d03865fe85bb7888e

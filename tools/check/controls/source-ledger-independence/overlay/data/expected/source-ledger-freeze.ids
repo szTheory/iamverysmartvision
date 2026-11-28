@@ -3,3 +3,4 @@
 # the limb refuses (A3).
 data/sources/candidates.json 7c3954c6bf68cabeea3f4c58f938c8e442678bf9795f7736c98c31ec0720ee13
 data/expected/source-candidates.ids c97b0bb8bb4e109ec3568a69347d7cab444076ecbf2cb7518b7b325beb6ffa27
+docs/stic/source-forms.md c9e524506f79a96905c96d9cb9d4ee574439d27ac839f34d03865fe85bb7888e

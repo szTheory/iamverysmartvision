@@ -1,0 +1,7 @@
+# Owning plan 21-03: the contradiction stand-in's freeze pin, re-taken over this overlay's own bytes
+# so the freeze limb stays quiet and the eight EXPECT tokens are the only reasons the step refuses.
+# The forms line is re-taken for the overlay's forms page, because whether the file's bytes match their
+# pin is a different question from whether the file's `ledger-sha256` line names the ledger digest.
+data/sources/candidates.json c7c3b6856b1bd3b3f0cd6b8c01cda95679d3c47fc2436dc932d92b0b9f8443d6
+data/expected/source-candidates.ids b774cbf3e0880c539c15fa28386af9b0541e72081e420e1d5467ab1fdc1739cc
+docs/stic/source-forms.md 674246ee3ed4b3426252dcbcbb92c4fa0ac53fc8b5c3f3b60d8a071ae49959d7
