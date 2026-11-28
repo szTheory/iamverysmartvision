@@ -389,7 +389,7 @@ endfunction()
 # `refused` rows would make every pin stale on the first run. A `cleared` row's tokens are never
 # refused -- that is what clearing means.
 #
-# The scope is four path prefixes plus nine exact operator pages, never a directory glob: a glob would
+# The scope is four path prefixes plus ten exact operator pages, never a directory glob: a glob would
 # sweep in the reference notes under docs/ that legitimately quote their sources, and every new page
 # would widen the rule silently. The controls prefix is excluded because control overlays are tracked
 # files under tools/, so without that exclusion the real tree would refuse its own test data and no
@@ -413,9 +413,19 @@ function(rights_scan_naming paths)
   # (0 hits for all 18 refused and owner-local tokens), so the widening moves no finding; it closes the
   # surface the phase itself opened. The `rights-naming-ledger-pages` control plants a refused spelling
   # in both and is the stand-in that the new scope is live.
+  # Ten pages since the phase-22 security audit (SECURITY.md F-04, its T-22-14):
+  # docs/stic/second-reader-protocol.md is the page plan 22-02 wrote the render method and the page
+  # numbers into, and it was outside this scan -- the most likely place for a rights-bearing name to
+  # land, which is Phase 21's F-08 shape recurring one phase later. It is clean today: 0 hits for all
+  # 18 refused and owner-local tokens of data/rights/*.json, measured before the widening, so the
+  # widening moves no finding. The `rights-naming-ledger-pages` control plants a refused spelling in
+  # it, so the new scope is shown live rather than assumed. The page is NOT a freeze-pin path: no
+  # checker reads it (only a comment in data/expected/stic-second-read-rows.ids names it), so it is
+  # prose a person follows, not an authority input a join machine-reads.
   set(pages "README.md" "docs/running.md" "docs/owner-images.md" "docs/packaging.md"
             "docs/diagnostics.md" "docs/RIGHTS.md" "docs/handoffs.md"
-            "docs/stic/source-ledger.md" "docs/stic/source-forms.md")
+            "docs/stic/source-ledger.md" "docs/stic/source-forms.md"
+            "docs/stic/second-reader-protocol.md")
   rights_rows(rows)
   set(refused "")
   foreach(r IN LISTS rows)
