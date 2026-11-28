@@ -882,3 +882,10 @@ source-verdict-second-read control source-verdict-second-read VID-09
 # may not carry a reading row.
 source-verdict-candidate-disposition mutant ledger-verdict-not-read-admissible VID-09
 source-verdict-candidate-disposition mutant ledger-verdict-read-unreachable VID-09
+# The phase-22 code review (REVIEW.md CR-02) appends two rows under ONE new gate name for the two
+# limbs of sources-stats.cmake's OWN pass line, the line the step merges and the exit pair is read
+# off: a deleted gate_stat call left the step green with the token gone, which is the exact defect
+# that file exists to prevent for the kinds' lines. Each row names the in-step case that fails for its
+# own reason; the cases run a doctored copy of the checker because no tree input can reproduce it.
+sources-stats-token mutant sources-stats-token-missing VID-09
+sources-stats-token mutant sources-stats-token-underived VID-09

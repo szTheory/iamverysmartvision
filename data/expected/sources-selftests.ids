@@ -119,3 +119,11 @@ ledger-verdict-second-read-disagrees
 # every other join.
 ledger-verdict-not-read-admissible
 ledger-verdict-read-unreachable
+# The phase-22 code review (REVIEW.md CR-02) appends the two limbs of the pass line
+# sources-stats.cmake prints for ITSELF -- the line the step merges into `-- sources pass` and the one
+# the exit pair is read off. No tree input can reproduce a deleted (or literal-replaced) gate_stat call
+# in that file, so each case runs a copy of the real checker with exactly one line changed on the
+# constructed correct tree: sources-stats-token-missing (the call deleted) and
+# sources-stats-token-underived (the call replaced by a literal), each refused by name.
+sources-stats-token-missing
+sources-stats-token-underived

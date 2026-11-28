@@ -681,6 +681,16 @@ JSON
       printf 'scratch-candidate not-printed\nscratch-second not-printed\n' \
         > "$_t/data/expected/source-verdict-rows.ids"
       _want="-- FAIL source-verdict-candidate-disposition: scratch-second" ;;
+    sources-stats-token-missing)
+      # Review CR-02, limb 1: one gate_stat call deleted from sources-stats.cmake's own pass line --
+      # the exact exploit, run against a copy of the real checker with exactly that line removed. The
+      # tree is the constructed correct one, so the deleted token is the only reason.
+      _want="-- FAIL sources-stats-token-missing: source-verdict-rows" ;;
+    sources-stats-token-underived)
+      # Review CR-02, limb 2: the same call replaced by a literal, so the file's own line would carry
+      # a number the records do not hold. The scratch tree holds two verdict rows, so 9 cannot be its
+      # derivation whatever else changes.
+      _want="-- FAIL sources-stats-token-underived: source-verdict-rows (printed 9, derived 2)" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -742,7 +752,7 @@ JSON
   # refused for its own reason and not for a tree it did not mean to change.
   _stc=0
   case $_c in
-    ledger-good|ledger-stat-missing|ledger-stat-underived|verdict-prints-rule-stat|verdict-stat-underived)
+    ledger-good|ledger-stat-missing|ledger-stat-underived|verdict-prints-rule-stat|verdict-stat-underived|sources-stats-token-missing|sources-stats-token-underived)
       # Both kinds' output, concatenated, because sources-stats.cmake reads one inner pass line per
       # kind: a file holding only the candidate line would refuse both verdict tokens as missing.
       cat "$_d/records.out" "$_d/verdict.out" > "$_d/cand.out"
@@ -752,10 +762,22 @@ JSON
           > "$_d/cand.new" ;;
         verdict-stat-underived) sed 's/ prints-rule=[0-9][0-9]*/ prints-rule=9/' "$_d/cand.out" \
           > "$_d/cand.new" ;;
+        # Review CR-02: the checker itself is doctored, because the finding is a deleted (or
+        # literal-replaced) gate_stat call in THIS file and no tree input can reproduce it. The copy
+        # lives under the case's own temp dir and is run with the same parameters, so the case fails
+        # for the one line it removed and for no tree it meant to change.
+        sources-stats-token-missing)
+          grep -v -F 'gate_stat(source-verdict-rows ' "$CHECK_DIR/sources-stats.cmake" \
+            > "$_d/stats.mut.cmake" ;;
+        sources-stats-token-underived)
+          sed 's|gate_stat(source-verdict-rows "${mout}")|gate_stat(source-verdict-rows "9")|' \
+            "$CHECK_DIR/sources-stats.cmake" > "$_d/stats.mut.cmake" ;;
       esac
       [ -f "$_d/cand.new" ] && mv "$_d/cand.new" "$_d/cand.out"
+      _stats_script="$CHECK_DIR/sources-stats.cmake"
+      [ -f "$_d/stats.mut.cmake" ] && _stats_script="$_d/stats.mut.cmake"
       cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -DSTEP_OUT="$_d/cand.out" \
-        -P "$CHECK_DIR/sources-stats.cmake" > "$_d/stats.out" 2>&1
+        -P "$_stats_script" > "$_d/stats.out" 2>&1
       _stc=$?
       ;;
     *) : > "$_d/stats.out" ;;
