@@ -29,11 +29,12 @@ Each row below is one question about third-party content, recorded as a ledger r
 A row states a disposition of `cleared`, `refused` or `owner-local-only`, what was taken, and the spellings the item must never be named as.
 The `manifests` step refuses a row that has lost its disposition or its "what was taken" cell, a `cleared` row whose source id does not resolve in `data/sources.json`, a row the inventory in `data/expected/rights.ids` does not list, and a row this table does not name.
 It also refuses, by name, any tracked file under `data/rights/` whose name is not a row slug: the file selection and the row grammar are read in both directions, so a misnamed row cannot hide its refused spellings by falling outside the selection.
+It also refuses, by name, a `cleared` row that does not name its basis: the optional `basis` key is required of a `cleared` row, it must be a decision id that is a row of the decision table in `.planning/PROJECT.md`, and a row with no basis or with a basis nobody recorded is refused as `rights-cleared-unexplained: <slug>`. A `cleared` disposition is an owner decision about one named item, so it arrives with the record that grants it or it does not arrive at all; the printed `rights-cleared` count is a report, and this rule is what holds the state it reports.
 A disposition is a decision about naming and shipping, not a finding about behaviour: a `cleared` row says a thing may be named, never that anything about it is true.
 
 | Item | Disposition | What that means |
 |------|-------------|-----------------|
-| the frontend ABI subset | `cleared` | may be named; nothing is vendored, and the project writes its own entry points |
+| the frontend ABI subset | `cleared` | may be named; nothing is vendored, and the project writes its own entry points. The basis is `D-48`, the recorded decision that no header is vendored |
 | a flat cartridge image | `owner-local-only` | may be read only from the owner's own files and never committed; the derived `IVSC v1` container the project's own wrap tool writes is written outside the work tree, and it is never committed, never a fixture and never a golden |
 | the configuration container | `refused` | may not be named as a shipped artifact; the project does not parse or describe it |
 | a bank-switched cartridge mode | `refused` | may not be named as a shipped capability; no such mode is implemented or described |

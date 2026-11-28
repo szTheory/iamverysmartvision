@@ -2,6 +2,7 @@
   "id": "libretro-abi",
   "item": "the frontend ABI subset",
   "disposition": "cleared",
+  "basis": "D-48",
   "source": "SRC-libretro-api-docs",
   "taken": "nothing",
   "tokens": ["libretro"],

@@ -794,3 +794,10 @@ source-ledger-tier-vocab mutant ledger-tier-vocab ORACLE-01
 second-reader-admissible mutant ledger-second-read-nonadmissible ORACLE-01
 second-reader-admissible mutant ledger-second-read-mixed-cite ORACLE-01
 second-reader-format mutant ledger-second-read-bad-pdf ORACLE-01
+# The security audit (SECURITY.md F-02, T-21-07): a `cleared` disposition had no invariant -- the
+# stated mitigation was a state (`rights-cleared` stays 1), not a rule -- so a one-word edit turned
+# "nothing may be named" into "facts may be named" with only the printed count moving. The new gate
+# name registers the rule that replaces the state: a cleared row must name a decision row of
+# .planning/PROJECT.md or be refused by rights-cleared-unexplained. One control directory, zero new
+# steps, zero new faults, zero new goldens.
+rights-cleared control rights-cleared-basis ORACLE-01
