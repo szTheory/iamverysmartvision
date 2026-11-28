@@ -9,7 +9,12 @@
 # cross-file limbs the schema DSL cannot express. Each inner pass line is filtered out of stdout and
 # its stats merged into this step's ONE pass line (the steps/video.sh idiom).
 # Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake).
-# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines> ledger-freeze=<matched>/<required> sources-selftest=<ok>/<total>.
+# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines> ledger-freeze=<matched>/<required> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 sources-selftest=<ok>/<total>.
+# Since plan 21-02 the ledger limb also joins the rights ledger by slug in both directions, counts the
+# classes that hold both a candidate row and a joined rights row, and reads the seven-word mapping
+# table out of docs/stic/source-ledger.md. A class short of the count prints one informational
+# `source-classes-uncovered: <class>` line and the step still passes: that shortfall is kill
+# condition K1, a reported terminal state, and the decision belongs to the plan that owns it.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
 : "${CHECK_DIR:?CHECK_DIR is not set}"
@@ -71,7 +76,7 @@ cat "$tmp/unknown"
 [ -s "$tmp/unknown" ] && rc=1
 
 # ---- the in-step selftest (lesson 34) --------------------------------------------------------
-# A constructed CORRECT tree must pass (limb 1) and three constructed wrong ones must each fail for
+# A constructed CORRECT tree must pass (limb 1) and four constructed wrong ones must each fail for
 # their own stated reason (limb 2). The tree is built here from here-documents and only the two limbs
 # are run on it - never this step, which would recurse. The case names come from
 # data/expected/sources-selftests.ids, so the inventory and the harness cannot disagree: a name this
@@ -80,13 +85,13 @@ selftest_case() {
   _c=$1
   _d="$tmp/self/$_c"
   _t="$_d/tree"
-  mkdir -p "$_t/data/sources" "$_t/data/expected" || return 1
+  mkdir -p "$_t/data/sources" "$_t/data/expected" "$_t/data/rights" "$_t/docs/stic" || return 1
   cat > "$_t/data/sources.json" <<'JSON'
 { "sources": [
-  { "id": "SRC-self-candidate",
+  { "id": "SRC-scratch-candidate",
     "capture": "hashed",
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-    "local_path": "refs/SRC-self-candidate.pdf",
+    "local_path": "refs/SRC-scratch-candidate.pdf",
     "authority_tier": "tier1-primary-doc" }
 ] }
 JSON
@@ -94,13 +99,50 @@ JSON
 { "schema_version": 1,
   "note": "Selftest ledger fixture; no page was opened.",
   "candidates": [
-    { "id": "self-candidate", "class": "datasheet", "title": "Selftest candidate document",
-      "src_id": "SRC-self-candidate", "admissibility": "admissible",
+    { "id": "scratch-candidate", "class": "datasheet", "title": "Selftest candidate document",
+      "src_id": "SRC-scratch-candidate", "admissibility": "admissible",
       "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." }
   ] }
 JSON
-  printf 'self-candidate SRC-self-candidate admissible\n' \
+  printf 'scratch-candidate SRC-scratch-candidate admissible\n' \
     > "$_t/data/expected/source-candidates.ids"
+  # The rights row and its inventory line, because the join 21-02 landed in sources-ledger.cmake is
+  # the first limb that reads data/rights/: without them ledger-good refuses
+  # source-ledger-rights-missing: scratch-candidate on a tree this harness itself built. The slug IS
+  # the candidate's slug and the source IS its src_id, so the reverse limb prints no orphan either:
+  # both directions are quiet on the constructed correct example.
+  cat > "$_t/data/rights/scratch-candidate.json" <<'JSON'
+{ "id": "scratch-candidate",
+  "item": "a selftest candidate document",
+  "disposition": "owner-local-only",
+  "source": "SRC-scratch-candidate",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Selftest fixture row, written before any page is opened; owner-local-only because no rights review was performed, and nothing was taken." }
+JSON
+  printf 'scratch-candidate\n' > "$_t/data/expected/rights.ids"
+  # The ledger page the disposition-word limb reads: all seven W11.3 words, so ledger-good passes and
+  # ledger-vocab-missing has exactly one word to delete.
+  cat > "$_t/docs/stic/source-ledger.md" <<'MD'
+# The closed source ledger (selftest tree)
+
+## Disposition words
+
+```
+refused-tier: inadmissible-tier
+refused-project-own: not-a-document
+refused-rights: inadmissible-rights
+not-held: unreachable + not-held
+held-unread: admissible + not-held
+read-partial: admissible + read-allowed-local-cache
+read-decides: admissible + read-allowed-local-cache
+```
+
+## The read rule
+
+A cleared row admits a citable read, an owner-local-only row admits a local read only, and a refused
+row admits no read at all.
+MD
   cat > "$_t/data/expected/source-classes.ids" <<'IDS'
 application-note
 datasheet
@@ -144,9 +186,16 @@ IDS
       "read_disposition": "not-held", "note": "Selftest fixture; no page was opened." }
   ] }
 JSON
-      printf 'self-candidate SRC-self-candidate admissible\nself-unknown - unreachable\n' \
+      printf 'scratch-candidate SRC-scratch-candidate admissible\nself-unknown - unreachable\n' \
         > "$_t/data/expected/source-candidates.ids"
       _want="-- FAIL source-candidates-unknown-class:" ;;
+    ledger-vocab-missing)
+      # One word of the mapping table deleted: the limb must refuse it BY NAME, because a word that
+      # quietly vanishes from the table is a W9 surface narrowed without a diff.
+      grep -v '^read-decides:' "$_t/docs/stic/source-ledger.md" \
+        > "$_t/docs/stic/source-ledger.md.new"
+      mv "$_t/docs/stic/source-ledger.md.new" "$_t/docs/stic/source-ledger.md"
+      _want="-- FAIL source-ledger-vocab: read-decides" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;

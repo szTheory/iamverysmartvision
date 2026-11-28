@@ -1,0 +1,119 @@
+# The closed source ledger
+
+The closed source ledger is the list of third-party documents this milestone may consult, closed
+before the first page of any of them is opened and never re-opened inside the milestone
+(`GUARDRAILS-v0.5` W11, W12.3). It exists so that the decision to read a document is a recorded
+decision taken before the reading, and so that a document the project cannot cite is still a
+document the project knows about.
+
+Two files hold it:
+
+- `data/sources/candidates.json` is the record. One row per candidate, seven keys and no eighth:
+  `id`, `class`, `title`, `src_id`, `admissibility`, `read_disposition` and `note`. The row shape is
+  checked by the `source-candidates` kind, and the deciding-source rules (a project path, an
+  unregistered id, an unhashed copy, a tier above the ceiling) are checked by its hook.
+- `data/expected/source-candidates.ids` is the frozen list. One line per candidate,
+  `<slug> <source-id-or-dash> <admissibility>`, sorted. The two files are compared in **both**
+  directions by `tools/check/sources-ledger.cmake`, so a row with no line and a line with no row are
+  each refused by name.
+
+The ledger joins the rights ledger by slug: the candidate's `id` **is** the name of its row under
+`data/rights/`. That join is a check and not a convention, in both directions, and it lives in the
+`sources` step:
+
+| Finding | What it refuses |
+|---------|-----------------|
+| `source-ledger-rights-missing` | a candidate whose slug is on no line of `data/expected/rights.ids` |
+| `source-ledger-rights-not-clearable` | a candidate with no rights row, or a row whose disposition is not `cleared` and not `owner-local-only` |
+| `source-ledger-rights-source-mismatch` | a rights row whose `source` is not the candidate's own `src_id`; a candidate carrying `-` matches only a null source |
+| `source-ledger-rights-orphan` | a rights row whose `source` is a document the closed list owns, while the row's own slug is on no line of that list |
+
+The row grammar, the token audit, the inventory parity and the `docs/RIGHTS.md` row stay in
+`tools/check/rights-lib.cmake`. This join reads two cells out of a row that the `manifests` step has
+already judged, so one defect is never reported by two steps.
+
+## Disposition words
+
+`GUARDRAILS-v0.5` W11.3 fixes a closed vocabulary of seven words, and the ledger stores **two axes**
+instead: `admissibility` and `read_disposition`. W11.3 is superseded for this field by an appended
+line (`PROJECT.md` D-64) and not by an edit, so no committed case citing an old word is silently
+re-pointed. The seven words survive as this table, which says which pair of stored values each one
+denotes. The `sources` step reads this block: a word dropped from it is `source-ledger-vocab`, and a
+pair whose values are outside the two stored vocabularies is `source-ledger-vocab-pair`.
+
+```
+refused-tier: inadmissible-tier
+refused-project-own: not-a-document
+refused-rights: inadmissible-rights
+not-held: unreachable + not-held
+held-unread: admissible + not-held
+read-partial: admissible + read-allowed-local-cache
+read-decides: admissible + read-allowed-local-cache
+```
+
+The two stored vocabularies are `admissibility` in
+{`admissible`, `inadmissible-rights`, `inadmissible-tier`, `unreachable`, `not-a-document`} and
+`read_disposition` in {`read-allowed-local-cache`, `read-refused`, `not-held`}. `admissible` is a
+printed count and not a sentence: it is arithmetic over the record file, `count(admissibility ==
+admissible)`, and it is on the `sources` step's line so Phase 22 can name it with this phase's exit
+commit.
+
+## The read rule
+
+The read rule is the one the join enforces, and it is stated in the disposition a row carries:
+
+- a `cleared` row admits a **citable** read: what the document says may be named, with a source id
+  and a page, and a `cleared` row requires a source id that resolves in the registry;
+- an `owner-local-only` row admits a **local** read only: a copy under the ignored `refs/` directory
+  may be consulted and nothing from it may be named in a tracked path;
+- a `refused` row admits **no read at all**: it is never opened, and a refused spelling it carries is
+  refused wherever the naming limb searches.
+
+No candidate carries `cleared` at the form commit, because a rights review is an owner act and no
+review of any candidate has been performed. Every candidate row is therefore `owner-local-only`, and
+the consequence is written here rather than assumed away: a citable read of any candidate needs an
+owner rights decision on that specific document first. Phase 22 records which exit the tree is in;
+this ledger decides no field and predicts no exit.
+
+## The classes
+
+The document-class vocabulary is `data/expected/source-classes.ids`: six classes, named before the
+search and never widened afterwards, because a class appended after the list was visible would weaken
+the property that kill condition K1 measures.
+
+| Class | What it holds |
+|-------|---------------|
+| `datasheet` | a manufacturer's own data pages for a part; the 1980 and 1982 General Instrument data catalogues are the `datasheet` members |
+| `service-manual` | a service or subassembly manual for the console's own boards |
+| `patent` | a granted patent that describes the hardware |
+| `application-note` | a manufacturer's application note for a part |
+| `trade-press-teardown` | a period trade-press article that takes the console apart |
+| `part-number-cross-reference` | a third-party page that cross-references part numbers |
+
+The `sources` step prints `classes-covered=<n>/6`, counted as the classes that hold at least one
+candidate row **and** at least one joined rights row. A class short of that prints one informational
+line, `source-classes-uncovered: <class> (candidates=<k> rights=<r>)`, and the number is arithmetic
+over the record file and the rights ledger. A shortfall is kill condition K1, which is a reported
+terminal state and not a degradation: the step keeps passing, and the requirement flip that depends on
+it is a later plan's decision.
+
+## The freeze
+
+Both files are pinned as `<path> <sha256>` lines in `data/expected/source-ledger-freeze.ids`, and the
+`sources` step recomputes each digest with `cmake -E sha256sum` on every run
+(`source-ledger-freeze-stale: <path>`). The pin is a compared digest and never a sha typed into a
+comment. The denominator is named in the script rather than counted from the pin file, so a deleted
+pin line reads `1/2` and not `1/1`.
+
+The list is append-only after the freeze, in both directions: a row added after it and a row deleted
+after it are both failures, each with a committed stand-in. A later finder appends a row and re-takes
+the pin; it does not re-run the search, and it does not re-open the list inside this milestone.
+
+## What this ledger does not decide
+
+- It decides no profile field, no parameter digest, no snapshot literal and no display rule.
+- It mints no claim. A ledger row and a rights row are records, not evidence.
+- It contains no page. No page text, page image, scan, figure or quotation of any candidate is
+  committed anywhere, and the copies live only in the ignored `refs/` directory.
+- It does not decide whether a document's author had the authority to license it. A hash establishes
+  identity, not rights.

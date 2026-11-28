@@ -8,8 +8,23 @@
 #   source-ledger-id-extra: <id> (a ledger row the frozen list does not hold),
 #   source-ledger-freeze-missing: <path> (no pin file, or a pin file with no pin line),
 #   source-ledger-freeze-stale: <path> (a required file whose recomputed digest does not match its
-#   pin line, or which has no pin line at all).
-# Stats: ledger-ids=<ledger rows>/<frozen lines>, ledger-freeze=<matched>/<required>.
+#   pin line, or which has no pin line at all),
+#   source-ledger-rights-missing: <slug> (a candidate whose slug is on no line of the rights
+#   inventory), source-ledger-rights-not-clearable: <slug> (a candidate with no rights row, or a row
+#   whose disposition is neither cleared nor owner-local-only),
+#   source-ledger-rights-source-mismatch: <slug> (a rights row whose source is not the candidate's own
+#   src_id; a candidate carrying - matches only a null source),
+#   source-ledger-rights-orphan: <slug> (a rights row whose source is a document the closed list owns
+#   while the row's own slug is on no line of that list),
+#   source-ledger-vocab-missing: <path> (the ledger page that carries the seven-word mapping table is
+#   absent), source-ledger-vocab: <word> (a word of GUARDRAILS-v0.5 W11.3's closed vocabulary that
+#   the table does not carry), source-ledger-vocab-pair: <word> (a table line whose word or whose
+#   stored pair is outside the two closed vocabularies).
+# Stats: ledger-ids=<ledger rows>/<frozen lines>, ledger-freeze=<matched>/<required>,
+#   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7.
+# The row grammar, the token audit, the inventory parity and the docs/RIGHTS.md row stay in
+# rights-lib.cmake. This file reads two cells -- `disposition` and `source` -- out of a row that the
+# manifests step has already judged, so one defect is never reported by two steps.
 # Success line: "sources-ledger pass <stats>".
 # The frozen list is three columns ("<slug> <SRC-id-or-dash> <admissibility>") and read_ids appends
 # whole lines, so every reader here takes the FIRST field of a line and lib.cmake is left alone.
@@ -200,5 +215,261 @@ foreach(req IN LISTS FREEZE_REQUIRED)
   endif()
 endforeach()
 gate_stat(ledger-freeze "${freeze_matched}/${nrequired}")
+
+# ---- the rights join (W12.1) -----------------------------------------------------------------
+# The candidate's slug IS the rights row's name, so the two ledgers join by name and the join is a
+# check rather than a convention. Forward: the slug must be an inventory line, the row must exist and
+# be clearable, and the row's `source` must be the candidate's own `src_id` (`-` matches only a null
+# source). Reverse, because ROADMAP criterion 1 names both directions: a rights row whose `source` is
+# a document the closed list owns, while the row's own slug is on no line of that list, is a document
+# the ledger can read that the list does not own, and nothing else sees it.
+function(ledger_json_field out path key)
+  set(v "MISSING")
+  if(EXISTS "${path}")
+    file(READ "${path}" doc)
+    string(JSON t ERROR_VARIABLE e TYPE "${doc}")
+    if("${e}" STREQUAL "NOTFOUND" AND t STREQUAL "OBJECT")
+      json_type(kt "${doc}" ${key})
+      if(kt STREQUAL "STRING")
+        string(JSON v GET "${doc}" ${key})
+      elseif(kt STREQUAL "NULL")
+        set(v "NULL")
+      endif()
+    endif()
+  endif()
+  set(${out} "${v}" PARENT_SCOPE)
+endfunction()
+
+# The frozen list's three columns, as two parallel lists. A second column of `-` is a candidate with
+# no registry row yet, and it matches only a null rights source.
+set(fr_slug "")
+set(fr_src "")
+if(EXISTS "${ROOT}/${IDS}")
+  file(READ "${ROOT}/${IDS}" ftxt)
+  gate_lines(flines "${ftxt}")
+  foreach(l IN LISTS flines)
+    gate_unprotect(l "${l}")
+    string(STRIP "${l}" l)
+    if(l STREQUAL "" OR l MATCHES "^#")
+      continue()
+    endif()
+    string(REGEX REPLACE "[ \t]+" ";" f "${l}")
+    list(GET f 0 s)
+    set(sid "")
+    list(LENGTH f nf)
+    if(nf GREATER 1)
+      list(GET f 1 sid)
+    endif()
+    list(APPEND fr_slug "${s}")
+    list(APPEND fr_src "${sid}")
+  endforeach()
+endif()
+
+ledger_first_fields(rights_ids "data/expected/rights.ids")
+set(njoined 0)
+set(joined_slugs "")
+list(LENGTH fr_slug nfr)
+if(nfr GREATER 0)
+  math(EXPR frlast "${nfr} - 1")
+  foreach(i RANGE 0 ${frlast})
+    list(GET fr_slug ${i} slug)
+    list(GET fr_src ${i} srcid)
+    set(ok TRUE)
+    if(NOT "${slug}" IN_LIST rights_ids)
+      gate_fail(source-ledger-rights-missing "${slug}")
+      set(ok FALSE)
+    endif()
+    set(rowp "data/rights/${slug}.json")
+    if(NOT EXISTS "${ROOT}/${rowp}")
+      gate_fail(source-ledger-rights-not-clearable "${slug}")
+      set(ok FALSE)
+    else()
+      ledger_json_field(disp "${ROOT}/${rowp}" disposition)
+      if(NOT disp STREQUAL "cleared" AND NOT disp STREQUAL "owner-local-only")
+        gate_fail(source-ledger-rights-not-clearable "${slug}")
+        set(ok FALSE)
+      endif()
+      ledger_json_field(rsrc "${ROOT}/${rowp}" source)
+      set(want "${srcid}")
+      if(want STREQUAL "-" OR want STREQUAL "")
+        set(want "NULL")
+      endif()
+      if(NOT rsrc STREQUAL want)
+        gate_fail(source-ledger-rights-source-mismatch "${slug}")
+        set(ok FALSE)
+      endif()
+    endif()
+    if(ok)
+      math(EXPR njoined "${njoined} + 1")
+      list(APPEND joined_slugs "${slug}")
+    endif()
+  endforeach()
+endif()
+
+# The reverse direction. The rows are enumerated from the tree and not from FILELIST, because the
+# control overlays plant rows in a copied tree and the question is about the rows that exist there.
+set(owned_src "")
+foreach(s IN LISTS fr_src)
+  if(NOT s STREQUAL "-" AND NOT s STREQUAL "")
+    list(APPEND owned_src "${s}")
+  endif()
+endforeach()
+file(GLOB right_rows "${ROOT}/data/rights/*.json")
+list(SORT right_rows)
+foreach(rp IN LISTS right_rows)
+  ledger_json_field(rid "${rp}" id)
+  if(rid STREQUAL "MISSING")
+    get_filename_component(rbase "${rp}" NAME_WE)
+    set(rid "${rbase}")
+  endif()
+  ledger_json_field(rsrc "${rp}" source)
+  if(rsrc STREQUAL "MISSING" OR rsrc STREQUAL "NULL")
+    continue()
+  endif()
+  if(NOT "${rsrc}" IN_LIST owned_src)
+    continue()
+  endif()
+  if(NOT "${rid}" IN_LIST fr_slug)
+    gate_fail(source-ledger-rights-orphan "${rid}")
+  endif()
+endforeach()
+gate_stat(rights-joined "${njoined}")
+
+# ---- the class coverage count (K1's measurement) ----------------------------------------------
+# Per class: the candidate rows of that class, and how many of them have a joined rights row. A
+# class short of either prints one informational line and the step still passes: a shortfall is kill
+# condition K1, a reported terminal state, and a hard refusal here would make the tree red before the
+# plan that owns the decision can record it.
+set(cand_ids "")
+set(cand_class "")
+if(EXISTS "${ROOT}/${LEDGER}")
+  file(READ "${ROOT}/${LEDGER}" cdoc)
+  string(JSON ct ERROR_VARIABLE cerr TYPE "${cdoc}")
+  if("${cerr}" STREQUAL "NOTFOUND" AND ct STREQUAL "OBJECT")
+    json_type(carr "${cdoc}" candidates)
+    if(carr STREQUAL "ARRAY")
+      string(JSON cn LENGTH "${cdoc}" candidates)
+      if(cn GREATER 0)
+        math(EXPR clast "${cn} - 1")
+        foreach(i RANGE 0 ${clast})
+          string(JSON rec GET "${cdoc}" candidates ${i})
+          set(cid "")
+          json_type(cit "${rec}" id)
+          if(cit STREQUAL "STRING")
+            string(JSON cid GET "${rec}" id)
+          endif()
+          set(ccl "")
+          json_type(cclt "${rec}" class)
+          if(cclt STREQUAL "STRING")
+            string(JSON ccl GET "${rec}" class)
+          endif()
+          if(NOT cid STREQUAL "")
+            list(APPEND cand_ids "${cid}")
+            list(APPEND cand_class "${ccl}")
+          endif()
+        endforeach()
+      endif()
+    endif()
+  endif()
+endif()
+
+set(pairs "")
+list(LENGTH cand_ids ncid)
+if(ncid GREATER 0)
+  math(EXPR cidlast "${ncid} - 1")
+  foreach(i RANGE 0 ${cidlast})
+    list(GET cand_ids ${i} cid)
+    list(GET cand_class ${i} ccl)
+    list(APPEND pairs "${ccl}|${cid}")
+  endforeach()
+endif()
+
+set(ncov 0)
+set(nclass 0)
+foreach(cl IN LISTS classes)
+  math(EXPR nclass "${nclass} + 1")
+  set(k 0)
+  set(j 0)
+  foreach(pr IN LISTS pairs)
+    string(FIND "${pr}" "|" bar)
+    string(SUBSTRING "${pr}" 0 ${bar} pcl)
+    math(EXPR b1 "${bar} + 1")
+    string(SUBSTRING "${pr}" ${b1} -1 pid)
+    if(pcl STREQUAL cl)
+      math(EXPR k "${k} + 1")
+      if("${pid}" IN_LIST joined_slugs)
+        math(EXPR j "${j} + 1")
+      endif()
+    endif()
+  endforeach()
+  if(k GREATER 0 AND j GREATER 0)
+    math(EXPR ncov "${ncov} + 1")
+  else()
+    message(STATUS "source-classes-uncovered: ${cl} (candidates=${k} rights=${j})")
+  endif()
+endforeach()
+gate_stat(classes-covered "${ncov}/${nclass}")
+
+# ---- the disposition-word mapping table --------------------------------------------------------
+# GUARDRAILS-v0.5 W11.3's seven words survive only as the table in the ledger page, so the table is
+# machine-read: a word dropped from it is refused by name, and a pair whose values are outside the
+# two closed vocabularies is refused by its word. The block is delimited by its own heading and the
+# next heading, the idiom the tree already uses for a frozen block inside prose.
+set(VOCAB_PAGE "docs/stic/source-ledger.md")
+set(VOCAB_WORDS refused-tier refused-project-own refused-rights not-held held-unread read-partial
+  read-decides)
+set(VOCAB_ADM admissible inadmissible-rights inadmissible-tier unreachable not-a-document)
+set(VOCAB_RD read-allowed-local-cache read-refused not-held)
+set(vocab_seen "")
+if(NOT EXISTS "${ROOT}/${VOCAB_PAGE}")
+  gate_fail(source-ledger-vocab-missing "${VOCAB_PAGE}")
+else()
+  file(READ "${ROOT}/${VOCAB_PAGE}" vtxt)
+  gate_lines(vlines "${vtxt}")
+  set(inblock FALSE)
+  foreach(l IN LISTS vlines)
+    gate_unprotect(l "${l}")
+    string(STRIP "${l}" l)
+    if(l MATCHES "^## ")
+      if(l STREQUAL "## Disposition words")
+        set(inblock TRUE)
+      elseif(inblock)
+        set(inblock FALSE)
+      endif()
+      continue()
+    endif()
+    if(NOT inblock OR l STREQUAL "")
+      continue()
+    endif()
+    if(NOT l MATCHES "^([a-z][a-z-]*): +([a-z][a-z-]*)( +\\+ +([a-z][a-z-]*))?$")
+      continue()
+    endif()
+    set(w "${CMAKE_MATCH_1}")
+    set(a "${CMAKE_MATCH_2}")
+    set(r "${CMAKE_MATCH_4}")
+    if(NOT "${w}" IN_LIST VOCAB_WORDS)
+      gate_fail(source-ledger-vocab-pair "${w}")
+      continue()
+    endif()
+    list(APPEND vocab_seen "${w}")
+    if(NOT "${a}" IN_LIST VOCAB_ADM)
+      gate_fail(source-ledger-vocab-pair "${w}")
+      continue()
+    endif()
+    if(NOT r STREQUAL "" AND NOT "${r}" IN_LIST VOCAB_RD)
+      gate_fail(source-ledger-vocab-pair "${w}")
+      continue()
+    endif()
+  endforeach()
+endif()
+set(nvocab 0)
+foreach(w IN LISTS VOCAB_WORDS)
+  if("${w}" IN_LIST vocab_seen)
+    math(EXPR nvocab "${nvocab} + 1")
+  else()
+    gate_fail(source-ledger-vocab "${w}")
+  endif()
+endforeach()
+gate_stat(ledger-vocab "${nvocab}/7")
 
 gate_finish(sources-ledger)

@@ -13,3 +13,13 @@ source-ledger-freeze-ids
 # id that resolves nowhere (source-ledger-src-unresolved). Its FORBID refuses the digest token, so
 # the tier is proved to be the stated reason, and it re-takes both pin lines.
 source-ledger-independence
+# source-ledger-rights proves all four reasons the join between the closed list and the rights ledger
+# refuses, from ONE overlay: a candidate with no rights row and no inventory line
+# (source-ledger-rights-missing), a candidate whose row is refused (-not-clearable), a candidate whose
+# row names a different document (-source-mismatch), and a rights row whose source is a document the
+# closed list owns while the row is not a candidate (-rights-orphan). One directory carries four
+# reasons because a control directory is priced at 0.31 hosted cpu-s; four directories would cost 1.24
+# against the phase's 1.425 line. Its overlay re-takes both pin lines, so the freeze stays quiet and
+# the four tokens are the only reasons the step refuses, and its FORBID names the two id-parity tokens
+# so a widened rule or a stale list is caught by name.
+source-ledger-rights
