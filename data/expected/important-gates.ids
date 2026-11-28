@@ -899,3 +899,16 @@ source-ledger-freeze mutant ledger-verdict-page-stale VID-09
 # so a second line for a slug was invisible while verdict-ids read 9/10 and passed. The row names the
 # in-step case that appends the second line.
 source-verdict-duplicate mutant ledger-verdict-copy-duplicate VID-09
+# The phase-22 security audit (SECURITY.md F-01, the audit's T-22-13) appends three rows under ONE new
+# gate name for the exit's bounded final negative, the phase's own subject. The audit retired it with
+# two one-line edits and the gate green: a resolver row's `open` status was a count compared to nothing
+# (`open=100`, rc 0) and its appended `closed-negative:` sentence was compared to nothing (`open=101`,
+# rc 0). Limb 1 re-derives `discrepancies`/`pending-resolvers`/`open` from the record and compares them
+# to the kind's own pass line, so a deleted or literal `gate_stat` call at the print site is a finding:
+# its two rows name the in-step cases that doctor THIS run's kind line, because no tree input can
+# reproduce a checker mutation. Limb 2 compares the six rows to data/expected/exit-negative.ids and
+# requires each row's dated append to still be present, so a retraction or a status flip is a finding:
+# its row names the control that performs both edits in one overlay.
+exit-negative mutant exit-negative-count-missing VID-09
+exit-negative mutant exit-negative-count-underived VID-09
+exit-negative control exit-negative-retracted VID-09

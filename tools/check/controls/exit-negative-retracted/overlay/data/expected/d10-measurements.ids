@@ -1,0 +1,5 @@
+# Toy owner-evidence inventory for the control tree.
+# This control's overlay carries no line: its one `open` row is flipped to `withdrawn`, and a D10 line
+# naming a row that is neither `open` nor `partial` is refused by discrepancies-d10-unknown. The
+# inventory is empty here so the row's status change is the only reason the step refuses; the row's
+# resolver is `pending:`, so no measurement resolver is left without a line.

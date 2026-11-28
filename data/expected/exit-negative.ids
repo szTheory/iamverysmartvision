@@ -1,0 +1,19 @@
+# The exit's bounded final negative (SECURITY.md F-01, the audit's T-22-13, VID-09): the six source
+# resolvers plan 22-03 retired with an APPENDED dated sentence, and the status each keeps.
+# Columns: <id> <status>. One line per row, compared one way by tools/check/exit-negative.cmake: every
+# row named here must still exist in data/discrepancies.json with exactly this status and must still
+# carry the dated append `Appended 2026-11-28: closed-negative:` in its `resolver`. The other
+# direction is the kind's own id inventory (data/expected/discrepancies.ids), which already holds all
+# 110 rows; this file names only the six the negative rests on.
+# Why it exists: the audit retired the negative with two one-line edits and the gate green -- `C81`
+# `open` -> `withdrawn` printed `open=100` at rc 0 (the count is compared to nothing) and the same
+# row's appended sentence retracted in place printed `open=101` at rc 0. A row's status and its
+# appended claim are now things the gate can check, so retiring the negative is VISIBLE.
+# A later legitimate re-open APPENDS another dated line to the resolver; this file and the checker
+# accept that, and refuse a retraction or a status flip.
+C7 open
+C81 open
+C86 open
+C96 open
+C97 open
+C98 open

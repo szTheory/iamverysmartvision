@@ -1,0 +1,7 @@
+# The control tree's bounded final negative (SECURITY.md F-01, VID-09). Columns: <id> <status>.
+# One row, because this tree's log holds one `open` row and the limb is not vacuous on it: the row
+# must exist with this status and its `resolver` must still carry the dated
+# `Appended 2026-11-28: closed-negative:` append. The real tree names the six rows plan 22-03 retired;
+# this file is the control tree's instance of the same shape, so `ledger-good`-style positive runs and
+# the `exit-negative-retracted` control are both reachable here.
+C1 open
