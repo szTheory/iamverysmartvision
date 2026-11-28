@@ -82,6 +82,21 @@ At the v0.5.0 opening the last-five medians recompute to `cpu_s` **388**, `build
   rights row with no invariant) were each closed with a token, a stand-in and a re-run exploit.
   The next phase's plan must price from 2.27 rather than from 1.425.
 
+- **Phase 22 — `reprice`.** Window recomputed at the phase's close commit `e3d7a77` from
+  `.planning/ci-runs.tsv` (122 rows): last-five medians `cpu_s` **388**, `build_s` **37**,
+  `gate_s` **117** over the same five runs (`45850438592`, `45850984597`, `45965306684`,
+  `46025270573`, `46025721444`) — still no hosted run this milestone, so this is arithmetic,
+  not a new measurement. The phase priced **0.66** (two controls at 0.31 and eight registry
+  rows) against the **2.27** carry-forward Phase 21's checkpoint required it to price from:
+  **29.1 percent** of the carry-forward, **2.13 times** the ROADMAP's frozen 0.310 line.
+  Because the frozen line is the one the roadmap prints, the word is `reprice`; cumulative
+  charge against the 21 hosted cpu-s allowance is **2.93** (14 percent), well inside the 5.6
+  hard ceiling, so the word is neither `discharged-within-allowance` (the frozen 0.310 line was
+  exceeded) nor `lever-required` (the allowance is not near). The phase's priced addition is
+  what its two audits bought: the review's two high findings and two mediums closed with
+  tokens, stand-ins and re-run exploits, and `ledger-freeze` grew 8/8 to 9/9 as the page the
+  joins read joined the pin.
+
 ### Planning overrides recorded by the autonomous run
 
 The v0.2.0 overrides are archived with that milestone's phase records
@@ -761,7 +776,7 @@ Refreshed by plan 08-21 from `.planning/phases/08-stic-completion-save-state-per
 | Evidence | **G-05 — W11.3's denotations are unpinned**: a wrong mapping-table pair still reads `ledger-vocab=7/7`. | **Closed** by `fix(21): pin the W11.3 denotations, register the class gate, widen the naming scan`: `VOCAB_PAIRS` pins each word to its pair and a mismatch is `source-ledger-vocab-denotation: <word>`; case `ledger-vocab-denotation`; the audit's re-pointing re-run and refused. Evidence: `SECURITY.md` F-05, `REVIEW.md` L-06 now closed | Phase 21 close | Closed post-audit |
 | Evidence | **G-06 — two trusted one-offs**: the form-commit sha is unchecked and the selftest inventory↔arm parity is a hand `diff`, so an arm with no name is silently dead while the comment says they "cannot disagree". | **Open**, and the only gap keeping `21-VALIDATION.md` at `nyquist_compliant: false` (19/24). Its two halves are now `SECURITY.md` **F-06** and **F-10**, each with its own row below; the cheapest closure is unchanged | Phase 21 close | Phase 24's records pass |
 | Evidence | **F-06 — the `form-commit` sha is machine-read by nothing**, and both records that carry it are unpinned, so zeroing it in `data/expected/source-ledger-freeze.ids:10,12` and `docs/stic/source-ledger.md:145` leaves the gate green. Needs a pure cross-check that the records carry the same value (no git, so the history-blind container gate can run it). | Open (`SECURITY.md` F-06 = G-06a) | Security audit 2026-11-28 | Phase 24's records pass |
-| Evidence | **F-07 — W11.2's append-only rule has no mechanism**: an in-place `read_disposition` edit passes once the pin is re-taken, because the gate is history-blind by design. The audit's own remedy is to state the rule as a review act in the ledger page or to keep an append-only `id`+`read_disposition` inventory. | Open (`SECURITY.md` F-07) | Security audit 2026-11-28 | Phase 22, the phase that first reads a disposition |
+| Evidence | **F-07 — W11.2's append-only rule has no mechanism**: an in-place `read_disposition` edit passes once the pin is re-taken, because the gate is history-blind by design. The audit's own remedy is to state the rule as a review act in the ledger page or to keep an append-only `id`+`read_disposition` inventory. Phase 22 read dispositions but did not land the inventory — it landed a **derived** disposition join (`source-verdict-candidate-disposition`, CR-01) instead, which catches an inconsistent pair but not an in-place edit, so the row is re-pointed rather than closed. | Open (`SECURITY.md` F-07; re-pointed at Phase 22's close) | Security audit 2026-11-28 | Phase 24's records pass |
 | Evidence | **F-10 — a selftest `case` arm with no inventory line is silently dead**: the step refuses a name with no arm (`sources-selftest-missing`) and not an arm with no name, while its comment claims the two "cannot disagree". Needs a `sources-selftest-dead: <name>` token and one `mutant` row. | Open (`SECURITY.md` F-10 = G-06b) | Security audit 2026-11-28 | Phase 24's records pass |
 | Evidence | **F-11 — the frozen list's header `candidates=<n>` is compared to nothing**: setting it to 12 over a 9-row list and re-pinning reads `ledger-ids=9/9`. Low because the bytes are pinned, so only a re-pinned edit can move it. | Open (`SECURITY.md` F-11) | Security audit 2026-11-28 | Phase 24's records pass |
 | Evidence | **F-12 — a FIFO at `data/rights/*.json` hangs `sources-ledger.cmake`** (`file(GLOB)` then `file(READ)`; measured, killed at 20 s). Not reachable through git and not reachable from `FILELIST`, so it needs a locally hand-crafted tree. | Open, low (`SECURITY.md` F-12) | Security audit 2026-11-28 | Next milestone, with the W15 named-path limb |
