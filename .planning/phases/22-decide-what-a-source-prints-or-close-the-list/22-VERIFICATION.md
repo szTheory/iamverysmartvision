@@ -1,8 +1,8 @@
 ---
 phase: 22-decide-what-a-source-prints-or-close-the-list
 verified: 2026-11-28T06:09:29Z
-status: gaps_found
-score: 14/16
+status: passed
+score: 16/16
 verified_head: ec622192b681e7985e2f83cb34ee08fa75dff691
 phase_baseline: dd440651bdcec2bf825b8c4250ab361570191bf5
 pre_phase_commit: 4f574391
@@ -401,3 +401,26 @@ review fixes were re-proved by mutation. Two record obligations are open — I5'
 line (recomputed word: `reprice`, 0.66 of the 2.27 carry-forward, cumulative 2.93 of 21) and the
 stale `F-07` debt row that names this phase — each with an owner and a one-line closure route.
 `human_verification` is empty: nothing here needs a person.
+
+## Gap closure (appended 2026-11-28, commit `0d336067`)
+
+Both gaps this report opened were record obligations, and both are closed in one commit. Nothing
+in `VID-09`, in a ROADMAP criterion, in a gate token or in the tree's evidence changed; the score
+moves to 16/16 because the two records now say what the tree already did.
+
+1. **I5's Phase 22 boundary line is written.** `.planning/STATE.md`'s phase-boundary checkpoint
+   section now carries `**Phase 22 — `reprice`**`: last-five medians recomputed at the close commit
+   `e3d7a77` (`cpu_s` 388, `build_s` 37, `gate_s` 117 over the same five runs, because no hosted run
+   was added this milestone), the phase's 0.66 charged against the 2.27 carry-forward Phase 21's
+   checkpoint required (29.1 percent, 2.13 times the frozen 0.310 line), the cumulative 2.93 of the
+   21 cpu-s allowance, and the reason the word is `reprice` rather than
+   `discharged-within-allowance` or `lever-required`.
+2. **`F-07` is re-pointed, not closed.** Phase 22 did not land the append-only disposition
+   inventory; it landed a **derived** disposition join (`source-verdict-candidate-disposition`, the
+   CR-01 fix) that catches an inconsistent `id`/`disposition` pair but not an in-place edit made
+   after the pin is re-taken. The row's `Milestone` cell now reads "Phase 24's records pass" and its
+   status records why it moved.
+
+No new evidence, no new mechanism and no count moved. `sh tools/gate.sh` and `dash tools/gate.sh`
+were green on the fixed tree before this commit (`gate: PASS steps=38/38 controls=414/414 …
+gates=157 lines=430`), and this commit touches `.planning/` only.
