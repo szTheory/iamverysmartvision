@@ -513,7 +513,7 @@ comment in `data/expected/host-imports.ids:7`), so the D-31 id adds a genuinely 
    *Resolved:* the artifact that links the runner is already in the suite's hands — `$ivs_run` is
    argument 2 of `tests/runner-process-tap.sh` and `$inspect` (which links `ivs_runner_lib`) is
    argument 9. Measured this session: `ivs-run` and `ivs-inspect` each carry 24 `ivs_runner_*`
-   symbols; `ivs-flatwrap`, a build-only tool that does not link the runner, carries 0. The case
+   symbols; `ivs_flatwrap`, a build-only tool that does not link the runner, carries 0. The case
    asserts the predicate fires on `$ivs_run`, does not fire on `$present`, and does not fire on
    `$flatwrap` — a positive, a negative and a second negative, all free.
 
@@ -571,7 +571,7 @@ row inside a suite that already runs. Zero new gate steps, zero new faults, zero
 |----------|-------|
 | Framework | `ctest` + the project's TAP shell suites + the `tools/gate.sh` step/control runner |
 | Config file | `tests/CMakeLists.txt` (suite registration), `tools/gate.sh` (step order), `tools/check/run-controls.sh` (controls) |
-| Quick run command | `cmake --build --preset dev --target ivs_present && sh tests/runner-process-tap.sh "$PWD" build/dev/runner/ivs-run build/dev/tools/pack/ivs-pack build/dev/images Debug build/dev/tools/flatwrap/ivs-flatwrap build/dev/host/libivs_retro.so build/dev/tests/ivs_host_harness build/dev/tools/inspect/ivs-inspect build/dev/tools/present/ivs-present` (one suite, one preset) |
+| Quick run command | `cmake --build --preset dev --target ivs_present && sh tests/runner-process-tap.sh "$PWD" build/dev/runner/ivs-run build/dev/tools/pack/ivs-pack build/dev/images Debug build/dev/tools/flatwrap/ivs_flatwrap build/dev/host/libivs_retro.so build/dev/tests/ivs_host_harness build/dev/tools/inspect/ivs-inspect build/dev/tools/present/ivs-present` (one suite, one preset) |
 | Full suite command | `sh tools/gate.sh` (measured this session: `gate-time total=82`, `gate-cpu user=148.91 sys=145.27`) |
 
 ### Phase Requirements → Test Map
@@ -735,7 +735,7 @@ Reported, not reconciled. Each item names the frozen sentence, the measured fact
 - The measured gate pass line at `fc2a6ee` (this session, `sh tools/gate.sh`): every count in this
   document that is not read from a file directly is read from that line.
 - The `nm` measurements on `build/dev/**` (this session): 24 `ivs_runner_*` symbols in `ivs-run` and
-  `ivs-inspect`, 0 in `ivs-flatwrap`, 1 `ivs_frameppm_palette` in `ivs-inspect`, 0 `ivs_` names
+  `ivs-inspect`, 0 in `ivs_flatwrap`, 1 `ivs_frameppm_palette` in `ivs-inspect`, 0 `ivs_` names
   under `nm -g` on a Darwin executable.
 
 ### Tertiary (LOW confidence)
