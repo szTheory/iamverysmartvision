@@ -10,7 +10,21 @@
 # ledger-form-stale appends one byte to the scratch forms page after its pin is taken, so the freeze
 # limb refuses it by name; ledger-corpus-stale removes one `no` verdict line while the corpus pin still
 # names it; ledger-second-read-nonadmissible re-cites the scratch second-read row to a document the
-# closed list does not hold. selftests=8.
+# closed list does not hold.
+# The code review of this phase (REVIEW.md H-01, H-02, M-05) appends four more, all on the same
+# inventory: ledger-src-mismatch and ledger-admissibility-mismatch move one cell of the record away
+# from the frozen list's copy so the three-column equality refuses it by name (the two directions of
+# the H-01 defect); ledger-verdict-duplicate adds a second line for one question key, which both the
+# corpus pin and the form join used to resolve to one value silently (H-02); and
+# ledger-second-read-mixed-cite re-cites the scratch reader row to one admissible and one
+# non-admissible document, which the any-one-cite rule accepted (M-05).
+# M-06's remaining fourteen tokens gain a case each below, on the same inventory and at no new
+# directory: ledger-freeze-missing, ledger-vocab-page-missing, ledger-vocab-pair,
+# ledger-form-block-empty, ledger-form-format, ledger-form-off-list, ledger-form-question,
+# ledger-form-words, ledger-form-duplicate, ledger-corpus-missing, ledger-corpus-extra,
+# ledger-candidate-unhashed, ledger-tier-vocab and ledger-second-read-bad-pdf. ledger-form-words is
+# reachable only because the page-text guard now runs BEFORE the shape rule: a line that satisfies the
+# shape has seven tokens, so the 40-word bound could not fire after it. selftests=26.
 ledger-good
 ledger-empty-ids
 ledger-empty-classes
@@ -19,3 +33,21 @@ ledger-vocab-missing
 ledger-form-stale
 ledger-corpus-stale
 ledger-second-read-nonadmissible
+ledger-src-mismatch
+ledger-admissibility-mismatch
+ledger-verdict-duplicate
+ledger-second-read-mixed-cite
+ledger-freeze-missing
+ledger-vocab-page-missing
+ledger-vocab-pair
+ledger-form-block-empty
+ledger-form-format
+ledger-form-off-list
+ledger-form-question
+ledger-form-words
+ledger-form-duplicate
+ledger-corpus-missing
+ledger-corpus-extra
+ledger-candidate-unhashed
+ledger-tier-vocab
+ledger-second-read-bad-pdf

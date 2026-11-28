@@ -6,6 +6,10 @@
 # Failure tokens: source-ledger-empty: <path> (a ledger, an ids file or a classes file that is absent
 #   or holds no data line), source-ledger-id-missing: <id> (a frozen line the ledger does not hold),
 #   source-ledger-id-extra: <id> (a ledger row the frozen list does not hold),
+#   source-ledger-src-mismatch: <slug> (a frozen line's second column and the same id's record row
+#   disagree about `src_id`; the equality is symmetric, so editing either file fires it once),
+#   source-ledger-admissibility-mismatch: <slug> (a frozen line's third column and the same id's
+#   record row disagree about `admissibility` -- the column two other limbs read as authority),
 #   source-ledger-freeze-missing: <path> (no pin file, or a pin file with no pin line),
 #   source-ledger-freeze-stale: <path> (a required file whose recomputed digest does not match its
 #   pin line, or which has no pin line at all),
@@ -33,9 +37,13 @@
 #   extracted verdict is `no`, or claims `not-printed` while it is `yes` or `partial`),
 #   verdict-contradicts-partial: <slug>/<key> (a form whose basis claims the rule while the extracted
 #   verdict is only `partial`: a partial is never upgraded to a rule),
+#   verdict-duplicate: <key> (a question key the extracted verdict block carries more than once;
+#   the corpus pin and the form-to-verdict join both resolve a key to ONE value, so a second line
+#   silently overrides the first and no pin re-take is needed to hide it),
 #   verdict-corpus-missing: <path> (no corpus pin), verdict-corpus-stale: <key> (a pin line with no
 #   `no` verdict in the verdict block), verdict-corpus-extra: <key> (a `no` verdict with no pin line).
 # Stats: ledger-ids=<ledger rows>/<frozen lines>, ledger-freeze=<matched>/<required>,
+#   ledger-columns=<rows whose three columns were compared>/<ledger rows>,
 #   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7,
 #   forms=<question keys in the forms map>, corpus-no=<keys whose extracted verdict is `no`>.
 # The row grammar, the token audit, the inventory parity and the docs/RIGHTS.md row stay in
@@ -43,7 +51,9 @@
 # manifests step has already judged, so one defect is never reported by two steps.
 # Success line: "sources-ledger pass <stats>".
 # The frozen list is three columns ("<slug> <SRC-id-or-dash> <admissibility>") and read_ids appends
-# whole lines, so every reader here takes the FIRST field of a line and lib.cmake is left alone.
+# whole lines, so every reader here takes the FIRST field of a line and lib.cmake is left alone. All
+# three columns are compared to the record row of the same id: a copy that nothing compares is a
+# second source of truth, and the rights join and the second-read gate both read the copy.
 cmake_minimum_required(VERSION 3.25)
 
 foreach(required ROOT CHECK_DIR)
@@ -83,6 +93,10 @@ endfunction()
 # The ledger's id set, in document order. A file that is absent, empty or unparseable yields the
 # empty list and is refused by name below rather than skipped.
 set(row_ids "")
+# The record's own `src_id` and `admissibility`, parallel to row_ids: the frozen list's second and
+# third columns are compared to these and to nothing else.
+set(row_src "")
+set(row_adm "")
 set(ledger_ok TRUE)
 if(NOT EXISTS "${ROOT}/${LEDGER}")
   set(ledger_ok FALSE)
@@ -109,6 +123,18 @@ else()
             if(it STREQUAL "STRING")
               string(JSON rid GET "${rec}" id)
               list(APPEND row_ids "${rid}")
+              set(rsid "")
+              json_type(st "${rec}" src_id)
+              if(st STREQUAL "STRING")
+                string(JSON rsid GET "${rec}" src_id)
+              endif()
+              set(radm "")
+              json_type(at "${rec}" admissibility)
+              if(at STREQUAL "STRING")
+                string(JSON radm GET "${rec}" admissibility)
+              endif()
+              list(APPEND row_src "${rsid}")
+              list(APPEND row_adm "${radm}")
             endif()
           endforeach()
         endif()
@@ -161,12 +187,19 @@ set(FREEZE_REQUIRED
   "docs/stic/source-forms.md")
 list(LENGTH FREEZE_REQUIRED nrequired)
 set(pin_pairs "")
+# A pin file that is absent or carries no line is ONE finding (source-ledger-freeze-missing), so the
+# per-path loop below is skipped in that state: reporting every required path as "no pin line" as
+# well would name the same defect four times. The stat still prints 0/<required>, so the shortfall
+# is visible rather than swallowed.
+set(pin_file_ok TRUE)
 if(NOT EXISTS "${ROOT}/${FREEZE}")
   gate_fail(source-ledger-freeze-missing "${FREEZE}")
+  set(pin_file_ok FALSE)
 else()
   file(SIZE "${ROOT}/${FREEZE}" fsz)
   if(fsz EQUAL 0)
     gate_fail(source-ledger-freeze-missing "${FREEZE} (empty)")
+    set(pin_file_ok FALSE)
   else()
     file(READ "${ROOT}/${FREEZE}" ptxt)
     gate_lines(plines "${ptxt}")
@@ -187,11 +220,13 @@ else()
     endforeach()
     if(pin_pairs STREQUAL "")
       gate_fail(source-ledger-freeze-missing "${FREEZE} (no pin line)")
+      set(pin_file_ok FALSE)
     endif()
   endif()
 endif()
 
 set(freeze_matched 0)
+if(pin_file_ok)
 foreach(req IN LISTS FREEZE_REQUIRED)
   set(want "")
   foreach(pair IN LISTS pin_pairs)
@@ -231,6 +266,7 @@ foreach(req IN LISTS FREEZE_REQUIRED)
     gate_fail(source-ledger-freeze-stale "${req}")
   endif()
 endforeach()
+endif()
 gate_stat(ledger-freeze "${freeze_matched}/${nrequired}")
 
 # ---- the rights join (W12.1) -----------------------------------------------------------------
@@ -257,10 +293,11 @@ function(ledger_json_field out path key)
   set(${out} "${v}" PARENT_SCOPE)
 endfunction()
 
-# The frozen list's three columns, as two parallel lists. A second column of `-` is a candidate with
-# no registry row yet, and it matches only a null rights source.
+# The frozen list's three columns, as three parallel lists. A second column of `-` is a candidate
+# with no registry row yet, and it matches only a null rights source.
 set(fr_slug "")
 set(fr_src "")
+set(fr_adm "")
 if(EXISTS "${ROOT}/${IDS}")
   file(READ "${ROOT}/${IDS}" ftxt)
   gate_lines(flines "${ftxt}")
@@ -273,14 +310,53 @@ if(EXISTS "${ROOT}/${IDS}")
     string(REGEX REPLACE "[ \t]+" ";" f "${l}")
     list(GET f 0 s)
     set(sid "")
+    set(sadm "")
     list(LENGTH f nf)
     if(nf GREATER 1)
       list(GET f 1 sid)
     endif()
+    if(nf GREATER 2)
+      list(GET f 2 sadm)
+    endif()
     list(APPEND fr_slug "${s}")
     list(APPEND fr_src "${sid}")
+    list(APPEND fr_adm "${sadm}")
   endforeach()
 endif()
+
+# ---- the frozen list's three columns against the record (review H-01) --------------------------
+# The list is a three-column copy of the record, and two other limbs read its second and third
+# columns as authority: the rights join's expected source, and the second-read admissibility gate.
+# A copy that is compared to nothing is a second source of truth, so each line's `src_id` and
+# `admissibility` are compared to the row of the SAME id and a disagreement is refused by name. The
+# comparison is a symmetric equality over one id, so editing either file fires it once and neither
+# file is trusted over the other; the id SETS are compared above (id-missing / id-extra), which is
+# what covers a line or a row with no partner at all. The stat makes a vacuous pass visible: a run
+# that compared no column at all prints 0/<n> instead of a denominator that silently vanished.
+set(ncol 0)
+list(LENGTH fr_slug nfrall)
+if(nfrall GREATER 0)
+  math(EXPR frall_last "${nfrall} - 1")
+  foreach(i RANGE 0 ${frall_last})
+    list(GET fr_slug ${i} cslug)
+    list(FIND row_ids "${cslug}" ri)
+    if(ri LESS 0)
+      continue()
+    endif()
+    list(GET fr_src ${i} lsrc)
+    list(GET fr_adm ${i} ladm)
+    list(GET row_src ${ri} rsrc)
+    list(GET row_adm ${ri} radm)
+    if(NOT lsrc STREQUAL rsrc)
+      gate_fail(source-ledger-src-mismatch "${cslug} (list ${lsrc}, record ${rsrc})")
+    endif()
+    if(NOT ladm STREQUAL radm)
+      gate_fail(source-ledger-admissibility-mismatch "${cslug} (list ${ladm}, record ${radm})")
+    endif()
+    math(EXPR ncol "${ncol} + 1")
+  endforeach()
+endif()
+gate_stat(ledger-columns "${ncol}/${nrows}")
 
 ledger_first_fields(rights_ids "data/expected/rights.ids")
 set(njoined 0)
@@ -480,13 +556,17 @@ else()
   endforeach()
 endif()
 set(nvocab 0)
-foreach(w IN LISTS VOCAB_WORDS)
-  if("${w}" IN_LIST vocab_seen)
-    math(EXPR nvocab "${nvocab} + 1")
-  else()
-    gate_fail(source-ledger-vocab "${w}")
-  endif()
-endforeach()
+# A missing page is refused once, by name (source-ledger-vocab-missing); reporting all seven words as
+# absent from a page that is not there would name that one defect seven more times.
+if(EXISTS "${ROOT}/${VOCAB_PAGE}")
+  foreach(w IN LISTS VOCAB_WORDS)
+    if("${w}" IN_LIST vocab_seen)
+      math(EXPR nvocab "${nvocab} + 1")
+    else()
+      gate_fail(source-ledger-vocab "${w}")
+    endif()
+  endforeach()
+endif()
 gate_stat(ledger-vocab "${nvocab}/7")
 
 # ---- the two-grammar verdict join and the frozen forms block (21-03, W11) ----------------------
@@ -529,6 +609,15 @@ if(EXISTS "${ROOT}/${VERDICT_PAGE}")
     endif()
     string(REGEX MATCH "^([a-z0-9][a-z0-9-]*): (yes|no|partial) \\(" vm "${l}")
     if(vm STREQUAL "")
+      continue()
+    endif()
+    # One key, one verdict (review H-02). Both readers of this block resolve a key to ONE value --
+    # the corpus pin compares membership of `no_keys`, and the form-to-verdict join takes the FIRST
+    # match -- so a second line for a key silently overrides the first while the pin still names it.
+    # The forms map has its own duplicate guard; the verdict block needs the same one, and the
+    # duplicate is refused instead of appended so no count downstream is decided by which line won.
+    if("${CMAKE_MATCH_1}" IN_LIST verdict_keys)
+      gate_fail(verdict-duplicate "${CMAKE_MATCH_1}")
       continue()
     endif()
     list(APPEND verdict_keys "${CMAKE_MATCH_1}")
@@ -602,15 +691,29 @@ else()
       set(ledger_sha "${CMAKE_MATCH_1}")
       continue()
     endif()
+    # The slug the line carries, taken before any shape judgement so both refusals below can name it.
+    set(line_slug "?")
+    string(REGEX MATCH "^([a-z0-9][a-z0-9-]*):" bm "${l}")
+    if(NOT bm STREQUAL "")
+      set(line_slug "${CMAKE_MATCH_1}")
+    endif()
+    # The page-text guard runs BEFORE the shape rule, and that order is what makes it reachable: a
+    # line that satisfies the shape carries exactly seven whitespace-separated tokens, so the 40-word
+    # bound and the quotation-mark ban could never fire after it (an earlier order left both dead).
+    # A block line too long, or carrying a quotation mark of either kind, is a page-text smell and is
+    # refused as one, whatever else is wrong with it.
+    string(FIND "${l}" "\"" q1)
+    string(FIND "${l}" "'" q2)
+    string(REGEX REPLACE "[ \t]+" ";" fwords "${l}")
+    list(LENGTH fwords nwords)
+    if(q1 GREATER -1 OR q2 GREATER -1 OR nwords GREATER 40)
+      gate_fail(source-form-words "${line_slug}")
+      continue()
+    endif()
     string(REGEX MATCH "^([a-z0-9][a-z0-9-]*): ([a-z0-9][a-z0-9-]*) basis=([a-z][a-z-]*) pages=[0-9][0-9,]* accept=[A-Za-z0-9_-]+ reject=[A-Za-z0-9_-]+$" fm "${l}")
     if(fm STREQUAL "")
       # A block line that is neither the digest nor a form: refused by the slug it does carry, if any.
-      set(badsl "?")
-      string(REGEX MATCH "^([a-z0-9][a-z0-9-]*):" bm "${l}")
-      if(NOT bm STREQUAL "")
-        set(badsl "${CMAKE_MATCH_1}")
-      endif()
-      gate_fail(source-form-format "${badsl}")
+      gate_fail(source-form-format "${line_slug}")
       continue()
     endif()
     set(fsl "${CMAKE_MATCH_1}")
@@ -627,19 +730,6 @@ else()
     endif()
     if(NOT "${fkey}" IN_LIST verdict_keys)
       gate_fail(source-form-question "${fsl}/${fkey}")
-      continue()
-    endif()
-    # The shape rule: at most 40 words and no quotation mark of either kind.
-    string(FIND "${l}" "\"" q1)
-    string(FIND "${l}" "'" q2)
-    if(q1 GREATER -1 OR q2 GREATER -1)
-      gate_fail(source-form-words "${fsl}")
-      continue()
-    endif()
-    string(REGEX REPLACE "[ \t]+" ";" fwords "${l}")
-    list(LENGTH fwords nwords)
-    if(nwords GREATER 40)
-      gate_fail(source-form-words "${fsl}")
       continue()
     endif()
     if("${fkey}" IN_LIST form_keys)
@@ -679,7 +769,12 @@ endif()
 # The `ledger-sha256` line: the form set cites the ledger freeze it was registered against. This is
 # a different question from the file's own bytes, which the freeze limb above compares and names
 # source-ledger-freeze-stale -- one comparison, one name.
-if(EXISTS "${ROOT}/${LEDGER}")
+# A block that extracted no form at all is refused once, by name (source-form-block-empty): the
+# `ledger-sha256` line lives inside that block, so it is absent for the same reason and is not a
+# second finding.
+if(nformlines EQUAL 0)
+  # nothing to compare: the empty block above is the finding
+elseif(EXISTS "${ROOT}/${LEDGER}")
   execute_process(COMMAND "${CMAKE_COMMAND}" -E sha256sum "${ROOT}/${LEDGER}"
                   OUTPUT_VARIABLE lhsum ERROR_QUIET RESULT_VARIABLE lhrc)
   if(lhrc EQUAL 0)

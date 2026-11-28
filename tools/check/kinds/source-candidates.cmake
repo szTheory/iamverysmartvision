@@ -171,9 +171,15 @@ function(hook_record id rec)
   endif()
 
   # (2a) A deciding source is a document the engine did not produce. A src_id shaped like a project
-  # path is refused by MEANING here; the schema's `match src_id` also fires source-candidates-format
-  # on the same value, which is the shape refusal and not a duplicate. The row is skipped from the
-  # registry lookups, because a path is not a registry id and would only add a second, weaker reason.
+  # path is refused by MEANING here, and the schema ALSO fires source-candidates-format on the same
+  # value -- twice, because it matches neither the unconditional shape rule nor the
+  # `when admissibility=admissible` one (review L-01). That duplication is accepted and stated rather
+  # than papered over: the schema DSL's `when` has no negation, so the only mutually exclusive spelling
+  # would be one `when` per non-admissible value (five rules for two), and a rule rewrite for a
+  # duplicated LINE is not worth a wider surface. The two refusals are still two different questions
+  # (meaning here, shape there); the shape one is merely printed once per matching rule. The row is
+  # skipped from the registry lookups, because a path is not a registry id and would only add a
+  # second, weaker reason.
   if("${src}" MATCHES "^(docs|data|core|runner|tests|tools|cmake)/")
     gate_fail(source-ledger-project-own "${id}")
     return()

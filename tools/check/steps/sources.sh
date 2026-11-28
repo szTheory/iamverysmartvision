@@ -9,7 +9,10 @@
 # cross-file limbs the schema DSL cannot express. Each inner pass line is filtered out of stdout and
 # its stats merged into this step's ONE pass line (the steps/video.sh idiom).
 # Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake).
-# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines> ledger-freeze=<matched>/<required> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> sources-selftest=<ok>/<total>.
+# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> ledger-ids=<ledger rows>/<frozen lines> ledger-freeze=<matched>/<required> ledger-columns=<rows whose three columns were compared>/<ledger rows> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> stic-read-rows=<n> stic-read-agree=<n> stic-read-resolved=<n> sources-selftest=<ok>/<total>.
+# The list above is exactly what the pass line carries, in the same order, including the three
+# `stic-read-*` numbers merged from the second-read invocation (review L-02: this header used to stop
+# at sources-selftest while the line went on to print them).
 # Since plan 21-03 the ledger limb also extracts the verdict block and the frozen forms block from the
 # two prose pages, joins each form's basis to the verdict its question key carries under the loose
 # grammar the ten committed lines satisfy, and compares data/expected/verdict-corpus.ids in both
@@ -280,6 +283,141 @@ JSON
         > "$_t/data/stic/second-reader.json.new"
       mv "$_t/data/stic/second-reader.json.new" "$_t/data/stic/second-reader.json"
       _want="-- FAIL second-reader-stic-non-admissible: selftest-family/SRC-gi-1980-catalog" ;;
+    ledger-src-mismatch)
+      # Review H-01, the direction the review did NOT demonstrate: the RECORD's `src_id` is moved and
+      # the frozen list keeps the committed value, so the two files disagree about one id. A second
+      # registry row is written for the new id so the deciding-source rules stay quiet (an id that
+      # resolved nowhere would fire source-ledger-src-unresolved first), and the rights row keeps the
+      # list's value, so the rights join is quiet too: the column equality is the only reason.
+      cat > "$_t/data/sources.json" <<'JSON'
+{ "sources": [
+  { "id": "SRC-scratch-candidate",
+    "capture": "hashed",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "local_path": "refs/SRC-scratch-candidate.pdf",
+    "authority_tier": "tier1-primary-doc" },
+  { "id": "SRC-scratch-other",
+    "capture": "hashed",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "local_path": "refs/SRC-scratch-other.pdf",
+    "authority_tier": "tier1-primary-doc" }
+] }
+JSON
+      sed 's|"src_id": "SRC-scratch-candidate"|"src_id": "SRC-scratch-other"|' \
+        "$_t/data/sources/candidates.json" > "$_t/data/sources/candidates.json.new"
+      mv "$_t/data/sources/candidates.json.new" "$_t/data/sources/candidates.json"
+      _want="-- FAIL source-ledger-src-mismatch: scratch-candidate" ;;
+    ledger-admissibility-mismatch)
+      # Review H-01, the demonstrated direction: one candidate's `admissibility` is moved in the
+      # RECORD while the frozen list keeps the committed value. Nothing else reads the record's
+      # admissibility on this tree (the second-read gate reads the list, and the row is no longer
+      # `admissible` so the deciding-source rules are skipped), so the column equality is alone.
+      sed 's|"admissibility": "admissible"|"admissibility": "unreachable"|' \
+        "$_t/data/sources/candidates.json" > "$_t/data/sources/candidates.json.new"
+      mv "$_t/data/sources/candidates.json.new" "$_t/data/sources/candidates.json"
+      _want="-- FAIL source-ledger-admissibility-mismatch: scratch-candidate" ;;
+    ledger-freeze-missing)
+      # The pin FILE is deleted after the pin is re-taken (the post-pin hook below), so the limb must
+      # refuse the absence by name instead of reading a denominator out of nothing.
+      _want="-- FAIL source-ledger-freeze-missing: data/expected/source-ledger-freeze.ids" ;;
+    ledger-vocab-page-missing)
+      # The page that carries the seven-word mapping table is deleted: the limb must refuse the
+      # missing page, not report seven words missing from a page that is not there.
+      rm -f "$_t/docs/stic/source-ledger.md"
+      _want="-- FAIL source-ledger-vocab-missing: docs/stic/source-ledger.md" ;;
+    ledger-vocab-pair)
+      # One table line's stored pair names a read_disposition outside the closed vocabulary: the word
+      # is present and its pair is not, so the pair limb must refuse it by its WORD.
+      sed 's|^held-unread: admissible + not-held$|held-unread: admissible + invented-read|' \
+        "$_t/docs/stic/source-ledger.md" > "$_t/docs/stic/source-ledger.md.new"
+      mv "$_t/docs/stic/source-ledger.md.new" "$_t/docs/stic/source-ledger.md"
+      _want="-- FAIL source-ledger-vocab-pair: held-unread" ;;
+    ledger-form-block-empty)
+      # The block's heading is renamed, so the extraction finds no form at all: a renamed delimiter
+      # must empty the block and be refused, never quietly match nothing.
+      sed 's|^## Forms$|## Frozen forms|' "$_t/docs/stic/source-forms.md" \
+        > "$_t/docs/stic/source-forms.md.new"
+      mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
+      _want="-- FAIL source-form-block-empty: docs/stic/source-forms.md" ;;
+    ledger-form-format)
+      # A block line that is not the digest and not a form: refused by the slug it carries.
+      awk '/^## Read order/ && !done { print "scratch-candidate: this line is not a form"; done = 1 } { print }' \
+        "$_t/docs/stic/source-forms.md" > "$_t/docs/stic/source-forms.md.new"
+      mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
+      _want="-- FAIL source-form-format: scratch-candidate" ;;
+    ledger-form-off-list)
+      # A well-formed form on a slug the frozen list does not hold: a form about a document the closed
+      # list never named is refused by name.
+      awk '/^## Read order/ && !done { print "not-on-the-list: rows-per-frame-printed basis=unread pages=1 accept=x reject=y"; done = 1 } { print }' \
+        "$_t/docs/stic/source-forms.md" > "$_t/docs/stic/source-forms.md.new"
+      mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
+      _want="-- FAIL source-form-candidate: not-on-the-list" ;;
+    ledger-form-question)
+      # A well-formed form on a question key the verdict block does not carry: the join would have
+      # nothing to answer, so the key is refused by name.
+      awk '/^## Read order/ && !done { print "scratch-candidate: not-a-question-key basis=unread pages=1 accept=x reject=y"; done = 1 } { print }' \
+        "$_t/docs/stic/source-forms.md" > "$_t/docs/stic/source-forms.md.new"
+      mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
+      _want="-- FAIL source-form-question: scratch-candidate/not-a-question-key" ;;
+    ledger-form-words)
+      # A block line over 40 words. The page-text guard runs BEFORE the shape rule, which is the only
+      # order in which it can fire: a line that satisfies the shape has seven tokens.
+      awk '/^## Read order/ && !done { printf "scratch-candidate:"; for (i = 0; i < 40; i++) printf " word"; printf "\n"; done = 1 } { print }' \
+        "$_t/docs/stic/source-forms.md" > "$_t/docs/stic/source-forms.md.new"
+      mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
+      _want="-- FAIL source-form-words: scratch-candidate" ;;
+    ledger-form-duplicate)
+      # A second form on a question key already in the map: one key, one form, refused by name.
+      awk '/^scratch-candidate: rows-per-frame-printed / && !done { print; print "scratch-candidate: rows-per-frame-printed basis=unread pages=1 accept=x reject=y"; done = 1; next } { print }' \
+        "$_t/docs/stic/source-forms.md" > "$_t/docs/stic/source-forms.md.new"
+      mv "$_t/docs/stic/source-forms.md.new" "$_t/docs/stic/source-forms.md"
+      _want="-- FAIL source-form-duplicate: scratch-candidate/rows-per-frame-printed" ;;
+    ledger-corpus-missing)
+      # No corpus pin at all: a missing pin is a named refusal and never an empty comparison.
+      rm -f "$_t/data/expected/verdict-corpus.ids"
+      _want="-- FAIL verdict-corpus-missing: data/expected/verdict-corpus.ids" ;;
+    ledger-corpus-extra)
+      # A `no` verdict with no pin line: the other direction of the corpus equality.
+      awk '/^rows-per-frame-printed: yes / && !done { print "extra-printed: no (pdf 1)"; done = 1 } { print }' \
+        "$_t/docs/stic/reference-notes.md" > "$_t/docs/stic/reference-notes.md.new"
+      mv "$_t/docs/stic/reference-notes.md.new" "$_t/docs/stic/reference-notes.md"
+      _want="-- FAIL verdict-corpus-extra: extra-printed" ;;
+    ledger-candidate-unhashed)
+      # The admissible row's registry entry stops being capture: hashed, so the deciding-source digest
+      # rule must refuse it by name even though the id resolves and the tier is inside the ceiling.
+      sed 's|"capture": "hashed"|"capture": "fetched"|' "$_t/data/sources.json" \
+        > "$_t/data/sources.json.new"
+      mv "$_t/data/sources.json.new" "$_t/data/sources.json"
+      _want="-- FAIL source-candidates-unhashed: scratch-candidate/SRC-scratch-candidate" ;;
+    ledger-tier-vocab)
+      # The deciding-tier ceiling names an authority tag the vocabulary does not hold: a ceiling that
+      # invented a tag would refuse every real row for the wrong reason.
+      printf 'tier9-invented\n' >> "$_t/data/expected/source-deciding-tiers.ids"
+      _want="-- FAIL source-ledger-tier-vocab: tier9-invented" ;;
+    ledger-second-read-bad-pdf)
+      # The reader row's page field is not the `pdf <n>` form the schema cannot express, so the hook
+      # must refuse it by name.
+      sed 's|"pdf": "pdf 1"|"pdf": "page 1"|' "$_t/data/stic/second-reader.json" \
+        > "$_t/data/stic/second-reader.json.new"
+      mv "$_t/data/stic/second-reader.json.new" "$_t/data/stic/second-reader.json"
+      _want="-- FAIL second-reader-stic-format: selftest-family/pdf" ;;
+    ledger-second-read-mixed-cite)
+      # Review M-05: the one reader row cites the admissible scratch candidate AND a document the
+      # closed list does not hold at all. The rule the record states is that the document the row is
+      # evidence about must be admissible, so every cite must be; an any-one-cite rule accepted this.
+      sed 's|SRC-scratch-candidate|SRC-scratch-candidate and also SRC-gi-1980-catalog|' \
+        "$_t/data/stic/second-reader.json" > "$_t/data/stic/second-reader.json.new"
+      mv "$_t/data/stic/second-reader.json.new" "$_t/data/stic/second-reader.json"
+      _want="-- FAIL second-reader-stic-non-admissible: selftest-family/SRC-gi-1980-catalog" ;;
+    ledger-verdict-duplicate)
+      # Review H-02: a SECOND line for a question key, placed after the committed one so the corpus
+      # pin still sees the first value (an inserted `no` before it would also move the pin, and the
+      # case would no longer fail for the duplicate alone). Both the corpus pin and the form join
+      # resolve a key to one value, so without the duplicate guard the second line is invisible.
+      awk '/^rows-per-frame-printed: yes / && !done { print; print "rows-per-frame-printed: no (pdf 1)"; done = 1; next } { print }' \
+        "$_t/docs/stic/reference-notes.md" > "$_t/docs/stic/reference-notes.md.new"
+      mv "$_t/docs/stic/reference-notes.md.new" "$_t/docs/stic/reference-notes.md"
+      _want="-- FAIL verdict-duplicate: rows-per-frame-printed" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -299,10 +437,11 @@ JSON
     _h=$(cmake -E sha256sum "$_t/$_p" | awk '{print $1}')
     printf '%s %s\n' "$_p" "$_h" >> "$_t/data/expected/source-ledger-freeze.ids"
   done
-  # The post-pin mutation: the one case whose finding IS the freeze, so its byte is added after the
-  # pin is taken and the pin is deliberately not re-taken (A3's stated exception).
+  # The post-pin mutations: the cases whose finding IS the pin, so the byte is changed after the pin
+  # is taken and the pin is deliberately not re-taken (A3's stated exception).
   case $_c in
     ledger-form-stale) printf '# stale byte\n' >> "$_t/docs/stic/source-forms.md" ;;
+    ledger-freeze-missing) rm -f "$_t/data/expected/source-ledger-freeze.ids" ;;
   esac
   cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake" \
     > "$_d/ledger.out" 2>&1

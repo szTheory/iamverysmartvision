@@ -3,7 +3,8 @@
 # candidates; an id is the rights row's slug, so the ledger and the rights ledger join by name.
 # Exactly seven keys per row and no eighth. No inventory line: read_ids appends whole lines
 # (lib.cmake:99), so a three-column ids file cannot be this kind's inventory - the two-direction set
-# equality lives in tools/check/sources-ledger.cmake and takes the first field of each line.
+# equality lives in tools/check/sources-ledger.cmake, which compares the id sets both ways and then
+# compares all three columns of every frozen line to the row of the same id.
 file data/sources/candidates.json
 topkeys schema_version note candidates
 top schema_version NUMBER
