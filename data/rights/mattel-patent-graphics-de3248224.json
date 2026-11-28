@@ -1,0 +1,9 @@
+{
+  "id": "mattel-patent-graphics-de3248224",
+  "item": "the graphics patent DE3248224",
+  "disposition": "owner-local-only",
+  "source": "SRC-mattel-patent-graphics-de3248224",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Candidate row for 2026-11-27, before any page is opened (GUARDRAILS-v0.5 W12.1): the patent is named through a search endpoint and no copy was obtained, so no rights review has been performed and `rights: unknown` in the registry does not move. Owner-local-only is the arrangement a later local read would sit under, and nothing was taken."
+}

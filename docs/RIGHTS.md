@@ -45,6 +45,25 @@ A disposition is a decision about naming and shipping, not a finding about behav
 | the core information strings | `owner-local-only` | may be read only from the owner's own build output and never committed |
 | an inspection trace or disassembly dump | `owner-local-only` | written by the build-only inspection instrument to a path the operator names, outside the work tree or under the ignored `refs/` directory, and never committed as a golden, a fixture, a CI artifact or a claim artifact |
 
+## The closed source list (2026-11-27)
+
+Every candidate on the closed source list carries a row here before any page of it is opened, because a rights row is what stands between a page and a commit.
+None of these documents has been through a rights review, and the registry's `rights: unknown` does not move, so every row below is `owner-local-only`: a local copy may be read from the ignored `refs/` directory and nothing from it may be named in a tracked path.
+A citable read needs a `cleared` row, which is an owner decision about one named document and not something this phase makes.
+The `sources` step joins this ledger to the closed list by slug, so a candidate with no ledger row, a row that is not clearable and a row that names a different source id are each refused by name, and a ledger row that cites a document the closed list owns without being a candidate is refused in the other direction.
+
+| Item | Disposition | What that means |
+|------|-------------|-----------------|
+| the 1980 General Instrument data catalogue | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named |
+| the 1982 General Instrument data catalogue | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named |
+| an AY-3-8910 datasheet | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named |
+| the AY-3-8910 data book | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named |
+| the AN-0505D speech chipset application note | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named |
+| a 2609 service manual page set | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named |
+| the 1978 2609 subassembly service manual | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named |
+| the graphics patent DE3248224 | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named |
+| a part-number cross-reference page | `owner-local-only` | a local copy may be read from `refs/`; nothing from it may be named, and the ledger refuses this candidate at a deciding tier, so it never decides |
+
 ## The refs/ cache
 
 Reference documents, page renders and downloads live only in the local `refs/` directory.

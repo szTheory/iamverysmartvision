@@ -1,0 +1,9 @@
+{
+  "id": "gi-an-0505d-speech-chipset",
+  "item": "the AN-0505D speech chipset application note",
+  "disposition": "owner-local-only",
+  "source": "SRC-gi-an-0505d-speech-chipset",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Candidate row for 2026-11-27, before any page is opened (GUARDRAILS-v0.5 W12.1): the document is named by identity only and no bytes were obtained, so no rights review has been performed and `rights: unknown` in the registry does not move. Owner-local-only is the arrangement a later local read would sit under, and nothing was taken."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "tilton-intv-pinouts",
+  "item": "a part-number cross-reference page",
+  "disposition": "owner-local-only",
+  "source": "SRC-tilton-intv-pinouts",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Candidate row for 2026-11-27, before any page is opened (GUARDRAILS-v0.5 W12.1): the ledger refuses this candidate at a deciding tier, so it never decides, but it is still a document the list holds and a row it must carry. No rights review has been performed, `rights: unknown` in the registry does not move, and nothing was taken."
+}
