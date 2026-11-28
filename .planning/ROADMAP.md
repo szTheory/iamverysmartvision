@@ -132,11 +132,11 @@ files.
 | 21. The Closed Source Ledger and the Acquisition Contract | 3/3 | Complete | 2026-11-28 |
 | 22. Decide What a Source Prints, or Close the List | 3/3 | Complete | 2026-11-28 |
 | 23. A Way to Look | 2/2 | Complete | 2026-11-28 |
-| 24. Route, Witness and Close | 0/3 | Pending | — |
+| 24. Route, Witness and Close | 3/3 | Complete | 2026-11-28 |
 
 **Current milestone:** v0.5.0 "The Source Verdict and the Way to Look", scoped by
-this roadmap on 2026-11-27 and **in execution**: Phases 21, 22 and 23 are complete and
-Phase 24 reads `0/3` above until its close lands. Eleven plans over four phases. The
+this roadmap on 2026-11-27 and **complete**: all four phases read `Complete` above and the
+milestone closed on 2026-11-28 with `.planning/milestones/v0.5.0-MILESTONE-CLOSE.md`. Eleven plans over four phases. The
 milestone adds zero new gate steps, faults or goldens; `claims ∈ {29,30}` and
 `provisional ∈ {28,29}` are **conditional on the exit** the tree is in, which is
 `exit B — the list is closed, nothing was decided`; and it prices 3.435 of the 21
@@ -596,17 +596,18 @@ The milestone adds zero new gate steps, faults or goldens, and at most one claim
 
 
 
-### v0.5.0 — scoped 2026-11-27 (in execution)
+### v0.5.0 — scoped 2026-11-27, closed 2026-11-28
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 21. The Closed Source Ledger and the Acquisition Contract | 3/3 | Complete | 2026-11-28 |
 | 22. Decide What a Source Prints, or Close the List | 3/3 | Complete | 2026-11-28 |
 | 23. A Way to Look | 2/2 | Complete | 2026-11-28 |
-| 24. Route, Witness and Close | 0/3 | Pending | — |
+| 24. Route, Witness and Close | 3/3 | Complete | 2026-11-28 |
 
-**v0.5.0 is in execution:** eleven plans, four phases, zero new gate steps,
+**v0.5.0 closed 2026-11-28:** eleven plans, four phases, zero new gate steps,
 faults or goldens, `claims ∈ {29,30}` conditional on the exit, and 3.435 of the 21
 hosted cpu-s allowance recomputed from the four phase prices
 (`1.425 + 0.310 + 1.335 + 0.365`). This block is reconciled with the authoritative
-phase table above at the v0.5.0 close (plan 24-03).
+phase table above at the v0.5.0 close (plan 24-03), and the four rows above are the same four
+rows as that table: all four phases `Complete` on 2026-11-28.
