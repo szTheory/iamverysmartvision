@@ -14,7 +14,7 @@ registered, so a form set that outlived an edit to the closed list is refused ra
 
 ## Forms
 
-ledger-sha256: 0d98dd765aeee46575ba99d74d914b91ed2d90ae4e03aaa06fc2d6bc6a307ee1
+ledger-sha256: 44bb3516f8de6e62a5d5e2acf86b286baaea1d75c36094e159befec22a1cf597
 gi-1980-catalog: registers-printed basis=unread pages=191,192,193 accept=register-address-and-bit-field reject=no-register-address
 gi-1982-catalog: backtab-format-printed basis=unread pages=470 accept=word-field-layout reject=address-and-extent-only
 gi-1980-catalog: color-stack-printed basis=unread pages=191,192,193 accept=stack-name-and-count reject=no-word-stack
@@ -34,17 +34,25 @@ one place a verdict is kept; never restate a verdict here.
 
 Appended after 2026-11-28:
 
-Lines added to the block above after that marker follow a stricter shape than the ten committed lines,
-which are frozen as written and are never rewritten: at most 40 words, no quotation mark of either
-kind, exactly one `SRC-` id and exactly one page number. The ten committed forms are judged under the
-grammar they were written in, so freezing the block and tightening the rule for later lines are not in
-conflict.
+Every line of the block above is judged under ONE grammar, whether it is one of the ten committed
+lines or a line appended later, and that grammar is the whole of what the `sources` step checks: the
+`<slug>: <question-key> basis=<word> pages=<comma-separated numbers> accept=<slug> reject=<slug>`
+shape, at most 40 words, and no quotation mark of either kind. The word and quotation rules are
+checked BEFORE the shape, which is the only order in which they can fire: a line that satisfies the
+shape carries seven whitespace-separated tokens. A line that is too long or carries a quotation mark
+is therefore refused as page text whatever else is wrong with it.
+
+Two rules an earlier revision of this page stated are NOT implemented, and this page no longer claims
+them: a count of the `SRC-` ids a line carries, and a rule that a line carries exactly one page
+number. The block above is frozen by the digest pin, so a grammar narrowed or widened here is a
+visible diff; a rule the checker does not implement is a sentence the gate cannot see, which is why
+it was removed rather than left standing (phase-21 code review, REVIEW.md M-04).
 
 ## What is never written
 
 No page text, no page image, no scan and no quotation. No paraphrase of a page. No claim, and no
 verdict: a verdict belongs in the verdict block, which this page cites by key and never copies.
 
-The shape rules stated above are the whole of the strict grammar. They bind only lines appended after
-the marker in `## Read order`. Nothing in this page is a licence to widen them, and nothing in it
-records what a page printed, because no page was opened to write it.
+The shape rules stated above are the whole of the grammar the `sources` step enforces on this block,
+and they bind every line of it, not only lines appended later. Nothing in this page is a licence to
+widen them, and nothing in it records what a page printed, because no page was opened to write it.

@@ -17,8 +17,8 @@
       "title": "GI Microelectronics Data Catalog, 1980",
       "src_id": "SRC-gi-1980-catalog",
       "admissibility": "admissible",
-      "read_disposition": "not-held",
-      "note": "Named and hashed by the phase-1 research download on 2026-11-09 and re-fetched into the gitignored cache and hash-compared by plan 05-01 on 2026-11-12. No page was opened by this phase. Classified datasheet because the STIC and PSG pages are the manufacturer's data-book pages."
+      "read_disposition": "read-allowed-local-cache",
+      "note": "Named and hashed by the phase-1 research download on 2026-11-09 and re-fetched into the gitignored cache and hash-compared by plan 05-01 on 2026-11-12. Its pages were read by an EARLIER milestone and not by this phase: the phase-6 second-read records under docs/stic/second-read-record-*.md (dated 2026-11-12) and the four rows of data/stic/second-reader.json register reads of pdf 191 of this document. read_disposition is therefore read-allowed-local-cache and not not-held, and not-held is scoped to what this phase opened (REVIEW.md M-07). No page was opened by this phase and nothing from any page is quoted in a tracked path. Classified datasheet because the STIC and PSG pages are the manufacturer's data-book pages."
     },
     {
       "id": "gi-1982-catalog",
@@ -26,8 +26,8 @@
       "title": "GI Microelectronics Data Catalog, 1982",
       "src_id": "SRC-gi-1982-catalog",
       "admissibility": "admissible",
-      "read_disposition": "not-held",
-      "note": "The second catalog edition, already registered and hashed by the phase-1 research download on 2026-11-09 and hash-compared by plan 05-01 on 2026-11-12. No page was opened by this phase. It carries the same STIC and PSG pages as the 1980 edition, so it is a second member of the datasheet class rather than a second document for the same question."
+      "read_disposition": "read-allowed-local-cache",
+      "note": "The second catalog edition, already registered and hashed by the phase-1 research download on 2026-11-09 and hash-compared by plan 05-01 on 2026-11-12. Its pages were read by an EARLIER milestone and not by this phase: the phase-6 verdict block in docs/stic/reference-notes.md records 150 dpi renders of its pdf 462, 463, 464 and 470 and the comparison of pdf 462 against the 1980 page. read_disposition is therefore read-allowed-local-cache and not not-held, on the same scoping as the 1980 row (REVIEW.md M-07). No page was opened by this phase. It carries the same STIC and PSG pages as the 1980 edition, so it is a second member of the datasheet class rather than a second document for the same question."
     },
     {
       "id": "gi-an-0505d-speech-chipset",

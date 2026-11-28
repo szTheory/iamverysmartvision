@@ -58,6 +58,16 @@ printed count and not a sentence: it is arithmetic over the record file, `count(
 admissible)`, and it is on the `sources` step's line so Phase 22 can name it with this phase's exit
 commit.
 
+`not-held` is scoped to what THIS milestone read, and the scoping is part of the word rather than an
+aside: a candidate whose pages an earlier milestone read carries `read-allowed-local-cache` even
+though no page of it was opened by this phase, and its row's `note` names the earlier milestone and
+the date. Both `admissible` rows are in that state — their pages were read for the phase-6 verdict
+block and the second read registered in plan 21-03 — so `held-unread` (`admissible` + `not-held`)
+denotes a pair no committed row carries, while `not-held` (`unreachable` + `not-held`) still denotes
+the seven rows whose bytes were never obtained. This is the phase-21 code review's M-07: the pair
+`admissible` + `not-held` reads as "never read", and a reader applying the table to the 1980 catalog
+would have concluded exactly that.
+
 ## The read rule
 
 The read rule is the one the join enforces, and it is stated in the disposition a row carries:
@@ -99,11 +109,13 @@ it is a later plan's decision.
 
 ## The freeze
 
-Both files are pinned as `<path> <sha256>` lines in `data/expected/source-ledger-freeze.ids`, and the
-`sources` step recomputes each digest with `cmake -E sha256sum` on every run
+Three files are pinned as `<path> <sha256>` lines in `data/expected/source-ledger-freeze.ids`: the
+record `data/sources/candidates.json`, the frozen list `data/expected/source-candidates.ids` and the
+forms page `docs/stic/source-forms.md` (the third was added by plan 21-03). The `sources` step
+recomputes each digest with `cmake -E sha256sum` on every run
 (`source-ledger-freeze-stale: <path>`). The pin is a compared digest and never a sha typed into a
 comment. The denominator is named in the script rather than counted from the pin file, so a deleted
-pin line reads `1/2` and not `1/1`.
+pin line reads `2/3` and not `2/2`.
 
 The list is append-only after the freeze, in both directions: a row added after it and a row deleted
 after it are both failures, each with a committed stand-in. A later finder appends a row and re-takes

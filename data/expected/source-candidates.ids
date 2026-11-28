@@ -2,7 +2,10 @@
 # candidate, "<slug> <SRC-id-or-dash> <admissibility>", sorted by slug. candidates=9.
 # The header carries candidates=<n> and not a commit sha: a commit cannot name itself (W1 deviation,
 # 21-01 Task 3). The list is compared with data/sources/candidates.json in both directions by
-# tools/check/sources-ledger.cmake, which takes the first field of each line.
+# tools/check/sources-ledger.cmake: the id sets both ways (source-ledger-id-missing / -id-extra), and
+# then ALL THREE columns of every line against the row of the same id (source-ledger-src-mismatch,
+# source-ledger-admissibility-mismatch, phase-21 code review H-01). A later finder who appends a row
+# and re-takes this file's pin cannot make a column disagree with the record: that is the point.
 ay-3-8910-datasheet SRC-ay-3-8910-datasheet unreachable
 gi-1980-catalog SRC-gi-1980-catalog admissible
 gi-1982-catalog SRC-gi-1982-catalog admissible
