@@ -1,9 +1,18 @@
 # Owning plan 22-01 (VID-09, GUARDRAILS-v0.5 W14): the frozen two-column copy of
-# data/sources/verdict.json, one line per verdict row, "<slug> <disposition>". rows=1 prints-rule=0.
-# The header carries the counts and not a commit sha: a commit cannot name itself (W1 deviation).
-# The copy is read by two comparisons in tools/check/sources-ledger.cmake and is not a second source
-# of truth: the id sets are compared in both directions (source-verdict-id-missing / -id-extra) and
-# the second column is compared to the record row of the same id (source-verdict-disposition-mismatch),
-# so editing either file fires one named finding and neither file is trusted over the other. A line
-# is "<slug> <disposition>" and the first field is the slug, because read_ids appends whole lines.
+# data/sources/verdict.json, one line per verdict row, "<slug> <disposition>", sorted by slug.
+# rows=9 prints-rule=0. The header carries the counts and not a commit sha: a commit cannot name
+# itself (W1 deviation). The copy is read by three comparisons in tools/check/sources-ledger.cmake
+# and is not a second source of truth: the id sets are compared in both directions
+# (source-verdict-id-missing / -id-extra) and the second column is compared to the record row of the
+# same id (source-verdict-disposition-mismatch), so editing either file fires one named finding and
+# neither file is trusted over the other. A line is "<slug> <disposition>" and the first field is
+# the slug, because read_ids appends whole lines and a two-column file cannot be its input.
+ay-3-8910-datasheet not-read
 gi-1980-catalog not-printed
+gi-1982-catalog not-printed
+gi-an-0505d-speech-chipset not-read
+gi-ay8910-manual not-read
+ifixit-2609-service-manual not-read
+mattel-2609-subassembly-service-1978 not-read
+mattel-patent-graphics-de3248224 not-read
+tilton-intv-pinouts not-read
