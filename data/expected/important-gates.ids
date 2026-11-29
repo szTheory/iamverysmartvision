@@ -1013,3 +1013,28 @@ profile-predictions mutant predictions-differ-one TOOL-13
 profile-predictions mutant predictions-open-stale TOOL-13
 profile-predictions mutant predictions-content TOOL-13
 profile-predictions mutant predictions-measured-fifo TOOL-13
+# Plan 27-04 (TOOL-11, I14, C6/D-75, W20.1): three `mutant` rows under ONE NEW gate name
+# (`profile-variant`) -- the new name is the price of registering a mechanism that ships its own
+# tokens (`profile-variant-canary-state`, `-covered-include`, `-not-live`, `-member-absent`) and its
+# own printed measurement (`-- profile-measured`, `-- profile-variant`). Each id resolves as `mutant`
+# because it is a line of data/expected/profile-selftests.ids, so the registered must-fail id and the
+# committed stand-in are the SAME object (I7's strongest form).
+#   variant-not-live     the run path's liveness half: a probe row whose `live` disagrees with the pin
+#                        is not a measurement of that variant (`profile-variant-not-live`), and a probe
+#                        that is absent is refused by name rather than skipped.
+#   probe-member-absent  the pin row's member missing from the probe's output is a refusal, not an
+#                        empty comparison (`profile-variant-member-absent`).
+#   predictions-differ-one  THE DEVIATION PIN's stand-in (W19/A10): a difference that is RECORDED is
+#                        legal and one that is not is refused, in BOTH directions. This row registers
+#                        the pin (`data/expected/profile-deviations.ids`) through the case that already
+#                        exercises it; the falsifier's own mechanism is registered by the existing
+#                        `profile-predictions mutant predictions-differ-one TOOL-13` row above, so one
+#                        case is not registered twice for one mechanism -- only once per mechanism.
+# Appended at the END so the controls whose EXPECT names an absolute line number keep their line
+# numbers (P8). The eleven toy registries, their ten count files, the toy requirements table and the
+# `important-gates-count-stale` EXPECT literal move in the SAME commit: the rows, the TOOL-11 flip and
+# the mirrors cannot be split, because a row naming a requirement outside the derived accepted set is
+# refused (`important-gates-unknown-id`) and the gate would be red between the halves.
+profile-variant mutant predictions-differ-one TOOL-11
+profile-variant mutant probe-member-absent TOOL-11
+profile-variant mutant variant-not-live TOOL-11

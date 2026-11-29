@@ -84,3 +84,4 @@ toy-hygiene mutant hygiene-special-path EV-09
 # controls whose EXPECT names a line number keep their line numbers.
 toy-vocab control toy-control TOOL-12
 toy-classify control toy-control TOOL-13
+toy-variant control toy-control TOOL-11
