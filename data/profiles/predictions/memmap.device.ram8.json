@@ -8,7 +8,5 @@
   ],
   "observable": "ram8_record.fill",
   "observable_expected": "ram8_record.fill=$00FF",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

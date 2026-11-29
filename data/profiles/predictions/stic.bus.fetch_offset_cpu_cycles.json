@@ -7,7 +7,5 @@
   ],
   "observable": ".bus_fetch_offset_cycles",
   "observable_expected": "bus_fetch_offset_cycles=58",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

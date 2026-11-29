@@ -21,26 +21,42 @@
 #               file would match, and a correctly pinned tree would print `predictions=0/29` (a
 #               green-looking zero) -- stated here because it is the easiest way to prove nothing.
 # Failure tokens:
-#   profile-predictions-stale: <path>                  ONE token, THREE shapes (the
+#   profile-predictions-stale: <path>                  ONE token, FOUR shapes (the
 #     <path> (no pin line)                             source-ledger-freeze-stale precedent):
-#     <path> (missing)                                 a pin line missing, a file missing, and a
-#     <path>                                           digest that disagrees.
+#     <path> (missing)                                 a pin line missing, a file missing, a digest
+#     <path> (not a regular file)                      that disagrees, and a non-regular or empty
+#     <path>                                           file at a pinned path (W21, 26-REVIEW.md L-3:
+#                                                      `file(READ)` and `cmake -E sha256sum` both
+#                                                      BLOCK on a FIFO, so the size is the probe).
 #   profile-predictions-extra: <path>                  a pin line for a field the ledger does not
-#                                                      call measurable.
+#                                                      call measurable, OR a file in
+#                                                      data/profiles/predictions/ whose stem is not a
+#                                                      measurable field id -- an orphan prediction no
+#                                                      pin line asks for and nothing would ever read
+#                                                      (26-REVIEW.md L-1).
 #   profile-predictions-empty: <field>/<key>           a required key absent, null or blank.
 #   profile-predictions-field: <field>/<path>          the file's `field` is not its own id.
 #   profile-predictions-member: <field>/<entry>        a `generated_member` entry that does not parse
-#                                                      as `<include> <member>`.
+#                                                      as `<include> <member>`, or a `generated_member`
+#                                                      that is not an ARRAY of such strings at all
+#                                                      (`<field>/<not an array>`), which used to skip
+#                                                      the grammar and the decorative refusal alike.
 #   profile-predictions-decorative: <field>/<member>   a member naming the table BODY DIGEST or a
 #                                                      profile-count macro. The body digest moves on
 #                                                      EVERY accepted mutation (measured on
 #                                                      `stic.bus.count` 13->12: `.bus_count` AND the
 #                                                      digest row change), so a prediction naming it
 #                                                      is satisfied by any field at all.
-#   profile-predictions-dependents: <field>            `dependents` is `[]` (an empty array compared
-#                                                      to an empty array is agreement, which is why
-#                                                      the token `none-predicted` exists) or is
-#                                                      neither an array nor the exact token.
+#   profile-predictions-dependents: <field>            `dependents` is neither of its TWO legal
+#     <field>/none-predicted (a list holding the token) shapes: the exact STRING token
+#                                                      `none-predicted` (W19.2's declaration that
+#                                                      the field has no dependent id), or a NON-EMPTY
+#                                                      ARRAY of committed ids. `[]` is refused (an
+#                                                      empty array compared to an empty array is
+#                                                      agreement) and so is an array CONTAINING the
+#                                                      token: the token is a declaration, never a
+#                                                      member, and a list holding it would silently
+#                                                      drop the field's key (H-1, 26-REVIEW.md).
 #   profile-predictions-open-stale: rows (printed <n>, expected 0)
 #                                                      a measurement file present under `rows 0`.
 #   profile-dependents-compared-zero: <n>              ARMED and nothing measured.
@@ -62,8 +78,8 @@
 #   predictions=<matched>/<n> compared=<c> differed=<k>      (STATE=closed)
 #   predictions=open compared=not-asserted differed=not-asserted          (STATE=open)
 #   predictions=not-asserted compared=not-asserted differed=not-asserted  (STATE=unclosed)
-# `compared` is RE-DERIVED from data/profiles/measurements/ (one per result line), never from the
-# pin's `rows`. `differed` counts every key that did not agree, in BOTH directions, and is never a
+# `compared` is RE-DERIVED from data/profiles/measurements/ and counts distinct `<field>/<id>` KEYS,
+# not result lines (26-REVIEW.md L-4), never the pin's `rows`. `differed` counts every key that did not agree, in BOTH directions, and is never a
 # refusal: a falsifier that could only report agreement would be the check that cannot fail.
 cmake_minimum_required(VERSION 3.25)
 
@@ -160,6 +176,19 @@ foreach(id IN LISTS ids)
     gate_fail(profile-predictions-stale "${rel} (missing)")
     continue()
   endif()
+  # W21's stat-before-open probe, reused here (26-REVIEW.md L-3): the prediction paths come from the
+  # ledger and are not globbed, and BOTH reads below block on a FIFO, so a non-regular (or empty)
+  # file at a pinned path would HANG the gate instead of refusing. `file(SIZE)` returns 0 on a FIFO
+  # without blocking (measured on cmake 4.4.3), and the same token refuses it by name.
+  if(IS_DIRECTORY "${ROOT}/${rel}")
+    gate_fail(profile-predictions-stale "${rel} (not a regular file)")
+    continue()
+  endif()
+  file(SIZE "${ROOT}/${rel}" fsize)
+  if(NOT fsize GREATER 0)
+    gate_fail(profile-predictions-stale "${rel} (not a regular file)")
+    continue()
+  endif()
   execute_process(COMMAND "${CMAKE_COMMAND}" -E sha256sum "${ROOT}/${rel}"
                   OUTPUT_VARIABLE sh OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE shtrc)
   string(REGEX REPLACE "[ \t].*" "" got "${sh}")
@@ -174,11 +203,27 @@ foreach(id IN LISTS ids)
   math(EXPR matched "${matched} + 1")
 endforeach()
 
-# The reverse direction: a pin line whose path the derivation did not ask for.
+# The reverse direction of the PIN: a pin line whose path the derivation did not ask for.
 foreach(pp IN LISTS pin_paths)
   list(FIND req_paths "${pp}" found)
   if(found LESS 0)
     gate_fail(profile-predictions-extra "${pp}")
+  endif()
+endforeach()
+
+# The reverse direction of the DIRECTORY (26-REVIEW.md L-1): a file in the prediction directory whose
+# stem is not a measurable field id is an ORPHAN -- no pin line asks for it, the content limb never
+# reads it, and it would sit in the tree looking like a frozen prediction. The pin comparison above
+# covers pin lines, never files.
+file(GLOB pred_cands "${ROOT}/${PRED_DIR}/*")
+foreach(pc IN LISTS pred_cands)
+  # NAME_WE would strip at the LAST dot, and a field id contains dots (`stic.bus.count`), so the
+  # stem is the file name with its own `.json` suffix removed and nothing else.
+  get_filename_component(pcname "${pc}" NAME)
+  string(REGEX REPLACE "[.]json$" "" pcstem "${pcname}")
+  list(FIND ids "${pcstem}" pcfound)
+  if(pcfound LESS 0)
+    gate_fail(profile-predictions-extra "${PRED_DIR}/${pcname}")
   endif()
 endforeach()
 
@@ -192,6 +237,18 @@ set(pinfo "")
 foreach(id IN LISTS ids)
   set(rel "${PRED_DIR}/${id}.json")
   if(NOT EXISTS "${ROOT}/${rel}")
+    continue()
+  endif()
+  # The SAME stat-before-open probe as the pin limb: `file(READ)` blocks on a FIFO, and this loop is
+  # the second place a pinned path is opened (26-REVIEW.md L-3, measured: without it a FIFO at
+  # `data/profiles/predictions/<field>.json` hung the step for 90 s instead of refusing).
+  if(IS_DIRECTORY "${ROOT}/${rel}")
+    gate_fail(profile-predictions-stale "${rel} (not a regular file)")
+    continue()
+  endif()
+  file(SIZE "${ROOT}/${rel}" csize0)
+  if(NOT csize0 GREATER 0)
+    gate_fail(profile-predictions-stale "${rel} (not a regular file)")
     continue()
   endif()
   file(READ "${ROOT}/${rel}" js)
@@ -233,7 +290,15 @@ foreach(id IN LISTS ids)
   # profile-count macro. The FIRST member is what a per-row print names.
   set(mem0 "")
   string(JSON gmt ERROR_VARIABLE gterr TYPE "${js}" generated_member)
-  if(NOT gterr AND gmt STREQUAL "ARRAY")
+  # An ARRAY of `<include> <member>` strings is the ONLY legal shape (26-REVIEW.md M-1). A
+  # string-typed `generated_member` passed the non-empty key check above, skipped the member grammar
+  # AND the decorative refusal, and left `mem0` empty -- so a prediction could name the table body
+  # digest (satisfied by any field at all) and the log said nothing. Measured before this refusal:
+  # `"generated_member": "ivs_stic_params.inc ivs_stic_params_body_digest"` with a recomputed pin
+  # printed `predicted=29` at rc 0.
+  if(gterr OR NOT gmt STREQUAL "ARRAY")
+    gate_fail(profile-predictions-member "${id}/<not an array>")
+  else()
     string(JSON gmn ERROR_VARIABLE gnerr LENGTH "${js}" generated_member)
     set(gi 0)
     while(gi LESS gmn)
@@ -258,12 +323,19 @@ foreach(id IN LISTS ids)
     endwhile()
   endif()
 
-  # `dependents`: a list of committed ids or the exact token `none-predicted`; `[]` is refused.
+  # `dependents`: TWO legal shapes and nothing else. The exact STRING token `none-predicted` is the
+  # pre-registered declaration that the field has no dependent id (W19.2), and it becomes the sentinel
+  # key `<field>/-` -- `-` is the id data/expected/profile-measurements-open.ids tells Phase 27 to
+  # write for "no dependent". A NON-EMPTY ARRAY of committed ids is the other shape. `[]` is refused
+  # (an empty array compared to an empty array is agreement) and so is an array CONTAINING the token:
+  # the token is a declaration of its own, never a member of a list, because a list holding it used to
+  # be dropped silently and the field then had NO key -- so a CORRECT measurement printed
+  # `prediction-missing` (measured, H-1 in 26-REVIEW.md).
   set(deps "")
   string(JSON dpt ERROR_VARIABLE dterr TYPE "${js}" dependents)
   if(NOT dterr AND dpt STREQUAL "ARRAY")
     string(JSON dpn ERROR_VARIABLE dpnerr LENGTH "${js}" dependents)
-    if(NOT dpnerr AND dpn EQUAL 0)
+    if(dpnerr OR dpn EQUAL 0)
       gate_fail(profile-predictions-dependents "${id}")
     endif()
     set(di 0)
@@ -272,16 +344,20 @@ foreach(id IN LISTS ids)
       string(STRIP "${dpe}" dpe)
       if(dpeerr OR dpe STREQUAL "")
         gate_fail(profile-predictions-dependents "${id}")
-      elseif(NOT dpe STREQUAL "none-predicted")
+      elseif(dpe STREQUAL "none-predicted")
+        gate_fail(profile-predictions-dependents "${id}/none-predicted (a list holding the token)")
+      else()
         list(APPEND deps "${dpe}")
       endif()
       math(EXPR di "${di} + 1")
     endwhile()
   elseif(NOT dterr AND dpt STREQUAL "STRING")
-    string(JSON dpe GET "${js}" dependents)
+    string(JSON dpe ERROR_VARIABLE dpeerr GET "${js}" dependents)
     string(STRIP "${dpe}" dpe)
-    if(NOT dpe STREQUAL "none-predicted")
+    if(dpeerr OR NOT dpe STREQUAL "none-predicted")
       gate_fail(profile-predictions-dependents "${id}")
+    else()
+      list(APPEND deps "-")
     endif()
   else()
     gate_fail(profile-predictions-dependents "${id}")
@@ -376,12 +452,16 @@ else()
         math(EXPR ri "${ri} + 1")
         continue()
       endif()
-      math(EXPR ncmp "${ncmp} + 1")
       set(mk "${mfield}/${rid}")
       list(FIND mkeys "${mk}" mseen)
       if(mseen LESS 0)
+        # `compared` counts KEYS, not result rows (26-REVIEW.md L-4): two measurement files (or two
+        # rows) reporting the same `<field>/<id>` used to print `compared=2` for ONE comparison, and
+        # `compared` is one of Phase 27's exit tokens. The increment belongs inside the deduplicating
+        # branch, beside the two list appends it counts.
         list(APPEND mkeys "${mk}")
         list(APPEND mobs "${robs}")
+        math(EXPR ncmp "${ncmp} + 1")
       endif()
       math(EXPR ri "${ri} + 1")
     endwhile()

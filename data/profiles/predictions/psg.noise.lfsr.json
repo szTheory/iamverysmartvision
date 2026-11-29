@@ -8,7 +8,5 @@
   ],
   "observable": ".noise_seed",
   "observable_expected": "noise_seed=$00002",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

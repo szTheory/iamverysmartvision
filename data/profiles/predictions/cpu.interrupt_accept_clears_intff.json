@@ -6,7 +6,5 @@
   ],
   "observable": "registry_row.intff",
   "observable_expected": "registry_row.intff=0",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

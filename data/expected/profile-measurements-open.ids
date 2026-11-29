@@ -17,5 +17,11 @@
 #   data/profiles/measurements/<field>.json holding
 #     {"field": "<field id>", "rows": [{"id": "<dependent id or ->", "observed": "<token>"}]}
 # One result line per row; the falsifier joins the two sides on `<field>/<id>`.
+# The `-` id is NOT decoration: a prediction whose `dependents` is the string token `none-predicted`
+# emits the key `<field>/-` (26-REVIEW.md H-1), so a field with no dependent is COMPARABLE and the
+# measurement of it uses `-` here. A one-element list holding the token is REFUSED by name
+# (profile-predictions-dependents: <field>/none-predicted): the token is a declaration of its own,
+# and a list holding it used to drop the field's key, which made a CORRECT measurement read as
+# `prediction-missing`.
 rows 0
 until phase-27-first-measurement

@@ -8,7 +8,5 @@
   ],
   "observable": "port_dir_row.output",
   "observable_expected": "port_dir_row.output=0",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

@@ -8,7 +8,5 @@
   ],
   "observable": "psg8_record.fill",
   "observable_expected": "psg8_record.fill=$00FF",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

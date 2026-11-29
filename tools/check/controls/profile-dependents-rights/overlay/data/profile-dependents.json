@@ -4,7 +4,7 @@
   "dependents": [
     {
       "id": "pd-a",
-      "field": "cpu.part",
+      "field": "pd-a",
       "applies": "generator-unread",
       "discharge": "gate",
       "evidence": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
@@ -14,7 +14,7 @@
     },
     {
       "id": "pd-b",
-      "field": "cpu.speed",
+      "field": "pd-b",
       "applies": "core-read",
       "discharge": "gate",
       "evidence": "not-applicable: generator-unread",
@@ -24,7 +24,7 @@
     },
     {
       "id": "pd-c",
-      "field": "cpu.clock",
+      "field": "pd-c",
       "applies": "core-read",
       "discharge": "gate",
       "evidence": "not-applicable: oops",
@@ -34,7 +34,7 @@
     },
     {
       "id": "pd-d",
-      "field": "cpu.flags",
+      "field": "pd-d",
       "applies": "core-read",
       "discharge": "gate",
       "evidence": "not-applicable",
@@ -44,7 +44,7 @@
     },
     {
       "id": "pd-e",
-      "field": "cpu.regs",
+      "field": "pd-e",
       "applies": "core-read",
       "discharge": "gate",
       "observable": "the-register-file-at-run-time",
@@ -53,7 +53,7 @@
     },
     {
       "id": "pd-f",
-      "field": "cpu.stack",
+      "field": "pd-f",
       "applies": "generator-read",
       "discharge": "gate",
       "evidence": "not-applicable: generator-read",
@@ -63,7 +63,7 @@
     },
     {
       "id": "pd-g",
-      "field": "cpu.intr",
+      "field": "pd-g",
       "applies": "nonsense-word",
       "discharge": "gate",
       "evidence": "the-interrupt-latch-row",
@@ -73,7 +73,7 @@
     },
     {
       "id": "pd-h",
-      "field": "cpu.dma",
+      "field": "pd-h",
       "applies": "core-read",
       "discharge": "gated",
       "evidence": "the-dma-word-row",

@@ -6,7 +6,5 @@
   ],
   "observable": ".display_latch_cleared_each_frame",
   "observable_expected": "display_latch_cleared_each_frame=0",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

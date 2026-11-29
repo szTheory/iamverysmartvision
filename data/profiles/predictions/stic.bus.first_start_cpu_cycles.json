@@ -7,7 +7,5 @@
   ],
   "observable": ".bus_first_start_cycles",
   "observable_expected": "bus_first_start_cycles=3792",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

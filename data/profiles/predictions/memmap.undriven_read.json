@@ -6,7 +6,5 @@
   ],
   "observable": "device_row.fill",
   "observable_expected": "device_row.fill=$0000",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

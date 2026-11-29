@@ -6,7 +6,5 @@
   ],
   "observable": ".write_strobe_ticks",
   "observable_expected": "write_strobe_ticks=1",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }
