@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 5
+open_count: 6
 waived_count: 10
 fixed_count: 0
-total_count: 15
-last_updated: 2026-11-29T18:00:18.523Z
+total_count: 16
+last_updated: 2026-11-29T18:26:33.292Z
 ---
 
 # Broken Windows Ledger
@@ -30,6 +30,7 @@ last_updated: 2026-11-29T18:00:18.523Z
 | 13 | 16 | deviation | .planning/phases/16-owner-route-claim-and-release-posture/16-05-PLAN.md |  | 16-05 plan defect: Task 2's verify ends with 'cmp /tmp/g16-final-sh.tail /tmp/g16-close.tail', a byte-identical comparison of the closing line, and Task 2's own action creates 16-05-SUMMARY.md, which gate.sh counts as an untracked-not-ignored path, so tracked/files/hygiene-files read 2788 instead of 2787 and the two lines can never be identical once the SUMMARY exists | waived | Substitution: the fresh gate after the records were written was compared token by token against the closing line, and the diff is exactly three tokens - tracked, files and hygiene-files, 2787 to 2788 - which is this SUMMARY file and nothing else, the same +1 every earlier phase's metadata commit recorded (16-03-SUMMARY.md and 16-04-SUMMARY.md both state it). Every other token is byte-identical, and a second fresh gate at the metadata commit reproduced it. The comparison is therefore not weakened, only re-expressed as a token diff, which is the form that can hold with the file present. | 2026-11-26T11:17:03.039Z | 2026-11-26T11:17:05.787Z |
 | 14 | 27 | deviation | cmake/IvsProfileVariant.cmake |  | 27-03: the derived variant id overran the 63-byte IVSN profile-id cell for 4 of 29 fields; the slug is cut to 30 chars and 27-03-PLAN.md's two limbs were revised to match | open |  | 2026-11-29T18:00:16.251Z |  |
 | 15 | 27 | deviation | cmake/IvsProfileVariant.cmake |  | 27-03: string(JSON ... SET) needs a JSON-quoted value, so the 12 string-valued variant members and memmap.undriven_read's scalar string could not be written at all; both branches quote now | open |  | 2026-11-29T18:00:18.523Z |  |
+| 16 | 27 | deviation | tools/check/controls/important-gates-complete-uncovered/overlay/.planning/REQUIREMENTS.md |  | 27-04: the toy requirements table of the important-gates-complete-uncovered control was not in the plan's files_modified; without TOOL-11 in its own accepted set the good registry's toy-variant row raised important-gates-unknown-id and the control runner fell to 419/420, so the row is mirrored there in the same commit | open |  | 2026-11-29T18:26:33.292Z |  |
 
 ````json
 [
@@ -225,6 +226,19 @@ last_updated: 2026-11-29T18:00:18.523Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-11-29T18:00:18.523Z",
+    "resolved_at": null,
+    "milestone": "v0.6.0"
+  },
+  {
+    "id": 16,
+    "kind": "deviation",
+    "phase": "27",
+    "file": "tools/check/controls/important-gates-complete-uncovered/overlay/.planning/REQUIREMENTS.md",
+    "line": null,
+    "description": "27-04: the toy requirements table of the important-gates-complete-uncovered control was not in the plan's files_modified; without TOOL-11 in its own accepted set the good registry's toy-variant row raised important-gates-unknown-id and the control runner fell to 419/420, so the row is mirrored there in the same commit",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-29T18:26:33.292Z",
     "resolved_at": null,
     "milestone": "v0.6.0"
   }

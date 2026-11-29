@@ -135,7 +135,7 @@ files.
 
 - [x] Phase 25: The Applicability Vocabulary (3 plans) — TOOL-12 — complete 2026-11-29, verified `passed` 7/7 at `2b3cb95a`
 - [x] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13 — complete 2026-11-29, verified `passed` 7/7 at `8eb11aab`
-- [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point** — discussed 2026-11-29 (`27-CONTEXT.md`), planned 2026-11-30 (`27-01`..`27-04-PLAN.md`), not started
+- [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point** — discussed 2026-11-29 (`27-CONTEXT.md`), planned 2026-11-30 (`27-01`..`27-04-PLAN.md`), all four plans complete 2026-11-30 at `fec17d06` (4 of 4 summaries; verification owed)
 - [ ] Phase 28: The Per-Family Sweep — **DROPPED at the opening** (D-73); TOOL-14 `Deferred`
 - [ ] Phase 29: Count, Defer, and Make the Retarget Table a Lookup (3 plans) — EV-10
 
@@ -401,7 +401,17 @@ exit. Four waves, not three: the census needs the full mapping, and the exit nee
 - [x] 27-01-PLAN.md — complete, `27-01-SUMMARY.md`
 - [x] 27-02-PLAN.md
 - [x] 27-03-PLAN.md
-- [ ] 27-04-PLAN.md
+- [x] 27-04-PLAN.md — complete, `27-04-SUMMARY.md` (4 of 4)
+
+**Plan 27-04 exit, appended 2026-11-30** (W9/I9: an appended note, never an edit of the frozen line
+above): the exit prints `covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run`
+between `profile-selftest=27/27` and the frozen `class-vocab=` suffix, and
+`-- profile-measured measured=29 unmeasured=0 of=48 rows-taken-once-and-pinned
+no-generated-variant-table-reread canary=not-run` on its own line before it. The registry recomputes
+to `gates=167 lines=462` (three `profile-variant` rows under one new name), TOOL-11 is `Complete` with
+that measured token and an appended D-75 note in its own text, and the eleven toy registries, their
+ten count files and the `important-gates-count-stale` EXPECT literal moved in the same commit. The
+title condition `unmeasured=0` is earned: `measured=29 of 48`. Full record in `27-04-SUMMARY.md`.
 
 **Cost correction, appended 2026-11-30 by plan 27-01** (W9/I9: an appended note, never an edit of the
 frozen line above): the canary measured **2.46 local cpu-s = 4.12 hosted** at plan 27-01's start

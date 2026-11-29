@@ -6,8 +6,8 @@ current_phase: 27
 current_phase_name: The Measured Set
 current_plan: 4
 status: executing
-stopped_at: "Completed 27-03-PLAN.md (the 29-variant census: 29 logs, 29 rows, compared=31 differed=0, both pins flipped, measured=29 unmeasured=0)"
-last_updated: "2026-11-29T18:00:04.883Z"
+stopped_at: "Completed 27-04-PLAN.md (the phase exit: covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run on the pass line and the I14 line, gates=167 lines=462, TOOL-11 Complete with its appended D-75 note)"
+last_updated: "2026-11-29T18:26:33.292Z"
 last_activity: 2026-11-30
 last_activity_desc: phase 27 discussed; `27-CONTEXT.md` fixes the probe shape (one canary in
 state_head: 408e6e0048c6833716e6487e832cc2227cd4eace
@@ -15,7 +15,7 @@ progress:
   total_phases: 5
   completed_phases: 8
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State
@@ -72,8 +72,28 @@ so the slug is cut to 30 characters and the plan's two limbs were revised to mat
 Counts unmoved (`steps=38`, `controls=420`, `gates=166`, `lines=459`, `profile-selftest=27/27`); both
 shells green and `cmp`-identical after normalising the timing lines; container gate PASS; no scratch
 root, container, image or volume left behind.
-Resume with: `/gsd-autonomous --from 27` (plan 27-04, then verify, Phase 29 and the
-milestone lifecycle).
+Plan 27-04 is complete (`27-04-SUMMARY.md`) and the phase's four plans are all executed: the ONE pass
+line carries the six Phase 27 exit tokens between `profile-selftest=27/27` and the frozen
+`class-vocab=` suffix -- `covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run` --
+and `-- profile-measured measured=29 unmeasured=0 of=48 rows-taken-once-and-pinned
+no-generated-variant-table-reread canary=not-run` is printed on its own line immediately before it.
+Each figure has one named source (`covered` the variant limb's two-substrate read, `live` the count
+pin recomputed in both declared states, `measured`/`unmeasured` a set intersection and its complement
+in the kind's own measurable set, `differed` the falsifier spliced not recomputed, `canary` the
+manifest's DECLARED state), and the figure was shown able to move: a scratch tree with one
+measurement row removed prints `measured=28 unmeasured=1 differed=1` with `covered` still a computed
+4/4. Three `profile-variant` rows moved the registry to `gates=167 lines=462` (recomputed, never
+incremented), TOOL-11 flipped to `Complete` with that measured token in the same commit, and its own
+text gained an APPENDED dated D-75 note so `canary=not-run` has stated authority while the superseded
+`inside c-build` clause stays readable. The eleven toy registries, their ten count files, the toy
+requirements tables and the `important-gates-count-stale` EXPECT literal (`printed 59, expected 60`
+-> `printed 60, expected 61`, difference still 1) moved in the same commit; the control runner is
+`controls=420/420`. Both shells are green and identical after normalising the measured timing lines,
+the container gate PASSes under Ubuntu 24.04 / gcc 13.3, hygiene is silent, every invariant is unmoved
+(`steps=38 faults=238 goldens=29 fields=155 unknown-fields=48 prefix-files=11 rights-pinned=4/4
+handoffs=9`), and the tree is clean with no scratch root, container, image or volume left.
+**The milestone's title condition is earned: `measured=29 of 48`.**
+Resume with: `/gsd-autonomous --from 27` (phase verification, Phase 29 and the milestone lifecycle).
 **Settled 2026-11-30 by D-75 (the orchestrator, delegated):** the canary measured **2.46 local cpu-s =
 4.12 hosted** against the 1.94 of room the 5.6 ceiling leaves, so **C6's debt row is taken** —
 `canary: not run: measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves, with no lever
@@ -245,6 +265,27 @@ own start commit before any pricing sentence.
   is the milestone's decisive one. The phase bought, by name: the class derived rather than stored,
   every class figure compared to a pin, the two count joins made set-based after the review found
   them counting, and the prediction freeze proved an ancestor of HEAD.
+
+- **Phase 27 — `discharged-within-allowance`.** Window recomputed at the phase's close commit
+  `fec17d06` from `.planning/ci-runs.tsv` (129 data rows): last-five medians `cpu_s` **432**,
+  `build_s` **36**, `gate_s` **144** — unchanged, because no hosted run was added this phase; the
+  median half is arithmetic, not a new measurement, and the phase's push row lands one commit after
+  the close rows with its word re-derived there. The frozen line was **2.74** (of which the canary
+  1.81) and the measured addition is **1.06**: the frozen non-canary part **0.93** (27-01's residual
+  plus 27-04's six exit tokens and three registry rows) + **0.13** (27-02's declared-not-run limb:
+  `0.05` limb + `0.02` four include reads and the glob + `0.02` live-count pin + `0.01` deviation pin
+  + `0.03` the two in-step cases) + **0.00** for 27-03's census, which is a throwaway local act off
+  the gate path. That is **61.3 percent under** the line, inside the 25 percent band, so the word is
+  `discharged-within-allowance` and not `reprice`. Charge **1.06**; cumulative against the 5.6 hard
+  ceiling is **2.590 + 1.06 = 3.65 = 65.2 percent**, leaving **1.95** for Phase 29's frozen 0.14 —
+  the milestone projects **`2.590 + 1.06 + 0.14 = 3.79`** under 5.6 with **1.81 of room**, and under
+  C5's 4.55 restoration condition. The lever is named: **C6's debt row under D-75**, taken because
+  the canary measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves and L1-L6 is
+  exhausted — a debt row is never a pass, and the exit prints `canary=not-run` with its reason on
+  the same line. What the phase bought, by name: 29 frozen predictions compared against the machine
+  once with the row and its raw log committed together (`compared=31 differed=0`), the measurement
+  printed on the gate's own pass line from six named files, and `measured=29 of 48` with
+  `unmeasured=0`, which is the milestone's title condition.
 
 ### Planning overrides recorded by the autonomous run
 
@@ -537,6 +578,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 27 P01 | 70m | 2 tasks | 5 files |
 | Phase 27 P02 | about 95min | 3 tasks | 17 files |
 | Phase 27 P03 | 80 | 2 tasks | 65 files |
+| Phase 27 P04 | about 70min | 3 tasks | 28 files |
 
 ## Accumulated Context
 
@@ -1071,8 +1113,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T18:00:04.785Z
-Stopped at: Completed 27-03-PLAN.md (the 29-variant census: 29 logs, 29 rows, compared=31 differed=0, both pins flipped, measured=29 unmeasured=0)
+Last session: 2026-11-29T18:26:33.292Z
+Stopped at: Completed 27-04-PLAN.md (the phase exit: covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run on the pass line and the I14 line, gates=167 lines=462, TOOL-11 Complete with its appended D-75 note)
 Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
