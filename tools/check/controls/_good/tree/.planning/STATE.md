@@ -3,7 +3,7 @@ gsd_state_version: "1.0"
 milestone: v0.6.0
 milestone_name: Every Unknown Measured
 status: planning
-last_updated: "2026-11-29T06:10:00.000Z"
+last_updated: "2026-11-29T08:00:51.000Z"
 last_activity: 2026-11-29
 progress:
   total_phases: 0
@@ -29,18 +29,23 @@ same line (W14-prime); every artifact is evidence tier `none`.
 ## Current Position
 
 Phase: 25 --- The Applicability Vocabulary
-Plan: 25-01 of 3 complete (the two vocabularies, the two kinds, the two rights refusals; A7)
-Status: Executing --- 25-02 (the Q1/Q2 mechanisms) is next
-Last activity: 2026-11-29 --- plan 25-01 complete: `gate: PASS steps=38/38 controls=420/420 gates=164 lines=442`, `TOOL-12` Complete
+Plan: 25-02 of 3 complete (the Q1/Q2 mechanisms, their stand-ins and their liveness guards)
+Status: Executing --- 25-03 (F-12's bounded reader and the phase exit) is next
+Last activity: 2026-11-29 --- plan 25-02 complete: `gate: PASS steps=38/38 controls=420/420 gates=165 lines=443`, `discharge-rows=21 discharge-resolved=11/11 debt-sources=2 debt-rows=7`
 
-Plan 25-01 is the commit A7 must be: the two closed vocabularies, their denotation pins and count pin,
-the `profile-dependents` and `profile-discharge` kinds dispatched through the existing `profile` step
-(`steps=38` unmoved), W18.1's two rights refusals committed before any ledger row exists, and the
-`TOOL-12` flip in the same commit as its registry rows. The ledger's zero-row opening state is declared
-by `data/expected/profile-dependents-open.ids` and refused in both directions. Two of the 21 `gate`
-pointers (`W22`, `W22.2`) wait on the `profile-discharge` registry row plan 25-02 Task 2 lands, since
-this plan's hook counts and resolves nothing; the `review` resolvers and the four `ascii-render`
-mirrors are 25-02's too. The container gate is the phase exit's obligation (plan 25-03).
+Plan 25-02 is what turns the vocabularies into refusals: a blank evidence cell (and a bare
+`not-applicable`, an absent key, an empty array) is `profile-dependents-empty-evidence`, a reason
+outside the closed list is `-not-applicable`, and the kind prints `consulted=<n>/<rows>` on the pass
+line **and** as `-- profile-dependents-consulted=<n>/<rows>` on a failing run, so an empty examination
+cannot read as agreement. Every one of the 21 rule rows now states `gate`, `review` or `none` with a
+pointer that resolves (`discharge-resolved=11/11`), the `review` resolver demands a dated line *inside*
+the located section (the v0.5.0 close's --8 has none --- the measured trap), the `none` resolver searches
+a **named pair** of debt ledgers as whole tokens (`debt-sources=2 debt-rows=7`), and the inventory is
+derived from `GUARDRAILS-v0.6.md` --1.3 at gate time and compared both ways
+(`discharge-derived=18+3=21`). Four `.planning` mirrors under `_good/tree` are `ascii-render` of their
+sources (A-25-08), the four stats are spliced onto the merged line before the three vocabulary tokens
+(A-25-04), and one registry row landed under the third new gate name (`gates=165 lines=443`). The
+container gate is still the phase exit's obligation (plan 25-03), and `TOOL-12` was already Complete.
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` --6, formerly `GUARDRAILS-v0.5` --2)
@@ -245,7 +250,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 159
+- Total plans completed: 160
 - Average duration: -
 - Total execution time: -
 
@@ -274,7 +279,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 22 | 3 | - | - |
 | 23 | 2 | - | - |
 | 24 | 3 | - | - |
-| 25 | 1 of 3 | - | - |
+| 25 | 2 of 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -450,6 +455,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 22 P02 | single session, two commits | 2 tasks | 21 files |
 | Phase 22 P03 | single session | 3 tasks | 20 files |
 | Phase 25 P01 | about 100min | 4 tasks | 63 files |
+| Phase 25 P02 | about 55min | 3 tasks | 23 files |
 
 ## Accumulated Context
 
@@ -821,6 +827,11 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 25]: 25-01: a registry row is registered per (gate name, proving mechanism), not per refusal token - three discharge rows would be three byte-identical lines naming one control under this phase's two-control cap, and `lines` would count one proof three times
 - [Phase 25]: 25-01: the empty-ledger stand-in is a zero-row record, not a zero-byte file, because the committed `integrity` step refuses an empty file anywhere in the tree (`-- FAIL integrity-empty-file`); the plan's own text already treats a zero-row array as 0
 - [Phase 25]: 25-01: `sources-no-files`' `MAKE` gained `delete data/discharge.json`, because that control's premise is a tree with no `data/**/*.json` at all and the toy tree now carries one
+- [Phase 25]: 25-02: a blank evidence cell, a bare `not-applicable`, an absent key and an empty array are ONE token (`profile-dependents-empty-evidence`) because a bare token is a blank with decoration; an unknown reason is a second token, so the two defects stay distinguishable and neither can be swallowed by the other
+- [Phase 25]: 25-02: a stat that must be visible on a FAILING run is printed twice - `gate_stat` for the pass line and `message(STATUS ...)` before `gate_finish` - because `lib.cmake:35-44` emits the stats only on the pass branch, which is the branch that did not fire
+- [Phase 25]: 25-02: the two inventory comparisons keep their own prefixes - `profile-discharge-id-*` is the schema's record-vs-inventory question and `discharge-rules-id-*` is the derived-set-vs-inventory question; one doctored inventory line fires both, and the two consolidated controls prove one direction each
+- [Phase 25]: 25-02: the mirror drift limb (`ascii-render <src> | cmp - <mirror>`) is a verify and not a committed check; a rotted mirror is caught by its effect on the derived set or a resolver's answer, and adding the `cmp` would be a new mechanism under a phase whose token list is fixed (R16) - recorded as an accepted limitation
+- [Phase 25]: 25-02: `STATE.md` is a mirror SOURCE, so completing a plan re-renders `tools/check/controls/_good/tree/.planning/STATE.md` in the metadata commit; the four `cmp`s are silent at HEAD and `_good/profile` stays green
 
 - [v0.5.0 close]: the audit's M-01 was a real close blocker, not a rounding difference --- four hosted runs were missing from `.planning/ci-runs.tsv` (`46026555910`, `46026960695`, `46195293244`, `46195570451`). Completed from their own ids, the last-five window is `cpu_s` **387** / `build_s` **35** / `gate_s` **120** and Phase 24 is `discharged-within-allowance` (387 --- 388 + 0.365); with only the two newest rows it would have been 424 and `reprice`. The window is arithmetic over the file and the word is path-dependent, which is why an incomplete ledger is a blocker.
 - [v0.5.0 close]: the audit's M-02 was real too --- `ROADMAP.md` carried two stale `24 --- 0/3 Pending` rows and an "in execution" block that plan 24-03 had recorded as "reconciled". Both tables and both prose blocks now read all four phases `Complete` on 2026-11-28, and the reconciliation is checked by reading the rows rather than by grepping for one stale phrase.
@@ -968,8 +979,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T06:10:00.000Z
-Stopped at: Completed 25-01-PLAN.md --- plan 25-02 (the Q1/Q2 mechanisms) is next
+Last session: 2026-11-29T08:00:51.000Z
+Stopped at: Completed 25-02-PLAN.md --- plan 25-03 (F-12's bounded reader and the phase exit) is next
 Resume file: None
 
 The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
