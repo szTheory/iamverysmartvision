@@ -1,0 +1,12 @@
+# The `live` inventory's own counts, TOY TREE COPY (plan 27-02, TOOL-11, I14).
+#
+# This is the toy tree's OWN copy because its inventory is a different inventory: the toy tree pins no
+# `live` row. Columns: <token> <n>, one line per figure the step recomputes from
+# data/expected/profile-live.ids. An ABSENT pin is `profile-live-inventory-missing: <path>` and a
+# disagreeing figure is `profile-live-count-stale: <token> (printed <p>, expected <e>)`.
+#
+# RECOMPUTE both figures from the inventory, never increment them by hand:
+#   awk '!/^#/ && NF' data/expected/profile-live.ids | wc -l
+#   awk '!/^#/ && NF && $4 == 1' data/expected/profile-live.ids | wc -l
+rows 0
+live 0

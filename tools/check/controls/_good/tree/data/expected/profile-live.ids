@@ -1,0 +1,13 @@
+# The pinned `live` inventory, TOY TREE COPY (plan 27-02, TOOL-11, W20.1, I14).
+#
+# This is the toy tree's OWN copy because its tree is a different tree: it runs no variant probe, so it
+# has no `live` verdict to pin. A header and no rows is the declared-empty state, and it is a state and
+# never a blank (W23): the count pin beside this file says `rows 0`/`live 0`, and the step recomputes
+# both from THIS file.
+#
+# Columns: <field> <variant-id> <member> <live 0|1>. Nothing joins on the member column -- see the real
+# tree's file for the grammar and for 27-RESEARCH O4's resolution.
+#
+# RECOMPUTE the two figures from this file, never increment them by hand:
+#   awk '!/^#/ && NF' data/expected/profile-live.ids | wc -l
+#   awk '!/^#/ && NF && $4 == 1' data/expected/profile-live.ids | wc -l

@@ -1,0 +1,16 @@
+# The variant-profile canary's declared state, TOY TREE COPY (plan 27-02, TOOL-11, W20.1, D-75, W23).
+#
+# This is the toy tree's OWN copy because its tree is a different tree: it has no build tree at all, so
+# the step's declared-`not-run` branch -- which reads the four REAL base includes'
+# `*_PROFILE_COUNT` macros under `$ROOT/build/dev/core/gen` -- would refuse in every control run for a
+# reason no control means to test. Zero field lines is therefore the state that refuses nothing: the
+# step prints `-- profile-variant not-asserted canary=none` and short-circuits every probe path.
+#
+# A tree that declares no canary is a STATE, not a blank (W23). The real tree's own file declares the
+# canary `not-run` with its measured debt-row reason; that is a different declaration and it lives in
+# the real tree only.
+#
+# Grammar: one `<field> <variant-id> <run|not-run>` line per variant; `#` lines and blank lines are
+# ignored. This file holds NO such line, and the step reads a second line as a refusal by name.
+# RECOMPUTE the count from the file, never increment it by hand:
+#   awk '!/^#/ && NF' tools/check/controls/_good/tree/data/expected/profile-variant-canary.ids | wc -l
