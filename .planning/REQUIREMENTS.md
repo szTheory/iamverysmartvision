@@ -36,6 +36,16 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
   prefix-files=11 rights-pinned=4/4 handoffs=9`, and one sentence stating
   `measured=<n> of 48` — saying plainly when the milestone's title was not earned.
 
+  **Appended 2026-11-30 (plan 29-02, EV-10):** the equality clause above is **superseded by
+  measurement**. `deferred-named=<m>` was required to equal Phase 26's `deferred` count, which is
+  `0` by construction — a token that must equal a constant cannot fail (W19, `PLAN-LESSONS` 20). The
+  measured figure is **`deferred-named=19`**: the 19 fields this tree cannot measure, each with its
+  missing mechanism from an already-committed closed vocabulary and its reversal key resolved by
+  name in `data/expected/profile-reversals.ids`, named in
+  `.planning/phases/29-count-defer-and-lookup/29-DEFERRED.md`. `deferred=0` prints unchanged
+  immediately before it, so the two figures cannot be read for each other. The clause stands above
+  as written; this note is an addition, never an edit.
+
 ### Tooling and integration
 
 - [ ] **TOOL-11** *(the milestone's point)*: Each of the 48 `unknown-default-chosen`
@@ -151,6 +161,14 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
   a literal-key scan finds 39 keys of which 9 look inert, a leaf-name scan finds 43 of which 5 do, and
   a read-macro scan finds 22 — and the third figure's **direction is ambiguous** (it can mean reads
   that exist or reads that would be needed), so none of the three can be quoted as a classification.
+
+  **Appended 2026-11-30 (plan 29-02, EV-10):** the sentence above is **confirmed**, not corrected.
+  `deferred=0` is still the honest measured outcome at this plan's start commit `e685c4e4`
+  (`awk '!/^#/ && NF && $1=="deferred"{print $2}' data/expected/profile-classes-count.ids` prints
+  `0`), three of the four deferral words are still committed with no row citing them, and this
+  phase's record repeats the figure rather than replacing it: `29-DEFERRED.md` prints `deferred=0`
+  beside `deferred-named=19` and explains that the two are different quantities. The close (29-03)
+  repeats it on the exit line. No edit was made to the note above.
 
 - [ ] **TOOL-14** *(Deferred at this opening — Phase 28 dropped, `D-73`)*: The fields
   within each family are shown separable in one sweep per family, so a retarget lookup
