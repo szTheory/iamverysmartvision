@@ -60,3 +60,24 @@ classes-inert-zero
 # inert-read tripwire fires on a literal occurrence of an inert field id in a generator.
 classes-policy
 classes-inert-read
+# Plan 26-03 (TOOL-13, TOOL-11's Phase 26 half, W19, A9): the prediction freeze's eight cases.
+#   predictions-stale          -> the pin limb's THREE shapes in one run: (missing), the bare stale
+#                                 token, and -decorative for a member naming the table body digest
+#   predictions-extra          -> a pin line for a non-measurable field, AND prediction-extra
+#   predictions-open-stale     -> a measurement present under the declared `rows 0`
+#   predictions-compared-zero  -> ARMED with nothing measured
+#   predictions-differ-zero    -> THE PAIR's liveness half: differed=0 and NO prediction- line
+#   predictions-differ-one     -> THE PAIR's other half: differed=1 AND prediction-missing
+#   predictions-content        -> the four content refusals in one file
+#   predictions-measured-fifo  -> the W21 directory reader refuses a FIFO by name, and cannot hang
+# predictions-differ-zero and predictions-differ-one are a PAIR on purpose: a falsifier that can only
+# report agreement is the check that cannot fail (lesson 20, W19), and `differed` is never a refusal,
+# so the two cases are the only thing that proves both directions stay printable. selftests=25.
+predictions-stale
+predictions-extra
+predictions-open-stale
+predictions-compared-zero
+predictions-differ-zero
+predictions-differ-one
+predictions-content
+predictions-measured-fifo
