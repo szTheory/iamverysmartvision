@@ -1,0 +1,13 @@
+{
+  "field": "video.delay_exposed_fill",
+  "rows": [
+    {
+      "id": "video.hdelay.default-pinned.exposed-area",
+      "observed": "video_delay_exposed_fill=1"
+    },
+    {
+      "id": "video.vdelay.default-pinned.exposed-area",
+      "observed": "video_delay_exposed_fill=1"
+    }
+  ]
+}

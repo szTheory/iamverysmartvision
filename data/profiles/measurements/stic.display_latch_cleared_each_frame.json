@@ -1,0 +1,9 @@
+{
+  "field": "stic.display_latch_cleared_each_frame",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "display_latch_cleared_each_frame=0"
+    }
+  ]
+}

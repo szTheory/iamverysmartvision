@@ -1,0 +1,9 @@
+{
+  "field": "video.mob_prio_hides",
+  "rows": [
+    {
+      "id": "video.mob.default-pinned.prio-set",
+      "observed": "video_mob_prio_hides=1"
+    }
+  ]
+}

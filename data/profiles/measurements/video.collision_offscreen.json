@@ -1,0 +1,9 @@
+{
+  "field": "video.collision_offscreen",
+  "rows": [
+    {
+      "id": "video.collision.default-pinned.offscreen",
+      "observed": "video_collision_offscreen=0"
+    }
+  ]
+}

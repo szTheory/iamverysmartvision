@@ -25,3 +25,23 @@
 # `prediction-missing`.
 rows 0
 until phase-27-first-measurement
+#
+# ---- FLIPPED at plan 27-03 (A10's measurement commit, 2026-11-30) -------------------------------
+# The census ran all 29 frozen predictions against the machine, so the comparison above is now ARMED:
+# one measurement file per field landed under data/profiles/measurements/ in the same commit as this
+# line, and `compared=0` stopped being a declared state and became a refusal.
+#
+# The `rows 0` line above is KEPT and not deleted, because it is what Phase 26 DECLARED and a reader
+# is entitled to see the declaration beside the measurement that ended it (the same spirit as the
+# `until` line, which is likewise kept: the condition it names was met here, and it names the
+# milestone of the rows that met it).
+#
+# PRECEDENCE, stated because two `rows` tokens now exist in this file: the reader
+# (tools/check/profile-predictions.cmake:395-405) OVERWRITES its `meas_rows` variable on every `rows`
+# token it reads, so the LAST one wins and the line below is the live declaration. If that reader ever
+# changes to a first-match rule, this flip must be re-expressed as an edit of the `rows 0` line --
+# silently re-opening the comparison is exactly what the declared state exists to prevent.
+#
+# RECOMPUTE the figure from the directory, never type it:
+#   find data/profiles/measurements -name '*.json' -type f | wc -l
+rows 29

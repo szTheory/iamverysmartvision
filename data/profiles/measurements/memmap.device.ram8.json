@@ -1,0 +1,9 @@
+{
+  "field": "memmap.device.ram8",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "ram8_record.fill=$00FF"
+    }
+  ]
+}

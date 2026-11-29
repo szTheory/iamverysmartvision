@@ -1,0 +1,9 @@
+{
+  "field": "psg.write_strobe_ticks",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "write_strobe_ticks=1"
+    }
+  ]
+}

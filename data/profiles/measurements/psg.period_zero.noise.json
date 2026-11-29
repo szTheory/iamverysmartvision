@@ -1,0 +1,9 @@
+{
+  "field": "psg.period_zero.noise",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "period_zero_noise=31"
+    }
+  ]
+}

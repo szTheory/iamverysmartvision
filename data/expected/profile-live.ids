@@ -38,3 +38,46 @@
 #   awk '!/^#/ && NF' data/expected/profile-live.ids | wc -l                          # rows
 #   awk '!/^#/ && NF && $4 == 1' data/expected/profile-live.ids | wc -l                # live
 video.mob_line_sample intv-2609-ntsc-family-p1-variant-video-mob-line-sample .video_mob_line_sample 1
+
+# ---- the 28 rows plan 27-03 appended (A10 measurement commit) ---------------------------------
+# One row per measurable field the canary row does not cover, in the census run order (root A then
+# root B, both sorted by field id). Each row was read from the committed log named by column 2
+# (data/expected/profile-measurement-logs/<variant-id>.log), whose own `variant=` token and its
+# single `live=1` line carry the same id and the same verdict; the member column is the prediction
+# `observable` label VERBATIM, leading dot included. Nothing was retyped by hand: the rows were
+# written from the logs, and 27-CENSUS.md records the commands that produced them.
+#
+# Column 2 for FOUR fields is a TRUNCATED slug (30 characters): the profile-id cell is 63 bytes
+# (docs/formats/ivsn-v1.md:52) and `<base>-variant-<slug>` overruns it for
+# stic.display_latch_cleared_each_frame, cpu.interrupt_accept_clears_intff,
+# stic.bus.fetch_offset_cpu_cycles and stic.bus.first_start_cpu_cycles. The rule is `cut -c1-30` on
+# the slug and it is applied by cmake/IvsProfileVariant.cmake itself; see 27-CENSUS.md. Nothing
+# joins on this column, so the truncation is free of consequence.
+bus.line_sample_lag_cpu_cycles intv-2609-ntsc-family-p1-variant-bus-line-sample-lag-cpu-cycles .line_sample_lag_cycles 1
+cpu.interrupt_accept_clears_intff intv-2609-ntsc-family-p1-variant-cpu-interrupt-accept-clears-in registry_row.intff 1
+memmap.cart_span intv-2609-ntsc-family-p1-variant-memmap-cart-span span_row.lo 1
+memmap.device.psg8 intv-2609-ntsc-family-p1-variant-memmap-device-psg8 psg8_record.fill 1
+memmap.device.ram8 intv-2609-ntsc-family-p1-variant-memmap-device-ram8 ram8_record.fill 1
+memmap.device.stic14 intv-2609-ntsc-family-p1-variant-memmap-device-stic14 stic14_record.fill 1
+memmap.device.stub intv-2609-ntsc-family-p1-variant-memmap-device-stub stub_record.fill 1
+memmap.undriven_read intv-2609-ntsc-family-p1-variant-memmap-undriven-read device_row.fill 1
+psg.mixer.port_dir_bits intv-2609-ntsc-family-p1-variant-psg-mixer-port-dir-bits port_dir_row.output 1
+psg.noise.lfsr intv-2609-ntsc-family-p1-variant-psg-noise-lfsr .noise_seed 1
+psg.period_zero.noise intv-2609-ntsc-family-p1-variant-psg-period-zero-noise .period_zero_noise 1
+psg.write_strobe_ticks intv-2609-ntsc-family-p1-variant-psg-write-strobe-ticks .write_strobe_ticks 1
+stic.access_strobe_ticks intv-2609-ntsc-family-p1-variant-stic-access-strobe-ticks .access_strobe_ticks 1
+stic.bus.count intv-2609-ntsc-family-p1-variant-stic-bus-count .bus_count 1
+stic.bus.fetch_offset_cpu_cycles intv-2609-ntsc-family-p1-variant-stic-bus-fetch-offset-cpu-cycl .bus_fetch_offset_cycles 1
+stic.bus.first_start_cpu_cycles intv-2609-ntsc-family-p1-variant-stic-bus-first-start-cpu-cycle .bus_first_start_cycles 1
+stic.display_latch_cleared_each_frame intv-2609-ntsc-family-p1-variant-stic-display-latch-cleared-eac .display_latch_cleared_each_frame 1
+stic.frame_phase_ticks intv-2609-ntsc-family-p1-variant-stic-frame-phase-ticks .frame_phase_ticks 1
+stic.power_on intv-2609-ntsc-family-p1-variant-stic-power-on .power_on_display_latch 1
+video.border_ext_strip intv-2609-ntsc-family-p1-variant-video-border-ext-strip .video_border_ext_cols 1
+video.border_follows_delay intv-2609-ntsc-family-p1-variant-video-border-follows-delay .video_border_follows_delay 1
+video.collision_border_bit intv-2609-ntsc-family-p1-variant-video-collision-border-bit .video_collision_border_bit 1
+video.collision_display_off intv-2609-ntsc-family-p1-variant-video-collision-display-off .video_collision_display_off 1
+video.collision_offscreen intv-2609-ntsc-family-p1-variant-video-collision-offscreen .video_collision_offscreen 1
+video.collision_x0_interacts intv-2609-ntsc-family-p1-variant-video-collision-x0-interacts .video_collision_x0_interacts 1
+video.delay_exposed_fill intv-2609-ntsc-family-p1-variant-video-delay-exposed-fill .video_delay_exposed_fill 1
+video.delay_mob_in_exposed intv-2609-ntsc-family-p1-variant-video-delay-mob-in-exposed .video_delay_mob_in_exposed 1
+video.mob_prio_hides intv-2609-ntsc-family-p1-variant-video-mob-prio-hides .video_mob_prio_hides 1
