@@ -81,3 +81,23 @@ predictions-differ-zero
 predictions-differ-one
 predictions-content
 predictions-measured-fifo
+# Plan 27-02 (TOOL-11's gate half, W20.1, D-75): the variant limb's two cases, a PAIR on the RUN path.
+# The shipped tree declares the canary `not-run` (D-75: 4.12 hosted cpu-s against the 1.94 of room the
+# 5.6 ceiling leaves), so the gate never regenerates a variant table and never runs the probe. Both
+# cases therefore plant their OWN `run` manifest, their own pinned `live` row and their own stand-in
+# probe in their OWN scratch tree -- that is what keeps the run path's refusals live and falsifiable
+# while the shipped tree pays nothing for the canary. Neither case changes the shipped manifest.
+#   variant-not-live    -> a stand-in probe reporting `covered=3/4` and `live=0` must print BOTH
+#                          profile-variant-covered: 3/4 AND profile-variant-not-live:
+#                          intv-selftest-variant-model/.moved, and `live=0` must be PRINTED -- so a
+#                          dropped mutation is a refusal, and `live=0` is reachable (a limb that could
+#                          only print `live=1` would be the check that cannot fail)
+#   probe-member-absent -> a stand-in probe whose output omits the pinned field must print
+#                          profile-variant-member-absent: model/.moved, so a member the variant table
+#                          does not carry is refused BY NAME rather than left as a crash
+# The fixture ids are DASHED on purpose, and it is load-bearing: the run branch derives the base id
+# with ${vid%%-variant-*}, which returns the id UNCHANGED when the separator is a dot, so a dotted id
+# would refuse profile-variant-canary-base before the stand-in probe was ever executed and neither
+# case would reach the token it exists to print. selftests=27.
+variant-not-live
+probe-member-absent
