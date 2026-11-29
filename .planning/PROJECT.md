@@ -533,4 +533,6 @@ five-point upstream scoping pass was frozen in `.planning/MILESTONE-CONTEXT.md` 
 dropped by arithmetic (28); `TOOL-11` to `TOOL-14` and `EV-10`; decisions D-67 to D-74;
 `GUARDRAILS-v0.6`. It mints no claim (`claims=29`, `provisional=28`, every artifact tier `none`),
 adds zero new gate steps, faults or goldens, and prices 5.07 of the 21 hosted cpu-s allowance — 90.5
-percent of the 5.6 hard ceiling.
+percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after this opening, moves the window
+to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
+and marked superseded by measurement.

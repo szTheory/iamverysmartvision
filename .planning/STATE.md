@@ -64,6 +64,20 @@ v0.6.0 may price or checkpoint against it (R15); every plan prints the window at
   1,450 percent of the ceiling, which is why the canary and the consolidations are frozen at the
   opening rather than negotiated at plan time.
 
+**Second recomputation, 2026-11-29 — the release run's own row.** The v0.5.0 tag push ran the release
+workflow (run `46225765697`, `push`, `2e0e472e`, `success`, build 41 / gate 159 / cpu 519), and its row
+was appended because every hosted run is a row. The last five are now `46195293244`, `46195570451`,
+`46201040321`, `46201320513`, `46225765697`, and the medians recompute to
+
+```
+cpu_s 432   build_s 36   gate_s 144
+```
+
+over **129 data rows**. The opening figure `428 / 36 / 140` was correct for the 128-row file before the
+release row and is superseded by measurement, not wrong. The movement is monitored, not decisive: the
+milestone is priced from local measurements (D-55), and Phase 25's first plan prints the window at its
+own start commit before any pricing sentence.
+
 - **Phase 17 — `reprice`.** Window at the plan's own start commit `fb50835`: last-five medians
   `cpu_s` **572**, `build_s` **49**, `gate_s` **164**, against the previous **367 / 34 / 115**; the
   gate's token line did not move and `r` stayed inside 10.5143 to 11.6735. The median moved far more
@@ -208,7 +222,7 @@ milestone close").
 ## Releases
 
 | Version | Date | Commit | Assets | Notes |
-| `v0.5.0` — **NOT PUBLISHED** | — | `2e0e472e` (the tested artifact commit, merged and green) | — | **`READY, NOT PUBLISHED: blocked by P4`** — the software version is `0.5.0` across all five files and `CHANGELOG.md` carries `## [0.5.0]`, but no `v0.5*` tag exists, so the tag/macro/package agreement cannot hold. P1 is **discharged** (push run `46201320513` on `2e0e472e`, `success`). The tag, the tag-triggered draft and the P1–P8 re-read are the v0.6.0 opening act (`GUARDRAILS-v0.6` §5, Act 1) and must complete before the opening commit is pushed. |
+| `v0.5.0` (pre-release) | 2026-11-29T04:43:08Z | `2e0e472e` (the v0.5.0 archive merge commit, the artifact commit) | `ivs-v0.5.0-source.tar.gz` (8,408,521 B), `ivs-v0.5.0-install-linux-x86_64.tar.gz` (83,557 B), `SHA256SUMS` (196 B) | **`PUBLISHED v0.5.0 (prerelease)`.** Source-only; **no claim minted** (`claims=29`, `provisional=28`), so the release carries the same 29-claim table as v0.4.0 and nothing at `measured-hardware`; the display-path field stays `unknown-default-chosen` because Phase 22 took Exit B. Created as a draft by the tag-triggered workflow (run `46225765697`, `success`, `gate-time total=159`), read with `gh release view --json` (3 assets, 29 `CL-` rows in the notes), both archives verified against `SHA256SUMS` (`shasum -a 256 -c`, both OK), the install archive confirmed at **11 files** with no `.so`/`.dylib`/`.dll`/`.bundle`/`.rom`/`.bin`/`.cfg`/`.ivsc`/`.ivsn`/`.ivst` in either archive, then published. P1 is discharged by run `46201320513` on the same commit; P4 cleared by the tag equalling the `0.5.0` macros and the installed package version. |
 | `v0.4.0` (pre-release) | 2026-11-27T15:35:33Z | `c11fc30` (the release-prep merge commit, the artifact commit) | `ivs-v0.4.0-source.tar.gz` (7,472,508 B), `ivs-v0.4.0-install-linux-x86_64.tar.gz` (83,556 B), `SHA256SUMS` (196 B) | Source-only; **no claim minted** (`claims=29`, `provisional=28`), so the release carries the same 29-claim table as v0.3.0 and nothing at `measured-hardware`; the display-path field stays `unknown-default-chosen` because Phase 19 took Exit B. Created as a draft by the tag-triggered workflow (run `46025721444`, `success`), read with `gh release view --json` (3 assets, notes carrying 29 claim rows), both archives verified against `SHA256SUMS` (`shasum -a 256 -c`, both OK), the install archive confirmed at **11 members** with no `.so`/`.dylib`/`.dll`/`.bundle`/`.rom`/`.bin`/`.cfg`/`.ivsc`/`.ivsn`/`.ivst` in either archive, then published. The release-prep PR (#46) ran green at `46025270573`. |
 
 |---------|------|--------|--------|-------|

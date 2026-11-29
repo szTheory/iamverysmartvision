@@ -222,6 +222,14 @@ a check, oracle, golden or pinned-default test is never a lever.
 requirement records `+5` each; `steps=38`, `faults=238`, `goldens=29`, `prefix-files=11`,
 `rights-pinned=4/4`, `handoffs=9` unmoved.
 
+**Appended 2026-11-29 — the release run's row.** The v0.5.0 tag push ran the release workflow (run
+`46225765697`, `push`, `2e0e472e`, `success`, build 41 / gate 159 / cpu 519) and its row was
+appended because every hosted run is a row. The window then recomputes to `cpu_s` **432** /
+`build_s` **36** / `gate_s` **144** over **129 data rows**. The figures above (`428 / 36 / 140`, 128
+rows) were correct for the file at the moment of the opening act and are **superseded by measurement,
+not wrong**; the milestone's prices are local-measurement figures and do not move with the window
+(D-55). No other line of this frozen record changes.
+
 ---
 
 ## 6. The correction this milestone owes the roadmap
