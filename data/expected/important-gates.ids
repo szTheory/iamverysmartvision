@@ -1008,3 +1008,8 @@ profile-dependents mutant classes-unjoined TOOL-13
 profile-dependents mutant classes-inert-zero TOOL-13
 profile-dependents mutant classes-policy TOOL-13
 profile-dependents mutant classes-inert-read TOOL-13
+profile-predictions mutant predictions-stale TOOL-13
+profile-predictions mutant predictions-differ-one TOOL-13
+profile-predictions mutant predictions-open-stale TOOL-13
+profile-predictions mutant predictions-content TOOL-13
+profile-predictions mutant predictions-measured-fifo TOOL-13

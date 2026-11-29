@@ -340,7 +340,86 @@ _pd_ledger_inert() {
 JSON
 }
 
-# _pd_classpin <rows> <classified> <inert-gated> <measurable> <floor> [<policy-refused>]: the scratch
+# _pd_ledger_multi <n>: `n` MEASURABLE rows (`m1`..`mn`) and the pin flipped to `rows n`. Plan
+# 26-03's `predictions-stale` case needs three measurable fields so ONE run can carry the pin limb's
+# three shapes; the inert row is not needed there because that case is a REFUSAL case, so
+# profile-dependents-inert-zero firing beside it is the honest consequence and not a second finding.
+_pd_ledger_multi() {
+  : > "$_t/data/expected/profile-dependents.ids"
+  _pm_i=1
+  {
+    printf '{\n  "schema_version": "1",\n  "note": "Selftest dependents fixture.",\n  "dependents": [\n'
+    while [ "$_pm_i" -le "$1" ]; do
+      [ "$_pm_i" -gt 1 ] && printf ',\n'
+      printf '    { "id": "m%s", "field": "m%s", "applies": "generator-read", "discharge": "gate",\n      "reason": "none", "evidence": "the selftest row states this tree state",\n      "note": "Selftest fixture row." }' \
+        "$_pm_i" "$_pm_i"
+      printf 'm%s\n' "$_pm_i" >> "$_t/data/expected/profile-dependents.ids"
+      _pm_i=$((_pm_i + 1))
+    done
+    # ONE inert row, always: a measurable-only ledger fires the kind's own
+    # profile-dependents-inert-zero in hook_finish, and a KIND refusal exits the step BEFORE the
+    # prediction limb (measured) -- so the fixture would never reach the shapes it exists to prove.
+    printf ',\n    { "id": "zz", "field": "zz", "applies": "generator-unread", "discharge": "gate",\n      "reason": "none", "evidence": "not-applicable: generator-unread",\n      "note": "Selftest fixture row." }'
+    printf '\n  ]\n}\n'
+  } > "$_t/data/profile-dependents.json"
+  printf 'zz\n' >> "$_t/data/expected/profile-dependents.ids"
+  printf 'rows %s\n' "$(( $1 + 1 ))" > "$_t/data/expected/profile-dependents-open.ids"
+}
+
+# _pd_prediction <id> <dependent id> <expected token> [<member>]: ONE valid prediction file, so a
+# case changes only the cell it means to break. The default member is `.moved`, which names no table
+# body digest and no profile-count macro, so the decorative refusal is silent unless a case asks.
+_pd_prediction() {
+  mkdir -p "$_t/data/profiles/predictions"
+  _pmem=${4:-.moved}
+  cat > "$_t/data/profiles/predictions/$1.json" <<JSON
+{
+  "field": "$1",
+  "variant_value": 1,
+  "generated_member": ["ivs_stic_params.inc $_pmem"],
+  "observable": ".moved",
+  "observable_expected": "$3",
+  "dependents": ["$2"]
+}
+JSON
+}
+
+# _pd_pin <id>: append the file's OWN recomputed digest to the scratch pin, the way the real pin is
+# built (`cmake -E sha256sum`, swapped to `<path> <hex>`). A case that mutates a file AFTER this call
+# is stale by construction, which is the shape the -stale case needs.
+_pd_pin() {
+  _pp="data/profiles/predictions/$1.json"
+  printf '%s %s\n' "$_pp" "$(cmake -E sha256sum "$_t/$_pp" | awk '{print $1}')" \
+    >> "$_t/data/expected/profile-predictions.ids"
+}
+
+# _pd_measurement <field> <id> <observed> [<id2> <observed2>]: one measurement file in the minimum
+# shape data/expected/profile-measurements-open.ids's header pre-registers. The optional second row is
+# what makes the falsifier's pair reachable: one row agrees, two rows differ.
+_pd_measurement() {
+  mkdir -p "$_t/data/profiles/measurements"
+  if [ -n "$4" ]; then
+    _mrow2=$(printf ', { "id": "%s", "observed": "%s" }' "$4" "$5")
+  else
+    _mrow2=
+  fi
+  cat > "$_t/data/profiles/measurements/$1.json" <<JSON
+{
+  "field": "$1",
+  "rows": [
+    { "id": "$2", "observed": "$3" }$_mrow2
+  ]
+}
+JSON
+}
+
+# _pd_measopen <rows>: the measurement directory's declared state. `rows 0` DECLARES the directory
+# empty (the falsifier prints its open line and refuses a live directory); anything else ARMS it.
+_pd_measopen() {
+  printf 'rows %s\nuntil selftest\n' "$1" > "$_t/data/expected/profile-measurements-open.ids"
+}
+
+# _pd_classpin <rows> <classified> <inert-gated> <measurable> <floor> [<policy-refused>] [<predicted>]: the scratch
 # class count pin, with inert-adjudicated, deferred and predicted at 0, so the baseline is consistent
 # by construction and only the figure a case names is wrong. The sixth argument is plan 26-02's: the
 # policy case's one row is policy-refused, and a pin left at 0 would make the count pin refuse FIRST
@@ -354,7 +433,7 @@ inert-adjudicated 0
 policy-refused ${6:-0}
 measurable $4
 deferred 0
-predicted 0
+predicted ${7:-0}
 measurable-floor $5
 IDS
 }
@@ -409,6 +488,36 @@ rb_wd() {
   kill -TERM "$2" 2> /dev/null
 }
 
+# _all_present <log> <listfile>: every newline-separated entry of <listfile> appears literally in
+# <log>. The list is newline-separated (and not word-split) so an expectation may carry a SPACE --
+# `prediction-missing: model/d-2` and `-- FAIL ... (printed 1, expected 0)` both do. Sets _missing to
+# the first entry that did not appear.
+_all_present() {
+  _missing=
+  while IFS= read -r _ln; do
+    [ -n "$_ln" ] || continue
+    if ! grep -q -F -e "$_ln" "$1"; then
+      _missing=$_ln
+      return 1
+    fi
+  done < "$2"
+  return 0
+}
+
+# _any_present <log> <listfile>: sets _found to the first entry of <listfile> that DOES appear. The
+# forbidden half of the three-part contract.
+_any_present() {
+  _found=
+  while IFS= read -r _ln; do
+    [ -n "$_ln" ] || continue
+    if grep -q -F -e "$_ln" "$1"; then
+      _found=$_ln
+      return 0
+    fi
+  done < "$2"
+  return 1
+}
+
 # run_bounded <seconds> <marker> <log> <command...>: runs the command with stdin /dev/null and its
 # output in <log>, and stops it with TERM if it is still running after <seconds>. The wait for the
 # arming marker is bounded (at once, then every 0.01 s, for at most rb_polls polls, never past the
@@ -451,7 +560,8 @@ profile_selftest_case() {
   _c=$1
   _d="$tmp/self/$_c"
   _t="$_d/tree"
-  mkdir -p "$_t/data/profiles" "$_t/data/expected" "$_t/.planning/ops" "$_t/cmake" || return 1
+  mkdir -p "$_t/data/profiles/predictions" "$_t/data/profiles/measurements" \
+    "$_t/data/expected" "$_t/.planning/ops" "$_t/cmake" || return 1
   # The four generator sources, planted in the BASE tree (plan 26-02). Both new limbs read all four:
   # the policy limb opens a cited one and the inert tripwire scans all four and refuses an absent one
   # BY NAME (profile-dependents-inert-source), so a case that planted only the file it mutates would
@@ -745,6 +855,122 @@ IDS
       _pd_classpin 1 1 1 0 0
       printf 'model\n' >> "$_t/cmake/IvsMemmapTable.cmake"
       _want='-- FAIL profile-dependents-inert-read: model/IvsMemmapTable.cmake:4' ;;
+    predictions-stale)
+      # The pin limb's THREE shapes in ONE run, on three measurable rows so one case can carry them:
+      # m1's file deleted (its pin line stays), m2 edited after pinning, m3 pinned with a
+      # `generated_member` naming the table BODY DIGEST. The three are mutually independent, so one
+      # run reaches all three; -inert-zero and -class-unjoined also fire because this fixture has no
+      # inert row and a two-field profile record, which is the honest consequence of the tree this
+      # case needs and not three findings to chase.
+      _pd_ledger_multi 3
+      _pd_classpin 4 4 1 3 0 0 3
+      _pd_prediction m1 d-1 X
+      _pd_pin m1
+      rm -f "$_t/data/profiles/predictions/m1.json"
+      _pd_prediction m2 d-2 Y
+      _pd_pin m2
+      printf '\n' >> "$_t/data/profiles/predictions/m2.json"
+      _pd_prediction m3 d-3 Z ivs_stic_params_body_digest
+      _pd_pin m3
+      _pd_measopen 1
+      _want='-- FAIL profile-predictions-stale: data/profiles/predictions/m1.json (missing)
+-- FAIL profile-predictions-stale: data/profiles/predictions/m2.json
+-- FAIL profile-predictions-decorative: m3/ivs_stic_params_body_digest' ;;
+    predictions-extra)
+      # BOTH directions of `extra` in one run: a pin line for a field the ledger does not call
+      # measurable (the pin limb's reverse direction), and a measurement that omits the predicted
+      # result while reporting one the prediction never named (the row diff's other direction).
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      printf 'data/profiles/predictions/ghost.json 0000000000000000000000000000000000000000000000000000000000000000\n' \
+        >> "$_t/data/expected/profile-predictions.ids"
+      _pd_measurement model d-9 Z
+      _pd_measopen 1
+      _want='-- FAIL profile-predictions-extra: data/profiles/predictions/ghost.json
+prediction-extra: model/d-1' ;;
+    predictions-open-stale)
+      # The declared-empty pin and a LIVE directory: the pin cannot be used to silence a measurement.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X
+      _pd_measopen 0
+      _want='-- FAIL profile-predictions-open-stale: rows (printed 1, expected 0)' ;;
+    predictions-compared-zero)
+      # ARMED and nothing measured: `compared=0` is a refusal once the pin says rows N>0.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measopen 1
+      _want='-- FAIL profile-dependents-compared-zero: 0' ;;
+    predictions-differ-zero)
+      # THE PAIR's liveness half (W19): a prediction and a measurement that AGREE must print
+      # `differed=0` and no `prediction-` line at all, on the two-row/two-field fixture that closes
+      # partition=2/2 without firing -inert-zero, so nothing but the falsifier's own figures can make
+      # this case fail. A falsifier with only this half would be the check that cannot fail.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X
+      _pd_measopen 1
+      _ok='partition=2/2
+inert-keys=1
+class-join=2/2
+predicted=1
+-- profile-dependents-prediction compared=1 differed=0'
+      _forbid='prediction-' ;;
+    predictions-differ-one)
+      # THE PAIR's other half: the same tree with one extra measured result must print `differed=1`
+      # AND the per-row `prediction-missing`, and the run must still PASS -- a difference is legal
+      # both ways and is never a refusal.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X d-2 Y
+      _pd_measopen 1
+      _ok='partition=2/2
+-- profile-dependents-prediction compared=2 differed=1
+prediction-missing: model/d-2' ;;
+    predictions-content)
+      # The content limb's four refusals in ONE file, because they are mutually independent: a
+      # required key dropped, a `field` that is not the file's own id, a `generated_member` with no
+      # member name, and the empty `dependents` array that is agreement dressed as a prediction.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      cat > "$_t/data/profiles/predictions/model.json" <<'JSON'
+{
+  "field": "other",
+  "variant_value": 1,
+  "generated_member": ["ivs_stic_params.inc"],
+  "observable": ".moved",
+  "dependents": []
+}
+JSON
+      _pd_pin model
+      _pd_measopen 1
+      _want='-- FAIL profile-predictions-empty: model/observable_expected
+-- FAIL profile-predictions-field: other/data/profiles/predictions/model.json
+-- FAIL profile-predictions-member: model/ivs_stic_params.inc
+-- FAIL profile-predictions-dependents: model' ;;
+    predictions-measured-fifo)
+      # W21: the falsifier reads a DIRECTORY, and `file(READ)` / `cmake -E sha256sum` both BLOCK on a
+      # FIFO. The size is the stat-before-open probe, so the entry is refused BY NAME -- and because
+      # the run is bounded, a reader that did open it would be a named selftest failure rather than a
+      # stuck gate.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measopen 1
+      mkdir -p "$_t/data/profiles/measurements"
+      mkfifo "$_t/data/profiles/measurements/model.json"
+      _want='-- FAIL profile-predictions-measured: model.json (not a regular file)' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -763,6 +989,12 @@ IDS
       "the bounded run of this step did not return in 20 s"
     return 1
   fi
+  # The three parts of the contract, each a NEWLINE-separated list so an expectation may carry a
+  # space (plan 26-03: `prediction-missing: model/d-2`). Every existing case's values are single
+  # tokens or newline-separated tokens, so the split is byte-compatible with what they carried.
+  printf '%s\n' "$_ok" > "$_d/ok.list"
+  printf '%s\n' "$_forbid" > "$_d/forbid.list"
+  printf '%s\n' "$_want" > "$_d/want.list"
   if [ -z "$_want" ]; then
     # The constructed correct example: it must pass, and passing is not enough -- the numbers on its
     # pass line must be the ones this tree holds, or a harness whose tree never passes would make
@@ -772,20 +1004,16 @@ IDS
         "the constructed correct tree did not pass (rc=$_rc)"
       return 1
     fi
-    for _a in $_ok; do
-      if ! grep -q -F -e "$_a" "$_d/out"; then
-        printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
-          "the constructed correct tree did not print '$_a'"
-        return 1
-      fi
-    done
-    for _f in $_forbid; do
-      if grep -q -F -e "$_f" "$_d/out"; then
-        printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
-          "the constructed correct tree printed the forbidden '$_f'"
-        return 1
-      fi
-    done
+    if ! _all_present "$_d/out" "$_d/ok.list"; then
+      printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+        "the constructed correct tree did not print '$_missing'"
+      return 1
+    fi
+    if _any_present "$_d/out" "$_d/forbid.list"; then
+      printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+        "the constructed correct tree printed the forbidden '$_found'"
+      return 1
+    fi
     return 0
   fi
   if [ "$_rc" -eq 0 ]; then
@@ -793,17 +1021,15 @@ IDS
       "the mutated tree still passed (rc=0)"
     return 1
   fi
-  if ! grep -q -F -e "$_want" "$_d/out"; then
-    printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" "expected '$_want' and it did not appear"
+  if ! _all_present "$_d/out" "$_d/want.list"; then
+    printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" "expected '$_missing' and it did not appear"
     return 1
   fi
-  for _f in $_forbid; do
-    if grep -q -F -e "$_f" "$_d/out"; then
-      printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
-        "the mutated tree printed the forbidden '$_f'"
-      return 1
-    fi
-  done
+  if _any_present "$_d/out" "$_d/forbid.list"; then
+    printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+      "the mutated tree printed the forbidden '$_found'"
+    return 1
+  fi
   return 0
 }
 

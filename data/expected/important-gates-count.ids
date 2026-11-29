@@ -56,5 +56,17 @@
 #        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
 # No toy registry and no toy count file moves: the toy row already covers TOOL-13, and the toy trees carry
 # no cmake/Ivs*Table.cmake generator for the inert tripwire to scan.
-gates 165
-lines 454
+# Plan 26-03 (TOOL-13, W19, A9): five `mutant` rows under ONE NEW gate name (`profile-predictions`) move
+# `gates` 165 -> 166 and `lines` 454 -> 459, recomputed from the registry after the append with the
+# checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The one new name is the price of registering a limb that ships NEW tokens (`-stale`, `-extra`,
+# `-decorative`, `-empty`, `-field`, `-member`, `-dependents`, `-open-stale`, `-measured`) and a new
+# printed check (`profile-dependents-prediction`) with its own stand-in pair. The phase's total is
+# `446 + 6 (26-01) + 2 (26-02) + 5 (26-03) = 459` lines and `165 -> 166` gates, against I13's
+# projection of 167/449: `gates 167` is unreachable because this phase mints ONE new name, not two,
+# and `lines 449` was short by 10. No toy registry and no toy count file moves: the toy row already
+# covers TOOL-13, and no toy row names a prediction case.
+gates 166
+lines 459
