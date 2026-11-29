@@ -455,6 +455,18 @@ plus `-- gate: PASS … steps=38 faults=238 goldens=29 claims=29 provisional=28 
 5. The close prints `measured=<n> of 48` and says plainly if the title was not earned; `STATE.md`'s
    Deferred Items table names the milestone and the reason for each of the 31 records rows this
    milestone did not discharge.
+
+**Appended 2026-11-30 (plan 29-02, EV-10):** success criterion 1's equality is **superseded by
+measurement**. It required `deferred-named=<m>` to equal Phase 26's `deferred` count, which is `0`
+by construction (`data/expected/profile-classes-count.ids`: `deferred 0`) — a token that must equal
+a constant cannot fail, which is the vacuous-check shape W19 and `PLAN-LESSONS` 20 refuse. The
+measured figures are **`deferred-named=19`** (the 19 fields this tree cannot measure: 13
+`policy-refused` + 5 `inert-gated` + 1 `inert-adjudicated`, derived in
+`.planning/phases/29-count-defer-and-lookup/29-DEFERRED.md`) and **`deferred=0`** unchanged beside it.
+The two answer different questions and are printed adjacent so neither can be read for the other.
+The clause stands above as written (this note is an addition, never an edit) and the same
+supersession applies to the near-horizon row for Phase 29 in this file's table.
+
 **Tier ceiling**: none.
 **Cost**: 0.14 hosted cpu-s.
 **Plans**: 3, two waves
@@ -642,3 +654,15 @@ allowance — 90.5 percent of the 5.6 hard ceiling. The window is recomputed fro
 `.planning/ci-runs.tsv` at each plan's own start commit; after the v0.5.0 release run's row it reads
 `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows (the opening figure `428 / 36 / 140` was
 correct for the 128-row file before that row).
+
+**Appended 2026-11-30 (plan 29-02, EV-10):** the charge sentence above is **superseded by
+measurement**. It was written at the 2026-11-28 opening from the frozen per-phase prices
+(`1.01 + 1.18 + 2.74 + 0.14 = 5.07`), and it was correct for that arithmetic. Two measurements have
+since replaced two of its terms: Phase 25 shipped **1.425** and Phase 26 **1.165** (cumulative
+**2.590**, `.planning/STATE.md` §"Phase-boundary cost checkpoints"), and Phase 27 shipped **1.06**
+rather than 2.74 after D-75 took C6's debt row for the canary. The figure that holds is
+**`2.590 + 1.06 + 0.14 = 3.79` hosted cpu-s** — **67.7 percent** of the 5.6 hard ceiling, leaving
+**1.81** of room — and `5.07` / `90.5 percent` is the figure it supersedes. The window, recomputed
+from `.planning/ci-runs.tsv` at this plan's start commit `e685c4e4` over 129 data rows, is
+`cpu_s` 432 / `build_s` 36 / `gate_s` 144. R15 forbids pricing against either figure until the close
+re-prices from its own start commit; the close (29-03) does that.
