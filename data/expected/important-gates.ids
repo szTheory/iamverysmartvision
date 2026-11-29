@@ -972,3 +972,10 @@ profile-vocab control profile-vocab-discharge TOOL-12
 profile-dependents control profile-vocab-discharge TOOL-12
 profile-dependents control profile-dependents-rights TOOL-12
 profile-discharge control profile-vocab-discharge TOOL-12
+# Plan 25-03 (TOOL-12, W21/F-12): two `mutant` rows under the EXISTING `source-ledger-rights` gate name --
+# no new name, the same mechanism owner (C9: reuse, do not mint). Both ids are lines of
+# data/expected/sources-selftests.ids, so the registered must-fail id and the committed stand-in are the
+# SAME object: that is the strongest form of I7's three-artifact rule, and the two cannot drift apart.
+# Appended at the END so the controls whose EXPECT names an absolute line number keep their line numbers.
+source-ledger-rights mutant sources-ledger-fifo-refused TOOL-12
+source-ledger-rights mutant sources-ledger-fifo-regular-not-refused TOOL-12

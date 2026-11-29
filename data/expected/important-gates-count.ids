@@ -25,5 +25,12 @@
 # never incremented by hand. The row has to land before this plan's own verify: two of the 21 discharge rows
 # point at it, so `discharge-resolved=11/11` is unsatisfiable without it. No toy registry moves: the toy row
 # already covers TOOL-12.
+# Plan 25-03 (TOOL-12, W21/F-12): two `mutant` rows under the EXISTING `source-ledger-rights` gate name move
+# `lines` 443 -> 445 and leave `gates` at 165 -- no new name, so no new gate. Both numbers were recomputed
+# from the registry after the append with the checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry or toy count file moves: the toy row already covers TOOL-12, and the toy tree carries no
+# sources-selftests.ids to resolve a mutant id against -- adding one would be a new toy inventory, refused.
 gates 165
-lines 443
+lines 445
