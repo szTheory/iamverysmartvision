@@ -206,6 +206,14 @@ the append, never incremented by hand.
 
 The two carriers A-25-06 names, both from the same `gate_stat`:
 
+
+> **Re-running these lines at this plan's close (corrected 2026-11-29):** from plan 25-02's
+> MD-04 fix onward the `profile` step refuses an absent `FILELIST` (it is how the `review`
+> resolver proves a pointer names a tracked record), so a quoted `profile`/`sources`/`important-gates`
+> line needs `FL=$(mktemp); git -c core.quotePath=false ls-files --cached --others --exclude-standard | sort > "$FL"`
+> and `FILELIST="$FL"` beside `ROOT`/`CHECK_DIR`. The output quoted below is what the line printed when
+> it was run with that list; the counts did not change.
+
 ```sh
 $ cmake -DROOT=$PWD -DCHECK_DIR=$PWD/tools/check -P tools/check/sources-ledger.cmake | tail -1
 -- sources-ledger pass ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9 ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 fifo-refused=0 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10
