@@ -7,9 +7,25 @@
 # drives ivs_machine_create on the variant id.
 #
 # Included from tests/CMakeLists.txt inside the existing `if(IVS_FAULT_CONTROLS)` block, which only the
-# dev preset sets: the release preset never configures or builds this target. It is NOT
-# EXCLUDE_FROM_ALL, because `c-build` builds `cmake --build --preset dev` and an excluded target would
-# never be built; it is also not registered with ctest (it is a probe, not a suite).
+# dev preset sets: the release preset never configures or builds this target. It is also not registered
+# with ctest (it is a probe, not a suite).
+#
+# EXCLUDE_FROM_ALL on the WHOLE CHAIN, and the reason is measured (D-75). The canary costs 4.12 hosted
+# cpu-s end to end -- the four generator runs PLUS the five compiles and the link -- against the 1.94 of
+# room the 5.6 cpu-s milestone ceiling leaves. Excluding only the executable would leave the four
+# generators inside `cmake --build --preset dev` and pay most of that anyway, so every target in the
+# chain is excluded: the four consumer object libraries and the executable by the EXCLUDE_FROM_ALL
+# keyword, and the generator target by NOT being in ALL (which is a custom target's default and its
+# only way to be excluded -- `add_custom_target` has no EXCLUDE_FROM_ALL keyword; measured: writing one
+# there registers a COMMAND named EXCLUDE_FROM_ALL that fails when the target is built).
+#
+# What that buys: `cmake --build --preset dev` builds none of it and generates no canary root, so the
+# default dev build pays 0.00 for the canary. The ONE on-demand command that still builds all of it is
+#
+#   cmake --build --preset dev --target ivs_pv_probe_canary
+#
+# which this plan's verifies and plan 27-03's census use. The gate never pays the 4.12: it reads the
+# canary's DECLARED state from data/expected/profile-variant-canary.ids, which is committed `not-run`.
 #
 # One custom command runs cmake/IvsProfileVariant.cmake once for the canary root; the four generated
 # includes are sources of the object targets, so the generators run before the first compile.
@@ -41,6 +57,8 @@ add_custom_command(
           ${ivs_pv_predictions}
   COMMENT "Generating the variant-profile canary tables (one variant, four tables)"
   VERBATIM)
+# Not in ALL (a custom target's default), so the default dev build does not run the four generators.
+# See the header for why this is the only exclusion form available here.
 add_custom_target(ivs_pv_canary_gen DEPENDS ${ivs_pv_gen_files})
 
 # The four generated includes are consumed by exactly one core TU each; rebuilding fewer leaves a table
@@ -55,7 +73,8 @@ set(ivs_pv_consumer_objs "")
 foreach(ivs_pv_src IN LISTS ivs_pv_consumers)
   get_filename_component(ivs_pv_stem "${ivs_pv_src}" NAME_WE)
   set(ivs_pv_obj "ivs_pv_obj_${ivs_pv_stem}")
-  add_library(${ivs_pv_obj} OBJECT "${PROJECT_SOURCE_DIR}/${ivs_pv_src}" ${ivs_pv_gen_files})
+  add_library(${ivs_pv_obj} OBJECT EXCLUDE_FROM_ALL
+    "${PROJECT_SOURCE_DIR}/${ivs_pv_src}" ${ivs_pv_gen_files})
   target_include_directories(${ivs_pv_obj} PRIVATE
     "${ivs_pv_canary_root}/gen"
     "${PROJECT_SOURCE_DIR}/core/include"
@@ -85,7 +104,7 @@ foreach(ivs_pv_rel IN LISTS ivs_fault_core_rel)
   list(APPEND ivs_pv_other_objs "$<TARGET_OBJECTS:ivs_fault_plain_${ivs_pv_stem}>")
 endforeach()
 
-add_executable(ivs_pv_probe_canary
+add_executable(ivs_pv_probe_canary EXCLUDE_FROM_ALL
   "${CMAKE_CURRENT_SOURCE_DIR}/profile/profile_variant_probe.c"
   ${ivs_pv_gen_files}
   ${ivs_pv_consumer_objs}
