@@ -28,21 +28,12 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 26 — Classify, and Freeze What Each Measurement Must Show — all three plans complete, phase exit pending
-Plan: 3 of 3 complete (26-01 the derivation, the pins and the closed vocabularies; 26-02 the
-48 measured rows and the A8 freeze; 26-03 the 29 predictions, the A9 freeze and the falsifier)
-Status: 26-03 committed at `7cdcbcd7`; A9 closed — 29 sha256-pinned predictions (`predictions=29/29`, `predicted=29` beside `measurable=29`), the declared-empty measurement pin (`rows 0 until phase-27-first-measurement`, so `compared=0 differed=0` is a STATE and not a red gate), the falsifier `profile-dependents-prediction` with its stand-in PAIR, and `# freeze-commit=acaf86c87313329ad71f04e44a5cf9f9f5503308` appended in `7cdcbcd7`; the ancestry probe recorded (`freeze-is-ancestor-of-head rc=0`, no later edit of the pinned directory, 29/29 recompute), with the `M27a` half named as Phase 27's obligation. `gates=166 lines=459`, `profile-selftest=25/25`. Next is the phase exit (both shells, the container gate, the invariant sweep) — the orchestrator's run
-Last activity: 2026-11-30 — 26-03 closed: each of the 29 measurable fields now has ONE pre-registration
-at `data/profiles/predictions/<field>.json` (the field id verbatim, so the path IS the id), pinned by
-`<path> <sha256>` before any variant runs, with `generated_member` as `<include> <member>` pairs and
-`dependents` a list of committed ids or the token `none-predicted` (never `[]`); the falsifier prints
-`compared`/`differed` and per-row `prediction-missing`/`prediction-extra`, and its stand-in pair proves
-both directions (`differed=0` with no `prediction-` line, `differed=1` with `prediction-missing`); the
-pin limb's three shapes, the content limb's four refusals and the W21 FIFO refusal are each a case;
-`profile-selftest=25/25`, `steps=38`, `controls=420`, `faults=238`, `goldens=29`, `fields=155`,
-`unknown-fields=48`; the full gate and the container gate were NOT run here (dispatch budget) and are
-the phase exit's obligation.
-The full gate and the Ubuntu container gate are the orchestrator's phase-exit run, not this plan's.
+Phase: 26 — Classify, and Freeze What Each Measurement Must Show — **complete and verified** (7/7, `26-VERIFICATION.md`)
+Plan: 3 of 3 complete
+Status: Phase 26 verified `passed` at `8eb11aab`; next is Phase 27 (The Measured Set — the milestone's point)
+Last activity: 2026-11-29 — phase 26 closed: both shells `gate: PASS steps=38/38 controls=420/420 gates=166 lines=459
+classified=48 measurable=29 predicted=29 partition=48/48 profile-selftest=25/25`, the Ubuntu 24.04 container gate rc 0
+with 0 `-- FAIL`, hygiene green, tree clean, one worktree, no stash, no `ivs-` container/volume/image
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
@@ -185,6 +176,22 @@ own start commit before any pricing sentence.
   bought is named, not implied: the two controls prove every refusal the phase declares, and the
   seven-case harness closed the five stand-in gaps the code review found that two controls'
   eight-token EXPECT caps could not carry.
+
+- **Phase 26 — `discharged-within-allowance`.** Window recomputed at the phase's close commit
+  `8eb11aab` from `.planning/ci-runs.tsv` (129 data rows): last-five medians `cpu_s` **432**,
+  `build_s` **36**, `gate_s` **144** — unchanged, because no hosted run was added this phase; the
+  median half is arithmetic, not a new measurement, and the phase's push row lands one commit after
+  the close rows with its word re-derived there. The frozen line was **1.18** and the measured
+  addition is **1.165**: thirteen registry rows (0.065), eighteen new in-step cases (0.90, the
+  falsifier pair and every review-fix stand-in among them, and **zero** control directories), the
+  predictions script and its 29 sha256 pins (0.15) and the two vocabulary additions with their count
+  rows (0.05). That is **1.3 percent under** the line, inside the 25 percent band, so the word is
+  `discharged-within-allowance`. Charge **1.165**; cumulative against the 5.6 hard ceiling is
+  **2.590 = 46.3 percent**, leaving **3.01** for phases 27 and 29, which the frozen prices put at
+  2.88 (2.74 + 0.14) — **0.13 of spare headroom**, so Phase 27 prices from 2.590 and its checkpoint
+  is the milestone's decisive one. The phase bought, by name: the class derived rather than stored,
+  every class figure compared to a pin, the two count joins made set-based after the review found
+  them counting, and the prediction freeze proved an ancestor of HEAD.
 
 ### Planning overrides recorded by the autonomous run
 

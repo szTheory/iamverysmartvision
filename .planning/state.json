@@ -47,8 +47,13 @@
       "number": "25",
       "name": "The Applicability Vocabulary",
       "status": "complete"
+    },
+    {
+      "number": "26",
+      "name": "Classify, and Freeze What Each Measurement Must Show",
+      "status": "complete"
     }
   ],
-  "next": "26",
-  "updated_at": "2026-11-29T09:20:00.000Z"
+  "next": "27",
+  "updated_at": "2026-11-29T11:40:00.000Z"
 }
