@@ -971,3 +971,4 @@ hygiene mutant hygiene-special-path EV-09
 profile-vocab control profile-vocab-discharge TOOL-12
 profile-dependents control profile-vocab-discharge TOOL-12
 profile-dependents control profile-dependents-rights TOOL-12
+profile-discharge control profile-vocab-discharge TOOL-12

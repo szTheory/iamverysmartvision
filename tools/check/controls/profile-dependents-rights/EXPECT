@@ -3,3 +3,4 @@ FAIL profile-dependents-owner-observable:
 FAIL profile-dependents-empty-evidence: 
 FAIL profile-dependents-not-applicable: 
 FAIL profile-dependents-consulted: 
+FAIL discharge-rules-id-missing: 

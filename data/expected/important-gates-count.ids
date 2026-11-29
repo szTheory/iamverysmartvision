@@ -19,5 +19,11 @@
 # `gates` 162 -> 164 and `lines` 439 -> 442, recomputed from the registry after the append with the command
 # above, never incremented by hand. The eleven toy registries and the ten toy count files move in the same
 # commit, each recomputed from its own tree.
-gates 164
-lines 442
+# Plan 25-02 (TOOL-12, W22): one `profile-discharge` row moves `gates` 164 -> 165 and `lines` 442 -> 443,
+# recomputed from the registry after the append
+# (`awk '!/^#/ && NF {n++; x[$1]=1} END {for (y in x) ng++; print ng, n}' data/expected/important-gates.ids`),
+# never incremented by hand. The row has to land before this plan's own verify: two of the 21 discharge rows
+# point at it, so `discharge-resolved=11/11` is unsatisfiable without it. No toy registry moves: the toy row
+# already covers TOOL-12.
+gates 165
+lines 443
