@@ -4,4 +4,53 @@
 # ledger's zero-row state is DECLARED by data/expected/profile-dependents-open.ids and is never left
 # blank. Phase 26 replaces the empty body below with the 48 ids and flips the open pin in one commit,
 # which is the commit the ancestry proof is taken against.
-#allow-empty: declared zero-row opening state, pinned by profile-dependents-open.ids
+# Plan 26-02 keeps that promise: the 48 ids below are the 48 `unknown-default-chosen` fields of the
+# profile record, one row each, written from the measured mutation probe in 26-02-SUMMARY.md.
+input.port_output_read
+power_on_fill.gram
+power_on_fill.psg
+power_on_fill.ram
+power_on_fill.stic
+psg.clock_phase_ticks
+psg.counter_model
+psg.mirrors
+psg.reset
+stic.access_gating_when_off
+stic.late_grant
+video.display_off_fill
+video.last_card_column_drop
+aliases
+board_revision
+cartridge.slots
+cpu.ebci_default
+reset.flags
+reset.registers_other
+bus.line_sample_lag_cpu_cycles
+cpu.interrupt_accept_clears_intff
+memmap.cart_span
+memmap.device.psg8
+memmap.device.ram8
+memmap.device.stic14
+memmap.device.stub
+memmap.undriven_read
+psg.mixer.port_dir_bits
+psg.noise.lfsr
+psg.period_zero.noise
+psg.write_strobe_ticks
+stic.access_strobe_ticks
+stic.bus.count
+stic.bus.fetch_offset_cpu_cycles
+stic.bus.first_start_cpu_cycles
+stic.display_latch_cleared_each_frame
+stic.frame_phase_ticks
+stic.power_on
+video.border_ext_strip
+video.border_follows_delay
+video.collision_border_bit
+video.collision_display_off
+video.collision_offscreen
+video.collision_x0_interacts
+video.delay_exposed_fill
+video.delay_mob_in_exposed
+video.mob_line_sample
+video.mob_prio_hides
