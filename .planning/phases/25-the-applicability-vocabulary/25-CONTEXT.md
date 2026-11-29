@@ -317,9 +317,11 @@ above, and a plan citing it cites the amendment id.
   (`W11.2`, `I9`, `ci-runs.tsv`) = 21. The provision rule is applied uniformly because W22.2
   itself names `W11.2`, a provision of a v0.5 row. The derivation command, its output count at
   the plan's start commit and the both-way equality run at gate time are all printed.
-- **A-25-02 — the control tree carries a byte-identical `GUARDRAILS-v0.6.md`.** A prose
+- **A-25-02 — the control tree carries a `GUARDRAILS-v0.6.md` of its own.** A prose
   derivation is the only way "a hand-picked subset cannot pass" is true, so
-  `tools/check/controls/_good/tree/.planning/ops/GUARDRAILS-v0.6.md` is a byte-identical copy.
+  `tools/check/controls/_good/tree/.planning/ops/GUARDRAILS-v0.6.md` is a copy of the source.
+  **Superseded in spelling by A-25-08**: "byte-identical" is impossible under `tools/`, so the
+  mirror — and each of the three record mirrors A-25-08 names — is the `ascii-render` of its source.
   The residual — a doctored pair could agree — is recorded as an accepted limitation in the
   phase record, exactly as the two toy requirement records already are; closing it would be a new
   drift mechanism (R16).
@@ -339,3 +341,35 @@ above, and a plan citing it cites the amendment id.
   form is `-- sources-ledger pass … fifo-refused=1` and the gate log's carrier is the spliced
   `-- sources pass … fifo-refused=1`. Both are printed from the same stat; the plan states which
   line the verify block greps.
+- **A-25-07 — F-12's shadowed-row sentence is narrowed to candidate slugs.** The F-12 bullet above says
+  "the row it shadows is reported by the existing `source-ledger-rights-not-clearable` token rather than
+  silently skipped". That is true only where a row exists to shadow: the forward limb iterates
+  `data/sources/candidates.json`'s nine slugs, so a non-regular entry at a **candidate** slug
+  (`gi-1980-catalog`, `gi-1982-catalog`, …) is refused by name, counted, and lands on
+  `source-ledger-rights-not-clearable`. A non-regular entry at a **rights-only** slug — `exec-image`
+  is the measured example, a `data/rights/` row with no candidate row — has no candidate row to
+  shadow, so it is refused by name (`source-ledger-fifo-refused: <relpath>`) and counted
+  (`fifo-refused=<n>`) and **no** `-not-clearable` line is owed. Plan 25-03's **committed** selftest
+  stand-in plants its FIFO at `data/rights/planted.json` — a slug that is neither a rights row nor a
+  candidate slug, so it is refused by name and counted and no `-not-clearable` line is owed. The
+  shadowing case at `data/rights/gi-1980-catalog.json` (both a rights row and a candidate slug) is
+  Task 1's **verify** near-miss on a scratch tree, not a committed case.
+- **A-25-08 — all four `_good` `.planning` mirrors are the `ascii-render` of their sources, not
+  byte-identical copies.** A-25-02 asked for a byte-identical
+  `tools/check/controls/_good/tree/.planning/ops/GUARDRAILS-v0.6.md`. Measured:
+  `tools/check/integrity.cmake:62-66` refuses any non-ASCII byte in a path under `tools/`, and the
+  source carries 71 non-ASCII lines (em dashes and rule-id primes), so a byte-identical copy is
+  `-- FAIL integrity-non-ascii: tools/check/controls/_good/tree/.planning/ops/GUARDRAILS-v0.6.md` and
+  `_good/profile` could never be green. The same limb applies to the three records the resolvers read,
+  which are copied just as literally: `tools/check/controls/_good/tree/.planning/STATE.md` (94
+  non-ASCII lines), `…/.planning/milestones/v0.5.0-MILESTONE-AUDIT.md` (191) and
+  `…/.planning/milestones/v0.5.0-MILESTONE-CLOSE.md` (48) are three more `-- FAIL integrity-non-ascii`
+  lines (measured). All **four** mirrors are therefore produced by the **one named mapping**
+  `ascii-render` — a rule id's U+2032 prime becomes `-prime`, and any other non-ASCII byte becomes
+  `-` — which is the same mapping the derivation applies to the real prose, so the derived set is
+  identical in both trees; the mapping touches no byte of a debt id and no byte of a `YYYY-MM-DD`
+  line (measured on the rendered close mirror: §5 `dates=1`, §7 `dates=2`, §8 `dates=0`, and all seven
+  debt ids still whole tokens). A-25-02's property is kept and its residual unchanged: a rotted mirror
+  changes the derived set or a resolver's answer and `_good/profile` goes red, and
+  `ascii-render <source> | cmp - <mirror>` is the drift limb the plan's verify runs **once per
+  mirror**, four times. The frozen sources themselves are not edited.
