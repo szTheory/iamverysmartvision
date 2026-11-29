@@ -1002,9 +1002,19 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-30T01:30:00.000Z
-Stopped at: Completed 26-03-PLAN.md — all three plans of Phase 26 are complete; the phase exit (both shells, the container gate — W16 makes it mandatory because 26-03 changes gate code — and the invariant sweep) is the orchestrator's run
-Resume file: None
+Last session: 2026-11-30T00:00:00.000Z
+Stopped at: Completed the Phase 26 code-review fix — 26-REVIEW.md's two blocking findings (H-1: 19 predictions had no join key, so a CORRECT Phase 27 measurement printed `prediction-missing`; H-2: `partition`/`class-join` were count joins) and its six mediums are fixed and proved in 26-REVIEW-FIX.md; two low findings' structural halves are recorded as accepted. The phase exit (both shells, the container gate — W16 makes it mandatory because this fix changes gate code — and the invariant sweep) is the orchestrator's run
+Resume file: .planning/phases/26-classify-and-freeze/26-REVIEW-FIX.md
+
+**Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
+12 fixed and 2 accepted with reasons (`L-2`'s two structural halves would move the pass line's token
+set or add a gate step; the review's two unnumbered one-line extras have no measured exploit).
+`freeze-commit` is re-pointed at the commit that now holds the frozen content — the H-1 fix changed 19
+prediction shapes, so a line still naming `acaf86c8` would be an ancestry claim no longer true — and
+`git log -1 --format=%H -- data/profiles/predictions` verifies it. No pinned figure moved:
+`steps=38 controls=420 faults=238 goldens=29 fields=155 unknown-fields=48 gates=166 lines=459` and the
+profile pass line is byte-identical. `data/expected/profile-selftests-count.ids` is the one new file.
+Still owed to Phase 27: the completed W19 ancestry probe against its first measurement commit.
 
 The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
 `v0.5.0-ROADMAP.md`, `v0.5.0-REQUIREMENTS.md`, `v0.5.0-CONTEXT.md`, `v0.5.0-phases/` (the four
