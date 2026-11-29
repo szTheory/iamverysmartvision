@@ -129,3 +129,12 @@ variant-deviation-unrecorded
 live-count-stale
 live-inventory-missing
 canary-state-blank
+# 27-REVIEW-FIX M-1 (TOOL-11, I14, W21): the measured limb's `field` reader. The step parsed the same
+# documents the falsifier parses with a line-anchored `sed`, a second parser for one question: it
+# refused a one-line document the falsifier accepted, and `sed -n 1p` could attribute a document to a
+# ROW's `field` and count a field the falsifier never measured -- silently. The reader is now
+# `string(JSON)` in one cmake start, the same parser, and this PASSING case is its stand-in: a
+# one-line document whose `rows` come first and carry their own `field` key must count as the
+# document's field. A reader that regressed to `sed` refuses it, so the case cannot go vacuous.
+# selftests=33.
+measured-field-one-line

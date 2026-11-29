@@ -32,6 +32,12 @@
 #   profile-variant-not-live: <variant-id> (probe absent) / <variant-id>/<member> /
 #   <variant-id>/<member> (no live token) -- a row whose `live=` token is absent is a refusal and
 #   never agreement (W23), which is the shape `variant-live-token-absent` proves;
+# and the measured limb (plan 27-04, I14, 27-REVIEW M-1/M-6) prints
+#   profile-measured-directory: <dir> (not a directory) and profile-measured-entry: <path> (not a
+#   regular file) / (no field) -- both UNREACHABLE BY CONSTRUCTION and kept as defence in depth (the
+#   falsifier refuses those conditions first; the measured limb's own comment records the measured
+#   pre-emption) -- and profile-measured-extra: <field> (not in the measurable set), an orphan row
+#   printed so it is visible and counted by neither figure;
 #   profile-variant-member-absent: <field>/<member>; profile-live-inventory-missing: <path>;
 #   profile-live-count-stale: <token> (printed <p>, expected <e>); profile-deviations-stale:
 #   no pin / differed (printed <k>, expected <n>).
@@ -597,6 +603,27 @@ x_canary=$pv_state
 # figures cannot drift), and the `field` cell of every regular file under data/profiles/measurements/.
 # `measured + unmeasured = measurable` closes on the line, which is what stops `measured=29` from being
 # a restatement of the falsifier's `compared=31`.
+#
+# The `field` cell is read by `string(JSON)`, the SAME parser the falsifier uses, in ONE cmake start for
+# the whole directory (27-REVIEW M-1). A line-anchored `sed` was a second parser for one question and
+# diverged both ways: it refused a one-line document the falsifier accepted (`-- FAIL
+# profile-measured-entry: ... (no field)` on a file the falsifier counted), and `sed -n 1p` took the
+# FIRST `"field"` anywhere in the file, so a document whose `rows` came first would have been
+# attributed to a ROW's field and `measured` would have counted a field the falsifier never measured --
+# silently, with nothing refusing. The reader also stats before it opens (W21): `IS_DIRECTORY` plus
+# `file(SIZE)`, so a FIFO is a named refusal in under a second and never a hang.
+#
+# The three refusals below it are UNREACHABLE BY CONSTRUCTION and are kept as defence in depth, not
+# counted as checks (27-REVIEW M-6): `profile-measured-directory` cannot fire because the falsifier's
+# own `file(GLOB)` over the same path is empty for a non-directory, so `profile-dependents-compared-zero`
+# refuses and the `[ "$rc" -eq 0 ] || exit 1` above ends the run first (measured); `(not a regular
+# file)` cannot fire for the same reason (the falsifier refuses the entry itself by name first, measured
+# with a subdirectory). Both are kept because deleting them would turn a future reordering into a
+# silent agreement (0 measured, or a FIFO opened), and neither is registered as a check in
+# data/expected/important-gates.ids. The third, `profile-measured-exceeds`, is DELETED: the membership
+# `grep -qxF` below already forces `measured` to be a subset of the measurable set, so the complement
+# cannot go negative and the refusal was arithmetic that could not happen. The two conditions the
+# falsifier owns are named here so a reader meets them, not so they count as checks.
 x_measured=not-asserted
 x_unmeasured=not-asserted
 x_differed=not-asserted
@@ -625,41 +652,60 @@ if [ "$pstate" = closed ]; then
     printf -- '-- FAIL profile-measured-directory: %s (not a directory)\n' "$x_mdir"
     rc=1
   else
-    for x_mf in "$ROOT/$x_mdir"/*; do
-      [ -e "$x_mf" ] || continue
-      if [ ! -f "$x_mf" ]; then
-        # W21: stat before open, and a non-regular entry is refused BY NAME and never counted.
-        printf -- '-- FAIL profile-measured-entry: %s (not a regular file)\n' "$x_mdir/${x_mf##*/}"
-        rc=1
-        continue
-      fi
-      x_field=$(sed -n 's/^[[:blank:]]*"field":[[:blank:]]*"\([^"]*\)".*/\1/p' "$x_mf" | sed -n 1p)
-      if [ -z "$x_field" ]; then
-        printf -- '-- FAIL profile-measured-entry: %s (no field)\n' "$x_mdir/${x_mf##*/}"
-        rc=1
-        continue
-      fi
-      if grep -qxF -e "$x_field" "$tmp/measurable.ids"; then
-        printf '%s\n' "$x_field" >> "$tmp/measured.fields"
-      else
-        # Counted by NEITHER figure (T-27-20): the complement is taken in the measurable set, so a row
-        # for a field the classification does not call measurable can only be an orphan -- printed, so
-        # it is visible, and never folded into `measured` to make the arithmetic look closed.
-        printf -- '-- profile-measured-extra: %s (not in the measurable set)\n' "$x_field"
-      fi
-    done
+    # ONE reader of the directory: the parser, the stat-before-open and the classification travel in
+    # one cmake script (see the header above), and this shell only turns its lines into tokens.
+    cat > "$tmp/measured-fields.cmake" <<'CM'
+cmake_minimum_required(VERSION 3.25)
+file(GLOB cands "${DIR}/*")
+foreach(c IN LISTS cands)
+  if(IS_DIRECTORY "${c}")
+    message(STATUS "mf\t${c}\tnonregular")
+    continue()
+  endif()
+  file(SIZE "${c}" sz)
+  if(NOT sz GREATER 0)
+    message(STATUS "mf\t${c}\tnonregular")
+    continue()
+  endif()
+  file(READ "${c}" doc)
+  set(f "")
+  string(JSON f ERROR_VARIABLE ferr GET "${doc}" field)
+  if(ferr OR f STREQUAL "")
+    message(STATUS "mf\t${c}\tnofield")
+    continue()
+  endif()
+  message(STATUS "mf\t${c}\t${f}")
+endforeach()
+CM
+    x_mout=$(cmake -DDIR="$ROOT/$x_mdir" -P "$tmp/measured-fields.cmake" 2>&1) || rc=1
+    printf '%s\n' "$x_mout" | awk -F'\t' '$1 == "-- mf" { print $2 "\t" $3 }' > "$tmp/measured.tsv"
+    while IFS="$(printf '\t')" read -r x_mf x_field; do
+      [ -n "$x_mf" ] || continue
+      case $x_field in
+        nonregular)
+          # W21: stat before open, and a non-regular entry is refused BY NAME and never counted.
+          printf -- '-- FAIL profile-measured-entry: %s (not a regular file)\n' "$x_mdir/${x_mf##*/}"
+          rc=1 ;;
+        nofield)
+          printf -- '-- FAIL profile-measured-entry: %s (no field)\n' "$x_mdir/${x_mf##*/}"
+          rc=1 ;;
+        *)
+          if grep -qxF -e "$x_field" "$tmp/measurable.ids"; then
+            printf '%s\n' "$x_field" >> "$tmp/measured.fields"
+          else
+            # Counted by NEITHER figure (T-27-20): the complement is taken in the measurable set, so a
+            # row for a field the classification does not call measurable can only be an orphan --
+            # printed, so it is visible, and never folded into `measured` to make the arithmetic look
+            # closed.
+            printf -- '-- profile-measured-extra: %s (not in the measurable set)\n' "$x_field"
+          fi ;;
+      esac
+    done < "$tmp/measured.tsv"
     x_measured=$(sort -u "$tmp/measured.fields" | awk 'NF' | wc -l | tr -d ' ')
     [ -n "$x_measured" ] || rc=1
   fi
   if [ -n "$x_measured" ] && [ -n "$x_msize" ]; then
-    if [ "$x_measured" -gt "$x_msize" ]; then
-      # A complement cannot be negative, and a `measured` larger than the set it is a subset of is a
-      # defect by name rather than an arithmetic accident printed as a figure.
-      printf -- '-- FAIL profile-measured-exceeds: %s/%s\n' "$x_measured" "$x_msize"
-      rc=1
-    else
-      x_unmeasured=$((x_msize - x_measured))
-    fi
+    x_unmeasured=$((x_msize - x_measured))
   fi
 fi
 
@@ -1581,6 +1627,28 @@ SH
       printf 'model intv-selftest-variant-model \n' \
         > "$_t/data/expected/profile-variant-canary.ids"
       _want='-- FAIL profile-variant-canary-state: model/(blank)' ;;
+    measured-field-one-line)
+      # THE MEASURED LIMB's reader (27-REVIEW M-1), and a PASSING case on purpose: the fix is that the
+      # `field` cell is read by `string(JSON)`, the same parser the falsifier uses, so the figure and
+      # the falsifier cannot disagree. This document is written on ONE line with its `rows` FIRST and a
+      # ROW carrying its own `"field"` key, which is exactly the shape a line-anchored `sed` got wrong
+      # in both directions: it found no `field` at a line start (so it refused a file the falsifier
+      # accepted -- measured) and, on a multi-line form of this document, `sed -n 1p` would have
+      # attributed the document to the ROW's `other` and counted a field the falsifier never measured.
+      # The falsifier accepts this document, so the ONLY thing that can make the case red is the
+      # reader; `_forbid` names both wrong answers.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measopen 1
+      mkdir -p "$_t/data/profiles/measurements"
+      printf '%s\n' '{"rows": [{"field": "other", "id": "d-1", "observed": "X"}], "field": "model"}' \
+        > "$_t/data/profiles/measurements/model.json"
+      _ok='-- profile-measured measured=1 unmeasured=0 of=2
+measured=1 differed=0'
+      _forbid='profile-measured-entry
+profile-measured-extra' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
