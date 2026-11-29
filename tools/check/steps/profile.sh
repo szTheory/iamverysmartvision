@@ -23,9 +23,26 @@
 #   expected <e>); and from this file's own in-step selftest: profile-selftest-missing: <case> (a
 #   name data/expected/profile-selftests.ids lists and the harness below does not implement),
 #   profile-selftest-<case>: <detail> (that case did not print what it exists to print).
+# The variant limb (plan 27-02, TOOL-11's gate half, W20.1, W21, W23, C6/D-75) adds these tokens:
+#   profile-variant-canary: <path> (missing) / (not a regular file), <n> fields (the canary is one),
+#   <line> (not '<field> <variant-id> <run|not-run>'); profile-variant-canary-state: <field>/<token>
+#   (a blank third column prints <field>/(blank) -- a blank is a refusal, never agreement, W23);
+#   profile-variant-canary-reason: <field> (absent); profile-variant-covered-include: <path> (missing);
+#   profile-variant-covered: <n>/4; profile-variant-canary-base: <variant-id>;
+#   profile-variant-not-live: <variant-id> (probe absent) / <variant-id>/<member>;
+#   profile-variant-member-absent: <field>/<member>; profile-live-inventory-missing: <path>;
+#   profile-live-count-stale: <token> (printed <p>, expected <e>); profile-deviations-stale:
+#   no pin / differed (printed <k>, expected <n>).
 # Stats: records=<n> fields=<n> unknown-fields=<n> <class segment> discharge-rows=<n>
 #   discharge-resolved=<r>/<g> debt-sources=<n> debt-rows=<n> profile-selftest=<ok>/<total>
 #   class-vocab=<n> deferral-vocab=<n> applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>.
+# The variant limb prints its own line rather than splicing the pass line, because its figures are a
+# per-run MEASUREMENT (I14) and plan 27-04 owns the exit tokens. Its two shapes are
+#   -- profile-variant not-asserted canary=<variant-id> (not run: <reason>) covered=<n>/4   (declared)
+#   -- profile-variant covered=<n>/4 live=<pin> canary-live=<probe> canary=<variant-id>     (measured)
+# and a tree that declares no canary at all prints `-- profile-variant not-asserted canary=none`. A
+# `not-run` line is C6's DEBT ROW under D-75 and never a pass, which is why the word is `not-asserted`
+# and why the reason travels on the same physical line.
 # The class segment (plan 26-01, TOOL-13) is spliced from the profile-dependents kind's own stats and
 # carries two declared shapes, so ONE grammar covers both:
 #   an OPEN ledger  -> classified=open predicted=<n> partition=open class-join=not-asserted
@@ -274,6 +291,255 @@ else
 fi
 
 [ "$rc" -eq 0 ] || exit 1
+
+# ---- the variant limb (plan 27-02, TOOL-11's gate half, W20.1, W21, W23, C6/D-75) --------------
+# What it is: the canary's DECLARED state, the two-substrate `covered` figure, the run path's refusals,
+# the recomputed `live` count pin and the deviation count pin -- in that order, before the harness runs
+# so a refusal is printed even when a case is slow.
+#
+# Why the state is a committed DECLARATION and never a measurement: D-75 measured the canary at 4.12
+# hosted cpu-s against the 1.94 of room the 5.6 ceiling leaves and took C6's pre-committed debt row, so
+# the gate must not pay that 4.12. The file says `not-run`, this limb obeys it and prints the debt row
+# with its reason as `not-asserted`, and it refuses NOTHING about the canary in that state. A blank or
+# unknown state is refused by name, because a blank is a refusal and never agreement (W23).
+#
+# Every path here is $ROOT-relative and never cwd-relative: run-controls.sh:run_step keeps the CALLER's
+# cwd and only sets ROOT=<tree>, and the harness runs its child as `ROOT=$_t sh steps/profile.sh`, so a
+# bare `data/expected/...` would read the real tree while ROOT pointed at a scratch one. On the real
+# tree ROOT=$PWD, so `$ROOT/build/dev/...` is byte-for-byte the path the builds use.
+pv_state=none
+pv_covered=not-asserted
+pv_live=not-asserted
+pv_canary_live=not-asserted
+pv_canary_field=
+pv_canary_vid=
+pv_canary_reason=
+pv_manifest=data/expected/profile-variant-canary.ids
+pv_live_inv=data/expected/profile-live.ids
+pv_live_cnt=data/expected/profile-live-count.ids
+pv_dev_pin=data/expected/profile-deviations.ids
+
+# (a) the manifest's declared state. Stat before open (W21): an absent path and a non-regular entry are
+# two different refusals by name, never one skip.
+if [ ! -e "$ROOT/$pv_manifest" ]; then
+  printf -- '-- FAIL profile-variant-canary: %s (missing)\n' "$pv_manifest"
+  rc=1
+elif [ ! -f "$ROOT/$pv_manifest" ]; then
+  printf -- '-- FAIL profile-variant-canary: %s (not a regular file)\n' "$pv_manifest"
+  rc=1
+else
+  pv_n=$(awk '!/^#/ && NF' "$ROOT/$pv_manifest" | wc -l | tr -d ' ')
+  if [ "$pv_n" -eq 0 ]; then
+    # A tree that declares no canary at all is a STATE, not a blank (W23). It refuses nothing, and it
+    # short-circuits every probe path below: no state read, no base-include read, no pin-row lookup, no
+    # probe. That is what keeps the toy tree and every scratch tree that planted a header-only manifest
+    # from refusing for a reason none of them means to test.
+    printf -- '-- profile-variant not-asserted canary=none\n'
+    pv_state=none
+  elif [ "$pv_n" -gt 1 ]; then
+    printf -- '-- FAIL profile-variant-canary: %s fields (the canary is one)\n' "$pv_n"
+    rc=1
+  else
+    pv_line=$(awk '!/^#/ && NF' "$ROOT/$pv_manifest" | sed -n 1p)
+    pv_nf=$(printf '%s\n' "$pv_line" | awk '{ print NF }')
+    if [ "$pv_nf" -eq 3 ]; then
+      pv_canary_field=$(printf '%s\n' "$pv_line" | awk '{ print $1 }')
+      pv_canary_vid=$(printf '%s\n' "$pv_line" | awk '{ print $2 }')
+      pv_decl=$(printf '%s\n' "$pv_line" | awk '{ print $3 }')
+      if [ "$pv_decl" != run ] && [ "$pv_decl" != not-run ]; then
+        printf -- '-- FAIL profile-variant-canary-state: %s/%s\n' "$pv_canary_field" "$pv_decl"
+        rc=1
+      else
+        pv_state=$pv_decl
+      fi
+    elif [ "$pv_nf" -eq 2 ] && printf '%s\n' "$pv_line" | grep -q '[[:blank:]]$'; then
+      # Three columns with the last one EMPTY is invisible to awk's whitespace split, so it is detected
+      # by the line's own trailing blank. It is the case W23 exists for: a blank is a refusal.
+      pv_canary_field=$(printf '%s\n' "$pv_line" | awk '{ print $1 }')
+      printf -- '-- FAIL profile-variant-canary-state: %s/(blank)\n' "$pv_canary_field"
+      rc=1
+    else
+      printf -- "-- FAIL profile-variant-canary: %s (not '<field> <variant-id> <run|not-run>')\n" "$pv_line"
+      rc=1
+    fi
+  fi
+fi
+
+# (b) the declared-not-run branch: the debt row, printed with its reason, and a REAL two-substrate
+# `covered` read from the four base includes so the figure can still fail in this state.
+if [ "$pv_state" = not-run ]; then
+  pv_canary_reason=$(awk '/^#[[:blank:]]*reason:/ { sub(/^#[[:blank:]]*reason:[[:blank:]]*/, ""); print; exit }' \
+    "$ROOT/$pv_manifest")
+  if [ -z "$pv_canary_reason" ]; then
+    printf -- '-- FAIL profile-variant-canary-reason: %s (absent)\n' "$pv_canary_field"
+    rc=1
+  fi
+  # The base root's own profile glob, stat-ed entry by entry so a non-regular `.json` is a refusal by
+  # name and never a silent count (W21).
+  pv_glob=0
+  for pv_pf in "$ROOT"/data/profiles/*.json; do
+    [ -e "$pv_pf" ] || continue
+    if [ ! -f "$pv_pf" ]; then
+      printf -- '-- FAIL profile-variant-covered: data/profiles/%s (not a regular file)\n' "${pv_pf##*/}"
+      rc=1
+    else
+      pv_glob=$((pv_glob + 1))
+    fi
+  done
+  pv_matched=0
+  pv_inc_ok=1
+  for pv_pair in profiles:MM psg_params:PSG ctrl_lines:CTRL stic_params:STIC; do
+    pv_inc="build/dev/core/gen/ivs_${pv_pair%%:*}.inc"
+    pv_macro="IVS_${pv_pair##*:}_PROFILE_COUNT"
+    if [ ! -e "$ROOT/$pv_inc" ] || [ ! -f "$ROOT/$pv_inc" ]; then
+      printf -- '-- FAIL profile-variant-covered-include: %s (missing)\n' "$pv_inc"
+      rc=1
+      pv_inc_ok=0
+      continue
+    fi
+    pv_cnt=$(sed -n "s/^#define ${pv_macro} \([0-9][0-9]*\)u.*/\1/p" "$ROOT/$pv_inc" | sed -n 1p)
+    if [ -z "$pv_cnt" ]; then
+      printf -- '-- FAIL profile-variant-covered-include: %s (missing)\n' "$pv_inc"
+      rc=1
+      pv_inc_ok=0
+      continue
+    fi
+    if [ "$pv_cnt" -eq "$pv_glob" ]; then
+      pv_matched=$((pv_matched + 1))
+    fi
+  done
+  pv_covered="$pv_matched/4"
+  if [ "$pv_inc_ok" -eq 1 ] && [ "$pv_matched" -ne 4 ]; then
+    # NOT vacuous on a healthy base tree: its failure mode is a STALE generated include -- a root whose
+    # glob count moved after the include was generated -- which reads 3/4 (or 0/4) here and refuses.
+    printf -- '-- FAIL profile-variant-covered: %s\n' "$pv_covered"
+    rc=1
+  fi
+  if [ -n "$pv_canary_reason" ]; then
+    printf -- '-- profile-variant not-asserted canary=%s (not run: %s) covered=%s\n' \
+      "$pv_canary_vid" "$pv_canary_reason" "$pv_covered"
+  fi
+fi
+
+# (c) the run branch. Unreachable on this tree while the manifest declares `not-run` (D-75), and kept
+# live and falsifiable by the two in-step cases, which plant their OWN `run` manifest in their own
+# scratch tree -- that is the whole reason they exist.
+if [ "$pv_state" = run ]; then
+  pv_member=
+  pv_pinlive=
+  if [ -f "$ROOT/$pv_live_inv" ]; then
+    pv_pinrow=$(awk -v f="$pv_canary_field" '!/^#/ && NF && $1 == f { print; exit }' "$ROOT/$pv_live_inv")
+    if [ -n "$pv_pinrow" ]; then
+      pv_member=$(printf '%s\n' "$pv_pinrow" | awk '{ print $3 }')
+      pv_pinlive=$(printf '%s\n' "$pv_pinrow" | awk '{ print $4 }')
+    fi
+  fi
+  if [ -z "$pv_member" ]; then
+    printf -- '-- FAIL profile-variant-member-absent: %s/%s\n' "$pv_canary_field" "$pv_member"
+    rc=1
+  else
+    pv_probe="build/dev/tests/ivs_pv_probe_canary"
+    if [ ! -f "$ROOT/$pv_probe" ] || [ ! -x "$ROOT/$pv_probe" ]; then
+      printf -- '-- FAIL profile-variant-not-live: %s (probe absent)\n' "$pv_canary_vid"
+      rc=1
+    else
+      # The base profile id is derived from the variant id and refused by name when the separator is
+      # absent, because `${vid%%-variant-*}` returns the id UNCHANGED in that case and a probe run on
+      # the variant as its own base would report `live=0` for the right answer for the wrong reason.
+      pv_base="${pv_canary_vid%%-variant-*}"
+      if [ -z "$pv_base" ] || [ "$pv_base" = "$pv_canary_vid" ]; then
+        printf -- '-- FAIL profile-variant-canary-base: %s\n' "$pv_canary_vid"
+        rc=1
+      else
+        pv_probe_out=$("$ROOT/$pv_probe" "$pv_canary_vid" "$pv_base" \
+          "$ROOT/build/dev/profile-variant/canary" "$ROOT/build/dev/core/gen" 2>&1)
+        pv_probe_rc=$?
+        printf '%s\n' "$pv_probe_out"
+        pv_probe_covered=$(printf '%s\n' "$pv_probe_out" | \
+          sed -n 's/.*covered=\([0-9][0-9]*\)\/4.*/\1/p' | sed -n 1p)
+        pv_probe_row=$(printf '%s\n' "$pv_probe_out" | \
+          awk -v k="field=$pv_canary_field" '$1 == k { print; exit }')
+        pv_probe_live=$(printf '%s\n' "$pv_probe_row" | \
+          awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^live=/) { sub(/^live=/, "", $i); print $i; exit } }')
+        if [ "$pv_probe_rc" -ne 0 ] || [ -z "$pv_probe_covered" ]; then
+          printf -- '-- FAIL profile-variant-not-live: %s (probe failed)\n' "$pv_canary_vid"
+          rc=1
+        fi
+        if [ -n "$pv_probe_covered" ] && [ "$pv_probe_covered" != 4 ]; then
+          printf -- '-- FAIL profile-variant-covered: %s/4\n' "$pv_probe_covered"
+          rc=1
+        fi
+        if [ -z "$pv_probe_row" ]; then
+          printf -- '-- FAIL profile-variant-member-absent: %s/%s\n' "$pv_canary_field" "$pv_member"
+          rc=1
+        elif [ -n "$pv_probe_live" ] && [ "$pv_probe_live" != "$pv_pinlive" ]; then
+          # The pin said the mutation would be found; the probe says it was not. The mutation is not in
+          # the generated table, so the row is not a measurement of this variant.
+          printf -- '-- FAIL profile-variant-not-live: %s/%s\n' "$pv_canary_vid" "$pv_member"
+          rc=1
+        fi
+        pv_covered="${pv_probe_covered:-not-asserted}/4"
+        pv_canary_live=${pv_probe_live:-not-asserted}
+        printf -- '-- profile-variant covered=%s live=%s canary-live=%s canary=%s\n' \
+          "$pv_covered" "$pv_pinlive" "$pv_canary_live" "$pv_canary_vid"
+      fi
+    fi
+  fi
+fi
+
+# (d) the live count pin, recomputed from its own file in BOTH declared states. 27-04's exit reads
+# `live=` from this pin, so a pin nothing recomputes would be a count read from nothing (T-27-12). It is
+# deliberately NOT the canary's pin-row lookup: the `not-run` branch never looks up that row, so the two
+# questions stay two limbs and the declared state cannot be laundered into a pass.
+if [ ! -e "$ROOT/$pv_live_inv" ]; then
+  printf -- '-- FAIL profile-live-inventory-missing: %s\n' "$pv_live_inv"
+  rc=1
+elif [ ! -f "$ROOT/$pv_live_inv" ]; then
+  printf -- '-- FAIL profile-live-inventory-missing: %s\n' "$pv_live_inv"
+  rc=1
+elif [ ! -e "$ROOT/$pv_live_cnt" ] || [ ! -f "$ROOT/$pv_live_cnt" ]; then
+  printf -- '-- FAIL profile-live-inventory-missing: %s\n' "$pv_live_cnt"
+  rc=1
+else
+  pv_rows=$(awk '!/^#/ && NF' "$ROOT/$pv_live_inv" | wc -l | tr -d ' ')
+  pv_lives=$(awk '!/^#/ && NF && $4 == 1' "$ROOT/$pv_live_inv" | wc -l | tr -d ' ')
+  pv_pin_rows=$(awk '!/^#/ && NF && $1 == "rows" { print $2; exit }' "$ROOT/$pv_live_cnt")
+  pv_pin_live=$(awk '!/^#/ && NF && $1 == "live" { print $2; exit }' "$ROOT/$pv_live_cnt")
+  if [ -z "$pv_pin_rows" ] || [ -z "$pv_pin_live" ]; then
+    printf -- '-- FAIL profile-live-inventory-missing: %s\n' "$pv_live_cnt"
+    rc=1
+  else
+    if [ "$pv_rows" != "$pv_pin_rows" ]; then
+      printf -- '-- FAIL profile-live-count-stale: rows (printed %s, expected %s)\n' \
+        "$pv_rows" "$pv_pin_rows"
+      rc=1
+    fi
+    if [ "$pv_lives" != "$pv_pin_live" ]; then
+      printf -- '-- FAIL profile-live-count-stale: live (printed %s, expected %s)\n' \
+        "$pv_lives" "$pv_pin_live"
+      rc=1
+    fi
+    pv_live="$pv_lives"
+  fi
+fi
+
+# (e) the deviation limb: the falsifier's own `differed` against the recorded figure, in BOTH
+# directions, so an unrecorded `differ=1` is a refusal and a phantom recorded deviation is too
+# (W19/A10). Silent when the prediction limb did not run (an open ledger prints no `differed`).
+if [ ! -e "$ROOT/$pv_dev_pin" ] || [ ! -f "$ROOT/$pv_dev_pin" ]; then
+  printf -- '-- FAIL profile-deviations-stale: no pin\n'
+  rc=1
+else
+  pv_dev_rows=$(awk '!/^#/ && NF && $1 == "rows" { print $2; exit }' "$ROOT/$pv_dev_pin")
+  if [ -z "$pv_dev_rows" ]; then
+    printf -- '-- FAIL profile-deviations-stale: no pin\n'
+    rc=1
+  elif [ -n "${pdiffered:-}" ] && [ "$pdiffered" != "$pv_dev_rows" ]; then
+    printf -- '-- FAIL profile-deviations-stale: differed (printed %s, expected %s)\n' \
+      "$pdiffered" "$pv_dev_rows"
+    rc=1
+  fi
+fi
 
 # ---- the in-step selftest (the steps/sources.sh selftest_case idiom, lesson 34) ----------------
 # The five refusal branches the phase-25 code review recorded as ACCEPTED gaps -- they did not fit the
@@ -681,6 +947,30 @@ IDS
 rows 0
 until selftest
 IDS
+  # The variant limb's four declared-empty pins (plan 27-02). They land in the BASE tree, in the same
+  # commit as the limbs that read them, because the step's `_want`-empty cases (vocab-good,
+  # predictions-differ-zero, predictions-differ-one) must still exit 0 AND print `-- profile pass`, and
+  # an absent pin is a refusal by name (W21/W23). The base tree declares NO canary rather than the real
+  # tree's `not-run`, and that is structural, not tidiness: it has no build/dev/core/gen, so the
+  # declared-not-run branch's base-include read would refuse in every pre-existing case for a reason
+  # none of them means to test. Zero lines is the state that refuses nothing, so each case keeps its
+  # expectation and the limb prints `not-asserted canary=none` there.
+  cat > "$_t/data/expected/profile-variant-canary.ids" <<'IDS'
+# The variant-profile canary's declared state (selftest fixture): this tree declares NO canary, which
+# the step prints as `not-asserted canary=none` and refuses nothing for (plan 27-02, W23).
+IDS
+  cat > "$_t/data/expected/profile-live.ids" <<'IDS'
+# The pinned live inventory (selftest fixture): header and no rows, the declared-empty state.
+IDS
+  cat > "$_t/data/expected/profile-live-count.ids" <<'IDS'
+# The live inventory's counts (selftest fixture).
+rows 0
+live 0
+IDS
+  cat > "$_t/data/expected/profile-deviations.ids" <<'IDS'
+# The deviation count (selftest fixture).
+rows 0
+IDS
   cat > "$_t/data/expected/profile-fields.ids" <<'IDS'
 model
 other
@@ -989,6 +1279,13 @@ predicted=1
       _pd_pin model
       _pd_measurement model d-1 X d-2 Y
       _pd_measopen 1
+      # This tree's own limb reports exactly ONE difference, so the deviation pin must record one: the
+      # both-directions comparison would otherwise read `differed=1` against the base tree's `rows 0`
+      # and refuse `profile-deviations-stale: differed (printed 1, expected 0)`, which would make this
+      # case red for the very property it exists to keep printable (W19/A10: a difference is legal when
+      # it is RECORDED). The shipped pin and the base tree both stay at `rows 0` -- this tree has
+      # recorded no deviation yet.
+      printf 'rows 1\n' > "$_t/data/expected/profile-deviations.ids"
       _ok='partition=2/2
 -- profile-dependents-prediction compared=2 differed=1
 prediction-missing: model/d-2' ;;

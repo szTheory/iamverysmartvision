@@ -1,0 +1,40 @@
+# The pinned `live` inventory of the variant-profile probe (plan 27-02, TOOL-11, W20.1, I14).
+#
+# What it is: one row per MEASURABLE FIELD whose variant the probe has been run against, holding the
+# `live` verdict that run produced. It is the pin the gate compares a probe read to, so a mutation that
+# was dropped -- or a generator that silently accepted a value equal to the shipped one -- is a named
+# refusal (`profile-variant-not-live`) instead of a green line. The `profile-selftests.ids` precedent is
+# copied exactly: a `#`-prefixed argument block, then one row per line, then a trailing recompute note.
+#
+# Columns: <field> <variant-id> <member> <live 0|1>
+#   field      the measurable field id, verbatim from the prediction's own `field` key
+#   variant-id the EXECUTED variant id spelling: <base>-variant-<field> with every character of the
+#              field id that is not in [a-z0-9] written as '-' (plan 27-01's measured deviation; the
+#              memmap generator accepts a profile id only as ^[a-z0-9][a-z0-9-]*$, so the plan's older
+#              '<base>-variant.<field>' spelling appears in no committed row). NOTHING joins on this
+#              column -- the field id is column 1 -- so its spelling is free of consequence.
+#   member     the prediction's own `observable` label VERBATIM, leading dot included. It is a LABEL,
+#              not a join key: the eight symbolic rows name a positional slot (`registry_row.intff`,
+#              `span_row.lo`, `*_record.fill`, `port_dir_row.output`) that no table spells, and the
+#              compiled read for each is recorded in tests/profile/profile_variant_members.h.
+#   live       0 or 1. 1 only when BOTH substrates moved: the variant's generated profile piece differs
+#              from the base profile's piece in the same include, AND the named member's compiled value
+#              differs from the base profile's value read from the same table.
+#
+# Resolution of 27-RESEARCH.md's open question O4 (recorded there and here, so the departure is not
+# left implicit): the research recommended one row per NAMED MEMBER (36 rows -- the seven two-member
+# predictions each gaining a second row); this file takes ONE ROW PER FIELD (29 rows). Reason: `live` is
+# already judged on the whole generated profile piece, which covers BOTH members, plus the prediction's
+# own named member -- the conservative direction -- and the pass line's `live=` is a FIELD figure that
+# must stay comparable to `measurable=29`, so a 36-row file would make the pinned file and the exit
+# token count different things. Nothing joins on the member column, so per-member attribution can be
+# added later by appending seven rows and recomputing the count pin from the file, and no consumer moves.
+#
+# APPEND-ONLY (W9). Plan 27-02 pins the canary's one row; plan 27-03 appends the remaining 28 in its own
+# commit. A row is never edited to agree with a new reading: a difference is an appended deviation in
+# data/expected/profile-deviations.ids, with its own commit (W19/A10).
+#
+# RECOMPUTE the two figures from THIS file, never increment them by hand:
+#   awk '!/^#/ && NF' data/expected/profile-live.ids | wc -l                          # rows
+#   awk '!/^#/ && NF && $4 == 1' data/expected/profile-live.ids | wc -l                # live
+video.mob_line_sample intv-2609-ntsc-family-p1-variant-video-mob-line-sample .video_mob_line_sample 1
