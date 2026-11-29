@@ -246,6 +246,65 @@ _pd_row() {
   fi
 }
 
+# _pd_ledger <reason>: ONE profile-dependents row and the open pin flipped to `rows 1`. The flip is
+# part of the writer because a row under a `rows 0` pin is profile-dependents-open-stale and the kind
+# is never dispatched -- a case that wrote only the record would never reach the branch it exists to
+# prove.
+_pd_ledger() {
+  printf 'model\n' > "$_t/data/expected/profile-dependents.ids"
+  printf 'rows 1\n' > "$_t/data/expected/profile-dependents-open.ids"
+  cat > "$_t/data/profile-dependents.json" <<JSON
+{
+  "schema_version": "1",
+  "note": "Selftest dependents fixture.",
+  "dependents": [
+    { "id": "model", "field": "model", "applies": "generator-read", "discharge": "gate",
+      "reason": "$1", "evidence": "the selftest row states this tree's state",
+      "note": "Selftest fixture row." }
+  ]
+}
+JSON
+}
+
+# _pd_ledger_inert: TWO rows -- `model` is measurable and `other` is inert-gated -- with the pin
+# flipped to `rows 2`. This is the only closed fixture that closes partition=2/2 WITHOUT firing
+# profile-dependents-inert-zero, so it is the one every pass-branch case uses.
+_pd_ledger_inert() {
+  printf 'model\nother\n' > "$_t/data/expected/profile-dependents.ids"
+  printf 'rows 2\n' > "$_t/data/expected/profile-dependents-open.ids"
+  cat > "$_t/data/profile-dependents.json" <<'JSON'
+{
+  "schema_version": "1",
+  "note": "Selftest dependents fixture.",
+  "dependents": [
+    { "id": "model", "field": "model", "applies": "generator-read", "discharge": "gate",
+      "reason": "none", "evidence": "the selftest row states this tree's state",
+      "note": "Selftest fixture row." },
+    { "id": "other", "field": "other", "applies": "generator-unread", "discharge": "gate",
+      "reason": "none", "evidence": "not-applicable: generator-unread",
+      "note": "Selftest fixture row." }
+  ]
+}
+JSON
+}
+
+# _pd_classpin <rows> <classified> <inert-gated> <measurable> <floor>: the scratch class count pin,
+# with inert-adjudicated, policy-refused, deferred and predicted at 0, so the baseline is consistent by
+# construction and only the figure a case names is wrong.
+_pd_classpin() {
+  cat > "$_t/data/expected/profile-classes-count.ids" <<IDS
+rows $1
+classified $2
+inert-gated $3
+inert-adjudicated 0
+policy-refused 0
+measurable $4
+deferred 0
+predicted 0
+measurable-floor $5
+IDS
+}
+
 # _pd_discharge <file> <mixed|all-none|mixed-extra-id>: the scratch rule-discharge record. `mixed`
 # carries two `gate` rows that resolve against this tree's own one-triple registry and two `none` rows
 # that name a debt id the scratch ledger holds, so `discharge-resolved=2/2` is satisfiable and the four
@@ -399,6 +458,7 @@ until selftest
 IDS
   cat > "$_t/data/expected/profile-fields.ids" <<'IDS'
 model
+other
 IDS
   cat > "$_t/data/expected/important-gates.ids" <<'IDS'
 # The registry (selftest fixture): one triple, which the two `gate` rows point at.
@@ -418,10 +478,15 @@ IDS
   "schema_version": 1,
   "note": "Selftest tiers fixture.",
   "source_authority_tags": [
-    { "id": "tier1-primary-doc", "meaning": "Manufacturer primary document.", "where_allowed": "profile fields" }
+    { "id": "tier1-primary-doc", "meaning": "Manufacturer primary document.", "where_allowed": "profile fields" },
+    { "id": "unknown-default-chosen", "meaning": "The truth is unknown; a default was chosen.", "where_allowed": "profile fields, discrepancy defaults" }
   ]
 }
 JSON
+  # TWO fields, BOTH unknown-default-chosen, so `unknown-fields=2`: the only shape in which a closed
+  # ledger can be fully clean, and the shape plan 26-03's pass-branch cases need. Nothing else in the
+  # scratch tree pins either tag and no existing case asserts a `fields=` figure, so this edit cannot
+  # silently change an existing case's expectation.
   cat > "$_t/data/profiles/intv-2609-ntsc-family-p1.json" <<'JSON'
 {
   "schema_version": 1,
@@ -431,11 +496,20 @@ JSON
   "fields": {
     "model": {
       "value": "Example model",
-      "tag": "tier1-primary-doc",
-      "cite": "SRC-selftest",
+      "tag": "unknown-default-chosen",
+      "cite": "none: no primary document pins this field (D3)",
       "conflict": null,
-      "resolving_evidence": null,
-      "revisit_trigger": null,
+      "resolving_evidence": "pending: a primary document for this field",
+      "revisit_trigger": "when a primary document for the field is available",
+      "decision": null
+    },
+    "other": {
+      "value": "Example other",
+      "tag": "unknown-default-chosen",
+      "cite": "none: no primary document pins this field (D3)",
+      "conflict": null,
+      "resolving_evidence": "pending: a primary document for this field",
+      "revisit_trigger": "when a primary document for the field is available",
       "decision": null
     }
   }
@@ -458,10 +532,26 @@ MD
 
 Open debt: M-99.
 MD
-  # The one mutation each case means to make, and the token it must therefore print.
+  # The one mutation each case means to make, and the token it must therefore print. The contract is
+  # three-part: `_want` (a -- FAIL token a FAILING run must print), `_ok` (a newline-separated list a
+  # PASSING run must print) and `_forbid` (a list the run must not print, on either branch). All three
+  # default empty; a case sets exactly the parts it means.
   _want=
+  _ok=
+  _forbid=
   case $_c in
-    vocab-good) : ;;
+    vocab-good)
+      # The LIVENESS limb. The three new tokens are asserted beside the six existing ones, so a scratch
+      # tree that never passes cannot make the refusal cases vacuous (lesson 20).
+      _ok='discharge-rows=4
+ discharge-resolved=2/2
+ debt-rows=1
+ applicable-vocab=3
+ discharge-vocab=3
+ denotation=3/3
+ class-vocab=5
+ deferral-vocab=4
+ unknown-fields=2' ;;
     vocab-word-missing)
       # A pinned word the file no longer carries: the pair list is what names it, so the token names
       # the LOST word. The count pin still says 3, so -count-stale fires too -- that is the honest
@@ -524,6 +614,58 @@ IDS
       printf 'ZZZ-99\n' >> "$_t/data/expected/discharge-rules.ids"
       _pd_discharge "$_t/data/discharge.json" mixed-extra-id
       _want='-- FAIL discharge-rules-id-missing: ZZZ-99' ;;
+    classes-vocab-missing)
+      # A class word the file no longer carries. The pair list is what names it, so the token names the
+      # LOST word. The count pin still says 5, so -count-stale fires too -- the honest consequence of
+      # the same loss, stated here and NOT a second finding to chase.
+      grep -v '^inert-adjudicated ' "$_t/data/expected/profile-classes.ids" \
+        > "$_d/cls.new" && mv "$_d/cls.new" "$_t/data/expected/profile-classes.ids"
+      _want='-- FAIL profile-vocab-missing: inert-adjudicated' ;;
+    classes-reason)
+      # A `reason` that is neither a deferral word nor the sentinel `none`. The row classifies nothing,
+      # so the pin says so; the same tree also prints -partition: 0/1 and -inert-zero: 0, the honest
+      # consequence of a one-row refused ledger (the -inert-zero half is separately proved below).
+      _pd_ledger because
+      _pd_classpin 1 0 0 0 0
+      _want='-- FAIL profile-dependents-reason: model/because' ;;
+    classes-partition)
+      # The pin claims three rows, the ledger holds two: the denominator is the PIN (P6).
+      _pd_ledger_inert
+      _pd_classpin 3 2 1 1 0
+      _want='-- FAIL profile-dependents-partition: 2/3' ;;
+    classes-floor)
+      # One measurable row against a floor of two.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 2
+      _want='-- FAIL profile-dependents-measurable-floor: 1/2' ;;
+    classes-count-stale)
+      # Two shapes of one limb in one run: a token the pin omits AND a figure that disagrees, both
+      # named. The absent-token refusal suppresses nothing, so this case proves both.
+      _pd_ledger_inert
+      printf 'rows 2\nclassified 2\ninert-gated 1\ninert-adjudicated 0\npolicy-refused 0\nmeasurable 2\npredicted 0\nmeasurable-floor 0\n' \
+        > "$_t/data/expected/profile-classes-count.ids"
+      _want='-- FAIL profile-classes-count-missing: deferred' ;;
+    classes-count-inventory-missing)
+      # An absent pin must never read as agreement. Separate from classes-count-stale because an absent
+      # pin suppresses the token comparison, so the two shapes cannot be reached in one run.
+      _pd_ledger_inert
+      rm -f "$_t/data/expected/profile-classes-count.ids"
+      _want='-- FAIL profile-classes-count-inventory-missing: data/expected/profile-classes-count.ids' ;;
+    classes-unjoined)
+      # A closed partition whose classified count disagrees with the profile record's own
+      # unknown-tag figure: `other` is re-tagged back so unknown-fields=1 against classified=2.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0
+      awk 'BEGIN { n = 0 }
+           /"tag": "unknown-default-chosen",/ { n++; if (n == 2) { sub(/unknown-default-chosen/, "tier1-primary-doc") } }
+           { print }' "$_t/data/profiles/intv-2609-ntsc-family-p1.json" \
+        > "$_d/prof.new" && mv "$_d/prof.new" "$_t/data/profiles/intv-2609-ntsc-family-p1.json"
+      _want='-- FAIL profile-dependents-class-unjoined: 2/1' ;;
+    classes-inert-zero)
+      # A closed one-row measurable-only ledger: inert-keys=0 makes every later inert scan vacuous.
+      _pd_ledger none
+      _pd_classpin 1 1 0 1 0
+      _want='-- FAIL profile-dependents-inert-zero: 0' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -551,11 +693,17 @@ IDS
         "the constructed correct tree did not pass (rc=$_rc)"
       return 1
     fi
-    for _a in 'discharge-rows=4' 'discharge-resolved=2/2' 'debt-rows=1' \
-      'applicable-vocab=3' 'discharge-vocab=3' 'denotation=3/3'; do
+    for _a in $_ok; do
       if ! grep -q -F -e "$_a" "$_d/out"; then
         printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
           "the constructed correct tree did not print '$_a'"
+        return 1
+      fi
+    done
+    for _f in $_forbid; do
+      if grep -q -F -e "$_f" "$_d/out"; then
+        printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+          "the constructed correct tree printed the forbidden '$_f'"
         return 1
       fi
     done
@@ -566,11 +714,18 @@ IDS
       "the mutated tree still passed (rc=0)"
     return 1
   fi
-  if grep -q -F -e "$_want" "$_d/out"; then
-    return 0
+  if ! grep -q -F -e "$_want" "$_d/out"; then
+    printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" "expected '$_want' and it did not appear"
+    return 1
   fi
-  printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" "expected '$_want' and it did not appear"
-  return 1
+  for _f in $_forbid; do
+    if grep -q -F -e "$_f" "$_d/out"; then
+      printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+        "the mutated tree printed the forbidden '$_f'"
+      return 1
+    fi
+  done
+  return 0
 }
 
 st_ok=0
