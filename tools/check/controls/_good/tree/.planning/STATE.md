@@ -3,7 +3,7 @@ gsd_state_version: "1.0"
 milestone: v0.6.0
 milestone_name: Every Unknown Measured
 status: planning
-last_updated: "2026-11-29T08:00:51.000Z"
+last_updated: "2026-11-29T09:05:00.000Z"
 last_activity: 2026-11-29
 progress:
   total_phases: 0
@@ -29,23 +29,29 @@ same line (W14-prime); every artifact is evidence tier `none`.
 ## Current Position
 
 Phase: 25 --- The Applicability Vocabulary
-Plan: 25-02 of 3 complete (the Q1/Q2 mechanisms, their stand-ins and their liveness guards)
-Status: Executing --- 25-03 (F-12's bounded reader and the phase exit) is next
-Last activity: 2026-11-29 --- plan 25-02 complete: `gate: PASS steps=38/38 controls=420/420 gates=165 lines=443`, `discharge-rows=21 discharge-resolved=11/11 debt-sources=2 debt-rows=7`
+Plan: 25-03 of 3 complete (F-12's bounded directory reader, its two stand-ins and the phase exit)
+Status: All three plans of phase 25 complete --- the phase exit (both shells, the container gate, the
+invariant sweep) is the orchestrator's run
+Last activity: 2026-11-29 --- plan 25-03 complete: `sources-selftest=57/57 rights-joined=9 fifo-refused=0`, `gates=165 lines=445`, `steps=38` and `controls=420` unmoved; the full gate and the container gate are the orchestrator's phase-exit run, not this plan's
 
-Plan 25-02 is what turns the vocabularies into refusals: a blank evidence cell (and a bare
-`not-applicable`, an absent key, an empty array) is `profile-dependents-empty-evidence`, a reason
-outside the closed list is `-not-applicable`, and the kind prints `consulted=<n>/<rows>` on the pass
-line **and** as `-- profile-dependents-consulted=<n>/<rows>` on a failing run, so an empty examination
-cannot read as agreement. Every one of the 21 rule rows now states `gate`, `review` or `none` with a
-pointer that resolves (`discharge-resolved=11/11`), the `review` resolver demands a dated line *inside*
-the located section (the v0.5.0 close's --8 has none --- the measured trap), the `none` resolver searches
-a **named pair** of debt ledgers as whole tokens (`debt-sources=2 debt-rows=7`), and the inventory is
-derived from `GUARDRAILS-v0.6.md` --1.3 at gate time and compared both ways
-(`discharge-derived=18+3=21`). Four `.planning` mirrors under `_good/tree` are `ascii-render` of their
-sources (A-25-08), the four stats are spliced onto the merged line before the three vocabulary tokens
-(A-25-04), and one registry row landed under the third new gate name (`gates=165 lines=443`). The
-container gate is still the phase exit's obligation (plan 25-03), and `TOOL-12` was already Complete.
+Plan 25-03 closes F-12 (W21's row): `sources-ledger.cmake`'s `data/rights/` reader now STATS BEFORE IT
+OPENS. One `file(SIZE)` pass per globbed entry (a bare stat, measured 0 on a FIFO without blocking),
+then ONE `sh -c 'test -f'` over the zero-size candidates only --- so a clean tree spawns no process at
+all and a planted tree spawns exactly one. A non-regular entry is refused BY NAME
+(`-- source-ledger-fifo-refused: data/rights/<name>`) and COUNTED (`fifo-refused=<n>`, printed beside
+an unmoved `rights-joined=9`), and it never enters the readable set, so it is never opened; the
+forward limb consults the classification instead of `EXISTS` (which is TRUE for a FIFO and proved
+nothing) and the reverse limb iterates it instead of re-globbing --- one glob, one stat pass, one
+classification, both limbs. Measured pre-fix: `rc=142` with **no output at all** under a 15 s bound
+(the hang is at the `file(READ)`, not the glob); post-fix: `rc=0` with the named line in under a
+second. Two committed PASS-branch stand-ins ride the existing `sources-ledger` step under a POSIX
+bound (`sleep` + `kill -TERM` with an `.armed` marker; `timeout(1)` refused --- not macOS base): the
+planted FIFO (named, counted, `rights-joined` unmoved) and a REGULAR file with the same name (not
+refused at all --- specificity, because the classification is a stat and not a name test).
+`sources-selftest` 55 --- 57, two `mutant` rows under the existing `source-ledger-rights` name
+(`gates=165` unmoved, `lines=443 --- 445`), `steps=38` and `controls=420` unmoved, and the planted
+value reaches the gate log on its own committed line because the case's ledger output is otherwise
+discarded with its temp dir. The phase mints nothing, moves no field and opens no `data/rights/` row.
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` --6, formerly `GUARDRAILS-v0.5` --2)
@@ -250,7 +256,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 160
+- Total plans completed: 161
 - Average duration: -
 - Total execution time: -
 
@@ -279,7 +285,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 22 | 3 | - | - |
 | 23 | 2 | - | - |
 | 24 | 3 | - | - |
-| 25 | 2 of 3 | - | - |
+| 25 | 3 of 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -456,6 +462,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 22 P03 | single session | 3 tasks | 20 files |
 | Phase 25 P01 | about 100min | 4 tasks | 63 files |
 | Phase 25 P02 | about 55min | 3 tasks | 23 files |
+| Phase 25 P03 | about 45min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -832,6 +839,11 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 25]: 25-02: the two inventory comparisons keep their own prefixes - `profile-discharge-id-*` is the schema's record-vs-inventory question and `discharge-rules-id-*` is the derived-set-vs-inventory question; one doctored inventory line fires both, and the two consolidated controls prove one direction each
 - [Phase 25]: 25-02: the mirror drift limb (`ascii-render <src> | cmp - <mirror>`) is a verify and not a committed check; a rotted mirror is caught by its effect on the derived set or a resolver's answer, and adding the `cmp` would be a new mechanism under a phase whose token list is fixed (R16) - recorded as an accepted limitation
 - [Phase 25]: 25-02: `STATE.md` is a mirror SOURCE, so completing a plan re-renders `tools/check/controls/_good/tree/.planning/STATE.md` in the metadata commit; the four `cmp`s are silent at HEAD and `_good/profile` stays green
+- [Phase 25]: 25-03: `if(EXISTS <path>)` is TRUE for a FIFO, so it proves nothing about readability; the only POSIX-safe pre-open test is `file(SIZE)` (a bare stat, 0 on a FIFO, no block) followed by one `sh -c 'test -f'` over the zero-size candidates, which is also false for a FIFO and true for an empty regular file. `cmake -E sha256sum` blocks on a FIFO and `if(IS_READABLE)` (3.29+) is TRUE for one, so both are refused
+- [Phase 25]: 25-03: a refusal that must be counted AND named needs two carriers on one classification -- `gate_stat(fifo-refused)` for the number on the pass line and one `message(STATUS ...)` per entry for the name -- because a stat cannot carry a path and a message cannot carry a total; `rights-joined` beside it is the liveness limb, since a reader that refuses everything drives it to 0
+- [Phase 25]: 25-03: a PASS-branch selftest case's finding lives only in its temp dir, so a planted value is unreachable from a committed artifact unless the case prints it; `sources-selftest-fifo-refused: fifo-refused=1 rights-joined=2` is that line, and it is deliberately `sources-selftest-` prefixed rather than a stat so `gate.sh`'s `^-- <step> pass ` token extraction cannot mistake it for one
+- [Phase 25]: 25-03: `sources.sh` had no timeout anywhere, so the two new cases run under `run_bounded` (background the command, arm a `sleep`+`kill -TERM` watchdog behind an `.armed` marker, poll bounded) -- `c-faults.sh`'s shape and lesson 10's arming rule. A regression in the bounded read is now a named refusal in 20 s instead of a hung gate whose only backstop is CI's `timeout-minutes`
+- [Phase 25]: 25-03: `source-ledger-fifo-unclassified: data/rights (sh rc <n>)` is deliberately INFORMATIONAL and unregistered (an I7 deviation, recorded): a third selftest case plus a third registry row would move the phase's declared `sources-selftest=57/57` and `lines=445`. It names the CAUSE; the refusal stays on the registered `source-ledger-rights-not-clearable`, which every unclassified candidate slug draws
 
 - [v0.5.0 close]: the audit's M-01 was a real close blocker, not a rounding difference --- four hosted runs were missing from `.planning/ci-runs.tsv` (`46026555910`, `46026960695`, `46195293244`, `46195570451`). Completed from their own ids, the last-five window is `cpu_s` **387** / `build_s` **35** / `gate_s` **120** and Phase 24 is `discharged-within-allowance` (387 --- 388 + 0.365); with only the two newest rows it would have been 424 and `reprice`. The window is arithmetic over the file and the word is path-dependent, which is why an incomplete ledger is a blocker.
 - [v0.5.0 close]: the audit's M-02 was real too --- `ROADMAP.md` carried two stale `24 --- 0/3 Pending` rows and an "in execution" block that plan 24-03 had recorded as "reconciled". Both tables and both prose blocks now read all four phases `Complete` on 2026-11-28, and the reconciliation is checked by reading the rows rather than by grepping for one stale phrase.
@@ -979,8 +991,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T08:00:51.000Z
-Stopped at: Completed 25-02-PLAN.md --- plan 25-03 (F-12's bounded reader and the phase exit) is next
+Last session: 2026-11-29T09:05:00.000Z
+Stopped at: Completed 25-03-PLAN.md --- all three plans of phase 25 are complete; the phase exit (both shells, the container gate, the invariant sweep) is the orchestrator's run
 Resume file: None
 
 The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
