@@ -35,7 +35,32 @@
 #   no pin / differed (printed <k>, expected <n>).
 # Stats: records=<n> fields=<n> unknown-fields=<n> <class segment> discharge-rows=<n>
 #   discharge-resolved=<r>/<g> debt-sources=<n> debt-rows=<n> profile-selftest=<ok>/<total>
+#   covered=<n>/4 live=<n> measured=<n> differed=<k> unmeasured=<n> canary=<state>
 #   class-vocab=<n> deferral-vocab=<n> applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>.
+# The six Phase 27 exit tokens (plan 27-04, TOOL-11's gate half, I14, C6/D-75, W11) sit BETWEEN
+# `profile-selftest=` and the frozen `class-vocab=` suffix, in exactly the order `covered live measured
+# differed unmeasured canary`, and each has ONE named source (T-27-22, lesson 32):
+#   covered    the variant limb's own two-substrate figure -- the four base includes' `*_PROFILE_COUNT`
+#              macros against the base root's `data/profiles/*.json` glob when the manifest declares
+#              the canary `not-run` (the shipped state, D-75), the probe's variant root when it says
+#              `run`. It is spliced, never recomputed here, and it can fail: a stale include reads
+#              3/4 or 0/4 and refuses before this line is printed.
+#   live       the count pin in data/expected/profile-live-count.ids, recomputed in limb (d) in BOTH
+#              declared states. Never a literal and never the probe's runtime value.
+#   measured   the `field` cells of the regular files under data/profiles/measurements/ that appear in
+#              the measurable set the profile-dependents kind derived ($tmp/measurable.ids).
+#   differed   the falsifier's own `differed` (tools/check/profile-predictions.cmake), spliced and not
+#              recomputed: limb (e) has already compared it to the deviation pin in both directions.
+#   unmeasured the complement of `measured` in that same set, so `measured + unmeasured = measurable`
+#              closes arithmetically on the line and `measured` cannot restate `compared`.
+#   canary     the manifest's DECLARED state itself (`run` / `not-run` / `none`) -- the one token that
+#              says out loud whether the gate regenerated a variant table (T-27-28). `canary-live=`,
+#              the probe's runtime row, is printed by the variant limb's own line and is
+#              `not-asserted` in the `not-run` state: two sources for two different questions, and
+#              neither is ever the other.
+# The I14 sentence is printed on its OWN line immediately before the pass line (`-- profile-measured`),
+# never merged into it, because it is a statement about what the gate does NOT read and a reader must
+# meet it on every run rather than in a record.
 # The variant limb prints its own line rather than splicing the pass line, because its figures are a
 # per-run MEASUREMENT (I14) and plan 27-04 owns the exit tokens. Its two shapes are
 #   -- profile-variant not-asserted canary=<variant-id> (not run: <reason>) covered=<n>/4   (declared)
@@ -538,6 +563,92 @@ else
     printf -- '-- FAIL profile-deviations-stale: differed (printed %s, expected %s)\n' \
       "$pdiffered" "$pv_dev_rows"
     rc=1
+  fi
+fi
+
+# ---- the measured limb (plan 27-04, I14, TOOL-11's gate half, W11, W21) ------------------------
+# The exit splices SIX figures. Four are the VARIANT limb's own exports -- never re-derived here and
+# never a literal, because each answers a question this limb has no business re-asking (T-27-22):
+# `covered` is the two-substrate figure computed in the tree's DECLARED state, `live` is the count pin
+# limb (d) recomputes in BOTH states, `canary` is the manifest's DECLARED state itself (`run` /
+# `not-run` / `none`), and `canary-live` (the probe's runtime row, `not-asserted` in the `not-run`
+# state) travels on the variant limb's own line, never on this one. Two sources for two questions.
+x_covered=$pv_covered
+x_live=$pv_live
+x_canary=$pv_state
+[ -n "$x_covered" ] || rc=1
+[ -n "$x_live" ] || rc=1
+[ -n "$x_canary" ] || rc=1
+
+# `measured` is a SET INTERSECTION and `unmeasured` its complement in the SAME set, both taken from
+# files: the measurable set the profile-dependents kind derived (the `field=<id> class=measurable`
+# lines, already on disk as $tmp/measurable.ids for the prediction limb -- ONE derivation, so the two
+# figures cannot drift), and the `field` cell of every regular file under data/profiles/measurements/.
+# `measured + unmeasured = measurable` closes on the line, which is what stops `measured=29` from being
+# a restatement of the falsifier's `compared=31`.
+x_measured=not-asserted
+x_unmeasured=not-asserted
+x_differed=not-asserted
+x_of=not-asserted
+if [ "$pstate" = closed ]; then
+  # The falsifier's own figure, spliced and never recomputed: limb (e) has already compared it to the
+  # deviation pin in BOTH directions, so a second comparison here would be a second mechanism for one
+  # question (W19/A10).
+  x_differed=${pdiffered:-}
+  [ -n "$x_differed" ] || { x_differed=not-asserted; rc=1; }
+  # `of=` is the profile kind's own `unknown-fields` figure -- the partition's denominator -- parsed and
+  # guarded above into $nunk. It is `not-asserted` in the declared-open state because an unclosed
+  # partition has no denominator to divide, and printing 48 there would assert a partition that did not
+  # close.
+  x_of=$nunk
+  x_msize=$(awk 'NF' "$tmp/measurable.ids" | sort -u | wc -l | tr -d ' ')
+  [ -n "$x_msize" ] || rc=1
+  x_mdir=data/profiles/measurements
+  : > "$tmp/measured.fields"
+  if [ ! -e "$ROOT/$x_mdir" ]; then
+    # No measurement directory is ZERO measured rows, not a refusal: the toy tree and every scratch
+    # tree carrying no census is in exactly this state, and `unmeasured` then equals the whole
+    # measurable set -- a figure that says so out loud rather than a skip.
+    x_measured=0
+  elif [ ! -d "$ROOT/$x_mdir" ]; then
+    printf -- '-- FAIL profile-measured-directory: %s (not a directory)\n' "$x_mdir"
+    rc=1
+  else
+    for x_mf in "$ROOT/$x_mdir"/*; do
+      [ -e "$x_mf" ] || continue
+      if [ ! -f "$x_mf" ]; then
+        # W21: stat before open, and a non-regular entry is refused BY NAME and never counted.
+        printf -- '-- FAIL profile-measured-entry: %s (not a regular file)\n' "$x_mdir/${x_mf##*/}"
+        rc=1
+        continue
+      fi
+      x_field=$(sed -n 's/^[[:blank:]]*"field":[[:blank:]]*"\([^"]*\)".*/\1/p' "$x_mf" | sed -n 1p)
+      if [ -z "$x_field" ]; then
+        printf -- '-- FAIL profile-measured-entry: %s (no field)\n' "$x_mdir/${x_mf##*/}"
+        rc=1
+        continue
+      fi
+      if grep -qxF -e "$x_field" "$tmp/measurable.ids"; then
+        printf '%s\n' "$x_field" >> "$tmp/measured.fields"
+      else
+        # Counted by NEITHER figure (T-27-20): the complement is taken in the measurable set, so a row
+        # for a field the classification does not call measurable can only be an orphan -- printed, so
+        # it is visible, and never folded into `measured` to make the arithmetic look closed.
+        printf -- '-- profile-measured-extra: %s (not in the measurable set)\n' "$x_field"
+      fi
+    done
+    x_measured=$(sort -u "$tmp/measured.fields" | awk 'NF' | wc -l | tr -d ' ')
+    [ -n "$x_measured" ] || rc=1
+  fi
+  if [ -n "$x_measured" ] && [ -n "$x_msize" ]; then
+    if [ "$x_measured" -gt "$x_msize" ]; then
+      # A complement cannot be negative, and a `measured` larger than the set it is a subset of is a
+      # defect by name rather than an arithmetic accident printed as a figure.
+      printf -- '-- FAIL profile-measured-exceeds: %s/%s\n' "$x_measured" "$x_msize"
+      rc=1
+    else
+      x_unmeasured=$((x_msize - x_measured))
+    fi
   fi
 fi
 
@@ -1493,13 +1604,23 @@ if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ]; then
 fi
 
 [ "$rc" -eq 0 ] || exit 1
+# THE I14 LINE, printed on its OWN line immediately before the pass line and never merged into it: the
+# measurement is PRINTED, never implied (I14). `rows-taken-once-and-pinned` is the sentence's first
+# half and `no-generated-variant-table-reread` is the half D-75 forces -- the gate reads NO generated
+# variant table, so a later generator, value or range change can make a committed row false and the
+# gate will not notice. That is stated on every run's output, not only in a phase record.
+printf -- '-- profile-measured measured=%s unmeasured=%s of=%s rows-taken-once-and-pinned no-generated-variant-table-reread canary=%s\n' \
+  "$x_measured" "$x_unmeasured" "$x_of" "$x_canary"
 # ONE printf, so the merged line is a single byte string: frozen prefix, discharge middle, the
-# selftest count, vocabulary suffix. The order is the header's # Stats: line, and it is not reordered
-# here. A child run (depth >= 1) reports `0/0` for the reason the guard above states.
+# selftest count, the six Phase 27 exit tokens, vocabulary suffix. The order is the header's # Stats:
+# line, and it is not reordered here. A child run (depth >= 1) reports `0/0` for the reason the guard
+# above states.
 if [ "${PROFILE_SELFTEST_DEPTH:-0}" -ge 1 ]; then
   stline='profile-selftest=0/0'
 else
   stline="profile-selftest=$st_ok/$st_total"
 fi
-printf -- '-- profile pass %s %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s %s class-vocab=%s deferral-vocab=%s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
-  "$kstats" "$clsseg" "$drows" "$dres" "$dsrc" "$drow" "$stline" "$cls" "$def" "$app" "$dis" "$den"
+printf -- '-- profile pass %s %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s %s covered=%s live=%s measured=%s differed=%s unmeasured=%s canary=%s class-vocab=%s deferral-vocab=%s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
+  "$kstats" "$clsseg" "$drows" "$dres" "$dsrc" "$drow" "$stline" \
+  "$x_covered" "$x_live" "$x_measured" "$x_differed" "$x_unmeasured" "$x_canary" \
+  "$cls" "$def" "$app" "$dis" "$den"
