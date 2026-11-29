@@ -7,7 +7,5 @@
   ],
   "observable": ".line_sample_lag_cycles",
   "observable_expected": "line_sample_lag_cycles=2",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

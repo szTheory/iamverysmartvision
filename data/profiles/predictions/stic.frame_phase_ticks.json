@@ -6,7 +6,5 @@
   ],
   "observable": ".frame_phase_ticks",
   "observable_expected": "frame_phase_ticks=1",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

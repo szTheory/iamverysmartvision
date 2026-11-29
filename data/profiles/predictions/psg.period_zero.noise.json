@@ -6,7 +6,5 @@
   ],
   "observable": ".period_zero_noise",
   "observable_expected": "period_zero_noise=31",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

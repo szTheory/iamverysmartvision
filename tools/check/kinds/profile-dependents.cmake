@@ -42,6 +42,19 @@
 #     W18.2, W23) is blank, or holds neither a word of the CLOSED deferral vocabulary
 #     (data/expected/profile-deferral.ids) nor the sentinel `none`. The sentinel is compared
 #     literally and is a legal recorded answer, never a blank: a row that deferred nothing says so.
+#     A `generator-unread` row carries `reason=none` or nothing at all: the shape
+#     `<row>/<word> (inert row)` refuses a reason that names a mechanism on a row whose own evidence
+#     says no generator reads the field (26-REVIEW.md M-3).
+#   profile-dependents-field: <row>/<field>   the REQUIRED `field` cell is absent, is not a string, or
+#     is not the row's own `id`. The column existed and was read by nothing, so a row could classify
+#     one field and point at another (26-REVIEW.md L-5, closed by the set limbs below).
+#   profile-dependents-field-unknown: <id>   a ledger id that is not a member of
+#     data/expected/profile-fields.ids, the profile record's own field paths. A ledger id in no
+#     inventory classifies a field the tree does not have (26-REVIEW.md H-2).
+#   profile-dependents-class-unjoined: <ledger>/<unknown>   the ledger's id SET is not the profile
+#     record's `unknown-default-chosen` id set. The two figures are the SET SIZES, so a same-size
+#     substitution still reads as the mismatch it is; the comparison itself is list equality of two
+#     sorted sets, never a count (H-2).
 #   profile-classes-count-inventory-missing: <path>   the class count pin is absent or holds no row
 #     (plan 26-01, T-26-02): an absent pin must never read as agreement.
 #   profile-classes-count-missing: <token>            the pin names no such token.
@@ -79,9 +92,19 @@
 # Stats: consulted=<n>/<rows>, the rows whose cells were examined against the rows read; then
 #   classified=<n> inert-gated=<n> inert-adjudicated=<n> policy-refused=<n> measurable=<n>
 #   deferred=<n> partition=<sum>/<rows> inert-keys=<n> policy-rows=<ok>/<rows> inert-reads=<n>.
+#   A STATUS twin `profile-dependents-field-set=<ledger>/<unknown>` carries the set sizes the step
+#   splices as `class-join=`; it is a STATUS line and not a gate_stat so the pass line's token set
+#   does not move.
 #   `policy-rows` prints BESIDE `inert-keys` so a limb that checked nothing cannot read as agreement
 #   (the consulted-count idiom, applied to the policy set), and `inert-reads` prints beside
 #   `inert-keys` so a scanner that read no file cannot read as zero reads.
+#   WHAT `inert-reads` COVERS, stated rather than implied (26-REVIEW.md L-2): it scans FOUR of this
+#   tree's seven `cmake/Ivs*Table.cmake` generators -- `IvsMemmapTable`, `IvsPsgTable`, `IvsSticTable`
+#   and `IvsCtrlTable` -- because those are the four that take the profile record as parameters and
+#   the four the mutation probe re-ran; the other three do not read the record's fields at all. The
+#   figure counts HITS, so `inert-reads=0` reads the same whether four files were scanned clean or
+#   the scan was skipped; the real guards for that are `inert-keys` (a closed ledger with no inert row
+#   is refused) and `profile-dependents-inert-source` (a missing generator is refused by name).
 #   The class figures are derived per row from `applies` + `reason` + `discharge` and printed per row
 #   as `field=<id> class=<word>`, so a row cannot state a class that contradicts its own evidence
 #   (T-26-01). The printed stat is named `inert-keys` because it counts the ledger's own inert ROWS;
@@ -282,6 +305,28 @@ endfunction()
 
 function(hook_record id rec)
   gate_incr(pd-rows)
+  # The row's OWN identity, collected here so the set limbs in hook_finish compare the ledger's id SET
+  # and never a count (H-2 in 26-REVIEW.md: two same-size sets used to pass every figure). The `field`
+  # column is REQUIRED and was read by nothing; it is compared to `id` below, which is the only reason
+  # a second copy of the identity is defensible.
+  get_property(pd_row_ids GLOBAL PROPERTY PD_ROW_IDS)
+  list(APPEND pd_row_ids "${id}")
+  set_property(GLOBAL PROPERTY PD_ROW_IDS "${pd_row_ids}")
+  # The `field` cell must BE the row's id. A row that names a different field classifies one field and
+  # points at another, and the two joins below would compare the wrong one of them.
+  json_type(pdt "${rec}" field)
+  if(NOT pdt STREQUAL "STRING")
+    gate_fail(profile-dependents-field "${id}/<not a string>")
+    gate_incr(pd-consulted)
+    return()
+  endif()
+  string(JSON pd_fld GET "${rec}" field)
+  string(STRIP "${pd_fld}" pd_fld)
+  if(NOT pd_fld STREQUAL id)
+    gate_fail(profile-dependents-field "${id}/${pd_fld}")
+    gate_incr(pd-consulted)
+    return()
+  endif()
   # W18.1's first refusal: a digest in any cell but the frozen prediction's own sha256 column. The
   # exemption is positional AND named: only the record's top-level `sha256` member is skipped, and
   # every other cell -- string, number, boolean, nested object, array, or key NAME -- is walked.
@@ -358,6 +403,19 @@ function(hook_record id rec)
   pd_deferral_words(def_words)
   if(rsn STREQUAL "" OR (NOT "${rsn}" IN_LIST def_words AND NOT rsn STREQUAL "none"))
     gate_fail(profile-dependents-reason "${id}/${rsn}")
+    gate_incr(pd-consulted)
+    return()
+  endif()
+  # A `generator-unread` row says NO generator reads the field, so a reason that names a mechanism
+  # contradicts the row's own evidence. The derivation below used to DISCARD the cell for that
+  # branch, so a row could hold `reason=policy-refused` ("a closed set refuses every alternate
+  # value") and still classify `inert-gated` with no pointer required and no count moved -- measured
+  # in 26-REVIEW.md M-3. `owner-hard-stop` was the sharpest case: an owner stop silently became "a
+  # gate discharges it". Refused here BY NAME, in the derivation's own branch, so the cell is
+  # load-bearing rather than decorative. The five inert-gated rows and the one inert-adjudicated row
+  # all carry `reason=none`, so this refusal costs no data change.
+  if(ap STREQUAL "generator-unread" AND NOT rsn STREQUAL "none")
+    gate_fail(profile-dependents-reason "${id}/${rsn} (inert row)")
     gate_incr(pd-consulted)
     return()
   endif()
@@ -466,14 +524,20 @@ function(hook_record id rec)
     endif()
     math(EXPR pd_idx "${pd_line} - 1")
     list(GET pd_lines ${pd_idx} pd_src)
-    if(NOT pd_src MATCHES "(mm_fail|pt_fail|st_fail|ct_fail)[ \t]*\\("
-       AND NOT pd_src MATCHES "st_policy[ \t]*\\(")
+    if(NOT pd_src MATCHES "(mm_fail|pt_fail|st_fail|ct_fail|st_policy)[ \t]*\\(")
       gate_fail(profile-dependents-policy "${id}/${pd_ptr} (no refusal call)")
       gate_incr(pd-consulted)
       return()
     endif()
-    string(FIND "${pd_src}" "${pd_tok}" pd_tokpos)
-    if(pd_tokpos LESS 0)
+    # BOTH halves on the ONE named line (26-REVIEW.md M-4): a refusal call, and the row's exact value
+    # token INSIDE it -- either as a quoted literal (`"latch"`, `'held-0'`, the `st_policy(` shape) or
+    # as the word the message says the value is not (`is not zero`, `is not 0`). Those are the two
+    # spellings all 13 pointers use. A bare substring ANYWHERE on the line was satisfied by unrelated
+    # lines for short tokens: measured on the real tree, `psg.clock_phase_ticks` (value `0`) had 17
+    # interchangeable lines in its own file and a repoint at
+    # `pt_fail("value must be an object {\"polarity\": 0, ...")` still printed `policy-rows=13/13`.
+    # The delimited forms leave each row exactly one line, so the line number is bound to the field.
+    if(NOT pd_src MATCHES "(mm_fail|pt_fail|st_fail|ct_fail|st_policy)[ \t]*\\([^)]*([\"']${pd_tok}[\"']|is not ${pd_tok}([^A-Za-z0-9_-]|$))")
       gate_fail(profile-dependents-policy "${id}/${pd_ptr} (value ${pd_tok})")
       gate_incr(pd-consulted)
       return()
@@ -559,8 +623,11 @@ function(hook_finish)
       endif()
     endforeach()
     # A token the pin omits is refused by name, so a deleted line cannot silence a figure.
+    # `predicted` is in this list because a DELETED line silenced the comparison the step owns
+    # (26-REVIEW.md M-2: `grep -v '^predicted '` left `predicted=29` compared to nothing). A token the
+    # pin omits is refused by name, so a deleted line cannot silence a figure.
     foreach(need rows classified inert-gated inert-adjudicated policy-refused measurable
-                 deferred measurable-floor)
+                 deferred predicted measurable-floor)
       set(found FALSE)
       foreach(e IN LISTS pd_pin)
         string(FIND "${e}" "=" eq)
@@ -587,6 +654,73 @@ function(hook_finish)
   # The measurable floor: a ledger that deferred everything must not close its own arithmetic.
   if(NOT pd_floor STREQUAL "" AND pd_nm LESS pd_floor)
     gate_fail(profile-dependents-measurable-floor "${pd_nm}/${pd_floor}")
+  endif()
+
+  # ---- the field SET (H-2 in 26-REVIEW.md) ----------------------------------------------------
+  # `partition=48/48` and `class-join=48/48` were COUNT joins: replacing one real ledger id with an id
+  # in no inventory -- a field rename whose ledger follow-up was missed, edited in the ledger AND in
+  # data/expected/profile-dependents.ids -- kept every figure green (measured: `board_revision` ->
+  # `bogus.not_a_field` printed `classified=48 partition=48/48 class-join=48/48` at rc 0). Both joins
+  # are SET comparisons here, and the `field` column (required, read by nothing before this) is
+  # compared to `id` in hook_record, so the identity is cross-checked rather than duplicated.
+  #   (a) membership: every ledger id must be a member of data/expected/profile-fields.ids, the
+  #       profile record's own 155 field paths -- refused BY NAME;
+  #   (b) equality: the ledger's id set must equal the profile record's `unknown-default-chosen` id
+  #       set, the 48 the class claim is about. The figure printed is the two SET SIZES, so a
+  #       same-size substitution still reads as the mismatch it is.
+  if(pd_closed)
+    set(pd_members "")
+    if(EXISTS "${ROOT}/data/expected/profile-fields.ids")
+      file(READ "${ROOT}/data/expected/profile-fields.ids" pd_ftxt)
+      gate_lines(pd_flines "${pd_ftxt}")
+      foreach(l IN LISTS pd_flines)
+        gate_unprotect(l "${l}")
+        string(STRIP "${l}" l)
+        if(NOT l STREQUAL "" AND NOT l MATCHES "^#")
+          list(APPEND pd_members "${l}")
+        endif()
+      endforeach()
+    endif()
+    get_property(pd_ids GLOBAL PROPERTY PD_ROW_IDS)
+    if(pd_ids STREQUAL "")
+      set(pd_ids "")
+    endif()
+    # The record's unknown-tagged ids, read from the record itself: a second hand-written inventory
+    # would be the very shape this limb exists to replace.
+    set(pd_unknown "")
+    file(GLOB pd_recs "${ROOT}/data/profiles/*.json")
+    foreach(pd_rf IN LISTS pd_recs)
+      file(READ "${pd_rf}" pd_rjs)
+      string(JSON pd_fobj ERROR_VARIABLE pd_ferr GET "${pd_rjs}" fields)
+      if(pd_ferr)
+        continue()
+      endif()
+      json_members(pd_fnames "${pd_fobj}")
+      foreach(pd_fn IN LISTS pd_fnames)
+        string(JSON pd_tag ERROR_VARIABLE pd_terr GET "${pd_fobj}" "${pd_fn}" tag)
+        if(NOT pd_terr AND pd_tag STREQUAL "unknown-default-chosen")
+          list(APPEND pd_unknown "${pd_fn}")
+        endif()
+      endforeach()
+    endforeach()
+    foreach(pd_i IN LISTS pd_ids)
+      list(FIND pd_members "${pd_i}" pd_mi)
+      if(pd_mi LESS 0)
+        gate_fail(profile-dependents-field-unknown "${pd_i}")
+      endif()
+    endforeach()
+    list(LENGTH pd_ids pd_nids)
+    list(LENGTH pd_unknown pd_nunk)
+    list(SORT pd_ids)
+    list(SORT pd_unknown)
+    if(NOT "${pd_ids}" STREQUAL "${pd_unknown}")
+      gate_fail(profile-dependents-class-unjoined "${pd_nids}/${pd_nunk}")
+    endif()
+    # Printed (not a gate_stat) so the pass line's token set does not move: the step reads this line
+    # and splices it as `class-join=`, which is where the figure has always been.
+    message(STATUS "profile-dependents-field-set=${pd_nids}/${pd_nunk}")
+  else()
+    message(STATUS "profile-dependents-field-set=not-asserted")
   endif()
   # The two closed-only limbs. `inert-keys` counts the ledger's own inert ROWS and the refusal that
   # reads it stays profile-dependents-inert-zero: one name for the figure, one for the rule. When the

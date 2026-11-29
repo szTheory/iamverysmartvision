@@ -8,7 +8,5 @@
   ],
   "observable": ".power_on_display_latch",
   "observable_expected": "power_on_display_latch=1",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

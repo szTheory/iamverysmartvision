@@ -6,7 +6,5 @@
   ],
   "observable": ".bus_count",
   "observable_expected": "bus_count=12",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

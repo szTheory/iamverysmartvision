@@ -101,6 +101,7 @@ fi
 # parsed and guarded but NOT spliced -- its `consulted=` figure is informational only (LO-04).
 kstats=
 pstats=
+pd_field_set=
 dstats=
 dline=
 : > "$tmp/measurable.ids"
@@ -150,6 +151,10 @@ for kind in profile profile-dependents profile-discharge; do
       # ONE derivation feeds the prediction pin limb, so the required set can never be a second list
       # that drifts from the classification. Empty when the ledger has no measurable row.
       printf '%s\n' "$out" | sed -n 's/^-- field=\(.*\) class=measurable$/\1/p' > "$tmp/measurable.ids"
+      # The join's SET sizes, read from the kind's own STATUS twin (26-REVIEW.md H-2). The kind owns
+      # the comparison (ledger id set == the profile record's unknown-tagged id set, by list equality)
+      # and prints the two set sizes; this step only splices them where the count used to be.
+      pd_field_set=$(printf '%s\n' "$out" | sed -n 's/^-- profile-dependents-field-set=//p')
       ;;
     profile-discharge)
       dstats=$s
@@ -235,7 +240,13 @@ if [ "$pstate" = closed ]; then
   # must carry the same figure or the two have diverged.
   pin_pred=$(awk '!/^#/ && NF && $1 == "predicted" { print $2; exit }' \
     "$ROOT/data/expected/profile-classes-count.ids" 2> /dev/null)
-  if [ -n "$pin_pred" ] && [ "$predicted" != "$pin_pred" ]; then
+  # An ABSENT pin figure is a refusal, not a skip (26-REVIEW.md M-2): `grep -v '^predicted '` on the
+  # pin used to silence this comparison while `predicted=29` still printed. The kind's required-token
+  # list names `predicted` too, so both halves refuse a deleted line by name.
+  if [ -z "$pin_pred" ]; then
+    printf -- '-- FAIL profile-classes-count-missing: predicted\n'
+    rc=1
+  elif [ "$predicted" != "$pin_pred" ]; then
     printf -- '-- FAIL profile-classes-count-stale: predicted (printed %s, expected %s)\n' \
       "$predicted" "$pin_pred"
     rc=1
@@ -249,14 +260,14 @@ else
   # The join: two counters from TWO files (the ledger's classification and the profile record's own
   # unknown-tag count), so the denominator has a different source from the numerator. Asserted only
   # when the partition closed; otherwise the skip is printed by name.
-  ncls=$(printf '%s\n' "$clsseg" | sed -n 's/^classified=\([0-9][0-9]*\).*/\1/p')
-  [ -n "$ncls" ] || rc=1
-  if [ "$pstate" = closed ] && [ -n "$ncls" ]; then
-    if [ -n "$nunk" ] && [ "$ncls" != "$nunk" ]; then
-      printf -- '-- FAIL profile-dependents-class-unjoined: %s/%s\n' "$ncls" "$nunk"
-      rc=1
-    fi
-    clsseg="$clsseg class-join=$ncls/$nunk"
+  # The join is a SET comparison and the kind owns it (26-REVIEW.md H-2): `classified` against
+  # `unknown-fields` was a COUNT join, so a same-size substitution of a ledger id -- a field rename
+  # whose ledger follow-up was missed -- stayed green. The kind compares the ledger's id set to the
+  # profile record's `unknown-default-chosen` id set by list equality and prints the two SET SIZES;
+  # this token carries that figure. `nunk` above stays parsed and guarded so a renamed profile-kind
+  # stat is still a failure rather than an empty comparison.
+  if [ "$pstate" = closed ] && [ -n "$pd_field_set" ]; then
+    clsseg="$clsseg class-join=$pd_field_set"
   else
     clsseg="$clsseg class-join=not-asserted"
   fi
@@ -294,6 +305,30 @@ _pd_row() {
   fi
 }
 
+# _pd_fields <id>...: rewrite the scratch profile record's `fields` object AND
+# data/expected/profile-fields.ids to exactly these ids, all tagged `unknown-default-chosen`. The
+# kind's set limbs (26-REVIEW.md H-2) compare the ledger's id set to the record's unknown-tagged set
+# and to the field inventory, so a fixture whose ledger names ids the record does not hold would be
+# refused for a tree the case did not mean to build. The writer keeps the two files in step, exactly
+# as the real tree keeps them.
+_pd_fields() {
+  : > "$_t/data/expected/profile-fields.ids"
+  {
+    printf '{\n  "schema_version": 1,\n  "id": "selftest-profile",\n'
+    printf '  "selected_by": "D3, a delegated decision recorded in the Decision Register",\n'
+    printf '  "note": "Selftest profile fixture.",\n  "fields": {\n'
+    _pf_i=0
+    for _pf in "$@"; do
+      [ "$_pf_i" -gt 0 ] && printf ',\n'
+      printf '    "%s": {\n      "value": "Example %s",\n      "tag": "unknown-default-chosen",\n      "cite": "none: no primary document pins this field (D3)",\n      "conflict": null,\n      "resolving_evidence": "pending: a primary document for this field",\n      "revisit_trigger": "when a primary document for the field is available",\n      "decision": null\n    }' \
+        "$_pf" "$_pf"
+      printf '%s\n' "$_pf" >> "$_t/data/expected/profile-fields.ids"
+      _pf_i=$((_pf_i + 1))
+    done
+    printf '\n  }\n}\n'
+  } > "$_t/data/profiles/intv-2609-ntsc-family-p1.json"
+}
+
 # _pd_ledger <reason> [<evidence>] [<applies>]: ONE profile-dependents row and the open pin flipped
 # to `rows 1`. The flip is part of the writer because a row under a `rows 0` pin is
 # profile-dependents-open-stale and the kind is never dispatched -- a case that wrote only the record
@@ -303,6 +338,7 @@ _pd_row() {
 _pd_ledger() {
   _pd_ev=${2:-"the selftest row states this tree's state"}
   _pd_ap=${3:-generator-read}
+  _pd_fields model
   printf 'model\n' > "$_t/data/expected/profile-dependents.ids"
   printf 'rows 1\n' > "$_t/data/expected/profile-dependents-open.ids"
   cat > "$_t/data/profile-dependents.json" <<JSON
@@ -322,6 +358,7 @@ JSON
 # flipped to `rows 2`. This is the only closed fixture that closes partition=2/2 WITHOUT firing
 # profile-dependents-inert-zero, so it is the one every pass-branch case uses.
 _pd_ledger_inert() {
+  _pd_fields model other
   printf 'model\nother\n' > "$_t/data/expected/profile-dependents.ids"
   printf 'rows 2\n' > "$_t/data/expected/profile-dependents-open.ids"
   cat > "$_t/data/profile-dependents.json" <<'JSON'
@@ -345,6 +382,14 @@ JSON
 # three shapes; the inert row is not needed there because that case is a REFUSAL case, so
 # profile-dependents-inert-zero firing beside it is the honest consequence and not a second finding.
 _pd_ledger_multi() {
+  _pm_fids=
+  _pm_j=1
+  while [ "$_pm_j" -le "$1" ]; do
+    _pm_fids="$_pm_fids m$_pm_j"
+    _pm_j=$((_pm_j + 1))
+  done
+  # shellcheck disable=SC2086
+  _pd_fields $_pm_fids zz
   : > "$_t/data/expected/profile-dependents.ids"
   _pm_i=1
   {
@@ -372,6 +417,13 @@ _pd_ledger_multi() {
 _pd_prediction() {
   mkdir -p "$_t/data/profiles/predictions"
   _pmem=${4:-.moved}
+  # The `-` dependent id is the sentinel the falsifier joins on, and its legal declaration is the
+  # STRING token `none-predicted`, never a one-element list (26-REVIEW.md H-1).
+  if [ "$2" = "-" ]; then
+    _pd_dep='"none-predicted"'
+  else
+    _pd_dep="[\"$2\"]"
+  fi
   cat > "$_t/data/profiles/predictions/$1.json" <<JSON
 {
   "field": "$1",
@@ -379,7 +431,7 @@ _pd_prediction() {
   "generated_member": ["ivs_stic_params.inc $_pmem"],
   "observable": ".moved",
   "observable_expected": "$3",
-  "dependents": ["$2"]
+  "dependents": $_pd_dep
 }
 JSON
 }
@@ -591,7 +643,7 @@ none the-word-that-names-a-debt-id-and-a-reversal
 IDS
   cat > "$_t/data/expected/profile-classes.ids" <<'IDS'
 # The classification vocabulary (selftest fixture): the five words the derivation can yield.
-inert-gated a-generator-refuses-any-alternate-value
+inert-gated no-generator-reads-the-field-and-a-gate-proves-it-inert
 inert-adjudicated a-mechanism-cannot-decide-the-field-so-a-dated-adjudication-does
 policy-refused the-generator-compares-the-value-against-a-closed-set-and-refuses-any-other-member
 measurable the-value-is-accepted-and-moves-a-designated-initializer-member
@@ -745,13 +797,16 @@ MD
       # The pin declares zero rows and the record holds one. The row is a valid one, so the kind
       # PASSES and the comparison the step owns is the only thing that can refuse: that branch
       # suppresses the kind, which is why this token cannot share a control with the kind's own.
-      printf 'd-1\n' > "$_t/data/expected/profile-dependents.ids"
+      # The record's unknown set is rewritten to this ledger's ONE id so the kind's set limb (H-2)
+      # cannot be what refuses: this case exists to reach the step's own open-stale comparison.
+      _pd_fields model
+      printf 'model\n' > "$_t/data/expected/profile-dependents.ids"
       cat > "$_t/data/profile-dependents.json" <<'JSON'
 {
   "schema_version": "1",
   "note": "Selftest dependents fixture.",
   "dependents": [
-    { "id": "d-1", "field": "model", "applies": "generator-unread", "discharge": "gate",
+    { "id": "model", "field": "model", "applies": "generator-unread", "discharge": "gate",
       "reason": "none", "evidence": "not-applicable: generator-unread",
       "note": "Selftest fixture row." }
   ]
@@ -1058,6 +1113,23 @@ if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ]; then
         rc=1
       fi
     done < "$tmp/selftest.names"
+  fi
+  # The inventory's own count, PINNED (26-REVIEW.md M-5). The denominator used to be whatever the
+  # file happened to hold, so deleting a case -- including W19's liveness half,
+  # `predictions-differ-zero` -- left `profile-selftest=24/24` green. The pin file is
+  # data/expected/profile-selftests-count.ids in the important-gates-count.ids shape; an ABSENT pin
+  # is a refusal by name, and a deleted or added case is `-stale`. Read only at depth 0: a child run
+  # executes no case and reports `0/0` by design.
+  _pin_tot=$(awk '!/^#/ && NF && $1 == "selftests" { print $2; exit }' \
+    "$ROOT/data/expected/profile-selftests-count.ids" 2> /dev/null)
+  if [ -z "$_pin_tot" ]; then
+    printf -- '-- FAIL profile-selftest-count-inventory-missing: %s\n' \
+      data/expected/profile-selftests-count.ids
+    rc=1
+  elif [ "$st_total" != "$_pin_tot" ]; then
+    printf -- '-- FAIL profile-selftest-count-stale: selftests (printed %s, expected %s)\n' \
+      "$st_total" "$_pin_tot"
+    rc=1
   fi
 fi
 

@@ -8,7 +8,5 @@
   ],
   "observable": "stic14_record.fill",
   "observable_expected": "stic14_record.fill=$0000",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }

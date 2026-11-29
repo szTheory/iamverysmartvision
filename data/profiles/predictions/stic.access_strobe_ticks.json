@@ -6,7 +6,5 @@
   ],
   "observable": ".access_strobe_ticks",
   "observable_expected": "access_strobe_ticks=1",
-  "dependents": [
-    "none-predicted"
-  ]
+  "dependents": "none-predicted"
 }
