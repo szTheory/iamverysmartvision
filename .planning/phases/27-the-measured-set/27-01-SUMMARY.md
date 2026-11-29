@@ -359,3 +359,35 @@ claims=29 provisional=28   # no phase of v0.6.0 can mint: no tag moves, no sourc
 
 A variant table is a build artifact and a probe read is an observation of this tree against itself:
 tier **none** (W14'.2). No claim was minted and no tag, value, digest, snapshot literal or golden moved.
+
+---
+
+## Appended note (2026-11-30, D-75): the canary is not run in the gate — this SUMMARY's frozen lines stand
+
+**Nothing above is edited; this note supersedes one claim in it and one sentence in 27-CONTEXT.md.**
+`provides` above says the target is wired "inside if(IVS_FAULT_CONTROLS), not EXCLUDE_FROM_ALL", and
+`key-decisions` records that the canary's measured 4.12 hosted cpu-s exceeds the 1.94 of room the 5.6
+ceiling leaves and that the keep-or-drop decision was escalated rather than taken unilaterally. **That
+decision has since been taken (Delegated decision D-75, `PROJECT.md`): C6's debt row is accepted.**
+
+    canary: not run: measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves, with no lever in L1-L6 remaining
+
+What changes from this point, recorded where it is read rather than here alone:
+
+- `ivs_pv_probe_canary` and every target in its chain (`ivs_pv_canary_gen`, the four `ivs_pv_obj_*`
+  consumer objects, the executable) become `EXCLUDE_FROM_ALL`, so `cmake --build --preset dev` pays
+  0.00 for them and only `cmake --build --preset dev --target ivs_pv_probe_canary` builds the root and
+  the probe. Plan 27-02 Task 1 owns that edit.
+- `data/expected/profile-variant-canary.ids` gains a third column (`<field> <variant-id> <run|not-run>`)
+  and a `# reason:` line, committed `not-run`; `cmake/IvsProfileVariant.cmake` accepts two or three
+  tokens and ignores the state for generation. Plan 27-02 owns both.
+- The two in-step cases keep the run path's refusals live by planting their own `run` manifest.
+- Phase 27 prices at `0.93 + 0.13 = 1.06` and the milestone at `2.590 + 1.06 + 0.14 = 3.79` under 5.6
+  (1.81 of room), which also meets C5's ≤ 4.55 condition for restoring Phase 28 — a separate close
+  decision, not this note.
+
+Unchanged and still true of this plan's work: the probe, `cmake/IvsProfileVariant.cmake`, the committed
+name→read mapping, the two-substrate `covered` and `live` readings, the canary's measured 4.12, and the
+release preset's own proof of absence. The reversal that would re-open D-75 is a measured canary build
+delta ≤ 1.94 hosted or an owner decision to raise the 5.6 ceiling; either is an appended note and never
+an edit of the frozen text.

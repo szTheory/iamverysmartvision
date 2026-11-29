@@ -183,3 +183,30 @@ committed with their raw probe output.
 - The 31 parked records-debt rows stay parked by name (R16, D-74).
 
 </deferred>
+
+## Appended note (2026-11-30, D-75): the canary is not run in the gate
+
+**No line above is edited; one decision above is superseded.** The decision "The canary is one
+variant, STIC family, built by `c-build` (not `EXCLUDE_FROM_ALL`, so `cmake --build --preset dev`
+builds it) and run from `steps/profile.sh`" is superseded by **D-75** (`PROJECT.md`, Delegated
+decisions; `.planning/research/v0.6.0-scoping-cost.md` §12). The canary measured **4.12 hosted
+cpu-s** end to end against the **1.94** of room the 5.6 ceiling leaves, and the pre-committed lever
+order L1–L6 is exhausted for a measured reason (the probe creates the machine by variant id, so the
+variant must be in the memmap registry: two generators before any compile, 2.50 hosted). C6's debt
+row is taken, never a pass:
+
+    canary: not run: measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves, with no lever in L1-L6 remaining
+
+What stands from the decisions above, unchanged: the probe, `cmake/IvsProfileVariant.cmake`, the
+committed name→read mapping, the two in-step cases (`variant-not-live`, `probe-member-absent`), the
+29-variant census as a throwaway local act with committed rows, `live` as a two-substrate table diff,
+`measured` as a field count, and an honest `unmeasured` that costs the title.
+
+What this note replaces: the target moves out of the default dev build (`EXCLUDE_FROM_ALL`, the whole
+chain), the manifest carries a declared state as a third column and this tree commits `not-run` with
+its reason, the step prints that state and refuses nothing for it, `covered=4/4` is read from the four
+real base includes against the base root's glob when the canary is not run, and the exit line carries
+`canary=not-run` beside the I14 sentence's second half — the gate no longer re-reads a generated
+variant table. Phase 27 prices at `0.93 + 0.13 = 1.06`; the milestone at `2.590 + 1.06 + 0.14 = 3.79`
+under 5.6. The reversal is D-75's: a measured canary build delta ≤ 1.94 hosted, or an owner decision
+to raise the 5.6 ceiling — an appended note, never an edit of the frozen text.
