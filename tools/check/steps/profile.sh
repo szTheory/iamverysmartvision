@@ -925,6 +925,30 @@ _pd_measopen() {
   printf 'rows %s\nuntil selftest\n' "$1" > "$_t/data/expected/profile-measurements-open.ids"
 }
 
+# _pv_base: predictions-differ-zero's tree -- a closed partition 2/2, one agreeing prediction and one
+# measurement -- so a case that adds ONE line adds exactly ONE refusal and the baseline itself is green.
+# The 27-REVIEW-FIX cases use it; the four earlier run-path cases keep their inline fixtures byte for
+# byte, so a helper refactor cannot quietly change a case that already passed.
+_pv_base() {
+  _pd_ledger_inert
+  _pd_classpin 2 2 1 1 0 0 1
+  _pd_prediction model d-1 X
+  _pd_pin model
+  _pd_measurement model d-1 X
+  _pd_measopen 1
+}
+
+# _pv_run_fixture <variant-id>: _pv_base plus a `run` manifest naming <variant-id>, its pinned live row
+# and its count pin -- and NO probe, so a case adds the probe only when it means to. The shipped tree
+# declares `not-run` (D-75), so every run-path refusal has to be reached from a planted manifest.
+_pv_run_fixture() {
+  _pv_base
+  printf 'model %s run\n# reason: selftest stand-in\n' "$1" \
+    > "$_t/data/expected/profile-variant-canary.ids"
+  printf 'model %s .moved 1\n' "$1" > "$_t/data/expected/profile-live.ids"
+  printf 'rows 1\nlive 1\n' > "$_t/data/expected/profile-live-count.ids"
+}
+
 # _pd_classpin <rows> <classified> <inert-gated> <measurable> <floor> [<policy-refused>] [<predicted>]: the scratch
 # class count pin, with inert-adjudicated, deferred and predicted at 0, so the baseline is consistent
 # by construction and only the figure a case names is wrong. The sixth argument is plan 26-02's: the
@@ -1745,6 +1769,61 @@ SH
 measured=1 differed=0'
       _forbid='profile-measured-entry
 profile-measured-extra' ;;
+    canary-missing)
+      # W21/W23 on the manifest path: absent evidence is refused BY NAME, never read as "no canary".
+      _pv_base
+      rm -f "$_t/data/expected/profile-variant-canary.ids"
+      _want='-- FAIL profile-variant-canary: data/expected/profile-variant-canary.ids (missing)' ;;
+    canary-not-regular)
+      # The other W21 shape: a directory where the manifest belongs.
+      _pv_base
+      rm -f "$_t/data/expected/profile-variant-canary.ids"
+      mkdir -p "$_t/data/expected/profile-variant-canary.ids"
+      _want='-- FAIL profile-variant-canary: data/expected/profile-variant-canary.ids (not a regular file)' ;;
+    canary-fields-two)
+      # W20.1's cap is ONE variant and the manifest is where it is enforced: two lines refuse.
+      _pv_base
+      printf 'model intv-selftest-variant-model run\nother intv-selftest-variant-other run\n' \
+        > "$_t/data/expected/profile-variant-canary.ids"
+      _want='-- FAIL profile-variant-canary: 2 fields (the canary is one)' ;;
+    canary-shape)
+      # A line that is not the three-column grammar, refused with the grammar in the token.
+      _pv_base
+      printf 'model\n' > "$_t/data/expected/profile-variant-canary.ids"
+      _want="-- FAIL profile-variant-canary: model (not '<field> <variant-id> <run|not-run>')" ;;
+    canary-reason-absent)
+      # C6's debt row must carry its reason: `not-run` without a `# reason:` line is refused, so the
+      # debt can never be a bare "not run".
+      _pv_base
+      printf 'model intv-selftest-variant-model not-run\n' \
+        > "$_t/data/expected/profile-variant-canary.ids"
+      _want='-- FAIL profile-variant-canary-reason: model (absent)' ;;
+    covered-include-missing)
+      # The declared-not-run branch reads the four REAL base includes; an absent one is refused by name
+      # and `covered` cannot be printed as agreement.
+      _pv_base
+      printf 'model intv-selftest-variant-model not-run\n# reason: selftest stand-in\n' \
+        > "$_t/data/expected/profile-variant-canary.ids"
+      _want='-- FAIL profile-variant-covered-include: build/dev/core/gen/ivs_profiles.inc (missing)' ;;
+    deviations-no-pin)
+      # An absent deviation pin is a refusal by name (W19/A10), never `rows 0`.
+      _pv_base
+      rm -f "$_t/data/expected/profile-deviations.ids"
+      _want='-- FAIL profile-deviations-stale: no pin' ;;
+    probe-absent)
+      # The run path's other half: a `run` manifest whose probe binary is absent is refused by name
+      # rather than skipped, so a declared run cannot silently do nothing.
+      _pv_run_fixture intv-selftest-variant-model
+      _want='-- FAIL profile-variant-not-live: intv-selftest-variant-model (probe absent)' ;;
+    canary-base)
+      # The DOTTED id the run branch's own comment warns about: `${vid%%-variant-*}` returns the id
+      # UNCHANGED when the separator is a dot, so a probe run on the variant as its own base would
+      # report `live=0` for the right answer for the wrong reason. Refused by name before the probe runs.
+      _pv_run_fixture intv.selftest.variant.model
+      mkdir -p "$_t/build/dev/tests"
+      printf '#!/bin/sh\nexit 0\n' > "$_t/build/dev/tests/ivs_pv_probe_canary"
+      chmod +x "$_t/build/dev/tests/ivs_pv_probe_canary"
+      _want='-- FAIL profile-variant-canary-base: intv.selftest.variant.model' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;

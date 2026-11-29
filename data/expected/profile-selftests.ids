@@ -138,3 +138,28 @@ canary-state-blank
 # document's field. A reader that regressed to `sed` refuses it, so the case cannot go vacuous.
 # selftests=33.
 measured-field-one-line
+# 27-REVIEW-FIX H-2, continued: nine more stand-ins, each ONE line beyond a shared base fixture
+# (`_pv_base` / `_pv_run_fixture` -- the clean predictions-differ-zero tree, so a case adds exactly the
+# refusal it names). With these, every REACHABLE refusal token of the variant and measured limbs has a
+# committed stand-in; what remains recorded as accepted debt in 27-REVIEW-FIX.md is the measured limb's
+# three unreachable-by-construction guards, which cannot be stood in without first reordering the limb
+# above the falsifier's own refusal.
+#   canary-missing             -> profile-variant-canary: <path> (missing)                 [W21/W23]
+#   canary-not-regular         -> profile-variant-canary: <path> (not a regular file)      [W21]
+#   canary-fields-two          -> profile-variant-canary: 2 fields (the canary is one)     [W20.1]
+#   canary-shape               -> profile-variant-canary: <line> (not '<field> ...')       [W23]
+#   canary-reason-absent       -> profile-variant-canary-reason: model (absent)            [C6]
+#   covered-include-missing    -> profile-variant-covered-include: <path> (missing)        [W20]
+#   deviations-no-pin          -> profile-deviations-stale: no pin                          [W19/A10]
+#   probe-absent               -> profile-variant-not-live: <vid> (probe absent)            [W20]
+#   canary-base                -> profile-variant-canary-base: <dotted variant-id>          [W23]
+# selftests=42.
+canary-missing
+canary-not-regular
+canary-fields-two
+canary-shape
+canary-reason-absent
+covered-include-missing
+deviations-no-pin
+probe-absent
+canary-base
