@@ -1,16 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.6.0
-milestone_name: Every Unknown Measured
+milestone_name: Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
+current_phase: 27
+current_phase_name: The Measured Set
 status: executing
-last_updated: "2026-11-30T00:00:00.000Z"
+stopped_at: "Completed the Phase 26 code-review fix — 26-REVIEW.md's two blocking findings (H-1: 19 predictions had no join key, so a CORRECT Phase 27 measurement printed `prediction-missing`; H-2: `partition`/`class-join` were count joins) and its six mediums are fixed and proved in 26-REVIEW-FIX.md; two low findings' structural halves are recorded as accepted. The phase exit (both shells, the container gate — W16 makes it mandatory because this fix changes gate code — and the invariant sweep) is the orchestrator's run"
+last_updated: "2026-11-29T16:17:11.154Z"
 last_activity: 2026-11-29
+last_activity_desc: phase 27 discussed; `27-CONTEXT.md` fixes the probe shape (one canary in
+state_head: f88baa2a8b90e731635b6ef28402db86287b57f2
 progress:
   total_phases: 5
-  completed_phases: 1
-  total_plans: 6
-  completed_plans: 4
-  percent: 20
+  completed_phases: 8
+  total_plans: 10
+  completed_plans: 6
 ---
 
 # Project State
@@ -28,7 +32,7 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 27 — The Measured Set — **discussed, not yet planned** (`27-CONTEXT.md` and
+Phase: 27 (The Measured Set) — READY TO EXECUTE
 `27-DISCUSSION-LOG.md` committed at `bd590db8`)
 Plan: none yet
 Status: Phases 25 and 26 are complete and verified (`25-VERIFICATION.md` 7/7, `26-VERIFICATION.md`
