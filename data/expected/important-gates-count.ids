@@ -122,5 +122,12 @@
 # per tree, so the good pin moves 57/61 -> 58/62. The `important-gates-count-stale` control carries NO
 # count file, so BOTH sides of its EXPECT literal move by one and their DIFFERENCE stays 1:
 # `lines (printed 61, expected 62)`.
+# Plan 29-03 (EV-10, the v0.6.0 close): ONE `mutant` row under the EXISTING `profile-retarget` gate name
+# moves `lines` 490 -> 491 and leaves `gates` at 168 -- no new name, so no new gate. Both numbers were
+# recomputed from the registry after the append, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-13 and no toy requirement
+# record names EV-10, so no toy accepted set changes.
 gates 168
-lines 490
+lines 491
