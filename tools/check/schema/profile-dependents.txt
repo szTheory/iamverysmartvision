@@ -9,6 +9,12 @@
 # <kind>-missing, and a row with no evidence key must reach the kind hook and be refused there as
 # profile-dependents-empty-evidence -- a blank is a refusal, never <kind>-missing. A req on either
 # column would steal that refusal and prove the wrong half of it.
+# `reason` IS `req` (plan 26-01, TOOL-13, W18.2, W23), and for the SAME split the header above
+# explains: a missing key must be <kind>-missing, whereas a BLANK value must reach the hook and be
+# refused there as profile-dependents-reason. Its value is a word of
+# data/expected/profile-deferral.ids or the sentinel `none`, which is a legal recorded answer and
+# never a blank -- the DSL cannot state that closure, so kinds/profile-dependents.cmake loads the
+# file and refuses an unknown word by name.
 # The `not-applicable: <reason>` grammar is NOT here either: the DSL has no negation, and a `match`
 # regex that accepts the prefix also accepts a blank reason, so a -format token would prove the wrong
 # half. Both rules live in kinds/profile-dependents.cmake.
@@ -20,10 +26,11 @@ top dependents ARRAY
 array dependents
 idkey id
 inventory data/expected/profile-dependents.ids
-keys id field applies discharge evidence observable note
+keys id field applies discharge reason evidence observable note
 req id STRING
 req field STRING
 req applies STRING
 req discharge STRING
+req reason STRING
 req note STRING
 hook profile-dependents
