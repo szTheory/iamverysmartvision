@@ -21,9 +21,17 @@
 #     the dead long form `gated` is refused by name rather than silently accepted (W22.1, T-25-06).
 #   profile-discharge-review-missing: <rule>/<path>   a `review` row's pointer does not locate a
 #     `## <heading>` section by the stated grammar `^## <heading>([.]|$)`, or the located section
-#     carries no `YYYY-MM-DD` line. Measured trap: the v0.5.0 close's section 8 has zero dates and
+#     carries no `YYYY-MM-DD` line, OR the path is not a committed record INSIDE this tree (an
+#     absolute path, a `..` escape, or a path that is not a FILELIST member -- measured escapes:
+#     `build/scratch.md#1` resolved an untracked scratch file and `../../../../tmp/evil.md#1`
+#     resolved a file outside ROOT). Measured trap: the v0.5.0 close's section 8 has zero dates and
 #     section 5 has one, so "the file contains any date" would make `review` the polite word for
-#     `none` (T-25-07).
+#     `none` (T-25-07). A dated line is a PLAUSIBLE date -- `(19|20)YY-(0[1-9]|1[0-2])-(0[1-9]|[12]N|3[01])`
+#     -- because `1234-56-78` and `0000-00-00` are shapes, not dates (LO-06).
+#   profile-discharge-none-unrecorded: <rule>   a `none` row names a debt id that NEITHER ledger holds
+#     as a WHOLE token, or names no id at all, or carries no `reversal` of at least three
+#     underscore-joined words. EVERY non-`-` id in the pointer must be found, so a two-ledger pointer
+#     cannot resolve on one of its two (LO-06).
 #   profile-discharge-none-unrecorded: <rule>   a `none` row names no debt id that either of the two
 #     named ledgers holds as a WHOLE token, or carries no `reversal` of at least three
 #     underscore-joined words. Measured: `M-09` lives in the audit record only, so a single-source
@@ -198,7 +206,9 @@ function(pd_section_dated out relpath heading)
   foreach(j RANGE ${a} ${b})
     list(GET lines ${j} ln)
     gate_unprotect(ln "${ln}")
-    if(ln MATCHES "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]")
+    # A plausible calendar date, not the SHAPE of one: `1234-56-78` and `0000-00-00` are shapes, and a
+    # shape test would let a version range or a stray number make a section look dated (LO-06).
+    if(ln MATCHES "(19|20)[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])")
       set(${out} TRUE PARENT_SCOPE)
       return()
     endif()
@@ -283,9 +293,42 @@ function(hook_record id rec)
       string(SUBSTRING "${ptr}" ${h1} -1 rhead)
       string(STRIP "${rhead}" rhead)
       if(NOT rpath STREQUAL "" AND NOT rhead STREQUAL "")
-        pd_section_dated(dated "${rpath}" "${rhead}")
-        if(dated)
-          set(ok TRUE)
+        # A review pointer names a COMMITTED record INSIDE this tree (W22, CONTEXT): a relative path,
+        # no `..` segment, and a FILELIST member -- the same list the manifests step trusts. An absent
+        # FILELIST is a REFUSAL, never agreement: a check that cannot see the committed set cannot
+        # certify that the pointer names a member of it.
+        set(contained TRUE)
+        if(rpath MATCHES "^/" OR rpath MATCHES "(^|/)[.][.](/|$)")
+          set(contained FALSE)
+        endif()
+        if(contained)
+          get_property(flset GLOBAL PROPERTY "PD_FILELIST_SET")
+          if(NOT flset)
+            # -DFILELIST from steps/profile.sh, else the environment the gate exports; a kind that
+            # reads neither refuses rather than agreeing.
+            set(pd_fl "")
+            if(DEFINED FILELIST AND NOT "${FILELIST}" STREQUAL "")
+              set(pd_fl "${FILELIST}")
+            elseif(DEFINED ENV{FILELIST} AND NOT "$ENV{FILELIST}" STREQUAL "")
+              set(pd_fl "$ENV{FILELIST}")
+            endif()
+            set(pd_files "")
+            if(NOT pd_fl STREQUAL "")
+              file(STRINGS "${pd_fl}" pd_files)
+            endif()
+            set_property(GLOBAL PROPERTY "PD_FILELIST" "${pd_files}")
+            set_property(GLOBAL PROPERTY "PD_FILELIST_SET" TRUE)
+          endif()
+          get_property(pd_files GLOBAL PROPERTY "PD_FILELIST")
+          if(NOT "${rpath}" IN_LIST pd_files)
+            set(contained FALSE)
+          endif()
+        endif()
+        if(contained)
+          pd_section_dated(dated "${rpath}" "${rhead}")
+          if(dated)
+            set(ok TRUE)
+          endif()
         endif()
       endif()
     endif()
@@ -300,13 +343,19 @@ function(hook_record id rec)
     gate_fail(profile-discharge-review-missing "${id}/${rdetail}")
     return()
   endif()
-  # `none`: a debt id either named ledger holds as a whole token, AND a real reversal.
-  set(found FALSE)
+  # `none`: EVERY debt id the pointer names, and at least one, is held as a whole token by either
+  # named ledger, AND the row carries a real reversal. EVERY, not the first: W11.2's pointer names two
+  # ledgers (`F-07 M-09`), and resolving on whichever id is located first would satisfy "the debt row
+  # id" with half a pointer (LO-06).
+  set(all_found TRUE)
+  set(any_id FALSE)
   string(REGEX REPLACE "[ \t]+" ";" debts "${ptr}")
   foreach(d IN LISTS debts)
     if(d STREQUAL "" OR d STREQUAL "-")
       continue()
     endif()
+    set(any_id TRUE)
+    set(found FALSE)
     foreach(led IN LISTS PD_DEBT_LEDGERS)
       pd_text(ltxt "${led}")
       if(NOT ltxt STREQUAL "")
@@ -321,9 +370,12 @@ function(hook_record id rec)
         endif()
       endif()
     endforeach()
+    if(NOT found)
+      set(all_found FALSE)
+    endif()
   endforeach()
   pd_reversal_ok(revok "${rec}")
-  if(NOT (found AND revok))
+  if(NOT (all_found AND any_id AND revok))
     gate_fail(profile-discharge-none-unrecorded "${id}")
     return()
   endif()
