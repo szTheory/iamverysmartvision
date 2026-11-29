@@ -1,8 +1,17 @@
 /* SPDX-License-Identifier: MIT */
-/* The variant-profile probe (TOOL-11, plan 27-01): a dev-only executable that compiles its OWN copies
- * of the four consumer TUs against a variant scratch root's generated directory, drives the machine
- * through the real create call on the variant id, and prints one field's observed token beside the base
- * profile's token with a `live` verdict computed from two substrates.
+/* The variant-profile probe (TOOL-11, plan 27-01's mechanism, grown to the full 29-row mapping by plan
+ * 27-02): a dev-only executable that compiles its OWN copies of the four consumer TUs against a variant
+ * scratch root's generated directory, drives the machine through the real create call on the variant
+ * id, and prints ONE LINE PER MAPPING ROW -- the observed token beside the base profile's token with a
+ * `live` verdict computed from two substrates -- then one summary line
+ * `covered=<n>/4 render=<n>/3 rows=<n>`.
+ *
+ * `render=<n>/3` is the renderer's own self-check, run before any row is printed: one triple per render
+ * kind (decimal, hex width 4, hex width 5), so a formatting rule that broke would refuse here by name
+ * instead of turning eight hex-valued fields into a permanent `differ=1`. The three triples are
+ * `render(12, DEC) == "12"`, `render(0x00FF, HEX4) == "$00FF"` with `render(0, HEX4) == "$0000"`, and
+ * `render(2, HEX5) == "$00002"`. A triple that fails prints `profile-variant-render: <passed>/3` and
+ * exits 1, so the rule can fail loudly.
  *
  * What it makes reachable: a wrong include order (the base table winning) is a refusal by name, not a
  * silent base read. The variant id is resolved against THIS translation unit's own compiled registry
@@ -13,9 +22,9 @@
  * the base generated directory last). It defines EIGHT file-scope `static const` tables:
  * `ivs_mm_regions`, `ivs_mm_devices`, `ivs_mm_rd_region`, `ivs_mm_wr_region`, `ivs_mm_hook_rd`,
  * `ivs_mm_hook_wr`, `ivs_mm_profiles`, `ivs_mm_body_digest`. `ivs_mm_devices` is the one a mapping row
- * reads (the four device `fill` rows, which have no public accessor and land with plan 27-03's 29-row
- * mapping); the other seven are consumed through `memsys.c`'s own compiled copy via `ivs_profile_get`
- * and `ivs_machine_create`, so THIS translation unit's copies are deliberately unreferenced. All eight
+ * reads (the four device `fill` rows of the 29-row mapping, which have no public accessor -- O1); the
+ * other seven are consumed through `memsys.c`'s own compiled copy via `ivs_profile_get` and
+ * `ivs_machine_create`, so THIS translation unit's copies are deliberately unreferenced. All eight
  * are named in `(void)` references on one line, because `ivs_warnings` carries `-Wall` (and so
  * `-Wunused-const-variable`) and both presets set `IVS_WERROR=ON`: silencing one of the eight would be
  * a build failure, not a warning.
@@ -264,23 +273,51 @@ static uint32_t pv_count_json(const char *dir)
   return n;
 }
 
-/* Render the observed integer to the frozen token's own shape (decimal, or zero-padded uppercase hex
- * of the token's digit count). The number comes from the table; only the radix and the padding come
- * from the prediction. */
+/* Render the observed integer to the frozen token's own shape (decimal, or `$` followed by
+ * zero-padded UPPERCASE hex of the token's digit count). The number comes from the table; only the
+ * radix, the padding and the `$` come from the prediction. The falsifier compares strings byte for
+ * byte, so the `$` is part of the token and not decoration. */
 static void pv_render(ivs_pv_render kind, uint32_t value, char *out, size_t cap)
 {
   switch (kind) {
   case IVS_PV_HEX4:
-    (void)snprintf(out, cap, "%04" PRIX32, value);
+    (void)snprintf(out, cap, "$%04" PRIX32, value);
     break;
   case IVS_PV_HEX5:
-    (void)snprintf(out, cap, "%05" PRIX32, value);
+    (void)snprintf(out, cap, "$%05" PRIX32, value);
     break;
   case IVS_PV_DECIMAL:
   default:
     (void)snprintf(out, cap, "%" PRIu32, value);
     break;
   }
+}
+
+/* The renderer's three self-check triples, one per render kind, evaluated on every run. A triple is
+ * the token the frozen predictions actually use: `bus_count=12` (decimal), `$00FF` and `$0000` (hex
+ * width 4), `$00002` (hex width 5). A rule that broke turns eight hex-valued fields into a permanent
+ * `differ=1`; this makes that a named refusal instead. */
+static int pv_render_selftest(void)
+{
+  char buf[64];
+  int passed = 0;
+
+  pv_render(IVS_PV_DECIMAL, 12u, buf, sizeof buf);
+  if (strcmp(buf, "12") == 0) {
+    passed++;
+  }
+  pv_render(IVS_PV_HEX4, 0x00FFu, buf, sizeof buf);
+  if (strcmp(buf, "$00FF") == 0) {
+    pv_render(IVS_PV_HEX4, 0u, buf, sizeof buf);
+    if (strcmp(buf, "$0000") == 0) {
+      passed++;
+    }
+  }
+  pv_render(IVS_PV_HEX5, 2u, buf, sizeof buf);
+  if (strcmp(buf, "$00002") == 0) {
+    passed++;
+  }
+  return passed;
 }
 
 int main(int argc, char **argv)
@@ -300,6 +337,15 @@ int main(int argc, char **argv)
   const char *base_id = argv[2];
   const char *root = argv[3];
   const char *base_gen = argv[4];
+
+  /* The render rule's own liveness, before any row is printed: a rule that broke must refuse here by
+   * name rather than turn eight hex-valued fields into a permanent `differ=1`. */
+  int render_ok = pv_render_selftest();
+  if (render_ok != 3) {
+    char detail[32];
+    (void)snprintf(detail, sizeof detail, "%d/3", render_ok);
+    pv_refuse("profile-variant-render", detail);
+  }
 
   if (pv_is_dir(root) == 0) {
     pv_refuse("profile-variant-root", root);
@@ -422,8 +468,6 @@ int main(int argc, char **argv)
       matched++;
     }
   }
-  (void)printf("covered=%" PRIu32 "/4\n", matched);
-
   /* One line per mapping row: the observed token beside the base profile's token, and `live` from two
    * substrates -- the variant's generated profile piece against the base profile's piece read from the
    * SAME include, and the named member's compiled value against the base profile's. */
@@ -472,6 +516,12 @@ int main(int argc, char **argv)
     (void)printf("field=%s variant=%s member=%s observed=%s=%s base=%s=%s live=%d table=%s\n",
                  row->field, variant_id, label, token_label, vt, token_label, bt, live, row->include);
   }
+
+  /* The summary line LAST, so a reader (and the gate step) takes one line carrying all three figures:
+   * `covered` from the four includes against the root's glob, `render` from the self-check triples, and
+   * `rows` from the mapping's own count. */
+  (void)printf("covered=%" PRIu32 "/4 render=%d/3 rows=%zu\n", matched, render_ok,
+               (size_t)IVS_PV_MEMBER_COUNT);
 
   (void)ivs_machine_destroy(m);
   free(storage);

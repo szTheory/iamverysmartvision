@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Variant-profile scratch root (TOOL-11, plan 27-01, W20): copies the base profile and data/expected into
 # a build-tree scratch root, writes one variant profile per manifest line (the id rewritten to
-# <base>-variant.<field> and exactly one fields.<field>.value set to the prediction's own
+# <base>-variant-<field> and exactly one fields.<field>.value set to the prediction's own
 # `variant_value`), then runs the four table generators ONCE each over the whole root and prints one
 # value line. It proves nothing by itself: what it makes reachable is a probe whose compiled tables hold
 # a mutation, so a wrong include order or a dropped mutation is a refusal by name rather than a silent
@@ -17,11 +17,16 @@
 # "more than 253 regions".
 #
 # Usage: cmake -DROOT=<repo> -DFIELDS=<manifest> -DOUT=<scratch root> -DBASE=<profile id> -P cmake/IvsProfileVariant.cmake
-# Manifest grammar: one `<field> <variant-id>` line per variant; `#` lines and blank lines are ignored.
-# The variant id is `<base>-variant-<field>` with every character of the field id that is not in
-# [a-z0-9] written as '-', because cmake/IvsMemmapTable.cmake:241 accepts a profile id only as
-# ^[a-z0-9][a-z0-9-]*$ of at most 63 characters (dots and underscores are refused). A manifest line
-# whose variant id is not that derived form is refused by name.
+# Manifest grammar: one `<field> <variant-id> [run|not-run]` line per variant; `#` lines and blank
+# lines are ignored. The variant id is `<base>-variant-<field>` with every character of the field id
+# that is not in [a-z0-9] written as '-', because cmake/IvsMemmapTable.cmake:241 accepts a profile id
+# only as ^[a-z0-9][a-z0-9-]*$ of at most 63 characters (dots and underscores are refused). A manifest
+# line whose variant id is not that derived form is refused by name.
+#
+# The THIRD column is a DECLARED STATE, not a value: `run` or `not-run` (plan 27-02, D-75). It decides
+# whether the GATE runs the probe, never what this generator writes, so it is validated and then
+# IGNORED here -- one grammar read by both the build and the step, rather than two. Two tokens stay
+# legal, so a census manifest needs no column; a third token that is anything else is refused by name.
 # Build output only: nothing is written under ROOT, and OUT is removed first.
 cmake_minimum_required(VERSION 3.25)
 
@@ -50,7 +55,7 @@ foreach(pv_line IN LISTS pv_manifest_lines)
 endforeach()
 list(LENGTH pv_entries pv_count)
 if(pv_count EQUAL 0)
-  message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: no '<field> <variant-id>' line")
+  message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: no '<field> <variant-id> [run|not-run]' line")
 endif()
 if(pv_count GREATER 17)
   message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: ${pv_count} fields; the memmap generator caps a root at 18 profiles (14 regions x 18 = 252), so a manifest may name at most 17")
@@ -73,11 +78,20 @@ file(COPY "${pv_base_profile}" DESTINATION "${OUT}/data/profiles")
 foreach(pv_entry IN LISTS pv_entries)
   separate_arguments(pv_tokens UNIX_COMMAND "${pv_entry}")
   list(LENGTH pv_tokens pv_ntok)
-  if(NOT pv_ntok EQUAL 2)
-    message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: '${pv_entry}' is not '<field> <variant-id>'")
+  if(pv_ntok LESS 2 OR pv_ntok GREATER 3)
+    message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: '${pv_entry}' is not '<field> <variant-id> [run|not-run]'")
   endif()
   list(GET pv_tokens 0 pv_field)
   list(GET pv_tokens 1 pv_vid)
+  # The declared state: validated, then ignored for generation (it decides whether the gate runs the
+  # probe, never what this script writes). A blank or unknown third column is a refusal by name, and
+  # the refusal names the token -- a blank is a refusal, never agreement (W23).
+  if(pv_ntok EQUAL 3)
+    list(GET pv_tokens 2 pv_state)
+    if(NOT pv_state STREQUAL "run" AND NOT pv_state STREQUAL "not-run")
+      message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: '${pv_entry}' third column '${pv_state}' is not run|not-run")
+    endif()
+  endif()
   string(REGEX REPLACE "[^a-z0-9]" "-" pv_field_slug "${pv_field}")
   set(pv_want_vid "${BASE}-variant-${pv_field_slug}")
   if(NOT pv_vid STREQUAL pv_want_vid)
