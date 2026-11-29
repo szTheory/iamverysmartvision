@@ -1150,3 +1150,22 @@ profile-retarget mutant retarget-count-stale TOOL-13
 profile-retarget mutant retarget-live TOOL-13
 profile-retarget mutant deferred-stale-missing TOOL-13
 profile-retarget mutant deferred-extra TOOL-13
+
+# Plan 29-03 (EV-10, the v0.6.0 close, T-29-11, A11): ONE `mutant` row under the EXISTING
+# `profile-retarget` gate name moves `lines` 490 -> 491 and leaves `gates` at 168 -- no new name, so no
+# new gate and no toy mirror move. Both numbers were recomputed from the registry after the append with
+# the checklist walk's command recorded in the header block above, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The row is the TENTH case of this limb and it lands HERE, in the same commit as EV-10's traceability
+# flip, because tools/check/steps/important-gates.sh derives its must-be-covered set from the `Complete`
+# rows of .planning/REQUIREMENTS.md and refuses both directions: a row naming a requirement outside that
+# set is `important-gates-unknown-id`, and a `Complete` requirement with no row and no exclusion is
+# `important-gates-complete-uncovered`. Either half alone is a red gate, so neither can land alone.
+#   deferred-reversal          a deferred row whose reversal key data/expected/profile-reversals.ids
+#                              does not hold, refused by name as `profile-deferred-reversal: <field>/<key>`
+# The nine rows above name TOOL-13 on purpose -- the lookup and the deferred list are READINGS of the
+# 48-row ledger TOOL-13 froze -- and this tenth row names EV-10, the requirement whose exit the close
+# states. No toy registry and no toy count file moves: the toy row already covers TOOL-13 and the toy
+# trees' `.planning/REQUIREMENTS.md` carries no EV-10 row, so the toy accepted set does not change.
+profile-retarget mutant deferred-reversal EV-10

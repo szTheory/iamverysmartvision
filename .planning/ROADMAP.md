@@ -137,7 +137,7 @@ files.
 - [x] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13 — complete 2026-11-29, verified `passed` 7/7 at `8eb11aab`
 - [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point** — discussed 2026-11-29 (`27-CONTEXT.md`), planned 2026-11-30 (`27-01`..`27-04-PLAN.md`), all four plans complete 2026-11-30 at `fec17d06` (4 of 4 summaries; verification owed)
 - [ ] Phase 28: The Per-Family Sweep — **DROPPED at the opening** (D-73); TOOL-14 `Deferred`
-- [ ] Phase 29: Count, Defer, and Make the Retarget Table a Lookup (3 plans) — EV-10
+- [x] Phase 29: Count, Defer, and Make the Retarget Table a Lookup (3 plans) — EV-10 — complete 2026-11-30 at `e13f734d` (3 of 3 summaries; the close record is `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md`)
 
 </details>
 
@@ -646,7 +646,7 @@ rows as that table: all four phases `Complete` on 2026-11-28.
 | 26. Classify, and Freeze What Each Measurement Must Show | 3/3 | In progress | — |
 | 27. The Measured Set | 4/4 | Complete    | 2026-11-29 |
 | 28. The Per-Family Sweep | 0/0 | Dropped at the opening (D-73) | 2026-11-28 |
-| 29. Count, Defer, and Make the Retarget Table a Lookup | 2/3 | In progress | — |
+| 29. Count, Defer, and Make the Retarget Table a Lookup | 3/3 | Complete | 2026-11-30 |
 
 **v0.6.0 is scoped and not started.** Thirteen plans over four delivered phases, one phase dropped
 by arithmetic, zero new gate steps, faults or goldens, no claim, and 5.07 of the 21 hosted cpu-s
@@ -666,3 +666,18 @@ rather than 2.74 after D-75 took C6's debt row for the canary. The figure that h
 from `.planning/ci-runs.tsv` at this plan's start commit `e685c4e4` over 129 data rows, is
 `cpu_s` 432 / `build_s` 36 / `gate_s` 144. R15 forbids pricing against either figure until the close
 re-prices from its own start commit; the close (29-03) does that.
+
+**Phase 28 restoration note, appended 2026-11-30 (plan 29-03, D-76; W9/I9: an appended note, never an
+edit of the frozen row above).** Phase 28's reversal condition is **met by measurement**, and the phase
+is restored **into the next milestone, not into this one**. The condition C5/D-73 names is the measured
+charge at Phase 27's close being ≤ 4.55 hosted cpu-s; that charge is measured at **1.06**
+(`0.93 + 0.13`, `.planning/STATE.md` §"Phase-boundary cost checkpoints", Phase 27) — **1.06 ≤ 4.55**,
+with 3.49 of headroom under the condition and 1.81 under the 5.6 hard ceiling after the milestone's
+`2.590 + 1.06 + 0.14 = 3.79`. Restoring a whole phase *inside* the frozen v0.6.0 scope would breach the
+milestone's frozen shape and its cost line, and D-73's own wording is that the phase is restored "by an
+appended roadmap note, never by editing the frozen record" — which is this note. **Phase 28 / TOOL-14 is
+therefore the first phase of the next milestone.** The Phase 28 row above keeps its
+`Dropped at the opening (D-73)` text word for word; `TOOL-14` in `.planning/REQUIREMENTS.md` stays
+**`Deferred`** until that phase runs and is **never** marked `Complete` at this close, and its reversal
+condition is kept verbatim with one appended line pointing at D-76. The decision is recorded in
+`.planning/PROJECT.md` as D-76, with its own reversal evidence.

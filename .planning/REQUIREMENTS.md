@@ -20,7 +20,7 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
 
 ### Evidence and the oracle
 
-- [ ] **EV-10**: The milestone closes on a state a stranger can check, and the retarget
+- [x] **EV-10**: The milestone closes on a state a stranger can check, and the retarget
   table becomes a lookup. The ledger's deferred rows are **counted and named** — each
   carrying its missing mechanism from a closed vocabulary and its reversal condition —
   and `deferred-named=<m>` is printed from the ledger file, equal to Phase 26's
@@ -181,6 +181,13 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
   then restored by an appended roadmap note, never by editing the frozen record. Dropping
   it costs the separability claim and nothing else: the lookup is keyed on per-field
   measurements, so a later change to two fields in one family must re-measure both.
+  **Appended 2026-11-30 (plan 29-03, D-76):** the reversal condition above **is met by measurement**
+  — the charge at Phase 27's close is **1.06** hosted cpu-s (`0.93 + 0.13`), which is ≤ 4.55 with 3.49
+  of headroom — so Phase 28 is **restored by an appended note in `.planning/ROADMAP.md`** as the
+  **first phase of the next milestone**, not inside the frozen v0.6.0 scope. This requirement therefore
+  stays **`Deferred`** until that phase runs and is **never** marked `Complete` at the v0.6.0 close; the
+  condition, the measured figure and the reversal evidence are recorded in `.planning/PROJECT.md` as
+  **D-76**. The requirement text above is unchanged: this is an addition, never an edit.
 
 ## Future Requirements (deferred, with their reversal conditions)
 
@@ -232,7 +239,7 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
 | TOOL-13 | 26 | Complete | `classified=48 … partition=48/48` |
 | TOOL-11 | 27 | Complete | `covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run` |
 | TOOL-14 | 28 | **Deferred** (dropped at the opening, D-73) | — |
-| EV-10 | 29 | Pending | `deferred-named=<m> lookup-rows=48` + the invariant line |
+| EV-10 | 29 | Complete | `deferred-named=19 lookup-rows=48` + the invariant line `steps=38 faults=238 goldens=29 claims=29 provisional=28 prefix-files=11 rights-pinned=4/4 handoffs=9`, with `measured=29 of 48` and `unmeasured=0` |
 
 Five requirements minted; four delivered by phases 25, 26, 27 and 29; one deferred with
 its reversal condition. Every phase record states the claims condition on its own line.
