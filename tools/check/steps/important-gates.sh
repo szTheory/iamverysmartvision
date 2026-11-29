@@ -129,13 +129,16 @@
 #   control  first column of any data/expected/controls/*.ids (run by tools/check/run-controls.sh);
 #   mutant   a case of data/expected/pkg-selftests.ids, data/expected/ci-summary-selftests.ids,
 #            data/expected/runner-selftest.ids, data/expected/sources-selftests.ids,
-#            data/expected/discrepancies-selftests.ids or data/expected/hygiene-selftests.ids
+#            data/expected/discrepancies-selftests.ids, data/expected/hygiene-selftests.ids or
+#            data/expected/profile-selftests.ids
 #            (in-step selftests; the fourth inventory was added by 21-03 so an in-step case of the
 #            `sources` step can be registered by name, the fifth by the phase-22 security audit's
 #            F-01 so the `discrepancies` step's two count cases can be, the sixth by plan 24-02 so
 #            the `hygiene` step's clean-state case `hygiene-special-path` can be registered by name
-#            for EV-09, and every one of them is read here even where no row names a case, because
-#            the reader loop and the registry are separate acts), or a test id
+#            for EV-09, the seventh by the phase-25 code review's accepted-gap follow-up so the
+#            `profile` step's five uncovered refusal branches can be registered by name, and every
+#            one of them is read here even where no row names a case, because the reader loop and
+#            the registry are separate acts), or a test id
 #            `<suite>.judge.<slug>`
 #            or `<suite>.mutant.<slug>` of any data/expected/tests/*.ids (suite self-controls, judged by
 #            tests-inventory).
@@ -209,7 +212,7 @@ if [ -f "$exp/important-gates-excluded.ids" ]; then
   done < "$tmp/excl.bad"
 fi
 
-# The six inventories, one `<mechanism> <id>` line each.
+# The seven inventories, one `<mechanism> <id>` line each.
 : > "$tmp/known"
 for f in "$exp"/faults/*.ids; do
   [ -f "$f" ] || continue
@@ -221,7 +224,7 @@ for f in "$exp"/controls/*.ids; do
 done
 for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-selftest.ids" \
   "$exp/sources-selftests.ids" "$exp/discrepancies-selftests.ids" \
-  "$exp/hygiene-selftests.ids"; do
+  "$exp/hygiene-selftests.ids" "$exp/profile-selftests.ids"; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "mutant", $1 }' "$f" >> "$tmp/known"
 done
