@@ -64,3 +64,4 @@ toy-source-corpus mutant ledger-corpus-stale ORACLE-01
 toy-verdict-record mutant ledger-verdict-contradicts VID-09
 toy-present control toy-control TOOL-10
 toy-hygiene mutant hygiene-special-path EV-09
+toy-vocab control toy-control TOOL-12

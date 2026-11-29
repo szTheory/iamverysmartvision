@@ -149,7 +149,7 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
 
 | requirement | phase | status | exit token |
 |---|---|---|---|
-| TOOL-12 | 25 | Pending | `applicable-vocab=3 discharge-vocab=3 denotation=3/3 fifo-refused=1` |
+| TOOL-12 | 25 | Complete | `applicable-vocab=3 discharge-vocab=3 denotation=3/3 fifo-refused=1` |
 | TOOL-13 | 26 | Pending | `classified=48 … partition=48/48` |
 | TOOL-11 | 27 | Pending | `covered=4/4 live=<n> measured=<n> differed=<k> unmeasured=<n>` |
 | TOOL-14 | 28 | **Deferred** (dropped at the opening, D-73) | — |

@@ -958,3 +958,16 @@ present control rights-presented-owner-art TOOL-10
 # the limb exists to find. The row lands with the EV-09 flip in one commit because this step refuses a row
 # naming a Pending requirement AND a Complete requirement with no row.
 hygiene mutant hygiene-special-path EV-09
+# Phase 25 plan 25-01 (TOOL-12, A7): THREE rows under TWO new gate names, and the names are new for the same
+# reason `present` and `hygiene` were -- a row registers a contract, not a step, and `steps` is the pinned
+# invariant (38), not gate names. A row is registered per (gate name, proving mechanism), not per refusal
+# token: a registry row's third column is a mechanism id, and this phase's control cap is two, so three
+# discharge rows would be three byte-identical lines naming one control -- the registry could not tell them
+# apart and `lines` would count one proof three times (an overstated registry, F-08's defect class).
+# `profile-vocab-discharge` refuses a fourth vocabulary word and a stale count (and, from plan 25-02, the
+# three discharge values); `profile-dependents-rights` refuses a digest and an owner-observable, each clean
+# on the column the other dirties. Appended at the END so the two controls whose EXPECT names an absolute
+# line number keep their line numbers.
+profile-vocab control profile-vocab-discharge TOOL-12
+profile-dependents control profile-vocab-discharge TOOL-12
+profile-dependents control profile-dependents-rights TOOL-12

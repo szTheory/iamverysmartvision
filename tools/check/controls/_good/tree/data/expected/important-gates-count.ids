@@ -1,4 +1,5 @@
 # The control tree's important-gate registry count (SECURITY.md F-05, VID-09). Columns: <token> <n>.
-# The toy registry holds 57 rows over 53 distinct gate names; the real tree's file states its own.
-gates 54
-lines 58
+# The toy registry holds 59 rows over 55 distinct gate names; the real tree's file states its own.
+# Both numbers were recomputed from the toy registry after plan 25-01 appended its toy-vocab row.
+gates 55
+lines 59

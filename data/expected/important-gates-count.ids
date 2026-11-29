@@ -15,5 +15,9 @@
 # were recomputed from the registry itself after the append
 # (`awk '!/^#/ && NF {n++; x[$1]=1} END {for (y in x) ng++; print ng, n}' data/expected/important-gates.ids`),
 # not incremented by hand, and the eleven toy registries and their counts move in the same commit.
-gates 162
-lines 439
+# Plan 25-01 (TOOL-12, A7): three rows under two new gate names (`profile-vocab`, `profile-dependents`) move
+# `gates` 162 -> 164 and `lines` 439 -> 442, recomputed from the registry after the append with the command
+# above, never incremented by hand. The eleven toy registries and the ten toy count files move in the same
+# commit, each recomputed from its own tree.
+gates 164
+lines 442
