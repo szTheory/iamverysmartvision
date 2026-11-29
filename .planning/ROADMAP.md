@@ -400,7 +400,7 @@ exit. Four waves, not three: the census needs the full mapping, and the exit nee
 
 - [x] 27-01-PLAN.md — complete, `27-01-SUMMARY.md`
 - [x] 27-02-PLAN.md
-- [ ] 27-03-PLAN.md
+- [x] 27-03-PLAN.md
 - [ ] 27-04-PLAN.md
 
 **Cost correction, appended 2026-11-30 by plan 27-01** (W9/I9: an appended note, never an edit of the

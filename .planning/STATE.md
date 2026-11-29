@@ -4,18 +4,18 @@ milestone: v0.6.0
 milestone_name: Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
 current_phase: 27
 current_phase_name: The Measured Set
-current_plan: 3
+current_plan: 4
 status: executing
-stopped_at: Completed 27-02-PLAN.md (the 29 rows, the render contract, the canary's declared state and the gate limb; profile-selftest=27/27)
-last_updated: "2026-11-29T17:33:03.093Z"
+stopped_at: "Completed 27-03-PLAN.md (the 29-variant census: 29 logs, 29 rows, compared=31 differed=0, both pins flipped, measured=29 unmeasured=0)"
+last_updated: "2026-11-29T18:00:04.883Z"
 last_activity: 2026-11-30
 last_activity_desc: phase 27 discussed; `27-CONTEXT.md` fixes the probe shape (one canary in
-state_head: c4835ab20bdcf3ac921c9c2e985947057c5b0ceb
+state_head: 408e6e0048c6833716e6487e832cc2227cd4eace
 progress:
   total_phases: 5
   completed_phases: 8
   total_plans: 10
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # Project State
@@ -34,7 +34,7 @@ same line (W14′); every artifact is evidence tier `none`.
 ## Current Position
 
 Phase: 27 (The Measured Set) — IN PROGRESS
-Current Plan: 3
+Current Plan: 4
 Total Plans in Phase: 4
 `27-DISCUSSION-LOG.md` committed at `bd590db8`)
 Status: Phases 25 and 26 are complete and verified (`25-VERIFICATION.md` 7/7, `26-VERIFICATION.md`
@@ -57,7 +57,22 @@ moved 25 -> 27; `steps=38`, `controls=420`, `gates=166`, `lines=459`, `faults=23
 `fields=155`, `unknown-fields=48` are unmoved and nothing under `data/profiles/` moved. Both shells are
 green at the same figures (`cmp`-identical after removing the measured timing lines) and the container
 gate PASSes under Ubuntu 24.04 / gcc 13.3.
-Resume with: `/gsd-autonomous --from 27` (plans 27-03, 27-04, then verify, Phase 29 and the
+Plan 27-03 is complete (`27-03-SUMMARY.md`): the census ran all 29 frozen predictions against the
+machine ONCE, off the gate path — two throwaway roots of 18 and 13 profiles built only by
+`--target ivs_pv_probe_census_a|_b`, 29 raw probe logs and 29 measurement rows committed together, and
+the falsifier prints `compared=31 differed=0`, so `profile-deviations.ids` stays `rows 0` and
+`measured=29 unmeasured=0`. Both pins flipped in A10's commit (`profile-measurements-open.ids`
+`rows 0 -> 29` with `until` kept, `profile-live.ids` 1 -> 29 rows all live, its count pin recomputed)
+and the freeze `12918557` is proved an ancestor with no pinned prediction path in the commit. The
+measured local cost is 21.44 user cpu-s (21.68 real), correcting the 19.79 projection, and the act is
+charged `0.00` hosted. Two defects were fixed first (`df09b9eb`): `string(JSON ... SET)` needs a
+JSON-quoted value, so the 12 string-valued variant members could not be written at all; and the
+63-byte IVSN profile-id cell means four derived `<base>-variant-<slug>` ids overrun it (70/66/65/64),
+so the slug is cut to 30 characters and the plan's two limbs were revised to match (PLAN-LESSONS 34).
+Counts unmoved (`steps=38`, `controls=420`, `gates=166`, `lines=459`, `profile-selftest=27/27`); both
+shells green and `cmp`-identical after normalising the timing lines; container gate PASS; no scratch
+root, container, image or volume left behind.
+Resume with: `/gsd-autonomous --from 27` (plan 27-04, then verify, Phase 29 and the
 milestone lifecycle).
 **Settled 2026-11-30 by D-75 (the orchestrator, delegated):** the canary measured **2.46 local cpu-s =
 4.12 hosted** against the 1.94 of room the 5.6 ceiling leaves, so **C6's debt row is taken** —
@@ -70,8 +85,8 @@ and is built on demand (`EXCLUDE_FROM_ALL`); Phase 27 prices at `0.93 + 0.13 = 1
 milestone at `2.590 + 1.06 + 0.14 = 3.79`, under 5.6 with 1.81 of room and under C5's 4.55
 restoration condition. Recorded in `.planning/PROJECT.md` (D-75) and
 `.planning/research/v0.6.0-scoping-cost.md` section 12.
-Last activity: 2026-11-30 — plan 27-01 executed and the canary's cost decided (D-75); plans 27-02 to
-27-04 are revised for the declared-not-run canary before execution.
+Last activity: 2026-11-30 — plans 27-01, 27-02 and 27-03 executed; the canary's cost decided (D-75);
+plan 27-04 is the phase exit (the exit tokens, the three registry rows, the TOOL-11 flip).
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
@@ -521,6 +536,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 25 P03 | about 45min | 2 tasks | 5 files |
 | Phase 27 P01 | 70m | 2 tasks | 5 files |
 | Phase 27 P02 | about 95min | 3 tasks | 17 files |
+| Phase 27 P03 | 80 | 2 tasks | 65 files |
 
 ## Accumulated Context
 
@@ -910,6 +926,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 27]: 27-01: the variant id is <base>-variant-<field> with every non-[a-z0-9] character of the field id written as '-', because cmake/IvsMemmapTable.cmake:241 accepts a profile id only as ^[a-z0-9][a-z0-9-]*$ of at most 63 characters; the plan's literal '<base>-variant.<field>' is refused by the generator, and the field id is recovered from manifest column 1 so nothing joins on the variant id's spelling
 - [Phase 27]: 27-01: the canary measured 2.46 local cpu-s = 4.12 hosted (dev only; the release preset's delta is zero by measurement), against the 1.94 of room the 5.6 ceiling leaves; Phase 27 re-prices to 5.05 and the milestone to 7.78, over the ceiling by 2.18; lever order L1-L6 exhausted, so C6's debt row is recorded and the keep-or-drop decision is escalated to the orchestrator
 - [Phase 27]: 27-02: the 29-row mapping, the render contract with three self-checked kinds, live as a two-substrate diff (1 of 29 live on the canary), the whole canary chain out of the default dev build (D-75), the canary declared not-run with its reason, the three pins and the two run-path cases; profile-selftest 25 -> 27
+- [Phase 27]: the variant id is <base>-variant-<slug> cut to 30 characters: the IVSN profile-id cell is 63 bytes (docs/formats/ivsn-v1.md:52) and four of the 29 derived ids overrun it (70/66/65/64), so cmake/IvsProfileVariant.cmake truncates the slug to 63 - length(prefix), refuses two lines deriving one id, and prints truncated=<n>
+- [Phase 27]: the census is a throwaway local act charged to nothing: 21.44 local user cpu-s measured against the 19.79 projection, and 0.00 hosted on the gate because D-75 means no step runs a variant
+- [Phase 27]: differed=0: all 29 measured tokens are byte-equal to their frozen observable_expected, so profile-deviations.ids stays rows 0 and T-27-16's spelling-vs-integer classification never had to be made
 
 ### Pending Todos
 
@@ -1052,8 +1071,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T17:33:02.995Z
-Stopped at: Completed 27-02-PLAN.md (the 29 rows, the render contract, the canary's declared state and the gate limb; profile-selftest=27/27)
+Last session: 2026-11-29T18:00:04.785Z
+Stopped at: Completed 27-03-PLAN.md (the 29-variant census: 29 logs, 29 rows, compared=31 differed=0, both pins flipped, measured=29 unmeasured=0)
 Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
