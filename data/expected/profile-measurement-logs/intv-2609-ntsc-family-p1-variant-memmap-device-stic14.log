@@ -1,0 +1,31 @@
+machine=ok profile-index=5
+field=bus.line_sample_lag_cpu_cycles variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.line_sample_lag_cycles observed=line_sample_lag_cycles=1 base=line_sample_lag_cycles=1 live=0 table=ivs_stic_params.inc
+field=cpu.interrupt_accept_clears_intff variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=registry_row.intff observed=registry_row.intff=1 base=registry_row.intff=1 live=0 table=ivs_profiles.inc
+field=memmap.cart_span variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=span_row.lo observed=span_row.lo=$4000 base=span_row.lo=$4000 live=0 table=ivs_profiles.inc
+field=memmap.device.psg8 variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=psg8_record.fill observed=psg8_record.fill=$0000 base=psg8_record.fill=$0000 live=0 table=ivs_profiles.inc
+field=memmap.device.ram8 variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=ram8_record.fill observed=ram8_record.fill=$0000 base=ram8_record.fill=$0000 live=0 table=ivs_profiles.inc
+field=memmap.device.stic14 variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=stic14_record.fill observed=stic14_record.fill=$0000 base=stic14_record.fill=$FFFF live=1 table=ivs_profiles.inc
+field=memmap.device.stub variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=stub_record.fill observed=stub_record.fill=$FFFF base=stub_record.fill=$FFFF live=0 table=ivs_profiles.inc
+field=memmap.undriven_read variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=device_row.fill observed=device_row.fill=$FFFF base=device_row.fill=$FFFF live=0 table=ivs_profiles.inc
+field=psg.mixer.port_dir_bits variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=port_dir_row.output observed=port_dir_row.output=1 base=port_dir_row.output=1 live=0 table=ivs_psg_params.inc
+field=psg.noise.lfsr variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.noise_seed observed=noise_seed=$00001 base=noise_seed=$00001 live=0 table=ivs_psg_params.inc
+field=psg.period_zero.noise variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.period_zero_noise observed=period_zero_noise=32 base=period_zero_noise=32 live=0 table=ivs_psg_params.inc
+field=psg.write_strobe_ticks variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.write_strobe_ticks observed=write_strobe_ticks=0 base=write_strobe_ticks=0 live=0 table=ivs_psg_params.inc
+field=stic.access_strobe_ticks variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.access_strobe_ticks observed=access_strobe_ticks=0 base=access_strobe_ticks=0 live=0 table=ivs_stic_params.inc
+field=stic.bus.count variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.bus_count observed=bus_count=13 base=bus_count=13 live=0 table=ivs_stic_params.inc
+field=stic.bus.fetch_offset_cpu_cycles variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.bus_fetch_offset_cycles observed=bus_fetch_offset_cycles=57 base=bus_fetch_offset_cycles=57 live=0 table=ivs_stic_params.inc
+field=stic.bus.first_start_cpu_cycles variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.bus_first_start_cycles observed=bus_first_start_cycles=3791 base=bus_first_start_cycles=3791 live=0 table=ivs_stic_params.inc
+field=stic.display_latch_cleared_each_frame variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.display_latch_cleared_each_frame observed=display_latch_cleared_each_frame=1 base=display_latch_cleared_each_frame=1 live=0 table=ivs_stic_params.inc
+field=stic.frame_phase_ticks variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.frame_phase_ticks observed=frame_phase_ticks=0 base=frame_phase_ticks=0 live=0 table=ivs_stic_params.inc
+field=stic.power_on variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.power_on_display_latch observed=power_on_display_latch=0 base=power_on_display_latch=0 live=0 table=ivs_stic_params.inc
+field=video.border_ext_strip variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_border_ext_cols observed=video_border_ext_cols=8 base=video_border_ext_cols=8 live=0 table=ivs_stic_params.inc
+field=video.border_follows_delay variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_border_follows_delay observed=video_border_follows_delay=0 base=video_border_follows_delay=0 live=0 table=ivs_stic_params.inc
+field=video.collision_border_bit variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_collision_border_bit observed=video_collision_border_bit=1 base=video_collision_border_bit=1 live=0 table=ivs_stic_params.inc
+field=video.collision_display_off variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_collision_display_off observed=video_collision_display_off=0 base=video_collision_display_off=0 live=0 table=ivs_stic_params.inc
+field=video.collision_offscreen variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_collision_offscreen observed=video_collision_offscreen=1 base=video_collision_offscreen=1 live=0 table=ivs_stic_params.inc
+field=video.collision_x0_interacts variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_collision_x0_interacts observed=video_collision_x0_interacts=0 base=video_collision_x0_interacts=0 live=0 table=ivs_stic_params.inc
+field=video.delay_exposed_fill variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_delay_exposed_fill observed=video_delay_exposed_fill=0 base=video_delay_exposed_fill=0 live=0 table=ivs_stic_params.inc
+field=video.delay_mob_in_exposed variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_delay_mob_in_exposed observed=video_delay_mob_in_exposed=0 base=video_delay_mob_in_exposed=0 live=0 table=ivs_stic_params.inc
+field=video.mob_line_sample variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_mob_line_sample observed=video_mob_line_sample=0 base=video_mob_line_sample=0 live=0 table=ivs_stic_params.inc
+field=video.mob_prio_hides variant=intv-2609-ntsc-family-p1-variant-memmap-device-stic14 member=.video_mob_prio_hides observed=video_mob_prio_hides=0 base=video_mob_prio_hides=0 live=0 table=ivs_stic_params.inc
+covered=4/4 render=3/3 rows=29

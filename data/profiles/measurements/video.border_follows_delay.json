@@ -1,0 +1,9 @@
+{
+  "field": "video.border_follows_delay",
+  "rows": [
+    {
+      "id": "video.border.default-pinned.follows-delay",
+      "observed": "video_border_follows_delay=1"
+    }
+  ]
+}

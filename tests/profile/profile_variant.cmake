@@ -118,3 +118,99 @@ add_dependencies(ivs_pv_probe_canary ivs_pv_canary_gen ${ivs_fault_core_gen_targ
 target_link_libraries(ivs_pv_probe_canary PRIVATE ivs_warnings)
 set_target_properties(ivs_pv_probe_canary PROPERTIES LINKER_LANGUAGE C INTERPROCEDURAL_OPTIMIZATION OFF)
 ivs_fault_nodebug(ivs_pv_probe_canary)
+
+# ---- the census's two throwaway chains (plan 27-03, TOOL-11, W20.1/C6, D-75) --------------------
+# Why two chains and not one: the memmap generator caps a scratch root at 18 profiles (14 regions x 18
+# = 252 of its 253-region budget, cmake/IvsMemmapTable.cmake:555-557), so the base plus 17 variants is
+# a root and the remaining 12 need a second. The split is mechanical -- the sorted 29-field list's
+# first 17 to root A, the remaining 12 to root B -- and the manifests are named by the plan's record
+# (`.planning/phases/27-the-measured-set/27-CENSUS.md`) because they are BUILD-TREE input: a census
+# manifest is not committed evidence, the rows and logs it produces are.
+#
+# EXCLUDE_FROM_ALL end to end, for the canary's measured reason (D-75) and one more: a 17-field root is
+# 19.79 local cpu-s, and with D-75 in force the gate builds NO variant at all -- the census is the only
+# place a variant table is read, once, off the gate path, and this act is a throwaway local one charged
+# to nothing. A chain that excluded only its executable would still run the four generators inside
+# `cmake --build --preset dev`, which is exactly the cost D-75 removed. So:
+#   `cmake --build --preset dev`                     builds none of it (no binary, no root)
+#   `cmake --build --preset dev --target ivs_pv_probe_census_a`   builds root A and its probe
+# and the `--target` operand is LOAD-BEARING: without it nothing is built and a run would fail on a
+# missing binary, i.e. a reader would be measuring nothing.
+function(ivs_pv_add_census_chain tag root manifest)
+  set(gen_files
+    "${root}/gen/ivs_profiles.inc"
+    "${root}/gen/ivs_psg_params.inc"
+    "${root}/gen/ivs_ctrl_lines.inc"
+    "${root}/gen/ivs_stic_params.inc")
+
+  add_custom_command(
+    OUTPUT ${gen_files}
+    COMMAND "${CMAKE_COMMAND}"
+            "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DFIELDS=${manifest}"
+            "-DOUT=${root}"
+            "-DBASE=${ivs_pv_base_id}"
+            -P "${ivs_pv_script}"
+    DEPENDS "${ivs_pv_script}" "${manifest}"
+            "${PROJECT_SOURCE_DIR}/data/profiles/${ivs_pv_base_id}.json"
+            ${ivs_pv_predictions}
+    COMMENT "Generating the variant-profile census tables (${tag})"
+    VERBATIM)
+  # Not in ALL (a custom target's default), which is a custom target's only exclusion form.
+  add_custom_target(ivs_pv_census_${tag}_gen DEPENDS ${gen_files})
+
+  set(census_objs "")
+  foreach(census_src IN LISTS ivs_pv_consumers)
+    get_filename_component(census_stem "${census_src}" NAME_WE)
+    set(census_obj "ivs_pv_census_${tag}_obj_${census_stem}")
+    add_library(${census_obj} OBJECT EXCLUDE_FROM_ALL
+      "${PROJECT_SOURCE_DIR}/${census_src}" ${gen_files})
+    target_include_directories(${census_obj} PRIVATE
+      "${root}/gen"
+      "${PROJECT_SOURCE_DIR}/core/include"
+      "${PROJECT_SOURCE_DIR}/core/src"
+      "${ivs_fault_core_gen_dir}")
+    add_dependencies(${census_obj} ivs_pv_census_${tag}_gen ${ivs_fault_core_gen_target})
+    target_link_libraries(${census_obj} PRIVATE ivs_warnings)
+    set_target_properties(${census_obj} PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)
+    ivs_fault_nodebug(${census_obj})
+    list(APPEND census_objs "$<TARGET_OBJECTS:${census_obj}>")
+  endforeach()
+
+  set(census_other_objs "")
+  foreach(census_rel IN LISTS ivs_fault_core_rel)
+    set(census_full "core/${census_rel}")
+    if(census_full IN_LIST ivs_pv_consumers)
+      continue()
+    endif()
+    get_filename_component(census_stem "${census_rel}" NAME_WE)
+    if(NOT TARGET ivs_fault_plain_${census_stem})
+      message(FATAL_ERROR "profile_variant: no plain copy target ivs_fault_plain_${census_stem} for ${census_full}")
+    endif()
+    list(APPEND census_other_objs "$<TARGET_OBJECTS:ivs_fault_plain_${census_stem}>")
+  endforeach()
+
+  add_executable(ivs_pv_probe_census_${tag} EXCLUDE_FROM_ALL
+    "${CMAKE_CURRENT_SOURCE_DIR}/profile/profile_variant_probe.c"
+    ${gen_files}
+    ${census_objs}
+    ${census_other_objs})
+  target_include_directories(ivs_pv_probe_census_${tag} PRIVATE
+    "${root}/gen"
+    "${PROJECT_SOURCE_DIR}/core/include"
+    "${PROJECT_SOURCE_DIR}/core/src"
+    "${ivs_fault_core_gen_dir}")
+  add_dependencies(ivs_pv_probe_census_${tag} ivs_pv_census_${tag}_gen ${ivs_fault_core_gen_target})
+  target_link_libraries(ivs_pv_probe_census_${tag} PRIVATE ivs_warnings)
+  set_target_properties(ivs_pv_probe_census_${tag} PROPERTIES LINKER_LANGUAGE C INTERPROCEDURAL_OPTIMIZATION OFF)
+  ivs_fault_nodebug(ivs_pv_probe_census_${tag})
+endfunction()
+
+# Root A: base + the first 17 sorted field ids (18 profiles, the memmap cap exactly).
+ivs_pv_add_census_chain(a
+  "${CMAKE_BINARY_DIR}/profile-variant/census-a"
+  "${CMAKE_BINARY_DIR}/profile-variant/fields-a.ids")
+# Root B: base + the remaining 12 (13 profiles).
+ivs_pv_add_census_chain(b
+  "${CMAKE_BINARY_DIR}/profile-variant/census-b"
+  "${CMAKE_BINARY_DIR}/profile-variant/fields-b.ids")

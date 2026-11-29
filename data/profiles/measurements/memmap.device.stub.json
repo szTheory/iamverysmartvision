@@ -1,0 +1,9 @@
+{
+  "field": "memmap.device.stub",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "stub_record.fill=$0000"
+    }
+  ]
+}

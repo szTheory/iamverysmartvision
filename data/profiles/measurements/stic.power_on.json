@@ -1,0 +1,9 @@
+{
+  "field": "stic.power_on",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "power_on_display_latch=1"
+    }
+  ]
+}

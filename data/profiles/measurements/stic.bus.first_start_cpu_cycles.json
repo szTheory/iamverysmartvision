@@ -1,0 +1,9 @@
+{
+  "field": "stic.bus.first_start_cpu_cycles",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "bus_first_start_cycles=3792"
+    }
+  ]
+}

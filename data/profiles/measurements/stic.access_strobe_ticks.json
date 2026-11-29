@@ -1,0 +1,9 @@
+{
+  "field": "stic.access_strobe_ticks",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "access_strobe_ticks=1"
+    }
+  ]
+}

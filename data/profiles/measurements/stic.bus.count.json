@@ -1,0 +1,9 @@
+{
+  "field": "stic.bus.count",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "bus_count=12"
+    }
+  ]
+}
