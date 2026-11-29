@@ -9,10 +9,16 @@
 # cross-file limbs the schema DSL cannot express. Each inner pass line is filtered out of stdout and
 # its stats merged into this step's ONE pass line (the steps/video.sh idiom).
 # Tokens: source-* (see kinds/source.cmake and schema/source.txt), source-unknown-ref: <id>, sources-no-files (no data/**/*.json to scan), source-candidates-* (kinds/source-candidates.cmake), source-ledger-* (sources-ledger.cmake), source-verdict-* (sources-ledger.cmake; `-candidate-disposition` and `-duplicate` are the phase-22 code review's CR-01 and WR-03, and `-disposition-vocab` is the phase-22 security audit's F-02 -- the record's disposition vocabulary, now named once), sources-stat-*/sources-stats-token-* (sources-stats.cmake; the `-token-*` pair is the review's CR-02 and judges that file's OWN pass line).
-# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> source-verdict-rows=<n> prints-rule=<k> ledger-ids=<ledger rows>/<frozen lines> verdict-ids=<verdict rows>/<frozen verdict lines> ledger-freeze=<matched>/<required> ledger-columns=<rows whose three columns were compared>/<ledger rows> rights-joined=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> stic-read-rows=<n> stic-read-agree=<n> stic-read-resolved=<n> sources-selftest=<ok>/<total>.
+# Stats: sources=<n> refs-verified=<k>/<hashed count> sources-candidates=<n> admissible=<k> source-verdict-rows=<n> prints-rule=<k> ledger-ids=<ledger rows>/<frozen lines> verdict-ids=<verdict rows>/<frozen verdict lines> ledger-freeze=<matched>/<required> ledger-columns=<rows whose three columns were compared>/<ledger rows> rights-joined=<n> fifo-refused=<n> classes-covered=<covered>/<classes> ledger-vocab=<found>/7 forms=<question keys> corpus-no=<`no` verdicts> stic-read-rows=<n> stic-read-agree=<n> stic-read-resolved=<n> sources-selftest=<ok>/<total>.
 # The list above is exactly what the pass line carries, in the same order, including the three
 # `stic-read-*` numbers merged from the second-read invocation (review L-02: this header used to stop
 # at sources-selftest while the line went on to print them).
+# Plan 25-03 adds `fifo-refused=<n>` immediately after `rights-joined=<n>`: the spliced
+# sources-ledger stats are part of the merged line, so a stat that is not listed here would make this
+# header a lie. It is the count of non-regular `data/rights/` entries, from the ONE classification
+# W21/F-12 lands (a stat per entry, then one `sh -c 'test -f'` over the zero-size candidates only),
+# and `rights-joined` beside it is the liveness limb that stops the count being a reader that refuses
+# everything.
 # Since plan 21-03 the ledger limb also extracts the verdict block and the frozen forms block from the
 # two prose pages, joins each form's basis to the verdict its question key carries under the loose
 # grammar the ten committed lines satisfy, and compares data/expected/verdict-corpus.ids in both
@@ -137,6 +143,62 @@ _verdict_write() {
     fi
     printf '\n  ]\n}\n'
   } > "$_vt/data/sources/verdict.json"
+}
+
+# rb_wd <seconds> <pid> <marker>: the watchdog run_bounded backgrounds. Same shape and same arming
+# rule as c-faults.sh's wd_body (review WR-03, lesson 10): the TERM trap is installed BEFORE the sleep
+# starts and <marker>.armed is created only afterwards, because a stop that arrives before the trap
+# exists is dropped by dash and the watchdog would then sleep its whole limit and report a finished
+# run as stopped.
+rb_wd() {
+  _bs=
+  trap 'if [ -n "$_bs" ]; then kill "$_bs" 2> /dev/null; fi; exit 0' TERM
+  sleep "$1" &
+  _bs=$!
+  : > "$3.armed"
+  wait "$_bs"
+  : > "$3"
+  kill -TERM "$2" 2> /dev/null
+}
+
+# run_bounded <seconds> <marker> <log> <command...>: runs the command with stdin /dev/null and its
+# output in <log>, and stops it with TERM if it is still running after <seconds>. The wait for the
+# arming marker is bounded (at once, then every 0.01 s, for at most rb_polls polls, never past the
+# death of the watchdog); a watchdog that is dead or silent by then is a finding, so <marker>.unarmed
+# is written and the command is stopped rather than left to hang. Sets rb_timed_out=1 when the
+# watchdog fired and returns the command's own status.
+# This is the bound the two W21 cases run under: this step has no timeout anywhere, so a regression in
+# the bounded read would hang the gate and the only backstop would be CI's `timeout-minutes`. timeout(1)
+# is refused on purpose -- it is not macOS base (it exists only under /opt/homebrew/bin on this host).
+rb_polls=500
+rb_timed_out=0
+run_bounded() {
+  _bl=$1; _bm=$2; _blg=$3; shift 3
+  rb_timed_out=0
+  rm -f "$_bm" "$_bm.armed" "$_bm.unarmed"
+  "$@" > "$_blg" 2>&1 < /dev/null &
+  _bpid=$!
+  ( rb_wd "$_bl" "$_bpid" "$_bm" ) > /dev/null 2>&1 < /dev/null &
+  _bwd=$!
+  _bn=0
+  while [ ! -e "$_bm.armed" ]; do
+    if [ "$_bn" -ge "$rb_polls" ] || ! kill -0 "$_bwd" 2> /dev/null; then
+      if [ ! -e "$_bm.armed" ]; then
+        : > "$_bm.unarmed"
+        kill -TERM "$_bpid" 2> /dev/null
+      fi
+      break
+    fi
+    _bn=$((_bn + 1))
+    sleep 0.01
+  done
+  wait "$_bpid"
+  _brc=$?
+  kill -TERM "$_bwd" 2> /dev/null
+  wait "$_bwd" 2> /dev/null || :
+  rm -f "$_bm.armed"
+  [ -e "$_bm" ] && rb_timed_out=1
+  return "$_brc"
 }
 
 selftest_case() {
@@ -716,6 +778,15 @@ JSON
       printf 'scratch-candidate prints-rule-claimed\nscratch-second not-read\n' \
         > "$_t/data/expected/source-verdict-rows.ids"
       _want="-- FAIL source-verdict-disposition-vocab: scratch-candidate" ;;
+    sources-ledger-fifo-refused)
+      # W21/F-12, the accept half: a FIFO at a slug that is neither a rights row nor a candidate slug
+      # (A-25-07), so the named refusal and the count are the only lines it owes. mkfifo, never a
+      # write through it -- the write would block, which is the very defect the reader fixes.
+      mkfifo "$_t/data/rights/planted.json" || return 1 ;;
+    sources-ledger-fifo-regular-not-refused)
+      # W21/F-12, the specificity half: the same name as a REGULAR file. A name test would fire here;
+      # the classification is a stat plus one `sh -c 'test -f'`, so nothing may fire.
+      printf '{}\n' > "$_t/data/rights/planted.json" ;;
     *)
       printf -- '-- FAIL sources-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -766,9 +837,26 @@ JSON
       # invisible edit. The corpus pin cannot see it -- it covers only the `no` keys.
       printf '# stale byte\n' >> "$_t/docs/stic/reference-notes.md" ;;
   esac
-  cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake" \
-    > "$_d/ledger.out" 2>&1
-  _lrc=$?
+  # The two W21 cases run the same checker under a committed POSIX bound, because a reader that
+  # regressed into opening the FIFO would hang HERE and the gate has no timeout anywhere. Every other
+  # case keeps its unbounded invocation: only the two cases whose input is a non-regular file need it.
+  case $_c in
+    sources-ledger-fifo-refused|sources-ledger-fifo-regular-not-refused)
+      run_bounded 20 "$_d/wd" "$_d/ledger.out" \
+        cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake"
+      _lrc=$?
+      if [ "$rb_timed_out" -ne 0 ] || [ -e "$_d/wd.unarmed" ]; then
+        printf -- '-- FAIL sources-selftest-%s: the bounded read did not return in %s s\n' \
+          "$_c" 20
+        return 1
+      fi
+      ;;
+    *)
+      cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -P "$CHECK_DIR/sources-ledger.cmake" \
+        > "$_d/ledger.out" 2>&1
+      _lrc=$?
+      ;;
+  esac
   cmake -DROOT="$_t" -DKIND=source-candidates -P "$CHECK_DIR/records.cmake" \
     > "$_d/records.out" 2>&1
   _rrc=$?
@@ -819,7 +907,7 @@ JSON
   cat "$_d/ledger.out" "$_d/records.out" "$_d/verdict.out" "$_d/second.out" "$_d/stats.out" \
     > "$_d/out"
   case $_c in
-    ledger-good|verdict-prints-rule-stat)
+    ledger-good|verdict-prints-rule-stat|sources-ledger-fifo-refused|sources-ledger-fifo-regular-not-refused)
     if [ "$_lrc" -eq 0 ] && [ "$_rrc" -eq 0 ] && [ "$_vrc" -eq 0 ] && [ "$_src" -eq 0 ] \
       && [ "$_stc" -eq 0 ] && grep -q '^-- sources-ledger pass ' "$_d/out"; then
       # verdict-prints-rule-stat is the constructed correct example for the NEW count: passing is not
@@ -830,6 +918,45 @@ JSON
           "the derived prints-rule count was not 1 on a tree holding one"
         return 1
       fi
+      # W21/F-12's two stand-ins. Both are pass-branch cases -- the run they judge exits 0 -- so each
+      # assertion is its own grep and a missing assertion is a named failure, never a silent pass.
+      # `fifo-refused` and `rights-joined` are grepped INDEPENDENTLY: gate_stat appends in call order,
+      # so one order-dependent regex would be a different check from the two the plan states.
+      case $_c in
+        sources-ledger-fifo-refused)
+          if ! grep -q -F -e 'source-ledger-fifo-refused: data/rights/planted.json' "$_d/out"; then
+            printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" "the planted FIFO was not named"
+            return 1
+          fi
+          if ! grep -q 'fifo-refused=1' "$_d/out"; then
+            printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" "the planted FIFO was not counted"
+            return 1
+          fi
+          if ! grep -q 'rights-joined=2' "$_d/out"; then
+            printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
+              "rights-joined moved on the run that refused the FIFO (a reader that refuses everything)"
+            return 1
+          fi
+          # The planted value must reach the gate log: the case's own ledger output is captured in
+          # $_d/out and discarded with the temp dir, so on a committed artifact the clean tree's 0
+          # would be the only `fifo-refused` a run ever printed. This line lands before the step's own
+          # pass line (printed after the case loop), so the gate log carries fifo-refused=1 too. It is
+          # a `sources-selftest-` prefixed informational line, not a stat: gate.sh extracts tokens only
+          # from `^-- <step> pass `, so it cannot be mistaken for one.
+          printf -- 'sources-selftest-fifo-refused: fifo-refused=1 rights-joined=2\n'
+          ;;
+        sources-ledger-fifo-regular-not-refused)
+          if [ "$(grep -c 'fifo-refused:' "$_d/out")" -ne 0 ]; then
+            printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
+              "a regular file with the planted name was refused (a name test, not a stat)"
+            return 1
+          fi
+          if ! grep -q 'fifo-refused=0' "$_d/out"; then
+            printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" "fifo-refused was not 0"
+            return 1
+          fi
+          ;;
+      esac
       return 0
     fi
     printf -- '-- FAIL sources-selftest-%s: %s\n' "$_c" \
