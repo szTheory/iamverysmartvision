@@ -81,5 +81,13 @@
 # moves 56/60 -> 57/61. The `important-gates-count-stale` control carries NO count file -- its defect is
 # the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and their
 # DIFFERENCE stays 1: `lines (printed 59, expected 60)` becomes `lines (printed 60, expected 61)`.
+# 27-REVIEW-FIX H-3 (W23, TOOL-11): one `mutant` row under the EXISTING `profile-variant` gate name
+# moves `lines` 462 -> 463 and leaves `gates` at 167 -- no new name, so no new gate. Both numbers were
+# recomputed from the registry after the append with the checklist walk's command, never incremented by
+# hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-11, and no toy row names
+# a profile selftest case (the toy trees carry the inventory so the toy `profile` run can read it).
 gates 167
-lines 462
+lines 463

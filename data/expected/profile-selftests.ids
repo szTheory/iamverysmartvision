@@ -101,3 +101,11 @@ predictions-measured-fifo
 # case would reach the token it exists to print. selftests=27.
 variant-not-live
 probe-member-absent
+# 27-REVIEW-FIX H-3 (W23 on the RUN path, TOOL-11, I7): the review measured a probe row carrying NO
+# `live=` token being read as AGREEMENT -- `-- profile pass ... canary=run live=29` at rc 0 with
+# nothing compared, because the comparison was guarded by `[ -n "$pv_probe_live" ]`. The case plants
+# the same well-formed `run` tree and a probe row that omits ONLY the verdict, so the missing token is
+# the one thing it changes:
+#   variant-live-token-absent -> profile-variant-not-live: <variant-id>/<member> (no live token)
+# selftests=28.
+variant-live-token-absent
