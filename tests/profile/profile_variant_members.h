@@ -17,7 +17,11 @@
  *   field    the measurable field id, verbatim from the prediction's own `field` key (== its file stem)
  *   member   the prediction's `observable` label VERBATIM, leading dot included (`.video_mob_line_sample`)
  *   include  the generated include that carries the field (the probe compares that include's variant
- *            piece against its base piece)
+ *            piece against its base piece -- but for the SEVEN rows naming `ivs_profiles.inc` that
+ *            comparison is a CONSTANT 1, because those blocks encode a root-global region index that
+ *            differs between any two profiles in one root. `live` for those seven is decided by the
+ *            compiled `read` alone; 27-REVIEW H-1 measured it and `data/expected/profile-live.ids`
+ *            states it per family. The include column's arithmetic still closes on 29)
  *   read     the compiled read of the member at a registry index; a reader whose accessor returns NULL
  *            sets ivs_pv_member_absent and returns 0, so the probe refuses the row by name
  *   render   the token shape the frozen `observable_expected` uses (see the render rule below)

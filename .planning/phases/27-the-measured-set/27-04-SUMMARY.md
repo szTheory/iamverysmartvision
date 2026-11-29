@@ -383,3 +383,27 @@ surface.
 - container gate `gate: PASS`, log copied — PASSED
 - `sh tools/hygiene.sh --tree` silent, `git status --porcelain` clean, no `ivs-` container, image or
   volume, no `build/dev/profile-variant/census-*` root — PASSED
+
+## Appended 2026-11-30 (27-REVIEW-FIX, H-1): what `live` is an AND of, per family
+
+The frozen text above calls `live` a two-substrate verdict. For 22 of the 29 rows that is right; for
+SEVEN it is not, and 27-REVIEW H-1 measured why. The correction is appended, never edited into the
+frozen lines (W9/I9):
+
+* `live` = 1 only when BOTH of these moved: (a) the named member's compiled value against the base
+  profile's value read from the same table -- the substrate every row has; and (b) for the 22 rows
+  whose include is one of the three parameter tables (`ivs_stic_params.inc` 18, `ivs_psg_params.inc`
+  4), the variant's generated profile piece against the base profile's piece in the SAME include.
+* For the SEVEN rows carried by `ivs_profiles.inc` (the six `memmap.*` fields and
+  `cpu.interrupt_accept_clears_intff`), (b) is a **constant 1**: that include's
+  `ivs_mm_rd_region`/`ivs_mm_wr_region`/`ivs_mm_hook_rd`/`ivs_mm_hook_wr` blocks encode a
+  root-global region index per granule (`14 x profile index`), so any two profiles in one root differ
+  there whether or not the mutation touches the memory map (measured: two variants that touch no
+  memory-map field differ from each other and from the base by exactly +14 per block). Those rows are
+  single-substrate, `live` reduces to the member's compiled value, and W20's independent liveness
+  witness does not exist for them.
+
+The verdict itself is unchanged and still sound (a dropped mutation makes the member's value equal the
+base's and `live` becomes 0), so no row's figure moved and the two counts are unmoved (`rows 29`,
+`live 29`). The `live` column grammar in `data/expected/profile-live.ids`, the probe's own header and
+loop comment, and `tests/profile/profile_variant_members.h` carry the same statement.

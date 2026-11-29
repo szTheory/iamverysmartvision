@@ -47,7 +47,7 @@ variant id by name. `data/profiles/` is untouched; both shells are green at the 
 profile-selftest=25/25`).
 Plan 27-02 is complete (`27-02-SUMMARY.md`): the mapping grew from the canary's one row to all 29, each
 row a COMPILED table read, the renderer writes the frozen token's own spelling with three self-checked
-kinds printed as `render=3/3`, `live` is a two-substrate diff so the canary prints exactly one `live=1`
+kinds printed as `render=3/3`, `live` is an AND of the named member's compiled value and a generated-piece diff (a REAL second substrate for the 22 parameter-table rows, a constant 1 for the seven `ivs_profiles.inc` rows -- 27-REVIEW H-1) so the canary prints exactly one `live=1`
 and 28 `live=0`, the whole canary target chain left the default dev build (D-75: a plain
 `cmake --build --preset dev` produces neither the binary nor a canary root), and the gate now reads a
 committed DECLARATION -- the canary is `not-run` with its debt-row reason, printed as `not-asserted`

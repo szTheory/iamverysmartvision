@@ -391,3 +391,11 @@ name→read mapping, the two-substrate `covered` and `live` readings, the canary
 release preset's own proof of absence. The reversal that would re-open D-75 is a measured canary build
 delta ≤ 1.94 hosted or an owner decision to raise the 5.6 ceiling; either is an appended note and never
 an edit of the frozen text.
+
+## Appended 2026-11-30 (27-REVIEW-FIX, H-1): the `live` claim, corrected
+
+The frozen text above calls `live` a reading "from two substrates". Corrected: the generated-piece
+half is a real second substrate for the parameter-table rows and a **constant 1** for the SEVEN
+`ivs_profiles.inc` rows, whose region blocks encode a root-global region index (27-REVIEW H-1,
+measured), so those seven are decided by the named member's compiled value alone. Full statement:
+`data/expected/profile-live.ids`'s `live` column. No row, count or figure moved.
