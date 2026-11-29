@@ -163,3 +163,23 @@ covered-include-missing
 deviations-no-pin
 probe-absent
 canary-base
+# The Nyquist audit's five stand-ins (27-VALIDATION.md gaps V-1/V-2/V-3/V-4, 2026-11-30). The audit
+# found the 29 raw probe logs read by NO gate step: deleting all of them left every exit token
+# unchanged, `live=29` was a self-consistent pair with its own count pin, and the generator limb was
+# registered nowhere. Each case below plants the failing shape in its own scratch tree and asserts the
+# exact refusal token, so the limb that closes the gap cannot be deleted silently:
+#   logs-missing              -> profile-logs: <path> (missing) + profile-logs-row + live-log-disagree
+#   logs-stale                -> profile-logs-stale + -logs-variant + -logs-member + -row-not-from-log
+#   live-pin-log-disagree     -> profile-live-log-disagree (pin 0, log 1)   [the audit's T11 pair]
+#   logs-inventory-missing    -> profile-logs-inventory-missing + profile-logs-extra
+#   variant-generator-refusals-> profile-variant-generator: cmake/IvsProfileVariant.cmake (missing)
+# The first four ride the base fixture's ONE pinned log, which is the real tree's evidence chain in its
+# smallest shape (pin column 2 = the log's stem, column 3 = its `member=`, its `observed=` = the
+# measurement's token, its single `live=1` row = the pin's `live 1`). The fifth is the generator limb's
+# only case: it runs the limb in a child that HAS a `cmake/` and has lost the committed script.
+# selftests=47.
+logs-missing
+logs-stale
+live-pin-log-disagree
+logs-inventory-missing
+variant-generator-refusals

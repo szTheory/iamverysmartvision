@@ -14,4 +14,8 @@
 #   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l
 # The toy trees under tools/check/controls/ carry their own copy for the same reason their registries
 # carry their own count file: their inventory is a different inventory.
-selftests 42
+# 27-VALIDATION.md (the retroactive Nyquist audit, 2026-11-30) appended five cases -- the log limb's
+# four refusal shapes and the generator limb's one -- so the figure recomputed from the inventory moved
+# 42 -> 47. Recomputed with the command above, never incremented by hand; the toy tree's own inventory
+# is a different inventory (27 cases) and its pin stays at 27.
+selftests 47

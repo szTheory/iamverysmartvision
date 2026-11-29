@@ -41,6 +41,35 @@
 #   profile-variant-member-absent: <field>/<member>; profile-live-inventory-missing: <path>;
 #   profile-live-count-stale: <token> (printed <p>, expected <e>); profile-deviations-stale:
 #   no pin / differed (printed <k>, expected <n>).
+# The LOG limb (Phase 27's retroactive Nyquist audit, gaps V-1/V-2/V-3, W21, W11, I14) pins and joins
+# the 29 committed probe logs under data/expected/profile-measurement-logs/, the phase's only substrate
+# that distinguishes a measurement from a transcription of its prediction. Tokens:
+#   profile-logs-inventory-missing: <path> [ (not a regular file) / (no row) ]   the pin absent, a
+#     non-regular file at it, or a pin with no row -- an absent pin is never agreement (W21/W23);
+#   profile-logs: <path> (missing) / (not a regular file)   a PINNED log absent or non-regular, stat-ed
+#     before it is opened so a FIFO is a named refusal in under a second and never a hang (W21);
+#   profile-logs-stale: <path> (printed <hex>, expected <hex>)   a log edited or replaced;
+#   profile-logs-extra: <path>   a log the pin does not name -- the reverse direction, so the pin is
+#     an EXACT inventory and not a subset;
+#   profile-logs-row: <field>/<vid> [ (the manifest names no pinned log) ]   a pin row (or a measured
+#     row, or the manifest's variant id) that resolves to no log line;
+#   profile-logs-variant: <field>/<vid> (log <v>)   the four-place id spelling disagrees -- argv (pin
+#     column 2), log file name, the log's own `variant=` column, the manifest (V-3);
+#   profile-logs-member: <field> (pin <m>, log <l>)   pin column 3 against the log's `member=`;
+#   profile-row-not-from-log: <field> (measured <t>, log <u>)   a measurement row's `observed` token
+#     against the log line it claims to have been copied from (V-1's third limb);
+#   profile-live-log-disagree: <field> (pin <p>, log <l>)   the `live` inventory recomputed from the
+#     logs' own `live=1` rows, against the pin, in BOTH directions (V-2) -- so `live=29` has a second
+#     substrate and is not a self-consistent pair with data/expected/profile-live-count.ids.
+# The limb prints its own line, in the variant limb's shape and for the same reason (I14: a per-run
+# measurement is printed, never implied):
+#   -- profile-logs files=<n> rows=<n> live=<n>
+# where `files` is the number of distinct logs read, `rows` the measurement rows joined (a row the
+# falsifier reports `differ=1` is an APPENDED DEVIATION under W19/A10 and is not expected to equal any
+# log), and `live` the number of fields the logs' own `live=1` rows name. A tree that pins no `live`
+# row and carries no measurement prints `-- profile-logs not-asserted (this tree pins no live row and
+# carries no measurement)`: the toy tree's state, keyed on the tree's OWN substrates so deleting the
+# pin on the real tree cannot reach it.
 # Stats: records=<n> fields=<n> unknown-fields=<n> <class segment> discharge-rows=<n>
 #   discharge-resolved=<r>/<g> debt-sources=<n> debt-rows=<n> profile-selftest=<ok>/<total>
 #   covered=<n>/4 live=<n> measured=<n> differed=<k> unmeasured=<n> canary=<state>
@@ -352,6 +381,10 @@ fi
 pv_state=none
 pv_covered=not-asserted
 pv_live=not-asserted
+# The live inventory's row count, initialised here so the LOG limb below can read it even on a path
+# where limb (d) refused before assigning it: a tree whose live pin is absent has no live row, and the
+# log limb must not read an unset variable as "this tree claims measurements".
+pv_rows=0
 pv_canary_live=not-asserted
 pv_canary_field=
 pv_canary_vid=
@@ -663,6 +696,12 @@ if [ "$pstate" = closed ]; then
   [ -n "$x_msize" ] || rc=1
   x_mdir=data/profiles/measurements
   : > "$tmp/measured.fields"
+  # The ROWS, for the log limb's row->log join (Nyquist V-1): `field<TAB>id<TAB>observed` per row,
+  # written by the SAME cmake start and the same `string(JSON)` parser that reads the `field` cell, so
+  # the join cannot become a second parser for one question (the defect 27-REVIEW M-1 fixed). A row
+  # whose id or observed is absent is left to the falsifier's own `(row <i> shape)` refusal, which
+  # fires first; nothing here re-refuses it.
+  : > "$tmp/mrows.tsv"
   if [ ! -e "$ROOT/$x_mdir" ]; then
     # No measurement directory is ZERO measured rows, not a refusal: the toy tree and every scratch
     # tree carrying no census is in exactly this state, and `unmeasured` then equals the whole
@@ -695,10 +734,28 @@ foreach(c IN LISTS cands)
     continue()
   endif()
   message(STATUS "mf\t${c}\t${f}")
+  # The document's rows, for the log limb (Nyquist V-1). One parser for the whole directory.
+  set(nrows "")
+  string(JSON nrows ERROR_VARIABLE nrowerr LENGTH "${doc}" rows)
+  if(NOT nrowerr)
+    set(ri 0)
+    while(ri LESS nrows)
+      set(rid "")
+      set(robs "")
+      string(JSON rid ERROR_VARIABLE riderr GET "${doc}" rows ${ri} id)
+      string(JSON robs ERROR_VARIABLE roberr GET "${doc}" rows ${ri} observed)
+      if(NOT riderr AND NOT roberr)
+        message(STATUS "mrow\t${f}\t${rid}\t${robs}")
+      endif()
+      math(EXPR ri "${ri} + 1")
+    endwhile()
+  endif()
 endforeach()
 CM
     x_mout=$(cmake -DDIR="$ROOT/$x_mdir" -P "$tmp/measured-fields.cmake" 2>&1) || rc=1
     printf '%s\n' "$x_mout" | awk -F'\t' '$1 == "-- mf" { print $2 "\t" $3 }' > "$tmp/measured.tsv"
+    printf '%s\n' "$x_mout" | awk -F'\t' '$1 == "-- mrow" { print $2 "\t" $3 "\t" $4 }' \
+      > "$tmp/mrows.tsv"
     while IFS="$(printf '\t')" read -r x_mf x_field; do
       [ -n "$x_mf" ] || continue
       case $x_field in
@@ -727,6 +784,263 @@ CM
   if [ -n "$x_measured" ] && [ -n "$x_msize" ]; then
     x_unmeasured=$((x_msize - x_measured))
   fi
+fi
+
+# ---- the log limb (Nyquist audit V-1/V-2/V-3: the evidence substrate, W21, W11, I14) ------------
+# WHAT IT IS FOR. Every committed measurement row's `observed` token equals its frozen prediction's
+# `observable_expected` (29/29, measured), so at gate time a tree of 29 hand-typed rows and no logs was
+# INDISTINGUISHABLE from the phase's deliverable: the audit deleted all 29 logs and the gate stayed
+# green with every exit token unchanged (27-VALIDATION.md T1). This limb reads the 29 raw probe logs on
+# EVERY run, pins them by digest, joins them to the pin, the manifest and the measurement rows, and
+# recomputes the `live` inventory from the logs themselves -- so `live=29` stops being a
+# self-consistent pair with data/expected/profile-live-count.ids (the audit's T11: flip one pin cell to
+# `live 0` with the count pin at 28 and the old gate printed `live=28` at rc 0).
+# COST, measured on this tree: the one hasher start over the 29 logs 0.007 s, the log read 0.009 s, the
+# join 0.005 s -- 0.021 s of work, plus 29 builtin `[ -f ]` stats and no new process per log. The whole
+# step's depth-1 wall time (which also carries the measured limb's new per-row reads) moved 0.94 s to
+# 1.00 s over five alternating runs, against the 1.81 hosted cpu-s D-75 left under the ceiling. No new
+# step (`steps=38`), no new control directory (`controls=420`).
+# W21: every path is stat-ed BEFORE it is opened, and only regular files reach the hasher, because
+# `cmake -E sha256sum` and any content read BLOCK on a FIFO. A non-regular entry is refused by name.
+# THE DECLARED STATE is keyed on the tree's OWN substrates (the live pin, the log pin, the measurement
+# rows) and never on this file's absence, so deleting the pin on the real tree cannot reach it: the
+# real tree's live pin claims 29 rows, which arms the limb whatever the pin file says.
+pv_logs_dir=data/expected/profile-measurement-logs
+pv_logs_inv=data/expected/profile-measurement-logs.ids
+# ONE tab, not one `printf` per loop iteration: the two 29-row loops below would otherwise pay 58
+# command substitutions for the same byte on every run.
+l_tab=$(printf '\t')
+l_files=0
+l_rows=0
+l_live=0
+if [ "${pv_rows:-0}" -eq 0 ] && [ ! -e "$ROOT/$pv_logs_inv" ] && [ ! -s "$tmp/mrows.tsv" ]; then
+  printf -- '-- profile-logs not-asserted (this tree pins no live row and carries no measurement)\n'
+else
+  # (a) the pin itself: stat before read (W21), and an absent, non-regular or rowless pin is a named
+  # refusal -- never an empty comparison that reads as agreement (W23).
+  : > "$tmp/logs.inv"
+  if [ ! -e "$ROOT/$pv_logs_inv" ]; then
+    printf -- '-- FAIL profile-logs-inventory-missing: %s\n' "$pv_logs_inv"
+    rc=1
+  elif [ ! -f "$ROOT/$pv_logs_inv" ]; then
+    printf -- '-- FAIL profile-logs-inventory-missing: %s (not a regular file)\n' "$pv_logs_inv"
+    rc=1
+  else
+    awk '!/^#/ && NF >= 2 { print $1 "\t" $2 }' "$ROOT/$pv_logs_inv" > "$tmp/logs.inv"
+    if [ ! -s "$tmp/logs.inv" ]; then
+      printf -- '-- FAIL profile-logs-inventory-missing: %s (no row)\n' "$pv_logs_inv"
+      rc=1
+    fi
+  fi
+  # (b) every PINNED log: absent and non-regular are two refusals BY NAME (W21), and only the regular
+  # ones are collected -- for the hasher, the awk read and the join alike.
+  : > "$tmp/logs.rel"
+  : > "$tmp/logs.abs"
+  : > "$tmp/logs.want"
+  while IFS="$l_tab" read -r l_p l_h; do
+    [ -n "$l_p" ] || continue
+    if [ ! -e "$ROOT/$l_p" ]; then
+      printf -- '-- FAIL profile-logs: %s (missing)\n' "$l_p"
+      rc=1
+    elif [ ! -f "$ROOT/$l_p" ]; then
+      printf -- '-- FAIL profile-logs: %s (not a regular file)\n' "$l_p"
+      rc=1
+    else
+      printf '%s\n' "$l_p" >> "$tmp/logs.rel"
+      printf '%s\n' "$ROOT/$l_p" >> "$tmp/logs.abs"
+      printf '%s\t%s\n' "$l_p" "$l_h" >> "$tmp/logs.want"
+    fi
+  done < "$tmp/logs.inv"
+  # (c) ONE hasher start for the whole set, then the digest comparison. The relative paths are passed
+  # from $ROOT so the tool's own `<hex>  <path>` output names the path the pin names -- one string, so
+  # no second spelling can drift (V-3). The pin's paths are repo-relative and space-free by
+  # construction (data/expected/profile-measurement-logs/<variant-id>.log), which is what makes the
+  # word-split below safe; a path with a space would be refused by the join, not silently mis-hashed.
+  if [ -s "$tmp/logs.rel" ]; then
+    # shellcheck disable=SC2046
+    ( cd "$ROOT" && cmake -E sha256sum $(cat "$tmp/logs.rel") ) > "$tmp/logs.sha" 2>&1 || rc=1
+    awk 'FILENAME == ARGV[1] { want[$1] = $2; next }
+         { got[$2] = $1 }
+         END {
+           for (p in want)
+             if (!(p in got) || got[p] != want[p])
+               printf "%s\t%s\t%s\n", p, (p in got ? got[p] : "(unreadable)"), want[p]
+         }' "$tmp/logs.want" "$tmp/logs.sha" > "$tmp/logs.stale"
+    while IFS="$l_tab" read -r l_p l_got l_want; do
+      [ -n "$l_p" ] || continue
+      printf -- '-- FAIL profile-logs-stale: %s (printed %s, expected %s)\n' "$l_p" "$l_got" "$l_want"
+      rc=1
+    done < "$tmp/logs.stale"
+  fi
+  # (d) the DIRECTORY's reverse direction: a log the pin does not name is refused by name, so the pin
+  # is an exact inventory and not a subset that an edited log could hide behind. A non-regular entry
+  # is refused here too (W21) and never counted.
+  if [ -d "$ROOT/$pv_logs_dir" ]; then
+    : > "$tmp/logs.dir"
+    for l_f in "$ROOT/$pv_logs_dir"/*; do
+      [ -e "$l_f" ] || continue
+      l_rel=${l_f#"$ROOT"/}
+      if [ ! -f "$l_f" ]; then
+        printf -- '-- FAIL profile-logs: %s (not a regular file)\n' "$l_rel"
+        rc=1
+        continue
+      fi
+      printf '%s\n' "$l_rel" >> "$tmp/logs.dir"
+    done
+    awk 'FILENAME == ARGV[1] { inv[$1] = 1; next } !($1 in inv) { print $1 }' \
+      "$tmp/logs.inv" "$tmp/logs.dir" > "$tmp/logs.extra"
+    while IFS= read -r l_x; do
+      [ -n "$l_x" ] || continue
+      printf -- '-- FAIL profile-logs-extra: %s\n' "$l_x"
+      rc=1
+    done < "$tmp/logs.extra"
+  fi
+  # (e) ONE read of the logs into a tab-separated table: `log-id<TAB>field<TAB>variant<TAB>member<
+  # TAB>observed<TAB>live`. The log id is the FILE NAME's stem, so the four spellings V-3 joins are the
+  # argv (pin column 2), the file name, the log's own `variant=` column and the manifest's id. A token's
+  # value keeps its own `=` (`observed=span_row.lo=$4100`), which is why the split is on the FIRST `=`.
+  : > "$tmp/logs.tsv"
+  if [ -s "$tmp/logs.abs" ]; then
+    # shellcheck disable=SC2046
+    awk '
+      FNR == 1 {
+        n = split(FILENAME, part, "/")
+        own = part[n]
+        sub(/[.]log$/, "", own)
+      }
+      /^field=/ {
+        fld = ""; var = ""; mem = ""; obs = ""; liv = ""
+        for (i = 1; i <= NF; i++) {
+          k = $i; sub(/=.*/, "", k)
+          v = $i; sub(/^[^=]*=/, "", v)
+          if (k == "field") fld = v
+          else if (k == "variant") var = v
+          else if (k == "member") mem = v
+          else if (k == "observed") obs = v
+          else if (k == "live") liv = v
+        }
+        if (fld != "") printf "%s\t%s\t%s\t%s\t%s\t%s\n", own, fld, var, mem, obs, liv
+      }
+    ' $(cat "$tmp/logs.abs") > "$tmp/logs.tsv"
+  fi
+  # (f) the pin's own rows, and the falsifier's APPENDED DEVIATIONS. `differed` counts BOTH of the
+  # falsifier's difference shapes -- a key present on both sides with a different token (`differ=1`) and
+  # a measured key the prediction never named (`prediction-missing`) -- and the deviation pin records
+  # that figure in both directions (W19/A10). Every key the falsifier counts is therefore a RECORDED
+  # deviation, legal and not expected to equal any single log line; every other measured row must be a
+  # row the probe produced. Exempting the falsifier's own two shapes is what keeps `predictions-differ-one`
+  # -- W19's liveness half, a case that MUST pass -- green while the join still covers the 31 rows that
+  # claim agreement (measured: `rows=31` on this tree, 0 refusals).
+  : > "$tmp/logs.pin"
+  : > "$tmp/logs.exempt"
+  if [ -f "$ROOT/$pv_live_inv" ]; then
+    awk '!/^#/ && NF >= 4 { print $1 "\t" $2 "\t" $3 "\t" $4 }' "$ROOT/$pv_live_inv" \
+      > "$tmp/logs.pin"
+  fi
+  printf '%s\n' "$pout" | awk '
+    $1 == "--" && $2 == "prediction-missing:" { print $3; next }
+    $1 == "--" && $2 ~ /^field=/ && $NF == "differ=1" {
+      f = substr($2, 7)
+      for (i = 3; i <= NF; i++)
+        if ($i ~ /^variant=/) { print f "/" substr($i, 9); exit }
+    }' > "$tmp/logs.exempt"
+  # (g) the join, in ONE awk pass: pin column 2/3 against the log's own line (V-3), the `live`
+  # inventory recomputed from the logs' `live=1` rows in BOTH directions (V-2), and every non-exempt
+  # measurement row's `observed` token against the line it claims to have been copied from (V-1).
+  awk -v pinf="$tmp/logs.pin" -v rowf="$tmp/mrows.tsv" -v excf="$tmp/logs.exempt" '
+    BEGIN {
+      pn = 0
+      while ((getline l < pinf) > 0) {
+        split(l, a, "\t")
+        if (a[1] == "") continue
+        pn++
+        pf[pn] = a[1]; pv[pn] = a[2]; pm[pn] = a[3]; pl[pn] = a[4]
+        pidx[a[1]] = pn
+      }
+      close(pinf)
+      nr = 0
+      while ((getline l < rowf) > 0) {
+        split(l, a, "\t")
+        if (a[1] == "") continue
+        nr++
+        rf[nr] = a[1]; rid[nr] = a[2]; robs[nr] = a[3]
+      }
+      close(rowf)
+      while ((getline l < excf) > 0) if (l != "") ex[l] = 1
+      close(excf)
+    }
+    {
+      split($0, a, "\t")
+      if (a[1] == "") next
+      logseen[a[1]] = 1
+      lg[a[1] SUBSEP a[2]] = a[3] SUBSEP a[4] SUBSEP a[5] SUBSEP a[6]
+      if (a[6] == "1") loglive[a[2]] = 1
+    }
+    END {
+      for (i = 1; i <= pn; i++) {
+        if (pl[i] == "1") pinlive[pf[i]] = 1
+        k = pv[i] SUBSEP pf[i]
+        if (!(k in lg)) { printf "row\t%s/%s\n", pf[i], pv[i]; continue }
+        split(lg[k], g, SUBSEP)
+        if (g[1] != pv[i]) printf "variant\t%s\t%s\t%s\n", pf[i], pv[i], g[1]
+        if (g[2] != pm[i]) printf "member\t%s\t%s\t%s\n", pf[i], pm[i], g[2]
+      }
+      for (f in pinlive) if (!(f in loglive)) printf "live\t%s\t1\t0\n", f
+      for (f in loglive) if (!(f in pinlive)) printf "live\t%s\t0\t1\n", f
+      njoin = 0
+      for (i = 1; i <= nr; i++) {
+        if ((rf[i] "/" rid[i]) in ex) continue
+        njoin++
+        if (!(rf[i] in pidx)) { printf "row\t%s/(no pin row)\n", rf[i]; continue }
+        p = pidx[rf[i]]
+        k = pv[p] SUBSEP rf[i]
+        if (!(k in lg)) { printf "row\t%s/%s\n", rf[i], pv[p]; continue }
+        split(lg[k], g, SUBSEP)
+        if (g[3] != robs[i]) printf "obs\t%s\t%s\t%s\n", rf[i], robs[i], g[3]
+      }
+      nl = 0
+      for (f in loglive) nl++
+      nf = 0
+      for (v in logseen) nf++
+      printf "counts\t%d\t%d\t%d\n", nf, njoin, nl
+    }
+  ' "$tmp/logs.tsv" > "$tmp/logs.join"
+  while IFS="$l_tab" read -r l_k l_a l_b l_c; do
+    [ -n "$l_k" ] || continue
+    case $l_k in
+      row)
+        printf -- '-- FAIL profile-logs-row: %s\n' "$l_a"
+        rc=1 ;;
+      variant)
+        printf -- '-- FAIL profile-logs-variant: %s/%s (log %s)\n' "$l_a" "$l_b" "$l_c"
+        rc=1 ;;
+      member)
+        printf -- '-- FAIL profile-logs-member: %s (pin %s, log %s)\n' "$l_a" "$l_b" "$l_c"
+        rc=1 ;;
+      live)
+        printf -- '-- FAIL profile-live-log-disagree: %s (pin %s, log %s)\n' "$l_a" "$l_b" "$l_c"
+        rc=1 ;;
+      obs)
+        printf -- '-- FAIL profile-row-not-from-log: %s (measured %s, log %s)\n' "$l_a" "$l_b" "$l_c"
+        rc=1 ;;
+      counts)
+        l_files=$l_a
+        l_rows=$l_b
+        l_live=$l_c ;;
+    esac
+  done < "$tmp/logs.join"
+  # (h) V-3's fourth spelling: the MANIFEST's variant id must name a log this pin also names. The
+  # shipped state is `not-run` (D-75) and it still DECLARES the variant the census ran, so the join is
+  # available in both declared states -- the state says whether the GATE runs the probe, never whether
+  # the id it names exists.
+  if [ -n "$pv_canary_vid" ]; then
+    if ! awk -F"\t" -v v="$pv_canary_vid" '$1 == v { f = 1 } END { exit(f ? 0 : 1) }' "$tmp/logs.tsv"; then
+      printf -- '-- FAIL profile-logs-row: %s/%s (the manifest names no pinned log)\n' \
+        "$pv_canary_field" "$pv_canary_vid"
+      rc=1
+    fi
+  fi
+  printf -- '-- profile-logs files=%s rows=%s live=%s\n' "$l_files" "$l_rows" "$l_live"
 fi
 
 # ---- the in-step selftest (the steps/sources.sh selftest_case idiom, lesson 34) ----------------
@@ -1105,7 +1419,13 @@ run_bounded() {
 # So a tree with no `cmake/` prints a DECLARED not-asserted row with its reason -- the check is not
 # applicable there and says so, never silently -- while a tree that HAS a `cmake/` and has lost the
 # committed script is refused by name.
-if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ]; then
+# The depth guard is the cost guard, not a correctness guard: the three cmake starts below are paid
+# once per gate run, and a child run is a selftest fixture rather than a gate. `PROFILE_SELFTEST_GENERATOR=1`
+# is the ONE opt-in that lets a case prove this limb's own refusal branch (the case plants a tree whose
+# `cmake/` exists and has lost the committed script, so the limb refuses on its FIRST stat and pays no
+# cmake start at all). Without it, deleting this limb would leave no case failing and no registry row
+# unsatisfied -- the audit's gap V-4, which is why `variant-generator-refusals` exists.
+if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ] || [ "${PROFILE_SELFTEST_GENERATOR:-0}" = 1 ]; then
   pv_gen_script="$ROOT/cmake/IvsProfileVariant.cmake"
   pv_gen_refused=0
   pv_gen_guard=0
@@ -1247,14 +1567,25 @@ IDS
 # The variant-profile canary's declared state (selftest fixture): this tree declares NO canary, which
 # the step prints as `not-asserted canary=none` and refuses nothing for (plan 27-02, W23).
 IDS
+  # ONE pinned live row and ONE pinned log (Nyquist V-1/V-2/V-3). The row and the log are the SAME
+  # evidence chain the real tree carries, in the smallest shape that closes it: pin column 2 is the log
+  # file's stem, column 3 is the log's `member=`, the log's `observed=` is the token the base fixture's
+  # measurement reports (`_pd_measurement model d-1 X`), and the log's single `live=1` row is the pin's
+  # `live 1`. A fixture whose pin claimed a row the log did not back would make EVERY case red for the
+  # limb's own reason, so the two move together here exactly as they do on the real tree.
   cat > "$_t/data/expected/profile-live.ids" <<'IDS'
-# The pinned live inventory (selftest fixture): header and no rows, the declared-empty state.
+# The pinned live inventory (selftest fixture): ONE row, backed by the one pinned log below.
+model intv-selftest-variant-model .moved 1
 IDS
   cat > "$_t/data/expected/profile-live-count.ids" <<'IDS'
 # The live inventory's counts (selftest fixture).
-rows 0
-live 0
+rows 1
+live 1
 IDS
+  mkdir -p "$_t/data/expected/profile-measurement-logs"
+  cp "$tmp/pvlog/intv-selftest-variant-model.log" "$_t/data/expected/profile-measurement-logs/"
+  printf '%s %s\n' "data/expected/profile-measurement-logs/intv-selftest-variant-model.log" \
+    "$_pv_log_sha" > "$_t/data/expected/profile-measurement-logs.ids"
   cat > "$_t/data/expected/profile-deviations.ids" <<'IDS'
 # The deviation count (selftest fixture).
 rows 0
@@ -1342,6 +1673,12 @@ MD
   _want=
   _ok=
   _forbid=
+  # `_gen` is the per-case opt-in to the generator limb in the CHILD run. That limb is depth-0 only
+  # (each child run would otherwise pay its three cmake starts), so a case that wants to prove the
+  # limb's own `(missing)` branch must ask for it by name; `variant-generator-refusals` is the one that
+  # does. Reset here, not defaulted at the call site, because this function is called once per case in
+  # one shell and a leaked 1 would run the limb in every later case.
+  _gen=0
   case $_c in
     vocab-good)
       # The LIVENESS limb. The three new tokens are asserted beside the six existing ones, so a scratch
@@ -1715,15 +2052,16 @@ SH
       _want='-- FAIL profile-deviations-stale: differed (printed 1, expected 0)' ;;
     live-count-stale)
       # Limb (d)'s own count pin (I14, 27-REVIEW H-2): a pin that disagrees with the inventory it counts
-      # is refused by name. The base fixture's inventory is header-only, so ONE line makes it stale.
+      # is refused by name. The base fixture's inventory holds ONE row (the Nyquist log limb's fixture
+      # row), so the pin says two.
       _pd_ledger_inert
       _pd_classpin 2 2 1 1 0 0 1
       _pd_prediction model d-1 X
       _pd_pin model
       _pd_measurement model d-1 X
       _pd_measopen 1
-      printf 'rows 1\nlive 1\n' > "$_t/data/expected/profile-live-count.ids"
-      _want='-- FAIL profile-live-count-stale: rows (printed 0, expected 1)' ;;
+      printf 'rows 2\nlive 1\n' > "$_t/data/expected/profile-live-count.ids"
+      _want='-- FAIL profile-live-count-stale: rows (printed 1, expected 2)' ;;
     live-inventory-missing)
       # An ABSENT live inventory is a refusal by name, never a zero read (W21/W23, 27-REVIEW H-2).
       _pd_ledger_inert
@@ -1769,6 +2107,67 @@ SH
 measured=1 differed=0'
       _forbid='profile-measured-entry
 profile-measured-extra' ;;
+    # ---- the Nyquist audit's stand-ins (V-1/V-2/V-3/V-4) ----------------------------------------
+    logs-missing)
+      # V-1's mandatory negative control: the phase's only substrate that distinguishes a measurement
+      # from a transcription of its prediction, deleted. ONE log gone from a tree whose pin still names
+      # it is THREE refusals, all honest consequences of one deletion and each naming a different limb:
+      # the pin's own stat (`(missing)`), the pin-row->log join, and the `live` inventory recomputed
+      # from the logs (the deleted log was the only one naming `model` with `live=1`, so the pin's
+      # `live 1` loses its substrate -- V-2's `pin 1, log 0` direction). Before this limb, deleting all
+      # 29 logs printed every exit token unchanged (27-VALIDATION.md T1).
+      _pv_base
+      rm -f "$_t/data/expected/profile-measurement-logs/intv-selftest-variant-model.log"
+      _want='-- FAIL profile-logs: data/expected/profile-measurement-logs/intv-selftest-variant-model.log (missing)
+-- FAIL profile-logs-row: model/intv-selftest-variant-model
+-- FAIL profile-live-log-disagree: model (pin 1, log 0)' ;;
+    logs-stale)
+      # V-1's edited-log half AND V-3's four-place spelling, in ONE run: the log is rewritten so its
+      # digest no longer matches the pin (`-stale`), its `variant=` column disagrees with the pin's
+      # column 2 and its own file name, its `member=` disagrees with the pin's column 3, and its
+      # `observed=` token disagrees with the measurement row that claims to have been copied from it.
+      # Four refusals, four different limbs, one edited line -- the shapes a log edited to match an
+      # edited row would have to carry.
+      _pv_base
+      cat > "$_t/data/expected/profile-measurement-logs/intv-selftest-variant-model.log" <<'LOG'
+field=model variant=intv-selftest-variant-other member=.elsewhere observed=Z live=1 table=ivs_stic_params.inc
+LOG
+      _want='-- FAIL profile-logs-stale: data/expected/profile-measurement-logs/intv-selftest-variant-model.log (printed
+-- FAIL profile-logs-variant: model/intv-selftest-variant-model (log intv-selftest-variant-other)
+-- FAIL profile-logs-member: model (pin .moved, log .elsewhere)
+-- FAIL profile-row-not-from-log: model (measured X, log Z)' ;;
+    live-pin-log-disagree)
+      # V-2's mandatory negative control, and the audit's T11 exactly: one pin cell flipped to `live 0`
+      # AND the count pin flipped to `live 0`, which is the self-consistent PAIR the old gate printed as
+      # `live=28` at rc 0. The logs are untouched and still say `live=1`, so the recompute from the logs
+      # contradicts the pair by name -- the second substrate V-2 was missing.
+      _pv_base
+      printf 'model intv-selftest-variant-model .moved 0\n' > "$_t/data/expected/profile-live.ids"
+      printf 'rows 1\nlive 0\n' > "$_t/data/expected/profile-live-count.ids"
+      _want='-- FAIL profile-live-log-disagree: model (pin 0, log 1)'
+      _forbid='-- FAIL profile-live-count-stale' ;;
+    logs-inventory-missing)
+      # The pin itself, deleted, PLUS a log the pin never named: the two directions of the inventory.
+      # An absent pin is refused by name (W21/W23) and never read as "no logs in this tree"; the
+      # leftover log is `-extra`, so the pin is an exact inventory and not a subset. Both in one run
+      # because neither suppresses the other: the extra scan does not need the pin to be readable.
+      _pv_base
+      rm -f "$_t/data/expected/profile-measurement-logs.ids"
+      printf 'machine=ok profile-index=3\nfield=model variant=intv-selftest-variant-stray member=.moved observed=moved=X live=1 table=ivs_stic_params.inc\n' \
+        > "$_t/data/expected/profile-measurement-logs/intv-selftest-variant-stray.log"
+      _want='-- FAIL profile-logs-inventory-missing: data/expected/profile-measurement-logs.ids
+-- FAIL profile-logs-extra: data/expected/profile-measurement-logs/intv-selftest-variant-stray.log' ;;
+    variant-generator-refusals)
+      # V-4's anti-deletion guard. The generator limb is the one gate-time limb with no registry row and
+      # no case of its own (`grep -c profile-variant-generator data/expected/important-gates.ids` was 0),
+      # so deleting it left nothing red. The base fixture's `cmake/` carries the four table stand-ins and
+      # NOT the committed script, which is exactly the tree the limb's FIRST branch exists for -- a tree
+      # that HAS a `cmake/` and has lost the script is refused by name, and it pays no cmake start.
+      # `_gen=1` is the opt-in the depth guard needs; the other two refusals and the liveness guard are
+      # planted live on the real tree on every run and are not re-proved here.
+      _pv_base
+      _gen=1
+      _want='-- FAIL profile-variant-generator: cmake/IvsProfileVariant.cmake (missing)' ;;
     canary-missing)
       # W21/W23 on the manifest path: absent evidence is refused BY NAME, never read as "no canary".
       _pv_base
@@ -1834,6 +2233,7 @@ profile-measured-extra' ;;
   # The child is THIS step, one level deeper, and it is bounded: a step that hung here would hang the
   # gate, and the child is the only place the open-stale branch is reachable at all.
   run_bounded 20 "$_d/wd" "$_d/out" env "PROFILE_SELFTEST_DEPTH=$(( ${PROFILE_SELFTEST_DEPTH:-0} + 1 ))" \
+    "PROFILE_SELFTEST_GENERATOR=$_gen" \
     ROOT="$_t" CHECK_DIR="$CHECK_DIR" FILELIST="$_d/filelist" \
     sh "$CHECK_DIR/steps/profile.sh"
   _rc=$?
@@ -1893,6 +2293,20 @@ st_total=0
 # scope -- so the merged line's SHAPE never depends on the depth and a reader of a failure dump is
 # not looking at two different line grammars.
 if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ]; then
+  # ONE fixture log for every case's scratch tree, and its digest computed ONCE here: the per-case cost
+  # is then one `cp` rather than one hasher start per case, and the pin can never be a literal that
+  # drifts from the content it names -- the case that EDITS the log (`logs-stale`) is what proves the
+  # pin bites. The log is the smallest shape the limb reads: one field line (the pin's column 2 is this
+  # file's stem, its `member=` is the pin's column 3, its `observed=` is the base fixture's measurement
+  # token, its single `live=1` row is the pin's `live 1`) plus the probe's own two summary lines.
+  mkdir -p "$tmp/pvlog"
+  cat > "$tmp/pvlog/intv-selftest-variant-model.log" <<'LOG'
+machine=ok profile-index=2
+field=model variant=intv-selftest-variant-model member=.moved observed=X base=W live=1 table=ivs_stic_params.inc
+covered=4/4 render=3/3 rows=1
+LOG
+  _pv_log_sha=$(cmake -E sha256sum "$tmp/pvlog/intv-selftest-variant-model.log" | awk '{ print $1 }')
+  [ -n "$_pv_log_sha" ] || rc=1
   if [ -f "$ROOT/data/expected/profile-selftests.ids" ]; then
     awk '/^#/ { next } NF { print $1 }' "$ROOT/data/expected/profile-selftests.ids" \
       > "$tmp/selftest.names"
