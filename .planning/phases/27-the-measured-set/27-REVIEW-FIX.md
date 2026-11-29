@@ -90,7 +90,7 @@ manifest so a fresh dev configure exposes no target whose only outcome is a buil
 | row | reason | reversal |
 |---|---|---|
 | the measured limb's three **unreachable-by-construction** guards (named in the step, not counted as checks) | each is defence in depth against a shape the preceding limb already refuses; a stand-in would have to manufacture an impossible state | a state that reaches one (then it is reachable and earns a stand-in) |
-| the probe TU (765 lines) is compiled by **no gate step** — only by `--target ivs_pv_probe_canary`, on demand | D-75: the canary is not run in the gate, and compiling it there is the 4.12 hosted cpu-s the ceiling cannot afford | a measured canary build delta ≤ 1.94 hosted, or an owner decision to raise the 5.6 ceiling (D-75's own reversal) |
+| the probe TU (557 lines) is compiled by **no gate step** — only by `--target ivs_pv_probe_canary`, on demand | D-75: the canary is not run in the gate, and compiling it there is the 4.12 hosted cpu-s the ceiling cannot afford | a measured canary build delta ≤ 1.94 hosted, or an owner decision to raise the 5.6 ceiling (D-75's own reversal) |
 | `live` is single-substrate for the 7 `ivs_profiles.inc` rows | the memmap blocks encode a root-global region index, so the block-diff half cannot discriminate there | a per-profile-stable memmap piece (then the second substrate is restored for those rows) |
 
 Nothing in this fix moved a tag, digest, snapshot literal, golden, claim or profile file; `I12` held
