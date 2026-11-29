@@ -37,3 +37,21 @@ vocab-count-inventory-missing
 dependents-open-stale
 discharge-resolved-zero
 discharge-rules-id-missing
+# Plan 26-01 (TOOL-13) appends the eight class-derivation cases. What each proves:
+#   classes-vocab-missing            -> profile-vocab-missing: inert-adjudicated (a lost class word)
+#   classes-reason                   -> profile-dependents-reason: model/because (an unknown reason)
+#   classes-partition                -> profile-dependents-partition: 2/3 (the pin is the denominator)
+#   classes-floor                    -> profile-dependents-measurable-floor: 1/2 (a deferred-everything ledger)
+#   classes-count-stale              -> profile-classes-count-missing / -stale (the class count pin)
+#   classes-count-inventory-missing  -> profile-classes-count-inventory-missing (an absent pin is no agreement)
+#   classes-unjoined                 -> profile-dependents-class-unjoined: 2/1 (two counters, two files)
+#   classes-inert-zero               -> profile-dependents-inert-zero: 0 (a vacuous inert scan)
+# selftests=15.
+classes-vocab-missing
+classes-reason
+classes-partition
+classes-floor
+classes-count-stale
+classes-count-inventory-missing
+classes-unjoined
+classes-inert-zero
