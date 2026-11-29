@@ -68,5 +68,18 @@
 # projection of 167/449: `gates 167` is unreachable because this phase mints ONE new name, not two,
 # and `lines 449` was short by 10. No toy registry and no toy count file moves: the toy row already
 # covers TOOL-13, and no toy row names a prediction case.
-gates 166
-lines 459
+# Plan 27-04 (TOOL-11, I14, I13, W18): three `mutant` rows under ONE NEW gate name (`profile-variant`)
+# move `gates` 166 -> 167 and `lines` 459 -> 462, recomputed from the registry after the append with the
+# checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The one new name is the price of registering a limb that ships NEW tokens
+# (`profile-variant-canary-state`, `-covered-include`, `-not-live`, `-member-absent`) and its own printed
+# measurement (`-- profile-measured`, `-- profile-variant`). The eleven toy registries and the ten toy
+# count files move in the same commit, each recomputed from its own tree: the toy row
+# `toy-variant control toy-control TOOL-11` adds one gate NAME and one line per tree, so the good pin
+# moves 56/60 -> 57/61. The `important-gates-count-stale` control carries NO count file -- its defect is
+# the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and their
+# DIFFERENCE stays 1: `lines (printed 59, expected 60)` becomes `lines (printed 60, expected 61)`.
+gates 167
+lines 462

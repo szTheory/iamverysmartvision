@@ -54,6 +54,20 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
   frozen prediction; and a stand-in pair proves the falsifier can report both
   `differ=0` and `differ=1`. `profile-fields.ids` stays 155, `unknown-fields=48` is
   unmoved, and no field's tag, value, digest, snapshot literal or golden moves.
+  *Note (appended 2026-11-30, D-75): the canary is declared `not-run` in the gate.* The
+  clause above ("one canary variant, dev preset, inside `c-build`") is superseded in its
+  BUILD half: the canary measured **4.12 hosted cpu-s** end to end (2.46 local x 1.675,
+  three alternated pairs) against the **1.94** of room the 5.6 ceiling leaves, so every
+  target in its chain is `EXCLUDE_FROM_ALL`, the census builds and runs it on demand as a
+  throwaway local act, and the gate prints `canary=not-run` with the debt row's reason.
+  The measurement half is unchanged and is what this row's acceptance rests on: 29 rows
+  taken once and pinned, `measured=29 unmeasured=0`, the comparison printed in both
+  directions. This row therefore flips to `Complete` with
+  `covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run`, which is a
+  legal exit ONLY because this note states the declared state and its reason. Reversal: a
+  measured canary build delta at or below 1.94 hosted, or an owner decision to raise the
+  5.6 ceiling; either re-opens this note by a further appended line and never edits the
+  requirement text above it.
 
 - [ ] **TOOL-12**: The gate can say *this rule does not apply in this tree's state, and
   here is why* and *this is what discharges this rule*, and it can no longer hang on a
@@ -198,7 +212,7 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
 |---|---|---|---|
 | TOOL-12 | 25 | Complete | `applicable-vocab=3 discharge-vocab=3 denotation=3/3 fifo-refused=1` |
 | TOOL-13 | 26 | Complete | `classified=48 … partition=48/48` |
-| TOOL-11 | 27 | Pending | `covered=4/4 live=<n> measured=<n> differed=<k> unmeasured=<n>` |
+| TOOL-11 | 27 | Complete | `covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run` |
 | TOOL-14 | 28 | **Deferred** (dropped at the opening, D-73) | — |
 | EV-10 | 29 | Pending | `deferred-named=<m> lookup-rows=48` + the invariant line |
 
