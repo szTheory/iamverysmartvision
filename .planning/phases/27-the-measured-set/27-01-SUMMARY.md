@@ -124,7 +124,7 @@ $ awk '!/^#/ && NF' data/expected/profile-fields.ids | wc -l             # 155
 ```
 $ cmake --build --preset dev --target ivs_pv_probe_canary
 [1/8] Generating the variant-profile canary tables (one variant, four tables)
--- variants=1 root=~/projects/iamverysmartvision/build/dev/profile-variant/canary
+-- variants=1 root=<repo>/build/dev/profile-variant/canary
 [2/8] Building C object tests/CMakeFiles/ivs_pv_obj_stic_params.dir/__/core/src/stic/stic_params.c.o
 [3/8] Building C object tests/CMakeFiles/ivs_pv_obj_psg_regs.dir/__/core/src/psg/psg_regs.c.o
 [4/8] Building C object tests/CMakeFiles/ivs_pv_obj_machine_input.dir/__/core/src/machine/machine_input.c.o
