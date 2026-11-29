@@ -1024,10 +1024,13 @@ profile-predictions mutant predictions-measured-fifo TOOL-13
 #                        that is absent is refused by name rather than skipped.
 #   probe-member-absent  the pin row's member missing from the probe's output is a refusal, not an
 #                        empty comparison (`profile-variant-member-absent`).
-#   predictions-differ-one  THE DEVIATION PIN's stand-in (W19/A10): a difference that is RECORDED is
-#                        legal and one that is not is refused, in BOTH directions. This row registers
-#                        the pin (`data/expected/profile-deviations.ids`) through the case that already
-#                        exercises it; the falsifier's own mechanism is registered by the existing
+#   predictions-differ-one  THE DEVIATION PIN's LEGAL direction (W19/A10): a difference that is
+#                        RECORDED (`rows 1`) is legal, and the case writes that pin first precisely so
+#                        it passes. It proves ONE direction, not both: 27-REVIEW H-2 measured that the
+#                        refusing direction was exercised by nothing, and this block's claim that the
+#                        one case proved "BOTH directions" was false. The refusing direction is
+#                        registered by `variant-deviation-unrecorded` below (the same tree with the pin
+#                        left at `rows 0`). The falsifier's own mechanism is registered by the existing
 #                        `profile-predictions mutant predictions-differ-one TOOL-13` row above, so one
 #                        case is not registered twice for one mechanism -- only once per mechanism.
 # Appended at the END so the controls whose EXPECT names an absolute line number keep their line
@@ -1046,3 +1049,15 @@ profile-variant mutant variant-not-live TOOL-11
 # blank verdict printed `-- profile pass ... canary=run live=29` at rc 0 with nothing compared
 # (measured, 27-REVIEW H-3). A blank is a refusal, never agreement (W23).
 profile-variant mutant variant-live-token-absent TOOL-11
+
+# 27-REVIEW-FIX H-2 (W19/A10, I14, W23, I7): four `mutant` rows under the EXISTING `profile-variant`
+# gate name move `lines` 463 -> 467 and leave `gates` at 167 -- no new name, so no new gate. They
+# register the four stand-ins the review found missing: the deviation pin's REFUSING direction (the
+# row above that claimed both directions from one case is corrected in this commit), limb (d)'s count
+# pin, its absent-inventory refusal, and W23 on the manifest's third column. The remaining tokens
+# without a stand-in are recorded as accepted gaps with a reason and a reversal in
+# `.planning/phases/27-the-measured-set/27-REVIEW-FIX.md`.
+profile-variant mutant variant-deviation-unrecorded TOOL-11
+profile-variant mutant live-count-stale TOOL-11
+profile-variant mutant live-inventory-missing TOOL-11
+profile-variant mutant canary-state-blank TOOL-11

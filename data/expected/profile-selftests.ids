@@ -109,3 +109,23 @@ probe-member-absent
 #   variant-live-token-absent -> profile-variant-not-live: <variant-id>/<member> (no live token)
 # selftests=28.
 variant-live-token-absent
+# 27-REVIEW-FIX H-2 (W19/A10, I7, W23, I14): four more stand-ins, each the review's own list of
+# refusals that shipped with NOTHING exercising them.
+#   variant-deviation-unrecorded -> profile-deviations-stale: differed (printed 1, expected 0)
+#                                THE PIN's REFUSING direction. `predictions-differ-one` proves the
+#                                legal direction (a RECORDED difference passes) and writes `rows 1`
+#                                first so it does; this is that tree with the pin left at `rows 0`,
+#                                so an unrecorded difference is refused by name. The two are the pair
+#                                W19 asks for, and the registry row that claimed BOTH directions from
+#                                the one case is corrected in this commit.
+#   live-count-stale            -> profile-live-count-stale: rows (printed 0, expected 1)
+#                                limb (d)'s count pin against the inventory it counts.
+#   live-inventory-missing      -> profile-live-inventory-missing: data/expected/profile-live.ids
+#                                an absent inventory is a refusal, never a zero read (W21/W23).
+#   canary-state-blank          -> profile-variant-canary-state: model/(blank)
+#                                W23 on the MANIFEST: a present-but-blank third column.
+# selftests=32.
+variant-deviation-unrecorded
+live-count-stale
+live-inventory-missing
+canary-state-blank

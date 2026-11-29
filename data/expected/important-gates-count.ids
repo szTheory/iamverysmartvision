@@ -89,5 +89,13 @@
 #        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
 # No toy registry and no toy count file moves: the toy row already covers TOOL-11, and no toy row names
 # a profile selftest case (the toy trees carry the inventory so the toy `profile` run can read it).
+# 27-REVIEW-FIX H-2 (W19/A10, I14, W23, I7): four `mutant` rows under the EXISTING `profile-variant`
+# gate name move `lines` 463 -> 467 and leave `gates` at 167 -- no new name, so no new gate. Both
+# numbers were recomputed from the registry after the append with the checklist walk's command, never
+# incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-11, and no toy row names
+# a profile selftest case.
 gates 167
-lines 463
+lines 467
