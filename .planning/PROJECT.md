@@ -17,61 +17,73 @@ A deterministic, observable machine core whose every compatibility claim is
 bound to an exactly named profile and independent evidence — never an
 unqualified "it runs Intellivision games" label.
 
-## Current Milestone: v0.5.0 The Source Verdict and the Way to Look
+## Current Milestone: v0.6.0 Every Unknown Measured
 
-**Goal:** Find an oracle the engine did not produce — a document that prints the
-display-path rule — and decide the default from it, or close the document class with
-a bounded, final negative; and while it looks, give a person a documented,
-rights-clean way to see and hear their own run.
+**Goal:** Turn the profile's 48 `unknown-default-chosen` fields from a hand-written
+retarget search into a classified, measured ledger — prove the inert ones inert,
+measure the ones this tree can measure against a prediction frozen before the run,
+and count and defer the rest by name — behind a bounded records phase that gives the
+gate an applicability vocabulary, so that a retarget reads a ledger row instead of a
+search and an empty comparison can never read as agreement.
 
 **Target features:**
-- A closed, rights-first source ledger (`ORACLE-01`): one candidate list frozen
-  before any page is opened, one disposition per candidate, one rights row per
-  document class committed before the first read, one pre-registered extraction form
-  per question, the second-read protocol registered as a mechanism, and the six
-  committed `no` page-reading verdicts as the must-fail corpus.
-- The verdict or the closed list (`VID-09`): Exit A decides the field from a hashed
-  tier 1–3 source in one commit, with the pre-committed enumeration as its ancestor,
-  the whole W1′ chain, both settings pinned and at most one claim; Exit B moves
-  nothing, retires six source resolvers to the ledger, and names the D10-VID-08
-  packet the only recorded resolver.
-- A way to look (`TOOL-10`, droppable): a build-only, operator-local present limb
-  over the existing pure exporter, writing frames and audio only under ignored
-  `refs/`, with its own rights row, refused by name inside the tree, and the runner's
-  six owner-content refusals byte-identical.
-- Route, witness and close (`EV-09`): the Ubuntu container gate actually run with its
-  log copied first, a clean-state limb that can see special paths, the packet and
-  ledger reconciled for the exit taken, and the release decision recomputed.
+- The applicability vocabulary (`TOOL-12`): two closed three-word vocabularies
+  (applicability and discharge) with denotation pins, one `profile-dependents` kind
+  dispatched through the existing `profile` step, three named refusals per
+  vocabulary, a consulted-count limb so an empty comparison cannot pass as
+  agreement, the kind's two rights refusals committed as an ancestor of the first
+  ledger row, and a bounded directory read that refuses a planted FIFO by name.
+- The classification and the frozen predictions (`TOOL-13`): every one of the 48
+  fields in exactly one class with its evidence, its discharge and its pointer —
+  inertness proved by a generator read, the four policy refusals named by line, the
+  one undecidable field adjudicated in its own row — and one sha256-pinned
+  prediction row per measurable field, committed before any variant runs.
+- The measured set (`TOOL-11`, **the milestone's point**): one build-tree variant
+  profile probe (one canary variant, dev preset, inside `c-build`) and every frozen
+  prediction run against the machine, printing `covered=4/4 live=<n> measured=<n>
+  differed=<k> unmeasured=<n>`, with each difference an appended deviation.
+- Count, defer and lookup (`EV-10`): the deferred fields named with their missing
+  mechanism and reversal condition, a generated 48-row lookup replacing W1's
+  hand-search, and a close a stranger can check.
 
-**Scope record:** `.planning/MILESTONE-CONTEXT.md` (frozen upstream artifact);
-the five scoping outputs are `.planning/research/v0.5.0-scoping-*.md`.
-**Guardrails:** `.planning/ops/GUARDRAILS-v0.5.md`.
-**Milestone label v0.5.0; software version 0.5.0 if released** (a minor bump under
-D-30 only if Phase 23 ships a new build-only target; no API break, no format change).
-**Phases:** 21 to 24. **Droppable:** Phase 23, pre-authorized.
-**Claims are conditional on the exit:** `claims ∈ {29,30}` and
-`provisional ∈ {28,29}`, with every phase record stating which exit the tree is in.
-**Phase 21 exit (recorded at its close):** `exit B — the list is closed, nothing was decided`.
-The closed list prints `sources-candidates=9 admissible=2` and `classes-covered=5/6`, with the class
-`trade-press-teardown` uncovered; that is kill condition K1, recorded rather than filled, and no
-candidate row was invented to reach six. **`ORACLE-01` is accepted `Complete` under D-66**: the
-requirement quantifies over candidates, not classes, and K1 binds the claim — Phase 22's negative must
-be bounded to the five populated classes and must name `trade-press-teardown`.
-**Phase 22 exit (recorded at its close):** exit B — the list is closed, nothing was decided. The
-`data/sources/verdict.json` record gives one reading disposition per candidate, and the `sources` step
-prints `admissible=2` and `prints-rule=0` from the two record files and from nowhere else, so the exit is
-arithmetic over committed files and not a judgement. The ten committed verdict lines of
-`docs/stic/reference-notes.md` are unchanged and answer `no` for `registers-printed`,
-`display-enable-printed`, `window-lengths-printed` and `bus-hold-printed` on the pages they name, and
-those four answers are what `prints-rule=0` counts. Six source resolvers are retired to the closed list —
-C7, C81, C86, C96, C97 and C98 each gain one appended dated `resolver` sentence and each keeps its `id`
-and its `open` status, with `discrepancies.ids` unmoved — and the D10-VID-08 packet stays the only
-recorded resolver, `not-performed` with `evidence: none`. **The negative is bounded, per D-66:** it covers
-the five populated classes of `data/expected/source-classes.ids` and names `trade-press-teardown` as the
-sixth, which holds no candidate. **Exit B mints nothing** — `claims=29` and `provisional=28`, and the
-diff of `data/profiles/`, `data/expected/ivsn-literals.ids`, `data/stic/rules.json`, `data/golden/` and
-`data/expected/pkg-install-files.ids` is empty — and `W13`'s retarget enumeration is the empty set,
-stated in the phase record rather than committed as a placeholder.
+**Scope record:** `.planning/MILESTONE-CONTEXT.md` (frozen upstream artifact); the five
+scoping outputs are `.planning/research/v0.6.0-scoping-{phases,cost,rights,verification,guardrails}.md`.
+**Guardrails:** `.planning/ops/GUARDRAILS-v0.6.md`.
+**Milestone label v0.6.0; software version 0.6.0 if released** (no API break, no format change, no new
+installed file; the package stays eleven files).
+**Phases:** 25, 26, 27, 29. **Phase 28 is dropped at the opening** by arithmetic (D-73); `TOOL-14` is
+`Deferred` with its reversal condition.
+**Claims:** the milestone mints none. `claims=29 provisional=28` is printed with its condition on the
+same line (`W14′`); every artifact is evidence tier `none`; `measured-hardware` stays unreachable and
+`CL-0002` remains the only `established` claim.
+**Cost:** 5.07 hosted cpu-s of the 21 allowance — **90.5 percent of the 5.6 hard ceiling**, which is
+the binding constraint. The window at the opening was recomputed from `.planning/ci-runs.tsv` (128
+data rows) to `cpu_s` 428 / `build_s` 36 / `gate_s` 140.
+**Decisions frozen at the opening:** D-67 (the variant lives in a scratch root; no params injection),
+D-68 (two closed vocabularies), D-69 (a prediction precedes its run), D-70 (no claim), D-71 (W1's
+search is retired only by the lookup), D-72 (no rights row, no page, no owner-image identity), D-73
+(Phase 28 dropped), D-74 (three debt rows owed now, the rest keep their owners).
+**What it deliberately does not do:** decide a single profile field, raise a claim, resolve D10 or
+D11, publish a capability, or claim the title unless the close can print the counts that earn it.
+
+## Shipped Milestone: v0.5.0 The Source Verdict and the Way to Look (SHIPPED 2026-11-28)
+
+**Goal:** Find an oracle the engine did not produce — a document that prints the display-path rule —
+and decide the default from it, or close the document class with a bounded, final negative; and while
+it looked, give a person a documented, rights-clean way to see and hear their own run.
+
+**Exit taken:** `exit B — the list is closed, nothing was decided`. Nine candidates over six classes,
+`admissible=2`, `prints-rule=0`, six source resolvers retired with one appended dated sentence each,
+the D10-VID-08 packet named the only recorded resolver, `claims=29 provisional=28`, and no default
+chosen. K1's second clause fired (`trade-press-teardown` holds no candidate) and was recorded rather
+than filled; D-66 bounds the negative to the five populated classes. `TOOL-10` shipped the build-only
+present limb with its own rights row and `prefix-files=11` unmoved. Eleven plans over four phases,
+zero new gate steps, faults or goldens, and 4.32 of the 21 hosted cpu-s allowance charged against a
+frozen 3.435. **Release:** `READY, NOT PUBLISHED` at the close, blocked by P1 (the close rows were not
+yet pushed); the tag is the orchestrator's opening act for v0.6.0.
+
+**Archive:** `.planning/milestones/v0.5.0-{ROADMAP,REQUIREMENTS,CONTEXT,MILESTONE-CLOSE,MILESTONE-AUDIT}.md`
+and `v0.5.0-phases/`.
 
 ## Shipped Milestone: v0.4.0 Inspectable Machine, One Default Decided (SHIPPED 2026-11-27)
 
@@ -217,28 +229,38 @@ v0.2.0 sets are archived under `.planning/milestones/`.
       eleven files, and the release-decision line states that no host artifact
       and no content ships (`PKG-06`) — **Phase 16**.
 
-**v0.5.0 Active (Phases 21 to 24; `claims ∈ {29,30}` and `provisional ∈
-{28,29}` are conditional on the exit the tree is in).**
+**v0.5.0 (Phases 21 to 24) — SHIPPED 2026-11-28; archived under
+`.planning/milestones/`.** All four delivered: `ORACLE-01` (the closed source ledger,
+accepted under D-66), `VID-09` (Exit B — the list is closed, nothing decided),
+`TOOL-10` (the present limb, `closed`) and `EV-09` (the container gate and the
+clean-state limb, `closed_with_two_unmet_literal_clauses`). `claims=29 provisional=28`
+and no default chosen.
 
-- [ ] The milestone's search for a document the engine did not produce is a closed,
-      rights-first object committed before any page is opened: one frozen candidate
-      list, one disposition per candidate, one rights row per document class before
-      the first read, one pre-registered extraction form per question, the
-      second-read protocol registered, and the six committed `no` page-reading
-      verdicts as the must-fail corpus (`ORACLE-01`).
-- [ ] The four rival display-path rules are either decided from a `capture: hashed`
-      tier 1–3 document in one commit — enumeration first, the whole W1′ chain, both
-      settings pinned, at most one claim — or the class is closed with a bounded,
-      final negative that retires six source resolvers and names the D10-VID-08
-      packet the only recorded resolver (`VID-09`).
-- [ ] A person can see and hear their own content's run through one documented,
-      build-only, operator-local command that writes only under ignored `refs/`,
-      carries its own rights row, is never installed, and leaves the runner's six
-      owner-content refusals byte-identical (`TOOL-10`, droppable).
-- [ ] The milestone closes on a state a stranger can check: the Ubuntu container
-      gate actually run and recorded, a clean-state limb that can see special paths,
-      the packet and ledger reconciled for the exit taken, and the release decision
-      recomputed (`EV-09`).
+**v0.6.0 Active (Phases 25, 26, 27, 29; Phase 28 dropped, `TOOL-14` Deferred). The
+milestone mints no claim: `claims=29 provisional=28`, every artifact tier `none`.**
+
+- [ ] The gate can say *this rule does not apply in this tree's state* and *this is what
+      discharges this rule*: two closed three-word vocabularies with denotation pins, a
+      `profile-dependents` kind inside the existing `profile` step, three named refusals
+      per vocabulary, a consulted-count limb, the kind's two rights refusals as an
+      ancestor of the first ledger row, and a bounded directory read that refuses a
+      planted FIFO by name (`TOOL-12`).
+- [ ] Every one of the 48 `unknown-default-chosen` fields sits in exactly one class with
+      its evidence, its discharge and its pointer — inertness proved by a generator
+      read, the policy refusals named by line, the one undecidable field adjudicated —
+      and one sha256-pinned prediction row per measurable field is committed **before**
+      any variant runs (`TOOL-13`).
+- [ ] Each measurable field is measured against its frozen prediction through one
+      build-tree variant-profile probe, printing `covered=4/4 live=<n> measured=<n>
+      differed=<k> unmeasured=<n>`, with every difference an appended deviation and a
+      stand-in pair proving the falsifier can report both zero and non-zero
+      (`TOOL-11` — the milestone's point).
+- [ ] The deferred fields are counted and named with their reversal conditions, a
+      generated 48-row lookup replaces W1's hand-search, and the milestone closes on a
+      state a stranger can check (`EV-10`).
+- [ ] *(Deferred, `TOOL-14`)* the per-family separability sweep, restored only if the
+      measured charge at Phase 27's close leaves ≥ 1.05 hosted cpu-s of headroom under
+      the 5.6 ceiling.
 
 ### Out of Scope (for now — not permanent ceilings)
 
@@ -402,6 +424,14 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-64 | **The ledger stores two axes, and W11.3's seven-word vocabulary is superseded for that field by an appended line** (v0.5.0, Delegated decision 2026-11-27, plan 21-01; supersession recorded, not edited). `GUARDRAILS-v0.5` W11.3 defines one closed disposition vocabulary of seven words (`not-held`, `held-unread`, `read-partial`, `read-decides`, `refused-tier`, `refused-project-own`, `refused-rights`) and none of them can produce the number Phase 22's entry gate reads, so `admissibility` (five values) and `read_disposition` (three values) are the **stored** fields and `admissible = count(admissibility == admissible)` is arithmetic over `data/sources/candidates.json` and from no other store. Conflating the two axes is what the rights ledger forbids, and one source of truth beats a drift check, so the two shapes are not both stored. W11.3's seven words survive as the **mapping table** in `docs/stic/source-ledger.md` (21-02) that says which pair of axis values each old word denotes, so no committed case citing an old word is silently re-pointed; W11.3 is superseded by an appended line and never by an edit. Owner authorization: delegated under `.planning/AUTONOMY.md` section 1 (self-unblocking, adopt the researched recommendation). | Reversal evidence: a printed `admissible` count that no stored axis can produce, or a case that must cite an old word and cannot |
 | D-65 | **The extraction forms carry a frozen machine-readable block, and the candidate row gains no eighth key** (v0.5.0, Delegated decision 2026-11-27, plan 21-03). `ORACLE-01` requires a candidate submitted as `prints-rule` while its committed page reading says `no` to be refused, and `docs/stic/reference-notes.md`'s verdict block is the only committed page reading — so `docs/stic/source-forms.md` carries one line per form in a fixed grammar (`<candidate-slug>: <question-key> basis=<unread|prints-rule|prints-part|prints-other-part|not-printed>`), extracted with the tree's `sed -n '/^## …/,/^## …/p'` idiom, and the refusal joins it to the extracted verdict by question key. The alternative — an eighth key on the candidate row — was rejected because the row's seven keys are frozen, the row shape is a W9 surface, and one source of truth beats a drift check. | Reversal evidence: a question that needs two bases at once (then the grammar widens with an appended form line, never an edited one); or a form whose key has no committed verdict (then the join reports `verdict-corpus-missing` and the form is not judged) |
 | D-66 | **K1 fired, and the milestone's negative is bounded rather than the phase withheld** (v0.5.0, Delegated decision 2026-11-27, plan 21-03). The six-class vocabulary was named before the search. Five classes yielded a candidate after 28 recorded queries across two programmatic identity endpoints, 18 of them aimed at this one class; `trade-press-teardown` yielded none, so K1's clause fired (`classes-covered=5/6`) and its consequence binds: **the milestone must not report an unbounded negative.** The list is closed at nine candidates, the vocabulary stays at six, no row is fabricated, and `ORACLE-01` is accepted on its own text — every candidate carries a disposition and a rights row committed before any read, every question carries a pre-registered form, the second read is registered as a mechanism, the six committed `no` verdicts are the must-fail corpus, and the gate prints `sources-candidates=9 admissible=2` from the ledger file. What is **not** delivered is universal per-class coverage, and Phase 22's Exit B wording must be bounded to the five populated classes and must name `trade-press-teardown` as a class with no candidate. This corrects the stricter condition this phase's plan imposed on its own flip; the frozen records make K1 a constraint on the claim, not a bar on the phase. | Reversal evidence: a later finder who names a trade-press teardown appends a candidate row, a registry row and a rights row in one commit and re-runs `classes-covered`; nothing is edited in place. Or an owner reading that K1 forbids the flip (then `ORACLE-01` returns to `Pending` with this row's reason recorded) |
+| D-67 | **A variant profile lives only in a build-tree scratch root, and the core gains no params seam** (v0.6.0, Delegated decision 2026-11-28). The variant-profile probe copies `data/profiles/*.json` into a scratch root under `build/` or `/tmp`, writes one variant per requested field change, and runs the four profile-table generators against it; the gate regenerates **exactly one** canary variant in the dev preset. **No profile file enters `data/profiles/`** (`profile-duplicate-id` against the duplicate-free 155-id pin refuses one), and **no params-injection seam** is added to `ivs_create_options` — that is an ABI addition with a digest and an `api-effects` consequence, and a different milestone with its own decision row (R9). The generators accepted both probe mutations with no range objection, so acceptance is not liveness; `live=<n>` counts mutations found in the generated table | Reversal evidence: a variant that must be committed to be reproducible (then it is a W9 surface with its own decision and its own rights row); or a consumer that needs alternate params in-process (then it is a core feature priced as an ABI change); or a second canary variant measured inside the 5.6 ceiling |
+| D-68 | **The applicability and discharge vocabularies are closed at three words each** (v0.6.0, Delegated decision 2026-11-28). Applicability is `generator-read`, `generator-unread`, `core-read`; discharge is `gate`, `review`, `none`. A cell whose evidence is absent reads `not-applicable: <reason>` from the first, a blank is a refusal and never agreement, and `none` is a legal, recorded discharge that names its debt row and its reversal condition. `denotation=3/3` pins word→meaning pairs, so a vocabulary that lost a word fails rather than shrinking quietly; a fourth word is refused; a `gate` row with no registered mechanism, a `review` row whose pointer resolves to nothing and a `none` row with no reversal condition are each refused by their own token. **One spelling**, stored as the short form; no plan writes the long form. `not-applicable` is not an invention — 53 of the 74 CP-1610 rows already carry it — it becomes a contract | Reversal evidence: a rule that needs a fourth discharge mode (then it is an appended vocabulary line with its own commit, never an edit); or a row whose evidence is absent for a reason the three words cannot express without losing a distinction |
+| D-69 | **A prediction is committed before its measurement, and a difference is an appended deviation** (v0.6.0, Delegated decision 2026-11-28). One prediction row per measurable field is committed and sha256-pinned in `data/expected/profile-predictions.ids` **before** any variant runs and proved an ancestor of the first measurement commit with `git merge-base --is-ancestor`. A measurement that differs is an appended deviation with its own commit, never an edit of the frozen prediction (lesson 21). The falsifier is a **count legal in both directions**: a stand-in pair must show it reporting `differ=0` and `differ=1`, and a check that can only report zero is refused at plan review (lesson 20). A measurable field with no credible prediction is re-classed `deferred` **before** the freeze, never fitted after it | Reversal evidence: a prediction that cannot be written before its run (then the field is deferred before the freeze); or an ancestry check the gate cannot make (then the freeze is review-discharged and the record says so) |
+| D-70 | **v0.6.0 mints no claim, and the pair carries its condition** (v0.6.0, Delegated decision 2026-11-28). `claims=29` and `provisional=28` are printed with their condition on the same line (`GUARDRAILS-v0.6` W14′): no tag moves, no source is read, no handoff resolves. Every artifact this milestone produces has evidence tier `none` — a ledger row is a classification, a prediction is a pre-registration, a measurement row is an observation of this tree against itself. The three acts that could move the pair are named as stops, `measured-hardware` is unreachable (`claim-measured-without-d10`), and the `claims-exit.ids` mechanism stays parked by name rather than built (M-08) | Reversal evidence: a ledger row shown to be evidence for a behavioural claim (then it is a new decision with a D-50 computation, not a phase outcome); or a handoff that resolves |
+| D-71 | **W1's hand-written retarget search is retired only by a measured lookup** (v0.6.0, Delegated decision 2026-11-28). The per-field retarget reasoning is a search — 426 named artefacts per field decision over 48 fields — and it cannot be re-run. It is replaced by a generated lookup whose 48 rows are printed from the file the lookup reads (`lookup-rows=48`), and **only then** does W1 stop binding as written. A row with no measured dependents reads `none-measured`, never a blank. Until the lookup lands, W1 binds exactly as written and the close says so in one sentence (C7) | Reversal evidence: the lookup does not land (then W1 binds unchanged and the close records it); or a field whose dependents a single row cannot hold (then the row grows by a W9-shaped append with its own commit) |
+| D-72 | **v0.6.0 writes no rights row, opens no source page, and records no owner-image identity** (v0.6.0, Delegated decision 2026-11-28). The milestone's artifacts are project-authored text and generated tables; no third-party-derived byte class exists in it, so `data/rights/` gains no row and reuses none. Every witness is a project-authored probe or a committed `redistributable: yes` fixture. **No owner-image byte, digest, name, size or frame** appears in any ledger, prediction, test, golden, record or commit message; the kind's two scoped refusals (`profile-dependents-digest`, `profile-dependents-owner-observable`) are committed as an ancestor of the first ledger row. This is W12 and D-51 applied to a measurement milestone, not a relaxation of either | Reversal evidence: a witness shown to need an owner image (then it is a D11 owner act with its own rights row, not a phase); or a legitimate 64-hex value the digest refusal cannot distinguish from an owner digest (then the refusal is scoped by column with a recorded reason) |
+| D-73 | **Phase 28 is dropped at the opening by arithmetic** (v0.6.0, Delegated decision 2026-11-28). The per-family sweep is priced at 1.05 hosted cpu-s, which puts the milestone at 6.12 — 109.3 percent of the 5.6 hard ceiling — while the milestone without it is 5.07 (90.5 percent). The ceiling binds before the 21 allowance does. Dropping it costs the separability claim and nothing else: the lookup is keyed on per-field measurements, so a later change to two fields in one family must re-measure both. `TOOL-14` is `Deferred` with its reversal condition, never `Complete` and never silently lost | Reversal evidence: the measured charge at Phase 27's close is ≤ 4.55 hosted cpu-s, leaving ≥ 1.05 of headroom under 5.6 — the phase is then restored by an appended roadmap note, never by editing the frozen record |
+| D-74 | **Three records-debt rows are owed now; the other 31 keep their owners** (v0.6.0, Delegated decision 2026-11-28). F-12 (the unbounded `data/rights/*.json` read) is a mechanism and lands in Phase 25; `M-04`'s restated skip reason and `STATE.md`'s stale cost window are records and land in the opening commit. The remaining mechanism and hygiene rows stay in `STATE.md`'s Deferred Items table with the milestone that will look at them and the reason this one does not. **A milestone is not the backlog** — evidence and record debt alone mints nothing and needs a question, not a list | Reversal evidence: a carried row is shown to make a v0.6.0 check pass vacuously (then it is a mechanism, not hygiene, and it moves into a phase); or a carried row's subject is touched by a v0.6.0 phase and would be left inconsistent |
 
 D4, D6 and D12 were decided by the fan-out protocol on 2026-11-11; D7 on 2026-11-12 (Phase 5), D8 on 2026-11-12 (Phase 6) (Delegated decision, owner authorization 2026-11-09).
 
@@ -494,20 +524,13 @@ This document evolves at phase transitions and milestone boundaries.
    of exact tested artifact targeted when rights/readiness/authority permit
 
 ---
-*Last updated: 2026-11-27 at the v0.5.0 opening — The Source Verdict and the Way to
-Look. The milestone ritual ran end to end: the rolling roadmap was re-triaged, the
-state recomputed (last-five hosted medians `cpu_s` 388 / `build_s` 37 / `gate_s` 117
-over runs `45850438592`, `45850984597`, `45965306684`, `46025270573`, `46025721444`;
-`steps=38`, `faults=238`, `goldens=29`, `claims=29` and `provisional=28` — the pair
-Exit B fixes, `exit B — the list is closed, nothing was decided` —
-`prefix-files=11`, `handoffs=9`, `rights-pinned=4/4`), a four-lens milestone-choice
-fan-out was auto-selected, and a five-point upstream scoping pass was frozen in
-`.planning/MILESTONE-CONTEXT.md` and the five `.planning/research/v0.5.0-scoping-*.md`
-records. The milestone asks the one question left that neither a fit nor the owner's
-hardware can answer — does a document the engine did not produce print the display-path
-rule? — and carries one unconditional capability: a documented, rights-clean way for a
-person to see and hear their own run. Decisions D-58 to D-63 are recorded above;
-`GUARDRAILS-v0.5` supersedes `GUARDRAILS-v0.4` with one appended line. The three
-carried debts are booked: the `r`-headroom derivation retired by name, the Ubuntu
-container gate restored as a phase exit (docker answers), and the special-path blind
-spot that hid `fifo.in`, `fifo.out` and `two.bin` closed by a named-path limb.
+*Last updated: 2026-11-28 at the v0.6.0 opening — Every Unknown Measured. The milestone ritual
+ran end to end: the rolling roadmap was re-triaged, the two owed hosted rows were appended and the
+window recomputed by arithmetic from `.planning/ci-runs.tsv` (128 data rows) to `cpu_s` 428 /
+`build_s` 36 / `gate_s` 140, a four-lens milestone-choice fan-out was auto-selected, and a
+five-point upstream scoping pass was frozen in `.planning/MILESTONE-CONTEXT.md` and the five
+`.planning/research/v0.6.0-scoping-*.md` files. The frozen set: four phases (25, 26, 27, 29) and one
+dropped by arithmetic (28); `TOOL-11` to `TOOL-14` and `EV-10`; decisions D-67 to D-74;
+`GUARDRAILS-v0.6`. It mints no claim (`claims=29`, `provisional=28`, every artifact tier `none`),
+adds zero new gate steps, faults or goldens, and prices 5.07 of the 21 hosted cpu-s allowance — 90.5
+percent of the 5.6 hard ceiling.
