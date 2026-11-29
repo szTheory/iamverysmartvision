@@ -83,14 +83,14 @@
     {
       "id": "W21",
       "discharge": "gate",
-      "pointer": "hygiene mutant hygiene-special-path",
-      "note": "The hygiene step's special-path limb refuses a FIFO, socket, device or dangling symlink at a named root path by name."
+      "pointer": "source-ledger-rights mutant sources-ledger-fifo-refused",
+      "note": "The one classification of data/rights/ refuses a FIFO, socket, device, directory or dangling symlink at a globbed slug by name and counts it (fifo-refused), consumed by both limbs; its two registry rows landed in plan 25-03. W15's hygiene special-path limb is a different mechanism and is not cited here (MD-05)."
     },
     {
       "id": "W21.1",
       "discharge": "gate",
-      "pointer": "hygiene mutant hygiene-special-path",
-      "note": "This row cites W15's model limb rather than duplicating it: two limbs, two stand-ins, one registered mechanism."
+      "pointer": "source-ledger-rights mutant sources-ledger-fifo-refused",
+      "note": "This row cites W15's MODEL (a named-path refusal, two limbs, two stand-ins) and names the limb that discharges it: the in-step selftest printing fifo-refused=1 beside rights-joined=2, plus the regular-file cross. Citing W15's own special-path case would name the other limb (MD-05)."
     },
     {
       "id": "W22",

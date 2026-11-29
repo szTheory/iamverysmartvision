@@ -6,10 +6,12 @@
 # tools/check/profile-vocab.cmake's VOCAB_PAIRS list, so a word whose stored meaning is not the
 # meaning that word denotes is refused BY WORD (profile-vocab-denotation) -- membership alone would
 # let a silent re-pointing pass, which is the F-05 exploit.
+# MD-06: `core-read` carries ANOTHER word's meaning here on purpose, so the denotation pin fires by
+# word (profile-vocab-denotation: core-read). Membership alone would accept it -- the F-05 exploit.
 # W9: append-only. A fourth word is an append with its own commit (W18.2), never an edit of these
 # three rows, and it moves data/expected/profile-vocab-count.ids in the same commit: a three-row
 # inventory does not pin its own count (measured: a fourth word prints applicable-vocab=4 at rc 0).
 generator-read generator-read-the-field-before-any-measurement
 generator-unread no-generator-reads-the-field
-core-read the-core-reads-the-field-at-runtime
+core-read the-core-WRITES-the-field-at-runtime
 core-writes the-core-writes-the-field
