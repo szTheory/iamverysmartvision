@@ -2,7 +2,9 @@
 # dependents were written or changed. A row is a classification of THIS tree's state and never
 # evidence (W14-prime.2): `applies` and `discharge` each cite a word of a closed vocabulary, and an
 # evidence cell that does not apply reads `not-applicable: <reason>` with the reason drawn from
-# data/expected/profile-applicability.ids.
+# data/expected/profile-applicability.ids. The DSL cannot state that closure (`enumfrom` reads ids
+# from a JSON record, not an `.ids` file), so kinds/profile-dependents.cmake loads both files and
+# refuses an unknown word by name -- profile-dependents-applies / profile-dependents-discharge.
 # `evidence` and `observable` are deliberately NOT `req`. records.cmake turns a missing req key into
 # <kind>-missing, and a row with no evidence key must reach the kind hook and be refused there as
 # profile-dependents-empty-evidence -- a blank is a refusal, never <kind>-missing. A req on either

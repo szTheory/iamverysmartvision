@@ -2,3 +2,6 @@ profile-dependents-digest: pd-b
 profile-dependents-owner-observable: pd-a
 profile-dependents-not-applicable: pd-f
 profile-dependents-empty-evidence: pd-f
+profile-dependents-consulted:
+profile-dependents-applies: pd-h
+profile-dependents-discharge: pd-g
