@@ -1,0 +1,15 @@
+# The applicability vocabulary (plan 25-01, TOOL-12, W23). One row per word: <word> <meaning>.
+# A cell whose evidence is absent reads `not-applicable: <reason>`, and the reason is one of these
+# three words. The word asserts a STATE, so the second column is that state: `generator-read` means
+# a generator reads the field, `generator-unread` means no generator reads it, and `core-read` means
+# the core reads it at run time. The three meanings are pinned against
+# tools/check/profile-vocab.cmake's VOCAB_PAIRS list, so a word whose stored meaning is not the
+# meaning that word denotes is refused BY WORD (profile-vocab-denotation) -- membership alone would
+# let a silent re-pointing pass, which is the F-05 exploit.
+# W9: append-only. A fourth word is an append with its own commit (W18.2), never an edit of these
+# three rows, and it moves data/expected/profile-vocab-count.ids in the same commit: a three-row
+# inventory does not pin its own count (measured: a fourth word prints applicable-vocab=4 at rc 0).
+generator-read generator-read-the-field-before-any-measurement
+generator-unread no-generator-reads-the-field
+core-read the-core-reads-the-field-at-runtime
+core-writes the-core-writes-the-field

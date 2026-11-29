@@ -8,8 +8,9 @@
 # so a vocabulary check hosted in a hook_finish would silently not run on the very tree that most
 # needs it. Each kind's own pass line is filtered out of stdout and its stats merged into this step's
 # ONE pass line (the steps/vocab.sh and steps/sources.sh idiom).
-# Tokens: profile-* (kinds/profile.cmake), profile-dependents-* (kinds/profile-dependents.cmake),
-#   profile-discharge-* (kinds/profile-discharge.cmake); from profile-vocab.cmake:
+# Tokens: profile-* (kinds/profile.cmake), profile-dependents-digest: <row>/<column>,
+#   profile-dependents-owner-observable: <row> (kinds/profile-dependents.cmake) and the generic
+#   profile-dependents-* / profile-discharge-* record tokens (records.cmake); from profile-vocab.cmake:
 #   profile-vocab-pair: <word>, profile-vocab-denotation: <word>, profile-vocab-missing: <word>,
 #   profile-vocab-count-inventory-missing: <path>, profile-vocab-count-missing: <token>,
 #   profile-vocab-count-stale: <token> (printed <p>, expected <e>).
@@ -17,7 +18,9 @@
 #   denotation=<n>/<d>.
 # The list above is exactly what the pass line carries, in the same order. The first three tokens are
 # the frozen prefix and are a consequence of records.cmake's gate_stat(records) landing before
-# hook_finish, so the prefix is never reordered here.
+# hook_finish, so the prefix is never reordered here. The profile-dependents and profile-discharge
+# stats are parsed and guarded here but printed by plan 25-02, which inserts them before the three
+# vocabulary tokens (A-25-04), so the frozen exit string stays a suffix.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
 : "${CHECK_DIR:?CHECK_DIR is not set}"
@@ -38,16 +41,67 @@ dis=$(printf '%s\n' "$vline" | sed -n 's/.*discharge-vocab=\([0-9][0-9]*\).*/\1/
 den=$(printf '%s\n' "$vline" | sed -n 's/.*denotation=\([0-9][0-9]*\/[0-9][0-9]*\).*/\1/p')
 [ -n "$den" ] || rc=1
 
-# The kinds. One kind today; each iteration filters that kind's own pass line and splices its whole
-# stats suffix into a variable, so a stat added to a kind reaches the merged line without a second
-# edit here. Every spliced suffix is guarded: a renamed stat is a failure, not an empty comparison.
+# The ledger's declared opening state, read from its own pin. The dispatch of profile-dependents is
+# driven by THIS pin and never by the record file's existence: records.cmake refuses a zero-length
+# collection (profile-dependents-empty), so a zero-row ledger cannot pass through the generic kind,
+# and the pin is what makes both directions falsifiable with one comparison.
+openf="$ROOT/data/expected/profile-dependents-open.ids"
+recf="$ROOT/data/profile-dependents.json"
+open_rows=
+open_until=
+if [ -f "$openf" ]; then
+  open_rows=$(awk '!/^#/ && NF && $1 == "rows" { print $2; exit }' "$openf")
+  open_until=$(awk '!/^#/ && NF && $1 == "until" { print $2; exit }' "$openf")
+fi
+
+# The kinds. Each iteration filters that kind's own pass line and splices its whole stats suffix into
+# a variable, so a stat added to a kind reaches the merged line without a second edit here. Every
+# spliced suffix is guarded: a renamed stat is a failure, not an empty comparison. The two new
+# suffixes are NOT printed -- plan 25-02 splices them onto the merged line before the vocabulary
+# tokens (A-25-04) -- but each is parsed and guarded now, so a renamed stat cannot pass.
 kstats=
-for kind in profile; do
+pstats=
+dstats=
+for kind in profile profile-dependents profile-discharge; do
+  if [ "$kind" = profile-dependents ] && [ "$open_rows" = 0 ]; then
+    # The pin declares a zero-row ledger: the kind is not dispatched. A record file that exists with
+    # any row disagrees with the pin and is refused by name; the two shapes that mean "no rows" -- a
+    # zero-byte file and an empty `dependents` array -- are the kind's own -file-empty / -empty and
+    # are not stale. Any other refusal is the record's own defect and is printed through by name.
+    if [ -e "$recf" ]; then
+      cout=$(cmake -DROOT="$ROOT" -DKIND="profile-dependents" -P "$CHECK_DIR/records.cmake" 2>&1) || :
+      case $(printf '%s\n' "$cout" | awk 'NF { l = $0 } END { print l }') in
+        '-- profile-dependents pass records='*)
+          cn=$(printf '%s\n' "$cout" | sed -n 's/^-- profile-dependents pass records=\([0-9][0-9]*\).*/\1/p')
+          [ -n "$cn" ] || rc=1
+          if [ -n "$cn" ] && [ "$cn" -ne 0 ]; then
+            printf -- '-- FAIL profile-dependents-open-stale: rows (printed %s, expected 0)\n' "$cn"
+            rc=1
+          fi
+          ;;
+        *)
+          if printf '%s\n' "$cout" | grep -q -e '^-- FAIL profile-dependents-file-empty: ' \
+            -e '^-- FAIL profile-dependents-empty: '; then
+            :
+          else
+            printf '%s\n' "$cout"
+            rc=1
+          fi
+          ;;
+      esac
+    fi
+    printf -- '-- profile-dependents open rows=0 until=%s\n' "$open_until"
+    continue
+  fi
   out=$(cmake -DROOT="$ROOT" -DKIND="$kind" -P "$CHECK_DIR/records.cmake" 2>&1) || rc=1
   printf '%s\n' "$out" | grep -v "^-- $kind pass "
   s=$(printf '%s\n' "$out" | sed -n "s/^-- $kind pass //p")
   [ -n "$s" ] || rc=1
-  kstats=$s
+  case $kind in
+    profile) kstats=$s ;;
+    profile-dependents) pstats=$s ;;
+    profile-discharge) dstats=$s ;;
+  esac
 done
 
 [ "$rc" -eq 0 ] || exit 1

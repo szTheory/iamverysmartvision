@@ -1,0 +1,5 @@
+{
+  "schema_version": "1",
+  "note": "Stand-in for the empty-ledger proof (plan 25-01): a record that exists and declares zero rows, so the vocabulary limb must still run and the pin-driven dispatch must not report the file as stale. records.cmake refuses a zero-length collection, which is exactly why the profile step's dispatch is driven by data/expected/profile-dependents-open.ids and not by this file's existence.",
+  "dependents": []
+}

@@ -1,0 +1,26 @@
+# Rule-discharge rows (plan 25-01, TOOL-12, W22). One row per rule id the v0.6.0 guardrails restate,
+# plus W22.2's three worked conversions. `discharge` is one of W22.1's three stored tokens --
+# `gate`, `review` or `none` -- and never a long form; the vocabulary is closed and a row carrying
+# anything else is refused by name in the kind hook.
+# `reversal` is NOT `req`. Only the eight `none` rows carry one, so `req reversal` would fail the 13
+# gate/review rows with <kind>-missing for a column their value does not have (records.cmake:156-167).
+# The reversal cell is validated in the kind hook, for `none` rows only, together with the three
+# value refusals and the derived-set comparison.
+# No `match` on the id column: the both-way comparison against the derived set IS the id grammar, and
+# a second spelling of it would be a second place to rot. Every id here is ASCII -- the guardrail
+# spells a rule id's prime as U+2032, and tools/check/integrity.cmake refuses any non-ASCII byte under
+# data/ and tools/, so the stored form is `-prime` (the one named mapping `ascii-render`).
+file data/discharge.json
+topkeys schema_version note rules
+top schema_version STRING
+top note STRING
+top rules ARRAY
+array rules
+idkey id
+inventory data/expected/discharge-rules.ids
+keys id discharge pointer reversal note
+req id STRING
+req discharge STRING
+req pointer STRING
+req note STRING
+hook profile-discharge
