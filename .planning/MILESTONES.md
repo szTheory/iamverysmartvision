@@ -1,5 +1,30 @@
 # Milestones
 
+## v0.6.0 Every Unknown Measured (Closed: 2026-11-30)
+
+**Phases completed:** 4 phases (25, 26, 27, 29), 13 plans, 36 tasks. **Phase 28 dropped at the opening** (D-73) by arithmetic, and **restored by appended note** as the next milestone's first phase (D-76), because the measured charge came in at 1.06 against C5's ≤ 4.55 condition.
+**Scoped:** 2026-11-28 · **Closed:** 2026-11-30 · **Title:** **EARNED** — `measured=29 of 48`, `unmeasured=0`
+
+| Phase | Plans | Requirement | Verdict (decided from the tree, not from a phase record) |
+|---|---|---|---|
+| 25. The Applicability Vocabulary | 3/3 | `TOOL-12` | `closed` — the two closed vocabularies, the `reason` key, the source ledger's stat-before-open refusal, and the two rights refusals as an ancestor of the first ledger row |
+| 26. Classify, and Freeze What Each Measurement Must Show | 3/3 | `TOOL-13` | `closed` — 48 fields in exactly one class each (`partition=48/48`, `class-join=48/48`), and 29 prediction rows sha256-pinned **before** any variant ran, proved an ancestor of the first measurement commit |
+| 27. The Measured Set | 4/4 | `TOOL-11` | `closed` — the variant-profile probe built once, 29 rows measured against their frozen predictions with 29 raw probe logs committed beside them, `differed=0`, `measured=29 unmeasured=0`; verified 48/48, code review 3 high / 6 medium / 6 low all closed, Nyquist audit's two blocking gaps closed |
+| 29. Count, Defer, and Make the Retarget Table a Lookup | 3/3 | `EV-10` | `closed` — `deferred=0 deferred-named=19 lookup-rows=48` printed from their own files, W1's hand-written retarget search retired by the generated 48-row lookup, and the close written as a state a stranger can check |
+
+**Key accomplishments:**
+- **The unknown became a partition, not a list.** 48 `unknown-default-chosen` fields, each in exactly one class: 29 `measurable`, 13 `policy-refused`, 6 `inert` (`inert-gated 5` + `inert-adjudicated 1`), `deferred 0`. The partition is recomputed arithmetically in both directions (`29 + 19 = 48`) and the second derivation is the class pin's own split, so the count cannot agree with itself.
+- **Every measurement has a prediction older than the run.** 29 prediction rows frozen and sha256-pinned at `12918557`, proved an ancestor of the first measurement commit; the falsifier reports both directions (`differ=0` and `differ=1` stand-ins) and the real tree reads `predictions=29/29 compared=31 differed=0`. A measurement row can be traced to its own raw probe log, and the logs are pinned by the gate (the Nyquist audit's V-1 finding, closed).
+- **A measurement milestone that refuses to buy its own liveness at any price.** The canary measured **4.12 hosted cpu-s** against the **1.94** of room the 5.6 hard ceiling leaves; the pre-committed lever order was exhausted for a measured reason (the variant must be in the memmap registry the probe creates the machine from), so **C6's debt row was taken** rather than repricing the ceiling (D-75). The mechanism stayed and is built on demand; the gate prints `canary=not-run` with the reason and the I14 sentence states plainly what that leaves unverified.
+- **W1's hand-written search became a lookup.** `tools/check/profile-retarget.cmake` regenerates 48 rows from `data/profile-dependents.json` and the committed pin is compared byte-for-byte, with `none-measured` for a field with no measured dependents and both refusal directions live.
+- **Zero new gate steps, faults or goldens.** `steps=38/38 controls=420/420 faults=238/238 goldens=29 prefix-files=11 rights-pinned=4/4 handoffs=9`, byte-identical under `sh` and `dash`, and the Ubuntu 24.04 container gate ran at the closing tree with its log copied first. The registry moved `gates 166→168 lines 459→491`, every move recomputed from the file and mirrored into all eleven toy registries and the count-stale control.
+- **Cost, recomputed not quoted:** the milestone charges **3.79 hosted cpu-s** of the 21 allowance — **67.7 percent of the 5.6 hard ceiling**, leaving 1.81 — down from the 5.07 projection because the canary was not bought.
+
+**What it deliberately did not do:** mint a claim (`claims=29 provisional=28`, every artifact tier `none`), decide a profile field, resolve D10 or D11, publish a capability, or claim the title on anything but the printed counts. Phase 28's per-family sweep is restored, not delivered.
+
+**Audit:** `.planning/milestones/v0.6.0-MILESTONE-AUDIT.md`.
+**Release:** `READY, NOT PUBLISHED: blocked by P4` — the version bump, tag, draft and publication are the orchestrator's next act, and the five files that carry the version still read `0.5.0`.
+
 ## v0.5.0 The Source Verdict and the Way to Look (Shipped: 2026-11-28)
 
 **Phases completed:** 4 phases, 11 plans, 30 tasks
