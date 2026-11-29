@@ -3,8 +3,16 @@
  * 27-02): a dev-only executable that compiles its OWN copies of the four consumer TUs against a variant
  * scratch root's generated directory, drives the machine through the real create call on the variant
  * id, and prints ONE LINE PER MAPPING ROW -- the observed token beside the base profile's token with a
- * `live` verdict computed from two substrates -- then one summary line
- * `covered=<n>/4 render=<n>/3 rows=<n>`.
+ * `live` verdict -- then one summary line `covered=<n>/4 render=<n>/3 rows=<n>`.
+ *
+ * `live` is an AND of the named member's compiled value against the base profile's AND a generated-piece
+ * comparison, but the SECOND HALF IS A CONSTANT FOR SEVEN OF THE 29 ROWS (27-REVIEW H-1): the four
+ * `ivs_profiles.inc` region blocks encode a root-global region index, so any two profiles in one root
+ * differ there whether or not the mutation touches the memory map. Those seven rows are single-substrate
+ * and `live` reduces to the member's value; the other 22 keep both halves. The verdict is sound either
+ * way (a dropped mutation makes the member's value equal the base's), but W20's independent witness
+ * exists for 22 rows, not 29. `data/expected/profile-live.ids`'s `live` column carries the full
+ * statement; this file states it too because the mechanism lives here.
  *
  * `render=<n>/3` is the renderer's own self-check, run before any row is printed: one triple per render
  * kind (decimal, hex width 4, hex width 5), so a formatting rule that broke would refuse here by name
@@ -128,7 +136,15 @@ static int pv_contains(const char *hay, size_t hlen, const char *needle)
  * pieces of one comparison come from the SAME include, never one from the variant root and one from the
  * base generated directory: the memmap registry element lines carry a root-global region counter, so a
  * cross-file comparison of the base block differs for a reason that has nothing to do with the
- * mutation. */
+ * mutation.
+ *
+ * The same-include rule removes the CROSS-FILE artefact only, and 27-REVIEW H-1 measured that it does
+ * not make this comparison discriminating for the seven `ivs_profiles.inc` rows: those two profiles sit
+ * at DIFFERENT indices in the one include, so their region blocks differ by exactly one profile's worth
+ * of regions (+14 per block) whatever the mutation is. For those rows this substrate is a constant 1 and
+ * `live` is decided by the member's compiled value alone. It is kept rather than removed because it is
+ * still a real comparison for the 22 parameter-table rows, where the pieces hold only the two profiles'
+ * own rows. */
 /* 27-REVIEW L-3: this `snprintf` truncated SILENTLY, so an id longer than the buffer matched no piece,
  * both piece buffers stayed empty, `strcmp` reported them equal and `live` became 0 for a row that was
  * never compared. The id cannot be that long today -- it is resolved against THIS translation unit's
@@ -478,9 +494,11 @@ int main(int argc, char **argv)
       matched++;
     }
   }
-  /* One line per mapping row: the observed token beside the base profile's token, and `live` from two
-   * substrates -- the variant's generated profile piece against the base profile's piece read from the
-   * SAME include, and the named member's compiled value against the base profile's. */
+  /* One line per mapping row: the observed token beside the base profile's token, and `live` from the
+   * named member's compiled value against the base profile's AND the variant's generated profile piece
+   * against the base profile's piece read from the SAME include -- with the second half a CONSTANT 1 for
+   * the seven `ivs_profiles.inc` rows, whose region blocks differ between any two profiles in one root
+   * (27-REVIEW H-1; see data/expected/profile-live.ids). */
   for (size_t r = 0u; r < IVS_PV_MEMBER_COUNT; r++) {
     const ivs_pv_member *row = &ivs_pv_members[r];
     ivs_pv_member_absent = 0;

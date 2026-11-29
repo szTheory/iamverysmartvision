@@ -348,3 +348,12 @@ FOUND: df09b9eb (the two script fixes + the plan revision)
 FOUND: fea4e017 (A10: 29 logs, 29 rows, both pins, the record)
 FOUND: 408e6e00 (Task 2: the branch taken, both pin directions, the removal)
 ```
+
+## Appended 2026-11-30 (27-REVIEW-FIX, H-1): the `live` claim, corrected
+
+The frozen frontmatter above calls the verdict "two-substrate". Corrected: the generated-piece half is
+a real second substrate for the 22 parameter-table rows and a **constant 1** for the SEVEN
+`ivs_profiles.inc` rows, whose region blocks encode a root-global region index that differs between any
+two profiles in one root (27-REVIEW H-1, measured), so those seven are decided by the named member's
+compiled value alone. Every census row and every count is unmoved. Full statement:
+`data/expected/profile-live.ids`'s `live` column.

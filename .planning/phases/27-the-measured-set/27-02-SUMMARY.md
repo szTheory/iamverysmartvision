@@ -477,3 +477,14 @@ claims=29 provisional=28   # no phase of v0.6.0 can mint: no tag moves, no sourc
 
 A pin is a pre-registration and a probe read is an observation of this tree against itself: tier
 **none** (W14'.2). No claim was minted, and no tag, value, digest, snapshot literal or golden moved.
+
+## Appended 2026-11-30 (27-REVIEW-FIX, H-1): the `live` claim, corrected
+
+The frozen text above says `live` is "two substrates in one include". Corrected: the generated-piece
+half is a real second substrate for the 22 parameter-table rows and a **constant 1** for the SEVEN
+`ivs_profiles.inc` rows, whose region blocks encode a root-global region index that differs between
+any two profiles in one root (27-REVIEW H-1, measured). For those seven `live` is decided by the
+named member's compiled value alone. The verdict is still sound -- a dropped mutation still reads
+`live=0` -- but the independent witness exists for 22 of 29 rows. Full statement and the arithmetic:
+`data/expected/profile-live.ids`'s `live` column, and `27-04-SUMMARY.md`'s appended H-1 note. No row,
+count or figure moved.

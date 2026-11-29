@@ -17,15 +17,33 @@
 #              not a join key: the eight symbolic rows name a positional slot (`registry_row.intff`,
 #              `span_row.lo`, `*_record.fill`, `port_dir_row.output`) that no table spells, and the
 #              compiled read for each is recorded in tests/profile/profile_variant_members.h.
-#   live       0 or 1. 1 only when BOTH substrates moved: the variant's generated profile piece differs
-#              from the base profile's piece in the same include, AND the named member's compiled value
-#              differs from the base profile's value read from the same table.
+#   live       0 or 1, and WHAT IT IS AN AND OF DEPENDS ON THE ROW'S INCLUDE FAMILY (27-REVIEW H-1,
+#              corrected here with the measured reason). 1 only when BOTH of these moved:
+#                (a) the named member's compiled value against the base profile's value read from the
+#                    same table -- this substrate exists for ALL 29 rows; and
+#                (b) for the TWENTY-TWO rows whose include is one of the three PARAMETER tables
+#                    (`ivs_stic_params.inc` 18, `ivs_psg_params.inc` 4), the variant's generated
+#                    profile piece against the base profile's piece in the SAME include.
+#              For the SEVEN rows carried by `ivs_profiles.inc` (the six `memmap.*` fields and
+#              `cpu.interrupt_accept_clears_intff`), substrate (b) is a CONSTANT 1 and not a substrate
+#              at all: that include's `ivs_mm_rd_region` / `ivs_mm_wr_region` / `ivs_mm_hook_rd` /
+#              `ivs_mm_hook_wr` blocks encode a ROOT-GLOBAL region index per granule (14 x the profile
+#              index, cmake/IvsMemmapTable.cmake), so any two profiles in one root necessarily differ
+#              there, mutation or not -- measured: two variants that touch no memory-map field differ
+#              from each other and from the base by exactly +14 region indices per block. Those seven
+#              rows are therefore SINGLE-substrate and `live` reduces to the member's compiled value.
+#              The verdict is still sound -- a dropped mutation makes the member's value equal the
+#              base's and `live` becomes 0 -- but W20's independent liveness witness does not exist
+#              for them, and the same-include rule (see pv_collect_pieces) removes only the CROSS-file
+#              counter artefact, never the in-file one. A correction, not a re-measurement: no row's
+#              verdict changed, so the two counts below are unmoved.
 #
 # Resolution of 27-RESEARCH.md's open question O4 (recorded there and here, so the departure is not
 # left implicit): the research recommended one row per NAMED MEMBER (36 rows -- the seven two-member
 # predictions each gaining a second row); this file takes ONE ROW PER FIELD (29 rows). Reason: `live` is
-# already judged on the whole generated profile piece, which covers BOTH members, plus the prediction's
-# own named member -- the conservative direction -- and the pass line's `live=` is a FIELD figure that
+# already judged on the generated profile piece, which covers the whole profile (both members where a
+# prediction names two), plus the prediction's own named member -- the conservative direction -- and
+# the pass line's `live=` is a FIELD figure that
 # must stay comparable to `measurable=29`, so a 36-row file would make the pinned file and the exit
 # token count different things. Nothing joins on the member column, so per-member attribution can be
 # added later by appending seven rows and recomputing the count pin from the file, and no consumer moves.
