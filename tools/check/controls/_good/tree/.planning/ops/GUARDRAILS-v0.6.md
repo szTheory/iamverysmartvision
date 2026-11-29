@@ -181,6 +181,11 @@ refused by the denotation pin. *Liveness:* the consulted count printed against t
 
 A commit that carries the left column of W18/W19/W20 and not its partners is a stop, not a re-bless.
 
+**Appended 2026-11-29 (Phase 25, W22):** W14-prime's condition is stated in the rule above, and every
+phase record of this milestone prints the pair with that condition on the same line, so a `review`
+discharge of W14-prime points here. The v0.5.0 close prints the pair bare in its section 7: that record
+is the finding W14-prime exists to name, never its discharge.
+
 ---
 
 ## 2. The retarget checklist a phase planner must walk
