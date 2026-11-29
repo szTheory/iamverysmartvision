@@ -1,0 +1,12 @@
+# The discharge vocabulary (plan 25-01, TOOL-12, W22.1). One row per word: <word> <meaning>, and the
+# meaning is what the word's pointer must resolve to.
+# W22.1 fixes ONE spelling: the stored tokens are `gate`, `review` and `none`. The long forms `gated`
+# and `review-discharged`, which .planning/research/v0.6.0-scoping-phases.md uses, are NON-TOKENS: no
+# machine-read block spells them, and a row carrying one is refused by name because this vocabulary is
+# closed (profile-vocab-pair: gated). The adjudication that W22.1 wins on spelling is recorded in
+# .planning/research/v0.6.0-scoping-guardrails.md and restated in this phase's CONTEXT.
+# W9: append-only. A fourth word is an append with its own commit (W18.2) and moves
+# data/expected/profile-vocab-count.ids with it.
+gate the-word-that-names-a-registered-gate-triple
+review the-word-that-names-a-committed-record-and-a-dated-line
+none the-word-that-names-a-debt-id-and-a-reversal
