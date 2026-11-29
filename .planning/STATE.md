@@ -2,20 +2,21 @@
 gsd_state_version: "1.0"
 milestone: v0.6.0
 milestone_name: Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
-current_phase: 27
-current_phase_name: The Measured Set
-current_plan: 4
-status: executing
-stopped_at: "Completed 27-04-PLAN.md (the phase exit: covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run on the pass line and the I14 line, gates=167 lines=462, TOOL-11 Complete with its appended D-75 note)"
-last_updated: "2026-11-29T18:26:33.292Z"
+current_phase: 28
+current_phase_name: The Per-Family Sweep — **DROPPED at the opening (D-73)**
+current_plan: Not started
+status: planning
+stopped_at: Phase 27 complete, ready to plan Phase 28
+last_updated: "2026-11-29T20:07:01.119Z"
 last_activity: 2026-11-30
-last_activity_desc: phase 27 discussed; `27-CONTEXT.md` fixes the probe shape (one canary in
-state_head: 408e6e0048c6833716e6487e832cc2227cd4eace
+last_activity_desc: Phase 27 complete, transitioned to Phase 28
+state_head: 2860d7c76f3bb459d38761fcd0811f18769dde86
 progress:
   total_phases: 5
   completed_phases: 8
   total_plans: 10
   completed_plans: 10
+  percent: 100
 ---
 
 # Project State
@@ -33,11 +34,11 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 27 (The Measured Set) — IN PROGRESS
-Current Plan: 4
+Phase: 28 — The Per-Family Sweep — **DROPPED at the opening (D-73)**
+Current Plan: Not started
 Total Plans in Phase: 4
 `27-DISCUSSION-LOG.md` committed at `bd590db8`)
-Status: Phases 25 and 26 are complete and verified (`25-VERIFICATION.md` 7/7, `26-VERIFICATION.md`
+Status: Ready to plan
 7/7). Plan 27-01 is complete (`27-01-SUMMARY.md`): the variant-profile mechanism exists and is proved
 on one field — `cmake/IvsProfileVariant.cmake` writes a two-profile scratch root from the frozen
 `variant_value`, the four generators run once over it, and `ivs_pv_probe_canary` (dev only, absent
@@ -105,7 +106,7 @@ and is built on demand (`EXCLUDE_FROM_ALL`); Phase 27 prices at `0.93 + 0.13 = 1
 milestone at `2.590 + 1.06 + 0.14 = 3.79`, under 5.6 with 1.81 of room and under C5's 4.55
 restoration condition. Recorded in `.planning/PROJECT.md` (D-75) and
 `.planning/research/v0.6.0-scoping-cost.md` section 12.
-Last activity: 2026-11-30 — plans 27-01, 27-02 and 27-03 executed; the canary's cost decided (D-75);
+Last activity: 2026-11-29 — Phase 27 complete, transitioned to Phase 28
 plan 27-04 is the phase exit (the exit tokens, the three registry rows, the TOOL-11 flip).
 
 
@@ -368,7 +369,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 161
+- Total plans completed: 162
 - Average duration: -
 - Total execution time: -
 
@@ -398,6 +399,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 23 | 2 | - | - |
 | 24 | 3 | - | - |
 | 25 | 3 of 3 | - | - |
+| 27 | 4 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -1114,7 +1116,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-11-29T18:26:33.292Z
-Stopped at: Completed 27-04-PLAN.md (the phase exit: covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run on the pass line and the I14 line, gates=167 lines=462, TOOL-11 Complete with its appended D-75 note)
+Stopped at: Phase 27 complete, ready to plan Phase 28
 Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
