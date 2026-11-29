@@ -183,6 +183,14 @@ Commit `66ba5591`. Nine files: the three vocabulary files, `tools/check/profile-
 rewritten `tools/check/steps/profile.sh`, and the three mirrors under
 `tools/check/controls/_good/tree/data/expected/`.
 
+
+> **Re-running these lines at this plan's close (corrected 2026-11-29):** from plan 25-02's
+> MD-04 fix onward the `profile` step refuses an absent `FILELIST` (it is how the `review`
+> resolver proves a pointer names a tracked record), so a quoted `profile`/`sources`/`important-gates`
+> line needs `FL=$(mktemp); git -c core.quotePath=false ls-files --cached --others --exclude-standard | sort > "$FL"`
+> and `FILELIST="$FL"` beside `ROOT`/`CHECK_DIR`. The output quoted below is what the line printed when
+> it was run with that list; the counts did not change.
+
 ```
 $ ROOT=$PWD CHECK_DIR=$PWD/tools/check sh tools/check/steps/profile.sh
 -- profile pass records=155 fields=155 unknown-fields=48 applicable-vocab=3 discharge-vocab=3 denotation=3/3
