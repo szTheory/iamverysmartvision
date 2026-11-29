@@ -1,0 +1,11 @@
+# The reversal conditions (plan 29-01, EV-10, W11.3, W18.2). One row per (class, discharge) pair the
+# deferred list's 19 rows hold: <key> <meaning>. GENERATED, never hand-written, and its own row count
+# is pinned in data/expected/profile-retarget-count.ids, so deleting a condition is a finding.
+# Why it exists: a deferral that states no condition under which it ends is a permanent silence dressed
+# as a decision. Each key is the (class, discharge) pair the ledger row already carries, spelled once,
+# and each meaning says what would have to be measured for the row to stop being deferred.
+# The three meanings are pinned HERE and nowhere else; tools/check/profile-retarget.cmake reads the key
+# set from this file's first column, so a fourth pair with no condition is refused by name.
+policy-refused-gate a-measurement-that-moves-the-field-reverses-the-closed-sets-refusal
+generator-unread-review a-measured-mechanism-replaces-the-dated-adjudication
+generator-unread-gate a-generator-that-reads-the-field-reverses-the-inert-gated-finding
