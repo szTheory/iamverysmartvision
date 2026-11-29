@@ -1534,6 +1534,53 @@ SH
       chmod +x "$_t/build/dev/tests/ivs_pv_probe_canary"
       _want='-- FAIL profile-variant-not-live: intv-selftest-variant-model/.moved (no live token)'
       _forbid='-- profile pass ' ;;
+    variant-deviation-unrecorded)
+      # THE DEVIATION PIN's REFUSING direction (W19/A10, 27-REVIEW H-2). `predictions-differ-one` proves
+      # the LEGAL direction -- a difference that is RECORDED (`rows 1`) passes -- and it writes that pin
+      # first precisely so it does, so until this case existed NOTHING proved an unrecorded difference is
+      # refused. This is that clone with the pin left at the base tree's `rows 0`: the falsifier still
+      # reports `differed=1` and limb (e) refuses it by name. The two cases are the pair W19 asks for.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X d-2 Y
+      _pd_measopen 1
+      _want='-- FAIL profile-deviations-stale: differed (printed 1, expected 0)' ;;
+    live-count-stale)
+      # Limb (d)'s own count pin (I14, 27-REVIEW H-2): a pin that disagrees with the inventory it counts
+      # is refused by name. The base fixture's inventory is header-only, so ONE line makes it stale.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X
+      _pd_measopen 1
+      printf 'rows 1\nlive 1\n' > "$_t/data/expected/profile-live-count.ids"
+      _want='-- FAIL profile-live-count-stale: rows (printed 0, expected 1)' ;;
+    live-inventory-missing)
+      # An ABSENT live inventory is a refusal by name, never a zero read (W21/W23, 27-REVIEW H-2).
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X
+      _pd_measopen 1
+      rm -f "$_t/data/expected/profile-live.ids"
+      _want='-- FAIL profile-live-inventory-missing: data/expected/profile-live.ids' ;;
+    canary-state-blank)
+      # W23 on the MANIFEST (27-REVIEW H-2): a third column that is present but BLANK is invisible to
+      # awk's whitespace split, so it is detected by the line's own trailing blank and refused by name.
+      # One line beyond the base fixture.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X
+      _pd_measopen 1
+      printf 'model intv-selftest-variant-model \n' \
+        > "$_t/data/expected/profile-variant-canary.ids"
+      _want='-- FAIL profile-variant-canary-state: model/(blank)' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
