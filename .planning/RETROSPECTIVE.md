@@ -205,3 +205,56 @@ unguarded by a case; the eight wrap tokens are undocumented under `docs/`; and
 the `reprice` verdict fired at every phase boundary because the frozen 361/34/118
 figures were stale from the start — the next milestone should recompute the
 window before it prices anything, not after.
+
+## Milestone: v0.6.0 — Every Unknown Measured (closed 2026-11-30)
+
+**What worked.** The upstream freeze did the heavy lifting. Every phase arrived at plan time with its
+vocabularies, its row shapes, its atomic commit shapes and its cost arithmetic already decided in
+`MILESTONE-CONTEXT.md` and `GUARDRAILS-v0.6.md`, so discuss was cheap and planning started from
+constraints rather than from a blank page. Four phases, thirteen plans, thirty-six tasks, no
+mid-phase redesign.
+
+The other thing that worked is **the plan checker earning its keep every single time**. Across phases
+25–29 it found, at plan time and before a single executor minute was spent: eleven `<automated>`
+predicates that a correct implementation could not satisfy (anchored `live=1$` on a row ending
+`table=…`; an `observed=` extraction that swallowed `base=`; `ivs_machine_create("<id>")` against a
+signature the tree does not have; `lines=461` where three appended rows give 462; a scratch tree that
+copied `data` but not `cmake/`; a `HEAD..HEAD` range that can only report agreement), one missing
+control artifact that would have made `controls=419/420`, and a plan whose Task 2 asserted a figure
+its own Task 3 produced. That class — *a gate the tree cannot satisfy* — is the single most expensive
+defect this project produces, and it is caught for the price of one subagent.
+
+**What was inefficient.** Planning, again, and specifically the revision loops: phase 27 took three
+revisions (7 blockers → 3 → 1) and phase 29 took one (5 blockers), and every blocker was a literal
+that had been *reasoned about* rather than *measured against the tree*. The fix is mechanical and
+should become habit: **a plan author should run the grep before writing the assertion.** The
+`[VALIDATED: …]` line the checker now asks for is the cheapest possible forcing function for that.
+
+Two operational costs are worth recording because they are not the code's fault. Long executor
+dispatches hit the 30-minute tool ceiling three times (27-02, 27-04, 29-01, 29-03); each time the
+work was complete and committed, and completion reconciliation by artifact + commit was correct, but
+the orchestrator lost the executor's narration. Short dispatches with a "commit each task as soon as
+it is green" instruction, and reconciliation as the default rather than the exception, are the
+mitigation.
+
+**The decision that mattered.** The canary measured 4.12 hosted cpu-s against 1.94 of room under a
+5.6 hard ceiling. The tempting move was to reprice the ceiling — the check is obviously worth 4
+cpu-s on a 432-cpu-s run. The records refused it: W20.1 says a second variant is "refused at review,
+not repriced" and C6 says a canary that cannot fit writes a debt row, "never a pass". So the debt row
+was taken (D-75), the mechanism kept, the gate prints `canary=not-run` with the reason, and I14's
+honest half got *stronger* — it now says plainly that the gate no longer re-reads a generated variant
+table. A pre-commitment is only worth writing down if it is honoured when it is inconvenient.
+
+**What the audits caught that the gate could not.** The Nyquist audit proved the phase's own headline
+could have been faked: deleting all 29 raw probe logs left the gate green with every token unchanged,
+and flipping one `live` cell plus its count pin also stayed green. Both were closed with one limb
+(the logs are now stat-ed, pinned and joined to their rows, and `live` is recomputed from the logs'
+own `live=1` rows) for about 0.03 hosted cpu-s. That is the shift-left rule paying for itself: the
+audit found a durability gap that no amount of re-running the gate would have found.
+
+**Carried into the next milestone.** Phase 28's per-family sweep, restored by appended note (D-76) —
+the separability claim depends on it. Two accepted-debt rows from phase 27's review: `live` is
+single-substrate for the seven `ivs_profiles.inc` rows (the memmap blocks encode a root-global region
+index, so the block-diff half cannot discriminate there), and the probe TU is compiled by no gate step
+under D-75. And the release posture: `READY, NOT PUBLISHED: blocked by P4`, cleared by a version bump
+across the five files that carry it, a tag on the artifact commit, and a verified draft.
