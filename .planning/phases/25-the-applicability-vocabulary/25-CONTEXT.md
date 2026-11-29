@@ -303,3 +303,39 @@ each is committed, pinned by a count where it can move, and refused by name when
   their rows and their reversal conditions.
 
 </deferred>
+
+---
+
+## Amendments (post-research, 2026-11-29)
+
+Recorded after `25-RESEARCH.md` measured six open questions. Each is a reversible technical
+choice auto-selected under `.planning/AUTONOMY.md` §1; an amendment supersedes conflicting text
+above, and a plan citing it cites the amendment id.
+
+- **A-25-01 — the discharge inventory is 21 rows.** Derived from `GUARDRAILS-v0.6.md` §1.3's
+  top-level rows **and their dotted provisions** (18), plus the three worked conversions
+  (`W11.2`, `I9`, `ci-runs.tsv`) = 21. The provision rule is applied uniformly because W22.2
+  itself names `W11.2`, a provision of a v0.5 row. The derivation command, its output count at
+  the plan's start commit and the both-way equality run at gate time are all printed.
+- **A-25-02 — the control tree carries a byte-identical `GUARDRAILS-v0.6.md`.** A prose
+  derivation is the only way "a hand-picked subset cannot pass" is true, so
+  `tools/check/controls/_good/tree/.planning/ops/GUARDRAILS-v0.6.md` is a byte-identical copy.
+  The residual — a doctored pair could agree — is recorded as an accepted limitation in the
+  phase record, exactly as the two toy requirement records already are; closing it would be a new
+  drift mechanism (R16).
+- **A-25-03 — a third count token exists.** `profile-vocab-count-inventory-missing: <path>` is
+  refused **once** when `data/expected/profile-vocab-count.ids` is absent, so an absent pin cannot
+  read as agreement (the `sources-ledger.cmake` missing-page precedent).
+- **A-25-04 — the discharge stats splice onto the merged line.** `discharge-rows=`,
+  `discharge-resolved=`, `debt-sources=` and `debt-rows=` are spliced onto `-- profile pass`
+  **before** the three vocabulary tokens, so the frozen exit string stays a suffix and every stat
+  is visible to the gate summary (`gate.sh` extracts tokens only from `^-- <step> pass `).
+- **A-25-05 — `data/expected/profile-dependents.ids` is committed in Phase 25** with
+  `#allow-empty: declared zero-row opening state, pinned by profile-dependents-open.ids`, and
+  Phase 26 replaces the empty body with the 48 ids. The schema stays complete, the consolidated
+  control stays satisfiable, and A8's freeze is intact.
+- **A-25-06 — the FIFO exit token's carrier.** `sources.sh` filters the `-- sources-ledger pass`
+  line out of the gate log and splices its stats onto `-- sources pass`, so the direct-invocation
+  form is `-- sources-ledger pass … fifo-refused=1` and the gate log's carrier is the spliced
+  `-- sources pass … fifo-refused=1`. Both are printed from the same stat; the plan states which
+  line the verify block greps.
