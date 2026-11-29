@@ -347,10 +347,27 @@ any variant is run — the dependents list each measurable field is predicted to
 5. One prediction row per measurable field is committed and sha256-pinned before any variant runs,
    and the falsifier's registry row and stand-in pair exist.
 **Tier ceiling**: none — a classification and a pre-registration are not evidence.
-**Cost**: 1.18 hosted cpu-s.
-**Plans**: 3, two waves — `26-01` the classification and its four proofs (A8); `26-02` the
-adjudication row and the policy-refusal corpus; `26-03` the frozen predictions and the falsifier's
-registration (A9, an ancestor of the first measurement commit).
+**Cost**: 1.18 hosted cpu-s (the hard line is 1.295; STATE.md's Phase 25 `reprice` leaves 0.115 of
+headroom under the 5.6 ceiling).
+**Plans**: 3, three waves —
+- [ ] `26-01-PLAN.md` (wave 1) — the two class vocabularies and their count pins, the `reason` schema
+  append, the derived class / partition / floor limbs and their stand-ins
+- [ ] `26-02-PLAN.md` (wave 2) — the mutation probe, the 48 rows and both pin flips (A8), the policy
+  pointer limb and the inert-read tripwire, the `aliases` adjudication and the TOOL-13 amendment note
+- [ ] `26-03-PLAN.md` (wave 3) — the 29 sha256-pinned prediction files, the declared-empty measurement
+  pin, the falsifier and its stand-in pair (A9, an ancestor of the first measurement commit)
+
+**Appended note (plan 26-01, 2026-11-29): the frozen figures in the exit line and criteria 1–3 are
+refuted by measurement, and the criteria are not edited.** The classification is decided by a mutation
+probe (one legal alternate value per field, the four `-P` generators re-run against a one-profile
+scratch root and diffed against the base run), not by a grep, and it measures **13 policy-refused, 5
+inert-gated, 1 inert-adjudicated, 29 measurable, 0 deferred** — so `13 + 5 + 1 + 29 + 0 = 48` is the
+arithmetic, the inert set is **six** keys (not nine), and `aliases`' hits enumerated at HEAD are
+**14** in two named families (not 19). The frozen `8/1/4` came from a grep-based scoping pass and is
+wrong on eight fields; the correction is carried by the appended note in `.planning/REQUIREMENTS.md`
+that plan 26-02 lands, with the probe's commands. `partition=48/48`, the five class counts and the
+falsifier's registration are unchanged as the exit. A frozen row is append-only (W9/I9): the criteria
+text above stands as recorded and this note is the measurement that supersedes its figures.
 
 ### Phase 27: The Measured Set
 
