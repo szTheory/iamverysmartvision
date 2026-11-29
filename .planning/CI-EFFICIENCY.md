@@ -2301,3 +2301,44 @@ gate a phase exit and Phase 24 books its copied log. And the close's clean-state
 `fifo.in` / `fifo.out` (named pipes that `git status`, `git ls-files --others` and
 `git check-ignore` all miss) or `two.bin` (hidden by `*.bin`); W15 adds a named-path limb with a
 planted-FIFO stand-in and Phase 24 removes the three paths.
+
+## 2026-11-28 — v0.6.0 opening: the two owed rows appended, and the window recomputed
+
+**Act 0 of `GUARDRAILS-v0.6` §5.** Two rows were owed by the termination rule (lesson 30) and were
+appended with `tools/ci-record.sh`, from the runs' own metadata and logs — never hand-typed:
+
+```
+2026-11-28  46201040321  17233727  pull_request  success  2 5 36 108 144 156 4 432
+2026-11-28  46201320513  2e0e472e  push          success  2 5 36  98 134 147 4 428
+```
+
+The first is PR #49's run on the v0.5.0 archive commit; the second is its merge push on `main`, the
+commit the v0.5.0 close rows sit on. Both were green. The file now holds **128 data rows**
+(`wc -l` 129 with the header).
+
+**The window, recomputed by arithmetic** (cols 8, 10, 13; `sort -n`; third of five) from the last five
+rows `46194980889`, `46195293244`, `46195570451`, `46201040321`, `46201320513`:
+
+```
+build_s 31 36 42 36 36 -> 36
+gate_s 120 140 167 144 134 -> 140
+cpu_s  387 424 529 432 428 -> 428
+```
+
+Medians **`cpu_s` 428 / `build_s` 36 / `gate_s` 140**. The `388 / 37 / 117` figure carried since the
+v0.5.0 opening was correct for the 122-row file at that time and is **superseded by measurement, not
+wrong**; `STATE.md` records the correction where the stale figure lives (R15 forbids pricing against
+either).
+
+**The ledger is a sample, not a census.** `gh run list` shows more runs than the file records; the
+two appended here are the ones the termination rule owed, and no backfill is promised.
+
+**What the opening commit adds to the gate: nothing.** `steps=38/38`, `faults=238/238`, `goldens=29`,
+`claims=29`, `provisional=28`, `prefix-files=11`, `handoffs=9`, `rights-pinned=4/4`, `gates=162
+lines=439`, `controls=418/418`. v0.6.0 prices **5.07** hosted cpu-s of the 21 allowance — **90.5
+percent of the 5.6 hard ceiling**, which is the binding constraint — with Phase 28's 1.05 excluded by
+its drop (D-73). The naive per-variant mechanism is 81.2 hosted cpu-s and would take hosted `build_s`
+from 36 s to about 75 s, which is why the canary is frozen at the opening.
+
+**The next row is owed by the same rule**: this opening commit's own merge push. It is deferred by
+exactly one commit and named, and Phase 25's first plan appends it before anything is priced.
