@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.6.0 — Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>",
+  "milestone": "v0.6.0 \u2014 Every Unknown Measured (Phases 25 to 29) \u2014 scoped 2026-11-28</summary>",
   "phases": [
     {
       "number": "1",
@@ -42,12 +42,13 @@
       "number": "8",
       "name": "STIC Completion, Save State and Performance Baselines",
       "status": "complete"
+    },
+    {
+      "number": "25",
+      "name": "The Applicability Vocabulary",
+      "status": "complete"
     }
   ],
-  "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
-  },
-  "updated_at": "2026-11-29T04:27:07.028Z"
+  "next": "26",
+  "updated_at": "2026-11-29T09:20:00.000Z"
 }
