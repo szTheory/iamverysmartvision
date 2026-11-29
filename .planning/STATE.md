@@ -28,12 +28,25 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 26 — Classify, and Freeze What Each Measurement Must Show — **complete and verified** (7/7, `26-VERIFICATION.md`)
-Plan: 3 of 3 complete
-Status: Phase 26 verified `passed` at `8eb11aab`; next is Phase 27 (The Measured Set — the milestone's point)
-Last activity: 2026-11-29 — phase 26 closed: both shells `gate: PASS steps=38/38 controls=420/420 gates=166 lines=459
-classified=48 measurable=29 predicted=29 partition=48/48 profile-selftest=25/25`, the Ubuntu 24.04 container gate rc 0
-with 0 `-- FAIL`, hygiene green, tree clean, one worktree, no stash, no `ivs-` container/volume/image
+Phase: 27 — The Measured Set — **discussed, not yet planned** (`27-CONTEXT.md` and
+`27-DISCUSSION-LOG.md` committed at `bd590db8`)
+Plan: none yet
+Status: Phases 25 and 26 are complete and verified (`25-VERIFICATION.md` 7/7, `26-VERIFICATION.md`
+7/7). The autonomous run stopped after Phase 27's discuss because the session's context budget could
+not carry the probe build, the 29-variant census, the 29 measurement rows and the deviation commits
+without risking a half-executed phase — a budget stop, not a blocker: nothing is red and nothing is
+pending a decision.
+Resume with: `/gsd-autonomous --from 27` (research → plan → plan-check → execute → verify, then
+Phase 29 and the milestone lifecycle). Nothing else is outstanding: the tree is clean, both shells
+were last green at `8eb11aab` with `gate: PASS steps=38/38 controls=420/420 gates=166 lines=459
+classified=48 measurable=29 predicted=29 partition=48/48 profile-selftest=25/25`, the Ubuntu 24.04
+container gate ran on that tree with 0 `-- FAIL`, hygiene is green, there is one worktree, no stash
+and no `ivs-` container, image or volume.
+Last activity: 2026-11-29 — phase 27 discussed; `27-CONTEXT.md` fixes the probe shape (one canary in
+the gate, the 29-variant census a throwaway local act at a measured 19.79 local user cpu-s because
+the memmap generator caps a root at 18 profiles), `live` as a table diff pinned in its own file,
+`measured` as a field count distinct from the falsifier's key count, and the honest `unmeasured`
+cost to the title.
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
