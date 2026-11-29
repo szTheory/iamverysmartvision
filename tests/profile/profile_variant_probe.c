@@ -129,9 +129,19 @@ static int pv_contains(const char *hay, size_t hlen, const char *needle)
  * base generated directory: the memmap registry element lines carry a root-global region counter, so a
  * cross-file comparison of the base block differs for a reason that has nothing to do with the
  * mutation. */
+/* 27-REVIEW L-3: this `snprintf` truncated SILENTLY, so an id longer than the buffer matched no piece,
+ * both piece buffers stayed empty, `strcmp` reported them equal and `live` became 0 for a row that was
+ * never compared. The id cannot be that long today -- it is resolved against THIS translation unit's
+ * compiled registry first (`profile-variant-missing`), and that registry stores every id in
+ * `char id[IVS_MEMSYS_PROFILE_ID_CAP]` -- so the guard belongs at COMPILE time, on the format's own
+ * cap: widening the cap past this buffer's room is a build error here, never a silent `live=0`. */
+#define IVS_PV_MARKER_CAP 160u
+_Static_assert(IVS_PV_MARKER_CAP > IVS_MEMSYS_PROFILE_ID_CAP + 6u,
+               "the piece marker cannot hold a maximal profile id");
+
 static void pv_collect_pieces(const char *buf, const char *id, char *dst, size_t dst_cap)
 {
-  char marker[160];
+  char marker[IVS_PV_MARKER_CAP];
   (void)snprintf(marker, sizeof marker, "/* %s */", id);
   size_t mlen = strlen(marker);
   size_t dlen = strlen(dst);
