@@ -64,9 +64,9 @@ fi
 
 # The kinds. Each iteration filters that kind's own pass line and splices its whole stats suffix into
 # a variable, so a stat added to a kind reaches the merged line without a second edit here. Every
-# spliced suffix is guarded: a renamed stat is a failure, not an empty comparison. The two new
-# suffixes are NOT printed -- plan 25-02 splices them onto the merged line before the vocabulary
-# tokens (A-25-04) -- but each is parsed and guarded now, so a renamed stat cannot pass.
+# suffix is guarded: a renamed stat is a failure, not an empty comparison. The DISCHARGE suffix is
+# spliced onto the merged line before the vocabulary tokens (A-25-04); the dependents kind's suffix is
+# parsed and guarded but NOT spliced -- its `consulted=` figure is informational only (LO-04).
 kstats=
 pstats=
 dstats=

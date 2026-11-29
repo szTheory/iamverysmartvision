@@ -864,16 +864,42 @@ ledger_first_fields(rights_ids "data/expected/rights.ids")
 # STATUS line (no `FAIL` prefix -- it is informational and it must be emitted before gate_finish, so
 # the pass line stays last: pass-line.sh) and counted into `fifo-refused`. The relative path comes
 # from file(RELATIVE_PATH), never from a string prefix strip.
+# LO-02: a name the line protocol cannot carry is refused BY NAME before anything else reads it.
+# `;` is CMake's list separator, so a file named `a;b.json` arrives as TWO list elements, and a
+# newline ends a record, so `h<newline>i.json` is emitted as two lines -- measured: the truncated
+# first halves were counted readable while the second halves were reported as truncated refusals.
+# The name is already destroyed by the time a list exists, so the COUNT is probed by reading the
+# directory and a non-zero count is the refusal: one `sh` process, no open of any entry (a name is
+# printed, never its contents), so a planted FIFO cannot hang it.
+execute_process(
+  COMMAND sh -c "n=0; for f in \"$1\"/*.json; do if [ -e \"$f\" ] || [ -L \"$f\" ]; then c=\$(printf '%s' \"\$f\" | wc -l); [ \"\$c\" -eq 0 ] || n=\$((n+1)); case \$f in *';'*) n=\$((n+1));; esac; fi; done; printf '%s' \"\$n\"" sh "${ROOT}/data/rights"
+  OUTPUT_VARIABLE _rbadn ERROR_VARIABLE _rbadn_err RESULT_VARIABLE _rbadn_rc)
+string(STRIP "${_rbadn}" _rbadn)
+if(NOT "${_rbadn_rc}" STREQUAL "0" OR NOT "${_rbadn}" STREQUAL "0")
+  if(_rbadn STREQUAL "")
+    set(_rbadn "unknown")
+  endif()
+  gate_fail(source-ledger-fifo-unclassified "data/rights (${_rbadn} entry name(s) the protocol cannot carry)")
+endif()
 file(GLOB right_entries "${ROOT}/data/rights/*.json")
 list(SORT right_entries)
 set(right_readable "")
 set(right_zero "")
 foreach(rp IN LISTS right_entries)
-  file(SIZE "${rp}" _rsz)
-  if(_rsz GREATER 0)
-    list(APPEND right_readable "${rp}")
-  else()
+  if(IS_DIRECTORY "${rp}" OR NOT EXISTS "${rp}")
+    # A directory or a dangling symlink: `file(SIZE)` is a HARD error for both and aborts the whole
+    # limb in `cmake -P` script mode (measured: "file SIZE requested of path that is not readable"),
+    # taking every other finding with it. Both are classified BEFORE they are sized and routed to the
+    # one classifier below, whose `test -f` is false for each (LO-01). IS_DIRECTORY and EXISTS follow
+    # symlinks, so a symlink-to-directory and a symlink-to-nowhere are both caught.
     list(APPEND right_zero "${rp}")
+  else()
+    file(SIZE "${rp}" _rsz)
+    if(_rsz GREATER 0)
+      list(APPEND right_readable "${rp}")
+    else()
+      list(APPEND right_zero "${rp}")
+    endif()
   endif()
 endforeach()
 set(right_refused "")
@@ -882,27 +908,48 @@ if(right_zero)
     COMMAND sh -c "for f; do if test -f \"\$f\"; then printf 'r %s\\n' \"\$f\"; else printf 'n %s\\n' \"\$f\"; fi; done" sh ${right_zero}
     OUTPUT_VARIABLE _rcls ERROR_VARIABLE _rerr RESULT_VARIABLE _rrc)
   # A classifier that fails must never read as "nothing was refused" -- the blank-as-agreement
-  # defect in a new place. The cause is named here; the refusal stays on the registered
-  # `source-ledger-rights-not-clearable`, which every unclassified candidate slug draws because it
-  # never enters right_readable, and rights-joined drops with it.
+  # defect in a new place. It is a REFUSAL, not an informational line (LO-03): the old STATUS note
+  # was justified by "the refusal stays on source-ledger-rights-not-clearable", which is true only
+  # for a CANDIDATE slug. At a rights-only slug a failed classification left the entry neither
+  # refused by name nor counted -- fifo-refused=0 and nothing else fired.
   if(NOT "${_rrc}" STREQUAL "0")
-    message(STATUS "source-ledger-fifo-unclassified: data/rights (sh rc ${_rrc})")
+    gate_fail(source-ledger-fifo-unclassified "data/rights (sh rc ${_rrc})")
   endif()
+  # The protocol's invariant, asserted rather than assumed (LO-02): every entry handed to the
+  # classifier must come back as exactly one `r ` or `n ` record. A break is a NAMED finding instead
+  # of a misreport -- a truncated path counted readable, or a phantom refused entry.
+  list(LENGTH right_zero _nexp)
+  set(_nseen 0)
   string(REPLACE "\n" ";" _rlines "${_rcls}")
   foreach(_rl IN LISTS _rlines)
     string(STRIP "${_rl}" _rl)
     if(_rl STREQUAL "")
       continue()
     endif()
+    if(NOT (_rl MATCHES "^r " OR _rl MATCHES "^n "))
+      gate_fail(source-ledger-fifo-unclassified "data/rights (record '${_rl}' is neither r nor n)")
+      continue()
+    endif()
+    math(EXPR _nseen "${_nseen} + 1")
     string(SUBSTRING "${_rl}" 2 -1 _rpath)
     if(_rl MATCHES "^r ")
       list(APPEND right_readable "${_rpath}")
     else()
       list(APPEND right_refused "${_rpath}")
-      file(RELATIVE_PATH _rrel "${ROOT}" "${_rpath}")
+      # A record can carry a path the classifier did not emit as an absolute one only when the name
+      # was split (LO-02); `file(RELATIVE_PATH)` is a hard error for a relative path, and a hard error
+      # is exactly the un-named abort this limb is being fixed not to have.
+      if(IS_ABSOLUTE "${_rpath}")
+        file(RELATIVE_PATH _rrel "${ROOT}" "${_rpath}")
+      else()
+        set(_rrel "${_rpath}")
+      endif()
       message(STATUS "source-ledger-fifo-refused: ${_rrel}")
     endif()
   endforeach()
+  if(NOT _nseen EQUAL _nexp)
+    gate_fail(source-ledger-fifo-unclassified "data/rights (${_nseen} of ${_nexp} entries classified)")
+  endif()
 endif()
 list(SORT right_readable)
 list(LENGTH right_refused _nref)
