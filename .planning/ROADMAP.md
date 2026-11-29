@@ -457,9 +457,13 @@ plus `-- gate: PASS … steps=38 faults=238 goldens=29 claims=29 provisional=28 
    milestone did not discharge.
 **Tier ceiling**: none.
 **Cost**: 0.14 hosted cpu-s.
-**Plans**: 3, two waves — `29-01` the lookup and its generation from the ledger; `29-02` the
-deferred list, the reversal conditions and the stale-text sweep; `29-03` the close and the release
-line (A11).
+**Plans**: 3, two waves
+- [ ] 29-01-PLAN.md — the lookup and the deferred list generated from the ledger, the reversal keys,
+  their pins, the ten in-step stand-ins and the registry rows with their eleven toy mirrors (wave 1)
+- [ ] 29-02-PLAN.md — the 19 named with their derivations, the two figures proved to move
+  independently, and the stale-text sweep (wave 1)
+- [ ] 29-03-PLAN.md — the exit measured, D-76 and the Phase 28 restoration note, the debt re-booking,
+  the close record and the release line (wave 2, A11)
 
 ## Coverage (v0.6.0)
 
