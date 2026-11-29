@@ -991,3 +991,18 @@ source-ledger-rights mutant sources-ledger-fifo-regular-not-refused TOOL-12
 # a profile selftest case. Appended at the END so the controls whose EXPECT names an absolute line number
 # keep their line numbers.
 profile-dependents mutant dependents-open-stale TOOL-12
+# Plan 26-01 (TOOL-13): six `mutant` rows under the EXISTING `profile-dependents` gate name -- no new name,
+# because the mechanism owner is the same (C9's "reuse, do not mint"). Each id resolves as `mutant` because it
+# is a line of data/expected/profile-selftests.ids: the registered must-fail id and the committed stand-in are
+# the SAME object, the strongest form of I7's rule. The last three register the three LIMBS the first three do
+# not reach (the class count pin, the unknown-fields join and the inert limb), which is why there are six and
+# not four. The two remaining cases, classes-vocab-missing and classes-count-inventory-missing, ride the
+# existing profile-vocab/profile-dependents rows' inventories exactly as Phase 25's unregistered harness cases
+# ride dependents-open-stale's: a row registers a mechanism, not a token. Appended at the END so the two
+# controls whose EXPECT names an absolute line number keep their line numbers (P8).
+profile-dependents mutant classes-partition TOOL-13
+profile-dependents mutant classes-reason TOOL-13
+profile-dependents mutant classes-floor TOOL-13
+profile-dependents mutant classes-count-stale TOOL-13
+profile-dependents mutant classes-unjoined TOOL-13
+profile-dependents mutant classes-inert-zero TOOL-13
