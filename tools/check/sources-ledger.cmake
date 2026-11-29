@@ -67,12 +67,20 @@
 #   source-verdict-second-read-count: <id> (a reading row whose reference count differs from its
 #   question count), source-verdict-second-read-disagrees: <id>/<key> (a `prints-rule` row whose
 #   reader row for that field is `resolved`: a disagreement blocks the rule for that field only).
+# Informational, unregistered: `source-ledger-fifo-unclassified: data/rights (sh rc <n>)` carries no
+#   `FAIL` prefix and no registry row by choice -- it names the CAUSE when the one classifier process
+#   fails, and the refusal itself stays on `source-ledger-rights-not-clearable` (an entry the
+#   classifier could not read never enters the readable set, so a candidate slug among them draws that
+#   registered token). W21/F-12.
 # Stats: ledger-ids=<ledger rows>/<frozen lines>, verdict-ids=<verdict rows>/<frozen verdict lines>,
 #   verdict-columns=<verdict rows whose disposition column was compared>/<verdict rows>,
 #   verdict-second-read=<references that resolved>/<references the reading rows carry>,
 #   ledger-freeze=<matched>/<required>,
 #   ledger-columns=<rows whose three columns were compared>/<ledger rows>,
-#   rights-joined=<n>, classes-covered=<covered>/<classes>, ledger-vocab=<found>/7 (a word whose
+#   rights-joined=<n>, fifo-refused=<n> (non-regular entries of data/rights/, counted from the ONE
+#   classification W21/F-12 lands: a stat per entry, then one `sh -c 'test -f'` over the zero-size
+#   candidates only; `rights-joined` beside it is the liveness limb, so a reader that refuses
+#   everything is itself refused), classes-covered=<covered>/<classes>, ledger-vocab=<found>/7 (a word whose
 #   denotation is wrong still counts as found: the denotation has its own token, and a stat for it
 #   would be a second name for one number),
 #   forms=<question keys in the forms map>, corpus-no=<keys whose extracted verdict is `no`>.
@@ -838,6 +846,67 @@ endif()
 gate_stat(ledger-columns "${ncol}/${nrows}")
 
 ledger_first_fields(rights_ids "data/expected/rights.ids")
+
+# ---- the one classification of data/rights/, consumed by BOTH limbs (W21, F-12) --------------
+# The hang is at the READ, not at the glob: `file(GLOB)` lists a planted FIFO and `file(READ)` blocks
+# on it (measured: a bound interrupts it with no output at all). So every entry is STATED first --
+# `file(SIZE)` is a bare stat and returns 0 on a FIFO without blocking -- and only the zero-size
+# candidates (a FIFO, or an empty regular file) reach ONE `sh -c 'test -f'`, which is true only for a
+# regular file and follows symlinks (measured identical under sh and dash). A clean tree therefore
+# spawns no process at all; a planted tree spawns exactly one.
+#
+# Both limbs below consume this classification and neither re-globs: the forward limb asks `IN_LIST
+# right_readable` instead of `EXISTS` (which is TRUE for a FIFO and so proves nothing), and the
+# reverse limb iterates `right_readable`. One glob, one stat pass, one classification, both limbs --
+# so a non-regular entry can never be opened by one limb while the other refuses it.
+#
+# The refusal is a NAME plus a COUNT, never a silent skip: an `n` entry is refused by name on a
+# STATUS line (no `FAIL` prefix -- it is informational and it must be emitted before gate_finish, so
+# the pass line stays last: pass-line.sh) and counted into `fifo-refused`. The relative path comes
+# from file(RELATIVE_PATH), never from a string prefix strip.
+file(GLOB right_entries "${ROOT}/data/rights/*.json")
+list(SORT right_entries)
+set(right_readable "")
+set(right_zero "")
+foreach(rp IN LISTS right_entries)
+  file(SIZE "${rp}" _rsz)
+  if(_rsz GREATER 0)
+    list(APPEND right_readable "${rp}")
+  else()
+    list(APPEND right_zero "${rp}")
+  endif()
+endforeach()
+set(right_refused "")
+if(right_zero)
+  execute_process(
+    COMMAND sh -c "for f; do if test -f \"\$f\"; then printf 'r %s\\n' \"\$f\"; else printf 'n %s\\n' \"\$f\"; fi; done" sh ${right_zero}
+    OUTPUT_VARIABLE _rcls ERROR_VARIABLE _rerr RESULT_VARIABLE _rrc)
+  # A classifier that fails must never read as "nothing was refused" -- the blank-as-agreement
+  # defect in a new place. The cause is named here; the refusal stays on the registered
+  # `source-ledger-rights-not-clearable`, which every unclassified candidate slug draws because it
+  # never enters right_readable, and rights-joined drops with it.
+  if(NOT "${_rrc}" STREQUAL "0")
+    message(STATUS "source-ledger-fifo-unclassified: data/rights (sh rc ${_rrc})")
+  endif()
+  string(REPLACE "\n" ";" _rlines "${_rcls}")
+  foreach(_rl IN LISTS _rlines)
+    string(STRIP "${_rl}" _rl)
+    if(_rl STREQUAL "")
+      continue()
+    endif()
+    string(SUBSTRING "${_rl}" 2 -1 _rpath)
+    if(_rl MATCHES "^r ")
+      list(APPEND right_readable "${_rpath}")
+    else()
+      list(APPEND right_refused "${_rpath}")
+      file(RELATIVE_PATH _rrel "${ROOT}" "${_rpath}")
+      message(STATUS "source-ledger-fifo-refused: ${_rrel}")
+    endif()
+  endforeach()
+endif()
+list(SORT right_readable)
+list(LENGTH right_refused _nref)
+
 set(njoined 0)
 set(joined_slugs "")
 list(LENGTH fr_slug nfr)
@@ -852,7 +921,11 @@ if(nfr GREATER 0)
       set(ok FALSE)
     endif()
     set(rowp "data/rights/${slug}.json")
-    if(NOT EXISTS "${ROOT}/${rowp}")
+    # The classification, not EXISTS: `if(EXISTS)` is TRUE for a FIFO, so it proves nothing. A
+    # candidate slug shadowed by a non-regular entry lands on this registered token (A-25-07); a
+    # FIFO at a rights-only slug has no candidate row to shadow and is refused by name and counted
+    # above, with no `-not-clearable` line owed.
+    if(NOT EXISTS "${ROOT}/${rowp}" OR NOT "${ROOT}/${rowp}" IN_LIST right_readable)
       gate_fail(source-ledger-rights-not-clearable "${slug}")
       set(ok FALSE)
     else()
@@ -886,9 +959,7 @@ foreach(s IN LISTS fr_src)
     list(APPEND owned_src "${s}")
   endif()
 endforeach()
-file(GLOB right_rows "${ROOT}/data/rights/*.json")
-list(SORT right_rows)
-foreach(rp IN LISTS right_rows)
+foreach(rp IN LISTS right_readable)
   ledger_json_field(rid "${rp}" id)
   if(rid STREQUAL "MISSING")
     get_filename_component(rbase "${rp}" NAME_WE)
@@ -906,6 +977,9 @@ foreach(rp IN LISTS right_rows)
   endif()
 endforeach()
 gate_stat(rights-joined "${njoined}")
+# Beside rights-joined, in a fixed order, and emitted even when nothing was refused (fifo-refused=0),
+# so the liveness limb and the refusal count always print on the same line.
+gate_stat(fifo-refused "${_nref}")
 
 # ---- the class coverage count (K1's measurement) ----------------------------------------------
 # Per class: the candidate rows of that class, and how many of them have a joined rights row. A
