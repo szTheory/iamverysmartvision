@@ -200,10 +200,10 @@ foreach(pv_entry IN LISTS pv_entries)
   if(NOT pv_want_vid MATCHES "^[a-z0-9][a-z0-9-]*$")
     message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: variant id '${pv_want_vid}' for field '${pv_field}' is not [a-z0-9-]")
   endif()
-  string(LENGTH "${pv_want_vid}" pv_vid_len)
-  if(pv_vid_len GREATER 63)
-    message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: variant id '${pv_want_vid}' for field '${pv_field}' is ${pv_vid_len} characters; a profile id is at most 63")
-  endif()
+  # 27-REVIEW L-2: the post-truncation length refusal that stood here could never fire -- the slug has
+  # just been cut to `63 - prefix_len`, so the id is at most 63 by construction. The PRE-truncation
+  # check above is the one that does the work, and the regex check bounds the characters; a third
+  # refusal that cannot fire is a refusal that proves nothing (lesson 20), so it is deleted.
   # A truncated id could collide with another field's id; the generator would also refuse a duplicate
   # profile id, but that refusal arrives after every variant has been written and names the profile
   # rather than the two fields, so the manifest is refused here by name first.

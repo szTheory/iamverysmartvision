@@ -529,7 +529,14 @@ if [ "$pv_state" = run ]; then
           printf -- '-- FAIL profile-variant-not-live: %s/%s\n' "$pv_canary_vid" "$pv_member"
           rc=1
         fi
-        pv_covered="${pv_probe_covered:-not-asserted}/4"
+        # 27-REVIEW L-5: `${x:-not-asserted}/4` produced the token `not-asserted/4`, which neither of
+        # the header's two documented shapes is. The figure is absent only on a path that has already
+        # set rc=1, so this is the printed shape and not a verdict -- `not-asserted` with no `/4`.
+        if [ -n "$pv_probe_covered" ]; then
+          pv_covered="$pv_probe_covered/4"
+        else
+          pv_covered=not-asserted
+        fi
         pv_canary_live=${pv_probe_live:-not-asserted}
         printf -- '-- profile-variant covered=%s live=%s canary-live=%s canary=%s\n' \
           "$pv_covered" "$pv_pinlive" "$pv_canary_live" "$pv_canary_vid"
@@ -602,9 +609,13 @@ fi
 x_covered=$pv_covered
 x_live=$pv_live
 x_canary=$pv_state
-[ -n "$x_covered" ] || rc=1
-[ -n "$x_live" ] || rc=1
-[ -n "$x_canary" ] || rc=1
+# SHAPE checks, not presence checks (27-REVIEW L-1): all three sources are initialised to non-empty
+# literals and every assignment site keeps them non-empty, so `[ -n "$x_..." ]` could never be false --
+# three dead guards that read as a shape check and were not one. These refuse a malformed splice, which
+# is the failure the presence checks were reaching for.
+case $x_covered in not-asserted | [0-9]*/4) ;; *) rc=1 ;; esac
+case $x_live in not-asserted | [0-9]*) ;; *) rc=1 ;; esac
+case $x_canary in run | not-run | none) ;; *) rc=1 ;; esac
 
 # `measured` is a SET INTERSECTION and `unmeasured` its complement in the SAME set, both taken from
 # files: the measurable set the profile-dependents kind derived (the `field=<id> class=measurable`

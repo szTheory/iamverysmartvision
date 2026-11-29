@@ -207,10 +207,21 @@ function(ivs_pv_add_census_chain tag root manifest)
 endfunction()
 
 # Root A: base + the first 17 sorted field ids (18 profiles, the memmap cap exactly).
-ivs_pv_add_census_chain(a
-  "${CMAKE_BINARY_DIR}/profile-variant/census-a"
-  "${CMAKE_BINARY_DIR}/profile-variant/fields-a.ids")
 # Root B: base + the remaining 12 (13 profiles).
-ivs_pv_add_census_chain(b
-  "${CMAKE_BINARY_DIR}/profile-variant/census-b"
-  "${CMAKE_BINARY_DIR}/profile-variant/fields-b.ids")
+#
+# 27-REVIEW L-6: BOTH chains are guarded on their manifest EXISTING. The manifests are BUILD-TREE input
+# from plan 27-03's census record (27-CENSUS.md) and nothing in the tree creates them, so an
+# unconditional chain exposed two targets whose only possible outcome on a fresh dev configure was
+# "no rule to make target 'build/dev/profile-variant/fields-a.ids'" with no pointer to the record. The
+# guard is evaluated at CONFIGURE time, so a reader who writes the manifest per 27-CENSUS.md re-runs
+# the configure step before asking for the target. Nothing on the gate path references either chain.
+if(EXISTS "${CMAKE_BINARY_DIR}/profile-variant/fields-a.ids")
+  ivs_pv_add_census_chain(a
+    "${CMAKE_BINARY_DIR}/profile-variant/census-a"
+    "${CMAKE_BINARY_DIR}/profile-variant/fields-a.ids")
+endif()
+if(EXISTS "${CMAKE_BINARY_DIR}/profile-variant/fields-b.ids")
+  ivs_pv_add_census_chain(b
+    "${CMAKE_BINARY_DIR}/profile-variant/census-b"
+    "${CMAKE_BINARY_DIR}/profile-variant/fields-b.ids")
+endif()
