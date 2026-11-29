@@ -135,7 +135,7 @@ files.
 
 - [x] Phase 25: The Applicability Vocabulary (3 plans) — TOOL-12 — complete 2026-11-29, verified `passed` 7/7 at `2b3cb95a`
 - [x] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13 — complete 2026-11-29, verified `passed` 7/7 at `8eb11aab`
-- [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point** — discussed 2026-11-29 (`27-CONTEXT.md`), planning not started
+- [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point** — discussed 2026-11-29 (`27-CONTEXT.md`), planned 2026-11-30 (`27-01`..`27-04-PLAN.md`), not started
 - [ ] Phase 28: The Per-Family Sweep — **DROPPED at the opening** (D-73); TOOL-14 `Deferred`
 - [ ] Phase 29: Count, Defer, and Make the Retarget Table a Lookup (3 plans) — EV-10
 
@@ -388,9 +388,13 @@ recording what moved and what did not.
    `steps=38`, `faults=238`, `goldens=29`, `prefix-files=11`.
 **Tier ceiling**: none — an observation of this tree against itself.
 **Cost**: 2.74 hosted cpu-s, of which the canary is 1.81.
-**Plans**: 4, three waves — `27-01` the variant generator and the cover check; `27-02` the probe
-executables and the four-family dry run on one field per family; `27-03` the scalar measurements;
-`27-04` the object-valued measurements and the appended deltas (A10).
+**Plans**: 4, four waves — `27-01` the tracer: the variant script, the four-consumer probe and one
+field end to end, plus the canary's measured cost and the correction of the three disagreeing figures;
+`27-02` the 29-row mapping, the render contract and `live`, then the canary and deviation limbs in the
+gate with their two in-step cases; `27-03` the census — A10's 29 rows, 29 raw logs and both pin flips,
+with the deviations appended only where the integers disagree; `27-04` the five exit tokens, the
+I14 sentence, the three registry rows with the TOOL-11 flip, the eleven toy mirrors and the phase
+exit. Four waves, not three: the census needs the full mapping, and the exit needs the census.
 
 ### Phase 28: The Per-Family Sweep — **DROPPED at the opening (D-73)**
 
@@ -598,7 +602,7 @@ rows as that table: all four phases `Complete` on 2026-11-28.
 |-------|----------------|--------|-----------|
 | 25. The Applicability Vocabulary | 3/3 | Complete | — |
 | 26. Classify, and Freeze What Each Measurement Must Show | 3/3 | In progress | — |
-| 27. The Measured Set | 0/4 | Pending | — |
+| 27. The Measured Set | 0/4 | Planned | — |
 | 28. The Per-Family Sweep | 0/0 | Dropped at the opening (D-73) | 2026-11-28 |
 | 29. Count, Defer, and Make the Retarget Table a Lookup | 0/3 | Pending | — |
 
