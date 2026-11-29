@@ -458,7 +458,7 @@ plus `-- gate: PASS … steps=38 faults=238 goldens=29 claims=29 provisional=28 
 **Tier ceiling**: none.
 **Cost**: 0.14 hosted cpu-s.
 **Plans**: 3, two waves
-- [ ] 29-01-PLAN.md — the lookup and the deferred list generated from the ledger, the reversal keys,
+- [x] 29-01-PLAN.md — the lookup and the deferred list generated from the ledger, the reversal keys,
   their pins, the ten in-step stand-ins and the registry rows with their eleven toy mirrors (wave 1)
 - [ ] 29-02-PLAN.md — the 19 named with their derivations, the two figures proved to move
   independently, and the stale-text sweep (wave 1)

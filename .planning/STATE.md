@@ -2,21 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.6.0
 milestone_name: Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
-current_phase: 28
-current_phase_name: The Per-Family Sweep — **DROPPED at the opening (D-73)**
-current_plan: Not started
-status: planning
-stopped_at: Phase 27 complete, ready to plan Phase 28
-last_updated: "2026-11-29T20:07:01.119Z"
+current_phase: 29
+current_phase_name: Count, Defer, and Make the Retarget Table a Lookup
+current_plan: 1
+status: executing
+stopped_at: Completed 29-01-PLAN.md — the retarget lookup and the deferred list generated from the ledger; 29-02 (the 19 audited and the sweep) and 29-03 (the close) remain
+last_updated: "2026-11-29T21:56:06.927Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 27 complete, transitioned to Phase 28
-state_head: 2860d7c76f3bb459d38761fcd0811f18769dde86
+last_activity_desc: Phase 29 plan 1 complete (the lookup, the deferred list, ten stand-ins, the registry rows)
+state_head: 831614d996376a7934add495037c997892168541
 progress:
   total_phases: 5
   completed_phases: 8
-  total_plans: 10
-  completed_plans: 10
-  percent: 100
+  total_plans: 13
+  completed_plans: 11
 ---
 
 # Project State
@@ -34,11 +33,11 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 28 — The Per-Family Sweep — **DROPPED at the opening (D-73)**
-Current Plan: Not started
-Total Plans in Phase: 4
-`27-DISCUSSION-LOG.md` committed at `bd590db8`)
-Status: Ready to plan
+Phase: 29 — Count, Defer, and Make the Retarget Table a Lookup
+Current Plan: 1
+Total Plans in Phase: 3
+`29-DISCUSSION-LOG.md` committed at `06bb6fed`)
+Status: Executing (plan 29-01 complete; 29-02 and 29-03 remain)
 7/7). Plan 27-01 is complete (`27-01-SUMMARY.md`): the variant-profile mechanism exists and is proved
 on one field — `cmake/IvsProfileVariant.cmake` writes a two-profile scratch root from the frozen
 `variant_value`, the four generators run once over it, and `ivs_pv_probe_canary` (dev only, absent
@@ -106,8 +105,36 @@ and is built on demand (`EXCLUDE_FROM_ALL`); Phase 27 prices at `0.93 + 0.13 = 1
 milestone at `2.590 + 1.06 + 0.14 = 3.79`, under 5.6 with 1.81 of room and under C5's 4.55
 restoration condition. Recorded in `.planning/PROJECT.md` (D-75) and
 `.planning/research/v0.6.0-scoping-cost.md` section 12.
-Last activity: 2026-11-29 — Phase 27 complete, transitioned to Phase 28
+Last activity: 2026-11-29 — Phase 29 plan 1 complete (the lookup, the deferred list, ten stand-ins,
+  the registry rows and their twenty-two toy mirrors).
 plan 27-04 is the phase exit (the exit tokens, the three registry rows, the TOOL-11 flip).
+
+**Plan 29-01 is complete** (`29-01-SUMMARY.md`). W1's hand-written per-field retarget search is
+replaced by a lookup GENERATED from the frozen ledger: `tools/check/profile-retarget.cmake` derives
+`data/expected/profile-retarget.ids` (48 rows) and `data/expected/profile-deferred.ids` (19 rows) from
+`data/profile-dependents.json` joined to the committed prediction files and to the kind's OWN class
+words, and the gate REGENERATES both on every run and compares them to the committed files cell by
+cell in both directions AND by whole-file sha256 — so a hand-edited row is a red gate, not an update
+(C7). The ONE pass line now carries `… measurable=29 deferred=0 deferred-named=19 lookup-rows=48
+predicted=29 partition=48/48 …` with the class pin's unchanged `deferred=0` immediately BEFORE the
+limb's 19, so the two figures cannot be read for each other, and the limb prints its own
+`-- profile-retarget rows=48 named=19 none-measured=19 dependents=12 reversal-words=3` line, where the
+ledger's 19 is spelled `named=` and never `deferred=`. `data/expected/profile-reversals.ids` holds the
+three reversal conditions, one per (class, discharge) pair, and each deferred row's key must RESOLVE
+there by name. Ten in-step stand-ins (seven refusal shapes, two deferred-list shapes and the LIVENESS
+case `retarget-live`, which PASSES with `lookup-rows=2 deferred-named=1` from its own two-row ledger)
+move `profile-selftest` 47 -> 57; nine `mutant` rows under the ONE new gate name `profile-retarget`
+naming TOOL-13 move the registry to `gates=168 lines=490`, with all eleven toy registries and all ten
+toy count files recomputed from their own trees (`_good` 57/61 -> 58/62) and the
+`important-gates-count-stale` EXPECT literal's BOTH sides moved by one so its difference stays 1.
+Unmoved: `steps=38 controls=420 faults=238 goldens=29 fields=155 unknown-fields=48 prefix-files=11`,
+and `data/profiles/` gained no profile file (I12). Both shells are green and `diff`-identical
+(`gate: PASS … claims=29 provisional=28`), the Ubuntu 24.04 container gate exits 0 with its log copied
+first and no `ivs-` resource left, hygiene is silent and the tree is clean. `deferred-named=19`
+SUPERSEDES the roadmap's "equals Phase 26's `deferred` count" clause: an equality with a constant
+cannot fail, and the phase's goal is to NAME every field this tree cannot measure. The tenth case
+(`deferred-reversal`) is registered by 29-03 under EV-10 in the same commit that flips EV-10, because
+a row naming a Pending requirement is `important-gates-unknown-id`.
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
@@ -581,6 +608,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 27 P02 | about 95min | 3 tasks | 17 files |
 | Phase 27 P03 | 80 | 2 tasks | 65 files |
 | Phase 27 P04 | about 70min | 3 tasks | 28 files |
+| Phase 29 P01 | 78min | 3 tasks | 32 files |
 
 ## Accumulated Context
 
@@ -973,6 +1001,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 27]: the variant id is <base>-variant-<slug> cut to 30 characters: the IVSN profile-id cell is 63 bytes (docs/formats/ivsn-v1.md:52) and four of the 29 derived ids overrun it (70/66/65/64), so cmake/IvsProfileVariant.cmake truncates the slug to 63 - length(prefix), refuses two lines deriving one id, and prints truncated=<n>
 - [Phase 27]: the census is a throwaway local act charged to nothing: 21.44 local user cpu-s measured against the 19.79 projection, and 0.00 hosted on the gate because D-75 means no step runs a variant
 - [Phase 27]: differed=0: all 29 measured tokens are byte-equal to their frozen observable_expected, so profile-deviations.ids stays rows 0 and T-27-16's spelling-vs-integer classification never had to be made
+- [Phase 29]: 29-01: deferred-named=19 is NOT the class pin's deferred=0 — an equality with a constant cannot fail (W19/lesson 20). The 19 are the rows the ledger cannot measure (13 policy-refused + 5 inert-gated + 1 inert-adjudicated), each with its missing mechanism from an ALREADY COMMITTED closed vocabulary and its reversal key resolved by name in data/expected/profile-reversals.ids; deferred=0 prints unchanged immediately before them so the two figures cannot be read for each other, and the limb's own measurement line spells its 19 as named= so it never reuses the class pin's token.
+- [Phase 29]: 29-01: the lookup is GENERATED and pinned, never hand-written — tools/check/profile-retarget.cmake derives the 48 rows from data/profile-dependents.json joined to the committed prediction files and to the kind's OWN class words (an input, never a second derivation, T-26-01), and the gate regenerates them on every run and compares cell by cell in both directions AND by whole-file sha256 last, so a hand-edited row is a red gate. The class column is read from $tmp/classes.ids, produced by ONE awk read that also feeds $tmp/measurable.ids.
+- [Phase 29]: 29-01: nine registry rows name TOOL-13, not EV-10 — the lookup and the deferred list are readings of the ledger TOOL-13 froze, and a row naming a Pending requirement is important-gates-unknown-id. The tenth case (deferred-reversal) is registered by 29-03 under EV-10 in the same commit as the flip, and the appended registry block says so rather than leaving a reader to count nine where there are ten.
 
 ### Pending Todos
 
@@ -1115,8 +1146,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T18:26:33.292Z
-Stopped at: Phase 27 complete, ready to plan Phase 28
+Last session: 2026-11-29T21:56:06.771Z
+Stopped at: Completed 29-01-PLAN.md — the retarget lookup and the deferred list generated from the ledger; 29-02 (the 19 audited and the sweep) and 29-03 (the close) remain
 Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
