@@ -1,0 +1,14 @@
+# The deferral-reason vocabulary (plan 26-01, TOOL-13, W23). One row per word: <word> <meaning>.
+# The meaning is why a row cannot be measured. A ledger row's `reason` cell is REQUIRED and holds one
+# of these four words or the sentinel `none`, which is a legal recorded answer and never a blank
+# (W23): a missing key is <kind>-missing, a BLANK value reaches the hook and is refused there as
+# profile-dependents-reason, and an unknown word is refused by name from this file, never from a
+# second hard-coded list.
+# `policy-refused` is shared with the class vocabulary on purpose: one word, two vocabularies, no
+# second spelling. The class vocabulary says what the row IS; this one says WHY it is that.
+# W9: append-only. A fifth word is an append with its own commit (W18.2) and moves
+# data/expected/profile-vocab-count.ids with it.
+no-params-injection the-generator-takes-no-parameters-here
+no-capability-in-this-tree the-mechanism-that-would-move-the-field-is-not-built-in-this-tree
+policy-refused a-closed-set-in-the-generator-refuses-every-alternate-value
+owner-hard-stop the-owner-has-stopped-work-on-the-field

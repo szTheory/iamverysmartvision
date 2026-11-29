@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-# The applicability and discharge vocabularies (plan 25-01, TOOL-12, W22.1, W23).
+# The applicability, discharge, classification and deferral vocabularies (plan 25-01, TOOL-12,
+# W22.1, W23; the last two added by plan 26-01, TOOL-13).
 # A SCRIPT, not a kind: tools/check/steps/profile.sh invokes it BEFORE any kind dispatch, because
 # records.cmake returns through gate_finish when the record file is absent or empty, so a vocabulary
 # limb hosted in a hook_finish would silently not run (measured: an emptied ledger prints
@@ -14,7 +15,12 @@
 #   profile-vocab-count-missing: <token>            the count pin names no such token
 #   profile-vocab-count-stale: <token> (printed <p>, expected <e>)   printed count != its pin
 # Stats: exactly one value line, and NO pass line (only steps/profile.sh prints one):
-#   applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>
+#   applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d> class-vocab=<n> deferral-vocab=<n>
+#   The two new tokens are appended at the END of that line on purpose: steps/profile.sh anchors its
+#   `applicable-vocab` parse at `^` and reads `denotation` with a leading `.*`, so a new LEADING token
+#   would make a CORRECT tree exit 1 (the 25-01 lesson). `denotation`'s numerator and denominator stay
+#   APP_PAIRS/DIS_PAIRS and the stored applicable-vocab pin (P13): feeding the two new vocabularies in
+#   would print denotation=5/5 and move a completed requirement's frozen token.
 #   `applicable-vocab`/`discharge-vocab` are the two files' data-row counts, which is what the count
 #   pin pins. `denotation`'s numerator is the weaker vocabulary's PINNED count -- rows whose stored
 #   meaning resolved to the meaning their word denotes -- and its denominator is the STORED
@@ -32,6 +38,8 @@ include("${CHECK_DIR}/lib.cmake")
 
 set(APP_FILE "data/expected/profile-applicability.ids")
 set(DIS_FILE "data/expected/profile-discharge.ids")
+set(CLASS_FILE "data/expected/profile-classes.ids")
+set(DEF_FILE "data/expected/profile-deferral.ids")
 set(CNT_FILE "data/expected/profile-vocab-count.ids")
 
 # The canonical word -> meaning pin, one list per vocabulary, each entry "<word>|<meaning>" (the
@@ -47,6 +55,20 @@ set(DIS_PAIRS
   "gate|the-word-that-names-a-registered-gate-triple"
   "review|the-word-that-names-a-committed-record-and-a-dated-line"
   "none|the-word-that-names-a-debt-id-and-a-reversal")
+# Plan 26-01's two closed vocabularies, same shape and same refusals. The class words are the ones
+# tools/check/kinds/profile-dependents.cmake DERIVES from a row's cells; the deferral words are the
+# values its required `reason` key may hold, beside the sentinel `none`.
+set(CLASS_PAIRS
+  "inert-gated|a-generator-refuses-any-alternate-value"
+  "inert-adjudicated|a-mechanism-cannot-decide-the-field-so-a-dated-adjudication-does"
+  "policy-refused|the-generator-compares-the-value-against-a-closed-set-and-refuses-any-other-member"
+  "measurable|the-value-is-accepted-and-moves-a-designated-initializer-member"
+  "deferred|no-prediction-can-be-written-for-the-field-before-the-freeze")
+set(DEF_PAIRS
+  "no-params-injection|the-generator-takes-no-parameters-here"
+  "no-capability-in-this-tree|the-mechanism-that-would-move-the-field-is-not-built-in-this-tree"
+  "policy-refused|a-closed-set-in-the-generator-refuses-every-alternate-value"
+  "owner-hard-stop|the-owner-has-stopped-work-on-the-field")
 
 # The two-column reader (the kinds/source-candidates.cmake:23-42 shape). read_ids() appends whole
 # lines (lib.cmake), so a "<word> <meaning>" file cannot be read with it and lib.cmake is left alone
@@ -135,11 +157,15 @@ endfunction()
 
 pv_resolve("${APP_FILE}" "${APP_PAIRS}" app_rows app_pinned)
 pv_resolve("${DIS_FILE}" "${DIS_PAIRS}" dis_rows dis_pinned)
+pv_resolve("${CLASS_FILE}" "${CLASS_PAIRS}" cls_rows cls_pinned)
+pv_resolve("${DEF_FILE}" "${DEF_PAIRS}" def_rows def_pinned)
 
 # The count pin (the steps/important-gates.sh:249-262 limb). An absent pin, or one holding no row, is
 # refused ONCE by name and by its own path: an absent pin must never read as agreement (A-25-03).
 set(pin_app "")
 set(pin_dis "")
+set(pin_cls "")
+set(pin_def "")
 set(cntok FALSE)
 if(NOT EXISTS "${ROOT}/${CNT_FILE}")
   gate_fail(profile-vocab-count-inventory-missing "${CNT_FILE}")
@@ -165,6 +191,10 @@ else()
       set(pin_app "${val}")
     elseif(tok STREQUAL "discharge-vocab")
       set(pin_dis "${val}")
+    elseif(tok STREQUAL "class-vocab")
+      set(pin_cls "${val}")
+    elseif(tok STREQUAL "deferral-vocab")
+      set(pin_def "${val}")
     endif()
   endforeach()
   if(npinrows EQUAL 0)
@@ -186,6 +216,16 @@ if(cntok)
   elseif(NOT "${dis_rows}" STREQUAL "${pin_dis}")
     gate_fail(profile-vocab-count-stale "discharge-vocab (printed ${dis_rows}, expected ${pin_dis})")
   endif()
+  if(pin_cls STREQUAL "")
+    gate_fail(profile-vocab-count-missing "class-vocab")
+  elseif(NOT "${cls_rows}" STREQUAL "${pin_cls}")
+    gate_fail(profile-vocab-count-stale "class-vocab (printed ${cls_rows}, expected ${pin_cls})")
+  endif()
+  if(pin_def STREQUAL "")
+    gate_fail(profile-vocab-count-missing "deferral-vocab")
+  elseif(NOT "${def_rows}" STREQUAL "${pin_def}")
+    gate_fail(profile-vocab-count-stale "deferral-vocab (printed ${def_rows}, expected ${pin_def})")
+  endif()
 endif()
 
 # The denotation. Numerator: the weaker vocabulary's pinned count, so 3/3 can only print when both
@@ -204,7 +244,7 @@ endif()
 # The value line, last of all and unprefixed so a `s/^applicable-vocab=.../` parse sees it. It is
 # emitted on every run, including a failing one, because profile.sh must be able to tell a renamed
 # stat (empty, and therefore a failure) from a count that legitimately moved.
-message("applicable-vocab=${app_rows} discharge-vocab=${dis_rows} denotation=${den_n}/${den_d}")
+message("applicable-vocab=${app_rows} discharge-vocab=${dis_rows} denotation=${den_n}/${den_d} class-vocab=${cls_rows} deferral-vocab=${def_rows}")
 
 get_property(pv_failures GLOBAL PROPERTY GATE_FAILURES)
 list(LENGTH pv_failures pv_nf)

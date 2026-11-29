@@ -1,0 +1,29 @@
+# The classification counts, pinned (plan 26-01, TOOL-13, W11, T-26-02). Columns: <token> <n>, one
+# line per figure the profile-dependents kind prints. tools/check/kinds/profile-dependents.cmake
+# compares each of these to its own `gate_stat` counter and refuses a token this file omits
+# (profile-classes-count-missing: <token>) and a figure that disagrees with both numbers printed
+# (profile-classes-count-stale: <token> (printed <p>, expected <e>)). A tree with no pin file is
+# refused by name (profile-classes-count-inventory-missing: <path>), so deleting this file cannot
+# silence the limb. A printed figure that nothing compares is F-05's defect wearing a different
+# token, which is why `classified` is in the compared set exactly like the five class counts.
+# `rows` is the partition's DENOMINATOR (P6), never list(LENGTH): a ledger that drops a row prints
+# 47/48, and a ledger that prints 47/47 has shrunk its own denominator.
+# `measurable-floor` is the floor the phase refuses to go below: a ledger that deferred everything
+# would otherwise close its own partition arithmetic (the floor exists because "every row deferred"
+# must not pass).
+# ALL ZEROS AND `rows 0` ARE THE HONEST STATE AT THE END OF PLAN 26-01, because the ledger is still
+# declared open by data/expected/profile-dependents-open.ids: an open ledger prints
+# `classified=open predicted=<n> partition=open` and compares none of these figures. Plan 26-02
+# writes the real numbers in the same commit as the 48 ledger rows.
+# `predicted` is CARRIED and NOT COMPARED by plan 26-01: plan 26-03 adds the comparison in the same
+# commit as the prediction files it counts, so a reader of this file is never left assuming the token
+# is live.
+rows 0
+classified 0
+inert-gated 0
+inert-adjudicated 0
+policy-refused 0
+measurable 0
+deferred 0
+predicted 0
+measurable-floor 0

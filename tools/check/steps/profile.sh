@@ -23,9 +23,21 @@
 #   expected <e>); and from this file's own in-step selftest: profile-selftest-missing: <case> (a
 #   name data/expected/profile-selftests.ids lists and the harness below does not implement),
 #   profile-selftest-<case>: <detail> (that case did not print what it exists to print).
-# Stats: records=<n> fields=<n> unknown-fields=<n> discharge-rows=<n> discharge-resolved=<r>/<g>
-#   debt-sources=<n> debt-rows=<n> profile-selftest=<ok>/<total> applicable-vocab=<n>
-#   discharge-vocab=<n> denotation=<n>/<d>.
+# Stats: records=<n> fields=<n> unknown-fields=<n> <class segment> discharge-rows=<n>
+#   discharge-resolved=<r>/<g> debt-sources=<n> debt-rows=<n> profile-selftest=<ok>/<total>
+#   class-vocab=<n> deferral-vocab=<n> applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>.
+# The class segment (plan 26-01, TOOL-13) is spliced from the profile-dependents kind's own stats and
+# carries two declared shapes, so ONE grammar covers both:
+#   an OPEN ledger  -> classified=open predicted=<n> partition=open class-join=not-asserted
+#                      inert-keys=not-asserted
+#   a CLOSED ledger -> classified=<n> inert-gated=<n> inert-adjudicated=<n> policy-refused=<n>
+#                      measurable=<n> deferred=<n> predicted=<n> partition=<sum>/<rows>
+#                      class-join=<classified>/<unknown-fields> inert-keys=<n>
+# `predicted` is counted here from the prediction files PRESENT (a `stat` per candidate, never an
+# open -- W21) and prints 0 until plan 26-03 writes them; 26-03 replaces the carrier with the pin
+# limb's matched-digest count and adds the comparison, and the two figures must then agree.
+# The two new vocabulary tokens sit BEFORE the three Phase 25 tokens (A-25-04's rule: the frozen exit
+# suffix never moves).
 # The list above is exactly what the pass line carries, in the same order. The first three tokens are
 # the frozen prefix and are a consequence of records.cmake's gate_stat(records) landing before
 # hook_finish, so the prefix is never reordered here. Plan 25-02 splices the discharge kind's four
@@ -58,6 +70,10 @@ dis=$(printf '%s\n' "$vline" | sed -n 's/.*discharge-vocab=\([0-9][0-9]*\).*/\1/
 [ -n "$dis" ] || rc=1
 den=$(printf '%s\n' "$vline" | sed -n 's/.*denotation=\([0-9][0-9]*\/[0-9][0-9]*\).*/\1/p')
 [ -n "$den" ] || rc=1
+cls=$(printf '%s\n' "$vline" | sed -n 's/.*class-vocab=\([0-9][0-9]*\).*/\1/p')
+[ -n "$cls" ] || rc=1
+def=$(printf '%s\n' "$vline" | sed -n 's/.*deferral-vocab=\([0-9][0-9]*\).*/\1/p')
+[ -n "$def" ] || rc=1
 
 # The ledger's declared opening state, read from its own pin. The dispatch of profile-dependents is
 # driven by THIS pin and never by the record file's existence: records.cmake refuses a zero-length
@@ -147,6 +163,56 @@ dsrc=$(printf '%s\n' "$dline" | sed -n 's/.*debt-sources=\([0-9][0-9]*\).*/\1/p'
 [ -n "$dsrc" ] || rc=1
 drow=$(printf '%s\n' "$dline" | sed -n 's/.*debt-rows=\([0-9][0-9]*\).*/\1/p')
 [ -n "$drow" ] || rc=1
+
+[ "$rc" -eq 0 ] || exit 1
+
+# ---- the class segment (plan 26-01, TOOL-13) --------------------------------------------------
+# `predicted` is counted from the prediction files PRESENT: a `stat` per candidate and never an open
+# (W21), so the figure has a real carrier from this plan on and prints 0 until 26-03 writes the files.
+predicted=0
+for p in "$ROOT/data/profiles/predictions"/*.json; do
+  [ -f "$p" ] && predicted=$((predicted + 1))
+done
+nunk=$(printf '%s\n' "$kstats" | sed -n 's/.*unknown-fields=\([0-9][0-9]*\).*/\1/p')
+[ -n "$nunk" ] || rc=1
+if [ "$open_rows" = 0 ]; then
+  # The declared-open state, named as a word exactly as `profile-selftest=0/0` names a child run: the
+  # kind is not dispatched at all, so no class counter exists and the segment says `open` rather than
+  # printing zeros that nothing compared. The two closed-only limbs are unreachable here (they need a
+  # dispatched kind) and their skip is printed by name in the branch below, which is where a ledger
+  # that IS dispatched but whose partition does not close is the finding.
+  clsseg="classified=open predicted=$predicted partition=open"
+else
+  # Strip the kind's FIRST stat, `consulted=<n>/<rows>`: it is informational and has never entered
+  # this exit line (LO-04), so a whole-suffix splice would silently prepend it and move the phase's
+  # exit string. The rest is spliced with `predicted=` inserted before `partition=` by ONE sed, so the
+  # kind's token order is preserved and there is one source for the class figures.
+  # `records=<n>` is records.cmake's own prefix (the discharge branch strips it the same way) and
+  # `consulted=<n>/<rows>` is the kind's FIRST stat: both are informational and have never entered
+  # this exit line, so a whole-suffix splice would silently prepend them and move the phase's exit
+  # string (LO-04).
+  csuffix=$(printf '%s\n' "$pstats" | sed -n 's/^records=[0-9][0-9]* consulted=[0-9][0-9]*\/[0-9][0-9]* //p')
+  [ -n "$csuffix" ] || rc=1
+  clsseg=$(printf '%s\n' "$csuffix" | sed "s/ partition=/ predicted=$predicted partition=/")
+  # The join: two counters from TWO files (the ledger's classification and the profile record's own
+  # unknown-tag count), so the denominator has a different source from the numerator. Asserted only
+  # when the partition closed; otherwise the skip is printed by name.
+  ncls=$(printf '%s\n' "$clsseg" | sed -n 's/^classified=\([0-9][0-9]*\).*/\1/p')
+  [ -n "$ncls" ] || rc=1
+  psum=$(printf '%s\n' "$clsseg" | sed -n 's/.*partition=\([0-9][0-9]*\)\/[0-9][0-9]*.*/\1/p')
+  prows=$(printf '%s\n' "$clsseg" | sed -n 's/.*partition=[0-9][0-9]*\/\([0-9][0-9]*\).*/\1/p')
+  [ -n "$psum" ] || rc=1
+  [ -n "$prows" ] || rc=1
+  if [ -n "$ncls" ] && [ -n "$psum" ] && [ -n "$prows" ] && [ "$psum" = "$prows" ]; then
+    if [ -n "$nunk" ] && [ "$ncls" != "$nunk" ]; then
+      printf -- '-- FAIL profile-dependents-class-unjoined: %s/%s\n' "$ncls" "$nunk"
+      rc=1
+    fi
+    clsseg="$clsseg class-join=$ncls/$nunk"
+  else
+    clsseg="$clsseg class-join=not-asserted"
+  fi
+fi
 
 [ "$rc" -eq 0 ] || exit 1
 
@@ -291,10 +357,40 @@ gate the-word-that-names-a-registered-gate-triple
 review the-word-that-names-a-committed-record-and-a-dated-line
 none the-word-that-names-a-debt-id-and-a-reversal
 IDS
+  cat > "$_t/data/expected/profile-classes.ids" <<'IDS'
+# The classification vocabulary (selftest fixture): the five words the derivation can yield.
+inert-gated a-generator-refuses-any-alternate-value
+inert-adjudicated a-mechanism-cannot-decide-the-field-so-a-dated-adjudication-does
+policy-refused the-generator-compares-the-value-against-a-closed-set-and-refuses-any-other-member
+measurable the-value-is-accepted-and-moves-a-designated-initializer-member
+deferred no-prediction-can-be-written-for-the-field-before-the-freeze
+IDS
+  cat > "$_t/data/expected/profile-deferral.ids" <<'IDS'
+# The deferral-reason vocabulary (selftest fixture).
+no-params-injection the-generator-takes-no-parameters-here
+no-capability-in-this-tree the-mechanism-that-would-move-the-field-is-not-built-in-this-tree
+policy-refused a-closed-set-in-the-generator-refuses-every-alternate-value
+owner-hard-stop the-owner-has-stopped-work-on-the-field
+IDS
   cat > "$_t/data/expected/profile-vocab-count.ids" <<'IDS'
-# The two vocabulary counts (selftest fixture).
+# The vocabulary counts (selftest fixture).
 applicable-vocab 3
 discharge-vocab 3
+class-vocab 5
+deferral-vocab 4
+IDS
+  # The class count pin: all zeros is the honest state of an OPEN ledger, which the base tree is.
+  cat > "$_t/data/expected/profile-classes-count.ids" <<'IDS'
+# The classification counts (selftest fixture).
+rows 0
+classified 0
+inert-gated 0
+inert-adjudicated 0
+policy-refused 0
+measurable 0
+deferred 0
+predicted 0
+measurable-floor 0
 IDS
   cat > "$_t/data/expected/profile-dependents-open.ids" <<'IDS'
 # The ledger's declared opening state (selftest fixture).
@@ -392,11 +488,27 @@ MD
   "schema_version": "1",
   "note": "Selftest dependents fixture.",
   "dependents": [
-    { "id": "d-1", "field": "model", "applies": "core-read", "discharge": "gate",
-      "evidence": "the selftest row states this tree's state", "note": "Selftest fixture row." }
+    { "id": "d-1", "field": "model", "applies": "generator-unread", "discharge": "gate",
+      "reason": "none", "evidence": "not-applicable: generator-unread",
+      "note": "Selftest fixture row." }
   ]
 }
 JSON
+      # The class pin describes the LEDGER's rows, and this ledger holds one inert row, so the pin
+      # must say so: the OPEN pin above is the only thing that is stale. A pin left at `rows 0`
+      # would make the kind's own partition limb refuse first and the open-stale comparison would
+      # never be reached (measured: the token became unreachable until this line was added).
+      cat > "$_t/data/expected/profile-classes-count.ids" <<'IDS'
+rows 1
+classified 1
+inert-gated 1
+inert-adjudicated 0
+policy-refused 0
+measurable 0
+deferred 0
+predicted 0
+measurable-floor 0
+IDS
       _want='-- FAIL profile-dependents-open-stale: rows (printed 1, expected 0)' ;;
     discharge-resolved-zero)
       # No `gate` row at all: the denominator is 0, so the resolver had nothing to resolve.
@@ -498,5 +610,5 @@ if [ "${PROFILE_SELFTEST_DEPTH:-0}" -ge 1 ]; then
 else
   stline="profile-selftest=$st_ok/$st_total"
 fi
-printf -- '-- profile pass %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s %s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
-  "$kstats" "$drows" "$dres" "$dsrc" "$drow" "$stline" "$app" "$dis" "$den"
+printf -- '-- profile pass %s %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s %s class-vocab=%s deferral-vocab=%s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
+  "$kstats" "$clsseg" "$drows" "$dres" "$dsrc" "$drow" "$stline" "$cls" "$def" "$app" "$dis" "$den"

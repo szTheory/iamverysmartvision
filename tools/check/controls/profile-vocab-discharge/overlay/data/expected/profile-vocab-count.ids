@@ -10,3 +10,5 @@
 # Both numbers were recomputed from the two vocabulary files this run reads, never incremented by hand.
 applicable-vocab 3
 discharge-vocab 3
+class-vocab 5
+deferral-vocab 4

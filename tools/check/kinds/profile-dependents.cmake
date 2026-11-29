@@ -38,7 +38,34 @@
 #     examination a finding rather than a number (W18's consulted-count limb, W23). Every refusal
 #     below increments the count BEFORE it returns: a row refused for a digest or an owner-observable
 #     WAS examined, so the count reports an examination and never the refusal (LO-05).
-# Stats: consulted=<n>/<rows>, the rows whose cells were examined against the rows read.
+#   profile-dependents-reason: <row>/<word>   the REQUIRED `reason` cell (plan 26-01, TOOL-13,
+#     W18.2, W23) is blank, or holds neither a word of the CLOSED deferral vocabulary
+#     (data/expected/profile-deferral.ids) nor the sentinel `none`. The sentinel is compared
+#     literally and is a legal recorded answer, never a blank: a row that deferred nothing says so.
+#   profile-classes-count-inventory-missing: <path>   the class count pin is absent or holds no row
+#     (plan 26-01, T-26-02): an absent pin must never read as agreement.
+#   profile-classes-count-missing: <token>            the pin names no such token.
+#   profile-classes-count-stale: <token> (printed <p>, expected <e>)   a printed class figure that
+#     disagrees with its pin. `classified` is in this compared set exactly like the five class
+#     counts, because a printed figure nothing compares is F-05's defect wearing a different token.
+#   profile-dependents-partition: <sum>/<rows>        the five class counts do not sum to the pin's
+#     `rows`. The denominator is the PIN, never list(LENGTH) (P6), so a ledger that drops a row
+#     prints 47/48 and one that prints 47/47 has shrunk its own denominator.
+#   profile-dependents-measurable-floor: <measurable>/<floor>   fewer measurable rows than the pin's
+#     floor. The floor exists because a ledger that deferred everything must not close its own
+#     partition arithmetic.
+#   profile-dependents-inert-zero: <n>                a CLOSED ledger with no inert row at all, which
+#     makes every later inert scan vacuous. Asserted only when the partition closes.
+# Stats: consulted=<n>/<rows>, the rows whose cells were examined against the rows read; then
+#   classified=<n> inert-gated=<n> inert-adjudicated=<n> policy-refused=<n> measurable=<n>
+#   deferred=<n> partition=<sum>/<rows> inert-keys=<n>.
+#   The class figures are derived per row from `applies` + `reason` + `discharge` and printed per row
+#   as `field=<id> class=<word>`, so a row cannot state a class that contradicts its own evidence
+#   (T-26-01). The printed stat is named `inert-keys` because it counts the ledger's own inert ROWS;
+#   the refusal that reads it stays profile-dependents-inert-zero -- one name for the figure, one for
+#   the rule. When the partition does NOT close, the two closed-only limbs print their skip by name
+#   (`inert-keys=not-asserted`, and the step's `class-join=not-asserted`) rather than passing
+#   silently: a skipped limb that says so is not a hole.
 # The count is printed TWICE on purpose. gate_stat() puts it on the pass line, and the STATUS line
 # before gate_finish prints it on a FAILING run too: lib.cmake:35-44 emits the stats only on the pass
 # branch, so without the second line the figure is unreachable exactly when it matters (measured).
@@ -100,6 +127,76 @@ function(pd_discharge_words out)
   endif()
   get_property(words GLOBAL PROPERTY "PD_DISCHARGE_SET")
   set(${out} "${words}" PARENT_SCOPE)
+endfunction()
+
+# The deferral vocabulary's words (plan 26-01), copied exactly from pd_discharge_words: the value
+# the `reason` cell may hold comes from the FILE, never from a second hard-coded list.
+function(pd_deferral_words out)
+  get_property(isset GLOBAL PROPERTY "PD_DEFERRAL_SET")
+  if(NOT isset)
+    set(words "")
+    set(f "${ROOT}/data/expected/profile-deferral.ids")
+    if(EXISTS "${f}")
+      file(READ "${f}" txt)
+      gate_lines(lines "${txt}")
+      foreach(l IN LISTS lines)
+        gate_unprotect(l "${l}")
+        string(STRIP "${l}" l)
+        if(l STREQUAL "" OR l MATCHES "^#")
+          continue()
+        endif()
+        string(REGEX REPLACE "[ \t]+" ";" toks "${l}")
+        list(GET toks 0 w)
+        list(APPEND words "${w}")
+      endforeach()
+    endif()
+    set_property(GLOBAL PROPERTY "PD_DEFERRAL_SET" "${words}")
+  endif()
+  get_property(words GLOBAL PROPERTY "PD_DEFERRAL_SET")
+  set(${out} "${words}" PARENT_SCOPE)
+endfunction()
+
+# The class count pin, read ONCE into the GLOBAL property PD_CLASS_PIN as a "<token>=<n>;..." list
+# (the profile-vocab.cmake:150-186 shape). Sets pd_pin_ok FALSE when the file is absent or holds no
+# row, and the caller refuses ONCE by name and by its own path (A-25-03's rule, reused).
+function(pd_class_pin acc_out ok_out)
+  get_property(isset GLOBAL PROPERTY "PD_CLASS_PIN_SET")
+  if(NOT isset)
+    set(acc "")
+    set(ok FALSE)
+    set(f "${ROOT}/data/expected/profile-classes-count.ids")
+    if(EXISTS "${f}")
+      file(READ "${f}" txt)
+      gate_lines(lines "${txt}")
+      set(n 0)
+      foreach(l IN LISTS lines)
+        gate_unprotect(l "${l}")
+        string(STRIP "${l}" l)
+        if(l STREQUAL "" OR l MATCHES "^#")
+          continue()
+        endif()
+        string(REGEX REPLACE "[ \t]+" ";" f2 "${l}")
+        list(LENGTH f2 nf)
+        if(nf LESS 2)
+          continue()
+        endif()
+        list(GET f2 0 tok)
+        list(GET f2 1 val)
+        math(EXPR n "${n} + 1")
+        list(APPEND acc "${tok}=${val}")
+      endforeach()
+      if(n GREATER 0)
+        set(ok TRUE)
+      endif()
+    endif()
+    set_property(GLOBAL PROPERTY "PD_CLASS_PIN" "${acc}")
+    set_property(GLOBAL PROPERTY "PD_CLASS_PIN_OK" "${ok}")
+  endif()
+  get_property(acc GLOBAL PROPERTY "PD_CLASS_PIN")
+  get_property(ok GLOBAL PROPERTY "PD_CLASS_PIN_OK")
+  set_property(GLOBAL PROPERTY "PD_CLASS_PIN_SET" TRUE)
+  set(${acc_out} "${acc}" PARENT_SCOPE)
+  set(${ok_out} "${ok}" PARENT_SCOPE)
 endfunction()
 
 # TRUE when <s> holds a token of 64 or more hex characters: the digest shape W18.1 governs.
@@ -229,6 +326,18 @@ function(hook_record id rec)
     gate_incr(pd-consulted)
     return()
   endif()
+  # The REQUIRED `reason` cell (plan 26-01, W18.2, W23). A blank is a refusal, never agreement, and
+  # an unknown word is refused BY NAME from the deferral file. `none` is a legal recorded answer --
+  # the sentinel is compared literally, so a row that deferred nothing says so rather than going
+  # silent.
+  string(JSON rsn GET "${rec}" reason)
+  string(STRIP "${rsn}" rsn)
+  pd_deferral_words(def_words)
+  if(rsn STREQUAL "" OR (NOT "${rsn}" IN_LIST def_words AND NOT rsn STREQUAL "none"))
+    gate_fail(profile-dependents-reason "${id}/${rsn}")
+    gate_incr(pd-consulted)
+    return()
+  endif()
   # Q1. The `evidence` cell. Absent, NULL, blank, whitespace-only, a bare `not-applicable`, or an
   # empty array/object is a REFUSAL, never agreement: the row says nothing about this tree's state,
   # and a ledger whose silence read as a pass would be the F-05 exploit wearing a vocabulary.
@@ -271,6 +380,29 @@ function(hook_record id rec)
       endif()
     endif()
   endif()
+  # The class is DERIVED here from the three cells already validated above and is never stored
+  # (T-26-01): a stored column could contradict its own evidence with every limb green. The table is
+  # closed by construction -- five rules, the five words of data/expected/profile-classes.ids -- and
+  # a rule that drifted off it would classify a row under a counter nothing pins, which is what the
+  # partition comparison in hook_finish turns into a finding rather than a fact.
+  if(ap STREQUAL "generator-unread")
+    if(dch STREQUAL "review")
+      set(cls "inert-adjudicated")
+    else()
+      set(cls "inert-gated")
+    endif()
+  elseif(rsn STREQUAL "policy-refused")
+    set(cls "policy-refused")
+  elseif(rsn STREQUAL "none")
+    set(cls "measurable")
+  else()
+    set(cls "deferred")
+  endif()
+  gate_incr("pd-class-${cls}")
+  gate_incr(pd-classified)
+  # The per-row print is the liveness limb a reader checks a stranger's ledger with: one line per row
+  # naming the field and the word the two cells imply.
+  message(STATUS "field=${id} class=${cls}")
   # The row reached its evidence cell and states something this hook can name. The increment is also
   # on every refusal path above, so this one covers the success path only (LO-05).
   gate_incr(pd-consulted)
@@ -284,5 +416,114 @@ function(hook_finish)
   message(STATUS "profile-dependents-consulted=${pd_nc}/${pd_nr}")
   if(NOT pd_nc EQUAL pd_nr)
     gate_fail(profile-dependents-consulted "${pd_nc} (rows ${pd_nr})")
+  endif()
+
+  # The six class figures, in the order the step's pass line carries them, each a gate_stat read from
+  # this kind's OWN counter and each with a STATUS twin: lib.cmake emits the stats on the pass branch
+  # only, so without the twin a figure is unreachable exactly when it matters (LO-05).
+  gate_count(pd_ncls pd-classified)
+  gate_count(pd_ng pd-class-inert-gated)
+  gate_count(pd_na pd-class-inert-adjudicated)
+  gate_count(pd_np pd-class-policy-refused)
+  gate_count(pd_nm pd-class-measurable)
+  gate_count(pd_nd pd-class-deferred)
+  foreach(pair "classified=${pd_ncls}" "inert-gated=${pd_ng}" "inert-adjudicated=${pd_na}"
+                "policy-refused=${pd_np}" "measurable=${pd_nm}" "deferred=${pd_nd}")
+    string(FIND "${pair}" "=" eq)
+    string(SUBSTRING "${pair}" 0 ${eq} k)
+    math(EXPR eq1 "${eq} + 1")
+    string(SUBSTRING "${pair}" ${eq1} -1 v)
+    gate_stat("${k}" "${v}")
+    message(STATUS "profile-dependents-${k}=${v}")
+  endforeach()
+
+  # The partition's denominator is the PIN's `rows`, never list(LENGTH) (P6): a ledger that drops a
+  # row prints 47/48, and a ledger that prints 47/47 has shrunk its own denominator.
+  math(EXPR pd_sum "${pd_ng} + ${pd_na} + ${pd_np} + ${pd_nm} + ${pd_nd}")
+  set(pd_closed FALSE)
+  pd_class_pin(pd_pin pd_pin_ok)
+  if(NOT pd_pin_ok)
+    gate_fail(profile-classes-count-inventory-missing "data/expected/profile-classes-count.ids")
+    set(pd_rows "0")
+    set(pd_floor "")
+  else()
+    set(pd_rows "")
+    set(pd_floor "")
+    set(pd_pinvals
+      "classified=${pd_ncls}" "inert-gated=${pd_ng}" "inert-adjudicated=${pd_na}"
+      "policy-refused=${pd_np}" "measurable=${pd_nm}" "deferred=${pd_nd}")
+    foreach(e IN LISTS pd_pin)
+      string(FIND "${e}" "=" eq)
+      string(SUBSTRING "${e}" 0 ${eq} tok)
+      math(EXPR eq1 "${eq} + 1")
+      string(SUBSTRING "${e}" ${eq1} -1 want)
+      if(tok STREQUAL "rows")
+        set(pd_rows "${want}")
+      elseif(tok STREQUAL "measurable-floor")
+        set(pd_floor "${want}")
+      elseif(tok STREQUAL "predicted")
+        # Carried and deliberately NOT compared by plan 26-01: the carrier arrives in 26-03 with the
+        # comparison, and this pin file's header says so in one sentence.
+      else()
+        set(pd_have "")
+        foreach(pv IN LISTS pd_pinvals)
+          string(FIND "${pv}" "=" peq)
+          string(SUBSTRING "${pv}" 0 ${peq} ptok)
+          if(ptok STREQUAL tok)
+            math(EXPR peq1 "${peq} + 1")
+            string(SUBSTRING "${pv}" ${peq1} -1 pd_have)
+          endif()
+        endforeach()
+        if(pd_have STREQUAL "")
+          gate_fail(profile-classes-count-missing "${tok}")
+        elseif(NOT "${pd_have}" STREQUAL "${want}")
+          gate_fail(profile-classes-count-stale "${tok} (printed ${pd_have}, expected ${want})")
+        endif()
+      endif()
+    endforeach()
+    # A token the pin omits is refused by name, so a deleted line cannot silence a figure.
+    foreach(need rows classified inert-gated inert-adjudicated policy-refused measurable
+                 deferred measurable-floor)
+      set(found FALSE)
+      foreach(e IN LISTS pd_pin)
+        string(FIND "${e}" "=" eq)
+        string(SUBSTRING "${e}" 0 ${eq} tok)
+        if(tok STREQUAL need)
+          set(found TRUE)
+        endif()
+      endforeach()
+      if(NOT found)
+        gate_fail(profile-classes-count-missing "${need}")
+      endif()
+    endforeach()
+  endif()
+  if(pd_rows STREQUAL "")
+    set(pd_rows "0")
+  endif()
+  if(NOT "${pd_sum}" STREQUAL "${pd_rows}")
+    gate_fail(profile-dependents-partition "${pd_sum}/${pd_rows}")
+  else()
+    set(pd_closed TRUE)
+  endif()
+  gate_stat(partition "${pd_sum}/${pd_rows}")
+  message(STATUS "profile-dependents-partition=${pd_sum}/${pd_rows}")
+  # The measurable floor: a ledger that deferred everything must not close its own arithmetic.
+  if(NOT pd_floor STREQUAL "" AND pd_nm LESS pd_floor)
+    gate_fail(profile-dependents-measurable-floor "${pd_nm}/${pd_floor}")
+  endif()
+  # The two closed-only limbs. `inert-keys` counts the ledger's own inert ROWS and the refusal that
+  # reads it stays profile-dependents-inert-zero: one name for the figure, one for the rule. When the
+  # partition does not close, the limb prints its skip BY NAME rather than passing silently -- the
+  # partition refusal is the finding, and a skipped limb that says so is not a hole.
+  if(pd_closed)
+    math(EXPR pd_inert "${pd_ng} + ${pd_na}")
+    gate_stat(inert-keys "${pd_inert}")
+    message(STATUS "profile-dependents-inert-keys=${pd_inert}")
+    if(pd_inert EQUAL 0)
+      gate_fail(profile-dependents-inert-zero "${pd_inert}")
+    endif()
+  else()
+    gate_stat(inert-keys "not-asserted")
+    message(STATUS "profile-dependents-inert-keys=not-asserted")
   endif()
 endfunction()

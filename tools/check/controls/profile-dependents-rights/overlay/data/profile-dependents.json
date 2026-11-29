@@ -9,7 +9,8 @@
       "discharge": "gate",
       "evidence": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
       "observable": "the-generated-table-row-for-the-field",
-      "note": "digest in a cell that may not hold one"
+      "note": "digest in a cell that may not hold one",
+      "reason": "none"
     },
     {
       "id": "pd-b",
@@ -18,7 +19,8 @@
       "discharge": "gate",
       "evidence": "not-applicable: generator-unread",
       "observable": "frame 42",
-      "note": "an owner-observable standing in for a machine observation"
+      "note": "an owner-observable standing in for a machine observation",
+      "reason": "none"
     },
     {
       "id": "pd-c",
@@ -27,7 +29,8 @@
       "discharge": "gate",
       "evidence": "not-applicable: oops",
       "observable": "the-clock-read-at-run-time",
-      "note": "a not-applicable reason outside the applicability vocabulary"
+      "note": "a not-applicable reason outside the applicability vocabulary",
+      "reason": "none"
     },
     {
       "id": "pd-d",
@@ -36,7 +39,8 @@
       "discharge": "gate",
       "evidence": "not-applicable",
       "observable": "the-flags-word-at-run-time",
-      "note": "the bare token: a blank with decoration, and never agreement"
+      "note": "the bare token: a blank with decoration, and never agreement",
+      "reason": "none"
     },
     {
       "id": "pd-e",
@@ -44,7 +48,8 @@
       "applies": "core-read",
       "discharge": "gate",
       "observable": "the-register-file-at-run-time",
-      "note": "no evidence key at all"
+      "note": "no evidence key at all",
+      "reason": "none"
     },
     {
       "id": "pd-f",
@@ -53,7 +58,8 @@
       "discharge": "gate",
       "evidence": "not-applicable: generator-read",
       "observable": "the-generated-stack-table-row",
-      "note": "the clean row: a legal reason, a legal observable, no digest"
+      "note": "the clean row: a legal reason, a legal observable, no digest",
+      "reason": "none"
     },
     {
       "id": "pd-g",
@@ -62,7 +68,8 @@
       "discharge": "gate",
       "evidence": "the-interrupt-latch-row",
       "observable": "the-interrupt-latch-state",
-      "note": "applies cites a word in no applicability vocabulary row"
+      "note": "applies cites a word in no applicability vocabulary row",
+      "reason": "none"
     },
     {
       "id": "pd-h",
@@ -71,7 +78,8 @@
       "discharge": "gated",
       "evidence": "the-dma-word-row",
       "observable": "the-dma-word-state",
-      "note": "discharge spells the dead long form gated (W22.1)"
+      "note": "discharge spells the dead long form gated (W22.1)",
+      "reason": "none"
     }
   ]
 }
