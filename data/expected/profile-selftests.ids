@@ -1,0 +1,39 @@
+# The in-step selftest cases of the profile step, one case name per line. Read by
+# tools/check/steps/profile.sh, which refuses a name it does not know (profile-selftest-missing) and
+# prints profile-selftest=<ok>/<total> on its pass line.
+# Why it exists: the phase-25 code review (25-REVIEW-FIX.md, "Accepted gaps") recorded five declared
+# refusals of this step WITHOUT a committed stand-in, because they did not fit the two profile control
+# directories' eight-token EXPECT cap and a third control directory is refused by the phase's own cap
+# (25-CONTEXT.md "New controls are capped at two"). This inventory is the other limb the review named:
+# an in-step harness in the steps/sources.sh selftest_case shape, which adds NO gate step and NO
+# control directory. Every case builds a here-document scratch tree under the step's own temp
+# directory and runs the step itself on it, one level deep, bounded, and cleaned up on every exit path.
+# The five gaps, one case each:
+#   vocab-word-missing            -> profile-vocab-missing: <word>
+#   vocab-count-missing           -> profile-vocab-count-missing: <token>
+#   vocab-count-inventory-missing -> profile-vocab-count-inventory-missing: <path>
+#   dependents-open-stale         -> profile-dependents-open-stale: rows (printed 1, expected 0)
+#   discharge-resolved-zero       -> profile-discharge-resolved-zero: 0/0
+# The sixth case is the LIVENESS limb: a constructed CORRECT tree must pass, and its pass line must
+# carry the numbers that tree holds. Without it a harness whose scratch tree could never pass would
+# make the five refusal cases vacuous while every one of them looked green.
+# The seventh case closes a REGRESSION the phase-25 review fixer introduced and this harness caught:
+# commit 9746bf20 added the MAKE line `delete .planning/ops/GUARDRAILS-v0.6.md` to the
+# profile-dependents-rights control while leaving that control's EXPECT line
+# `FAIL discharge-rules-id-missing: ` in place, and the derivation limb refuses a missing prose file
+# ONCE by name and then skips the both-way comparison -- so the token became UNREACHABLE in that
+# control and the control was red (measured: `control-token-missing: profile-dependents-rights` at
+# HEAD, with and without this harness). The two branches are mutually exclusive in one run, so
+# discharge-rules-id-missing is a case here and the control keeps the deletion it needs for
+# -derivation-missing. The control's EXPECT drops that one line and nothing else.
+# The generic record token <kind>-missing (a required key absent) is deliberately NOT a case here: it
+# already has a committed stand-in in the profile-missing-key control (EXPECT `profile-missing:
+# model/tag`), so a case would be a second stand-in for the same branch and not a closed gap.
+# selftests=7.
+vocab-good
+vocab-word-missing
+vocab-count-missing
+vocab-count-inventory-missing
+dependents-open-stale
+discharge-resolved-zero
+discharge-rules-id-missing

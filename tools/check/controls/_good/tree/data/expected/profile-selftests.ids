@@ -1,0 +1,16 @@
+# The known-good tree's copy of the profile step's in-step selftest cases. It must name the same seven
+# cases as the real tree, because the step refuses a name it does not know (profile-selftest-missing)
+# and the toy run reads this file. selftests=7.
+# Each case builds its own here-document scratch tree and runs the step on THAT, so the toy tree's
+# files are not what a case sees: this inventory is a name list, and the harness it names is shared.
+# vocab-good is the liveness limb; the other five are the refusals the phase-25 code review recorded
+# as accepted gaps (profile-vocab-missing, -vocab-count-missing, -vocab-count-inventory-missing,
+# profile-dependents-open-stale, profile-discharge-resolved-zero, and discharge-rules-id-missing,
+# which moved here because the control that carries the prose deletion cannot also reach it).
+vocab-good
+vocab-word-missing
+vocab-count-missing
+vocab-count-inventory-missing
+dependents-open-stale
+discharge-resolved-zero
+discharge-rules-id-missing

@@ -20,18 +20,28 @@
 #   profile-vocab.cmake: profile-vocab-pair: <word>, profile-vocab-denotation: <word>,
 #   profile-vocab-missing: <word>, profile-vocab-count-inventory-missing: <path>,
 #   profile-vocab-count-missing: <token>, profile-vocab-count-stale: <token> (printed <p>,
-#   expected <e>).
+#   expected <e>); and from this file's own in-step selftest: profile-selftest-missing: <case> (a
+#   name data/expected/profile-selftests.ids lists and the harness below does not implement),
+#   profile-selftest-<case>: <detail> (that case did not print what it exists to print).
 # Stats: records=<n> fields=<n> unknown-fields=<n> discharge-rows=<n> discharge-resolved=<r>/<g>
-#   debt-sources=<n> debt-rows=<n> applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>.
+#   debt-sources=<n> debt-rows=<n> profile-selftest=<ok>/<total> applicable-vocab=<n>
+#   discharge-vocab=<n> denotation=<n>/<d>.
 # The list above is exactly what the pass line carries, in the same order. The first three tokens are
 # the frozen prefix and are a consequence of records.cmake's gate_stat(records) landing before
 # hook_finish, so the prefix is never reordered here. Plan 25-02 splices the discharge kind's four
 # stats into the MIDDLE, before the three vocabulary tokens (A-25-04), so the frozen exit string
 # (`applicable-vocab= discharge-vocab= denotation=`) stays a SUFFIX and every earlier log stays
 # readable; the discharge figures sit where a reader of the line meets them after the record counts.
+# The in-step selftest's own count sits between the discharge figures and the vocabulary suffix, for
+# the same reason: it was added last and the frozen exit string does not move.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
 : "${CHECK_DIR:?CHECK_DIR is not set}"
+# Every scratch tree the in-step selftest builds lives under this one directory, and the EXIT trap
+# removes it on every exit path including the `exit 1`s above the selftest loop.
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/profile.XXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
 rc=0
 
 # The vocabulary limb first. Its output carries refusals and exactly one value line; the value line is
@@ -139,7 +149,354 @@ drow=$(printf '%s\n' "$dline" | sed -n 's/.*debt-rows=\([0-9][0-9]*\).*/\1/p')
 [ -n "$drow" ] || rc=1
 
 [ "$rc" -eq 0 ] || exit 1
-# ONE printf, so the merged line is a single byte string: frozen prefix, discharge middle, vocabulary
-# suffix. The order is the header's # Stats: line, and it is not reordered here.
-printf -- '-- profile pass %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
-  "$kstats" "$drows" "$dres" "$dsrc" "$drow" "$app" "$dis" "$den"
+
+# ---- the in-step selftest (the steps/sources.sh selftest_case idiom, lesson 34) ----------------
+# The five refusal branches the phase-25 code review recorded as ACCEPTED gaps -- they did not fit the
+# two profile control directories' eight-token EXPECT cap, and a third control directory is refused by
+# the phase's own cap -- get their stand-in here instead of in a control directory. Each case builds a
+# here-document scratch tree holding only the files this step reads, runs THIS step on it, and asserts
+# the token the branch prints; the step count and the control count do not move.
+# A sixth refusal (discharge-rules-id-missing) is here for the same reason and not the review's: the
+# control that proves the missing-derivation branch deletes the prose that branch needs, and the
+# derivation limb refuses that deletion ONCE and then skips the both-way comparison, so the two
+# branches cannot share one run. The case keeps the branch proved; the control keeps its deletion.
+# The case names come from data/expected/profile-selftests.ids, so the inventory and the harness cannot
+# disagree: a name this step does not implement is refused by name (profile-selftest-missing).
+#
+# The child guard is a DEPTH and not a flag. A case runs this step, so the child must not run the loop
+# again; a depth means a guard that is lost by a future edit produces one refused level rather than
+# unbounded recursion, and the bound below stops even that from hanging the gate.
+
+# _pd_row <id> <discharge> <pointer> [<reversal>]: one discharge row, no trailing comma. The writer
+# owns the envelope, so a case changes exactly the one cell it means to change and cannot be refused
+# for a shape it did not mean to write.
+_pd_row() {
+  if [ -n "$4" ]; then
+    printf '    { "id": "%s", "discharge": "%s", "pointer": "%s", "reversal": "%s", "note": "Selftest fixture row." }' \
+      "$1" "$2" "$3" "$4"
+  else
+    printf '    { "id": "%s", "discharge": "%s", "pointer": "%s", "note": "Selftest fixture row." }' \
+      "$1" "$2" "$3"
+  fi
+}
+
+# _pd_discharge <file> <mixed|all-none|mixed-extra-id>: the scratch rule-discharge record. `mixed`
+# carries two `gate` rows that resolve against this tree's own one-triple registry and two `none` rows
+# that name a debt id the scratch ledger holds, so `discharge-resolved=2/2` is satisfiable and the four
+# ids are exactly the set the scratch derivation yields. `all-none` is the same four rows with no `gate`
+# row at all, which is the only shape that reaches -resolved-zero. `mixed-extra-id` adds a fifth row the
+# prose does NOT derive, which is the only shape that reaches discharge-rules-id-missing.
+_pd_discharge() {
+  if [ "$2" = all-none ]; then
+    _pd_r1=$(_pd_row W11.2 none "M-99" the_selftest_row_is_reversed)
+    _pd_r2=$(_pd_row W99 none "M-99" the_selftest_row_is_reversed)
+  else
+    _pd_r1=$(_pd_row W11.2 gate "selftest-gate control toy-control" "")
+    _pd_r2=$(_pd_row W99 gate "selftest-gate control toy-control" "")
+  fi
+  _pd_r3=$(_pd_row I9 none "M-99" the_selftest_row_is_reversed)
+  _pd_r4=$(_pd_row ci-runs.tsv none "M-99" the_selftest_row_is_reversed)
+  {
+    printf '{\n'
+    printf '  "schema_version": "1",\n'
+    printf '  "note": "Selftest discharge fixture; every pointer resolves inside this tree.",\n'
+    printf '  "rules": [\n'
+    printf '    %s,\n' "$_pd_r1"
+    printf '    %s,\n' "$_pd_r2"
+    printf '    %s,\n' "$_pd_r3"
+    if [ "$2" = mixed-extra-id ]; then
+      printf '    %s,\n' "$_pd_r4"
+      printf '    %s\n' "$(_pd_row ZZZ-99 none "M-99" the_selftest_row_is_reversed)"
+    else
+      printf '    %s\n' "$_pd_r4"
+    fi
+    printf '  ]\n}\n'
+  } > "$1"
+}
+
+# rb_wd <seconds> <pid> <marker>: the watchdog run_bounded backgrounds. Same shape and same arming
+# rule as c-faults.sh's wd_body and steps/sources.sh: the TERM trap is installed BEFORE the sleep
+# starts and <marker>.armed is created only afterwards, because a stop that arrives before the trap
+# exists is dropped by dash and the watchdog would then sleep its whole limit and report a finished
+# run as stopped.
+rb_wd() {
+  _bs=
+  trap 'if [ -n "$_bs" ]; then kill "$_bs" 2> /dev/null; fi; exit 0' TERM
+  sleep "$1" &
+  _bs=$!
+  : > "$3.armed"
+  wait "$_bs"
+  : > "$3"
+  kill -TERM "$2" 2> /dev/null
+}
+
+# run_bounded <seconds> <marker> <log> <command...>: runs the command with stdin /dev/null and its
+# output in <log>, and stops it with TERM if it is still running after <seconds>. The wait for the
+# arming marker is bounded (at once, then every 0.01 s, for at most rb_polls polls, never past the
+# death of the watchdog); a watchdog that is dead or silent by then is a finding, so <marker>.unarmed
+# is written and the command is stopped rather than left to hang. Sets rb_timed_out=1 when the
+# watchdog fired and returns the command's own status. timeout(1) is refused on purpose: it is not
+# macOS base.
+rb_polls=500
+rb_timed_out=0
+run_bounded() {
+  _bl=$1; _bm=$2; _blg=$3; shift 3
+  rb_timed_out=0
+  rm -f "$_bm" "$_bm.armed" "$_bm.unarmed"
+  "$@" > "$_blg" 2>&1 < /dev/null &
+  _bpid=$!
+  ( rb_wd "$_bl" "$_bpid" "$_bm" ) > /dev/null 2>&1 < /dev/null &
+  _bwd=$!
+  _bn=0
+  while [ ! -e "$_bm.armed" ]; do
+    if [ "$_bn" -ge "$rb_polls" ] || ! kill -0 "$_bwd" 2> /dev/null; then
+      if [ ! -e "$_bm.armed" ]; then
+        : > "$_bm.unarmed"
+        kill -TERM "$_bpid" 2> /dev/null
+      fi
+      break
+    fi
+    _bn=$((_bn + 1))
+    sleep 0.01
+  done
+  wait "$_bpid"
+  _brc=$?
+  kill -TERM "$_bwd" 2> /dev/null
+  wait "$_bwd" 2> /dev/null || :
+  rm -f "$_bm.armed"
+  [ -e "$_bm" ] && rb_timed_out=1
+  return "$_brc"
+}
+
+profile_selftest_case() {
+  _c=$1
+  _d="$tmp/self/$_c"
+  _t="$_d/tree"
+  mkdir -p "$_t/data/profiles" "$_t/data/expected" "$_t/.planning/ops" || return 1
+  # Only the files this step reads, and every one of them minimal: three words per vocabulary, one
+  # pinned count per vocabulary, one profile field, one registry triple, four discharge rows. The
+  # derivation prose is a here-document with the SAME shape the real guardrail has (a `### 1.3`
+  # section holding `**W...` tops and `*W...:` provisions, closed by `### 1.4`), so the scratch
+  # derivation yields exactly the four ids the scratch inventory holds and no case is refused for a
+  # derivation it did not mean to change.
+  cat > "$_t/data/expected/profile-applicability.ids" <<'IDS'
+# The applicability vocabulary (selftest fixture).
+generator-read generator-read-the-field-before-any-measurement
+generator-unread no-generator-reads-the-field
+core-read the-core-reads-the-field-at-runtime
+IDS
+  cat > "$_t/data/expected/profile-discharge.ids" <<'IDS'
+# The discharge vocabulary (selftest fixture).
+gate the-word-that-names-a-registered-gate-triple
+review the-word-that-names-a-committed-record-and-a-dated-line
+none the-word-that-names-a-debt-id-and-a-reversal
+IDS
+  cat > "$_t/data/expected/profile-vocab-count.ids" <<'IDS'
+# The two vocabulary counts (selftest fixture).
+applicable-vocab 3
+discharge-vocab 3
+IDS
+  cat > "$_t/data/expected/profile-dependents-open.ids" <<'IDS'
+# The ledger's declared opening state (selftest fixture).
+rows 0
+until selftest
+IDS
+  cat > "$_t/data/expected/profile-fields.ids" <<'IDS'
+model
+IDS
+  cat > "$_t/data/expected/important-gates.ids" <<'IDS'
+# The registry (selftest fixture): one triple, which the two `gate` rows point at.
+selftest-gate control toy-control TOOL-12
+IDS
+  cat > "$_t/data/expected/discharge-rules.ids" <<'IDS'
+# The rule-discharge inventory (selftest fixture): the two tops the scratch prose derives, the one
+# worked conversion it does not, and the one provision it does.
+W11.2
+W99
+I9
+ci-runs.tsv
+IDS
+  _pd_discharge "$_t/data/discharge.json" mixed
+  cat > "$_t/data/tiers.json" <<'JSON'
+{
+  "schema_version": 1,
+  "note": "Selftest tiers fixture.",
+  "source_authority_tags": [
+    { "id": "tier1-primary-doc", "meaning": "Manufacturer primary document.", "where_allowed": "profile fields" }
+  ]
+}
+JSON
+  cat > "$_t/data/profiles/intv-2609-ntsc-family-p1.json" <<'JSON'
+{
+  "schema_version": 1,
+  "id": "selftest-profile",
+  "selected_by": "D3, a delegated decision recorded in the Decision Register",
+  "note": "Selftest profile fixture.",
+  "fields": {
+    "model": {
+      "value": "Example model",
+      "tag": "tier1-primary-doc",
+      "cite": "SRC-selftest",
+      "conflict": null,
+      "resolving_evidence": null,
+      "revisit_trigger": null,
+      "decision": null
+    }
+  }
+}
+JSON
+  cat > "$_t/.planning/ops/GUARDRAILS-v0.6.md" <<'MD'
+# Guardrails (selftest fixture)
+
+### 1.3 The rule rows
+
+**W11.2** the selftest row.
+**W99** the selftest row.
+
+*I9: the selftest row.
+
+### 1.4 Not the rule rows
+MD
+  cat > "$_t/.planning/STATE.md" <<'MD'
+# State (selftest fixture)
+
+Open debt: M-99.
+MD
+  # The one mutation each case means to make, and the token it must therefore print.
+  _want=
+  case $_c in
+    vocab-good) : ;;
+    vocab-word-missing)
+      # A pinned word the file no longer carries: the pair list is what names it, so the token names
+      # the LOST word. The count pin still says 3, so -count-stale fires too -- that is the honest
+      # consequence of the same loss and not a second finding.
+      grep -v '^core-read ' "$_t/data/expected/profile-applicability.ids" \
+        > "$_d/app.new" && mv "$_d/app.new" "$_t/data/expected/profile-applicability.ids"
+      _want='-- FAIL profile-vocab-missing: core-read' ;;
+    vocab-count-missing)
+      # The count pin exists and holds rows, but names no `discharge-vocab` token: an absent token is
+      # refused by name and never read as agreement.
+      grep -v '^discharge-vocab ' "$_t/data/expected/profile-vocab-count.ids" \
+        > "$_d/cnt.new" && mv "$_d/cnt.new" "$_t/data/expected/profile-vocab-count.ids"
+      _want='-- FAIL profile-vocab-count-missing: discharge-vocab' ;;
+    vocab-count-inventory-missing)
+      rm -f "$_t/data/expected/profile-vocab-count.ids"
+      _want='-- FAIL profile-vocab-count-inventory-missing: data/expected/profile-vocab-count.ids' ;;
+    dependents-open-stale)
+      # The pin declares zero rows and the record holds one. The row is a valid one, so the kind
+      # PASSES and the comparison the step owns is the only thing that can refuse: that branch
+      # suppresses the kind, which is why this token cannot share a control with the kind's own.
+      printf 'd-1\n' > "$_t/data/expected/profile-dependents.ids"
+      cat > "$_t/data/profile-dependents.json" <<'JSON'
+{
+  "schema_version": "1",
+  "note": "Selftest dependents fixture.",
+  "dependents": [
+    { "id": "d-1", "field": "model", "applies": "core-read", "discharge": "gate",
+      "evidence": "the selftest row states this tree's state", "note": "Selftest fixture row." }
+  ]
+}
+JSON
+      _want='-- FAIL profile-dependents-open-stale: rows (printed 1, expected 0)' ;;
+    discharge-resolved-zero)
+      # No `gate` row at all: the denominator is 0, so the resolver had nothing to resolve.
+      _pd_discharge "$_t/data/discharge.json" all-none
+      _want='-- FAIL profile-discharge-resolved-zero: 0/0' ;;
+    discharge-rules-id-missing)
+      # An inventory id the prose does not derive. The row exists and the id is in the inventory, so
+      # records.cmake's own two directions are satisfied and the DERIVED-set comparison is the only
+      # limb that can refuse: the prose is left intact on purpose, which is what makes this branch
+      # reachable at all (deleting the prose instead is -derivation-missing, and the two are
+      # mutually exclusive in one run -- which is why this token moved out of the control that
+      # carries the deletion).
+      printf 'ZZZ-99\n' >> "$_t/data/expected/discharge-rules.ids"
+      _pd_discharge "$_t/data/discharge.json" mixed-extra-id
+      _want='-- FAIL discharge-rules-id-missing: ZZZ-99' ;;
+    *)
+      printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
+      return 2 ;;
+  esac
+  # The file list the child sees, built the way run-controls.sh builds one, so the child's FILELIST
+  # parameter is a real list of this tree's own files and not the real tree's.
+  ( cd "$_t" && find . -type f | sed 's|^\./||' | sort ) > "$_d/filelist" || return 1
+  # The child is THIS step, one level deeper, and it is bounded: a step that hung here would hang the
+  # gate, and the child is the only place the open-stale branch is reachable at all.
+  run_bounded 20 "$_d/wd" "$_d/out" env "PROFILE_SELFTEST_DEPTH=$(( ${PROFILE_SELFTEST_DEPTH:-0} + 1 ))" \
+    ROOT="$_t" CHECK_DIR="$CHECK_DIR" FILELIST="$_d/filelist" \
+    sh "$CHECK_DIR/steps/profile.sh"
+  _rc=$?
+  if [ "$rb_timed_out" -ne 0 ] || [ -e "$_d/wd.unarmed" ]; then
+    printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+      "the bounded run of this step did not return in 20 s"
+    return 1
+  fi
+  if [ -z "$_want" ]; then
+    # The constructed correct example: it must pass, and passing is not enough -- the numbers on its
+    # pass line must be the ones this tree holds, or a harness whose tree never passes would make
+    # every other case vacuous while looking green.
+    if [ "$_rc" -ne 0 ] || ! grep -q '^-- profile pass ' "$_d/out"; then
+      printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+        "the constructed correct tree did not pass (rc=$_rc)"
+      return 1
+    fi
+    for _a in 'discharge-rows=4' 'discharge-resolved=2/2' 'debt-rows=1' \
+      'applicable-vocab=3' 'discharge-vocab=3' 'denotation=3/3'; do
+      if ! grep -q -F -e "$_a" "$_d/out"; then
+        printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+          "the constructed correct tree did not print '$_a'"
+        return 1
+      fi
+    done
+    return 0
+  fi
+  if [ "$_rc" -eq 0 ]; then
+    printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+      "the mutated tree still passed (rc=0)"
+    return 1
+  fi
+  if grep -q -F -e "$_want" "$_d/out"; then
+    return 0
+  fi
+  printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" "expected '$_want' and it did not appear"
+  return 1
+}
+
+st_ok=0
+st_total=0
+# The child guard: at depth 1 the loop is skipped, so a case's run of this step cannot recurse. The
+# child still prints the stat, as `0/0` -- it ran no case, which is the honest figure for its own
+# scope -- so the merged line's SHAPE never depends on the depth and a reader of a failure dump is
+# not looking at two different line grammars.
+if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ]; then
+  if [ -f "$ROOT/data/expected/profile-selftests.ids" ]; then
+    awk '/^#/ { next } NF { print $1 }' "$ROOT/data/expected/profile-selftests.ids" \
+      > "$tmp/selftest.names"
+  else
+    : > "$tmp/selftest.names"
+  fi
+  if [ ! -s "$tmp/selftest.names" ]; then
+    printf -- '-- FAIL profile-selftest-missing: %s\n' data/expected/profile-selftests.ids
+    rc=1
+  else
+    while IFS= read -r _case; do
+      st_total=$((st_total + 1))
+      if profile_selftest_case "$_case"; then
+        st_ok=$((st_ok + 1))
+      else
+        rc=1
+      fi
+    done < "$tmp/selftest.names"
+  fi
+fi
+
+[ "$rc" -eq 0 ] || exit 1
+# ONE printf, so the merged line is a single byte string: frozen prefix, discharge middle, the
+# selftest count, vocabulary suffix. The order is the header's # Stats: line, and it is not reordered
+# here. A child run (depth >= 1) reports `0/0` for the reason the guard above states.
+if [ "${PROFILE_SELFTEST_DEPTH:-0}" -ge 1 ]; then
+  stline='profile-selftest=0/0'
+else
+  stline="profile-selftest=$st_ok/$st_total"
+fi
+printf -- '-- profile pass %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s %s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
+  "$kstats" "$drows" "$dres" "$dsrc" "$drow" "$stline" "$app" "$dis" "$den"
