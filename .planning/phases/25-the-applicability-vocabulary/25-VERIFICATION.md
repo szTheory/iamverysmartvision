@@ -3,15 +3,15 @@ phase: 25-the-applicability-vocabulary
 status: passed
 score: 7/7 must-haves verified
 date: 2026-11-29
-verified: 2026-11-29T10:26:04Z
-head: 412d0e102a8666c96d27df5ac9630bc13c4c31d9
+verified: 2026-11-29T10:58:36Z
+head: 01d5dcb59697a5c34923eb487822f9106964c692
 requirement: TOOL-12
 verifier: Claude (gsd-verifier)
 mode: re-verification
 must_haves_total: 7
 must_haves_verified: 7
 blocking_gaps: 0
-warnings: 1
+warnings: 0
 advisories: 5
 accepted_debt: 1
 behavior_unverified: 0
@@ -26,17 +26,17 @@ covered_files:
   - .planning/phases/25-the-applicability-vocabulary/25-03-SUMMARY.md
   - data/discharge.json
   - tools/check/controls/_good/tree/.planning/ops/GUARDRAILS-v0.6.md
-covered_digest: "v4:sha256:e4b4e196c62f6181dce962b35e6ea74e37be767e60d9d1888d43762912de85ca"
+  - tools/check/controls/_good/tree/data/discharge.json
+covered_digest: "v4:sha256:b7d7e02c172be1186f2cfe57ef56bcd1f9e964138493c73d098ed7ecf122d575"
 re_verification:
-  previous_status: gaps_found
-  previous_score: 6/7
-  previous_head: 78a16d309c418970cfbe21ec6228c1dbaad7239e
-  gaps_closed:
-    - "Every one of the 21 discharge rows names the mechanism that actually discharges its rule (G1, W14-prime)"
+  previous_status: passed
+  previous_score: 7/7
+  previous_head: 412d0e102a8666c96d27df5ac9630bc13c4c31d9
+  reason: "digest refresh — the covered source set moved after the last run (2b3cb95a fixed W2 and added the FILELIST correction notes; 01d5dcb5 is records only)"
+  gaps_closed: []
   gaps_remaining: []
   regressions: []
-  new_findings:
-    - "W2 — the `_good` control tree's copy of the W14-prime row still names `…MILESTONE-CLOSE.md#7`, so the mirror's own note (\"the review and none rows carry the SAME pointers as the real record\") is now false and the control stays green over a non-discharging pointer"
+  new_findings: []
 accepted_debt:
   - id: D1
     item: "`profile-dependents-consulted` has no committed stand-in and cannot fire today: `gate_incr(pd-rows)` is the first statement of `hook_record` and every one of the eleven return paths (two digest, owner-observable, applies, discharge, five empty-evidence branches) plus the success path increments `pd-consulted`, so nc == nr for every parseable ledger"
@@ -44,17 +44,17 @@ accepted_debt:
     owner: "Phase 26 — the consolidated stand-in work (the 48-row dependents ledger is where the comparison first has a non-trivial denominator)"
     reversal: "a doctored-hook case in `data/expected/profile-selftests.ids`: a scratch CHECK_DIR whose hook skips the increment for one row must print `profile-dependents-consulted: <n> (rows <rows>)`"
     not_a_pass: "M3 certifies the print and the coded comparison, not that the refusal has ever fired. This row is the record of that difference."
-warnings:
+closed_findings:
   - id: W2
-    item: "`tools/check/controls/_good/tree/data/discharge.json:8` still points W14-prime at `.planning/milestones/v0.5.0-MILESTONE-CLOSE.md#7` while `data/discharge.json:8` points at `.planning/ops/GUARDRAILS-v0.6.md#1`; the mirror's own note (line 3) states the review/none rows carry the SAME pointers as the real record"
-    severity: warning
-    impact: "the control is green (11/11) either way, so the drift has no effect-detector — it also falsifies the phase record's item 5 assumption that a rotted mirror is 'caught by its effect'"
-    fix: "one line, in place: `_good/tree/data/discharge.json:8` -> `.planning/ops/GUARDRAILS-v0.6.md#1`; measured green on a patched scratch copy (11/11), so nothing else moves"
+    item: "`tools/check/controls/_good/tree/data/discharge.json:8` still pointed W14-prime at `.planning/milestones/v0.5.0-MILESTONE-CLOSE.md#7` while `data/discharge.json:8` pointed at `.planning/ops/GUARDRAILS-v0.6.md#1`"
+    closed_by: "2b3cb95a — one line, in place, exactly the fix the previous round measured as safe"
+    evidence: "all 21 ids match and every `review`/`none` row carries the same pointer in both trees (measured, 11 `gate` rows differ only because the toy registry names `toy-vocab control toy-control`); `_good` tree with a real 162-entry FILELIST → rc 0, `discharge-resolved=11/11`, `records=6`"
 advisory:
   - id: A1
     finding: "the summaries quote verify commands that do not reproduce at HEAD: an absent FILELIST is a refusal since MD-04"
     category: other
-    reason: "measured exit 1 with both review rows refused; exact lines and the fix are in the body — not edited by this verifier"
+    status: corrected-record
+    reason: "each of the three SUMMARYs now carries a dated `Re-running these lines at this plan's close (corrected 2026-11-29)` note naming `FILELIST` and the `ls-files` line; the commands are still written without it, so the quoted shape still exits 1 — re-measured at HEAD, and now disclosed in place rather than left as an open finding"
     evidence_status: "measured"
   - id: A2
     finding: "`debt-sources=2` is `gate_stat(debt-sources 2)`, the size of the named pair `PD_DEBT_LEDGERS`, not a value read from a file"
@@ -67,14 +67,14 @@ advisory:
     reason: "the same shape as `sources-selftest`; a pinned total is a Phase 26+ decision"
     evidence_status: "read in source"
   - id: A4
-    finding: "the appended 2026-11-29 note in GUARDRAILS §1 says every phase record prints the pair with its condition on the same line; two lines print the bare pair inside a transcribed gate summary (`25-01-SUMMARY.md:504`, `25-02-SUMMARY.md:470`)"
+    finding: "the appended 2026-11-29 note in GUARDRAILS §1 says every phase record prints the pair with its condition on the same line; two lines print the bare pair inside a transcribed gate summary (`25-01-SUMMARY.md:512`, `25-02-SUMMARY.md:478`)"
     category: other
-    reason: "both are transcriptions of the gate's own line shape and each record prints the condition separately (`:532`, `:507`); the note's word 'record' is looser than the evidence"
+    reason: "both are transcriptions of the gate's own line shape and each record prints the condition separately (`:540`, `:515`); the note's word 'record' is looser than the evidence. Line numbers shifted by the eight-line correction notes 2b3cb95a added"
     evidence_status: "measured"
   - id: A5
     finding: "the container run's summary differs from the host run in four tokens: `cc=GNU` vs `AppleClang`, `core-imports=5` vs `7`, `archive=sha256` vs `members`, `refs-verified=0/4` vs `3/4`"
     category: other
-    reason: "identical in both container runs (04:36 and 05:12), so platform-dependent and not caused by this commit; none is in this phase's token set"
+    reason: "identical in all three container runs (04:36, 05:12, 05:47), so platform-dependent and not caused by any phase commit; none is in this phase's token set"
     evidence_status: "measured"
 ---
 
@@ -84,33 +84,41 @@ advisory:
 this tree's state, and here is why* and for *what discharges this rule*, and make the source ledger
 refuse a non-regular file before it reads it.
 **Requirement:** TOOL-12.
-**Verified:** 2026-11-29 at `412d0e10` (clean tree apart from this report, one worktree, no stash).
-**Status:** `passed` — 7/7 must-haves, G1 closed by `412d0e10`, one accepted debt row (D1) and one
-warning (W2) recorded rather than absorbed, five advisories, none of them a pass.
-**Re-verification:** Yes — after gap closure at `412d0e10` (previous: `gaps_found` 6/7 at `78a16d30`).
+**Verified:** 2026-11-29 at `01d5dcb5` (clean tree apart from this report, one worktree, no stash, no
+`ivs-` container, image or volume).
+**Status:** `passed` — 7/7 must-haves, G1 closed by `412d0e10`, W2 closed by `2b3cb95a`, one accepted
+debt row (D1) recorded rather than absorbed, five advisories (A1 now a corrected record), none of them
+a pass.
+**Re-verification:** Yes — a digest refresh at `01d5dcb5` (previous: `passed` 7/7 at `412d0e10`). No
+must-have changed verdict; the covered source set moved because `2b3cb95a` fixed W2 and added the
+three FILELIST correction notes, and `01d5dcb5` added the transition records. Everything below was
+re-run at this HEAD, not quoted from the previous round.
 
 ## Gap closure
 
-| # | Previous gap | Disposition at `412d0e10` | Evidence (re-run by me, not quoted) |
+| # | Previous gap | Disposition at `01d5dcb5` | Evidence (re-run by me, not quoted) |
 |---|---|---|---|
-| G1 | `W14-prime`'s `review` pointer named `.planning/milestones/v0.5.0-MILESTONE-CLOSE.md#7`, a section that prints the claims pair **bare** — the finding the row exists to name | **CLOSED** | `data/discharge.json:8` now `.planning/ops/GUARDRAILS-v0.6.md#1`; §1 (lines 15–188) states the condition at §1.3 line 46–53 and carries the appended 2026-11-29 note at line 184 (inside §1, before §2 at 191); `steps/profile.sh` with a real 3142-entry FILELIST → rc 0, `discharge-resolved=11/11`, `discharge-derived=18+3=21`; histogram `gate=11 review=2 none=8`; `data/expected/discharge-rules.ids` == the JSON ids (21, `diff` empty); the `_good` GUARDRAILS mirror `cmp`s identical to the source |
+| G1 | `W14-prime`'s `review` pointer named `.planning/milestones/v0.5.0-MILESTONE-CLOSE.md#7`, a section that prints the claims pair **bare** — the finding the row exists to name | **CLOSED** by `412d0e10` | `data/discharge.json:8` now `.planning/ops/GUARDRAILS-v0.6.md#1`; §1 (lines 15–188) states the condition at §1.3 line 46–53 and carries the appended 2026-11-29 note at line 184 (inside §1, before §2 at 191); `steps/profile.sh` with a real 3142-entry FILELIST → rc 0, `discharge-resolved=11/11`, `discharge-derived=18+3=21`; histogram `gate=11 review=2 none=8`; `data/expected/discharge-rules.ids` == the JSON ids (21, `diff` empty); the `_good` GUARDRAILS mirror is the byte-exact `ascii-render` of the source under the kind's one named mapping (verified byte for byte; it is *not* byte-identical, the mapping replaces each non-printable byte with `-` and `′` with `-prime`) |
 | W1 (was warning) | `profile-dependents-consulted` cannot fire and has no committed stand-in | **ACCEPTED DEBT — D1**, owned by Phase 26, reversal named | re-read `tools/check/kinds/profile-dependents.cmake:163-277`: `gate_incr(pd-rows)` at 164, `gate_incr(pd-consulted)` on all eleven refusal returns (177, 184, 211, 222, 229, 238, 245, 254, 260, 269) and on the success path (276); `records.cmake:284-287` `continue`s a non-OBJECT record **before** `hook_record`, so `pd-rows` is not incremented there either — nc == nr on every path, measured 1/1, 2/2, 3/3, 7/7 and 8/8. Not a pass: see D1 below |
+| W2 (was warning, new last round) | the `_good` copy of the W14-prime row still named `#7`, contradicting its own note; the control was green either way | **CLOSED** by `2b3cb95a` | all 21 ids equal across the two records and **every** `review`/`none` pointer identical (measured); `_good` tree with a real 162-entry FILELIST → rc 0, `discharge-resolved=11/11`, `records=6 fields=6 unknown-fields=2`; the 11 differing rows are the `gate` rows, which name the toy registry's `toy-vocab control toy-control` by design |
 
 `git show --stat 412d0e10` is three files (`data/discharge.json`, `.planning/ops/GUARDRAILS-v0.6.md`,
 its `_good` mirror); the derived set, both counts and the registry are unmoved — the appended note is
-prose inside §1 and the derivation reads §1.3's rows, not the section's text.
+prose inside §1 and the derivation reads §1.3's rows, not the section's text. `2b3cb95a` is five files:
+the one-line `_good` pointer, the three SUMMARY correction notes, and the previous report.
+`01d5dcb5` is three records (`ROADMAP.md`, `STATE.md`, `state.json`) and moves no code.
 
 ## Must-haves
 
 | # | Must-have | Mechanism | Evidence (re-run, not quoted) | Verdict |
 |---|---|---|---|---|
-| M1 | A cell whose evidence is absent reads `not-applicable: <reason>` from the closed three-word vocabulary; a blank cell is refused by name | `kinds/profile-dependents.cmake` (Q1), `data/expected/profile-applicability.ids` | scratch ledger: `not-applicable: generator-read` passes; `not-applicable: nonsense-reason` → `-- FAIL profile-dependents-not-applicable: pd-b/evidence`; bare `not-applicable` → `-empty-evidence: pd-c/evidence`; `""` → `-empty-evidence: pd-b/evidence`; `consulted=3/3` | ✓ VERIFIED |
-| M2 | A fourth word is refused by the denotation pin, and the three discharge refusals fire each by its own token | `tools/check/profile-vocab.cmake` (`VOCAB_PAIRS`), `kinds/profile-discharge.cmake` | fourth word → `-- FAIL profile-vocab-pair: core-writes` + `-count-stale: applicable-vocab (printed 4, expected 3)`; re-pointed meaning → `-- FAIL profile-vocab-denotation: core-read` + `denotation=2/3`; `gated` → `-- FAIL profile-discharge-unregistered: W18/gated`; unregistered triple → `-unregistered: W18/no-such-gate control nothing`; missing record → `-review-missing: I9/.planning/nonexistent-record.md`; no reversal → `-none-unrecorded: W11.2` | ✓ VERIFIED |
+| M1 | A cell whose evidence is absent reads `not-applicable: <reason>` from the closed three-word vocabulary; a blank cell is refused by name | `kinds/profile-dependents.cmake` (Q1), `data/expected/profile-applicability.ids` | scratch ledger: `not-applicable: generator-read` passes; `not-applicable: nonsense-reason` → `-- FAIL profile-dependents-not-applicable: pd-b/evidence`; bare `not-applicable` → `-empty-evidence: pd-c/evidence`; `""` → `-empty-evidence: pd-b/evidence`; `consulted=3/3`; vocabulary file holds exactly 3 rows | ✓ VERIFIED |
+| M2 | A fourth word is refused by the denotation pin, and the three discharge refusals fire each by its own token | `tools/check/profile-vocab.cmake` (`VOCAB_PAIRS`), `kinds/profile-discharge.cmake` | fourth word → `-- FAIL profile-vocab-pair: core-writes` + `-count-stale: applicable-vocab (printed 4, expected 3)`; re-pointed meaning → `-- FAIL profile-vocab-denotation: core-read` + `denotation=2/3`; `gated` → `-- FAIL profile-discharge-unregistered: W18/gated`; unregistered triple → `-unregistered: W18/no-such-gate control nothing`; missing record → `-review-missing: I9/.planning/nonexistent-record.md`; no reversal → `-none-unrecorded: W11.2`; `denotation=3/3` on the clean tree at this HEAD | ✓ VERIFIED |
 | M3 | The kind prints the number of rows it consulted against the row count, so an empty comparison cannot read as agreement | `hook_finish`'s `consulted=<n>/<rows>` + `-consulted` | `profile-dependents-consulted=2/2`, `3/3`, `7/7` (six refusals in the 7-row run) and `8/8` in the committed control; printed twice on purpose (pass line + STATUS on a failing run). **The refusal itself has never fired — D1, not a pass** | ✓ VERIFIED (mechanism; see D1) |
-| M4 | A FIFO planted in a scratch `data/rights/` is refused by name in under a second while the legitimate rows are still read | `sources-ledger.cmake` one classification, two limbs; `steps/sources.sh` two pass-branch selftest cases | scratch FIFO: `-- source-ledger-fifo-refused: data/rights/planted.json` + `rights-joined=9 fifo-refused=1`, `rc=0`, `real 0.47`; clean tree `fifo-refused=0` in both my gate logs and the container log; committed carrier `sources-selftest-fifo-refused: fifo-refused=1 rights-joined=2` | ✓ VERIFIED |
-| M5 | `steps=38`, `fields=155`, `unknown-fields=48` unmoved on the same pass line, and the exit token printed from files | the existing `profile` step, no new step | the exit token reproduced verbatim (below); `ls tools/check/steps/*.sh` = 38; the profile JSON holds 155 fields and 48 `unknown-default-chosen` (recomputed with python from `data/profiles/intv-2609-ntsc-family-p1.json`) | ✓ VERIFIED |
-| M6 | Every one of the 21 discharge rows names the mechanism that actually discharges its rule | `data/discharge.json` + the three resolvers | G1 closed: the two `review` rows now read `GUARDRAILS-v0.6.md#1` (condition at §1.3, note at 184) and `v0.5.0-MILESTONE-CLOSE.md#5`; the two MD-05 rows (`W21`/`W21.1`) and the three worked conversions unchanged; `discharge-resolved=11/11` on the real tree. The other 17 rows were checked for resolution only (the resolver's job) and are not claimed content-audited; `412d0e10` touches no other row (`git show`) | ✓ VERIFIED |
-| M7 | The five refusals the review recorded as accepted gaps now have committed stand-ins, and the in-step harness's cases are real | `steps/profile.sh`'s `profile_selftest_case`, `data/expected/profile-selftests.ids` | `profile-selftest=7/7` on my run and in both gate logs; each case builds a here-doc tree, mutates it, runs the step as a bounded child and requires the exact token; `vocab-good` is the liveness limb; a doctored expectation in a copied `CHECK_DIR` reddens the step (`-- FAIL profile-selftest-vocab-count-missing`, rc 1) | ✓ VERIFIED |
+| M4 | A FIFO planted in a scratch `data/rights/` is refused by name in under a second while the legitimate rows are still read | `sources-ledger.cmake` one classification, two limbs; `steps/sources.sh` two pass-branch selftest cases | scratch FIFO: `-- source-ledger-fifo-refused: data/rights/planted.json` + `rights-joined=9 fifo-refused=1`, `rc=0`, `real 0.47`; clean tree at this HEAD → `fifo-refused=0`, `rights-joined=9`, rc 0; committed carrier `sources-selftest-fifo-refused: fifo-refused=1 rights-joined=2` printed by my run, both shells' gate logs and the container log | ✓ VERIFIED |
+| M5 | `steps=38`, `fields=155`, `unknown-fields=48` unmoved on the same pass line, and the exit token printed from files | the existing `profile` step, no new step | the exit token reproduced verbatim (below); `ls tools/check/steps/*.sh` = 38; `data/expected/profile-fields.ids` = 155 and 48 fields tagged `unknown-default-chosen` (recomputed with python from `data/profiles/intv-2609-ntsc-family-p1.json`) | ✓ VERIFIED |
+| M6 | Every one of the 21 discharge rows names the mechanism that actually discharges its rule | `data/discharge.json` + the three resolvers | G1 closed: the two `review` rows now read `GUARDRAILS-v0.6.md#1` (condition at §1.3, note at 184) and `v0.5.0-MILESTONE-CLOSE.md#5`; the two MD-05 rows (`W21`/`W21.1`) and the three worked conversions unchanged; `discharge-resolved=11/11` on the real tree at this HEAD, and the `_good` mirror now carries the same pointers (W2 closed) and prints `11/11` too. The other 17 rows were checked for resolution only (the resolver's job) and are not claimed content-audited | ✓ VERIFIED |
+| M7 | The five refusals the review recorded as accepted gaps now have committed stand-ins, and the in-step harness's cases are real | `steps/profile.sh`'s `profile_selftest_case`, `data/expected/profile-selftests.ids` | `profile-selftest=7/7` on my run at this HEAD and in both shells' gate logs and the container log; each case builds a here-doc tree, mutates it, runs the step as a bounded child and requires the exact token; `vocab-good` is the liveness limb; a doctored expectation in a copied `CHECK_DIR` reddens the step (`-- FAIL profile-selftest-vocab-count-missing`, rc 1) | ✓ VERIFIED |
 
 **Score: 7/7.**
 
@@ -118,7 +126,7 @@ prose inside §1 and the derivation reads §1.3's rows, not the section's text.
 
 | # | Criterion | Verdict | Evidence |
 |---|---|---|---|
-| 1 | A row whose evidence is absent reads `not-applicable: <reason>` from a closed three-word vocabulary, and a blank cell is refused by name | ✓ | M1's four near-misses; the vocabulary file holds exactly `generator-read`, `generator-unread`, `core-read`, each with its meaning |
+| 1 | A row whose evidence is absent reads `not-applicable: <reason>` from a closed three-word vocabulary, and a blank cell is refused by name | ✓ | M1's four near-misses; `data/expected/profile-applicability.ids` holds exactly `generator-read`, `generator-unread`, `core-read`, each with its meaning |
 | 2 | A fourth word is refused by the denotation pin, and `gate`/`review`/`none` rows are each refused by their own token | ✓ | M2's six near-misses; the committed control `profile-vocab-discharge` EXPECTs `-pair`, `-denotation`, `-count-stale`, `-unregistered` (two spellings), `-review-missing`, `-none-unrecorded`, `discharge-rules-id-extra` — 8 of the 8-token cap |
 | 3 | The kind prints the rows it consulted, compared to the row count | ✓ (with D1) | `consulted=<n>/<rows>` on every run with rows; `-consulted` fires only on a disagreement and no path produces one today (D1) |
 | 4 | A planted FIFO is refused by name in under a second while legitimate rows are still read | ✓ | M4: 0.47 s, named, counted, `rights-joined=9` unmoved, and the regular-file-with-the-planted-name case proves it is a stat and not a name test |
@@ -127,8 +135,8 @@ prose inside §1 and the derivation reads §1.3's rows, not the section's text.
 ## The exit token, from files
 
 ```
-$ ROOT=$PWD CHECK_DIR=$PWD/tools/check FILELIST=<3142 tracked+untracked entries> \
-    sh tools/check/steps/profile.sh
+$ FL=$(mktemp); git -c core.quotePath=false ls-files --cached --others --exclude-standard | sort > "$FL"
+$ ROOT=$PWD CHECK_DIR=$PWD/tools/check FILELIST="$FL" sh tools/check/steps/profile.sh
 -- profile-dependents open rows=0 until=phase-26-freeze
 -- discharge-derived=18+3=21
 -- profile pass records=155 fields=155 unknown-fields=48 discharge-rows=21 discharge-resolved=11/11 \
@@ -142,11 +150,12 @@ with python at HEAD); `discharge-resolved` the registry join (11/11 gate pointer
 `data/expected/important-gates.ids` holds); `debt-sources`/`debt-rows` the named pair
 `.planning/STATE.md` + `.planning/milestones/v0.5.0-MILESTONE-AUDIT.md` (7 distinct ids:
 `F-07 M-09 R-04 T-07 T-08 T-10 T-11`); `profile-selftest` `data/expected/profile-selftests.ids`
-(7 cases, 7 passed); `applicable-vocab`/`discharge-vocab` the two `.ids` row counts; `denotation` the
-pinned-word count over the stored pin (a lost word prints `2/3`, measured, never `2/2`).
+(7 cases, 7 passed); `applicable-vocab`/`discharge-vocab` the two `.ids` row counts
+(`profile-applicability.ids` 3, `profile-discharge.ids` 3); `denotation` the pinned-word count over the
+stored pin (a lost word prints `2/3`, measured, never `2/2`).
 
-The FIFO limbs: the clean tree prints `fifo-refused=0` on `-- sources pass`; the planted value is
-reachable from a **committed artifact** — `tools/check/steps/sources.sh:946` prints
+The FIFO limbs: the clean tree at this HEAD prints `fifo-refused=0` on `-- sources pass`; the planted
+value is reachable from a **committed artifact** — `tools/check/steps/sources.sh:946` prints
 `sources-selftest-fifo-refused: fifo-refused=1 rights-joined=2`, which lands before the step's pass
 line, so my run, both shells' gate logs and the container log carry it. Not hand-only evidence.
 
@@ -202,85 +211,79 @@ through its own inventory — controls through `data/expected/controls/*.ids`, t
 
 This row stays visible in the frontmatter (`accepted_debt:`) so it survives any later status change.
 
-## New finding this round (W2) — the mirror kept the old pointer
+## W2 closed — the mirror now carries the same pointer
 
-`412d0e10` re-pointed `data/discharge.json:8` and re-rendered the `_good` **GUARDRAILS** mirror
-(`cmp` silent), but not the `_good` copy of the discharge record itself:
+The previous round found the `_good` tree's discharge record still naming the bare-pair section while
+the real record had moved. `2b3cb95a` applied exactly the one-line fix that round measured as safe:
 
 - `data/discharge.json:8` → `.planning/ops/GUARDRAILS-v0.6.md#1`
-- `tools/check/controls/_good/tree/data/discharge.json:8` → `.planning/milestones/v0.5.0-MILESTONE-CLOSE.md#7` (unchanged)
+- `tools/check/controls/_good/tree/data/discharge.json:8` → `.planning/ops/GUARDRAILS-v0.6.md#1`
 
-That file's own note (`:3`) states the contract the commit breaks: *"The review and none rows carry
-the SAME pointers as the real record, because those resolvers read prose … so the derived set, the two
-dated sections and the seven debt ids are identical in both trees."* Measured: all nine other
-`review`/`none` pointers are identical; W14-prime is the only drift.
+Measured at this HEAD, not assumed: the two records hold the same 21 ids and **every** `review`/`none`
+row carries an identical pointer (the 11 differing rows are the `gate` rows, which name the toy
+registry's `toy-vocab control toy-control` on purpose); and the `_good` tree run with a real 162-entry
+FILELIST prints `-- profile pass records=6 fields=6 unknown-fields=2 discharge-rows=21
+discharge-resolved=11/11 debt-sources=2 debt-rows=7 profile-selftest=7/7 applicable-vocab=3
+discharge-vocab=3 denotation=3/3`, rc 0. So the control is now green *and* its note is true, and the
+item-6 lesson from the previous round stands: the drift had no effect-detector, which is why it needed
+a verifier rather than a gate to catch it.
 
-It is silent, not red. The `_good` tree still prints `discharge-resolved=11/11` (my run with a real
-120-entry FILELIST for that subtree), because the v0.5.0 close is mirrored there too and its §7 carries
-a dated line — so the control now green-lights a `review` pointer at the section that prints the bare
-pair, which is precisely the defect G1 closed in the real record. This is the measured counterexample
-to open item 5's assumption that "a rotted mirror is caught by its effect": here the effect is
-invisible, because both pointers resolve.
-
-**Fix (one line, in place):** `_good/tree/data/discharge.json:8` → `.planning/ops/GUARDRAILS-v0.6.md#1`.
-Measured safe: a patched scratch copy of that tree prints `-- profile pass records=6 … discharge-rows=21
-discharge-resolved=11/11 …` (rc 0), so no EXPECT, count or registry row moves. Until it lands, treat
-the `_good` row as evidence for the resolver and not for the content standard.
-
-## Gate evidence on this HEAD (`412d0e10`)
+## Gate evidence on this HEAD (`01d5dcb5`)
 
 | Limb | Result | Evidence |
 |---|---|---|
-| `sh tools/gate.sh` (re-run by me) | rc 0, `gate: PASS steps=38/38 controls=420/420 … gates=165 lines=446 … records=155 fields=155 unknown-fields=48 discharge-rows=21 discharge-resolved=11/11 debt-sources=2 debt-rows=7 profile-selftest=7/7 applicable-vocab=3 discharge-vocab=3 denotation=3/3 … rights-joined=9 fifo-refused=0 sources-selftest=57/57 …`, **0** `^-- FAIL` lines, `gate-time total=153`, summary line 2112 bytes | `/tmp/ivs-verify25-gate-sh.log` |
-| `dash tools/gate.sh` (re-run by me, sequentially, never concurrently) | rc 0, **0** `^-- FAIL` lines, `gate-time total=225`; its `gate: PASS …` line is **byte-identical** to the `sh` one (`cmp` silent, 2112 bytes each) | `/tmp/ivs-verify25-gate-dash.log` |
-| Container gate (Ubuntu 24.04, gcc 13.3.0, cmake 3.28.3, `linux/amd64` under emulation) | `gate: PASS … steps=38/38 controls=420/420 … gates=165 lines=446 … discharge-resolved=11/11 profile-selftest=7/7 denotation=3/3 sources-selftest=57/57`, **0** `^-- FAIL`, `fifo-refused=0`, `gate-time total=713`; first line `gate-linux: x86_64, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, cmake version 3.28.3` | `build/gate-linux.log` == `/tmp/ivs-gate-linux-final-1795947151.log` (`cmp` silent, 25171 bytes), mtime 05:12 — **after** the 05:00 commit. **Read, not re-run by me**; consistency checked instead: its token set is identical to the 04:36 container run on `78a16d30` except `tracked`/`files`/`hygiene-files` 3141 → 3142, which is this untracked report entering FILELIST |
-| `sh tools/hygiene.sh --tree` | `-- hygiene pass mode=tree hygiene-files=3142 hygiene-selftest=3/3` | re-run by me |
+| `sh tools/gate.sh` (re-run by me at this HEAD) | rc 0, `gate: PASS steps=38/38 controls=420/420 … gates=165 lines=446 … records=155 fields=155 unknown-fields=48 discharge-rows=21 discharge-resolved=11/11 debt-sources=2 debt-rows=7 profile-selftest=7/7 applicable-vocab=3 discharge-vocab=3 denotation=3/3 … rights-joined=9 fifo-refused=0 sources-selftest=57/57 …`, **0** `^-- FAIL` lines, `gate-time total=202`, summary line 2112 bytes | `/tmp/ivs-verify25d2-gate-sh.log` |
+| `dash tools/gate.sh` (re-run by me at this HEAD, sequentially, never concurrently) | rc 0, **0** `^-- FAIL` lines, `gate-time total=213`; its `gate: PASS …` line is **byte-identical** to the `sh` one (`cmp` silent, 2112 bytes each) | `/tmp/ivs-verify25d2-gate-dash.log` |
+| The round's earlier host logs | both rc 0, 0 `^-- FAIL`, `gates=165 lines=446 controls=420/420`, gate lines `cmp`-silent (2112 bytes each) — but mtime 05:31:13 / 05:33:29, i.e. **~14 min older than the last code commit** `2b3cb95a` (05:47:13), so they are not the evidence above; the two `verify25d2` runs are | `/tmp/ivs-25d-sh.log`, `/tmp/ivs-25d-dash.log` |
+| Container gate (Ubuntu 24.04, gcc 13.3.0, cmake 3.28.3, `linux/amd64` under emulation) | `gate: PASS … steps=38/38 controls=420/420 … gates=165 lines=446 … discharge-resolved=11/11 profile-selftest=7/7 denotation=3/3 sources-selftest=57/57`, **0** `^-- FAIL`, `fifo-refused=0`, `gate-time total=761`; first line `gate-linux: x86_64, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, cmake version 3.28.3` | `build/gate-linux.log` == `/tmp/ivs-gate-linux-phase25-1795949227.log` (`cmp` silent, 25170 bytes), mtime **05:47:07** — 6 s **before** the last code commit `2b3cb95a` (05:47:13), so it ran on the tree that commit recorded. **Read, not re-run by me.** The only code change in that commit is the one-line `_good` pointer, which I measured independently at HEAD (`_good` tree, 162-entry FILELIST → `discharge-resolved=11/11`, rc 0); `tracked=3142` in both |
+| `sh tools/hygiene.sh --tree` | `-- hygiene pass mode=tree hygiene-files=3142 hygiene-selftest=3/3` | re-run by me at this HEAD |
 | `git diff --name-only c0eee96f..HEAD -- data/profiles/` | empty (I12, R14) | re-run |
-| `git status --porcelain` | only `?? .planning/phases/25-the-applicability-vocabulary/25-VERIFICATION.md` | re-run, after the gate and after every scratch tree was removed |
-| `git worktree list` / `git stash list` | one worktree at `412d0e10 [main]`; no stash | re-run |
+| `git status --porcelain` | empty before this report was rewritten; only `?? …/25-VERIFICATION.md` while writing it | re-run, after the gate and after every scratch tree was removed |
+| `git worktree list` / `git stash list` | one worktree at `01d5dcb5 [main]`; no stash | re-run |
 | `docker ps -a --filter name=ivs-`, `docker images --filter reference='ivs-*'`, `docker volume ls --filter name=ivs-` | all empty — the container run cleaned up after itself | re-run |
 
 Both shells' summary lines carry the same token set; the only lines that differ between two shells'
 logs are `step-time` / `gate-cpu` / `gate-time`, which `tools/gate.sh:4-6` declares are measurement
 lines and not tokens. On "0 `-- FAIL`": the string occurs on two `-- runner-selftest proof …` lines in
-each log — the harness printing the observation it is proving (a control's pass line not last, and a
-missing case caught). Both are proofs, not failures; the anchored count `^-- FAIL` is 0 in all three
-logs.
+each log (`control-pass-line-not-last: profile`, `runner-selftest-missing: st-no-such-case`) — the
+harness printing the observation it is proving. Both are proofs, not failures; the anchored count
+`^-- FAIL` is 0 in all three logs.
 
 The container run is not byte-identical to the host run: `cc=GNU` vs `AppleClang`, `core-imports=5` vs
-`7`, `archive=sha256` vs `members`, `refs-verified=0/4` vs `3/4` (A5). All four are identical in both
-container runs, so they are platform-dependent and untouched by this commit; none is in this phase's
-token set.
+`7`, `archive=sha256` vs `members`, `refs-verified=0/4` vs `3/4` (A5). All four are identical in all
+three container runs, so they are platform-dependent and untouched by any phase commit; none is in
+this phase's token set.
 
 ## Advisories
 
-**A1 — the summaries' quoted commands no longer reproduce (record defect, not edited).** MD-04
+**A1 — the summaries' quoted commands still exit 1 as written; the record now says so.** MD-04
 (`25-REVIEW-FIX.md:26`) made an absent `FILELIST` a refusal, because the `review` resolver must see the
-pointer as a FILELIST member. Measured at HEAD: `ROOT=$PWD CHECK_DIR=$PWD/tools/check sh
-tools/check/steps/profile.sh` → rc 1, `-- FAIL profile-discharge-review-missing: W14-prime/.planning/ops/GUARDRAILS-v0.6.md`
-and `… I9/.planning/milestones/v0.5.0-MILESTONE-CLOSE.md`; `cmake -DROOT=$PWD -DKIND=profile-discharge -P
-tools/check/records.cmake` → rc 1, the same two lines, `CMake Error at tools/check/lib.cmake:40`. The
-`_good`-tree command refuses the same way without a FILELIST. The numbers these blocks quote are still
-what the gate prints — the command shape is what rotted.
+pointer as a FILELIST member. Re-measured at this HEAD: `ROOT=$PWD CHECK_DIR=$PWD/tools/check sh
+tools/check/steps/profile.sh` → rc 1, `-- FAIL profile-discharge-review-missing:
+W14-prime/.planning/ops/GUARDRAILS-v0.6.md` and `… I9/.planning/milestones/v0.5.0-MILESTONE-CLOSE.md`;
+the `_good` tree without a FILELIST refuses with the same two lines. **`2b3cb95a` added a dated
+correction note to each of the three SUMMARYs**, immediately above the quoted blocks, naming `FILELIST`
+and the `ls-files` line — so this is now a corrected record, not an undisclosed defect. The numbers
+the blocks quote are still what the gate prints; only the command shape needed the disclosure.
 
-| File:line | Command as quoted | Defect |
-|---|---|---|
-| `25-01-SUMMARY.md:187` | `ROOT=$PWD CHECK_DIR=$PWD/tools/check sh tools/check/steps/profile.sh` | no `FILELIST` → rc 1 |
-| `25-01-SUMMARY.md:203` | same | no `FILELIST` → rc 1 |
-| `25-02-SUMMARY.md:127` | same, `\| tail -1` | no `FILELIST` → rc 1 |
-| `25-02-SUMMARY.md:129` | `cmake -DROOT=$PWD -DKIND=profile-discharge -P tools/check/records.cmake` | no `FILELIST` → rc 1 |
-| `25-03-SUMMARY.md:266` | `… FILELIST="$FL" …` | `$FL` is never assigned in that record → `FILELIST=` → rc 1 |
-| `25-03-SUMMARY.md:268` | `ROOT=$PWD/tools/check/controls/_good/tree …` | no `FILELIST` → rc 1 |
+| File:line | Command as quoted | Defect | Now disclosed by |
+|---|---|---|---|
+| `25-01-SUMMARY.md:195` | `ROOT=$PWD CHECK_DIR=$PWD/tools/check sh tools/check/steps/profile.sh` | no `FILELIST` → rc 1 | `:187` correction note |
+| `25-01-SUMMARY.md:211` | same | no `FILELIST` → rc 1 | `:187` |
+| `25-02-SUMMARY.md:135` | same, `\| tail -1` | no `FILELIST` → rc 1 | `:127` |
+| `25-02-SUMMARY.md:137` | `cmake -DROOT=$PWD -DKIND=profile-discharge -P tools/check/records.cmake` | no `FILELIST` → rc 1 | `:127` |
+| `25-03-SUMMARY.md:274` | `… FILELIST="$FL" …` | `$FL` is never assigned in that record → `FILELIST=` → rc 1 | `:210` |
+| `25-03-SUMMARY.md:276` | `ROOT=$PWD/tools/check/controls/_good/tree …` | no `FILELIST` → rc 1 | `:210` |
 
-**The fix** (documentation only, do not apply silently): quote the command as run, with the list the
-gate builds — e.g. `FL=$(mktemp); git -c core.quotePath=false ls-files --cached --others
---exclude-standard > "$FL"; ROOT=$PWD CHECK_DIR=$PWD/tools/check FILELIST="$FL" sh
-tools/check/steps/profile.sh` — or state `FILELIST=<the gate's filelist>` as this report does. The
-phase's own evidence is unaffected: every gate and step run passes a FILELIST.
+**The fix that would close it entirely** (documentation only, not applied by this verifier): quote the
+command as run, with the list the gate builds — e.g. `FL=$(mktemp); git -c core.quotePath=false
+ls-files --cached --others --exclude-standard > "$FL"; ROOT=$PWD CHECK_DIR=$PWD/tools/check
+FILELIST="$FL" sh tools/check/steps/profile.sh` — or state `FILELIST=<the gate's filelist>` as this
+report does. The phase's own evidence is unaffected: every gate and step run passes a FILELIST.
 
 **A2–A5** are in the frontmatter: `debt-sources=2` is a `gate_stat` of the named pair; the
 `profile-selftest` total is inventory-derived; the appended note's word "record" is looser than the two
-transcribed bare-pair lines (`25-01-SUMMARY.md:504`, `25-02-SUMMARY.md:470`); and the container run's
+transcribed bare-pair lines (`25-01-SUMMARY.md:512`, `25-02-SUMMARY.md:478`); and the container run's
 four platform tokens.
 
 ## Invariants, each from its own file
@@ -290,11 +293,11 @@ four platform tokens.
 | `steps` | 38 | `ls tools/check/steps/*.sh \| wc -l` |
 | `faults` | 238 | `cat data/expected/faults/*.ids \| grep -v '^#' \| awk 'NF' \| wc -l` |
 | `goldens` | 29 | `ls data/golden/ \| wc -l` |
-| `prefix-files` | 11 | gate summary line |
-| `rights-pinned` | 4/4 | gate summary line |
+| `prefix-files` | 11 | gate summary line (`-- pkg-install pass prefix-files=11`) |
+| `rights-pinned` | 4/4 | gate summary line (`-- files pass tracked=3142 binaries-listed=0 rights-pinned=4/4`) |
 | `handoffs` | 9 | `data/expected/handoffs.ids` |
-| `claims` / `provisional` | 29 / 28 | `data/claims.json` (29 rows, 28 `provisional`, 1 `established`) |
-| `fields` / `unknown-fields` | 155 / 48 | `data/profiles/intv-2609-ntsc-family-p1.json`, recomputed |
+| `claims` / `provisional` | 29 / 28 | `data/claims.json` (29 rows, 28 `standing: provisional`, 1 `established`) |
+| `fields` / `unknown-fields` | 155 / 48 | `data/expected/profile-fields.ids` (155); `data/profiles/intv-2609-ntsc-family-p1.json` recomputed (48 tagged `unknown-default-chosen`) |
 | `gates` / `lines` | 165 / 446 | `awk` over `data/expected/important-gates.ids` == `data/expected/important-gates-count.ids` (`gates 165`, `lines 446`) |
 | `controls` | 420 | `ls -d tools/check/controls/*/ \| grep -v _good \| wc -l` == `data/expected/controls/*.ids` (420) |
 | `sources-selftest` | 57/57 | `data/expected/sources-selftests.ids` (57) |
@@ -305,20 +308,21 @@ four platform tokens.
 Registry delta declared at plan 25-01 and carried through 25-04: `gates 162 → 165` (three new names:
 `profile-vocab`, `profile-dependents`, `profile-discharge`), `lines 439 → 446` (+7), `controls
 418 → 420` (+2, the phase cap). Inside I13's milestone end state (`gates 162→167`, `lines 439→449`,
-`controls 418→423`). `412d0e10` moves none of them.
+`controls 418→423`). No phase commit after `412d0e10` moves any of them.
 
 ## The claims condition (W14′)
 
 Every Phase 25 record prints the pair with its condition on the same line:
-`25-01-SUMMARY.md:532`, `25-02-SUMMARY.md:507`, `25-03-SUMMARY.md:352`, `25-CONTEXT.md:22`,
+`25-01-SUMMARY.md:540`, `25-02-SUMMARY.md:515`, `25-03-SUMMARY.md:360`, `25-CONTEXT.md:22`,
 `25-01-PLAN.md:278`/`:828`, `25-02-PLAN.md:218`/`:652`, `25-03-PLAN.md:186` — each
 `claims=29 provisional=28   # no phase of v0.6.0 can mint: no tag moves, no source is read, no handoff resolves`.
 Two lines print the bare pair as a **statistic inside a transcribed gate line**
-(`25-01-SUMMARY.md:504`, `25-02-SUMMARY.md:470`), which is the gate's own summary line shape, not a
+(`25-01-SUMMARY.md:512`, `25-02-SUMMARY.md:478`), which is the gate's own summary line shape, not a
 claims statement; the condition is printed separately in the same record (A4).
-With `412d0e10` the row that discharges this rule (`W14-prime`) now points at the section that states
-the condition (GUARDRAILS §1.3, note at §1 line 184) instead of at the v0.5.0 close's §7, which is the
-bare-pair finding itself.
+With `412d0e10` the row that discharges this rule (`W14-prime`) points at the section that states the
+condition (GUARDRAILS §1.3, note at §1 line 184) instead of at the v0.5.0 close's §7, which is the
+bare-pair finding itself — and since `2b3cb95a` the `_good` mirror carries that same pointer, so the
+mirror no longer undercuts the row it copies.
 
 ## Open items, with owners
 
@@ -326,45 +330,51 @@ bare-pair finding itself.
 |---|---|---|---|
 | 1 | G1 — `W14-prime`'s pointer | closed by `412d0e10` | **closed, verified** |
 | 2 | D1 — `profile-dependents-consulted` unreachable and unstood-in | Phase 26's consolidated stand-in work; reversal a doctored-hook case in `profile-selftests.ids` | **accepted debt, not a pass** |
-| 3 | W2 — the `_good` copy of the W14-prime row still names `#7`, contradicting its own note; the control is green either way | the phase that next touches the `_good` mirror (one line; measured safe) | **open — warning, new this round** |
+| 3 | W2 — the `_good` copy of the W14-prime row still named `#7` | closed by `2b3cb95a` (one line, the fix the previous round measured as safe) | **closed, verified at this HEAD** |
 | 4 | A deleted `data/expected/profile-dependents-open.ids` is not refused by name (measured: a tree with the pin removed and one clean row passes with the open state undeclared) | Phase 26 (which flips the pin to `rows 48`) | open, correctly recorded as open in `25-01-SUMMARY.md` §Open items 3 and `25-02-SUMMARY.md` §Open items 2 — **not** recorded as a pass |
 | 5 | `source-ledger-fifo-unclassified` is unregistered (confirmed: no registry row names it) | the phase that next touches the classifier | open, recorded as an I7 deviation in `25-03-SUMMARY.md` and in the `important-gates.ids` comment block |
-| 6 | The mirror-drift limb (`ascii-render <src> \| cmp - <mirror>`) is a verify, not a committed check — and W2 is the measured case where the drift has **no** effect (both pointers resolve) | the next mechanism-adding phase (R16) | open, recorded; the previous "caught by its effect" wording is now falsified for review pointers |
-| 7 | A1 — the summaries' quoted verify commands exit 1 at HEAD (absent `FILELIST`) | the phase record (doc touch) / the milestone close | advisory, exact lines and fix above, **not edited** |
+| 6 | The mirror-drift limb (`ascii-render <src> \| cmp - <mirror>`) is a verify, not a committed check — and W2 was the measured case where the drift had **no** effect (both pointers resolved) | the next mechanism-adding phase (R16) | open, recorded; W2 is the case that proves the limb is needed, and its closure was a verifier finding, not a gate |
+| 7 | A1 — the summaries' quoted verify commands exit 1 at HEAD (absent `FILELIST`) | the phase record — **partly done**: `2b3cb95a` added the correction note above each block | advisory, now a corrected record; exact lines above |
 | 8 | A2/A3/A5 — `debt-sources` is a `gate_stat`; the selftest total is inventory-derived; four container tokens are platform-dependent | Phase 26+ | advisory |
 | 9 | Container-gate obligations discharged: the Linux limb of `file(SIZE)`/`test -f` is settled by the Ubuntu run (`fifo-refused` measured there too) | — | closed |
 
 ## Honesty check
 
-- `passed` here means the seven declared must-haves are met at `412d0e10` and no human test is
+- `passed` here means the seven declared must-haves are met at `01d5dcb5` and no human test is
   outstanding. It does **not** mean every declared refusal has a stand-in: D1 is that difference,
   named with an owner and a reversal, and M3's verdict says so in its own row.
-- The one thing this round found and did not fix is W2 — a real drift introduced by the gap-closure
-  commit itself, green in every gate because both pointers resolve. It is a warning with a measured
-  one-line fix, not a pass and not a blocker.
+- This round is a **digest refresh with two findings closed**, not a new verification of new code:
+  `2b3cb95a` changed one line under `tools/` (the `_good` pointer) and three SUMMARY notes, and
+  `01d5dcb5` changed records only. Every verdict was re-derived at this HEAD anyway — the exit token,
+  the FIFO limbs, both shells' gates, the `_good` run and the invariants.
+- W2 was found by the previous round's verifier, not by a gate, because both pointers resolved. It is
+  closed now, and the lesson is recorded as open item 6 rather than absorbed: a mirror that can drift
+  without an effect needs the `ascii-render | cmp` limb to be a committed check.
 - The gap-closure commit's message ("the `_good` mirror was re-rendered from the amended source and
-  `cmp`s identical") is true of the GUARDRAILS mirror and silent about the discharge mirror — which is
-  where W2 lives.
+  `cmp`s identical") is true only under the kind's named `ascii-render` mapping — the mirror is **not**
+  byte-identical to the source (em-dashes and `′` are mapped). Verified byte for byte under the
+  mapping; the word "identical" in that message is loose, and this report states the mapping.
 - Nothing in the phase record claims a pass for an open item: items 4, 5 and 6 above are recorded as
   open in the summaries and are still open (item 4's silent pass was reproduced in the first round).
 - The review's five "accepted gaps" are genuinely closed by `4aaa305f`; the harness is falsifiable and
   its `vocab-good` case is a real liveness limb.
-- The three summaries' commands are stale at HEAD (A1): the numbers they quote are the ones the gate
-  still prints, but the commands as written now exit 1 — measured, lines listed, left unedited.
+- The three summaries' commands are stale as written (A1): the numbers they quote are the ones the
+  gate still prints, the commands as written still exit 1, and each block now carries the dated
+  correction note that says so.
 
 ## Is the phase's title claim earned?
 
 *The gate can say not-applicable and discharged-by, and cannot hang on a planted FIFO* — **yes, all
-three clauses, at `412d0e10`**: `not-applicable` is a closed, denotation-pinned vocabulary whose blank
+three clauses, at `01d5dcb5`**: `not-applicable` is a closed, denotation-pinned vocabulary whose blank
 and unknown-reason refusals fire by name; the FIFO limb is a named and counted refusal in 0.47 s with
 the legitimate rows still read and a regular file of the same name not refused; and `discharged-by` is
 a real three-word taxonomy with three named refusals and 21 rows that all resolve **to what discharges
-them** — the row that made this sentence false last round (W14-prime → the bare-pair section) now names
-the section that states its condition. The two qualifications are stated rather than absorbed: one
-refusal (`profile-dependents-consulted`) cannot fire and is accepted debt (D1), and one control-tree
-copy of the fixed row was left stale (W2).
+them** — the row that made this sentence false two rounds ago (W14-prime → the bare-pair section) now
+names the section that states its condition, in the real record and in its `_good` mirror. The one
+qualification is stated rather than absorbed: one refusal (`profile-dependents-consulted`) cannot fire
+and is accepted debt (D1).
 
 ---
 
-_Verified: 2026-11-29T10:26:04Z_
+_Verified: 2026-11-29T10:58:36Z_
 _Verifier: Claude (gsd-verifier)_
