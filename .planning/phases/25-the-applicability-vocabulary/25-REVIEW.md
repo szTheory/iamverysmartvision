@@ -154,9 +154,9 @@ segment as "a path outside the work tree".
 |---|---|
 | `Picture of the title screen` | case-sensitive `(picture\|frame\|pixel)` |
 | `per-frame-hash` | `-` is a word char, so `frame` has no boundary |
-| `file://~/private/title` | only `^/` is a path form |
-| `~/private/title` | only `^/` is a path form |
-| `C:~/title` | only `^/` is a path form |
+| `file://<home>/private/title` | only `^/` is a path form |
+| `<tilde>/private/title` | only `^/` is a path form |
+| `C:<home>/title` | only `^/` is a path form |
 
 `per-frame-hash` is the likeliest of the five in a real ledger, and `Picture`/`Frame` are ordinary
 prose capitalisations. The refusal is a stated W18.1 contract ("an observable naming a picture,
