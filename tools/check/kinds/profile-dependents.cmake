@@ -56,9 +56,32 @@
 #     partition arithmetic.
 #   profile-dependents-inert-zero: <n>                a CLOSED ledger with no inert row at all, which
 #     makes every later inert scan vacuous. Asserted only when the partition closes.
+#   profile-dependents-policy: <row>/<pointer> (shape | no such file | no such line | no refusal
+#     call | value <token>)   ONE token with FIVE shapes (plan 26-02, T-26-07), the
+#     `source-ledger-freeze-stale` precedent: a `policy-refused` row's `evidence` cell must parse as
+#     `<path>:<line> value=<token>`, the cited file must exist, the cited line must exist, the line
+#     must PERFORM a refusal (`mm_fail`/`pt_fail`/`st_fail`/`ct_fail`/`st_policy` call) and it must
+#     contain the row's value token. A row therefore cannot assert a refusal no line performs.
+#     The two guard shapes are why this is a refusal and not a crash: an unguarded `file(READ)` on an
+#     absent generator is a CMake FATAL_ERROR and an out-of-range `list(GET)` is the same by another
+#     route, so a stand-in would die instead of refusing and would prove nothing (measured).
+#   profile-dependents-inert-read: <field>/<file>:<line>   a literal occurrence of an INERT field id
+#     in one of the four generators (plan 26-02, T-26-08). This is a TRIPWIRE and not the proof: the
+#     proof is the throwaway mutation probe recorded in 26-02-SUMMARY.md, which the gate cannot
+#     afford (~42 s local, ~59x this phase's hosted line). The stated residual: a generator that
+#     reads an inert field through a PREFIX branch (`elseif(k MATCHES "^<prefix>[.]")`, the
+#     `power_on_fill` shape at cmake/IvsMemmapTable.cmake:280-289) reads it while no literal
+#     occurrence exists, so the tripwire stays silent -- and the probe is why the class is still
+#     right in that case.
+#   profile-dependents-inert-source: <basename> (missing)   one of the four generators is absent from
+#     the tree being scanned. Refused BY NAME and cached, so it fires once per file: a scan over a
+#     missing file is vacuous, and a `file(READ)` FATAL is not a refusal.
 # Stats: consulted=<n>/<rows>, the rows whose cells were examined against the rows read; then
 #   classified=<n> inert-gated=<n> inert-adjudicated=<n> policy-refused=<n> measurable=<n>
-#   deferred=<n> partition=<sum>/<rows> inert-keys=<n>.
+#   deferred=<n> partition=<sum>/<rows> inert-keys=<n> policy-rows=<ok>/<rows> inert-reads=<n>.
+#   `policy-rows` prints BESIDE `inert-keys` so a limb that checked nothing cannot read as agreement
+#   (the consulted-count idiom, applied to the policy set), and `inert-reads` prints beside
+#   `inert-keys` so a scanner that read no file cannot read as zero reads.
 #   The class figures are derived per row from `applies` + `reason` + `discharge` and printed per row
 #   as `field=<id> class=<word>`, so a row cannot state a class that contradicts its own evidence
 #   (T-26-01). The printed stat is named `inert-keys` because it counts the ledger's own inert ROWS;
@@ -400,9 +423,63 @@ function(hook_record id rec)
   endif()
   gate_incr("pd-class-${cls}")
   gate_incr(pd-classified)
+  # The inert rows are COLLECTED here, in the one place the class is derived, so the tripwire in
+  # hook_finish scans exactly the rows this hook classified inert and never a second list that could
+  # drift from them (plan 26-02).
+  if(cls STREQUAL "inert-gated" OR cls STREQUAL "inert-adjudicated")
+    get_property(pd_inert_list GLOBAL PROPERTY PD_INERT_FIELDS)
+    list(APPEND pd_inert_list "${id}")
+    set_property(GLOBAL PROPERTY PD_INERT_FIELDS "${pd_inert_list}")
+  endif()
   # The per-row print is the liveness limb a reader checks a stranger's ledger with: one line per row
   # naming the field and the word the two cells imply.
   message(STATUS "field=${id} class=${cls}")
+  # ---- the policy pointer limb (plan 26-02, T-26-07) ----
+  # Fires only on rows the derivation above called `policy-refused`, so the class and the check can
+  # never disagree about which rows owe a pointer.
+  if(cls STREQUAL "policy-refused")
+    gate_incr(pd-policy-rows)
+    string(JSON ev GET "${rec}" evidence)
+    string(STRIP "${ev}" ev)
+    if(NOT ev MATCHES "^([^:]+):([0-9]+)[ \t]+value=(.+)$")
+      gate_fail(profile-dependents-policy "${id}/${ev} (shape)")
+      gate_incr(pd-consulted)
+      return()
+    endif()
+    set(pd_path "${CMAKE_MATCH_1}")
+    set(pd_line "${CMAKE_MATCH_2}")
+    set(pd_tok "${CMAKE_MATCH_3}")
+    set(pd_ptr "${pd_path}:${pd_line}")
+    # Guarded BEFORE either read can FATAL: a stand-in that crashed would prove nothing.
+    if(NOT EXISTS "${ROOT}/${pd_path}")
+      gate_fail(profile-dependents-policy "${id}/${pd_ptr} (no such file)")
+      gate_incr(pd-consulted)
+      return()
+    endif()
+    file(READ "${ROOT}/${pd_path}" pd_txt)
+    gate_lines(pd_lines "${pd_txt}")
+    list(LENGTH pd_lines pd_nl)
+    if(pd_line LESS 1 OR pd_line GREATER pd_nl)
+      gate_fail(profile-dependents-policy "${id}/${pd_ptr} (no such line)")
+      gate_incr(pd-consulted)
+      return()
+    endif()
+    math(EXPR pd_idx "${pd_line} - 1")
+    list(GET pd_lines ${pd_idx} pd_src)
+    if(NOT pd_src MATCHES "(mm_fail|pt_fail|st_fail|ct_fail)[ \t]*\\("
+       AND NOT pd_src MATCHES "st_policy[ \t]*\\(")
+      gate_fail(profile-dependents-policy "${id}/${pd_ptr} (no refusal call)")
+      gate_incr(pd-consulted)
+      return()
+    endif()
+    string(FIND "${pd_src}" "${pd_tok}" pd_tokpos)
+    if(pd_tokpos LESS 0)
+      gate_fail(profile-dependents-policy "${id}/${pd_ptr} (value ${pd_tok})")
+      gate_incr(pd-consulted)
+      return()
+    endif()
+    gate_incr(pd-policy-ok)
+  endif()
   # The row reached its evidence cell and states something this hook can name. The increment is also
   # on every refusal path above, so this one covers the success path only (LO-05).
   gate_incr(pd-consulted)
@@ -526,4 +603,50 @@ function(hook_finish)
     gate_stat(inert-keys "not-asserted")
     message(STATUS "profile-dependents-inert-keys=not-asserted")
   endif()
+
+  # The policy pointer limb's own denominator, printed BESIDE `inert-keys`: a limb that resolved no
+  # pointer must not read as agreement, and `0/0` is the honest figure for a ledger with no
+  # policy-refused row.
+  gate_count(pd_pok pd-policy-ok)
+  gate_count(pd_prows pd-policy-rows)
+  gate_stat(policy-rows "${pd_pok}/${pd_prows}")
+  message(STATUS "profile-dependents-policy-rows=${pd_pok}/${pd_prows}")
+
+  # ---- the inert-read tripwire (plan 26-02, T-26-08) ----
+  # A TRIPWIRE, not the proof: the proof is the throwaway mutation probe in 26-02-SUMMARY.md. Each of
+  # the four generators is read ONCE and cached in a GLOBAL property (its ABSENCE cached too), and
+  # each inert row's field id is searched for LITERALLY. The residual is named in the header: a
+  # prefix-branch read leaves no literal occurrence and the tripwire stays silent.
+  get_property(pd_inert_list GLOBAL PROPERTY PD_INERT_FIELDS)
+  set(pd_reads 0)
+  if(NOT pd_inert_list STREQUAL "")
+    foreach(pd_base Memmap Psg Stic Ctrl)
+      get_property(pd_seen GLOBAL PROPERTY "PD_GEN_${pd_base}_SET")
+      if(NOT pd_seen)
+        set(pd_rel "cmake/Ivs${pd_base}Table.cmake")
+        if(EXISTS "${ROOT}/${pd_rel}")
+          file(READ "${ROOT}/${pd_rel}" pd_txt)
+        else()
+          set(pd_txt "")
+          gate_fail(profile-dependents-inert-source "Ivs${pd_base}Table.cmake (missing)")
+        endif()
+        set_property(GLOBAL PROPERTY "PD_GEN_${pd_base}" "${pd_txt}")
+        set_property(GLOBAL PROPERTY "PD_GEN_${pd_base}_SET" TRUE)
+      endif()
+      get_property(pd_txt GLOBAL PROPERTY "PD_GEN_${pd_base}")
+      foreach(pd_f IN LISTS pd_inert_list)
+        string(FIND "${pd_txt}" "${pd_f}" pd_hit)
+        if(pd_hit GREATER -1)
+          string(SUBSTRING "${pd_txt}" 0 ${pd_hit} pd_pre)
+          string(REGEX MATCHALL "\n" pd_nls "${pd_pre}")
+          list(LENGTH pd_nls pd_nnl)
+          math(EXPR pd_ln "${pd_nnl} + 1")
+          gate_fail(profile-dependents-inert-read "${pd_f}/Ivs${pd_base}Table.cmake:${pd_ln}")
+          math(EXPR pd_reads "${pd_reads} + 1")
+        endif()
+      endforeach()
+    endforeach()
+  endif()
+  gate_stat(inert-reads "${pd_reads}")
+  message(STATUS "profile-dependents-inert-reads=${pd_reads}")
 endfunction()

@@ -48,5 +48,13 @@
 #        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
 # The eleven toy registries and the ten toy count files move in the same commit, each recomputed from its own
 # tree: the toy row `toy-classify control toy-control TOOL-13` adds one gate NAME and one line per tree.
+# Plan 26-02 (TOOL-13, T-26-07/T-26-08): two `mutant` rows under the EXISTING `profile-dependents` gate
+# name move `lines` 452 -> 454 and leave `gates` at 165 -- no new name, so no new gate. Both numbers were
+# recomputed from the registry after the append with the checklist walk's command, never incremented by
+# hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-13, and the toy trees carry
+# no cmake/Ivs*Table.cmake generator for the inert tripwire to scan.
 gates 165
-lines 452
+lines 454
