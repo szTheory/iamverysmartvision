@@ -133,7 +133,7 @@ files.
 <details open>
 <summary>🚧 v0.6.0 Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
 
-- [ ] Phase 25: The Applicability Vocabulary (3 plans) — TOOL-12
+- [x] Phase 25: The Applicability Vocabulary (3 plans) — TOOL-12 — complete 2026-11-29, verified `passed` 7/7 at `2b3cb95a`
 - [ ] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13
 - [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point**
 - [ ] Phase 28: The Per-Family Sweep — **DROPPED at the opening** (D-73); TOOL-14 `Deferred`
@@ -315,6 +315,12 @@ and `-- sources-ledger pass … fifo-refused=1`
 5. `steps=38`, `fields=155` and `unknown-fields=48` are unmoved on the same pass line.
 **Tier ceiling**: none — the vocabularies are statements about this tree.
 **Cost**: 1.01 hosted cpu-s against the 5.6 ceiling.
+**Closed 2026-11-29.** Three plans, four gate names, `gates=165 lines=446 controls=420` and
+`sources-selftest=57/57`; `25-VERIFICATION.md` records 7/7 must-haves with the exit token re-derived
+from files, the FIFO limb re-measured (0.47 s, `rights-joined=9`), and one accepted debt row (D1: the
+consulted-count refusal needs a doctored-hook case). Measured charge **1.425** hosted cpu-s against
+the 1.01 line: **`reprice`** (the checkpoint line is in `STATE.md`), leaving 0.115 of headroom under
+the 5.6 ceiling for phases 26, 27 and 29 — Phase 26 prices from 1.425, not from 1.18.
 **Plans**: 3, two waves — `25-01` the two vocabularies, the kind and the two rights refusals (A7,
 an ancestor of the first ledger row); `25-02` the Q1/Q2 mechanisms with their stand-ins and liveness
 guards; `25-03` F-12's bounded reader (re-pointable to Phase 29, recorded, never silently dropped).

@@ -2,15 +2,15 @@
 gsd_state_version: "1.0"
 milestone: v0.6.0
 milestone_name: Every Unknown Measured
-status: planning
+status: executing
 last_updated: "2026-11-29T09:05:00.000Z"
 last_activity: 2026-11-29
 progress:
-  total_phases: 0
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 5
+  completed_phases: 1
+  total_plans: 3
+  completed_plans: 3
+  percent: 20
 ---
 
 # Project State
@@ -28,30 +28,12 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 25 — The Applicability Vocabulary
-Plan: 25-03 of 3 complete (F-12's bounded directory reader, its two stand-ins and the phase exit)
-Status: All three plans of phase 25 complete — the phase exit (both shells, the container gate, the
-invariant sweep) is the orchestrator's run
-Last activity: 2026-11-29 — plan 25-03 complete: `sources-selftest=57/57 rights-joined=9 fifo-refused=0`, `gates=165 lines=445`, `steps=38` and `controls=420` unmoved; the full gate and the container gate are the orchestrator's phase-exit run, not this plan's
-
-Plan 25-03 closes F-12 (W21's row): `sources-ledger.cmake`'s `data/rights/` reader now STATS BEFORE IT
-OPENS. One `file(SIZE)` pass per globbed entry (a bare stat, measured 0 on a FIFO without blocking),
-then ONE `sh -c 'test -f'` over the zero-size candidates only — so a clean tree spawns no process at
-all and a planted tree spawns exactly one. A non-regular entry is refused BY NAME
-(`-- source-ledger-fifo-refused: data/rights/<name>`) and COUNTED (`fifo-refused=<n>`, printed beside
-an unmoved `rights-joined=9`), and it never enters the readable set, so it is never opened; the
-forward limb consults the classification instead of `EXISTS` (which is TRUE for a FIFO and proved
-nothing) and the reverse limb iterates it instead of re-globbing — one glob, one stat pass, one
-classification, both limbs. Measured pre-fix: `rc=142` with **no output at all** under a 15 s bound
-(the hang is at the `file(READ)`, not the glob); post-fix: `rc=0` with the named line in under a
-second. Two committed PASS-branch stand-ins ride the existing `sources-ledger` step under a POSIX
-bound (`sleep` + `kill -TERM` with an `.armed` marker; `timeout(1)` refused — not macOS base): the
-planted FIFO (named, counted, `rights-joined` unmoved) and a REGULAR file with the same name (not
-refused at all — specificity, because the classification is a stat and not a name test).
-`sources-selftest` 55 → 57, two `mutant` rows under the existing `source-ledger-rights` name
-(`gates=165` unmoved, `lines=443 → 445`), `steps=38` and `controls=420` unmoved, and the planted
-value reaches the gate log on its own committed line because the case's ledger output is otherwise
-discarded with its temp dir. The phase mints nothing, moves no field and opens no `data/rights/` row.
+Phase: 25 — The Applicability Vocabulary — **complete and verified** (7/7 must-haves, `25-VERIFICATION.md`)
+Plan: 3 of 3 complete
+Status: Phase 25 verified `passed` at `2b3cb95a`; next is Phase 26 (Classify, and Freeze What Each Measurement Must Show)
+Last activity: 2026-11-29 — phase 25 closed: both shells `gate: PASS steps=38/38 controls=420/420 gates=165 lines=446`,
+the Ubuntu 24.04 container gate (gcc 13.3.0, cmake 3.28.3, amd64 under emulation) rc 0 with 0 `-- FAIL`, hygiene green,
+tree clean, one worktree, no stash, no `ivs-` container/volume/image
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
@@ -174,6 +156,26 @@ own start commit before any pricing sentence.
   and never enters this ledger. Charge **0.055**; cumulative against the 21 hosted cpu-s
   allowance is **4.32** (20.6 percent). The milestone's four frozen prices sum to **3.435**
   (`1.425 + 0.310 + 1.335 + 0.365`), which is the roadmap's figure and not this table's charge.
+
+- **Phase 25 — `reprice`.** Window recomputed at the phase's close commit `2b3cb95a` from
+  `.planning/ci-runs.tsv` (129 data rows): last-five medians `cpu_s` **432**, `build_s` **36**,
+  `gate_s` **144** over runs `46195293244`, `46195570451`, `46201040321`, `46201320513`,
+  `46225765697` — **no hosted run was added in this phase**, so the median half is arithmetic and
+  not a new measurement; the phase's push row lands one commit after the close rows with its word
+  re-derived there. The frozen line was **1.01**; the phase's measured addition is **1.425**:
+  two extra kind dispatches in the existing `profile` step (0.40, measured 0.24 local cpu-s), two
+  consolidated controls (0.62), the seven-case in-step `profile-selftest` harness (0.35), seven
+  registry rows (0.035) and the `profile-vocab.cmake` limb (0.02). That is **+41 percent** over
+  the line and **past** the 25 percent trigger (**1.2625**), so the word is `reprice`, not
+  `discharged-within-allowance`. Charge **1.425** against the 21 hosted cpu-s allowance (6.8
+  percent); cumulative against the 5.6 hard ceiling is **1.425 = 25.4 percent**. The milestone's
+  frozen Σ was 5.07 = 90.5 percent of the ceiling and this phase's overrun moves the projected
+  Σ to **5.485 = 98.0 percent**, so **the remaining headroom is 0.115 hosted cpu-s** and Phase 26
+  must price from 1.425 rather than from 1.18. No lever is taken yet; the pre-committed order
+  (cost scoping §4.1, L1–L6) decides if Phase 26's own checkpoint crosses. What the overrun
+  bought is named, not implied: the two controls prove every refusal the phase declares, and the
+  seven-case harness closed the five stand-in gaps the code review found that two controls'
+  eight-token EXPECT caps could not carry.
 
 ### Planning overrides recorded by the autonomous run
 
