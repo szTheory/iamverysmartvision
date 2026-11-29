@@ -670,6 +670,29 @@ deleted).
 
 ## Open Questions
 
+**Status: RESOLVED (phase 27 plans 27-01..27-04).** Each question below is settled in writing, and
+where the plan set departs from the recommendation the departure and its reason are recorded here
+rather than left implicit.
+
+- **O1** → resolved as recommended: the four `memmap.device.*.fill` fields are `measured` through the
+  probe's committed compiled table read, with the reversal printed (27-01's O1 paragraph, 27-03's
+  branch record).
+- **O2** → resolved as recommended: `device_row.fill` denotes the registry row's `undriven_fill`
+  (`memsys.h:152`), `differ=0 live=1`, reversal recorded (27-01's O2 paragraph).
+- **O3** → resolved as recommended: the canary is measured end to end at 27-01's own start commit and
+  the stale figures are corrected where they live (27-01 Task 2, the appended note).
+- **O4** → **resolved AGAINST the recommendation, deliberately.** The recommendation here was one row
+  per NAMED MEMBER (36 rows: the seven two-member predictions each gaining a second row) with the
+  pass line's `live=` counting fields all of whose members moved. The plan set takes **one row per
+  FIELD — 29 rows** — with the member column carrying the prediction's own `observable` label and
+  nothing joining on it. Reason: `live` is already computed from two substrates that cover BOTH
+  members (the variant's whole generated profile piece diffed against the base profile's, plus the
+  prediction's own named member), which is the conservative direction, and the exit token TOOL-11
+  asks for is a FIELD figure that must stay comparable to `measurable=29`; a 36-row file would make
+  the pinned file and the exit token count different things. Reversal, recorded in 27-01's O4
+  paragraph and in `data/expected/profile-live.ids`'s header: append the seven member rows, recompute
+  the count pin from the file, and move no consumer — nothing joins on the member column.
+
 1. **O1 — do the four `memmap.device.*.fill` fields count as `measured`?**
    - What we know: `ivs_mm_devices` is `static` (`memsys.c:799` generated), no accessor exists, and
      the probe must include the generated table anyway to read the other 25 fields. The probe source
