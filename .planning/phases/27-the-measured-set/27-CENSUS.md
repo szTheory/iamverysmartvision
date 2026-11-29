@@ -207,3 +207,91 @@ row is a measurement of that member and `live=1`. The reversal: the strict readi
 names a DEVICE row's fill, which is O1's member and not the registry's -- would make this field the
 `probe-member-absent` stand-in's real subject and `unmeasured`, at the cost of one field and the
 milestone's title. The frozen prediction is never edited either way (W19).
+
+## The branch taken (plan 27-03 Task 2)
+
+### The falsifier's own line, quoted
+
+```
+-- profile-dependents-prediction compared=31 differed=0
+-- profile pass records=155 fields=155 unknown-fields=48 classified=48 inert-gated=5 inert-adjudicated=1 policy-refused=13 measurable=29 deferred=0 predicted=29 partition=48/48 inert-keys=6 policy-rows=13/13 inert-reads=0 class-join=48/48 discharge-rows=21 discharge-resolved=11/11 debt-sources=2 debt-rows=7 profile-selftest=27/27 class-vocab=5 deferral-vocab=4 applicable-vocab=3 discharge-vocab=3 denotation=3/3
+```
+
+`compared=31` is 19 fields with the `-` sentinel + 8 with one dependent + 2 with two = 31 KEYS, while
+`measured` is 29 FIELDS: the two figures count different things on purpose and neither is a miscount.
+
+### The deviation branch: taken as ZERO, and the pin is unchanged
+
+`differed=0`, so `data/expected/profile-deviations.ids` stays `rows 0` and
+`.planning/phases/27-the-measured-set/27-DEVIATIONS/` does not exist -- there is nothing to append, and
+a phantom record would be a lie the pin's other direction refuses.
+
+All 29 `observed` tokens were compared to their predictions' `observable_expected` BEFORE anything was
+committed (T-27-16): **zero spelling differences and zero integer differences**, so the classification
+this plan owes never had to be made. Had a token differed in SPELLING with equal integers, that would
+have been a renderer defect fixed in `tests/profile/profile_variant_probe.c` and the census re-run --
+never a deviation; only a difference in the INTEGERS would have become an appended deviation with its
+own commit. No formatting artefact is recorded as a finding.
+
+### The pin's two directions, proved on a throwaway tree (both probes discarded)
+
+The deviation pin is only worth a figure if BOTH of its refusals fire. A scratch copy of the tree
+(`/tmp`, since removed) was run twice through `tools/check/steps/profile.sh`:
+
+```
+# probe A -- a measurement row edited to bus_count=99, the pin left at `rows 0`
+-- profile-dependents-prediction compared=31 differed=1
+-- FAIL profile-deviations-stale: differed (printed 1, expected 0)
+
+# probe B -- the row restored, the pin set to `rows 1`
+-- profile-dependents-prediction compared=31 differed=0
+-- FAIL profile-deviations-stale: differed (printed 0, expected 1)
+```
+
+So an unrecorded difference cannot ship and a recorded one cannot be a phantom, and the real tree
+prints neither line -- which is the liveness guard for both.
+
+### O1's branch, with its figure and its reversal
+
+**`measured=29 unmeasured=0`.** The four `memmap.device.*.fill` fields are measured through the probe's
+committed compiled table read of `ivs_mm_devices[i][IVS_MEMSYS_DEVICE_*].fill` (the
+`IVS_PV_DEVICE_READER` rows in `tests/profile/profile_variant_members.h`), and each of the four logs
+carries its own `live=1`. The reversal, in the words it must be read with: **`ivs_mm_devices` has no
+public accessor; the observed value is the probe's committed table read of the device row's `fill` slot.
+A reviewer who holds that only a public accessor or a behavioural bus read counts makes these four
+`unmeasured`: `measured=25 unmeasured=4`, and the milestone's title is not earned (K2).**
+
+### O2's branch, with its reversal
+
+`memmap.undriven_read` is measured through the registry row's `undriven_fill`
+(`core/src/memmap/memsys.h:152`), so its row is a measurement of that member and `live=1`. The
+reversal: the strict reading -- that `device_row.fill` names a DEVICE row's fill, which is O1's member
+and not the registry's -- would make the field `unmeasured` at the cost of one field and the title.
+
+### I14: the rows were TAKEN ONCE AND PINNED
+
+The 29 rows and 29 logs are a single observation of this tree against itself, and the measurement is
+printed, never implied: `data/expected/profile-measurements-open.ids` arms the comparison, the
+`live` pin holds one row per field, and the falsifier prints `compared=`/`differed=` on every run. The
+honest half of that: **the rows were taken once and pinned**, so a later generator or profile change can
+invalidate a row without the gate noticing -- the gate compares the row to the frozen prediction, not to
+a fresh run. Re-running the act is this record's commands; nothing here re-runs it for you.
+
+## The roots' removal, measured at this plan's exit
+
+```sh
+$ rm -rf build/dev/profile-variant/census-a build/dev/profile-variant/census-b
+$ ls -d build/dev/profile-variant/census-* 2>/dev/null | wc -l
+0
+$ rm -f build/dev/tests/ivs_pv_probe_census_a build/dev/tests/ivs_pv_probe_census_b
+$ cmake --build --preset dev
+ninja: no work to do.
+$ ls -d build/dev/profile-variant/census-* 2>/dev/null | wc -l ; ls build/dev/tests/ivs_pv_probe_census_* 2>/dev/null | wc -l
+0
+0
+```
+
+That last pair is T-27-19's live demonstration and not a claim: with both binaries deleted, a bare
+`cmake --build --preset dev` reported no work and produced neither a binary nor a root, so neither
+census chain is reachable from the default dev build. The two manifests (`fields-a.ids`, `fields-b.ids`)
+stay as cheap build-tree input; neither is a root and neither holds a generated table.
