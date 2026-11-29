@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "note": "Doctored rule-discharge rows (plan 25-02, TOOL-12, W22) for the consolidated control. Three rows are doctored, one per stored value: W11.2 is a gate row whose pointer is prose ('see the gate'), I9 is a review row pointed at the v0.5.0 close record's section 8 -- a DATED FILE with an UNDATED SECTION (measured dates=0, where section 5 has 1 and section 7 has 2), which is the trap that makes 'the file contains any date' unfalsifiable -- and ci-runs.tsv is a none row with '-' for its debt id and an empty reversal. Every other row is the toy record's, so the only findings are the three this control exists to prove, plus the inventory line its overlay removes.",
+  "note": "Doctored rule-discharge rows (plan 25-02, TOOL-12, W22; MD-06 adds a fourth) for the consolidated control. Four rows are doctored: W22.1 spells the dead long form `gated`, which proves the CLOSED-vocabulary branch by name (delete that branch and the row falls into the `none` resolver, so the token changes to profile-discharge-none-unrecorded); and, one per stored value, W11.2 is a gate row whose pointer is prose ('see the gate'), I9 is a review row pointed at the v0.5.0 close record's section 8 -- a DATED FILE with an UNDATED SECTION (measured dates=0, where section 5 has 1 and section 7 has 2), which is the trap that makes 'the file contains any date' unfalsifiable -- and ci-runs.tsv is a none row with '-' for its debt id and an empty reversal. Every other row is the toy record's, so the only findings are the three this control exists to prove, plus the inventory line its overlay removes.",
   "rules": [
     {
       "id": "W14-prime",
@@ -100,9 +100,9 @@
     },
     {
       "id": "W22.1",
-      "discharge": "gate",
+      "discharge": "gated",
       "pointer": "toy-vocab control toy-control",
-      "note": "The vocabulary is closed: a row carrying a long form is refused by name, so one spelling is the only spelling."
+      "note": "The dead long form, deliberately: this row is the stand-in for the closed-vocabulary branch (W22.1)."
     },
     {
       "id": "W22.2",
