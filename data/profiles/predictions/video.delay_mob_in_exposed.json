@@ -1,0 +1,12 @@
+{
+  "field": "video.delay_mob_in_exposed",
+  "variant_value": 1,
+  "generated_member": [
+    "ivs_stic_params.inc .video_delay_mob_in_exposed"
+  ],
+  "observable": ".video_delay_mob_in_exposed",
+  "observable_expected": "video_delay_mob_in_exposed=1",
+  "dependents": [
+    "video.vdelay.default-pinned.mob-in-exposed"
+  ]
+}

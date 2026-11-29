@@ -1,0 +1,45 @@
+# The prediction freeze (plan 26-03, TOOL-13, TOOL-11's Phase 26 half, W19/W19.1/W19.2, A9).
+# Columns: <path> <sha256>, one line per prediction file, recomputed with
+#   cmake -E sha256sum <path>        # the tool prints "<hex>  <path>", swapped to "<path> <hex>" here
+# The precedent is data/expected/source-ledger-freeze.ids (tools/check/sources-ledger.cmake's freeze
+# limb), and it is followed exactly: ONE token, `profile-predictions-stale`, with THREE shapes --
+# a pin line missing (`<path> (no pin line)`), a file missing (`<path> (missing)`) and a digest that
+# disagrees (`<path>`) -- because a reader of a log needs to know which of the three it is, and a
+# reader of the token set needs to know it is one mechanism.
+# THE DENOMINATOR IS THE LEDGER'S OWN MEASURABLE SET, never this file's line count: the required set
+# is handed in by tools/check/steps/profile.sh from the profile-dependents kind's own
+# `field=<id> class=measurable` lines. A deleted line therefore prints `n-1/n` and never `n-1/n-1`.
+# The reverse direction is `profile-predictions-extra: <path>` -- a pin line for a field the ledger
+# does not call measurable -- so this file cannot grow a row the derivation did not ask for.
+# `# freeze-commit=<sha>` is appended in a FOLLOW-UP commit (W19.1: a commit cannot name itself), and
+# appending a comment moves no pinned digest -- which is why this header can promise it.
+# One file per field, so editing one prediction moves one digest instead of re-pinning every field.
+data/profiles/predictions/bus.line_sample_lag_cpu_cycles.json 698f2c720625afebab452d4da3890357a14d2f38043dcdfae7ddc2f1d4c69026
+data/profiles/predictions/cpu.interrupt_accept_clears_intff.json 31ea0a5e86216904b966237b2f6e399976fc6dba43d997990b77838f9bc5f05d
+data/profiles/predictions/memmap.cart_span.json e7084463cc19fbf04604a451f1e245fabf68efc8237795be012227596235886d
+data/profiles/predictions/memmap.device.psg8.json 2ed71da67af811a0ce81608e1231e0fc6d7d8e3d7f0171a6438fe47fac6a29f0
+data/profiles/predictions/memmap.device.ram8.json e11e6b56c580f935fd3c5f2ac057f995b090908c67ad2d091f0a86681c7278e5
+data/profiles/predictions/memmap.device.stic14.json ddee52d94db7f6f7aaf76f6a9af9f9e8857e6f7ab25233953d1d12cffd3f6268
+data/profiles/predictions/memmap.device.stub.json 11d840c4f705d0e06604ea5c546cb2a2493a358251601be8b4c5ed8bfd543bb7
+data/profiles/predictions/memmap.undriven_read.json d398cce9b880b3bc2ceb661311c9674f14185034d8faa8875eb39beadc555d88
+data/profiles/predictions/psg.mixer.port_dir_bits.json 7398b4acb142d6a0590bd3e33f1bba0fea6d616ce7c5ce89d5b28c394b5321b8
+data/profiles/predictions/psg.noise.lfsr.json 63e4cbf906d453442719c4d54f3ba5804ef2a93ef9f44eb5f4eb8386ac3f2351
+data/profiles/predictions/psg.period_zero.noise.json a3462a956c4af932b8752ea056efc91010f79e0e31ce4520081b68b75d8d4e8f
+data/profiles/predictions/psg.write_strobe_ticks.json 50ca46c104f6df44f245bbecc1d9511b933e6ed22943b2165f56db83bbaad9ff
+data/profiles/predictions/stic.access_strobe_ticks.json 499ddefa2931f5a944f629d0c24fce343fc4aa37e546890b725ee81d4d676ea6
+data/profiles/predictions/stic.bus.count.json 2e9ab9bcc7196e6e3fd24e64943f4187cdf86bee766a7915acadc714b4469767
+data/profiles/predictions/stic.bus.fetch_offset_cpu_cycles.json f5d930b196913443a7d60859d7ce3385a21b2460bc94547aa9c725bcc592843c
+data/profiles/predictions/stic.bus.first_start_cpu_cycles.json 6dc9a239c151bf02dee7f250235b6f59c64c872fd7a363e68237b2e95fed043e
+data/profiles/predictions/stic.display_latch_cleared_each_frame.json 797edb698a57cf7bf270171012a7d40926a409fa557b8c513e65727c9bd1e947
+data/profiles/predictions/stic.frame_phase_ticks.json 6d1e7bf8ba04fb6a23e712e9d215aa9709cdb6eae335952bed8a122d58a1fcb8
+data/profiles/predictions/stic.power_on.json a56abd54dcc56228b0219184a355340c1510d77306981f0cc2a73684b0e7331b
+data/profiles/predictions/video.border_ext_strip.json 08436b352639f70ffe7e5e41ae140c244e54952f4e20814bf8a94d251371c317
+data/profiles/predictions/video.border_follows_delay.json 22ff489aa4a6fdd3c86f86885b94e14b2cea64749fd7ee26e94ae68deec260b0
+data/profiles/predictions/video.collision_border_bit.json 44a3f944fbba569ad1c400deeee1cad2f2c997ffbf557b9b428d6ac68adf0c65
+data/profiles/predictions/video.collision_display_off.json 43fe58de17f32c5148b78d194167a9fc1bb64c5aa4d821763de17cdf020b33cd
+data/profiles/predictions/video.collision_offscreen.json e0bbb9519d2515b2b441aec71170ac4c0797411f87c86a397e06d31b7c4986b7
+data/profiles/predictions/video.collision_x0_interacts.json a858389830a6df7d88cff4edce29b080b11c470cee52e1ba00f1cde0e09d8ca6
+data/profiles/predictions/video.delay_exposed_fill.json fdc7f38bbc6af8b81c87c74c9393d0a89b243701781a6f1327a7c5b1c43462e0
+data/profiles/predictions/video.delay_mob_in_exposed.json 0471526d0408f6a468f45289cd6d0073d0e501a148c3073af10bde4557697171
+data/profiles/predictions/video.mob_line_sample.json 89c69cedc18bc9bb6032f7d24952011b297278fa14b80f806021f54f5f307bec
+data/profiles/predictions/video.mob_prio_hides.json 1ab4b7ddd013832eceb15e5f16adf87e6fac111ba0b883811622cd2e95aedab4

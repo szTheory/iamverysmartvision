@@ -1,0 +1,12 @@
+{
+  "field": "psg.period_zero.noise",
+  "variant_value": 31,
+  "generated_member": [
+    "ivs_psg_params.inc .period_zero_noise"
+  ],
+  "observable": ".period_zero_noise",
+  "observable_expected": "period_zero_noise=31",
+  "dependents": [
+    "none-predicted"
+  ]
+}

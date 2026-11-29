@@ -1,0 +1,14 @@
+{
+  "field": "memmap.device.ram8",
+  "variant_value": {
+    "fill": "$00FF"
+  },
+  "generated_member": [
+    "ivs_profiles.inc ram8_record.fill"
+  ],
+  "observable": "ram8_record.fill",
+  "observable_expected": "ram8_record.fill=$00FF",
+  "dependents": [
+    "none-predicted"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "field": "stic.power_on",
+  "variant_value": {
+    "display_latch": 1
+  },
+  "generated_member": [
+    "ivs_stic_params.inc .power_on_display_latch"
+  ],
+  "observable": ".power_on_display_latch",
+  "observable_expected": "power_on_display_latch=1",
+  "dependents": [
+    "none-predicted"
+  ]
+}

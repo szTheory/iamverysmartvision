@@ -33,9 +33,15 @@
 #   a CLOSED ledger -> classified=<n> inert-gated=<n> inert-adjudicated=<n> policy-refused=<n>
 #                      measurable=<n> deferred=<n> predicted=<n> partition=<sum>/<rows>
 #                      class-join=<classified>/<unknown-fields> inert-keys=<n>
-# `predicted` is counted here from the prediction files PRESENT (a `stat` per candidate, never an
-# open -- W21) and prints 0 until plan 26-03 writes them; 26-03 replaces the carrier with the pin
-# limb's matched-digest count and adds the comparison, and the two figures must then agree.
+# `predicted` is the PIN LIMB's matched-digest count (plan 26-03), taken from
+# tools/check/profile-predictions.cmake's value line and spliced in where 26-01 inserted the token,
+# so the figure has one carrier. It is compared to this file's `predicted` token in
+# data/expected/profile-classes-count.ids, so a prediction file that stops matching its pin is a
+# finding and never a silent re-count. The same script prints the falsifier's own line
+# (`-- profile-dependents-prediction compared=<c> differed=<k>`, or the DECLARED-open line), which
+# this step passes through and does not splice: `compared`/`differed` are Phase 27's exit tokens.
+# The prediction limb is gated on the partition's closure (STATE, below), so an open ledger or an
+# unclosed partition prints `not-asserted` rather than a second consequence of one defect.
 # The two new vocabulary tokens sit BEFORE the three Phase 25 tokens (A-25-04's rule: the frozen exit
 # suffix never moves).
 # The list above is exactly what the pass line carries, in the same order. The first three tokens are
@@ -97,6 +103,7 @@ kstats=
 pstats=
 dstats=
 dline=
+: > "$tmp/measurable.ids"
 for kind in profile profile-dependents profile-discharge; do
   if [ "$kind" = profile-dependents ] && [ "$open_rows" = 0 ]; then
     # The pin declares a zero-row ledger: the kind is not dispatched. A record file that exists with
@@ -137,7 +144,13 @@ for kind in profile profile-dependents profile-discharge; do
   [ -n "$s" ] || rc=1
   case $kind in
     profile) kstats=$s ;;
-    profile-dependents) pstats=$s ;;
+    profile-dependents)
+      pstats=$s
+      # The measurable set, taken from the kind's OWN `field=<id> class=<word>` lines (plan 26-03):
+      # ONE derivation feeds the prediction pin limb, so the required set can never be a second list
+      # that drifts from the classification. Empty when the ledger has no measurable row.
+      printf '%s\n' "$out" | sed -n 's/^-- field=\(.*\) class=measurable$/\1/p' > "$tmp/measurable.ids"
+      ;;
     profile-discharge)
       dstats=$s
       # The discharge stats as a whole suffix, with the generic `records=` stripped (A-25-04):
@@ -167,43 +180,78 @@ drow=$(printf '%s\n' "$dline" | sed -n 's/.*debt-rows=\([0-9][0-9]*\).*/\1/p')
 [ "$rc" -eq 0 ] || exit 1
 
 # ---- the class segment (plan 26-01, TOOL-13) --------------------------------------------------
-# `predicted` is counted from the prediction files PRESENT: a `stat` per candidate and never an open
-# (W21), so the figure has a real carrier from this plan on and prints 0 until 26-03 writes the files.
-predicted=0
-for p in "$ROOT/data/profiles/predictions"/*.json; do
-  [ -f "$p" ] && predicted=$((predicted + 1))
-done
 nunk=$(printf '%s\n' "$kstats" | sed -n 's/.*unknown-fields=\([0-9][0-9]*\).*/\1/p')
 [ -n "$nunk" ] || rc=1
+# The three declared states, decided HERE from the kind's own figures and handed to the prediction
+# limb, so the limb never re-derives the partition it is gated on:
+#   open      the dependents pin says `rows 0` -- the kind is not dispatched, so no class counter
+#             exists and the segment says `open` rather than printing zeros nothing compared.
+#   unclosed  the ledger IS dispatched but the partition does not close: the partition refusal is the
+#             finding, and the prediction limb must not report a second consequence of it.
+#   closed    the measurable set is real and every limb below is asserted.
+csuffix=
+psum=
+prows=
+pstate=unclosed
 if [ "$open_rows" = 0 ]; then
-  # The declared-open state, named as a word exactly as `profile-selftest=0/0` names a child run: the
-  # kind is not dispatched at all, so no class counter exists and the segment says `open` rather than
-  # printing zeros that nothing compared. The two closed-only limbs are unreachable here (they need a
-  # dispatched kind) and their skip is printed by name in the branch below, which is where a ledger
-  # that IS dispatched but whose partition does not close is the finding.
-  clsseg="classified=open predicted=$predicted partition=open"
+  pstate=open
 else
   # Strip the kind's FIRST stat, `consulted=<n>/<rows>`: it is informational and has never entered
   # this exit line (LO-04), so a whole-suffix splice would silently prepend it and move the phase's
-  # exit string. The rest is spliced with `predicted=` inserted before `partition=` by ONE sed, so the
-  # kind's token order is preserved and there is one source for the class figures.
-  # `records=<n>` is records.cmake's own prefix (the discharge branch strips it the same way) and
-  # `consulted=<n>/<rows>` is the kind's FIRST stat: both are informational and have never entered
-  # this exit line, so a whole-suffix splice would silently prepend them and move the phase's exit
-  # string (LO-04).
+  # exit string. `records=<n>` is records.cmake's own prefix (the discharge branch strips it the same
+  # way), so both are stripped and the rest is spliced by ONE sed, keeping the kind's token order.
   csuffix=$(printf '%s\n' "$pstats" | sed -n 's/^records=[0-9][0-9]* consulted=[0-9][0-9]*\/[0-9][0-9]* //p')
   [ -n "$csuffix" ] || rc=1
+  psum=$(printf '%s\n' "$csuffix" | sed -n 's/.*partition=\([0-9][0-9]*\)\/[0-9][0-9]*.*/\1/p')
+  prows=$(printf '%s\n' "$csuffix" | sed -n 's/.*partition=[0-9][0-9]*\/\([0-9][0-9]*\).*/\1/p')
+  [ -n "$psum" ] || rc=1
+  [ -n "$prows" ] || rc=1
+  if [ -n "$psum" ] && [ -n "$prows" ] && [ "$psum" = "$prows" ]; then
+    pstate=closed
+  fi
+fi
+
+# ---- the prediction limb (plan 26-03, TOOL-13, TOOL-11's Phase 26 half, A9) --------------------
+# The pin limb, the content limb and the falsifier live in one script whose ONE value line carries
+# `predictions=<matched>/<n> compared=<c> differed=<k>`. `MEASURABLE` is a file of FIELD IDS (see the
+# header of tools/check/profile-predictions.cmake for why feeding the pin's path column would print
+# a green-looking `predictions=0/29`).
+predicted=0
+pout=$(cmake -DROOT="$ROOT" -DCHECK_DIR="$CHECK_DIR" -DSTATE="$pstate" \
+  -DMEASURABLE="$tmp/measurable.ids" -P "$CHECK_DIR/profile-predictions.cmake" 2>&1) || rc=1
+printf '%s\n' "$pout" | grep -v -e '^predictions='
+pline=$(printf '%s\n' "$pout" | grep -e '^predictions=' | tail -n 1)
+[ -n "$pline" ] || rc=1
+if [ "$pstate" = closed ]; then
+  predicted=$(printf '%s\n' "$pline" | sed -n 's/^predictions=\([0-9][0-9]*\)\/[0-9][0-9]*.*/\1/p')
+  [ -n "$predicted" ] || { predicted=0; rc=1; }
+  # Parsed and guarded, never spliced: `compared`/`differed` are Phase 27's exit tokens (I14).
+  pcompared=$(printf '%s\n' "$pline" | sed -n 's/.*compared=\([0-9][0-9]*\).*/\1/p')
+  [ -n "$pcompared" ] || rc=1
+  pdiffered=$(printf '%s\n' "$pline" | sed -n 's/.*differed=\([0-9][0-9]*\).*/\1/p')
+  [ -n "$pdiffered" ] || rc=1
+  # The pin's own `predicted` figure, one awk read (the shape this step already uses for the open
+  # pin's `rows`): the carrier moved from a file count to the pin limb's matched count, so the pin
+  # must carry the same figure or the two have diverged.
+  pin_pred=$(awk '!/^#/ && NF && $1 == "predicted" { print $2; exit }' \
+    "$ROOT/data/expected/profile-classes-count.ids" 2> /dev/null)
+  if [ -n "$pin_pred" ] && [ "$predicted" != "$pin_pred" ]; then
+    printf -- '-- FAIL profile-classes-count-stale: predicted (printed %s, expected %s)\n' \
+      "$predicted" "$pin_pred"
+    rc=1
+  fi
+fi
+
+if [ "$pstate" = open ]; then
+  clsseg="classified=open predicted=$predicted partition=open"
+else
   clsseg=$(printf '%s\n' "$csuffix" | sed "s/ partition=/ predicted=$predicted partition=/")
   # The join: two counters from TWO files (the ledger's classification and the profile record's own
   # unknown-tag count), so the denominator has a different source from the numerator. Asserted only
   # when the partition closed; otherwise the skip is printed by name.
   ncls=$(printf '%s\n' "$clsseg" | sed -n 's/^classified=\([0-9][0-9]*\).*/\1/p')
   [ -n "$ncls" ] || rc=1
-  psum=$(printf '%s\n' "$clsseg" | sed -n 's/.*partition=\([0-9][0-9]*\)\/[0-9][0-9]*.*/\1/p')
-  prows=$(printf '%s\n' "$clsseg" | sed -n 's/.*partition=[0-9][0-9]*\/\([0-9][0-9]*\).*/\1/p')
-  [ -n "$psum" ] || rc=1
-  [ -n "$prows" ] || rc=1
-  if [ -n "$ncls" ] && [ -n "$psum" ] && [ -n "$prows" ] && [ "$psum" = "$prows" ]; then
+  if [ "$pstate" = closed ] && [ -n "$ncls" ]; then
     if [ -n "$nunk" ] && [ "$ncls" != "$nunk" ]; then
       printf -- '-- FAIL profile-dependents-class-unjoined: %s/%s\n' "$ncls" "$nunk"
       rc=1

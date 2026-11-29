@@ -25,9 +25,12 @@
 # video.mob_line_sample). The floor is pinned at the id count, 12 -- the smaller of the two figures
 # that can be defended as a lower bound on `measurable`. Recompute the id figure with
 #   awk '!/^#/ && NF' data/expected/tests/video.ids | grep -c 'default-pinned'   -> 13
-# `predicted` is CARRIED and NOT COMPARED by plan 26-01: plan 26-03 adds the comparison in the same
-# commit as the prediction files it counts, so a reader of this file is never left assuming the token
-# is live.
+# `predicted` was CARRIED and NOT COMPARED by plan 26-01, whose header promised plan 26-03 would add
+# the comparison in the same commit as the prediction files it counts. Plan 26-03 did: the figure is
+# now the prediction pin limb's matched-digest count (`predictions=<matched>/<n>`), it must equal
+# `measurable` by construction (one prediction file per measurable field), and
+# tools/check/steps/profile.sh refuses a disagreement with this token as
+# profile-classes-count-stale: predicted (printed <p>, expected <e>).
 rows 48
 classified 48
 inert-gated 5
@@ -35,5 +38,5 @@ inert-adjudicated 1
 policy-refused 13
 measurable 29
 deferred 0
-predicted 0
+predicted 29
 measurable-floor 12

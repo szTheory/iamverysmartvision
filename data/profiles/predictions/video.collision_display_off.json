@@ -1,0 +1,12 @@
+{
+  "field": "video.collision_display_off",
+  "variant_value": 1,
+  "generated_member": [
+    "ivs_stic_params.inc .video_collision_display_off"
+  ],
+  "observable": ".video_collision_display_off",
+  "observable_expected": "video_collision_display_off=1",
+  "dependents": [
+    "video.collision.default-pinned.display-off"
+  ]
+}
