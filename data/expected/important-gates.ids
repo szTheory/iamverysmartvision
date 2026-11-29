@@ -979,3 +979,15 @@ profile-discharge control profile-vocab-discharge TOOL-12
 # Appended at the END so the controls whose EXPECT names an absolute line number keep their line numbers.
 source-ledger-rights mutant sources-ledger-fifo-refused TOOL-12
 source-ledger-rights mutant sources-ledger-fifo-regular-not-refused TOOL-12
+# Plan 25-04 (TOOL-12, the 25-REVIEW-FIX.md accepted-gap follow-up): ONE `mutant` row under the EXISTING
+# `profile-dependents` gate name -- no new name, the same mechanism owner. It registers the new inventory
+# data/expected/profile-selftests.ids, which is the in-step harness steps/profile.sh gained so the five
+# refusal branches the phase-25 code review recorded as accepted gaps (they did not fit the two control
+# directories' eight-token EXPECT cap, and a third directory is refused by the phase cap) have a committed
+# must-fail id. The row names the one case NO control directory could carry -- `dependents-open-stale`
+# fires on the `rows 0` branch, which suppresses the kind, so it cannot share a control with the kind's own
+# tokens -- and the inventory it resolves through holds the other four as well. `lines` moves, `gates` does
+# not, and no toy registry or toy count file moves: the toy row already covers TOOL-12 and no toy row names
+# a profile selftest case. Appended at the END so the controls whose EXPECT names an absolute line number
+# keep their line numbers.
+profile-dependents mutant dependents-open-stale TOOL-12
