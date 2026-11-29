@@ -36,6 +36,15 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
   prefix-files=11 rights-pinned=4/4 handoffs=9`, and one sentence stating
   `measured=<n> of 48` — saying plainly when the milestone's title was not earned.
 
+  **Appended 2026-11-30 (plan 29-03 close, EV-10; the integration check's W-4):** the phrase "the 31
+  records rows" above is **underivable and therefore a defect to correct, not to quote**. Measured at
+  the closing tree, `STATE.md`'s Deferred Items table holds **62** data rows; **16** read `the next
+  milestone's records pass` (the rows this close re-books), and **3** were taken during the milestone
+  (F-12, `M-04`, the stale window). No file derives 31. The close therefore prints the predicate's own
+  output — `debt-cells=16` — rather than the quoted 31, and the criterion is discharged as *every row
+  the predicate names carries a milestone and a reason*, which is checkable. The token `debt-rows=7`
+  keeps its separate gate meaning (the distinct debt ids named by the `none`-discharge ledger rows).
+
   **Appended 2026-11-30 (plan 29-02, EV-10):** the equality clause above is **superseded by
   measurement**. `deferred-named=<m>` was required to equal Phase 26's `deferred` count, which is
   `0` by construction — a token that must equal a constant cannot fail (W19, `PLAN-LESSONS` 20). The

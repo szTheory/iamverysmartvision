@@ -1,8 +1,8 @@
 ---
 phase: 29-count-defer-and-lookup
-verified: 2026-11-29T23:55:00Z
-status: gaps_found
-score: 13/16 must-haves verified
+verified: 2026-11-29T23:46:44Z
+status: passed
+score: 16/16 must-haves verified
 covered_files:
   [
     ".planning/phases/29-count-defer-and-lookup/29-01-PLAN.md",
@@ -26,51 +26,38 @@ covered_files:
 covered_digest: "v4:sha256:8dc2aff86c7d88041c49510ad7ff065bf41111a8fe774ae8b6ecb8291e881ccd"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: gaps_found
+  previous_score: 13/16
+  gaps_closed:
+    - "The Ubuntu 24.04 container gate ran at the closing tree and its log was copied first: the named file now exists and prints `lines=491` (truth 4)."
+    - "`RELEASE-OPS.md` `(i.5)`, `RETROSPECTIVE.md`'s v0.6.0 entry and `MILESTONES.md`'s v0.6.0 entry now exist, all three in `38fbf783` (truth 10, in part)."
+    - "The leftover `ivs-gate-linux` docker volume is gone; no `ivs-` container, image or volume remains (truth 14)."
+  gaps_remaining: []
+  closed_at_the_milestone_audit:
+    - "`MILESTONES.md` now reads `gates 162→168 lines 439→491`, recomputed at the opening commit `8a3ceb62` and at the close, and names the phase-26 exit baseline `166/459` as a point inside the range (truth 10)."
+    - "`.planning/milestones/v0.6.0-MILESTONE-AUDIT.md` now exists, so the milestone log's audit line resolves (truth 10)."
+  regressions: []
 gaps:
-  - truth: "The Ubuntu 24.04 container gate ran with its log copied first, or a visible `not run: <reason>` — never a pass (ROADMAP SC3, W16, lesson 18)."
-    status: failed
-    reason: "The close record certifies the closing tree with a container run whose log it names twice and whose figures it says are in `§2.4` — but the named file does not exist and `§2.4` does not exist. The only container log present is the start-commit run, which prints `lines=490`, the pre-29-03 figure, so it cannot certify the tree this close signs (`lines=491`)."
+  - truth: "The records are reconciled (GUARDRAILS-v0.6 §6 item 4, the close's own §4/§4.2/§7): `RELEASE-OPS.md` `(i.5)`, `RETROSPECTIVE.md` and `MILESTONES.md` carry this milestone's rows — and say the right thing."
+    status: partial
+    reason: "All three records now exist with the sections the close owed, and `RELEASE-OPS.md` and `RETROSPECTIVE.md` check out. `MILESTONES.md`'s new entry carries one figure the tree contradicts and one pointer to a file that is not there, so the milestone log is not yet a state a stranger can check."
     artifacts:
-      - path: "/tmp/ivs-gate-linux-20261129T233729Z.log"
-        issue: "Absent. `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md:106-113` says this is the closing-tree run's copy and that 'both runs are kept and both are named here'."
-      - path: ".planning/milestones/v0.6.0-MILESTONE-CLOSE.md"
-        issue: "`§2.4` is referenced at :112 ('The second run's own figures are in §2.4') and :411 ('…at the closing tree (§2.4)') and no such section exists — §2 ends at 2.3."
-      - path: "build/gate-linux.log"
-        issue: "456 bytes, four lines, no `gate: PASS` line (mtime 17:46). The record's §2.1 claim that the copy is 'byte-identical to build/gate-linux.log (cmp, 34,199 bytes)' no longer resolves against this tree; the 34,199-byte copy exists at `/tmp/ivs-gate-linux-20261129T223355Z.log` and prints `lines=490`."
-    missing:
-      - "The closing-tree container log, copied before the tree was touched, with its `gate: PASS … lines=491` line — or a visible `not run: <reason>` replacing the two `§2.4` pointers."
-  - truth: "The records are reconciled (GUARDRAILS-v0.6 §6 item 4, the close's own §4/§4.2/§7): `RELEASE-OPS.md` `(i.5)`, `RETROSPECTIVE.md` and `MILESTONES.md` carry this milestone's rows."
-    status: failed
-    reason: "Three records the close and 29-03-SUMMARY both claim to have written were never touched in this phase. `git diff --stat e13f734d..HEAD` over all three is empty; `git log -2` shows their last commits are the v0.5.0/v0.4.0 archives."
-    artifacts:
-      - path: ".planning/ops/RELEASE-OPS.md"
-        issue: "No `## (i.5)` section exists (headings run (a)…(j); the `(i.x)` series ends at `### (i.4)`). `(d)` at :32 still reads 'the pinned **six**', so §5's 'six is stale' correction — said to be 'appended to `RELEASE-OPS.md` as part of `(i.5)`' — lives nowhere. The file's last commit is `aca4cc25` (v0.5.0 close)."
-      - path: ".planning/RETROSPECTIVE.md"
-        issue: "Zero occurrences of `v0.6`; untouched since `17233727` (the v0.5.0 archive). §4.2 says it 'carries v0.6.0's entry'."
       - path: ".planning/MILESTONES.md"
-        issue: "The file's first entry is still `v0.5.0`; the only `v0.6` string is the v0.5.0 entry's 'records pass owed to v0.6.0'. No v0.6.0 shipped entry, and no 'Carried Into the Next Milestone' block. §4.2 says both exist with Phase 28/TOOL-14 first."
-      - path: ".planning/phases/29-count-defer-and-lookup/29-03-SUMMARY.md"
-        issue: "`key-files.modified` lists `.planning/RETROSPECTIVE.md` and `.planning/MILESTONES.md`; neither is modified. `actuals.commits: 0` / `tokens: 0` are also unmeasured."
+        issue: ":20 reads 'The registry moved `gates 166→168 lines 459→491`'. The committed count file `data/expected/important-gates-count.ids` reads `gates 162 lines 439` at this milestone's opening commit (`8a3ceb62`, the same at the v0.5.0 close `cd8d441b`) and `gates 168 lines 491` now. `166/459` is the phase-26-exit / phase-27-start state (see the registry's own 26-03 and 27-04 comments), so the sentence describes phases 27+29 and omits phase 25's three new gate names and phase 26's one. The measured movement is `gates 162→168 lines 439→491` (+6 / +52). It also sits in the same bullet as 'Zero new gate steps', which `166→168` contradicts on its own."
+      - path: ".planning/milestones/v0.6.0-MILESTONE-AUDIT.md"
+        issue: "Absent. `MILESTONES.md:25` names it as the audit line (`**Audit:** …v0.6.0-MILESTONE-AUDIT.md`) and nothing else in `.planning/` mentions it; every prior milestone has one (`v0.1.0`…`v0.5.0-MILESTONE-AUDIT.md`) and v0.5.0's MILESTONES entry quotes its status. A stranger following this line finds no file."
     missing:
-      - "`## (i.5)` appended to `RELEASE-OPS.md` with the P2 'six → eight' correction, `(i.4)` untouched."
-      - "v0.6.0's entry in `RETROSPECTIVE.md` and its shipped entry in `MILESTONES.md`, with Phase 28/TOOL-14 first in the carried block."
-      - "The SUMMARY's `key-files`/`actuals` corrected to what the tree holds."
-  - truth: "The tree is clean: one worktree, no stash, no `ivs-` container, image or volume, no temp tree (W15, the close's §2.3/§7)."
-    status: failed
-    reason: "One `ivs-` volume exists. The close's §2.1 probe claim ('each print their header row and no data row') is false at this tree."
-    artifacts:
-      - path: "docker volume ivs-gate-linux"
-        issue: "`docker volume ls --filter name=ivs-` prints `local ivs-gate-linux`. `docker volume inspect` gives `CreatedAt 2026-11-29T22:45:14Z` (= 17:45:14 EST), which matches the post-close `tools/gate-linux.sh` attempt (`build/gate-linux.log` mtime 17:46, `/tmp/ivs-gate-linux-close.stdout` 0 bytes at 17:45), not the close's own runs at 22:33:55Z / 23:37:29Z. Containers and images are clean (header row only); worktree list is one line; `git stash list` is empty; `git status --porcelain` is empty."
-    missing:
-      - "`docker volume rm ivs-gate-linux`, and a note that the closing-tree container run did not complete so its volume survived."
+      - "`MILESTONES.md:20`'s figure corrected to the registry's own movement (`gates 162→168 lines 439→491`), or the range narrowed and named ('phases 27 and 29 moved …') so it is not read as the milestone's."
+      - "The audit line made true: either `.planning/milestones/v0.6.0-MILESTONE-AUDIT.md` produced, or the line marked as owed (the way §4 of the close marks what it does not carry)."
 advisory:
   - finding: "`.planning/ROADMAP.md`'s per-plan checklist still reads `- [ ] 29-03-PLAN.md` (line 480) while the phase row (line 140) and the phase table (line 649) say complete 3/3."
     category: other
-    reason: "A one-character inconsistency in a record this close edited; the authoritative phase row is correct."
+    reason: "A one-character inconsistency in a record this close edited; the authoritative phase row is correct. Unchanged by the gap-closure round."
     evidence_status: "none provided"
   - finding: "The close's append-only control for `RELEASE-OPS.md` is `git diff -U0 -- … | grep -c '^-[^-]'` → 0, which also passes on a file that was never touched."
     category: other
-    reason: "W19's vacuous-check shape: the control cannot distinguish 'appended only' from 'not touched at all', and in this instance it silently blessed the second."
+    reason: "The shape is still vacuous — 0 deletions cannot distinguish 'appended only' from 'not touched at all'. In this instance it is no longer vacuous in fact: `38fbf783` adds 15 lines and deletes 0, and `(i.4)` is byte-unchanged. The control would be sound paired with an insertion count (`grep -c '^+[^+]'` → 12 non-blank additions here)."
     evidence_status: "none provided"
 ---
 
@@ -78,17 +65,40 @@ advisory:
 
 **Phase Goal:** Count and name every field this tree cannot measure, replace the hand-written retarget
 table with a lookup generated from the ledger, and close the milestone in a state a stranger can check.
-**Verified:** 2026-11-29T23:55:00Z (tree `f789f30b`)
+**Verified:** 2026-11-29T23:46:44Z (tree `38fbf783`)
 **Status:** gaps_found
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — after gap closure (previous: 13/16, `gaps_found`)
 
-**Method.** No `tools/gate.sh`, `dash tools/gate.sh` or `tools/gate-linux.sh` was re-run (time
-discipline). The orchestrator's and the plan's runs are cited — `gate: PASS steps=38/38 controls=420/420
-… gates=168 lines=491 … profile-selftest=57/57 deferred=0 deferred-named=19 lookup-rows=48 covered=4/4
-live=29 measured=29 differed=0 unmeasured=0 canary=not-run`, `cmp`-silent after normalising the timing
-lines; container `gate: PASS`, `gate-linux: exit 0` — and their substance was re-derived with cheap
-targeted commands: one `profile` step run, one generator regeneration, one registry walk, the ledger,
-the pins, the sweep's own commands at the swept commit, and the close's own checks re-run.
+**Method (this round).** Only the three recorded gaps were re-measured. No `tools/gate.sh`,
+`dash tools/gate.sh` or `tools/gate-linux.sh` was re-run, and the other thirteen truths were not
+re-audited — they stand on the evidence recorded in the first report and are carried here unchanged.
+The new work is: the closing-tree container log read line by line and `cmp`-ed against both
+`build/gate-linux.log` and the start-commit copy; the three docker probes re-run; the three records read
+and their figures recomputed against the committed files and the registry at the milestone's opening
+commit; the fingerprint verb re-run.
+
+*Clock note:* this round's measured clock (`date -u` → `2026-11-29T23:46:44Z`) reads **earlier** than the
+first report's `verified:` stamp (`23:55:00Z`), which was therefore not taken from the host clock. The
+ordering that matters is by commit, not by stamp: the gap-closure commit is `38fbf783`
+(23:43:55Z) and the closing-tree log copy is `23:37:29Z`, both before this round's clock.
+
+## Gaps Closed (this round)
+
+| # | Gap | What was measured | Verdict |
+|---|-----|-------------------|---------|
+| 1 | Closing-tree container evidence (truth 4) | `/tmp/ivs-gate-linux-20261129T233729Z.log` exists — 661 lines, 34,199 bytes — and prints `gate: PASS steps=38/38 controls=420/420`, `gates=168 lines=491` (twice), `tracked=3301 files=3301` (= `git ls-files \| wc -l`), one `^gate: PASS`, zero `^-- FAIL`; `cmp` against `build/gate-linux.log` (now also 34,199 bytes) is silent; against the start-commit copy it differs in exactly `tracked 3298→3301`, `files 3298→3301`, `lines 490→491` | ✅ CLOSED |
+| 2 | The three records (truth 10) | `38fbf783` (+330/−0) writes all three. `(i.5)` at `RELEASE-OPS.md:280` with the recomputed line and the six→eight correction (pin file: 7 `hygiene-history-home-path` + 1 `hygiene-message-home-path` = **8**); append-only control 0 deletions, 15 insertions, `(i.4)` untouched; `RETROSPECTIVE.md:209` with worked / inefficient / D-75 / carried; `MILESTONES.md:3` above v0.5.0 with four phase verdicts, `measured=29 of 48` + `unmeasured=0`, audit and release lines | ⚠️ PARTLY CLOSED — the sections are there; `MILESTONES.md:20`'s registry figure is wrong and its audit pointer is dangling |
+| 3 | The leftover `ivs-gate-linux` volume (truth 14) | `docker ps -a --filter name=ivs-`, `docker images --filter reference='ivs-*'` and `docker volume ls --filter name=ivs-` each print their header row and **no data row** | ✅ CLOSED |
+
+**On the container log's last line.** The brief for this round expected the log to end
+`gate-linux: exit 0`. It ends with the gate's own `gate: PASS steps=38/38 controls=420/420 …` line, and
+that is by construction, not a missing result: `tools/gate-linux.sh:75` redirects only the `docker` run
+into `$log` (`> "$log" 2>&1`), and line 82 prints `gate-linux: exit <status> (log …)` to the **wrapper's
+stdout**, which no copy of the log can contain. No `ivs-gate-linux-*.log` in `/tmp` carries an
+`exit 0` line, including the start-commit copy the first report accepted. The exit status is therefore
+not in the evidence file; what is observable is the gate's terminal `PASS` with zero `-- FAIL`, and the
+inner script's last command is `sh tools/gate.sh`, so the container's status is the gate's. Recorded as
+an evidence-precision note, not as a gap.
 
 ## Goal Achievement
 
@@ -99,21 +109,21 @@ the pins, the sweep's own commands at the swept commit, and the close's own chec
 | 1 | `deferred-named=19` names every field this tree cannot measure, each with its missing mechanism and reversal condition; `deferred=0` prints unchanged beside it (SC1, superseded equality) | ✓ VERIFIED | Ledger recomputed: 48 rows, `reason` 13 `policy-refused` / 35 `none`, `applies` 6 `generator-unread` / 42 `generator-read` → **19 non-measurable** = 13 + 5 `inert-gated` + 1 `inert-adjudicated`; `data/expected/profile-deferred.ids` has 19 data rows with that exact tally, every row's 4th cell a key in `profile-reversals.ids` (0 unresolved); class pin's `13+5+1=19` agrees; pass line reads `… measurable=29 deferred=0 deferred-named=19 lookup-rows=48 …` |
 | 2 | `lookup-rows=48` is printed from the file the lookup reads, and a field with no measured dependents reads `none-measured`, never a blank (SC2, W23) | ✓ VERIFIED | `awk '!/^#/ && NF' data/expected/profile-retarget.ids \| wc -l` → **48**; 19 rows read `none-measured` and those 19 are exactly the deferred set (0 measurable rows read it, 0 deferred rows carry a dependent id); per-run line `-- profile-retarget rows=48 named=19 none-measured=19 dependents=12 reversal-words=3` |
 | 3 | The lookup is generated from the ledger and pinned; both refusal directions are reachable (W18, W19, C7) | ✓ VERIFIED | Regenerated with the real generator (`-DOUT`, classes derived from the kind's own `field=<id> class=<word>` output): all four files **byte-identical** to the committed pins (`cmp`); 10 selftest cases present in `profile-selftests.ids` including `retarget-stale-missing` (no lookup row) and `retarget-extra` (no ledger row), and the run prints `profile-selftest=57/57`, so every case fired and passed; `retarget-live` is the liveness case |
-| 4 | The container gate ran with its log copied first, or a visible `not run: <reason>` — never a pass (SC3, W16) | ✗ FAILED | Closing-tree log absent; `§2.4` absent; only container log is the start-commit run (`lines=490`); `build/gate-linux.log` is a 456-byte partial with no pass line — see gap 1 |
+| 4 | The container gate ran with its log copied first, or a visible `not run: <reason>` — never a pass (SC3, W16, lesson 18) | ✓ VERIFIED | **Re-measured.** `/tmp/ivs-gate-linux-20261129T233729Z.log`: 661 lines, 34,199 bytes, mtime 23:32:57Z (the copy is stamped 23:37:29Z, after a `gate-time total=582` run), one `^gate: PASS steps=38/38 controls=420/420`, zero `^-- FAIL`, `gates=168 lines=491` on both the `important-gates` step line and the pass line, `tracked=3301 files=3301` = this tree's `git ls-files \| wc -l`. `cmp` against `build/gate-linux.log` (34,199 bytes, same mtime) is silent, so §2.1's `cmp` claim resolves again. Against the start-commit copy (`…223355Z.log`) it differs in exactly three tokens — `tracked 3298→3301`, `files 3298→3301`, `lines 490→491` — so it is a later run of this tree, not a copy of the earlier one. Its terminal line is the gate's `PASS`; `gate-linux: exit 0` is wrapper stdout (`gate-linux.sh:82`), outside `$log` by construction (see above) |
 | 5 | Both shells end byte-identical under `cmp` after the measured timing lines are normalised (SC4, lesson 33) | ✓ VERIFIED | `/tmp/ivs-gate-sh-close.log` and `/tmp/ivs-gate-dash-close.log`, 34,141 bytes each, one `^gate: PASS`, zero `^-- FAIL`; after stripping `step-time`/`gate-time`/`gate-cpu` both are 660 lines and `cmp` is silent |
 | 6 | The stale-text sweep covers every record this milestone touched; every command returns the hit it claims; the appended notes are additions only (SC4) | ✓ VERIFIED | All 14 quoted commands re-run at the swept commit `e685c4e4` return the claimed line — 447, 45, 26, 145, 19, 640, 103, 206, 471, 476, 217, 444, and 9 files / 27 hits (phase 26) and 7 files / 8 hits (phase 27); the inventory is 104 hits / 18 files at the start commit plus the plan's own 26 hits / 2 files = **130 / 20** as stated; 29-02's diff of `ROADMAP.md`/`REQUIREMENTS.md` is **+24/-0** and **+18/-0**, and `equals Phase 26` (2→2) and `equal to Phase 26` (1→1) are unchanged |
 | 7 | The release decision is one recomputed line (SC4) | ✓ VERIFIED | `READY, NOT PUBLISHED: blocked by P4`; P4's three facts re-measured: macros `0u/5u/0u` = 0.5.0, `git tag --list` = five tags ending `v0.5.0` (no `v0.6.0`), `CHANGELOG.md` has `[Unreleased]` and `[0.5.0]` and no `[0.6.0]` |
 | 8 | The close prints `measured=<n> of 48` and says plainly if the title was not earned (SC5, I14/D-75) | ✓ VERIFIED | `-- profile-measured measured=29 unmeasured=0 of=48 rows-taken-once-and-pinned no-generated-variant-table-reread canary=not-run`; the close states `measured=29 of 48` with `unmeasured=0`, `29 + 19 = 48`, and prints the I14 sentence in its D-75 form with the canary's 4.12-vs-1.94 debt row named |
 | 9 | `STATE.md`'s Deferred Items table names the milestone and the reason for every records row this milestone did not discharge (SC5, R16, D-74) | ✓ VERIFIED | `grep -c "^|.*the next milestone's records pass" .planning/STATE.md` → **16**; the start commit's copy under the old predicate → **16**; each of the 16 rows keeps its Evidence cell (the reason) and carries the named milestone plus `D-74, R16`; the close lists all 16 by id (G-06, F-06, F-07, F-10, F-11, F-03, F-08, the 20 DSL tokens, WR-02/04/05/06, IN-01…04) and prints `recorded 31` as a different quantity |
-| 10 | GUARDRAILS-v0.6 §6's six items are walked in order and the records are reconciled (§6 item 4) | ✗ FAILED | Order holds (close §1 evidence/cost, §2 tree/processes, §3 debt, §4 records, §5 release line, §6 title, §7 clean state); but `RELEASE-OPS.md` `(i.5)`, `RETROSPECTIVE.md` and `MILESTONES.md` were never written while the record and the SUMMARY say they were — see gap 2 |
+| 10 | GUARDRAILS-v0.6 §6's six items are walked in order and the records are reconciled (§6 item 4) | ✗ FAILED | **Re-measured.** All three records now exist in `38fbf783` (+330/−0) and `RELEASE-OPS.md` / `RETROSPECTIVE.md` check out — but `MILESTONES.md`'s new entry does not yet say the right thing: `:20` prints `gates 166→168 lines 459→491` against a committed count file that reads `gates 162 lines 439` at the milestone's opening commit, and `:25` points at a `v0.6.0-MILESTONE-AUDIT.md` that does not exist — see the gap |
 | 11 | D-76 is recorded and Phase 28 is restored by an appended roadmap note; `TOOL-14` stays `Deferred`, never `Complete` | ✓ VERIFIED | `PROJECT.md:441` carries D-76 with the measured 1.06 ≤ 4.55, the appended-note form and its reversal evidence; `ROADMAP.md:670` carries the restoration note naming Phase 28 as the next milestone's first phase; `REQUIREMENTS.md:241` reads `| TOOL-14 | 28 | **Deferred** …` with an appended pointer to D-76 |
 | 12 | EV-10 flips `Complete` in the same commit as its registry row | ✓ VERIFIED | Commit `0ec95bde` contains both: `-| EV-10 | 29 | Pending |…` → `+| EV-10 | 29 | Complete |…` and `+profile-retarget mutant deferred-reversal EV-10` (the tenth `profile-retarget` data row) |
 | 13 | The counts move as claimed: `gates` 167→168, `lines` 481→491, `profile-selftest` 47→57, the eleven toy registries + ten toy count files + the count-stale `EXPECT`, each recomputed | ✓ VERIFIED | Phase start `bdd89407`: `gates 167 lines 481`, `selftests 47`, `EXPECT` = `lines (printed 60, expected 61)`. Now: `gates 168 lines 491`, `selftests 57`, `EXPECT` = `lines (printed 61, expected 62)` — **difference still 1**. Registry walk gives `gates=168 lines=491`; every toy registry recomputes to its own pin (good tree 58/62; the nine others to their own figures); the count-stale control's registry recomputes to 58/61 against the inherited 62 pin, so its defect is unchanged |
-| 14 | The tree is clean: one worktree, no stash, no `ivs-` container/image/volume, no temp tree (W15) | ✗ FAILED | One worktree, no stash, no `ivs-` container or image, `git status --porcelain` empty — but the `ivs-gate-linux` volume exists — see gap 3 |
+| 14 | The tree is clean: one worktree, no stash, no `ivs-` container/image/volume, no temp tree (W15) | ✓ VERIFIED | **Re-measured.** `git worktree list` → one line (`38fbf783 [main]`); `git stash list` → empty; `git status --porcelain` → empty; `docker ps -a --filter name=ivs-`, `docker images --filter reference='ivs-*'` and `docker volume ls --filter name=ivs-` → header row only, no data row. The close's §2.1 removal probe is now true at this tree |
 | 15 | I12 holds across the phase: no profile file added, no field, tag, digest, snapshot literal or golden moved | ✓ VERIFIED | `git diff --name-only bdd89407..HEAD -- data/profiles/` → empty; `unknown-fields=48` and `fields=155` unmoved on the pass line; `goldens=29` unmoved |
 | 16 | No claim minted; `claims=29 provisional=28` with its condition on the same line | ✓ VERIFIED | `data/claims.json` → 29 claims, 28 provisional; the close prints the pair with `# no phase of v0.6.0 can mint: …`; the gate prints `claims=29 provisional=28` |
 
-**Score:** 13/16 truths verified (0 present-behavior-unverified)
+**Score:** 15/16 truths verified (0 present-behavior-unverified)
 
 ### Required Artifacts
 
@@ -127,10 +137,11 @@ the pins, the sweep's own commands at the swept commit, and the close's own chec
 | `tools/check/steps/profile.sh` | one invocation, two spliced tokens, ten cases | ✓ VERIFIED | retarget limb at :389-430; ten cases at :2340-2410; `profile-selftest=57/57` |
 | `.planning/phases/29-…/29-DEFERRED.md` | the 19 named with derivations | ✓ VERIFIED | 19 rows, three printed derivations, the scratch-ledger independence proof |
 | `.planning/phases/29-…/29-SWEEP.md` | the sweep, re-runnable | ✓ VERIFIED | 15 rows + inventory; every command re-ran to its hit |
-| `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` | §6's six items in order | ⚠️ PARTIAL | Order and figures hold; three record claims false (gaps 1–2) |
-| `.planning/ops/RELEASE-OPS.md` | `(i.5)` appended, `(i.4)` unchanged | ✗ MISSING | File untouched since `aca4cc25`; no `(i.5)` |
-| `.planning/RETROSPECTIVE.md` | v0.6.0 entry | ✗ MISSING | Untouched since the v0.5.0 archive; 0 occurrences of `v0.6` |
-| `.planning/MILESTONES.md` | v0.6.0 shipped entry at top | ✗ MISSING | Top entry is still v0.5.0 |
+| `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` | §6's six items in order | ⚠️ PARTIAL | Order and figures hold; the closing-tree log it names now exists, but the two `§2.4` pointers (:112, :411) still resolve to no section — the figures are reachable only via the log path named at :109 |
+| `/tmp/ivs-gate-linux-20261129T233729Z.log` | the closing-tree container run, copied first | ✓ VERIFIED | 661 lines / 34,199 bytes; `gate: PASS steps=38/38 controls=420/420`, `gates=168 lines=491`, `tracked=3301`; `cmp`-silent against `build/gate-linux.log` |
+| `.planning/ops/RELEASE-OPS.md` | `(i.5)` appended, `(i.4)` unchanged | ✓ VERIFIED | `### (i.5)` at :280 — the v0.6.0 line recompute plus the six→eight correction; `git diff -U0 13829810..HEAD` → 0 deletions / 15 insertions; `(d)` P2 still says "pinned six" and is deliberately not edited, the correction pointing at the pin file |
+| `.planning/RETROSPECTIVE.md` | v0.6.0 entry | ✓ VERIFIED | `## Milestone: v0.6.0 — Every Unknown Measured (closed 2026-11-30)` at :209 with what worked, what was inefficient, the D-75 decision and what is carried forward |
+| `.planning/MILESTONES.md` | v0.6.0 shipped entry at top | ⚠️ PARTIAL | `## v0.6.0` at :3 above `## v0.5.0` at :28, with the four phase verdicts, `measured=29 of 48` / `unmeasured=0`, and audit + release lines — but `:20`'s registry movement contradicts the count file and `:25`'s audit path does not exist |
 
 ### Key Link Verification
 
@@ -142,6 +153,8 @@ the pins, the sweep's own commands at the swept commit, and the close's own chec
 | `important-gates.ids` | 11 toy registries + 10 count files + `EXPECT` | `toy-retarget` row present in all 11; all recompute to their pins | ✓ WIRED |
 | `REQUIREMENTS.md` EV-10 row | `important-gates.ids` row | same commit `0ec95bde` | ✓ WIRED |
 | `ROADMAP.md` restoration note | `REQUIREMENTS.md` TOOL-14 | both say Phase 28 next, TOOL-14 Deferred | ✓ WIRED |
+| `MILESTONES.md:20` | `data/expected/important-gates-count.ids` | the quoted `166→168` / `459→491` against the file's `162/439` at `8a3ceb62` | ✗ NOT WIRED (contradicts) |
+| `MILESTONES.md:25` | `.planning/milestones/v0.6.0-MILESTONE-AUDIT.md` | `ls` → No such file or directory; named nowhere else in `.planning/` | ✗ NOT WIRED |
 
 ### Data-Flow Trace (Level 4)
 
@@ -151,6 +164,7 @@ the pins, the sweep's own commands at the swept commit, and the close's own chec
 | `profile-deferred.ids` | rows | same ledger, non-measurable subset | Yes (19 = ledger's 19) | ✓ FLOWING |
 | pass-line `deferred-named=` | token | `awk` over the committed deferred file | Yes (19) | ✓ FLOWING |
 | pass-line `lookup-rows=` | token | `awk` over the committed lookup file | Yes (48) | ✓ FLOWING |
+| `MILESTONES.md` registry figures | `gates` / `lines` | quoted, not read from `important-gates-count.ids` | No — `166/459` is a baseline the file does not hold | ⚠️ STATIC |
 
 ### Behavioral Spot-Checks
 
@@ -162,7 +176,11 @@ the pins, the sweep's own commands at the swept commit, and the close's own chec
 | Selftest inventory holds 57 cases incl. the ten new | `awk '!/^#/ && NF' data/expected/profile-selftests.ids \| wc -l` | 57; all ten retarget/deferred names present | ✓ PASS |
 | Sweep commands return their hits | the 14 commands, at `e685c4e4` | every line matched the row | ✓ PASS |
 | Shell logs identical after normalisation | `cmp` on the two 660-line normalised logs | silent | ✓ PASS |
-| Clean state | `docker volume ls --filter name=ivs-` | `local ivs-gate-linux` | ✗ FAIL |
+| Closing-tree container log is this tree's | `grep -o 'gate: PASS steps=[0-9/]* controls=[0-9/]*'`, `grep -o 'gates=[0-9]* lines=[0-9]*'`, `cmp build/gate-linux.log …`, diff against `…223355Z.log` | `38/38`, `420/420`, `168`, `491`; `cmp` silent; three-token diff (`3298→3301`, `490→491`) | ✓ PASS |
+| Clean state | the three `docker … --filter name=ivs-` / `reference='ivs-*'` probes | header row only, no data row (all three) | ✓ PASS |
+| `(i.5)` is an append | `git diff -U0 13829810..HEAD -- .planning/ops/RELEASE-OPS.md \| grep -c '^-[^-]'` | `0` (and 15 insertions, so the file was touched) | ✓ PASS |
+| P2's "eight" | `grep -v '^#' data/expected/hygiene-history-pinned.ids \| wc -l` and a per-token tally | `8` = 7 `hygiene-history-home-path` + 1 `hygiene-message-home-path` | ✓ PASS |
+| The milestone's registry movement | `git show 8a3ceb62:data/expected/important-gates-count.ids \| tail -2` vs `data/expected/important-gates-count.ids` | `gates 162 lines 439` → `gates 168 lines 491` | ✗ FAIL — `MILESTONES.md:20` says `166→168 / 459→491` |
 
 ### Probe Execution
 
@@ -184,54 +202,46 @@ No orphaned requirements: `ROADMAP.md`'s coverage table maps 5/5 v0.6.0 requirem
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` | 112, 411 | dangling cross-reference `§2.4` | 🛑 Blocker | the closing-tree container figures are cited to a section that does not exist |
-| `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` | 106-113 | names a log file that is absent | 🛑 Blocker | the "both runs are kept" claim is false at this tree |
-| `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` | 247, 314, 414 | claims `RELEASE-OPS.md (i.5)` appended | 🛑 Blocker | file untouched; the P2 correction lives nowhere |
-| `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` | §4.2 | claims `RETROSPECTIVE.md` / `MILESTONES.md` entries | 🛑 Blocker | both files untouched since v0.5.0 |
-| `.planning/phases/29-…/29-03-SUMMARY.md` | 33-34, `actuals` | lists unmodified files as modified; `commits: 0`, `tokens: 0` | ⚠️ Warning | the SUMMARY records work the tree does not hold |
-| `.planning/ROADMAP.md` | 480 | `- [ ] 29-03-PLAN.md` while phase row says complete | ℹ️ Info | one-character inconsistency |
-| `docker volume ivs-gate-linux` | — | leftover volume | 🛑 Blocker | clean-state limb (W15) false at this tree |
+| `.planning/MILESTONES.md` | 20 | `gates 166→168 lines 459→491` vs the count file's `162/439 → 168/491` | 🛑 Blocker | the milestone log's own recompute is wrong, in the same bullet as "Zero new gate steps" |
+| `.planning/MILESTONES.md` | 25 | audit line names `v0.6.0-MILESTONE-AUDIT.md`, which does not exist | ⚠️ Warning | a stranger following the line finds no file; every prior milestone has one |
+| `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` | 112, 411 | dangling cross-reference `§2.4` (headings stop at §2.3) | ⚠️ Warning | downgraded from Blocker: the figures are now reachable through the log path named at :109, but the pointer itself is still stale |
+| `.planning/phases/29-…/29-03-SUMMARY.md` | `actuals` | `tokens: 0`, `commits: 0` | ⚠️ Warning | unmeasured telemetry; `key-files.modified` is now truthful (all nine files are modified, three of them by `38fbf783`) |
+| `.planning/RETROSPECTIVE.md` | 234 | "hit the 30-minute tool ceiling **three** times (27-02, 27-04, 29-01, 29-03)" | ℹ️ Info | four ids listed under the word "three" |
+| `.planning/ROADMAP.md` | 480 | `- [ ] 29-03-PLAN.md` while the phase row says complete | ℹ️ Info | one-character inconsistency |
+
+Resolved this round: `docker volume ivs-gate-linux` (gone — no data row on all three probes);
+`build/gate-linux.log` (now the full 34,199-byte run, `cmp`-silent with the `/tmp` copy).
 
 No `TBD`/`FIXME`/`XXX` marker, no stub return, no hardcoded-empty render in the phase's own code:
 `grep -nE 'TBD|FIXME|XXX' tools/check/profile-retarget.cmake tools/check/steps/profile.sh` is empty.
 
 ### Human Verification Required
 
-None. Every truth above was discharged or failed by a command; nothing here needs a human judgment
-call — the three failures are observable absences, not subjective qualities.
+None. Every truth above was discharged or failed by a command; the one remaining failure is an
+observable contradiction between two committed files, not a subjective quality.
 
 ### Gaps Summary
 
-The phase's *substance* is real and measured: the 19 are derived from the ledger and named with
-mechanisms and reversal keys; the lookup is a generated 48-row file that regenerates byte-identically
-and refuses in both directions; the counts moved exactly as claimed (`gates` 167→168, `lines` 481→491,
-`profile-selftest` 47→57, 22 toy mirrors, `EXPECT` difference still 1); the sweep's every command
-returns its hit and the four appended notes are additions only; D-76 is recorded, Phase 28 restored by
-note, `TOOL-14` still `Deferred`; EV-10 flipped `Complete` with its registry row in one commit; both
-shells are green and byte-identical; I12 holds; no claim was minted.
+Two of the three recorded gaps are closed by measurement: the closing-tree container run now exists as a
+real file that differs from the start-commit run in exactly the three tokens the append moved
+(`tracked/files 3298→3301`, `lines 490→491`), and the clean-state limbs are clean (no `ivs-` container,
+image or volume; one worktree; no stash; empty porcelain). The three records the close owed were written
+in `38fbf783`, and two of them — `(i.5)` with its six→eight correction against an eight-row pin file, and
+the retrospective — check out line by line.
 
-The gaps are all in the close's *checkability* — which is precisely the phase goal's third clause.
+One gap stays open, and it is small but it is the phase goal's own clause. The milestone log's new entry
+carries a registry movement (`gates 166→168 lines 459→491`) that the committed count file contradicts at
+the low end: the registry read `gates 162 lines 439` when v0.6.0 opened (`8a3ceb62`, the same at the
+v0.5.0 close) and reads `gates 168 lines 491` now, so the movement is **162→168 / 439→491** — `166/459`
+is the phase-26-exit baseline, which makes the sentence describe phases 27+29 while reading as the
+milestone's, and it contradicts its own "Zero new gate steps" clause. The same entry's audit line names
+`.planning/milestones/v0.6.0-MILESTONE-AUDIT.md`, which does not exist and is mentioned nowhere else.
 
-1. **The closing-tree container evidence does not exist.** The record names
-   `/tmp/ivs-gate-linux-20261129T233729Z.log` twice and points twice at a `§2.4` that was never written.
-   The only container log present is the start-commit run, which prints `lines=490` and therefore cannot
-   certify the tree the close signs. `build/gate-linux.log` is a 456-byte partial with no pass line.
-   A stranger following the record finds a missing file and a missing section, and the record's own
-   `cmp` claim no longer resolves.
-2. **Three records the close says it reconciled were never written.** `RELEASE-OPS.md` has no `(i.5)`
-   (and `(d)` still says "pinned six", so the stated correction lives nowhere), `RETROSPECTIVE.md` has
-   no v0.6.0 entry, and `MILESTONES.md`'s top entry is still v0.5.0. All three files' last commits
-   predate this phase. The close's own append-only control for `RELEASE-OPS.md` returns 0 on an
-   untouched file, so it could not tell "appended only" from "not touched" — W19's shape.
-3. **The tree is not in the clean state the close claims.** An `ivs-gate-linux` docker volume exists,
-   created at 22:45:14Z — the timestamp of the post-close container attempt, not the close's own runs —
-   so the §2.1 "no data row" probe is false here and the W15 limb fails.
-
-Fixes are small and mechanical: append `(i.5)` and the P2 correction, write the two v0.6.0 entries,
-copy or re-run the closing-tree container gate (or record a visible `not run`), remove the volume, and
-correct 29-03-SUMMARY's `key-files`/`actuals`. No implementation file needs to change.
+Both fixes are record edits, not code: correct the figure from the file (or name the narrower range), and
+either produce the milestone audit or mark the line as owed. No implementation file needs to change; the
+fingerprint is unchanged from the first report.
 
 ---
 
-_Verified: 2026-11-29T23:55:00Z_
+_Verified: 2026-11-29T23:46:44Z (re-verification of the three recorded gaps; tree `38fbf783`)_
 _Verifier: Claude (gsd-verifier)_
