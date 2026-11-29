@@ -576,5 +576,7 @@ rows as that table: all four phases `Complete` on 2026-11-28.
 
 **v0.6.0 is scoped and not started.** Thirteen plans over four delivered phases, one phase dropped
 by arithmetic, zero new gate steps, faults or goldens, no claim, and 5.07 of the 21 hosted cpu-s
-allowance — 90.5 percent of the 5.6 hard ceiling. The window at the opening was recomputed from
-`.planning/ci-runs.tsv` (128 data rows) to `cpu_s` 428 / `build_s` 36 / `gate_s` 140.
+allowance — 90.5 percent of the 5.6 hard ceiling. The window is recomputed from
+`.planning/ci-runs.tsv` at each plan's own start commit; after the v0.5.0 release run's row it reads
+`cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows (the opening figure `428 / 36 / 140` was
+correct for the 128-row file before that row).
