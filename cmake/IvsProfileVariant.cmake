@@ -23,6 +23,13 @@
 # only as ^[a-z0-9][a-z0-9-]*$ of at most 63 characters (dots and underscores are refused). A manifest
 # line whose variant id is not that derived form is refused by name.
 #
+# The 63-character cap is a format constraint (docs/formats/ivsn-v1.md:52), and `<base>-variant-<field>`
+# overruns it for four of Phase 27's 29 field ids, so the derived slug is TRUNCATED to the room the
+# base id leaves (`63 - length("<base>-variant-")`). The rule is deterministic and applies to the whole
+# manifest, two lines deriving one id are refused by name, and the value line's `truncated=<n>` prints
+# how many ids it shortened -- a shortened id is visible, never implied. The field id travels in column
+# 1, so nothing joins on the id's spelling.
+#
 # The THIRD column is a DECLARED STATE, not a value: `run` or `not-run` (plan 27-02, D-75). It decides
 # whether the GATE runs the probe, never what this generator writes, so it is validated and then
 # IGNORED here -- one grammar read by both the build and the step, rather than two. Two tokens stay
@@ -70,6 +77,11 @@ if(NOT IS_DIRECTORY "${ROOT}/data/expected")
 endif()
 file(READ "${pv_base_profile}" pv_base_doc)
 
+# Counters for the two properties the value line prints: how many ids the 63-character cap shortened,
+# and which ids this manifest derives (so a truncation collision is refused by name).
+set(pv_truncated 0)
+set(pv_seen_vids "")
+
 file(REMOVE_RECURSE "${OUT}")
 file(MAKE_DIRECTORY "${OUT}/data/profiles" "${OUT}/gen")
 file(COPY "${ROOT}/data/expected" DESTINATION "${OUT}/data")
@@ -93,7 +105,28 @@ foreach(pv_entry IN LISTS pv_entries)
     endif()
   endif()
   string(REGEX REPLACE "[^a-z0-9]" "-" pv_field_slug "${pv_field}")
-  set(pv_want_vid "${BASE}-variant-${pv_field_slug}")
+  # The 63-character cap is a FORMAT constraint, not a preference: docs/formats/ivsn-v1.md:52 gives the
+  # IVSN profile-id cell 64 bytes with "at most 63 bytes before the first NUL", and
+  # cmake/IvsMemmapTable.cmake:241 refuses a longer id. `<BASE>-variant-<slug>` overruns it for four of
+  # Phase 27's 29 field ids (measured at plan 27-03: 70, 66, 65 and 64 characters), so the SLUG is
+  # truncated to the room the base id leaves -- a deterministic rule, not a per-field choice. The
+  # truncation is printed (`truncated=<n>`) so a shortened id is visible at build time and never
+  # implied (I14); the field id travels in column 1, so nothing joins on the id's spelling; and two
+  # manifest lines that derive ONE id are refused by name below, because truncation could in principle
+  # collide.
+  set(pv_vid_prefix "${BASE}-variant-")
+  string(LENGTH "${pv_vid_prefix}" pv_prefix_len)
+  set(pv_want_vid "${pv_vid_prefix}${pv_field_slug}")
+  string(LENGTH "${pv_want_vid}" pv_vid_len)
+  if(pv_vid_len GREATER 63)
+    math(EXPR pv_slug_cap "63 - ${pv_prefix_len}")
+    if(pv_slug_cap LESS 1)
+      message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: the base id '${BASE}' is ${pv_prefix_len} characters of prefix, so it leaves no room for a slug inside a 63-character profile id")
+    endif()
+    string(SUBSTRING "${pv_field_slug}" 0 ${pv_slug_cap} pv_field_slug)
+    set(pv_want_vid "${pv_vid_prefix}${pv_field_slug}")
+    math(EXPR pv_truncated "${pv_truncated} + 1")
+  endif()
   if(NOT pv_vid STREQUAL pv_want_vid)
     message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: variant id '${pv_vid}' for field '${pv_field}' is not '${pv_want_vid}'")
   endif()
@@ -104,6 +137,13 @@ foreach(pv_entry IN LISTS pv_entries)
   if(pv_vid_len GREATER 63)
     message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: variant id '${pv_want_vid}' for field '${pv_field}' is ${pv_vid_len} characters; a profile id is at most 63")
   endif()
+  # A truncated id could collide with another field's id; the generator would also refuse a duplicate
+  # profile id, but that refusal arrives after every variant has been written and names the profile
+  # rather than the two fields, so the manifest is refused here by name first.
+  if(pv_want_vid IN_LIST pv_seen_vids)
+    message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: field '${pv_field}' derives variant id '${pv_want_vid}', which an earlier line already derives (a truncated slug can collide)")
+  endif()
+  list(APPEND pv_seen_vids "${pv_want_vid}")
 
   set(pv_prediction "${ROOT}/data/profiles/predictions/${pv_field}.json")
   if(NOT EXISTS "${pv_prediction}")
@@ -140,12 +180,38 @@ foreach(pv_entry IN LISTS pv_entries)
     set(pv_merged "${pv_shipped}")
     foreach(pv_ki RANGE 0 ${pv_last_key})
       string(JSON pv_key MEMBER "${pv_vvalue}" ${pv_ki})
+      # `string(JSON ... SET)` parses its value argument as JSON, so a STRING value must be handed
+      # over with its quotes: `$4100` is a parse error and `"$4100"` is the string. The 29 frozen
+      # predictions hold 12 string-valued members (`memmap.cart_span`'s `lo`, the four device `fill`s,
+      # `psg.noise.lfsr`'s `seed`, and `memmap.undriven_read`'s scalar value), so an unquoted SET is a
+      # hard failure on the first root, not a corner case. A value carrying a quote or a backslash
+      # cannot be quoted safely here, so it is refused by name instead of written half-escaped.
+      string(JSON pv_key_type ERROR_VARIABLE pv_key_type_err TYPE "${pv_vvalue}" "${pv_key}")
+      if(NOT "${pv_key_type_err}" STREQUAL "NOTFOUND")
+        message(FATAL_ERROR "IvsProfileVariant: ${pv_field}: variant_value.${pv_key} has no readable type")
+      endif()
       string(JSON pv_key_value GET "${pv_vvalue}" "${pv_key}")
-      string(JSON pv_merged SET "${pv_merged}" "${pv_key}" "${pv_key_value}")
+      if(pv_key_type STREQUAL "STRING")
+        if(pv_key_value MATCHES "\"" OR pv_key_value MATCHES "\\\\")
+          message(FATAL_ERROR "IvsProfileVariant: ${pv_field}: variant_value.${pv_key} carries a quote or a backslash, which this merge cannot quote safely")
+        endif()
+        string(JSON pv_merged SET "${pv_merged}" "${pv_key}" "\"${pv_key_value}\"")
+      else()
+        string(JSON pv_merged SET "${pv_merged}" "${pv_key}" "${pv_key_value}")
+      endif()
     endforeach()
     set(pv_new_value "${pv_merged}")
   else()
-    set(pv_new_value "${pv_vvalue}")
+    # The same rule on the scalar path: a STRING `variant_value` (`memmap.undriven_read`'s `$0000`)
+    # is a parse error unquoted, and an integer is written as the JSON number it is.
+    if(pv_vtype STREQUAL "STRING")
+      if(pv_vvalue MATCHES "\"" OR pv_vvalue MATCHES "\\\\")
+        message(FATAL_ERROR "IvsProfileVariant: ${pv_field}: variant_value carries a quote or a backslash, which this write cannot quote safely")
+      endif()
+      set(pv_new_value "\"${pv_vvalue}\"")
+    else()
+      set(pv_new_value "${pv_vvalue}")
+    endif()
   endif()
 
   string(JSON pv_doc SET "${pv_base_doc}" id "\"${pv_vid}\"")
@@ -172,4 +238,7 @@ foreach(pv_pair IN LISTS pv_generator_pairs)
   endif()
 endforeach()
 
-message(STATUS "variants=${pv_count} root=${OUT}")
+# `truncated=` is appended to the one value line rather than printed on a second one: it says how many
+# variant ids the 63-character profile-id cap shortened, so a shortened id is visible at build time
+# (I14) and the line stays a single machine-readable record.
+message(STATUS "variants=${pv_count} root=${OUT} truncated=${pv_truncated}")
