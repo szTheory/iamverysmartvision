@@ -3,8 +3,8 @@ gsd_state_version: "1.0"
 milestone: v0.6.0
 milestone_name: Every Unknown Measured
 status: planning
-last_updated: "2026-11-29T04:27:07.024Z"
-last_activity: 2026-11-28
+last_updated: "2026-11-29T06:10:00.000Z"
+last_activity: 2026-11-29
 progress:
   total_phases: 0
   completed_phases: 0
@@ -28,10 +28,19 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-11-28 — Milestone v0.6.0 started
+Phase: 25 — The Applicability Vocabulary
+Plan: 25-01 of 3 complete (the two vocabularies, the two kinds, the two rights refusals; A7)
+Status: Executing — 25-02 (the Q1/Q2 mechanisms) is next
+Last activity: 2026-11-29 — plan 25-01 complete: `gate: PASS steps=38/38 controls=420/420 gates=164 lines=442`, `TOOL-12` Complete
+
+Plan 25-01 is the commit A7 must be: the two closed vocabularies, their denotation pins and count pin,
+the `profile-dependents` and `profile-discharge` kinds dispatched through the existing `profile` step
+(`steps=38` unmoved), W18.1's two rights refusals committed before any ledger row exists, and the
+`TOOL-12` flip in the same commit as its registry rows. The ledger's zero-row opening state is declared
+by `data/expected/profile-dependents-open.ids` and refused in both directions. Two of the 21 `gate`
+pointers (`W22`, `W22.2`) wait on the `profile-discharge` registry row plan 25-02 Task 2 lands, since
+this plan's hook counts and resolves nothing; the `review` resolvers and the four `ascii-render`
+mirrors are 25-02's too. The container gate is the phase exit's obligation (plan 25-03).
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
@@ -236,7 +245,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 158
+- Total plans completed: 159
 - Average duration: -
 - Total execution time: -
 
@@ -265,6 +274,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 22 | 3 | - | - |
 | 23 | 2 | - | - |
 | 24 | 3 | - | - |
+| 25 | 1 of 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -439,6 +449,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 22 P01 | single session | 3 tasks | 22 files |
 | Phase 22 P02 | single session, two commits | 2 tasks | 21 files |
 | Phase 22 P03 | single session | 3 tasks | 20 files |
+| Phase 25 P01 | about 100min | 4 tasks | 63 files |
 
 ## Accumulated Context
 
@@ -805,6 +816,11 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 23]: the output's approved **parent directory** is held as an `O_DIRECTORY` descriptor across the machine run and each output is created with `openat(…, O_CREAT|O_EXCL|O_NOFOLLOW)` on it, with an identity re-check immediately before each create — the security audit's F-01 proved the pre-fix code could be redirected into `runner/` mid-run with rc 0 and the gate green; a swapped parent is now a `present-output-tree` refusal (no fourth token)
 - [Phase 23]: six of the plan's own `<automated>` commands could not run as written (wrong artifact names `ivs_pack`/`libivs_retro.dylib`, an anchored `^ok runner-process` grep, a `_good/pkg-install` control that cannot exist, `ROOT=.` breaking the `cd`-ing step, a one-preset test count, and a `FORBID` comment read as a third token) — recorded as a planning lesson in `23-VERIFICATION.md` and `23-VALIDATION.md` §2, not as phase failures; the delivered tree is green under the commands that exist
 - [Phase 23]: `runner/frame_export.h`'s stale "one consumer" sentence is deliberately **not** corrected, because ROADMAP criterion 3 requires `git diff --name-only <phase-21-close> <phase-23-close> -- runner/` to be empty; the criterion outranks the comment, and the deviation is recorded in `23-02-SUMMARY.md`
+- [Phase 25]: 25-01: the denotation numerator counts PINNED rows and `applicable-vocab=` counts the file's rows, because both limbs are only non-vacuous that way - a fourth word must print `applicable-vocab=4` so `profile-vocab-count-stale` fires, while a re-pointed word must print `denotation=2/3` so `3/3` really means both vocabularies fully pinned
+- [Phase 25]: 25-01: the ledger's dispatch is driven by `data/expected/profile-dependents-open.ids`, never by the record file's existence, because `records.cmake` refuses a zero-length collection; the pin is what makes both directions falsifiable with one comparison (`profile-dependents-open-stale` for pin 0 with rows, the kind's own `-file-missing` for pin N>0 with no record)
+- [Phase 25]: 25-01: a registry row is registered per (gate name, proving mechanism), not per refusal token - three discharge rows would be three byte-identical lines naming one control under this phase's two-control cap, and `lines` would count one proof three times
+- [Phase 25]: 25-01: the empty-ledger stand-in is a zero-row record, not a zero-byte file, because the committed `integrity` step refuses an empty file anywhere in the tree (`-- FAIL integrity-empty-file`); the plan's own text already treats a zero-row array as 0
+- [Phase 25]: 25-01: `sources-no-files`' `MAKE` gained `delete data/discharge.json`, because that control's premise is a tree with no `data/**/*.json` at all and the toy tree now carries one
 
 - [v0.5.0 close]: the audit's M-01 was a real close blocker, not a rounding difference — four hosted runs were missing from `.planning/ci-runs.tsv` (`46026555910`, `46026960695`, `46195293244`, `46195570451`). Completed from their own ids, the last-five window is `cpu_s` **387** / `build_s` **35** / `gate_s` **120** and Phase 24 is `discharged-within-allowance` (387 ≤ 388 + 0.365); with only the two newest rows it would have been 424 and `reprice`. The window is arithmetic over the file and the word is path-dependent, which is why an incomplete ledger is a blocker.
 - [v0.5.0 close]: the audit's M-02 was real too — `ROADMAP.md` carried two stale `24 … 0/3 Pending` rows and an "in execution" block that plan 24-03 had recorded as "reconciled". Both tables and both prose blocks now read all four phases `Complete` on 2026-11-28, and the reconciliation is checked by reading the rows rather than by grepping for one stale phrase.
@@ -952,8 +968,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-28T23:13:43.000Z
-Stopped at: Milestone v0.5.0 complete and archived — ready for a new milestone
+Last session: 2026-11-29T06:10:00.000Z
+Stopped at: Completed 25-01-PLAN.md — plan 25-02 (the Q1/Q2 mechanisms) is next
 Resume file: None
 
 The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
