@@ -319,6 +319,11 @@ and `-- sources-ledger pass … fifo-refused=1`
 an ancestor of the first ledger row); `25-02` the Q1/Q2 mechanisms with their stand-ins and liveness
 guards; `25-03` F-12's bounded reader (re-pointable to Phase 29, recorded, never silently dropped).
 
+Plans:
+- [ ] 25-01-PLAN.md — the two vocabularies, the two kinds and the two rights refusals (wave 1, A7)
+- [ ] 25-02-PLAN.md — the Q1/Q2 mechanisms, their stand-ins and their liveness guards (wave 2)
+- [ ] 25-03-PLAN.md — F-12's bounded reader and the phase exit (wave 2)
+
 ### Phase 26: Classify, and Freeze What Each Measurement Must Show
 
 **Goal**: Put every one of the 48 fields in exactly one class with its evidence, and commit — before
