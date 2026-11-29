@@ -342,3 +342,23 @@ limbs that catch it — `live=<n>` read from the generated table, the falsifier'
 `differ=1` stand-in pair, the consulted-count comparison, and the close's `measured=<n> of 48`
 sentence — are the reason this file exists. A phase that cannot print them has not finished, whatever
 its other counts say.
+
+---
+
+## 8. Appended note (plan 25-01, 2026-11-29): I13's toy-file figure
+
+Correction (a), recorded as an appended note because a frozen row is append-only (INDEX rule 4,
+W9/I9). I13's row in section 1.4 says "eleven toy count files". Measured at plan 25-01's start
+commit there are **eleven toy registries and ten toy count files**. The eleventh registry is the
+`important-gates-count-stale` overlay, which deliberately carries no count file and inherits
+`_good`'s; that inheritance is exactly what makes it a stale-count case, because its registry prints
+one line fewer than the pin it inherits.
+
+The measuring commands, run at the repository root:
+
+    find tools/check/controls -name important-gates.ids | wc -l          # 11
+    find tools/check/controls -name important-gates-count.ids | wc -l    # 10
+
+The frozen I13 row is **not** edited. No other figure in I13 is restated here and no new count is
+introduced: this note corrects one word ("count") in one row and states the two commands that
+measure it.
