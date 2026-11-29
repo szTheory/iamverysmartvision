@@ -91,6 +91,53 @@ read, no handoff resolves. Every artifact this milestone produces has evidence t
   `data/expected/profile-predictions.ids` with its sha256, and the falsifier's registry
   row and stand-in pair exist before any variant runs.
 
+  **Amended by plan 26-02 (appended note, 2026-11-30; the minted text above is NOT edited — W9/I9,
+  lesson 21).** The frozen figures `inert-gated=8 … policy-refused=4` came from a **grep-based scoping
+  pass**, and the measurement refutes them. The class of every field is decided by a **mutation probe**,
+  run once, throwaway and local, and recorded with its commands and its 48-line outcome table in
+  `.planning/phases/26-classify-and-freeze/26-02-SUMMARY.md`:
+
+  ```sh
+  T=$(mktemp -d "$TMPDIR/ivs-probe.XXXXXX"); mkdir -p "$T/tree"; cp -R data "$T/tree/"
+  for g in Memmap Psg Stic Ctrl; do
+    cmake -DROOT="$T/tree" -DOUT="$T/base.$g.inc" -P cmake/Ivs${g}Table.cmake; done      # the base run
+  # then, per field: copy $T/tree to $T/m, rewrite ONLY that field's `value` in
+  # $T/m/data/profiles/intv-2609-ntsc-family-p1.json, re-run the four generators into $T/m.<G>.inc and
+  # compare each against $T/base.<G>.inc with cmp / diff. `refused` = a generator exits non-zero (its
+  # message names the closed set); `identical` = all four cmp-clean; `moved` = the differing lines,
+  # filtered to designated-initializer members.
+  rm -rf "$T"                                                                             # never a gate limb
+  ```
+
+  Measured: **13 policy-refused, 5 inert-gated, 1 inert-adjudicated, 29 measurable, 0 deferred**, and
+  `13 + 5 + 1 + 29 + 0 = 48`. The inert set is **six** keys (`board_revision`,
+  `reset.registers_other`, `reset.flags`, `cpu.ebci_default`, `cartridge.slots`, `aliases`), not nine;
+  `aliases`' hits enumerated at HEAD are **14** in two named families (`stic-alias` x12 by
+  `grep -rn 'stic\.alias' data/expected/`, `cp1610-opcode-aliases` x2 by
+  `grep -n 'aliases' tools/check/schema/cp1610-row.txt`), not 19.
+
+  The pass was wrong on **nine** fields, and the figure is arithmetic rather than assertion: only 4
+  rows were called `policy-refused` and 13 are, so exactly nine rows changed class into it, and each
+  must have held another class before — three `power_on_fill` fills (`ram`, `gram`, `psg`) counted
+  **inert** although `cmake/IvsMemmapTable.cmake:280-289` reads them through a prefix branch and
+  refuses anything but `zero`; `power_on_fill.stic` counted **generator-read** although it is refused
+  at the same line 287; and five fields counted **measurable** although each is refused by a closed
+  literal (`psg.clock_phase_ticks` at `cmake/IvsPsgTable.cmake:481`, `stic.late_grant` at
+  `cmake/IvsSticTable.cmake:374`, `stic.access_gating_when_off` at `:375`, `video.display_off_fill` at
+  `:384`, `video.last_card_column_drop` at `:385`). The ROADMAP's plan-26-01 note records **eight**;
+  the measured figure is **nine**, and both are recorded rather than one being quietly corrected.
+
+  **No mechanism changes.** `partition=48/48` and the five class counts are still the exit, the two
+  closed vocabularies are unchanged, `deferred=0` is the honest measured outcome (three of the four
+  deferral words are committed with no row citing them, and Phase 29's close repeats that), and
+  `predicted` still equals `measurable` by plan 26-03's pin. **Authority:** `.planning/AUTONOMY.md`
+  §1 (research the question, adopt the answer, record the reversal evidence in the same commit).
+
+  **Why a count without its command is a defect:** three independent greps disagree on this very set —
+  a literal-key scan finds 39 keys of which 9 look inert, a leaf-name scan finds 43 of which 5 do, and
+  a read-macro scan finds 22 — and the third figure's **direction is ambiguous** (it can mean reads
+  that exist or reads that would be needed), so none of the three can be quoted as a classification.
+
 - [ ] **TOOL-14** *(Deferred at this opening — Phase 28 dropped, `D-73`)*: The fields
   within each family are shown separable in one sweep per family, so a retarget lookup
   can be trusted field by field rather than cell by cell:
