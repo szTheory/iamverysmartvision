@@ -1061,3 +1061,19 @@ profile-variant mutant variant-deviation-unrecorded TOOL-11
 profile-variant mutant live-count-stale TOOL-11
 profile-variant mutant live-inventory-missing TOOL-11
 profile-variant mutant canary-state-blank TOOL-11
+
+# 27-REVIEW-FIX H-2, continued: nine more `mutant` rows under the EXISTING `profile-variant` gate name
+# move `lines` 467 -> 476 and leave `gates` at 167. They register the nine remaining REACHABLE refusal
+# tokens of the variant and measured limbs (canary shape/path/state/reason, the covered include, the
+# deviation pin's absence, the absent probe and the dotted base id). What is left without a stand-in is
+# the measured limb's three unreachable-by-construction guards, recorded as accepted debt with its
+# reason and reversal in `.planning/phases/27-the-measured-set/27-REVIEW-FIX.md`.
+profile-variant mutant canary-missing TOOL-11
+profile-variant mutant canary-not-regular TOOL-11
+profile-variant mutant canary-fields-two TOOL-11
+profile-variant mutant canary-shape TOOL-11
+profile-variant mutant canary-reason-absent TOOL-11
+profile-variant mutant covered-include-missing TOOL-11
+profile-variant mutant deviations-no-pin TOOL-11
+profile-variant mutant probe-absent TOOL-11
+profile-variant mutant canary-base TOOL-11

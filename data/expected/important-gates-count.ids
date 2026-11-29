@@ -97,5 +97,15 @@
 #        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
 # No toy registry and no toy count file moves: the toy row already covers TOOL-11, and no toy row names
 # a profile selftest case.
+# 27-REVIEW-FIX H-2, continued: nine `mutant` rows under the EXISTING `profile-variant` gate name move
+# `lines` 467 -> 476 and leave `gates` at 167 -- no new name, so no new gate. Both numbers were
+# recomputed from the registry after the append with the checklist walk's command, never incremented by
+# hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-11, and no toy row names
+# a profile selftest case. The toy mirrors therefore stay at `gates 57` / `lines 61` and
+# `important-gates-count-stale`'s EXPECT literal stays at `(printed 60, expected 61)` -- its DIFFERENCE
+# is the control's defect and nothing here moves either side of it.
 gates 167
-lines 467
+lines 476
