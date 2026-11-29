@@ -396,6 +396,22 @@ with the deviations appended only where the integers disagree; `27-04` the five 
 I14 sentence, the three registry rows with the TOOL-11 flip, the eleven toy mirrors and the phase
 exit. Four waves, not three: the census needs the full mapping, and the exit needs the census.
 
+**Plan progress** (recomputed from the phase directory, never incremented by hand):
+
+- [x] 27-01-PLAN.md — complete, `27-01-SUMMARY.md`
+- [ ] 27-02-PLAN.md
+- [ ] 27-03-PLAN.md
+- [ ] 27-04-PLAN.md
+
+**Cost correction, appended 2026-11-30 by plan 27-01** (W9/I9: an appended note, never an edit of the
+frozen line above): the canary measured **2.46 local cpu-s = 4.12 hosted** at plan 27-01's start
+commit `f8393a20`, against the 1.94 of room the 5.6 ceiling leaves. The frozen 1.81 priced the
+`IvsSticTable`-only canary, which this phase cannot use (four consumer TUs must see the variant
+tables). Phase 27 re-prices to **5.05** and the milestone to `2.590 + 5.05 + 0.14 = 7.78`, over the
+ceiling by 2.18. The pre-committed lever order L1-L6 is exhausted, so C6's debt row is recorded; the
+keep-or-reprice decision is the orchestrator's. Full measurement and arithmetic in
+`.planning/research/v0.6.0-scoping-cost.md` section 11 and `27-01-SUMMARY.md`.
+
 ### Phase 28: The Per-Family Sweep — **DROPPED at the opening (D-73)**
 
 **Requirement**: TOOL-14 *(Deferred)*

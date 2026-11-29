@@ -4,17 +4,18 @@ milestone: v0.6.0
 milestone_name: Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
 current_phase: 27
 current_phase_name: The Measured Set
+current_plan: 2
 status: executing
-stopped_at: "Completed the Phase 26 code-review fix — 26-REVIEW.md's two blocking findings (H-1: 19 predictions had no join key, so a CORRECT Phase 27 measurement printed `prediction-missing`; H-2: `partition`/`class-join` were count joins) and its six mediums are fixed and proved in 26-REVIEW-FIX.md; two low findings' structural halves are recorded as accepted. The phase exit (both shells, the container gate — W16 makes it mandatory because this fix changes gate code — and the invariant sweep) is the orchestrator's run"
-last_updated: "2026-11-29T16:17:11.154Z"
-last_activity: 2026-11-29
+stopped_at: "Completed 27-01-PLAN.md (the variant-profile probe: built, run, priced from a measurement at f8393a20)"
+last_updated: "2026-11-29T16:37:20.296Z"
+last_activity: 2026-11-30
 last_activity_desc: phase 27 discussed; `27-CONTEXT.md` fixes the probe shape (one canary in
-state_head: f88baa2a8b90e731635b6ef28402db86287b57f2
+state_head: 3dfb9e0e6763a4946a5248c117ea2e75176575f9
 progress:
   total_phases: 5
   completed_phases: 8
   total_plans: 10
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
@@ -32,25 +33,30 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 27 (The Measured Set) — READY TO EXECUTE
+Phase: 27 (The Measured Set) — IN PROGRESS
+Current Plan: 2
+Total Plans in Phase: 4
 `27-DISCUSSION-LOG.md` committed at `bd590db8`)
-Plan: none yet
 Status: Phases 25 and 26 are complete and verified (`25-VERIFICATION.md` 7/7, `26-VERIFICATION.md`
-7/7). The autonomous run stopped after Phase 27's discuss because the session's context budget could
-not carry the probe build, the 29-variant census, the 29 measurement rows and the deviation commits
-without risking a half-executed phase — a budget stop, not a blocker: nothing is red and nothing is
-pending a decision.
-Resume with: `/gsd-autonomous --from 27` (research → plan → plan-check → execute → verify, then
-Phase 29 and the milestone lifecycle). Nothing else is outstanding: the tree is clean, both shells
-were last green at `8eb11aab` with `gate: PASS steps=38/38 controls=420/420 gates=166 lines=459
-classified=48 measurable=29 predicted=29 partition=48/48 profile-selftest=25/25`, the Ubuntu 24.04
-container gate ran on that tree with 0 `-- FAIL`, hygiene is green, there is one worktree, no stash
-and no `ivs-` container, image or volume.
-Last activity: 2026-11-29 — phase 27 discussed; `27-CONTEXT.md` fixes the probe shape (one canary in
-the gate, the 29-variant census a throwaway local act at a measured 19.79 local user cpu-s because
-the memmap generator caps a root at 18 profiles), `live` as a table diff pinned in its own file,
-`measured` as a field count distinct from the falsifier's key count, and the honest `unmeasured`
-cost to the title.
+7/7). Plan 27-01 is complete (`27-01-SUMMARY.md`): the variant-profile mechanism exists and is proved
+on one field — `cmake/IvsProfileVariant.cmake` writes a two-profile scratch root from the frozen
+`variant_value`, the four generators run once over it, and `ivs_pv_probe_canary` (dev only, absent
+from release) prints `covered=4/4 machine=ok profile-index=0 ... live=1` and refuses an absent
+variant id by name. `data/profiles/` is untouched; both shells are green at the unmoved counts
+(`gate: PASS steps=38/38 controls=420/420 gates=166 lines=459 fields=155 unknown-fields=48
+profile-selftest=25/25`).
+Resume with: `/gsd-autonomous --from 27` (plans 27-02, 27-03, 27-04, then verify, Phase 29 and the
+milestone lifecycle).
+**Open item for the orchestrator (raised by plan 27-01's Task 2, not a blocker on the tree):** the
+canary measured **2.46 local cpu-s = 4.12 hosted**, against the 1.94 of room the 5.6 ceiling leaves
+(section 3.3's `1.81 hosted` priced the `IvsSticTable`-only canary, which this phase cannot use).
+Phase 27 therefore re-prices to **5.05** and the milestone to `2.590 + 5.05 + 0.14 = 7.78`, over the
+ceiling by 2.18. The pre-committed lever order L1-L6 is exhausted, so C6's debt row is recorded
+(`canary: not run: measured 4.12 hosted against the 1.94 of room ...`); the decision to keep the
+canary and reprice, or to take the debt row and lose the phase's only gate-time read of a generated
+variant table, is the orchestrator's.
+Last activity: 2026-11-30 — plan 27-01 executed; the variant probe is built, run and priced from a
+measurement at its own start commit `f8393a20`.
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
@@ -498,6 +504,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 25 P01 | about 100min | 4 tasks | 63 files |
 | Phase 25 P02 | about 55min | 3 tasks | 23 files |
 | Phase 25 P03 | about 45min | 2 tasks | 5 files |
+| Phase 27 P01 | 70m | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -884,6 +891,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [v0.5.0 close]: the audit's M-02 was real too — `ROADMAP.md` carried two stale `24 … 0/3 Pending` rows and an "in execution" block that plan 24-03 had recorded as "reconciled". Both tables and both prose blocks now read all four phases `Complete` on 2026-11-28, and the reconciliation is checked by reading the rows rather than by grepping for one stale phrase.
 - [v0.5.0 close]: the audit's M-04 stands as **carried debt with a reason**, not as a silent gap: Phase 24 has no `24-SECURITY.md` and no `24-REVIEW.md`, and `24-VALIDATION.md` is `draft`. Phase 24 adds no *capability*, but it is **not** source-free: `git diff --stat 05a7efee HEAD -- . ':!.planning'` measures **44 files**, led by `tools/hygiene.sh` **+146** (the clean-state limb EV-09 rests on) and `tools/gate-linux.sh` **+35** (the `ivs-gate-linux` naming), plus the GCC `format-truncation` portability fix in `tools/present/present.c`. The honest reason the skip is carried rather than a gap is narrower: the limb reads named paths and opens none of them, `gate-linux.sh` is a local pre-push helper that never enters CI, and the only code that handles operator-named output paths is `present.c`, whose surface Phase 23's `threats_open: 0` audit covers and whose four diagnostics the container gate itself forced closed. That is a judgement, not a measurement, and it is booked as debt (audit M-04/T-03) rather than claimed as done. The debt is booked for v0.6.0's records pass rather than claimed as done.
 - [v0.5.0 close]: the audit's M-05 is the milestone's most important lesson: **W16's container gate did not run at Phases 22 and 23, and Phase 23's new C limb did not compile under GCC 13.** Its `passed` verdict was a false green on Linux until Phase 24's first container run found four `-Werror=format-truncation` sites. A phase that adds C cannot be called green on a macOS-only gate.
+- [Phase 27]: 27-01: the variant id is <base>-variant-<field> with every non-[a-z0-9] character of the field id written as '-', because cmake/IvsMemmapTable.cmake:241 accepts a profile id only as ^[a-z0-9][a-z0-9-]*$ of at most 63 characters; the plan's literal '<base>-variant.<field>' is refused by the generator, and the field id is recovered from manifest column 1 so nothing joins on the variant id's spelling
+- [Phase 27]: 27-01: the canary measured 2.46 local cpu-s = 4.12 hosted (dev only; the release preset's delta is zero by measurement), against the 1.94 of room the 5.6 ceiling leaves; Phase 27 re-prices to 5.05 and the milestone to 7.78, over the ceiling by 2.18; lever order L1-L6 exhausted, so C6's debt row is recorded and the keep-or-drop decision is escalated to the orchestrator
 
 ### Pending Todos
 
@@ -1026,9 +1035,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-30T00:00:00.000Z
-Stopped at: Completed the Phase 26 code-review fix — 26-REVIEW.md's two blocking findings (H-1: 19 predictions had no join key, so a CORRECT Phase 27 measurement printed `prediction-missing`; H-2: `partition`/`class-join` were count joins) and its six mediums are fixed and proved in 26-REVIEW-FIX.md; two low findings' structural halves are recorded as accepted. The phase exit (both shells, the container gate — W16 makes it mandatory because this fix changes gate code — and the invariant sweep) is the orchestrator's run
-Resume file: .planning/phases/26-classify-and-freeze/26-REVIEW-FIX.md
+Last session: 2026-11-29T16:37:20.234Z
+Stopped at: Completed 27-01-PLAN.md (the variant-profile probe: built, run, priced from a measurement at f8393a20)
+Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
 12 fixed and 2 accepted with reasons (`L-2`'s two structural halves would move the pass line's token
