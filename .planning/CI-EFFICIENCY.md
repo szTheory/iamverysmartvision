@@ -2342,3 +2342,66 @@ from 36 s to about 75 s, which is why the canary is frozen at the opening.
 
 **The next row is owed by the same rule**: this opening commit's own merge push. It is deferred by
 exactly one commit and named, and Phase 25's first plan appends it before anything is priced.
+
+## 2026-11-30 — Phase 29 close (plan 29-03): the checkpoint recomputed at the closing commit, and the milestone's charge
+
+phase29-close: no-lever (cpu_s 424 428 432 519 529, median 432; build_s 36 36 36 41 42, median 36; gate_s 134 140 144 159 167, median 144; priced addition 0.14; this close's share 0.03; allowance 21; ceiling 5.6)
+
+**The arithmetic, over the committed file and not over a memory of it.** `git rev-parse HEAD` is
+`e13f734dbf012575ba96ef696d0c8a5141aa263f` at this entry. `.planning/ci-runs.tsv` holds **129 data
+rows** (`wc -l` 130 with the header), and its last five rows are `46195293244`, `46195570451`,
+`46201040321`, `46201320513` and `46225765697`. Each window, sorted, with its middle value:
+
+| Window | The five values, sorted | Median |
+|---|---|---|
+| `cpu_s` (col 13) | 424, 428, 432, 519, 529 | **432** |
+| `build_s` (col 8) | 36, 36, 36, 41, 42 | **36** |
+| `gate_s` (col 10) | 134, 140, 144, 159, 167 | **144** |
+
+These are the same three medians 29-02 recomputed at `e685c4e4`, over the same 129 rows: no hosted row
+landed in this phase, so the median half is arithmetic and not a new measurement. The phase's own push
+row lands one commit after these close rows, and it is the orchestrator's to append
+(`tools/ci-record.sh` is executor-forbidden); the word above is therefore re-derived there, not here.
+
+**The milestone's charge, recomputed from its terms.** Each term names its file:
+
+| term | figure | its file |
+|---|---|---|
+| Phase 25, measured | **1.425** | `.planning/STATE.md` §"Phase-boundary cost checkpoints" (Phase 25) |
+| Phase 26, measured | **1.165** | same section (Phase 26); cumulative **2.590** |
+| Phase 27, measured | **1.06** | same section (Phase 27): `0.93 + 0.13` |
+| Phase 29, frozen price | **0.14** | `.planning/MILESTONE-CONTEXT.md`'s cost table and `.planning/ROADMAP.md`'s Phase 29 block; **not measured** — no hosted row exists for this phase yet, so the frozen price is what is charged and this close prices **0.03** of it |
+| **the milestone** | **3.79** | `2.590 + 1.06 + 0.14` = **67.7 percent** of the 5.6 hard ceiling, room **1.81** |
+
+Phase 28's 1.05 stays excluded by its drop (D-73). No figure is averaged and none is quoted from a
+memory: `5.07` (the 2026-11-28 opening's frozen `1.01 + 1.18 + 2.74 + 0.14`, 90.5 percent of the
+ceiling) and 27-04's `3.79` were both **superseded as pricing inputs** by this recomputation, which
+R15 requires be made at the close's own start commit. The figure that holds after it is **3.79**,
+re-derived above from its four terms; 27-04's projection is confirmed by that arithmetic rather than
+replaced by a different number, and its sentence was written before Phase 29 ran.
+
+**Why `no-lever` and not the other words.** `discharged-within-allowance` holds at the milestone
+level: 3.79 of the 5.6 ceiling, 1.81 of room, and under C5's 4.55 restoration condition. At the phase
+level this close's own addition is **0.03** against Phase 29's frozen **0.14** — 21.4 percent of the
+price and *under* it, so neither the 25 percent `reprice` trigger nor `lever-required` is reachable,
+and `steps=38/38` is an invariant rather than a target. No lever is taken and none is needed.
+
+**The two-shell and container evidence, taken once each at this close.** `sh tools/gate.sh` and
+`dash tools/gate.sh` ran **sequentially** (lesson 33), both exited 0, and both ended `gate: PASS` with
+`steps=38/38 controls=420/420 faults=238/238 goldens=29 claims=29 provisional=28 prefix-files=11`.
+After normalising the three families of measured timing line the gate emits by design — `step-time
+<step> <n>`, `gate-time total=<n>` and `gate-cpu …` — the two logs are byte-identical under `cmp`
+(33,224 bytes each). The container leg ran **once**: `sh tools/gate-linux.sh` printed `gate-linux:
+exit 0` under Ubuntu 24.04 / gcc 13.3.0 / cmake 3.28.3, and `build/gate-linux.log` was copied to
+`/tmp/ivs-gate-linux-20261129T223355Z.log` **before anything else touched the tree** (lesson 18: a
+second run destroys the first run's evidence). The copy holds **zero** `-- FAIL` lines and one
+`gate: PASS`. Its line differs from the host's in exactly the four documented host tokens and nothing
+else: `cc` `AppleClang`→`GNU`, `core-imports` `7`→`5`, `archive` `members`→`sha256`, `refs-verified`
+`3/4`→`0/4`. No `ivs-` container, image or volume survives the run (`docker ps -a --filter name=ivs-`,
+`docker images --filter reference='ivs-*'` and `docker volume ls --filter name=ivs-` all print their
+header and no row).
+
+**What this entry does not claim.** No hosted figure for Phase 29 and no allowance credit beyond the
+frozen 0.14: the phase's push row is the orchestrator's, and until it lands the 0.14 term is a price
+and not a measurement, which is why it is labelled as one above. The milestone's 3.79 is arithmetic
+over three measured terms and one frozen one.
