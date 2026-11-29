@@ -14,4 +14,4 @@
 #   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l
 # The toy trees under tools/check/controls/ carry their own copy for the same reason their registries
 # carry their own count file: their inventory is a different inventory.
-selftests 25
+selftests 27

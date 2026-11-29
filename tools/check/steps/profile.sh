@@ -1323,6 +1323,68 @@ JSON
       mkdir -p "$_t/data/profiles/measurements"
       mkfifo "$_t/data/profiles/measurements/model.json"
       _want='-- FAIL profile-predictions-measured: model.json (not a regular file)' ;;
+    variant-not-live)
+      # THE RUN PATH's liveness half (plan 27-02). The shipped tree declares the canary `not-run`
+      # (D-75), so the gate never runs the probe -- which means a case that wants the RUN path must
+      # plant a `run` manifest, a pinned `live` row and a stand-in probe in ITS OWN scratch tree. That
+      # is exactly what keeps every refusal below live and falsifiable while the shipped tree pays
+      # nothing for the canary.
+      # The base fixture is predictions-differ-zero's tree (a clean closed partition, one agreeing
+      # prediction, one measurement), so the ONLY refusals in this run are the two the case means.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X
+      _pd_measopen 1
+      # The fixture variant id is DASHED, and that is load-bearing rather than cosmetic: the run branch
+      # derives the base id with `${vid%%-variant-*}`, which returns the id UNCHANGED when the separator
+      # is a dot, so a dotted id would refuse profile-variant-canary-base before the stand-in probe was
+      # ever executed and neither of this case's tokens would print. The shipped canary id is dashed
+      # for the same underlying reason (cmake/IvsMemmapTable.cmake:241).
+      printf 'model intv-selftest-variant-model run\n# reason: selftest stand-in\n' \
+        > "$_t/data/expected/profile-variant-canary.ids"
+      printf 'model intv-selftest-variant-model .moved 1\n' > "$_t/data/expected/profile-live.ids"
+      printf 'rows 1\nlive 1\n' > "$_t/data/expected/profile-live-count.ids"
+      mkdir -p "$_t/build/dev/tests"
+      # The stand-in's row is the REAL row's shape: `member=` carries the prediction's `observable`
+      # label WITH its dot, and `observed=`/`base=` carry the token label WITHOUT it, because the
+      # frozen `observable_expected` token is `<token-label>=<token>` (measured: `.video_mob_line_sample`
+      # -> `video_mob_line_sample=1`). A stand-in printing `observed=.moved=0` would not exercise the
+      # parser the real probe feeds. `covered=3/4` is the short-table shape.
+      cat > "$_t/build/dev/tests/ivs_pv_probe_canary" <<'SH'
+#!/bin/sh
+printf '%s\n' 'covered=3/4'
+printf '%s\n' 'field=model variant=intv-selftest-variant-model member=.moved observed=moved=0 base=moved=1 live=0'
+exit 0
+SH
+      chmod +x "$_t/build/dev/tests/ivs_pv_probe_canary"
+      _want='-- FAIL profile-variant-covered: 3/4
+-- FAIL profile-variant-not-live: intv-selftest-variant-model/.moved
+live=0' ;;
+    probe-member-absent)
+      # The same tree and the same `run` manifest, but the planted probe's output omits the pinned
+      # field: a member the variant table does not carry is refused BY NAME rather than left as a
+      # compile error, a crash, or a silent zero (plan 27-02, 27-RESEARCH Pitfall 2).
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X
+      _pd_measopen 1
+      printf 'model intv-selftest-variant-model run\n# reason: selftest stand-in\n' \
+        > "$_t/data/expected/profile-variant-canary.ids"
+      printf 'model intv-selftest-variant-model .moved 1\n' > "$_t/data/expected/profile-live.ids"
+      printf 'rows 1\nlive 1\n' > "$_t/data/expected/profile-live-count.ids"
+      mkdir -p "$_t/build/dev/tests"
+      cat > "$_t/build/dev/tests/ivs_pv_probe_canary" <<'SH'
+#!/bin/sh
+printf '%s\n' 'covered=4/4'
+printf '%s\n' 'field=other variant=intv-selftest-variant-model member=.moved observed=moved=0 base=moved=1 live=0'
+exit 0
+SH
+      chmod +x "$_t/build/dev/tests/ivs_pv_probe_canary"
+      _want='-- FAIL profile-variant-member-absent: model/.moved' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
