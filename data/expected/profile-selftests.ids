@@ -55,3 +55,8 @@ classes-count-stale
 classes-count-inventory-missing
 classes-unjoined
 classes-inert-zero
+# Plan 26-02 (TOOL-13): classes-policy proves the policy-refused pointer limb refuses a line past
+# the end of a real generator by name (not by a CMake FATAL), and classes-inert-read proves the
+# inert-read tripwire fires on a literal occurrence of an inert field id in a generator.
+classes-policy
+classes-inert-read

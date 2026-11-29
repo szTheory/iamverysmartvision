@@ -246,11 +246,15 @@ _pd_row() {
   fi
 }
 
-# _pd_ledger <reason>: ONE profile-dependents row and the open pin flipped to `rows 1`. The flip is
-# part of the writer because a row under a `rows 0` pin is profile-dependents-open-stale and the kind
-# is never dispatched -- a case that wrote only the record would never reach the branch it exists to
-# prove.
+# _pd_ledger <reason> [<evidence>] [<applies>]: ONE profile-dependents row and the open pin flipped
+# to `rows 1`. The flip is part of the writer because a row under a `rows 0` pin is
+# profile-dependents-open-stale and the kind is never dispatched -- a case that wrote only the record
+# would never reach the branch it exists to prove. The optional <evidence> and <applies> are what
+# plan 26-02's two cases need: a policy row owes a POINTER in its evidence cell, and the inert-read
+# case needs a row the derivation calls inert. Defaults keep every 26-01 caller byte-identical.
 _pd_ledger() {
+  _pd_ev=${2:-"the selftest row states this tree's state"}
+  _pd_ap=${3:-generator-read}
   printf 'model\n' > "$_t/data/expected/profile-dependents.ids"
   printf 'rows 1\n' > "$_t/data/expected/profile-dependents-open.ids"
   cat > "$_t/data/profile-dependents.json" <<JSON
@@ -258,8 +262,8 @@ _pd_ledger() {
   "schema_version": "1",
   "note": "Selftest dependents fixture.",
   "dependents": [
-    { "id": "model", "field": "model", "applies": "generator-read", "discharge": "gate",
-      "reason": "$1", "evidence": "the selftest row states this tree's state",
+    { "id": "model", "field": "model", "applies": "$_pd_ap", "discharge": "gate",
+      "reason": "$1", "evidence": "$_pd_ev",
       "note": "Selftest fixture row." }
   ]
 }
@@ -288,16 +292,18 @@ _pd_ledger_inert() {
 JSON
 }
 
-# _pd_classpin <rows> <classified> <inert-gated> <measurable> <floor>: the scratch class count pin,
-# with inert-adjudicated, policy-refused, deferred and predicted at 0, so the baseline is consistent by
-# construction and only the figure a case names is wrong.
+# _pd_classpin <rows> <classified> <inert-gated> <measurable> <floor> [<policy-refused>]: the scratch
+# class count pin, with inert-adjudicated, deferred and predicted at 0, so the baseline is consistent
+# by construction and only the figure a case names is wrong. The sixth argument is plan 26-02's: the
+# policy case's one row is policy-refused, and a pin left at 0 would make the count pin refuse FIRST
+# and steal the token the case exists to print.
 _pd_classpin() {
   cat > "$_t/data/expected/profile-classes-count.ids" <<IDS
 rows $1
 classified $2
 inert-gated $3
 inert-adjudicated 0
-policy-refused 0
+policy-refused ${6:-0}
 measurable $4
 deferred 0
 predicted 0
@@ -397,7 +403,16 @@ profile_selftest_case() {
   _c=$1
   _d="$tmp/self/$_c"
   _t="$_d/tree"
-  mkdir -p "$_t/data/profiles" "$_t/data/expected" "$_t/.planning/ops" || return 1
+  mkdir -p "$_t/data/profiles" "$_t/data/expected" "$_t/.planning/ops" "$_t/cmake" || return 1
+  # The four generator sources, planted in the BASE tree (plan 26-02). Both new limbs read all four:
+  # the policy limb opens a cited one and the inert tripwire scans all four and refuses an absent one
+  # BY NAME (profile-dependents-inert-source), so a case that planted only the file it mutates would
+  # go red on the other three for a reason it did not mean to test. No line names a field id, so the
+  # tripwire is silent here by construction and a case that wants it to fire writes the id itself.
+  for _g in Memmap Psg Stic Ctrl; do
+    printf '# The %s generator stand-in (selftest fixture, plan 26-02).\n# Three lines, no field id, so the\n# inert tripwire reads a real file and finds nothing.\n' "$_g" \
+      > "$_t/cmake/Ivs${_g}Table.cmake"
+  done
   # Only the files this step reads, and every one of them minimal: three words per vocabulary, one
   # pinned count per vocabulary, one profile field, one registry triple, four discharge rows. The
   # derivation prose is a here-document with the SAME shape the real guardrail has (a `### 1.3`
@@ -666,6 +681,22 @@ IDS
       _pd_ledger none
       _pd_classpin 1 1 0 1 0
       _want='-- FAIL profile-dependents-inert-zero: 0' ;;
+    classes-policy)
+      # A `policy-refused` row whose pointer names a line PAST THE END of a real generator. The file
+      # exists, so the `(no such file)` guard is not what fires; the line does not, so `list(GET)`
+      # would be an out-of-range CMake FATAL_ERROR if the length were not checked first -- the case
+      # asserts the REFUSAL by name, which is why it proves the guard and not the crash (measured).
+      _pd_ledger policy-refused 'cmake/IvsPsgTable.cmake:9999 value=down-reload' generator-read
+      _pd_classpin 1 1 0 0 0 1
+      _want='-- FAIL profile-dependents-policy: model/cmake/IvsPsgTable.cmake:9999 (no such line)' ;;
+    classes-inert-read)
+      # An inert row whose field id appears LITERALLY on a read line of one generator: the tripwire's
+      # hit shape. The planted stand-in carries no field id, so the one line this case appends is the
+      # only occurrence and the reported line number is that line's own.
+      _pd_ledger none 'not-applicable: generator-unread' generator-unread
+      _pd_classpin 1 1 1 0 0
+      printf 'model\n' >> "$_t/cmake/IvsMemmapTable.cmake"
+      _want='-- FAIL profile-dependents-inert-read: model/IvsMemmapTable.cmake:4' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
