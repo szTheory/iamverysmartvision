@@ -3,13 +3,13 @@ gsd_state_version: "1.0"
 milestone: v0.6.0
 milestone_name: Every Unknown Measured
 status: executing
-last_updated: "2026-11-29T09:05:00.000Z"
+last_updated: "2026-11-30T00:00:00.000Z"
 last_activity: 2026-11-29
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 6
+  completed_plans: 4
   percent: 20
 ---
 
@@ -28,12 +28,13 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 25 — The Applicability Vocabulary — **complete and verified** (7/7 must-haves, `25-VERIFICATION.md`)
-Plan: 3 of 3 complete
-Status: Phase 25 verified `passed` at `2b3cb95a`; next is Phase 26 (Classify, and Freeze What Each Measurement Must Show)
-Last activity: 2026-11-29 — phase 25 closed: both shells `gate: PASS steps=38/38 controls=420/420 gates=165 lines=446`,
-the Ubuntu 24.04 container gate (gcc 13.3.0, cmake 3.28.3, amd64 under emulation) rc 0 with 0 `-- FAIL`, hygiene green,
-tree clean, one worktree, no stash, no `ivs-` container/volume/image
+Phase: 26 — Classify, and Freeze What Each Measurement Must Show — executing
+Plan: 1 of 3 complete (26-01 the derivation, the pins and the closed vocabularies)
+Status: 26-01 committed at `3aae36ad`; TOOL-13 flipped `Complete` in its traceability row; next is 26-02 (A8, the 48 ledger rows and the open-pin flip), then 26-03 (A9, the 29 predictions)
+Last activity: 2026-11-30 — 26-01 closed: `steps=38`, `controls=420/420`, `gates=165 lines=452`,
+`profile-selftest=15/15`, `classified=open predicted=0 partition=open` on the real tree and
+`classified=48 … partition=48/48` on a 48-row throwaway tree; hygiene green, tree clean.
+The full gate and the Ubuntu container gate are the orchestrator's phase-exit run, not this plan's.
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
