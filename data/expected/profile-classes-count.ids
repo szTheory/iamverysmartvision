@@ -11,19 +11,29 @@
 # `measurable-floor` is the floor the phase refuses to go below: a ledger that deferred everything
 # would otherwise close its own partition arithmetic (the floor exists because "every row deferred"
 # must not pass).
-# ALL ZEROS AND `rows 0` ARE THE HONEST STATE AT THE END OF PLAN 26-01, because the ledger is still
-# declared open by data/expected/profile-dependents-open.ids: an open ledger prints
-# `classified=open predicted=<n> partition=open` and compares none of these figures. Plan 26-02
-# writes the real numbers in the same commit as the 48 ledger rows.
+# THE FIGURES BELOW ARE THE MEASURED OUTCOME OF PLAN 26-02'S MUTATION PROBE, written in the same
+# commit as the 48 ledger rows and the open-pin flip (A8). Every one was RECOMPUTED from the written
+# ledger, never incremented by hand:
+#   python3 -c 'import json,collections; d=json.load(open("data/profile-dependents.json"))["dependents"];
+#     print(collections.Counter((r["applies"], r["reason"], r["discharge"]) for r in d["dependents"]))'
+# The split is 13 policy-refused + 5 inert-gated + 1 inert-adjudicated + 29 measurable + 0 deferred
+# = 48, and `classified 48` is COMPARED like the other five because a printed figure nothing
+# compares is F-05's defect wearing a different token.
+# `measurable-floor 12` has TWO numbers and the units are the smaller: 12 of the 13 committed
+# `*.default-pinned.*` test ids name a field of the 48 (video.hdelay.default-pinned.range says in its
+# own comment that there is no field for it), and those 12 ids name 10 DISTINCT fields (two ids pin
+# video.mob_line_sample). The floor is pinned at the id count, 12 -- the smaller of the two figures
+# that can be defended as a lower bound on `measurable`. Recompute the id figure with
+#   awk '!/^#/ && NF' data/expected/tests/video.ids | grep -c 'default-pinned'   -> 13
 # `predicted` is CARRIED and NOT COMPARED by plan 26-01: plan 26-03 adds the comparison in the same
 # commit as the prediction files it counts, so a reader of this file is never left assuming the token
 # is live.
-rows 0
-classified 0
-inert-gated 0
-inert-adjudicated 0
-policy-refused 0
-measurable 0
+rows 48
+classified 48
+inert-gated 5
+inert-adjudicated 1
+policy-refused 13
+measurable 29
 deferred 0
 predicted 0
-measurable-floor 0
+measurable-floor 12
