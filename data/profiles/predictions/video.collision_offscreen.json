@@ -1,0 +1,12 @@
+{
+  "field": "video.collision_offscreen",
+  "variant_value": 0,
+  "generated_member": [
+    "ivs_stic_params.inc .video_collision_offscreen"
+  ],
+  "observable": ".video_collision_offscreen",
+  "observable_expected": "video_collision_offscreen=0",
+  "dependents": [
+    "video.collision.default-pinned.offscreen"
+  ]
+}

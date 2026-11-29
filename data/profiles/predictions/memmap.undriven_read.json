@@ -1,0 +1,12 @@
+{
+  "field": "memmap.undriven_read",
+  "variant_value": "$0000",
+  "generated_member": [
+    "ivs_profiles.inc device_row.fill"
+  ],
+  "observable": "device_row.fill",
+  "observable_expected": "device_row.fill=$0000",
+  "dependents": [
+    "none-predicted"
+  ]
+}

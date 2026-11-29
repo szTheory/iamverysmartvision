@@ -1,0 +1,13 @@
+{
+  "field": "video.mob_line_sample",
+  "variant_value": 1,
+  "generated_member": [
+    "ivs_stic_params.inc .video_mob_line_sample"
+  ],
+  "observable": ".video_mob_line_sample",
+  "observable_expected": "video_mob_line_sample=1",
+  "dependents": [
+    "video.mob.default-pinned.sampling-y1x",
+    "video.mob.default-pinned.sampling-8x16"
+  ]
+}

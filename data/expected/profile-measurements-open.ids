@@ -1,0 +1,21 @@
+# The measurement directory's declared state (plan 26-03, TOOL-13, TOOL-11, W19, A9).
+# Columns: <key> <value>, one line per key. Mirrors data/expected/profile-dependents-open.ids's
+# argument: a zero-row collection cannot pass through a reader, so the DECLARED state drives the
+# dispatch and both directions stay falsifiable with one comparison.
+#   rows 0    -> data/profiles/measurements/ is declared empty. The falsifier prints
+#                `-- profile-dependents-prediction open compared=0 differed=0 until=<until>` and
+#                skips the comparison, so `compared=0` is a DECLARED state and not a red gate for a
+#                phase that has not measured. A measurement file present under `rows 0` is refused
+#                as profile-predictions-open-stale: rows (printed <n>, expected 0), so the pin
+#                cannot be used to silence a live directory.
+#   rows N>0  -> the comparison is ARMED, and `compared=0` becomes a refusal
+#                (profile-dependents-compared-zero: 0). Phase 27 flips this line in the SAME commit
+#                as its first measurement row.
+# The pin's ABSENCE arms the falsifier too (fail-closed): deleting this file cannot silence the
+# check, and that is the one property a declared state must have.
+# The minimum measurement shape Phase 27 must satisfy, so this pre-registration is checkable:
+#   data/profiles/measurements/<field>.json holding
+#     {"field": "<field id>", "rows": [{"id": "<dependent id or ->", "observed": "<token>"}]}
+# One result line per row; the falsifier joins the two sides on `<field>/<id>`.
+rows 0
+until phase-27-first-measurement

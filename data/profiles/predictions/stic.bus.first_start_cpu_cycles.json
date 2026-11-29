@@ -1,0 +1,13 @@
+{
+  "field": "stic.bus.first_start_cpu_cycles",
+  "variant_value": 3792,
+  "generated_member": [
+    "ivs_stic_params.inc .bus_first_start_cycles",
+    "ivs_stic_params.inc .bus_first_start_ticks"
+  ],
+  "observable": ".bus_first_start_cycles",
+  "observable_expected": "bus_first_start_cycles=3792",
+  "dependents": [
+    "none-predicted"
+  ]
+}

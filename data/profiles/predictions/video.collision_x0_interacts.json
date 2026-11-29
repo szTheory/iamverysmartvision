@@ -1,0 +1,12 @@
+{
+  "field": "video.collision_x0_interacts",
+  "variant_value": 1,
+  "generated_member": [
+    "ivs_stic_params.inc .video_collision_x0_interacts"
+  ],
+  "observable": ".video_collision_x0_interacts",
+  "observable_expected": "video_collision_x0_interacts=1",
+  "dependents": [
+    "video.collision.default-pinned.x0"
+  ]
+}
