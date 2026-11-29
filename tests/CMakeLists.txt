@@ -677,6 +677,9 @@ ivs_fault_suite(runner
 # Named-fault control executables (D-18): dev tree only, never registered with ctest.
 if(IVS_FAULT_CONTROLS)
   include("${CMAKE_CURRENT_SOURCE_DIR}/faults.cmake")
+  # The variant-profile canary probe (TOOL-11, plan 27-01): dev tree only, never registered with ctest.
+  # It must come after faults.cmake, whose plain object copies and ivs_fault_tu_setup order it reuses.
+  include("${CMAKE_CURRENT_SOURCE_DIR}/profile/profile_variant.cmake")
 endif()
 
 # Suite core-symbols (API-05, D-21): the exact shipped ivs_core archive of this preset against

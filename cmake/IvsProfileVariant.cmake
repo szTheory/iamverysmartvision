@@ -1,0 +1,161 @@
+# SPDX-License-Identifier: MIT
+# Variant-profile scratch root (TOOL-11, plan 27-01, W20): copies the base profile and data/expected into
+# a build-tree scratch root, writes one variant profile per manifest line (the id rewritten to
+# <base>-variant.<field> and exactly one fields.<field>.value set to the prediction's own
+# `variant_value`), then runs the four table generators ONCE each over the whole root and prints one
+# value line. It proves nothing by itself: what it makes reachable is a probe whose compiled tables hold
+# a mutation, so a wrong include order or a dropped mutation is a refusal by name rather than a silent
+# read of the base table. A variant profile never enters data/profiles/ (I12/W20.1/R10): every write is
+# under OUT, which this script removes before it writes it, so a second run cannot inherit a stale table.
+#
+# The four generators glob ${ROOT}/data/profiles/*.json and list(SORT) the result, so a profile's index
+# is its 0-based position in the sorted relative-path list (the same order in all four tables), and N
+# variants in one root cost one generator run each, not four per variant. The ctrl generator reads
+# data/expected/input-bits.ids through ROOT, so data/expected comes along. The memmap generator caps a
+# root at 18 profiles (14 regions x 18 = 252, cmake/IvsMemmapTable.cmake:555-557), so this script
+# refuses a manifest of more than 17 fields by name instead of letting that generator die on
+# "more than 253 regions".
+#
+# Usage: cmake -DROOT=<repo> -DFIELDS=<manifest> -DOUT=<scratch root> -DBASE=<profile id> -P cmake/IvsProfileVariant.cmake
+# Manifest grammar: one `<field> <variant-id>` line per variant; `#` lines and blank lines are ignored.
+# The variant id is `<base>-variant-<field>` with every character of the field id that is not in
+# [a-z0-9] written as '-', because cmake/IvsMemmapTable.cmake:241 accepts a profile id only as
+# ^[a-z0-9][a-z0-9-]*$ of at most 63 characters (dots and underscores are refused). A manifest line
+# whose variant id is not that derived form is refused by name.
+# Build output only: nothing is written under ROOT, and OUT is removed first.
+cmake_minimum_required(VERSION 3.25)
+
+foreach(required ROOT FIELDS OUT BASE)
+  if(NOT DEFINED ${required} OR "${${required}}" STREQUAL "")
+    message(FATAL_ERROR "IvsProfileVariant: missing -D${required}")
+  endif()
+endforeach()
+
+if(NOT EXISTS "${FIELDS}")
+  message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: manifest file is missing")
+endif()
+file(SIZE "${FIELDS}" pv_manifest_bytes)
+if(pv_manifest_bytes EQUAL 0)
+  message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: manifest file is empty")
+endif()
+
+file(STRINGS "${FIELDS}" pv_manifest_lines)
+set(pv_entries "")
+foreach(pv_line IN LISTS pv_manifest_lines)
+  string(STRIP "${pv_line}" pv_line)
+  if(pv_line STREQUAL "" OR pv_line MATCHES "^#")
+    continue()
+  endif()
+  list(APPEND pv_entries "${pv_line}")
+endforeach()
+list(LENGTH pv_entries pv_count)
+if(pv_count EQUAL 0)
+  message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: no '<field> <variant-id>' line")
+endif()
+if(pv_count GREATER 17)
+  message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: ${pv_count} fields; the memmap generator caps a root at 18 profiles (14 regions x 18 = 252), so a manifest may name at most 17")
+endif()
+
+set(pv_base_profile "${ROOT}/data/profiles/${BASE}.json")
+if(NOT EXISTS "${pv_base_profile}")
+  message(FATAL_ERROR "IvsProfileVariant: ${pv_base_profile}: base profile is missing")
+endif()
+if(NOT IS_DIRECTORY "${ROOT}/data/expected")
+  message(FATAL_ERROR "IvsProfileVariant: ${ROOT}/data/expected: directory is missing (the ctrl generator reads input-bits.ids through ROOT)")
+endif()
+file(READ "${pv_base_profile}" pv_base_doc)
+
+file(REMOVE_RECURSE "${OUT}")
+file(MAKE_DIRECTORY "${OUT}/data/profiles" "${OUT}/gen")
+file(COPY "${ROOT}/data/expected" DESTINATION "${OUT}/data")
+file(COPY "${pv_base_profile}" DESTINATION "${OUT}/data/profiles")
+
+foreach(pv_entry IN LISTS pv_entries)
+  separate_arguments(pv_tokens UNIX_COMMAND "${pv_entry}")
+  list(LENGTH pv_tokens pv_ntok)
+  if(NOT pv_ntok EQUAL 2)
+    message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: '${pv_entry}' is not '<field> <variant-id>'")
+  endif()
+  list(GET pv_tokens 0 pv_field)
+  list(GET pv_tokens 1 pv_vid)
+  string(REGEX REPLACE "[^a-z0-9]" "-" pv_field_slug "${pv_field}")
+  set(pv_want_vid "${BASE}-variant-${pv_field_slug}")
+  if(NOT pv_vid STREQUAL pv_want_vid)
+    message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: variant id '${pv_vid}' for field '${pv_field}' is not '${pv_want_vid}'")
+  endif()
+  if(NOT pv_want_vid MATCHES "^[a-z0-9][a-z0-9-]*$")
+    message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: variant id '${pv_want_vid}' for field '${pv_field}' is not [a-z0-9-]")
+  endif()
+  string(LENGTH "${pv_want_vid}" pv_vid_len)
+  if(pv_vid_len GREATER 63)
+    message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: variant id '${pv_want_vid}' for field '${pv_field}' is ${pv_vid_len} characters; a profile id is at most 63")
+  endif()
+
+  set(pv_prediction "${ROOT}/data/profiles/predictions/${pv_field}.json")
+  if(NOT EXISTS "${pv_prediction}")
+    message(FATAL_ERROR "IvsProfileVariant: ${pv_prediction}: prediction file for field '${pv_field}' is missing")
+  endif()
+  file(READ "${pv_prediction}" pv_pred_doc)
+  string(JSON pv_vtype ERROR_VARIABLE pv_vtype_err TYPE "${pv_pred_doc}" variant_value)
+  if(NOT "${pv_vtype_err}" STREQUAL "NOTFOUND")
+    message(FATAL_ERROR "IvsProfileVariant: ${pv_prediction}: variant_value is missing")
+  endif()
+  string(JSON pv_vvalue ERROR_VARIABLE pv_vvalue_err GET "${pv_pred_doc}" variant_value)
+  if(NOT "${pv_vvalue_err}" STREQUAL "NOTFOUND")
+    message(FATAL_ERROR "IvsProfileVariant: ${pv_prediction}: variant_value cannot be read")
+  endif()
+
+  if(pv_vtype STREQUAL "OBJECT")
+    # An object-valued variant_value is a MERGE into the shipped object, not a replacement: a
+    # replacement drops the siblings (memmap.cart_span's hi, memmap.device.*'s bits/rmask/store,
+    # psg.noise.lfsr's width/galois_mask/out_bit/invert, psg.mixer.port_dir_bits's A/B,
+    # stic.power_on's registers/mode, video.border_ext_strip's rows) and the generator fails closed.
+    string(JSON pv_shipped_type ERROR_VARIABLE pv_shipped_err TYPE "${pv_base_doc}" fields "${pv_field}" value)
+    if(NOT "${pv_shipped_err}" STREQUAL "NOTFOUND")
+      message(FATAL_ERROR "IvsProfileVariant: ${pv_field}: the base profile has no fields.${pv_field}.value")
+    endif()
+    if(NOT pv_shipped_type STREQUAL "OBJECT")
+      message(FATAL_ERROR "IvsProfileVariant: ${pv_field}: variant_value is an object but the shipped value is a '${pv_shipped_type}'")
+    endif()
+    string(JSON pv_shipped GET "${pv_base_doc}" fields "${pv_field}" value)
+    string(JSON pv_nkeys ERROR_VARIABLE pv_nkeys_err LENGTH "${pv_vvalue}")
+    if(NOT "${pv_nkeys_err}" STREQUAL "NOTFOUND")
+      message(FATAL_ERROR "IvsProfileVariant: ${pv_field}: variant_value object has no readable members")
+    endif()
+    math(EXPR pv_last_key "${pv_nkeys} - 1")
+    set(pv_merged "${pv_shipped}")
+    foreach(pv_ki RANGE 0 ${pv_last_key})
+      string(JSON pv_key MEMBER "${pv_vvalue}" ${pv_ki})
+      string(JSON pv_key_value GET "${pv_vvalue}" "${pv_key}")
+      string(JSON pv_merged SET "${pv_merged}" "${pv_key}" "${pv_key_value}")
+    endforeach()
+    set(pv_new_value "${pv_merged}")
+  else()
+    set(pv_new_value "${pv_vvalue}")
+  endif()
+
+  string(JSON pv_doc SET "${pv_base_doc}" id "\"${pv_vid}\"")
+  string(JSON pv_doc SET "${pv_doc}" fields "${pv_field}" value "${pv_new_value}")
+  file(WRITE "${OUT}/data/profiles/${pv_vid}.json" "${pv_doc}")
+endforeach()
+
+# One run per generator over the whole root, never one per variant (each generator globs the root).
+set(pv_generator_pairs
+  "IvsMemmapTable:ivs_profiles.inc"
+  "IvsPsgTable:ivs_psg_params.inc"
+  "IvsCtrlTable:ivs_ctrl_lines.inc"
+  "IvsSticTable:ivs_stic_params.inc")
+foreach(pv_pair IN LISTS pv_generator_pairs)
+  string(REPLACE ":" ";" pv_pair_parts "${pv_pair}")
+  list(GET pv_pair_parts 0 pv_generator)
+  list(GET pv_pair_parts 1 pv_include)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" "-DROOT=${OUT}" "-DOUT=${OUT}/gen/${pv_include}"
+            -P "${CMAKE_CURRENT_LIST_DIR}/${pv_generator}.cmake"
+    RESULT_VARIABLE pv_rc ERROR_VARIABLE pv_err OUTPUT_QUIET)
+  if(NOT pv_rc EQUAL 0)
+    message(FATAL_ERROR "IvsProfileVariant: ${pv_generator} failed on the scratch root ${OUT} (manifest ${FIELDS}, base ${BASE}): ${pv_err}")
+  endif()
+endforeach()
+
+message(STATUS "variants=${pv_count} root=${OUT}")
