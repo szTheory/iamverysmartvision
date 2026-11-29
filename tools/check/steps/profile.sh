@@ -8,19 +8,27 @@
 # so a vocabulary check hosted in a hook_finish would silently not run on the very tree that most
 # needs it. Each kind's own pass line is filtered out of stdout and its stats merged into this step's
 # ONE pass line (the steps/vocab.sh and steps/sources.sh idiom).
-# Tokens: profile-* (kinds/profile.cmake), profile-dependents-digest: <row>/<column>,
-#   profile-dependents-owner-observable: <row> (kinds/profile-dependents.cmake) and the generic
-#   profile-dependents-* / profile-discharge-* record tokens (records.cmake); from profile-vocab.cmake:
-#   profile-vocab-pair: <word>, profile-vocab-denotation: <word>, profile-vocab-missing: <word>,
-#   profile-vocab-count-inventory-missing: <path>, profile-vocab-count-missing: <token>,
-#   profile-vocab-count-stale: <token> (printed <p>, expected <e>).
-# Stats: records=<n> fields=<n> unknown-fields=<n> applicable-vocab=<n> discharge-vocab=<n>
-#   denotation=<n>/<d>.
+# Tokens: profile-* (kinds/profile.cmake); from kinds/profile-dependents.cmake:
+#   profile-dependents-digest: <row>/<column>, profile-dependents-owner-observable: <row>,
+#   profile-dependents-empty-evidence: <row>/<column>, profile-dependents-not-applicable:
+#   <row>/<column>, profile-dependents-consulted: <n> (rows <rows>); from
+#   kinds/profile-discharge.cmake: profile-discharge-unregistered: <rule>/<value>,
+#   profile-discharge-review-missing: <rule>/<path>, profile-discharge-none-unrecorded: <rule>,
+#   discharge-rules-id-missing: <id>, discharge-rules-id-extra: <id>,
+#   discharge-rules-derivation-missing: <path>, profile-discharge-resolved-zero: <n>/<g>; and the
+#   generic profile-dependents-* / profile-discharge-* record tokens (records.cmake); from
+#   profile-vocab.cmake: profile-vocab-pair: <word>, profile-vocab-denotation: <word>,
+#   profile-vocab-missing: <word>, profile-vocab-count-inventory-missing: <path>,
+#   profile-vocab-count-missing: <token>, profile-vocab-count-stale: <token> (printed <p>,
+#   expected <e>).
+# Stats: records=<n> fields=<n> unknown-fields=<n> discharge-rows=<n> discharge-resolved=<r>/<g>
+#   debt-sources=<n> debt-rows=<n> applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>.
 # The list above is exactly what the pass line carries, in the same order. The first three tokens are
 # the frozen prefix and are a consequence of records.cmake's gate_stat(records) landing before
-# hook_finish, so the prefix is never reordered here. The profile-dependents and profile-discharge
-# stats are parsed and guarded here but printed by plan 25-02, which inserts them before the three
-# vocabulary tokens (A-25-04), so the frozen exit string stays a suffix.
+# hook_finish, so the prefix is never reordered here. Plan 25-02 splices the discharge kind's four
+# stats into the MIDDLE, before the three vocabulary tokens (A-25-04), so the frozen exit string
+# (`applicable-vocab= discharge-vocab= denotation=`) stays a SUFFIX and every earlier log stays
+# readable; the discharge figures sit where a reader of the line meets them after the record counts.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
 : "${CHECK_DIR:?CHECK_DIR is not set}"
@@ -62,6 +70,7 @@ fi
 kstats=
 pstats=
 dstats=
+dline=
 for kind in profile profile-dependents profile-discharge; do
   if [ "$kind" = profile-dependents ] && [ "$open_rows" = 0 ]; then
     # The pin declares a zero-row ledger: the kind is not dispatched. A record file that exists with
@@ -100,10 +109,34 @@ for kind in profile profile-dependents profile-discharge; do
   case $kind in
     profile) kstats=$s ;;
     profile-dependents) pstats=$s ;;
-    profile-discharge) dstats=$s ;;
+    profile-discharge)
+      dstats=$s
+      # The discharge stats as a whole suffix, with the generic `records=` stripped (A-25-04):
+      # the four tokens below are read from ONE string, so a renamed stat leaves an empty value
+      # and the [ -n ] guards turn it into exit 1 rather than a silently short line.
+      dline=$(printf '%s\n' "$out" | sed -n 's/^-- profile-discharge pass records=[0-9][0-9]* //p')
+      ;;
   esac
 done
 
 [ "$rc" -eq 0 ] || exit 1
-printf -- '-- profile pass %s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
-  "$kstats" "$app" "$dis" "$den"
+
+# The four discharge stats, each parsed and guarded: a stat that was renamed, dropped or moved out of
+# the suffix is a failure here, never an empty comparison on the merged line.
+drows=$(printf '%s\n' "$dline" | sed -n 's/^discharge-rows=\([0-9][0-9]*\).*/\1/p')
+[ -n "$drows" ] || rc=1
+# The first token is anchored at the start of the suffix, so the suffix is proved to begin at
+# `discharge-rows=`; the other three are read with a leading `.*` because they follow it, and each is
+# still guarded by name.
+dres=$(printf '%s\n' "$dline" | sed -n 's/.*discharge-resolved=\([0-9][0-9]*\/[0-9][0-9]*\).*/\1/p')
+[ -n "$dres" ] || rc=1
+dsrc=$(printf '%s\n' "$dline" | sed -n 's/.*debt-sources=\([0-9][0-9]*\).*/\1/p')
+[ -n "$dsrc" ] || rc=1
+drow=$(printf '%s\n' "$dline" | sed -n 's/.*debt-rows=\([0-9][0-9]*\).*/\1/p')
+[ -n "$drow" ] || rc=1
+
+[ "$rc" -eq 0 ] || exit 1
+# ONE printf, so the merged line is a single byte string: frozen prefix, discharge middle, vocabulary
+# suffix. The order is the header's # Stats: line, and it is not reordered here.
+printf -- '-- profile pass %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
+  "$kstats" "$drows" "$dres" "$dsrc" "$drow" "$app" "$dis" "$den"
