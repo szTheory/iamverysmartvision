@@ -134,7 +134,7 @@ files.
 <summary>🚧 v0.6.0 Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
 
 - [x] Phase 25: The Applicability Vocabulary (3 plans) — TOOL-12 — complete 2026-11-29, verified `passed` 7/7 at `2b3cb95a`
-- [ ] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13
+- [x] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13 — complete 2026-11-29, verified `passed` 7/7 at `8eb11aab`
 - [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point**
 - [ ] Phase 28: The Per-Family Sweep — **DROPPED at the opening** (D-73); TOOL-14 `Deferred`
 - [ ] Phase 29: Count, Defer, and Make the Retarget Table a Lookup (3 plans) — EV-10
