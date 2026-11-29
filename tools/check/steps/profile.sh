@@ -1075,12 +1075,20 @@ run_bounded() {
 # that cannot fail -- is itself refused. The first run is bounded, so a reader that opened the FIFO
 # would be a named selftest failure in 20 s rather than a stuck gate. CMake wraps `message()` text, so
 # every assertion flattens the log to one line before it greps.
+# The script is located under ROOT, not under CHECK_DIR, because it is a BUILD script of the checkout
+# this tree is, not one of this step's own checkers: the toy tree and every control copy carry no
+# `cmake/` at all, and runner-selftest's checkcopy fixture depends on that (`memmap-generator-missing`).
+# So a tree with no `cmake/` prints a DECLARED not-asserted row with its reason -- the check is not
+# applicable there and says so, never silently -- while a tree that HAS a `cmake/` and has lost the
+# committed script is refused by name.
 if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ]; then
-  pv_gen_script="$CHECK_DIR/../../cmake/IvsProfileVariant.cmake"
+  pv_gen_script="$ROOT/cmake/IvsProfileVariant.cmake"
   pv_gen_refused=0
   pv_gen_guard=0
   pv_gt="$tmp/generator"
-  if [ ! -f "$pv_gen_script" ]; then
+  if [ ! -d "$ROOT/cmake" ]; then
+    printf -- '-- profile-variant-generator not-asserted (this tree carries no cmake/)\n'
+  elif [ ! -f "$pv_gen_script" ]; then
     printf -- '-- FAIL profile-variant-generator: cmake/IvsProfileVariant.cmake (missing)\n'
     rc=1
   elif mkdir -p "$pv_gt/fifo/data/profiles" "$pv_gt/fifo/data/expected" \
