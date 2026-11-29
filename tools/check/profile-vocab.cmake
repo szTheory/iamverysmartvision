@@ -59,7 +59,7 @@ set(DIS_PAIRS
 # tools/check/kinds/profile-dependents.cmake DERIVES from a row's cells; the deferral words are the
 # values its required `reason` key may hold, beside the sentinel `none`.
 set(CLASS_PAIRS
-  "inert-gated|a-generator-refuses-any-alternate-value"
+  "inert-gated|no-generator-reads-the-field-and-a-gate-proves-it-inert"
   "inert-adjudicated|a-mechanism-cannot-decide-the-field-so-a-dated-adjudication-does"
   "policy-refused|the-generator-compares-the-value-against-a-closed-set-and-refuses-any-other-member"
   "measurable|the-value-is-accepted-and-moves-a-designated-initializer-member"
