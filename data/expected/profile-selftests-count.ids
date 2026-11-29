@@ -18,4 +18,10 @@
 # four refusal shapes and the generator limb's one -- so the figure recomputed from the inventory moved
 # 42 -> 47. Recomputed with the command above, never incremented by hand; the toy tree's own inventory
 # is a different inventory (27 cases) and its pin stays at 27.
-selftests 47
+# Plan 29-01 (EV-10, W18, W19, W23, I13) appended ten cases -- the retarget limb's seven refusal
+# shapes, the deferred list's two, and the limb's LIVENESS case -- so the figure recomputed from the
+# inventory moved 47 -> 57. Recomputed with the command above, never incremented by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 57
+# The toy tree's inventory and its pin (27) are untouched: this limb prints `not-asserted` there
+# because the toy ledger is declared `rows 0`, so no toy case can exercise it.
+selftests 57

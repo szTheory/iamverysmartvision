@@ -1319,6 +1319,29 @@ _pd_measopen() {
   printf 'rows %s\nuntil selftest\n' "$1" > "$_t/data/expected/profile-measurements-open.ids"
 }
 
+# _pd_retarget <field>:<class> ...: write the FOUR generated retarget files into $_t/data/expected by
+# running the REAL generator with `-DOUT`, never by hand. That is the point: a fixture that typed a row
+# itself could carry a row the generator would not produce, and the case would then be proving the
+# fixture rather than the limb. The `<field>:<class>` pairs are FIXTURE SCAFFOLDING exactly as
+# _pd_classpin's figures are -- on the real tree the class column is the KIND's own derivation, which
+# the child run hands in as `$tmp/classes.ids`; here the fixture has to state what its own two rows are,
+# because the generator refuses to derive a class word itself (T-26-01).
+_pd_retarget() {
+  : > "$_d/classes.ids"
+  for _rt in "$@"; do
+    printf '%s\n' "$(printf '%s' "$_rt" | tr ':' ' ')" >> "$_d/classes.ids"
+  done
+  if ! cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -DSTATE=closed \
+      -DCLASSES="$_d/classes.ids" -DOUT="$_t/data/expected" \
+      -P "$CHECK_DIR/profile-retarget.cmake" > "$_d/retarget.gen" 2>&1; then
+    printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+      'the retarget fixture did not generate (the generator printed its own refusal above)'
+    cat "$_d/retarget.gen"
+    return 1
+  fi
+  return 0
+}
+
 # _pv_base: predictions-differ-zero's tree -- a closed partition 2/2, one agreeing prediction and one
 # measurement -- so a case that adds ONE line adds exactly ONE refusal and the baseline itself is green.
 # The 27-REVIEW-FIX cases use it; the four earlier run-path cases keep their inline fixtures byte for
@@ -1759,6 +1782,10 @@ MD
   # does. Reset here, not defaulted at the call site, because this function is called once per case in
   # one shell and a leaked 1 would run the limb in every later case.
   _gen=0
+  # `_ret` is the same per-case opt-in for the RETARGET limb, which is depth-0 only for the same cost
+  # reason: a child run would otherwise pay a `cmake -P` start for a limb that is a gate, not a fixture.
+  # Reset here, not defaulted at the call site, because a leaked 1 would run the limb in every later case.
+  _ret=0
   case $_c in
     vocab-good)
       # The LIVENESS limb. The three new tokens are asserted beside the six existing ones, so a scratch
@@ -2303,6 +2330,115 @@ LOG
       printf '#!/bin/sh\nexit 0\n' > "$_t/build/dev/tests/ivs_pv_probe_canary"
       chmod +x "$_t/build/dev/tests/ivs_pv_probe_canary"
       _want='-- FAIL profile-variant-canary-base: intv.selftest.variant.model' ;;
+    # ---- the RETARGET limb's stand-ins (plan 29-01, EV-10, W18, W19, W21, W23, I13) -----------
+    # Each case builds predictions-differ-zero's CLEAN base tree, lets the REAL generator write the four
+    # files from that tree's own two-row ledger, and then makes exactly ONE change -- so the refusal it
+    # asserts is the only difference between the tree that passes (`retarget-live`) and the tree that
+    # fails. `_ret=1` is the depth guard's per-case opt-in; without it the child would not run the limb
+    # at all and every one of these cases would pass vacuously.
+    retarget-stale-missing)
+      # The forward direction of the lookup compare: a ledger row with no committed lookup row. This is
+      # what makes a SHORT lookup reachable -- a limb that only checked "every committed row is valid"
+      # would print a smaller `lookup-rows` that agrees with itself.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      grep -v '^other ' "$_t/data/expected/profile-retarget.ids" > "$_d/lk.new"
+      mv "$_d/lk.new" "$_t/data/expected/profile-retarget.ids"
+      _want='-- FAIL profile-retarget-stale: other (no lookup row)' ;;
+    retarget-extra)
+      # The reverse direction: a committed row naming a field the ledger does not hold. The two
+      # directions are separate limbs because one alone leaves the other unreachable.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      printf 'zz.not.a.field generator-read gate none-measured\n' \
+        >> "$_t/data/expected/profile-retarget.ids"
+      _want='-- FAIL profile-retarget-stale: zz.not.a.field (no ledger row)' ;;
+    retarget-blank)
+      # W23 on the fourth column: `none-measured` is a TOKEN and a blank is a refusal, never an absence.
+      # A blank cell is invisible to a whitespace split as a fourth FIELD, so it is detected by the
+      # row's own cell count -- which is why this case blanks the cell rather than deleting the row.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      awk '!/^#/ && NF && !done && $1 == "other" { $4 = ""; done = 1 } { print }' \
+        "$_t/data/expected/profile-retarget.ids" > "$_d/lk.new"
+      mv "$_d/lk.new" "$_t/data/expected/profile-retarget.ids"
+      _want='-- FAIL profile-retarget-stale: other/4 (blank)' ;;
+    retarget-cell)
+      # One CELL of one row, with both sides named: `printed` is the REGENERATION (what the run
+      # derived from the ledger) and `expected` is the committed file. A per-cell pass that printed only
+      # the field name would leave a reader unable to tell which side is wrong.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      awk '!/^#/ && NF && !done && $1 == "other" { $2 = "generator-read"; done = 1 } { print }' \
+        "$_t/data/expected/profile-retarget.ids" > "$_d/lk.new"
+      mv "$_d/lk.new" "$_t/data/expected/profile-retarget.ids"
+      _want='-- FAIL profile-retarget-stale: other/2 (printed generator-unread, expected generator-read)' ;;
+    retarget-inventory-missing)
+      # An ABSENT lookup is refused by name, never read as "this tree has no rows" (W21/W23).
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      rm -f "$_t/data/expected/profile-retarget.ids"
+      _want='-- FAIL profile-retarget-inventory-missing: data/expected/profile-retarget.ids' ;;
+    retarget-count-stale)
+      # `lookup-rows` is the COMMITTED file's data-row count, so a pin that disagrees with it is the
+      # finding. This is the shape that makes `lookup-rows=48` a comparison and not a number.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      sed 's/^lookup-rows 2$/lookup-rows 3/' "$_t/data/expected/profile-retarget-count.ids" \
+        > "$_d/cnt.new"
+      mv "$_d/cnt.new" "$_t/data/expected/profile-retarget-count.ids"
+      _want='-- FAIL profile-retarget-count-stale: lookup-rows (printed 2, expected 3)' ;;
+    retarget-live)
+      # THE LIVENESS CASE (lesson 20). The base tree's ledger holds TWO rows -- one measurable with one
+      # dependent id, one inert-gated -- so the correct figures are `lookup-rows=2 deferred-named=1`
+      # with `none-measured=1 dependents=1 reversal-words=1`, and the figures are READ from the
+      # fixture's own ledger rather than transcribed. Without this case the nine refusals above would
+      # all be satisfied by a limb that refused every input, which is the check that cannot fail.
+      # `deferred=0 deferred-named=1` is asserted as ONE substring: the two figures sit adjacent on the
+      # real tree's line for exactly this reason, and this case proves the adjacency here too.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      _ok='deferred=0 deferred-named=1 lookup-rows=2
+-- profile-retarget rows=2 named=1 none-measured=1 dependents=1 reversal-words=1'
+      _forbid='profile-retarget-stale
+profile-deferred-stale
+profile-deferred-reversal' ;;
+    deferred-stale-missing)
+      # The deferred list's forward direction: a non-measurable ledger field with no committed row.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      grep -v '^other ' "$_t/data/expected/profile-deferred.ids" > "$_d/df.new"
+      mv "$_d/df.new" "$_t/data/expected/profile-deferred.ids"
+      _want='-- FAIL profile-deferred-stale: other (no deferred row)' ;;
+    deferred-extra)
+      # The reverse direction: a deferred row naming a field the ledger classes MEASURABLE. This is a
+      # different shape from the lookup's `(no ledger row)` on purpose -- the field IS in the ledger, and
+      # the finding is that it is not deferred at all.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      printf 'model inert-gated generator-unread generator-unread-gate\n' \
+        >> "$_t/data/expected/profile-deferred.ids"
+      _want='-- FAIL profile-deferred-stale: model (measurable in the ledger)' ;;
+    deferred-reversal)
+      # A deferred row whose reversal KEY the vocabulary does not hold: a deferral that names no
+      # condition under which it ends is a permanent silence, so the key must resolve by name. The
+      # key is changed rather than the vocabulary shortened, so the case proves the row-side limb.
+      _pv_base
+      _ret=1
+      _pd_retarget model:measurable other:inert-gated || return 1
+      awk '!/^#/ && NF && !done && $1 == "other" { $4 = "zz-not-a-reversal"; done = 1 } { print }' \
+        "$_t/data/expected/profile-deferred.ids" > "$_d/df.new"
+      mv "$_d/df.new" "$_t/data/expected/profile-deferred.ids"
+      _want='-- FAIL profile-deferred-reversal: other/zz-not-a-reversal' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -2313,7 +2449,7 @@ LOG
   # The child is THIS step, one level deeper, and it is bounded: a step that hung here would hang the
   # gate, and the child is the only place the open-stale branch is reachable at all.
   run_bounded 20 "$_d/wd" "$_d/out" env "PROFILE_SELFTEST_DEPTH=$(( ${PROFILE_SELFTEST_DEPTH:-0} + 1 ))" \
-    "PROFILE_SELFTEST_GENERATOR=$_gen" \
+    "PROFILE_SELFTEST_GENERATOR=$_gen" "PROFILE_SELFTEST_RETARGET=$_ret" \
     ROOT="$_t" CHECK_DIR="$CHECK_DIR" FILELIST="$_d/filelist" \
     sh "$CHECK_DIR/steps/profile.sh"
   _rc=$?

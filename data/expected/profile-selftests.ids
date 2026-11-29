@@ -183,3 +183,33 @@ logs-stale
 live-pin-log-disagree
 logs-inventory-missing
 variant-generator-refusals
+# Plan 29-01 (EV-10, W18, W19, W21, W23, I13): the RETARGET limb's ten cases. The limb generates the
+# 48-row lookup and the 19-row deferred list from the ledger on every gate run and compares them to the
+# committed files, so each refusal below is the shape that proves one comparison can fail -- and the
+# last one is the LIVENESS half (lesson 20) without which a limb that refused everything would satisfy
+# the other nine.
+#   retarget-stale-missing    -> profile-retarget-stale: <field> (no lookup row)
+#   retarget-extra            -> profile-retarget-stale: <field> (no ledger row)
+#   retarget-blank            -> profile-retarget-stale: <field>/4 (blank)          (W23)
+#   retarget-cell             -> profile-retarget-stale: <field>/2 (printed <p>, expected <e>)
+#   retarget-inventory-missing-> profile-retarget-inventory-missing: <path>
+#   retarget-count-stale      -> profile-retarget-count-stale: lookup-rows (printed 2, expected 3)
+#   retarget-live             -> PASSES with lookup-rows=2 deferred-named=1 from its own two-row ledger
+#   deferred-stale-missing    -> profile-deferred-stale: <field> (no deferred row)
+#   deferred-extra            -> profile-deferred-stale: <field> (measurable in the ledger)
+#   deferred-reversal         -> profile-deferred-reversal: <field>/<key>
+# Every fixture's three generated files come from the REAL generator (`-DOUT`), never from a hand-typed
+# row, so a case can only break the cell it means to break. `retarget-live` is the guard: a correct
+# two-row ledger must GENERATE a consistent lookup and the child run must PASS with figures read from
+# its own ledger, or a limb that refused every input would look like nine passing refusals.
+# selftests=57.
+retarget-stale-missing
+retarget-extra
+retarget-blank
+retarget-cell
+retarget-inventory-missing
+retarget-count-stale
+retarget-live
+deferred-stale-missing
+deferred-extra
+deferred-reversal
