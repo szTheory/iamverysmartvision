@@ -1,2 +1,6 @@
 FAIL profile-vocab-pair: core-writes
 FAIL profile-vocab-count-stale: applicable-vocab
+FAIL profile-discharge-unregistered: 
+FAIL profile-discharge-review-missing: 
+FAIL profile-discharge-none-unrecorded: 
+FAIL discharge-rules-id-extra: 

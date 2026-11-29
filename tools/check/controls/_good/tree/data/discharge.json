@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "note": "Toy rule-discharge rows (plan 25-01, TOOL-12, W22) for the known-good control tree. The same 21 ids as data/expected/discharge-rules.ids, because the toy registry's toy-vocab row is what the gate resolver must find here: a gate pointer in this tree is 'toy-vocab control toy-control' and the toy controls inventory holds toy-control. review and none rows carry the same pointers as the real record, because those resolvers read the records the control tree mirrors.",
+  "note": "Toy rule-discharge rows (plan 25-01, TOOL-12, W22) for the known-good control tree, resolvable since plan 25-02. The same 21 ids as data/expected/discharge-rules.ids, because the toy registry's toy-vocab row is what the gate resolver must find here: a gate pointer in this tree is 'toy-vocab control toy-control' and the toy controls inventory holds toy-control. The review and none rows carry the SAME pointers as the real record, because those resolvers read prose, and this tree mirrors the four records they read under .planning/ (A-25-08) -- so the derived set, the two dated sections and the seven debt ids are identical in both trees and _good/profile is green without a second spelling of any of them.",
   "rules": [
     {
       "id": "W14-prime",
