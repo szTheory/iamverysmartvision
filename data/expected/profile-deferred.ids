@@ -1,0 +1,41 @@
+# The deferred list (plan 29-01, EV-10, W23, A11). GENERATED, never hand-written, and refused -stale in
+# both directions by tools/check/profile-retarget.cmake exactly as the lookup beside it is.
+# One row per field this tree cannot measure -- the 13 policy-refused rows and the 6 inert rows
+# (5 inert-gated + 1 inert-adjudicated) the class pin counts, and no others.
+# Columns: <field> <class> <missing-mechanism> <reversal-key>
+#   field              the ledger's field id, in LEDGER ORDER.
+#   class              the word kinds/profile-dependents.cmake DERIVED for the row, handed in to the
+#                      generator as an input: this column is never a second derivation (T-26-01).
+#   missing-mechanism  the ledger's own `reason` when it is not the sentinel `none` (so
+#                      `policy-refused`, a word of data/expected/profile-deferral.ids), and
+#                      `generator-unread` -- a word of data/expected/profile-applicability.ids --
+#                      when it is. An unknown word in either vocabulary is refused by name, so this
+#                      column can never hold a word nothing defines.
+#   reversal-key       the condition under which the field stops being deferred, derived from
+#                      (class, discharge) and RESOLVED in data/expected/profile-reversals.ids. A key
+#                      that vocabulary does not hold is refused by name (profile-deferred-reversal),
+#                      so deleting a condition cannot leave a row pointing at nothing.
+# `deferred-named=` on the profile step's pass line is THIS file's data-row count, and it prints
+# immediately after the class pin's unchanged `deferred=0`. The two figures answer different questions
+# -- `deferred=0` is the class vocabulary's own count of rows classified `deferred`, `deferred-named=19`
+# is the number of fields this tree cannot measure -- and they are adjacent precisely so neither can be
+# read for the other.
+input.port_output_read policy-refused policy-refused policy-refused-gate
+power_on_fill.gram policy-refused policy-refused policy-refused-gate
+power_on_fill.psg policy-refused policy-refused policy-refused-gate
+power_on_fill.ram policy-refused policy-refused policy-refused-gate
+power_on_fill.stic policy-refused policy-refused policy-refused-gate
+psg.clock_phase_ticks policy-refused policy-refused policy-refused-gate
+psg.counter_model policy-refused policy-refused policy-refused-gate
+psg.mirrors policy-refused policy-refused policy-refused-gate
+psg.reset policy-refused policy-refused policy-refused-gate
+stic.access_gating_when_off policy-refused policy-refused policy-refused-gate
+stic.late_grant policy-refused policy-refused policy-refused-gate
+video.display_off_fill policy-refused policy-refused policy-refused-gate
+video.last_card_column_drop policy-refused policy-refused policy-refused-gate
+aliases inert-adjudicated generator-unread generator-unread-review
+board_revision inert-gated generator-unread generator-unread-gate
+cartridge.slots inert-gated generator-unread generator-unread-gate
+cpu.ebci_default inert-gated generator-unread generator-unread-gate
+reset.flags inert-gated generator-unread generator-unread-gate
+reset.registers_other inert-gated generator-unread generator-unread-gate

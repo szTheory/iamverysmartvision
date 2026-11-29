@@ -70,7 +70,8 @@
 # row and carries no measurement prints `-- profile-logs not-asserted (this tree pins no live row and
 # carries no measurement)`: the toy tree's state, keyed on the tree's OWN substrates so deleting the
 # pin on the real tree cannot reach it.
-# Stats: records=<n> fields=<n> unknown-fields=<n> <class segment> discharge-rows=<n>
+# Stats: records=<n> fields=<n> unknown-fields=<n> <class segment incl. deferred-named= lookup-rows=>
+#   discharge-rows=<n>
 #   discharge-resolved=<r>/<g> debt-sources=<n> debt-rows=<n> profile-selftest=<ok>/<total>
 #   covered=<n>/4 live=<n> measured=<n> differed=<k> unmeasured=<n> canary=<state>
 #   class-vocab=<n> deferral-vocab=<n> applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>.
@@ -95,6 +96,29 @@
 #              the probe's runtime row, is printed by the variant limb's own line and is
 #              `not-asserted` in the `not-run` state: two sources for two different questions, and
 #              neither is ever the other.
+# The RETARGET limb (plan 29-01, EV-10, W18, W23, I13, C7) generates the 48-row lookup
+# (data/expected/profile-retarget.ids) and the 19-row deferred list (data/expected/profile-deferred.ids)
+# from data/profile-dependents.json on every run and compares them to the committed files, so a
+# hand-edited row is a red gate and not an update. Tokens (tools/check/profile-retarget.cmake states
+# every shape):
+#   profile-retarget-stale: <field> (no lookup row) / (no ledger row) / (no class row)
+#     <field>/<n> (blank) / <field>/<n> (printed <p>, expected <e>)
+#     <path> (not a regular file)     a directory or empty file at a pinned path (W21 stat-before-open)
+#     data/expected/profile-retarget.ids (regenerated <sha>, committed <sha>)   the whole-file digest,
+#                                     compared LAST so a stray comment or a reordering cannot pass
+#   profile-deferred-stale: <field> (no deferred row) / (measurable in the ledger) / <field>/<n> ...
+#   profile-deferred-reversal: <field>/<key>   a key data/expected/profile-reversals.ids does not hold
+#   profile-deferred-count-stale: deferred-named (ledger <a>, classes <b>)   the ledger's row count
+#                                     against the class pin's own arithmetic, two substrates
+#   profile-retarget-count-stale: <token> (printed <p>, expected <e>) / profile-retarget-count-missing:
+#     <token> / profile-retarget-inventory-missing: <path> / profile-retarget-classes-missing: <detail>
+# It prints its own measurement line, passed through unchanged (I14):
+#   -- profile-retarget rows=<n> named=<n> none-measured=<n> dependents=<n> reversal-words=<n>
+# `named=` and not `deferred=`: the class pin's `deferred=0` and this limb's `deferred-named=19` print
+# ADJACENT on the pass line, and one token for two quantities would undercut why they are adjacent.
+# The limb is depth-0 only (`PROFILE_SELFTEST_RETARGET=1` is the per-case opt-in, the
+# `PROFILE_SELFTEST_GENERATOR` precedent), so it adds no `profile-selftest=` case by itself; the ten
+# cases that prove its refusals are ordinary inventory cases.
 # The generator limb is depth-0 only and adds no selftest case (it is not a case of this step), so it
 # moves neither `profile-selftest=` nor any registry count.
 # The I14 sentence is printed on its OWN line immediately before the pass line (`-- profile-measured`),
@@ -119,8 +143,15 @@
 #   an OPEN ledger  -> classified=open predicted=<n> partition=open class-join=not-asserted
 #                      inert-keys=not-asserted
 #   a CLOSED ledger -> classified=<n> inert-gated=<n> inert-adjudicated=<n> policy-refused=<n>
-#                      measurable=<n> deferred=<n> predicted=<n> partition=<sum>/<rows>
+#                      measurable=<n> deferred=<n> deferred-named=<n> lookup-rows=<n>
+#                      predicted=<n> partition=<sum>/<rows>
 #                      class-join=<classified>/<unknown-fields> inert-keys=<n>
+# `deferred-named=` and `lookup-rows=` are the retarget limb's TWO exit figures (plan 29-01, EV-10),
+# spliced by ONE sed immediately after the class pin's own `deferred=`. They answer different questions
+# -- `deferred=0` is the class vocabulary's count of rows classified `deferred`, `deferred-named=19` is
+# the number of fields this tree cannot measure, and `lookup-rows=48` is the data-row count of the file
+# a retarget reads -- and they are adjacent precisely so none can be read for another. In the
+# `open`/`unclosed` states both print `not-asserted`: the declared state, printed and never implied.
 # `predicted` is the PIN LIMB's matched-digest count (plan 26-03), taken from
 # tools/check/profile-predictions.cmake's value line and spliced in where 26-01 inserted the token,
 # so the figure has one carrier. It is compared to this file's `predicted` token in
@@ -193,6 +224,7 @@ pd_field_set=
 dstats=
 dline=
 : > "$tmp/measurable.ids"
+: > "$tmp/classes.ids"
 for kind in profile profile-dependents profile-discharge; do
   if [ "$kind" = profile-dependents ] && [ "$open_rows" = 0 ]; then
     # The pin declares a zero-row ledger: the kind is not dispatched. A record file that exists with
@@ -235,10 +267,21 @@ for kind in profile profile-dependents profile-discharge; do
     profile) kstats=$s ;;
     profile-dependents)
       pstats=$s
-      # The measurable set, taken from the kind's OWN `field=<id> class=<word>` lines (plan 26-03):
-      # ONE derivation feeds the prediction pin limb, so the required set can never be a second list
-      # that drifts from the classification. Empty when the ledger has no measurable row.
-      printf '%s\n' "$out" | sed -n 's/^-- field=\(.*\) class=measurable$/\1/p' > "$tmp/measurable.ids"
+      # The measurable set AND the class column, taken from the kind's OWN
+      # `field=<id> class=<word>` lines (plan 26-03, extended by plan 29-01): ONE read feeds both
+      # files, so the required set and the deferred list's class column can never be a second list
+      # that drifts from the classification (T-26-01, T-29-01). Both are empty when the ledger has no
+      # row; a field the derivation did not name is `profile-retarget-stale: <field> (no class row)`
+      # by name in the retarget limb rather than a silent skip.
+      printf '%s\n' "$out" | awk -v meas="$tmp/measurable.ids" -v cls="$tmp/classes.ids" '
+        /^-- field=/ && / class=/ {
+          l = $0
+          sub(/^-- field=/, "", l)
+          f = l; sub(/ class=.*$/, "", f)
+          c = l; sub(/^.* class=/, "", c)
+          print f " " c > cls
+          if (c == "measurable") print f > meas
+        }'
       # The join's SET sizes, read from the kind's own STATUS twin (26-REVIEW.md H-2). The kind owns
       # the comparison (ledger id set == the profile record's unknown-tagged id set, by list equality)
       # and prints the two set sizes; this step only splices them where the count used to be.
@@ -341,10 +384,47 @@ if [ "$pstate" = closed ]; then
   fi
 fi
 
+# ---- the retarget limb (plan 29-01, EV-10, W18, W23, I13) --------------------------------------
+# One script, ONE value line (`lookup-rows=<n> deferred-named=<n> reversal-words=<n>`), one
+# `-- profile-retarget` measurement line and seven named refusal tokens (see the header of
+# tools/check/profile-retarget.cmake). It GENERATES the 48-row lookup and the 19-row deferred list from
+# the ledger on every run and compares them to the committed files, so a hand-edited row is a red gate
+# and not an update (C7). `CLASSES` is the file derived just above, so the class column is the kind's
+# derivation and never a second one.
+#
+# Depth-0 only, and `PROFILE_SELFTEST_RETARGET=1` is the ONE per-case opt-in -- the
+# `PROFILE_SELFTEST_GENERATOR` precedent and for the same reason: 57 child runs would each pay a cmake
+# start for a limb that is a gate, not a fixture. A child run that does not opt in prints the DECLARED
+# `not-asserted` shape, so the merged line's grammar never depends on the depth.
+#
+# The two figures are SPLICED immediately after the class pin's `deferred=` (below) and the
+# measurement line is PASSED THROUGH unchanged (I14: a per-run measurement is printed, never implied).
+# Every parsed figure is guarded with `[ -n ]`, so a renamed token is exit 1 and never an empty
+# comparison that reads as agreement (T-29-03).
+dn=not-asserted
+lr=not-asserted
+if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ] || [ "${PROFILE_SELFTEST_RETARGET:-0}" = 1 ]; then
+  rout=$(cmake -DROOT="$ROOT" -DCHECK_DIR="$CHECK_DIR" -DSTATE="$pstate" \
+    -DCLASSES="$tmp/classes.ids" -P "$CHECK_DIR/profile-retarget.cmake" 2>&1) || rc=1
+  printf '%s\n' "$rout" | grep -v -e '^lookup-rows='
+  rline=$(printf '%s\n' "$rout" | grep -e '^lookup-rows=' | tail -n 1)
+  [ -n "$rline" ] || rc=1
+  if [ "$pstate" = closed ]; then
+    lr=$(printf '%s\n' "$rline" | sed -n 's/^lookup-rows=\([0-9][0-9]*\).*/\1/p')
+    [ -n "$lr" ] || { lr=not-asserted; rc=1; }
+    dn=$(printf '%s\n' "$rline" | sed -n 's/.*deferred-named=\([0-9][0-9]*\).*/\1/p')
+    [ -n "$dn" ] || { dn=not-asserted; rc=1; }
+  fi
+fi
+
 if [ "$pstate" = open ]; then
-  clsseg="classified=open predicted=$predicted partition=open"
+  clsseg="classified=open predicted=$predicted partition=open deferred-named=$dn lookup-rows=$lr"
 else
-  clsseg=$(printf '%s\n' "$csuffix" | sed "s/ partition=/ predicted=$predicted partition=/")
+  # ONE sed, two expressions: the class pin's `deferred=<n>` gains its two neighbours and `predicted=`
+  # keeps its own insertion point, so the frozen exit suffix never moves (A-25-04) and the two figures
+  # land adjacent to `deferred=0` -- the whole reason they cannot be read for each other.
+  clsseg=$(printf '%s\n' "$csuffix" | sed -e "s/ deferred=\([0-9][0-9]*\)/ deferred=\1 deferred-named=$dn lookup-rows=$lr/" \
+    -e "s/ partition=/ predicted=$predicted partition=/")
   # The join: two counters from TWO files (the ledger's classification and the profile record's own
   # unknown-tag count), so the denominator has a different source from the numerator. Asserted only
   # when the partition closed; otherwise the skip is printed by name.
