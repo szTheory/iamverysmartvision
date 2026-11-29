@@ -399,7 +399,7 @@ exit. Four waves, not three: the census needs the full mapping, and the exit nee
 **Plan progress** (recomputed from the phase directory, never incremented by hand):
 
 - [x] 27-01-PLAN.md — complete, `27-01-SUMMARY.md`
-- [ ] 27-02-PLAN.md
+- [x] 27-02-PLAN.md
 - [ ] 27-03-PLAN.md
 - [ ] 27-04-PLAN.md
 

@@ -4,18 +4,18 @@ milestone: v0.6.0
 milestone_name: Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
 current_phase: 27
 current_phase_name: The Measured Set
-current_plan: 2
+current_plan: 3
 status: executing
-stopped_at: "Completed 27-01-PLAN.md (the variant-profile probe: built, run, priced from a measurement at f8393a20)"
-last_updated: "2026-11-29T16:37:20.296Z"
+stopped_at: Completed 27-02-PLAN.md (the 29 rows, the render contract, the canary's declared state and the gate limb; profile-selftest=27/27)
+last_updated: "2026-11-29T17:33:03.093Z"
 last_activity: 2026-11-30
 last_activity_desc: phase 27 discussed; `27-CONTEXT.md` fixes the probe shape (one canary in
-state_head: 3dfb9e0e6763a4946a5248c117ea2e75176575f9
+state_head: c4835ab20bdcf3ac921c9c2e985947057c5b0ceb
 progress:
   total_phases: 5
   completed_phases: 8
   total_plans: 10
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Project State
@@ -34,7 +34,7 @@ same line (W14′); every artifact is evidence tier `none`.
 ## Current Position
 
 Phase: 27 (The Measured Set) — IN PROGRESS
-Current Plan: 2
+Current Plan: 3
 Total Plans in Phase: 4
 `27-DISCUSSION-LOG.md` committed at `bd590db8`)
 Status: Phases 25 and 26 are complete and verified (`25-VERIFICATION.md` 7/7, `26-VERIFICATION.md`
@@ -45,7 +45,19 @@ from release) prints `covered=4/4 machine=ok profile-index=0 ... live=1` and ref
 variant id by name. `data/profiles/` is untouched; both shells are green at the unmoved counts
 (`gate: PASS steps=38/38 controls=420/420 gates=166 lines=459 fields=155 unknown-fields=48
 profile-selftest=25/25`).
-Resume with: `/gsd-autonomous --from 27` (plans 27-02, 27-03, 27-04, then verify, Phase 29 and the
+Plan 27-02 is complete (`27-02-SUMMARY.md`): the mapping grew from the canary's one row to all 29, each
+row a COMPILED table read, the renderer writes the frozen token's own spelling with three self-checked
+kinds printed as `render=3/3`, `live` is a two-substrate diff so the canary prints exactly one `live=1`
+and 28 `live=0`, the whole canary target chain left the default dev build (D-75: a plain
+`cmake --build --preset dev` produces neither the binary nor a canary root), and the gate now reads a
+committed DECLARATION -- the canary is `not-run` with its debt-row reason, printed as `not-asserted`
+with a real `covered=4/4` read from the four base includes, refusing nothing for it. The run path's
+four refusals stay live behind two in-step cases that plant their own `run` manifest. `profile-selftest`
+moved 25 -> 27; `steps=38`, `controls=420`, `gates=166`, `lines=459`, `faults=238`, `goldens=29`,
+`fields=155`, `unknown-fields=48` are unmoved and nothing under `data/profiles/` moved. Both shells are
+green at the same figures (`cmp`-identical after removing the measured timing lines) and the container
+gate PASSes under Ubuntu 24.04 / gcc 13.3.
+Resume with: `/gsd-autonomous --from 27` (plans 27-03, 27-04, then verify, Phase 29 and the
 milestone lifecycle).
 **Settled 2026-11-30 by D-75 (the orchestrator, delegated):** the canary measured **2.46 local cpu-s =
 4.12 hosted** against the 1.94 of room the 5.6 ceiling leaves, so **C6's debt row is taken** —
@@ -508,6 +520,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 25 P02 | about 55min | 3 tasks | 23 files |
 | Phase 25 P03 | about 45min | 2 tasks | 5 files |
 | Phase 27 P01 | 70m | 2 tasks | 5 files |
+| Phase 27 P02 | about 95min | 3 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -896,6 +909,7 @@ recommendations / GSD defaults / open questions are kept separate).
 - [v0.5.0 close]: the audit's M-05 is the milestone's most important lesson: **W16's container gate did not run at Phases 22 and 23, and Phase 23's new C limb did not compile under GCC 13.** Its `passed` verdict was a false green on Linux until Phase 24's first container run found four `-Werror=format-truncation` sites. A phase that adds C cannot be called green on a macOS-only gate.
 - [Phase 27]: 27-01: the variant id is <base>-variant-<field> with every non-[a-z0-9] character of the field id written as '-', because cmake/IvsMemmapTable.cmake:241 accepts a profile id only as ^[a-z0-9][a-z0-9-]*$ of at most 63 characters; the plan's literal '<base>-variant.<field>' is refused by the generator, and the field id is recovered from manifest column 1 so nothing joins on the variant id's spelling
 - [Phase 27]: 27-01: the canary measured 2.46 local cpu-s = 4.12 hosted (dev only; the release preset's delta is zero by measurement), against the 1.94 of room the 5.6 ceiling leaves; Phase 27 re-prices to 5.05 and the milestone to 7.78, over the ceiling by 2.18; lever order L1-L6 exhausted, so C6's debt row is recorded and the keep-or-drop decision is escalated to the orchestrator
+- [Phase 27]: 27-02: the 29-row mapping, the render contract with three self-checked kinds, live as a two-substrate diff (1 of 29 live on the canary), the whole canary chain out of the default dev build (D-75), the canary declared not-run with its reason, the three pins and the two run-path cases; profile-selftest 25 -> 27
 
 ### Pending Todos
 
@@ -1038,8 +1052,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T16:37:20.234Z
-Stopped at: Completed 27-01-PLAN.md (the variant-profile probe: built, run, priced from a measurement at f8393a20)
+Last session: 2026-11-29T17:33:02.995Z
+Stopped at: Completed 27-02-PLAN.md (the 29 rows, the render contract, the canary's declared state and the gate limb; profile-selftest=27/27)
 Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
