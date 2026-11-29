@@ -1,0 +1,25 @@
+# The one canary variant of the variant-profile probe (TOOL-11, plan 27-01, W20.1).
+#
+# W20.1 makes ONE variant the cap, not a preference: two variants are 7.48 hosted cpu-s, 134 percent
+# of the milestone's 5.6 cpu-s ceiling. The gate therefore regenerates exactly the variant named here,
+# and the 29-field census is a throwaway local act whose rows are committed (plan 27-03).
+#
+# Grammar: one `<field> <variant-id>` line per variant; `#` lines and blank lines are ignored. This file
+# holds EXACTLY ONE such line. A second line is refused by the step that reads it (plan 27-02) and by
+# cmake/IvsProfileVariant.cmake's 17-field cap only at census scale; neither refusal is a preference.
+#
+# The variant id is `<base>-variant-<field>` with every character of the field id that is not in
+# [a-z0-9] written as '-' (base: data/profiles/intv-2609-ntsc-family-p1.json). The dots and
+# underscores are slugged because cmake/IvsMemmapTable.cmake:241 accepts a profile id only as
+# ^[a-z0-9][a-z0-9-]*$ of at most 63 characters; the field id is recovered from column 1, so no join
+# needs the variant id to spell the field.
+#
+# The field is video.mob_line_sample: shipped value 0, its frozen prediction's variant_value 1, so the
+# mutation is real, and its two committed dependents (video.mob.default-pinned.sampling-y1x and
+# video.mob.default-pinned.sampling-8x16, data/expected/tests/video.ids) are two different sampling
+# modes rather than one behaviour on two delays. The variant's file sorts BEFORE the base's in the four
+# generators' list(SORT) of relative paths ('-' 0x2D < '.' 0x2E), so its registry index is 0.
+#
+# RECOMPUTE the count from the file, never increment it by hand:
+#   awk '!/^#/ && NF' data/expected/profile-variant-canary.ids | wc -l
+video.mob_line_sample intv-2609-ntsc-family-p1-variant-video-mob-line-sample
