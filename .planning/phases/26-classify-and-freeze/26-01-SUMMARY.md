@@ -367,3 +367,21 @@ FOUND: 77ea5c4e, fa75c35c, 3aae36ad
 
 All three commits are ancestors of HEAD, all five named artifacts exist, and every figure in this
 SUMMARY was recomputed from the file it is read from at `3aae36ad`.
+
+---
+
+## Appended note (Phase 26 code review fix, 2026-11-30): `inert-gated`'s stored meaning
+
+The review (`26-REVIEW.md` M-6) found that this plan's stored meaning for `inert-gated` described the
+mechanism of the NEXT word: `a-generator-refuses-any-alternate-value` is `policy-refused`'s state (and
+that word's own meaning says so), while the five `inert-gated` rows are derived from
+`applies=generator-unread` and carry `"note": "accepted; all four generated includes byte-identical to
+the base run"` -- the opposite claim. The `profile-vocab-denotation` limb could not catch it because
+`CLASS_PAIRS` repeated the same wrong string, so `denotation=3/3` was green on a self-consistent but
+wrong pair.
+
+The meaning text is corrected to `no-generator-reads-the-field-and-a-gate-proves-it-inert` in
+`data/expected/profile-classes.ids` and in `profile-vocab.cmake`'s `CLASS_PAIRS` (the two move
+together, which is what the denotation limb enforces), and the step's own fixture copy moved with
+them. **No vocabulary change**: still five words, still `class-vocab=5`, still `denotation=3/3`, and no
+ledger row moved. A spelling fix, not a W9 append.
