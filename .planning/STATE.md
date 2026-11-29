@@ -28,16 +28,20 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 26 — Classify, and Freeze What Each Measurement Must Show — executing
-Plan: 2 of 3 complete (26-01 the derivation, the pins and the closed vocabularies; 26-02 the
-48 measured rows and the A8 freeze)
-Status: 26-02 committed at `112d9d8d`; A8 closed — 48 rows, `partition=48/48`, both declared-state pins flipped in one commit, `policy-rows=13/13` beside `inert-keys=6 inert-reads=0`; next is 26-03 (A9, the 29 predictions and the pin's live `predicted` comparison)
-Last activity: 2026-11-30 — 26-02 closed: the 48 rows are a MEASUREMENT (one legal alternate per
-field, the four generators re-run against a one-profile scratch root, outputs diffed), split
-13 policy-refused / 5 inert-gated / 1 inert-adjudicated / 29 measurable / 0 deferred with
-`13 + 5 + 1 + 29 + 0 = 48`; `gates=165 lines=454`, `profile-selftest=17/17`, `steps=38`,
-`controls=420`; the TOOL-13 amendment is an APPENDED note (minted text unedited) and `aliases`
-carries its dated adjudication line with 14 hits in two named families; hygiene green, tree clean.
+Phase: 26 — Classify, and Freeze What Each Measurement Must Show — all three plans complete, phase exit pending
+Plan: 3 of 3 complete (26-01 the derivation, the pins and the closed vocabularies; 26-02 the
+48 measured rows and the A8 freeze; 26-03 the 29 predictions, the A9 freeze and the falsifier)
+Status: 26-03 committed at `7cdcbcd7`; A9 closed — 29 sha256-pinned predictions (`predictions=29/29`, `predicted=29` beside `measurable=29`), the declared-empty measurement pin (`rows 0 until phase-27-first-measurement`, so `compared=0 differed=0` is a STATE and not a red gate), the falsifier `profile-dependents-prediction` with its stand-in PAIR, and `# freeze-commit=acaf86c87313329ad71f04e44a5cf9f9f5503308` appended in `7cdcbcd7`; the ancestry probe recorded (`freeze-is-ancestor-of-head rc=0`, no later edit of the pinned directory, 29/29 recompute), with the `M27a` half named as Phase 27's obligation. `gates=166 lines=459`, `profile-selftest=25/25`. Next is the phase exit (both shells, the container gate, the invariant sweep) — the orchestrator's run
+Last activity: 2026-11-30 — 26-03 closed: each of the 29 measurable fields now has ONE pre-registration
+at `data/profiles/predictions/<field>.json` (the field id verbatim, so the path IS the id), pinned by
+`<path> <sha256>` before any variant runs, with `generated_member` as `<include> <member>` pairs and
+`dependents` a list of committed ids or the token `none-predicted` (never `[]`); the falsifier prints
+`compared`/`differed` and per-row `prediction-missing`/`prediction-extra`, and its stand-in pair proves
+both directions (`differed=0` with no `prediction-` line, `differed=1` with `prediction-missing`); the
+pin limb's three shapes, the content limb's four refusals and the W21 FIFO refusal are each a case;
+`profile-selftest=25/25`, `steps=38`, `controls=420`, `faults=238`, `goldens=29`, `fields=155`,
+`unknown-fields=48`; the full gate and the container gate were NOT run here (dispatch budget) and are
+the phase exit's obligation.
 The full gate and the Ubuntu container gate are the orchestrator's phase-exit run, not this plan's.
 
 
@@ -998,8 +1002,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-30T00:00:00.000Z
-Stopped at: Completed 26-02-PLAN.md — 26-01 and 26-02 are complete; 26-03 (A9, the 29 sha256-pinned predictions) is next, then the phase exit (both shells, the container gate, the invariant sweep) is the orchestrator's run
+Last session: 2026-11-30T01:30:00.000Z
+Stopped at: Completed 26-03-PLAN.md — all three plans of Phase 26 are complete; the phase exit (both shells, the container gate — W16 makes it mandatory because 26-03 changes gate code — and the invariant sweep) is the orchestrator's run
 Resume file: None
 
 The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
