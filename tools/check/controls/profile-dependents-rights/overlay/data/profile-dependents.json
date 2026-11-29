@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "note": "Stand-in ledger for the W18.1 rights refusals and plan 25-02's Q1 vocabulary (plan 25-01, extended by plan 25-02). pd-a carries a 64-hex token in its evidence cell and a legal observable; pd-b carries a legal evidence cell and an owner-observable. Each is clean on the column the other dirties, so a rule that fired on the clean column is refused by the control's FORBID file. pd-c carries a not-applicable reason that is not a word of data/expected/profile-applicability.ids, pd-d carries the bare token not-applicable (a blank with decoration), pd-e carries no evidence key at all, and pd-f is the CLEAN row: a legal vocabulary reason, a legal observable, no digest anywhere. Only pd-f is consulted, so the consulted count prints 1/6 and profile-dependents-consulted fires -- which is how this control proves the count limb, since a control cannot assert a pass line.",
+  "note": "Stand-in ledger for the W18.1 rights refusals, plan 25-02's Q1 vocabulary and MD-02's two closed-vocabulary refusals (plan 25-01, extended by plans 25-02 and 25-04). pd-a carries a 64-hex token in its evidence cell and a legal observable; pd-b carries a legal evidence cell and an owner-observable. Each is clean on the column the other dirties, so a rule that fired on the clean column is refused by the control's FORBID file. pd-c carries a not-applicable reason that is not a word of data/expected/profile-applicability.ids, pd-d carries the bare token not-applicable (a blank with decoration), pd-e carries no evidence key at all, pd-f is the CLEAN row: a legal vocabulary reason, a legal observable, no digest anywhere, and pd-g/pd-h cite a word outside the two closed vocabularies -- pd-g names a state the applicability vocabulary does not hold, pd-h spells the dead long form gated, which W22.1 exists to refuse. Every row is examined, so the consulted count prints 8/8 and the control FORBIDs profile-dependents-consulted: a refused row was examined, and the count reports an examination, not the refusal (LO-05).",
   "dependents": [
     {
       "id": "pd-a",
@@ -54,6 +54,24 @@
       "evidence": "not-applicable: generator-read",
       "observable": "the-generated-stack-table-row",
       "note": "the clean row: a legal reason, a legal observable, no digest"
+    },
+    {
+      "id": "pd-g",
+      "field": "cpu.intr",
+      "applies": "nonsense-word",
+      "discharge": "gate",
+      "evidence": "the-interrupt-latch-row",
+      "observable": "the-interrupt-latch-state",
+      "note": "applies cites a word in no applicability vocabulary row"
+    },
+    {
+      "id": "pd-h",
+      "field": "cpu.dma",
+      "applies": "core-read",
+      "discharge": "gated",
+      "evidence": "the-dma-word-row",
+      "observable": "the-dma-word-state",
+      "note": "discharge spells the dead long form gated (W22.1)"
     }
   ]
 }
