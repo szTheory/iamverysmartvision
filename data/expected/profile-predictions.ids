@@ -43,3 +43,10 @@ data/profiles/predictions/video.delay_exposed_fill.json fdc7f38bbc6af8b81c87c74c
 data/profiles/predictions/video.delay_mob_in_exposed.json 0471526d0408f6a468f45289cd6d0073d0e501a148c3073af10bde4557697171
 data/profiles/predictions/video.mob_line_sample.json 89c69cedc18bc9bb6032f7d24952011b297278fa14b80f806021f54f5f307bec
 data/profiles/predictions/video.mob_prio_hides.json 1ab4b7ddd013832eceb15e5f16adf87e6fac111ba0b883811622cd2e95aedab4
+# freeze-commit=acaf86c87313329ad71f04e44a5cf9f9f5503308
+# The A9 freeze commit, appended in a FOLLOW-UP commit because a commit cannot name itself (W19.1).
+# The pinned PREDICTION files are not touched by this line, so no digest above moves -- appending a
+# comment cannot invalidate a pin, which is why this header could promise it before the sha existed.
+# The line is the gate half of W19 ("was this prediction the one that was frozen?"); the review half
+# ("was it written before the run?") is the ancestry probe recorded in 26-03-SUMMARY.md, because the
+# gate is history-blind and CI clones at depth 1.
