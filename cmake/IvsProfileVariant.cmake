@@ -6,7 +6,15 @@
 # value line. It proves nothing by itself: what it makes reachable is a probe whose compiled tables hold
 # a mutation, so a wrong include order or a dropped mutation is a refusal by name rather than a silent
 # read of the base table. A variant profile never enters data/profiles/ (I12/W20.1/R10): every write is
-# under OUT, which this script removes before it writes it, so a second run cannot inherit a stale table.
+# under OUT, which this script VALIDATES as a scratch root and then removes before it writes it, so a
+# second run cannot inherit a stale table and a mistyped -DOUT cannot delete the tree (27-REVIEW M-3).
+#
+# Two refusals come before anything is removed or opened, because a build script that destroys or hangs
+# on a mistyped argument is a worse failure than one that stops: OUT is refused by name when it is `/`,
+# the tree itself, an ancestor of the tree, or inside `data/profiles/`; and the base profile and every
+# prediction are STAT-ED before they are opened (W21, 27-REVIEW M-2 -- `EXISTS` is true for a FIFO and
+# `file(READ)` blocks on one, measured). Both are exercised on every gate run by the profile step's
+# `-- profile-variant-generator` limb, since the gate itself never generates a variant (C6/D-75).
 #
 # The four generators glob ${ROOT}/data/profiles/*.json and list(SORT) the result, so a profile's index
 # is its 0-based position in the sorted relative-path list (the same order in all four tables), and N
@@ -34,7 +42,7 @@
 # whether the GATE runs the probe, never what this generator writes, so it is validated and then
 # IGNORED here -- one grammar read by both the build and the step, rather than two. Two tokens stay
 # legal, so a census manifest needs no column; a third token that is anything else is refused by name.
-# Build output only: nothing is written under ROOT, and OUT is removed first.
+# Build output only: nothing is written under ROOT, and OUT is validated and then removed first.
 cmake_minimum_required(VERSION 3.25)
 
 foreach(required ROOT FIELDS OUT BASE)
@@ -42,6 +50,67 @@ foreach(required ROOT FIELDS OUT BASE)
     message(FATAL_ERROR "IvsProfileVariant: missing -D${required}")
   endif()
 endforeach()
+
+# W21: a reader stats before it opens, and refuses a non-regular file BY NAME. The step
+# (tools/check/steps/profile.sh) and the probe (tests/profile/profile_variant_probe.c) both do this;
+# this script opened the base profile and every prediction after an `EXISTS` test only, and `EXISTS` is
+# true for a FIFO -- `file(READ)` then opens an ifstream, which blocks with no writer, so a hand
+# invocation with a FIFO at either path hung instead of refusing (27-REVIEW M-2, the exact failure
+# W21's stand-in describes: `timeout 15` returning 124 with no output). CMake has no `IS_REGULAR`, so
+# the reliable probe is `file(SIZE)`: it STATS (a FIFO and a directory both measure 0) and a
+# zero-length profile or prediction cannot be a JSON document either. The refusal is named, and the
+# in-step limb `-- profile-variant-generator` runs this function on a FIFO on every gate run.
+function(pv_require_regular path what)
+  if(NOT EXISTS "${path}")
+    message(FATAL_ERROR "IvsProfileVariant: ${path}: ${what} is missing")
+  endif()
+  if(IS_DIRECTORY "${path}")
+    message(FATAL_ERROR "IvsProfileVariant: ${path}: ${what} is a directory")
+  endif()
+  file(SIZE "${path}" pv_sz)
+  if(pv_sz EQUAL 0)
+    message(FATAL_ERROR "IvsProfileVariant: ${path}: ${what} is empty or not a regular file")
+  endif()
+endfunction()
+
+# M-3/R10: the scratch root is VALIDATED BEFORE it is removed. This script is the only writer of a
+# variant profile and its own rule is that a variant never enters data/profiles/ (I12/W20.1/R10); it
+# used to `file(REMOVE_RECURSE "${OUT}")` first and validate nothing, so `-DOUT=<repo>/data/profiles`,
+# `-DOUT=<repo>` or `-DOUT=/` deleted the target tree, and the guardrail that should have caught it was
+# a printed `git diff` AFTERWARDS. The two in-tree callers pass `${CMAKE_BINARY_DIR}/...`, so this was
+# reachable from every hand invocation -- and the census is a hand invocation. Refused by name: OUT is
+# never `/`, never the tree itself, never an ANCESTOR of the tree (which would take data/profiles/ with
+# it), and never inside data/profiles/.
+get_filename_component(pv_out_abs "${OUT}" ABSOLUTE)
+get_filename_component(pv_root_abs "${ROOT}" ABSOLUTE)
+set(pv_out_bad 0)
+if(pv_out_abs STREQUAL "/")
+  set(pv_out_bad 1)
+elseif(pv_out_abs STREQUAL "${pv_root_abs}")
+  set(pv_out_bad 1)
+else()
+  string(FIND "${pv_out_abs}" "/data/profiles" pv_dp)
+  if(pv_dp GREATER -1)
+    string(LENGTH "/data/profiles" pv_dplen)
+    math(EXPR pv_dpafter "${pv_dp} + ${pv_dplen}")
+    string(LENGTH "${pv_out_abs}" pv_outlen)
+    if(pv_dpafter EQUAL pv_outlen)
+      set(pv_out_bad 1)
+    else()
+      string(SUBSTRING "${pv_out_abs}" ${pv_dpafter} 1 pv_dpnext)
+      if(pv_dpnext STREQUAL "/")
+        set(pv_out_bad 1)
+      endif()
+    endif()
+  endif()
+  string(FIND "${pv_root_abs}" "${pv_out_abs}/" pv_root_in_out)
+  if(pv_root_in_out EQUAL 0)
+    set(pv_out_bad 1)
+  endif()
+endif()
+if(pv_out_bad)
+  message(FATAL_ERROR "IvsProfileVariant: OUT=${OUT} is not a scratch root (a variant profile never enters data/profiles/, and OUT is never the tree, an ancestor of it, or /)")
+endif()
 
 if(NOT EXISTS "${FIELDS}")
   message(FATAL_ERROR "IvsProfileVariant: ${FIELDS}: manifest file is missing")
@@ -69,9 +138,7 @@ if(pv_count GREATER 17)
 endif()
 
 set(pv_base_profile "${ROOT}/data/profiles/${BASE}.json")
-if(NOT EXISTS "${pv_base_profile}")
-  message(FATAL_ERROR "IvsProfileVariant: ${pv_base_profile}: base profile is missing")
-endif()
+pv_require_regular("${pv_base_profile}" "base profile")
 if(NOT IS_DIRECTORY "${ROOT}/data/expected")
   message(FATAL_ERROR "IvsProfileVariant: ${ROOT}/data/expected: directory is missing (the ctrl generator reads input-bits.ids through ROOT)")
 endif()
@@ -146,9 +213,7 @@ foreach(pv_entry IN LISTS pv_entries)
   list(APPEND pv_seen_vids "${pv_want_vid}")
 
   set(pv_prediction "${ROOT}/data/profiles/predictions/${pv_field}.json")
-  if(NOT EXISTS "${pv_prediction}")
-    message(FATAL_ERROR "IvsProfileVariant: ${pv_prediction}: prediction file for field '${pv_field}' is missing")
-  endif()
+  pv_require_regular("${pv_prediction}" "prediction file for field '${pv_field}'")
   file(READ "${pv_prediction}" pv_pred_doc)
   string(JSON pv_vtype ERROR_VARIABLE pv_vtype_err TYPE "${pv_pred_doc}" variant_value)
   if(NOT "${pv_vtype_err}" STREQUAL "NOTFOUND")

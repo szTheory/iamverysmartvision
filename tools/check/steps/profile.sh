@@ -66,6 +66,8 @@
 #              the probe's runtime row, is printed by the variant limb's own line and is
 #              `not-asserted` in the `not-run` state: two sources for two different questions, and
 #              neither is ever the other.
+# The generator limb is depth-0 only and adds no selftest case (it is not a case of this step), so it
+# moves neither `profile-selftest=` nor any registry count.
 # The I14 sentence is printed on its OWN line immediately before the pass line (`-- profile-measured`),
 # never merged into it, because it is a statement about what the gate does NOT read and a reader must
 # meet it on every run rather than in a record.
@@ -76,6 +78,13 @@
 # and a tree that declares no canary at all prints `-- profile-variant not-asserted canary=none`. A
 # `not-run` line is C6's DEBT ROW under D-75 and never a pass, which is why the word is `not-asserted`
 # and why the reason travels on the same physical line.
+# The generator's own refusal selftest (27-REVIEW M-2/M-3) prints a THIRD line, on its own line like
+# the I14 sentence and for the same reason -- a statement about what the gate does NOT run must be met
+# on every run:
+#   -- profile-variant-generator refused=<n>/2 guard=<1>
+# `refused` counts the two named refusals IvsProfileVariant.cmake now makes before it removes or opens
+# anything (a FIFO at the base profile, W21; OUT inside data/profiles/ or the tree itself, R10/M-3) and
+# `guard` is the liveness half: a real profile must PASS the W21 probe and fail at the NEXT refusal.
 # The class segment (plan 26-01, TOOL-13) is spliced from the profile-dependents kind's own stats and
 # carries two declared shapes, so ONE grammar covers both:
 #   an OPEN ledger  -> classified=open predicted=<n> partition=open class-join=not-asserted
@@ -1041,6 +1050,74 @@ run_bounded() {
   [ -e "$_bm" ] && rb_timed_out=1
   return "$_brc"
 }
+
+# ---- the generator's own refusal selftest (M-2/M-3, W21, R10) ---------------------------------
+# IvsProfileVariant.cmake is not run by the gate (C6/D-75: the canary is `not-run`), so its
+# stat-before-open (W21) and its scratch-root refusal (R10/M-3) would ship with NOTHING exercising them
+# -- exactly the defect class H-2 names. This limb runs the REAL script on scratch inputs, one refusal
+# at a time, in the sources-ledger.cmake `fifo-refused=` shape: a printed figure riding THIS step, no
+# new step, no control directory, no inventory entry (the generator is not a selftest case of the step,
+# so it must not inflate `profile-selftest=`). Depth 0 only: a child run is a selftest fixture, not a
+# gate, and the 33 child runs would each pay it.
+# The third run is the LIVENESS GUARD: a real non-empty profile must PASS the W21 probe and fail at the
+# NEXT named refusal (the prediction file is absent), so a probe that refused every file -- the check
+# that cannot fail -- is itself refused. The first run is bounded, so a reader that opened the FIFO
+# would be a named selftest failure in 20 s rather than a stuck gate. CMake wraps `message()` text, so
+# every assertion flattens the log to one line before it greps.
+if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ]; then
+  pv_gen_script="$CHECK_DIR/../../cmake/IvsProfileVariant.cmake"
+  pv_gen_refused=0
+  pv_gen_guard=0
+  pv_gt="$tmp/generator"
+  if [ ! -f "$pv_gen_script" ]; then
+    printf -- '-- FAIL profile-variant-generator: cmake/IvsProfileVariant.cmake (missing)\n'
+    rc=1
+  elif mkdir -p "$pv_gt/fifo/data/profiles" "$pv_gt/fifo/data/expected" \
+      "$pv_gt/scratch/data/profiles" "$pv_gt/scratch/data/expected" 2> /dev/null; then
+    printf 'model intv-2609-ntsc-family-p1-variant-model run\n' > "$pv_gt/manifest.ids"
+    printf '{ "schema_version": 1, "id": "selftest-base", "fields": {} }\n' \
+      > "$pv_gt/scratch/data/profiles/intv-2609-ntsc-family-p1.json"
+    if mkfifo "$pv_gt/fifo/data/profiles/intv-2609-ntsc-family-p1.json" 2> /dev/null; then
+      run_bounded 20 "$pv_gt/wd1" "$pv_gt/log1" cmake \
+        "-DROOT=$pv_gt/fifo" "-DFIELDS=$pv_gt/manifest.ids" \
+        "-DBASE=intv-2609-ntsc-family-p1" "-DOUT=$pv_gt/fifo/out" -P "$pv_gen_script"
+      if [ "$rb_timed_out" -ne 0 ] || \
+        ! tr '\n' ' ' < "$pv_gt/log1" | grep -q -F -e 'base profile is empty or not a regular file'; then
+        printf -- '-- FAIL profile-variant-generator: fifo-base (no named refusal)\n'
+        rc=1
+      else
+        pv_gen_refused=$((pv_gen_refused + 1))
+      fi
+    else
+      printf -- '-- FAIL profile-variant-generator: fifo-base (mkfifo failed)\n'
+      rc=1
+    fi
+    run_bounded 20 "$pv_gt/wd2" "$pv_gt/log2" cmake \
+      "-DROOT=$pv_gt/scratch" "-DFIELDS=$pv_gt/manifest.ids" \
+      "-DBASE=intv-2609-ntsc-family-p1" "-DOUT=$pv_gt/scratch/data/profiles" -P "$pv_gen_script"
+    if [ "$rb_timed_out" -ne 0 ] || \
+      ! tr '\n' ' ' < "$pv_gt/log2" | grep -q -F -e 'is not a scratch root'; then
+      printf -- '-- FAIL profile-variant-generator: out-not-scratch\n'
+      rc=1
+    else
+      pv_gen_refused=$((pv_gen_refused + 1))
+    fi
+    run_bounded 20 "$pv_gt/wd3" "$pv_gt/log3" cmake \
+      "-DROOT=$pv_gt/scratch" "-DFIELDS=$pv_gt/manifest.ids" \
+      "-DBASE=intv-2609-ntsc-family-p1" "-DOUT=$pv_gt/scratch/out" -P "$pv_gen_script"
+    if [ "$rb_timed_out" -ne 0 ] || \
+      ! tr '\n' ' ' < "$pv_gt/log3" | grep -q -F -e "prediction file for field 'model' is missing"; then
+      printf -- '-- FAIL profile-variant-generator: guard (a real profile did not pass the W21 probe)\n'
+      rc=1
+    else
+      pv_gen_guard=1
+    fi
+    printf -- '-- profile-variant-generator refused=%s/2 guard=%s\n' "$pv_gen_refused" "$pv_gen_guard"
+  else
+    printf -- '-- FAIL profile-variant-generator: scratch tree\n'
+    rc=1
+  fi
+fi
 
 profile_selftest_case() {
   _c=$1
