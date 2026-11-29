@@ -43,7 +43,12 @@ data/profiles/predictions/video.delay_exposed_fill.json fdc7f38bbc6af8b81c87c74c
 data/profiles/predictions/video.delay_mob_in_exposed.json 0471526d0408f6a468f45289cd6d0073d0e501a148c3073af10bde4557697171
 data/profiles/predictions/video.mob_line_sample.json 89c69cedc18bc9bb6032f7d24952011b297278fa14b80f806021f54f5f307bec
 data/profiles/predictions/video.mob_prio_hides.json 1ab4b7ddd013832eceb15e5f16adf87e6fac111ba0b883811622cd2e95aedab4
-# freeze-commit=acaf86c87313329ad71f04e44a5cf9f9f5503308
+# freeze-commit=12918557124f519e22a941d7b5bee79aadccc642
+# RE-POINTED by the Phase 26 review fix (26-REVIEW-FIX.md, H-1): the 19 `none-predicted` predictions
+# changed shape, so the frozen CONTENT moved from `acaf86c8` (the A9 commit) to the fix commit, and a
+# line naming the old sha would be an ancestry claim no longer true of the files above. VERIFIED, not
+# asserted: `git log -1 --format=%H -- data/profiles/predictions` prints exactly this sha, and all 29
+# digests above recompute at HEAD. The original A9 line named acaf86c87313329ad71f04e44a5cf9f9f5503308.
 # The A9 freeze commit, appended in a FOLLOW-UP commit because a commit cannot name itself (W19.1).
 # The pinned PREDICTION files are not touched by this line, so no digest above moves -- appending a
 # comment cannot invalidate a pin, which is why this header could promise it before the sha existed.
