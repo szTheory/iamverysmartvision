@@ -78,7 +78,7 @@ for kind in profile profile-dependents profile-discharge; do
     # zero-byte file and an empty `dependents` array -- are the kind's own -file-empty / -empty and
     # are not stale. Any other refusal is the record's own defect and is printed through by name.
     if [ -e "$recf" ]; then
-      cout=$(cmake -DROOT="$ROOT" -DKIND="profile-dependents" -P "$CHECK_DIR/records.cmake" 2>&1) || :
+      cout=$(cmake -DROOT="$ROOT" -DKIND="profile-dependents" -DFILELIST="${FILELIST:-}" -P "$CHECK_DIR/records.cmake" 2>&1) || :
       case $(printf '%s\n' "$cout" | awk 'NF { l = $0 } END { print l }') in
         '-- profile-dependents pass records='*)
           cn=$(printf '%s\n' "$cout" | sed -n 's/^-- profile-dependents pass records=\([0-9][0-9]*\).*/\1/p')
@@ -102,7 +102,10 @@ for kind in profile profile-dependents profile-discharge; do
     printf -- '-- profile-dependents open rows=0 until=%s\n' "$open_until"
     continue
   fi
-  out=$(cmake -DROOT="$ROOT" -DKIND="$kind" -P "$CHECK_DIR/records.cmake" 2>&1) || rc=1
+  # FILELIST is passed through so the profile-discharge kind can prove a `review` pointer names a
+  # COMMITTED record (MD-04); the kind refuses when it is absent, and the gate and the control runner
+  # both set it.
+  out=$(cmake -DROOT="$ROOT" -DKIND="$kind" -DFILELIST="${FILELIST:-}" -P "$CHECK_DIR/records.cmake" 2>&1) || rc=1
   printf '%s\n' "$out" | grep -v "^-- $kind pass "
   s=$(printf '%s\n' "$out" | sed -n "s/^-- $kind pass //p")
   [ -n "$s" ] || rc=1
