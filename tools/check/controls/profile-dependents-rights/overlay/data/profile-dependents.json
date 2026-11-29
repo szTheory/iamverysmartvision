@@ -1,0 +1,24 @@
+{
+  "schema_version": "1",
+  "note": "Stand-in ledger for the W18.1 rights refusals (plan 25-01). pd-a carries a 64-hex token in its evidence cell and a legal observable; pd-b carries a legal evidence cell and an owner-observable. Each row is clean on the column the other dirties, so a rule that fired on the clean column is refused by the control's FORBID file.",
+  "dependents": [
+    {
+      "id": "pd-a",
+      "field": "cpu.part",
+      "applies": "generator-unread",
+      "discharge": "gate",
+      "evidence": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "observable": "the-generated-table-row-for-the-field",
+      "note": "digest in a cell that may not hold one"
+    },
+    {
+      "id": "pd-b",
+      "field": "cpu.speed",
+      "applies": "core-read",
+      "discharge": "gate",
+      "evidence": "not-applicable: generator-unread",
+      "observable": "frame 42",
+      "note": "an owner-observable standing in for a machine observation"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# The profile-dependents ledger's id inventory (plan 25-01, TOOL-12, W18, A-25-05). One id per line;
+# records.cmake compares this file to data/profile-dependents.json's ids in both directions.
+# Phase 25 writes NO ledger row: A7 must be an ancestor of the first ledger row (W18.1), so the
+# ledger's zero-row state is DECLARED by data/expected/profile-dependents-open.ids and is never left
+# blank. Phase 26 replaces the empty body below with the 48 ids and flips the open pin in one commit,
+# which is the commit the ancestry proof is taken against.
+#allow-empty: declared zero-row opening state, pinned by profile-dependents-open.ids
