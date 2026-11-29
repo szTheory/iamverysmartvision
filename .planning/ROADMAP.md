@@ -597,7 +597,7 @@ rows as that table: all four phases `Complete` on 2026-11-28.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 25. The Applicability Vocabulary | 3/3 | Complete | — |
-| 26. Classify, and Freeze What Each Measurement Must Show | 1/3 | In progress | — |
+| 26. Classify, and Freeze What Each Measurement Must Show | 2/3 | In progress | — |
 | 27. The Measured Set | 0/4 | Pending | — |
 | 28. The Per-Family Sweep | 0/0 | Dropped at the opening (D-73) | 2026-11-28 |
 | 29. Count, Defer, and Make the Retarget Table a Lookup | 0/3 | Pending | — |

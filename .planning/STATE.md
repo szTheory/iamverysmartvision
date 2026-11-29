@@ -29,11 +29,15 @@ same line (W14′); every artifact is evidence tier `none`.
 ## Current Position
 
 Phase: 26 — Classify, and Freeze What Each Measurement Must Show — executing
-Plan: 1 of 3 complete (26-01 the derivation, the pins and the closed vocabularies)
-Status: 26-01 committed at `3aae36ad`; TOOL-13 flipped `Complete` in its traceability row; next is 26-02 (A8, the 48 ledger rows and the open-pin flip), then 26-03 (A9, the 29 predictions)
-Last activity: 2026-11-30 — 26-01 closed: `steps=38`, `controls=420/420`, `gates=165 lines=452`,
-`profile-selftest=15/15`, `classified=open predicted=0 partition=open` on the real tree and
-`classified=48 … partition=48/48` on a 48-row throwaway tree; hygiene green, tree clean.
+Plan: 2 of 3 complete (26-01 the derivation, the pins and the closed vocabularies; 26-02 the
+48 measured rows and the A8 freeze)
+Status: 26-02 committed at `112d9d8d`; A8 closed — 48 rows, `partition=48/48`, both declared-state pins flipped in one commit, `policy-rows=13/13` beside `inert-keys=6 inert-reads=0`; next is 26-03 (A9, the 29 predictions and the pin's live `predicted` comparison)
+Last activity: 2026-11-30 — 26-02 closed: the 48 rows are a MEASUREMENT (one legal alternate per
+field, the four generators re-run against a one-profile scratch root, outputs diffed), split
+13 policy-refused / 5 inert-gated / 1 inert-adjudicated / 29 measurable / 0 deferred with
+`13 + 5 + 1 + 29 + 0 = 48`; `gates=165 lines=454`, `profile-selftest=17/17`, `steps=38`,
+`controls=420`; the TOOL-13 amendment is an APPENDED note (minted text unedited) and `aliases`
+carries its dated adjudication line with 14 hits in two named families; hygiene green, tree clean.
 The full gate and the Ubuntu container gate are the orchestrator's phase-exit run, not this plan's.
 
 
@@ -994,8 +998,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T09:05:00.000Z
-Stopped at: Completed 25-03-PLAN.md — all three plans of phase 25 are complete; the phase exit (both shells, the container gate, the invariant sweep) is the orchestrator's run
+Last session: 2026-11-30T00:00:00.000Z
+Stopped at: Completed 26-02-PLAN.md — 26-01 and 26-02 are complete; 26-03 (A9, the 29 sha256-pinned predictions) is next, then the phase exit (both shells, the container gate, the invariant sweep) is the orchestrator's run
 Resume file: None
 
 The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
