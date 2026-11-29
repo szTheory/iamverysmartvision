@@ -96,3 +96,22 @@ manifest so a fresh dev configure exposes no target whose only outcome is a buil
 Nothing in this fix moved a tag, digest, snapshot literal, golden, claim or profile file; `I12` held
 (`data/profiles/` gained only `measurements/`); no `ivs-` container, image, volume, temp tree or
 background job was left behind.
+
+---
+
+## Appended note (2026-11-30) — a count moved after the Nyquist remediation
+
+`27-VALIDATION.md` (the retroactive Nyquist audit) found the 29 raw probe logs read by no gate step
+and closed it with one limb inside the existing `profile` step (`005a46bd`, `58f81223`). Two figures
+quoted above moved, so they are recomputed here from the files and stated rather than left to drift:
+
+| figure | in this record | now | why |
+|---|---|---|---|
+| `profile-selftest` | 42/42 | **47/47** | five stand-ins for the log limb's four refusal shapes and the generator limb's one |
+| `lines` | 476 | **481** | five `mutant` rows under the EXISTING `profile-variant` gate name |
+
+`gates` stays 167, `controls` stays 420, `steps` stays 38, and `covered / live / measured / differed /
+unmeasured / canary` stay `4/4 29 29 0 0 not-run` — the remediation adds a guard and repairs no
+value. Every disposition, including the five gaps that remain as declared debt with their reason and
+reversal, is in `27-VALIDATION.md` §9. Nothing in the tables above is edited: they are the review
+fix's own measurement at `0196907f`, and this note is what moved.

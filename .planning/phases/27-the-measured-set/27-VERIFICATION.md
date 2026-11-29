@@ -373,7 +373,7 @@ holds on a clean configure in both presets, and the tree is clean with one workt
 | Check | Result |
 |---|---|
 | `git status --porcelain` | clean at `be537e8b`; the only untracked path after this report was written is this report itself (`?? …/27-VERIFICATION.md`), which the orchestrator bundles |
-| `git worktree list` | one worktree, `~/projects/iamverysmartvision  be537e8b [main]` |
+| `git worktree list` | one worktree, `<repo-root>  be537e8b [main]` (the absolute path is elided here: `hygiene` refuses a home path in a tracked file, measured at `2860d7c7`) |
 | `git stash list` | empty |
 | `docker ps -a --filter name=ivs-` | empty |
 | `docker images --filter reference='ivs-*'` | empty |
