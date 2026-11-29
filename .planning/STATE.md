@@ -47,16 +47,19 @@ variant id by name. `data/profiles/` is untouched; both shells are green at the 
 profile-selftest=25/25`).
 Resume with: `/gsd-autonomous --from 27` (plans 27-02, 27-03, 27-04, then verify, Phase 29 and the
 milestone lifecycle).
-**Open item for the orchestrator (raised by plan 27-01's Task 2, not a blocker on the tree):** the
-canary measured **2.46 local cpu-s = 4.12 hosted**, against the 1.94 of room the 5.6 ceiling leaves
-(section 3.3's `1.81 hosted` priced the `IvsSticTable`-only canary, which this phase cannot use).
-Phase 27 therefore re-prices to **5.05** and the milestone to `2.590 + 5.05 + 0.14 = 7.78`, over the
-ceiling by 2.18. The pre-committed lever order L1-L6 is exhausted, so C6's debt row is recorded
-(`canary: not run: measured 4.12 hosted against the 1.94 of room ...`); the decision to keep the
-canary and reprice, or to take the debt row and lose the phase's only gate-time read of a generated
-variant table, is the orchestrator's.
-Last activity: 2026-11-30 — plan 27-01 executed; the variant probe is built, run and priced from a
-measurement at its own start commit `f8393a20`.
+**Settled 2026-11-30 by D-75 (the orchestrator, delegated):** the canary measured **2.46 local cpu-s =
+4.12 hosted** against the 1.94 of room the 5.6 ceiling leaves, so **C6's debt row is taken** —
+`canary: not run: measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves, with no lever
+in L1-L6 remaining`, never a pass. The lever order is exhausted for a measured reason (L1's "one
+generator" clause is unreachable: the variant must be in the memmap registry the probe creates the
+machine from, so memmap + the mutated family's table are two generators, 2.50 hosted, before any
+compile), and repricing the ceiling to fit a check is what W20.1 and C6 forbid. The mechanism stays
+and is built on demand (`EXCLUDE_FROM_ALL`); Phase 27 prices at `0.93 + 0.13 = 1.06` and the
+milestone at `2.590 + 1.06 + 0.14 = 3.79`, under 5.6 with 1.81 of room and under C5's 4.55
+restoration condition. Recorded in `.planning/PROJECT.md` (D-75) and
+`.planning/research/v0.6.0-scoping-cost.md` section 12.
+Last activity: 2026-11-30 — plan 27-01 executed and the canary's cost decided (D-75); plans 27-02 to
+27-04 are revised for the declared-not-run canary before execution.
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
