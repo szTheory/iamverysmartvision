@@ -29,7 +29,9 @@
 #   (a blank third column prints <field>/(blank) -- a blank is a refusal, never agreement, W23);
 #   profile-variant-canary-reason: <field> (absent); profile-variant-covered-include: <path> (missing);
 #   profile-variant-covered: <n>/4; profile-variant-canary-base: <variant-id>;
-#   profile-variant-not-live: <variant-id> (probe absent) / <variant-id>/<member>;
+#   profile-variant-not-live: <variant-id> (probe absent) / <variant-id>/<member> /
+#   <variant-id>/<member> (no live token) -- a row whose `live=` token is absent is a refusal and
+#   never agreement (W23), which is the shape `variant-live-token-absent` proves;
 #   profile-variant-member-absent: <field>/<member>; profile-live-inventory-missing: <path>;
 #   profile-live-count-stale: <token> (printed <p>, expected <e>); profile-deviations-stale:
 #   no pin / differed (printed <k>, expected <n>).
@@ -497,7 +499,16 @@ if [ "$pv_state" = run ]; then
         if [ -z "$pv_probe_row" ]; then
           printf -- '-- FAIL profile-variant-member-absent: %s/%s\n' "$pv_canary_field" "$pv_member"
           rc=1
-        elif [ -n "$pv_probe_live" ] && [ "$pv_probe_live" != "$pv_pinlive" ]; then
+        elif [ -z "$pv_probe_live" ]; then
+          # A row whose `live=` token is ABSENT is a refusal, never agreement (W23, 27-REVIEW H-3).
+          # The comparison below used to be guarded by `[ -n "$pv_probe_live" ]`, so a probe row with
+          # no `live=` at all short-circuited the very comparison `profile-variant-not-live` exists
+          # for and the run continued with `canary-live=not-asserted` beside a green pass line
+          # (measured: `canary=run live=29` at rc 0 with nothing compared). A blank is not a pass.
+          printf -- '-- FAIL profile-variant-not-live: %s/%s (no live token)\n' \
+            "$pv_canary_vid" "$pv_member"
+          rc=1
+        elif [ "$pv_probe_live" != "$pv_pinlive" ]; then
           # The pin said the mutation would be found; the probe says it was not. The mutation is not in
           # the generated table, so the row is not a measurement of this variant.
           printf -- '-- FAIL profile-variant-not-live: %s/%s\n' "$pv_canary_vid" "$pv_member"
@@ -1496,6 +1507,33 @@ exit 0
 SH
       chmod +x "$_t/build/dev/tests/ivs_pv_probe_canary"
       _want='-- FAIL profile-variant-member-absent: model/.moved' ;;
+    variant-live-token-absent)
+      # W23 on the RUN path (27-REVIEW H-3): a probe row that carries NO `live=` token at all must be
+      # refused by name, never read as agreement. Before the fix the comparison was guarded by
+      # `[ -n "$pv_probe_live" ]`, so this exact tree printed `-- profile pass ... canary=run` at rc 0
+      # with nothing compared -- a blank treated as a pass. The row is otherwise well formed
+      # (`covered=4/4`, the pinned field, both tokens) so the ONLY thing this case changes is the
+      # missing verdict, and the token names it.
+      _pd_ledger_inert
+      _pd_classpin 2 2 1 1 0 0 1
+      _pd_prediction model d-1 X
+      _pd_pin model
+      _pd_measurement model d-1 X
+      _pd_measopen 1
+      printf 'model intv-selftest-variant-model run\n# reason: selftest stand-in\n' \
+        > "$_t/data/expected/profile-variant-canary.ids"
+      printf 'model intv-selftest-variant-model .moved 1\n' > "$_t/data/expected/profile-live.ids"
+      printf 'rows 1\nlive 1\n' > "$_t/data/expected/profile-live-count.ids"
+      mkdir -p "$_t/build/dev/tests"
+      cat > "$_t/build/dev/tests/ivs_pv_probe_canary" <<'SH'
+#!/bin/sh
+printf '%s\n' 'covered=4/4'
+printf '%s\n' 'field=model variant=intv-selftest-variant-model member=.moved observed=moved=0 base=moved=1'
+exit 0
+SH
+      chmod +x "$_t/build/dev/tests/ivs_pv_probe_canary"
+      _want='-- FAIL profile-variant-not-live: intv-selftest-variant-model/.moved (no live token)'
+      _forbid='-- profile pass ' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
