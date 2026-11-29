@@ -365,3 +365,25 @@ claims=29 provisional=28   # no phase of v0.6.0 can mint: no tag moves, no sourc
   plan's. Phase 26 owns the 48 ledger rows (A8) and the prediction freeze (A9); Phase 27 the variant
   probe; Phase 29 the lookup, the deferred list and the close. The 31 parked records-debt rows keep
   their owners (R16, D-74).
+
+## Self-Check
+
+Every artifact the plan declares, checked on disk at this commit:
+
+```
+FOUND: tools/check/sources-ledger.cmake                  (one classification, both limbs, fifo-refused, the unclassified line)
+FOUND: tools/check/steps/sources.sh                      (run_bounded/rb_wd, the two pass-branch cases, the # Stats: header)
+FOUND: data/expected/sources-selftests.ids               (57 cases, the two new names last)
+FOUND: data/expected/important-gates.ids                 (165 gates, 445 lines, two source-ledger-rights mutant rows last)
+FOUND: data/expected/important-gates-count.ids           (gates 165, lines 445)
+FOUND: tools/check/controls/_good/tree/.planning/STATE.md (ascii-render of the moved source, cmp silent)
+FOUND: 0ae5e6c7                                         (Task 1)
+FOUND: 46ec5fa3                                         (Task 2)
+```
+
+Measured after the last task commit: `grep -c 'fifo-refused' tools/check/sources-ledger.cmake` = 5;
+`tail -1 data/expected/important-gates-count.ids` = `lines 445`;
+`awk '!/^#/ && NF' data/expected/sources-selftests.ids | tail -2` = the two new case names. The tree
+was clean (`git status --porcelain` empty) at each of the three commits.
+
+## Self-Check: PASSED
