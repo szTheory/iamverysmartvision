@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 8
+open_count: 9
 waived_count: 10
 fixed_count: 0
-total_count: 18
-last_updated: 2026-11-29T21:56:26.774Z
+total_count: 19
+last_updated: 2026-11-29T22:10:19.293Z
 ---
 
 # Broken Windows Ledger
@@ -33,6 +33,7 @@ last_updated: 2026-11-29T21:56:26.774Z
 | 16 | 27 | deviation | tools/check/controls/important-gates-complete-uncovered/overlay/.planning/REQUIREMENTS.md |  | 27-04: the toy requirements table of the important-gates-complete-uncovered control was not in the plan's files_modified; without TOOL-11 in its own accepted set the good registry's toy-variant row raised important-gates-unknown-id and the control runner fell to 419/420, so the row is mirrored there in the same commit | open |  | 2026-11-29T18:26:33.292Z |  |
 | 17 | 29 | deviation | tools/check/profile-retarget.cmake |  | 29-01 plan deviation: the lookup's per-cell compare treats the three fixed cells (field, applies, discharge) one by one and the VARIABLE-LENGTH dependents column as ONE unit at column 4, instead of a positional walk to each row's last cell. A positional walk reported video.delay_exposed_fill/4 and /5 (printed -, expected extra cell) on a CORRECT file, because two of the 29 predictions declare two dependent ids -- measured, four false findings on a green tree. The token and the blank probe are unchanged; only the comparison's granularity is. | open |  | 2026-11-29T21:56:23.858Z |  |
 | 18 | 29 | deviation | .planning/phases/29-count-defer-and-lookup/29-01-PLAN.md |  | 29-01 plan defect (Task 3 verify): the count-stale limb greps with 'grep -qx -- lines (printed 61, expected 62)' against tools/check/controls/important-gates-count-stale/EXPECT, but that file's line is 'FAIL important-gates-count-stale: lines (printed 61, expected 62)', so -x anchors to a whole line that cannot exist and the predicate can never pass; the same chain then skips its later limbs. Verified with -F instead; the EXPECT literal does read the plan's own <fails_when> fragment and both sides moved by one, so the difference is still 1. Recorded so 29-03 does not copy the -x form. | open |  | 2026-11-29T21:56:26.774Z |  |
+| 19 | 29 | deviation | .planning/phases/29-count-defer-and-lookup/29-02-PLAN.md |  | 29-02 plan defect (Task 2 verify): the limb 'git status --porcelain -- .planning/STATE.md .planning/PROJECT.md .planning/ops/ data/ > /tmp/x && test "$(wc -l < /tmp/x)" = 0' anchors the comparison to the bare string 0, but on macOS wc -l reading from a stdin redirect right-pads its count, so the substitution yields '       0' and test fails on a CLEAN result. Verified with test -z "$(cat /tmp/x)" instead; the status output is empty, so the limb's intent holds. No tree change. Recorded so 29-03 does not copy the wc -l form. | open |  | 2026-11-29T22:10:19.293Z |  |
 
 ````json
 [
@@ -267,6 +268,19 @@ last_updated: 2026-11-29T21:56:26.774Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-11-29T21:56:26.774Z",
+    "resolved_at": null,
+    "milestone": "v0.6.0"
+  },
+  {
+    "id": 19,
+    "kind": "deviation",
+    "phase": "29",
+    "file": ".planning/phases/29-count-defer-and-lookup/29-02-PLAN.md",
+    "line": null,
+    "description": "29-02 plan defect (Task 2 verify): the limb 'git status --porcelain -- .planning/STATE.md .planning/PROJECT.md .planning/ops/ data/ > /tmp/x && test \"$(wc -l < /tmp/x)\" = 0' anchors the comparison to the bare string 0, but on macOS wc -l reading from a stdin redirect right-pads its count, so the substitution yields '       0' and test fails on a CLEAN result. Verified with test -z \"$(cat /tmp/x)\" instead; the status output is empty, so the limb's intent holds. No tree change. Recorded so 29-03 does not copy the wc -l form.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-29T22:10:19.293Z",
     "resolved_at": null,
     "milestone": "v0.6.0"
   }

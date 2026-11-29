@@ -472,7 +472,7 @@ supersession applies to the near-horizon row for Phase 29 in this file's table.
 **Plans**: 3, two waves
 - [x] 29-01-PLAN.md — the lookup and the deferred list generated from the ledger, the reversal keys,
   their pins, the ten in-step stand-ins and the registry rows with their eleven toy mirrors (wave 1)
-- [ ] 29-02-PLAN.md — the 19 named with their derivations, the two figures proved to move
+- [x] 29-02-PLAN.md — the 19 named with their derivations, the two figures proved to move
   independently, and the stale-text sweep (wave 1)
 - [ ] 29-03-PLAN.md — the exit measured, D-76 and the Phase 28 restoration note, the debt re-booking,
   the close record and the release line (wave 2, A11)
@@ -646,7 +646,7 @@ rows as that table: all four phases `Complete` on 2026-11-28.
 | 26. Classify, and Freeze What Each Measurement Must Show | 3/3 | In progress | — |
 | 27. The Measured Set | 4/4 | Complete    | 2026-11-29 |
 | 28. The Per-Family Sweep | 0/0 | Dropped at the opening (D-73) | 2026-11-28 |
-| 29. Count, Defer, and Make the Retarget Table a Lookup | 0/3 | Pending | — |
+| 29. Count, Defer, and Make the Retarget Table a Lookup | 2/3 | In progress | — |
 
 **v0.6.0 is scoped and not started.** Thirteen plans over four delivered phases, one phase dropped
 by arithmetic, zero new gate steps, faults or goldens, no claim, and 5.07 of the 21 hosted cpu-s

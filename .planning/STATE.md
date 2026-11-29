@@ -4,18 +4,18 @@ milestone: v0.6.0
 milestone_name: Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
 current_phase: 29
 current_phase_name: Count, Defer, and Make the Retarget Table a Lookup
-current_plan: 1
+current_plan: 2
 status: executing
-stopped_at: Completed 29-01-PLAN.md — the retarget lookup and the deferred list generated from the ledger; 29-02 (the 19 audited and the sweep) and 29-03 (the close) remain
-last_updated: "2026-11-29T21:56:06.927Z"
+stopped_at: Completed 29-02-PLAN.md — the 19 named with their derivations and the two-substrate proof, and the stale-text sweep; 29-03 (the close) remains
+last_updated: "2026-11-29T22:10:30.794Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 29 plan 1 complete (the lookup, the deferred list, ten stand-ins, the registry rows)
-state_head: 831614d996376a7934add495037c997892168541
+last_activity_desc: Phase 29 plan 2 complete (the 19 named with their derivations, the two-substrate proof, and the stale-text sweep)
+state_head: 7984832ad37d5d5ecd61cb32b53a35519004eaf2
 progress:
   total_phases: 5
   completed_phases: 8
   total_plans: 13
-  completed_plans: 11
+  completed_plans: 12
 ---
 
 # Project State
@@ -34,10 +34,10 @@ same line (W14′); every artifact is evidence tier `none`.
 ## Current Position
 
 Phase: 29 — Count, Defer, and Make the Retarget Table a Lookup
-Current Plan: 1
+Current Plan: 2
 Total Plans in Phase: 3
 `29-DISCUSSION-LOG.md` committed at `06bb6fed`)
-Status: Executing (plan 29-01 complete; 29-02 and 29-03 remain)
+Status: Executing (plans 29-01 and 29-02 complete; 29-03 remains)
 7/7). Plan 27-01 is complete (`27-01-SUMMARY.md`): the variant-profile mechanism exists and is proved
 on one field — `cmake/IvsProfileVariant.cmake` writes a two-profile scratch root from the frozen
 `variant_value`, the four generators run once over it, and `ivs_pv_probe_canary` (dev only, absent
@@ -105,8 +105,8 @@ and is built on demand (`EXCLUDE_FROM_ALL`); Phase 27 prices at `0.93 + 0.13 = 1
 milestone at `2.590 + 1.06 + 0.14 = 3.79`, under 5.6 with 1.81 of room and under C5's 4.55
 restoration condition. Recorded in `.planning/PROJECT.md` (D-75) and
 `.planning/research/v0.6.0-scoping-cost.md` section 12.
-Last activity: 2026-11-29 — Phase 29 plan 1 complete (the lookup, the deferred list, ten stand-ins,
-  the registry rows and their twenty-two toy mirrors).
+Last activity: 2026-11-30 — Phase 29 plan 2 complete (the 19 named with their derivations, the
+  two-substrate proof, and the stale-text sweep).
 plan 27-04 is the phase exit (the exit tokens, the three registry rows, the TOOL-11 flip).
 
 **Plan 29-01 is complete** (`29-01-SUMMARY.md`). W1's hand-written per-field retarget search is
@@ -135,6 +135,31 @@ SUPERSEDES the roadmap's "equals Phase 26's `deferred` count" clause: an equalit
 cannot fail, and the phase's goal is to NAME every field this tree cannot measure. The tenth case
 (`deferred-reversal`) is registered by 29-03 under EV-10 in the same commit that flips EV-10, because
 a row naming a Pending requirement is `important-gates-unknown-id`.
+
+**Plan 29-02 is complete** (`29-02-SUMMARY.md`). The 19 are NAMED, not counted: `29-DEFERRED.md`
+carries one row per non-measurable field with its derived class, its missing mechanism from an
+already-committed closed vocabulary and its reversal key resolved by name in
+`data/expected/profile-reversals.ids`, and every cell is re-derivable from `data/profile-dependents.json`
+by one printed command. The record derives its 19 INDEPENDENTLY of 29-01's generated
+`profile-deferred.ids` (cited by path, read by nothing) — two derivations of one set from one ledger,
+compared by the close, so a row lost between them is a finding. The two figures are proved to have
+different substrates by a THROWAWAY run rather than an argument: one measurable ledger row flipped to
+`policy-refused` in a `mktemp -d` copy moves `deferred-named` 19 -> 20 while the class pin's `deferred`
+stays 0, and the tree was clean afterwards. `29-SWEEP.md` covers every record this milestone touched
+that states the count, the equality or the cost figure — 15 rows plus a full `deferred-named` inventory
+(130 hits, 20 files) — each with a re-runnable command and one of three dispositions; a quote is the
+RENDERING, never a re-joined literal, so the three sentences that wrap are grepped by a line-local
+fragment. Four appended notes: `ROADMAP.md` carries criterion 1's equality superseded by measurement
+(naming both the criterion and the near-horizon row) and the v0.6.0 charge recomputed to
+`2.590 + 1.06 + 0.14 = 3.79` = 67.7 percent of 5.6 with 1.81 of room, superseding `5.07` / 90.5
+percent; `REQUIREMENTS.md` carries EV-10's equality superseded with a pointer at `29-DEFERRED.md` and
+TOOL-13's `deferred=0` sentence CONFIRMED against the start commit. Additions only: each superseded
+phrase keeps its occurrence count, both files only grew, and the requirements diff has zero removed
+lines. `MILESTONE-CONTEXT.md`'s `inert-gated=8` / `policy-refused=4` projection and its `3 registry
+rows` figure are frozen and left alone with their reasons. No count moved, no `data/` file was
+touched, no gate code changed: both shells are green and identical, hygiene is silent, the tree is
+clean. Two plan defects are recorded (`.planning/WINDOWS.md` row 19 and the SUMMARY) so 29-03 does
+not copy their forms.
 
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
@@ -609,6 +634,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 27 P03 | 80 | 2 tasks | 65 files |
 | Phase 27 P04 | about 70min | 3 tasks | 28 files |
 | Phase 29 P01 | 78min | 3 tasks | 32 files |
+| Phase 29 P02 | 25min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -1004,6 +1030,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 29]: 29-01: deferred-named=19 is NOT the class pin's deferred=0 — an equality with a constant cannot fail (W19/lesson 20). The 19 are the rows the ledger cannot measure (13 policy-refused + 5 inert-gated + 1 inert-adjudicated), each with its missing mechanism from an ALREADY COMMITTED closed vocabulary and its reversal key resolved by name in data/expected/profile-reversals.ids; deferred=0 prints unchanged immediately before them so the two figures cannot be read for each other, and the limb's own measurement line spells its 19 as named= so it never reuses the class pin's token.
 - [Phase 29]: 29-01: the lookup is GENERATED and pinned, never hand-written — tools/check/profile-retarget.cmake derives the 48 rows from data/profile-dependents.json joined to the committed prediction files and to the kind's OWN class words (an input, never a second derivation, T-26-01), and the gate regenerates them on every run and compares cell by cell in both directions AND by whole-file sha256 last, so a hand-edited row is a red gate. The class column is read from $tmp/classes.ids, produced by ONE awk read that also feeds $tmp/measurable.ids.
 - [Phase 29]: 29-01: nine registry rows name TOOL-13, not EV-10 — the lookup and the deferred list are readings of the ledger TOOL-13 froze, and a row naming a Pending requirement is important-gates-unknown-id. The tenth case (deferred-reversal) is registered by 29-03 under EV-10 in the same commit as the flip, and the appended registry block says so rather than leaving a reader to count nine where there are ten.
+- [Phase 29]: 29-02: deferred-named=19 and deferred=0 move independently, and a throwaway scratch-ledger flip PROVES it — one measurable row flipped to policy-refused in a mktemp copy moves the ledger's figure 19 -> 20 while the class pin's deferred stays 0. The 19 are named one row each in 29-DEFERRED.md with a class, a missing mechanism from an already-committed closed vocabulary and a reversal key resolved by name in data/expected/profile-reversals.ids; the record reads NOTHING from 29-01's generated profile-deferred.ids (two independent derivations, compared by the close).
+- [Phase 29]: 29-02: the stale-text sweep (29-SWEEP.md) quotes each sentence AS RENDERED — a literal joined from two wrapped lines matches nothing, so the three that wrap are grepped by a line-local fragment — and the four appended notes are additions only: each superseded phrase keeps its grep -c against the start commit, both files only grew, and the requirements diff has zero removed lines. MILESTONE-CONTEXT.md's 8/4 projection and 3-registry-rows figure are frozen and left alone with their reasons; the v0.6.0 charge is recomputed to 2.590 + 1.06 + 0.14 = 3.79 (67.7 percent of 5.6, room 1.81), superseding 5.07 / 90.5 percent.
 
 ### Pending Todos
 
@@ -1146,8 +1174,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T21:56:06.771Z
-Stopped at: Completed 29-01-PLAN.md — the retarget lookup and the deferred list generated from the ledger; 29-02 (the 19 audited and the sweep) and 29-03 (the close) remain
+Last session: 2026-11-29T22:10:30.644Z
+Stopped at: Completed 29-02-PLAN.md — the 19 named with their derivations and the two-substrate proof, and the stale-text sweep; 29-03 (the close) remains
 Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
