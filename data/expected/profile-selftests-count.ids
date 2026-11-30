@@ -24,4 +24,10 @@
 #   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 57
 # The toy tree's inventory and its pin (27) are untouched: this limb prints `not-asserted` there
 # because the toy ledger is declared `rows 0`, so no toy case can exercise it.
-selftests 57
+# Plan 30-01 (TOOL-14, D-76, W19, W23) appended eight cases -- the separability sweep's six refusal
+# shapes, W19's `differed=1` reachability case and the limb's LIVENESS case -- so the figure recomputed
+# from the inventory moved 57 -> 65. Recomputed with the command above, never incremented by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 65
+# The toy tree's inventory and its pin (27) are untouched again: the sweep limb prints `not-asserted`
+# there because the toy ledger is declared `rows 0`, so no toy case can exercise it.
+selftests 65
