@@ -9,6 +9,8 @@ The v0.6.0 set (5 requirements: 4 Complete, `TOOL-14` Deferred) is archived in
 `.planning/milestones/v0.6.0-REQUIREMENTS.md`; v0.5.0 (4 Complete), v0.4.0 (5 Complete), v0.3.0 (9
 Complete), v0.2.0 (8 Complete, 2 Deferred) and v0.1.0 (50 Complete) in their own archives. Numbering
 continues from them per category; the frontend category starts at `FE-01`.
+**`TOOL-14` was restored by D-76 and is `Complete` as of Phase 30 (plan 30-01)**, so the archive
+sentence above is a true statement about that archive and not about this milestone.
 
 **This milestone mints no claim.** `claims=29` and `provisional=28` are printed with their condition on
 the same line (`GUARDRAILS-v0.7` cites W14′): no tag moves, no source is read, no handoff resolves.
@@ -20,11 +22,15 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
 
 ### The owed obligations
 
-- [ ] **TOOL-14** *(restored by D-76)*: the per-family separability sweep measures the fields of one
+- [x] **TOOL-14** *(restored by D-76)*: the per-family separability sweep measures the fields of one
   family against their frozen predictions and prints what moved, so a later change to two fields in one
   family does not have to re-measure both. The sweep's own table is generated, and a `differed>0`
   branch is reachable. **Dropped at v0.6.0's opening by arithmetic (D-73); restored because the measured
-  charge met C5's condition.**
+  charge met C5's condition.** **Discharged by plan 30-01:**
+  `tools/check/profile-sweep.cmake` reads the committed census by family (3 families: 18 + 7 + 4 = 29
+  fields) and prints `-- profile-sweep families=3 measured=29 differed=0` with `sweep=29` on the
+  `profile` step's pass line; the table is regenerated and compared in both directions plus a
+  whole-file sha256, and `differed=1` is reachable on a scratch tree (W19).
 - [ ] **EV-11** *(new; the v0.6.0 close §8 lesson)*: the history pin is regenerated from a **full** scan,
   carries `scanned-through=<sha>`, and a later scan covers only `<baseline>..HEAD` and prints
   `scanned=<n> new=0` — so the release check's "nothing new" is derivable rather than hoped for. A
@@ -57,7 +63,7 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
 
 | Requirement | Phase | Status | Evidence (the printed figure a stranger checks) |
 |---|---|---|---|
-| TOOL-14 | 30 | Pending | `sweep=<n> families measured=<n> differed=<k>` from the generated table |
+| TOOL-14 | 30 | Complete | `-- profile-sweep families=3 measured=29 differed=0`, `sweep=29` on the pass line, `profile-sweep` 8 registry rows, `gates=169 lines=499`, `profile-selftest=65/65` — measured at `52347481` (plan 30-01's limb and case commits); the registry rows land with this line |
 | EV-11 | 30 | Pending | `history-scan=incremental baseline=<10-hex> scanned=<n> new=0` |
 | FE-01 | 31 | Pending | `libretro-abi exported=25/25 extra=0 missing=0`, `libretro-imports outside=0`, `libretro-abi-shape <n>/<n>`, `libretro-input mapped=31/31 unmapped=0` |
 | FE-02 | 32 | Pending | `libretro-refusals named=6/6 intercepted=<n>`, `libretro-info keys=<n>/<n> unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused` |
