@@ -657,7 +657,7 @@ condition is kept verbatim with one appended line pointing at D-76. The decision
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 30. The Owed First Phase | 2 planned / 0 executed | Planned | — |
+| 30. The Owed First Phase | 2/2 | Complete    | 2026-11-30 |
 | 31. A Conforming Core and Its Metadata | 0/0 | Not started | — |
 | 32. The Content Envelope and the Fake Frontend | 0/0 | Not started | — |
 | 33. The Second Frontend, the Doc and the Close | 0/0 | Not started | — |

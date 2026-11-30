@@ -2,19 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.7.0
 milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30
-current_phase: 30
-current_phase_name: The Owed First Phase
-status: executing
-stopped_at: "Completed 30-01-PLAN.md — TOOL-14 discharged: the per-family separability sweep, its generated table, eight cases and eight registry rows"
-last_updated: "2026-11-30T15:09:50.505Z"
+current_phase: 31
+current_phase_name: A Conforming Core and Its Metadata
+status: planning
+stopped_at: Phase 30 complete, ready to plan Phase 31
+last_updated: "2026-11-30T17:57:07.759Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 30 plan 30-01 executed; TOOL-14 Complete
-state_head: 341b42ad3406cc0a1eb754373ad2c08864a63a90
+last_activity_desc: Phase 30 complete, transitioned to Phase 31
+state_head: "0b6228e01c9d79c812b4164cc4254c5b605ecb6c"
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
+  percent: 25
 current_plan: 2
 ---
 
@@ -35,15 +36,17 @@ same line (W14′); every artifact is evidence tier `none`.
 
 Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four phases, 30–33; 33
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
-Phase: 30 (The Owed First Phase) — COMPLETE.
-Total Plans in Phase: 2
-Plan: 2 of 2 complete (30-01 `TOOL-14`, 30-02 `EV-11`); Phase 31 next
-Status: Phase 30 complete. Both owed requirements are `Complete`; the history pin is a full-scan
-regeneration carrying `scanned-through=e7db6980…`, the boundary limb prints
-`history-scan=incremental baseline=e7db6980 scanned=1 new=0`, the gate is green under `sh`, `dash` and
-the Ubuntu 24.04 container at `steps=38/38 controls=420/420`, and the phase's measured cost is
-**4.62** hosted cpu-s against a frozen **1.05** — see the Phase 30 checkpoint below, whose word is
-`lever-required`.
+Phase: 31 — A Conforming Core and Its Metadata
+Total Plans in Phase: 0
+Plan: Not started
+Status: Ready to discuss and plan
+Phase 30 (The Owed First Phase) is **COMPLETE and verified `passed` 19/19** at `0b6228e0`: `TOOL-14`
+and `EV-11` are both `Complete`, the history pin is a full-scan regeneration carrying
+`scanned-through=e7db6980…`, the boundary limb prints `history-scan=incremental
+baseline=e7db6980 scanned=1 new=0`, the gate is green under `sh`, `dash` and the Ubuntu 24.04
+container at `steps=38/38 controls=420/420 profile-selftest=68/68 gates=169 lines=499`, and the
+phase's measured cost is **4.62** hosted cpu-s against a frozen **1.05** — see the Phase 30
+checkpoint below, whose word is `lever-required`.
 Frozen upstream artifacts: `.planning/MILESTONE-CONTEXT.md` (D-77, D-78),
 `.planning/ops/GUARDRAILS-v0.7.md` (W24–W28, I15–I17, C8–C9, R17–R18, A12–A15),
 `.planning/research/v0.7.0-scoping-frontends.md` (the argument and the measurements), a fresh
@@ -52,9 +55,8 @@ Cost: ≈**7.52** hosted cpu-s of the 5.6 hard ceiling (**134.3 %**, room **−1
 Phase 30's measurement: the opening's 3.95 replaced Phase 30's 1.05 price with its measured 4.62
 (`3.03` from 30-01 + `1.59` from 30-02). `lever-required` — the levers are named in
 `.planning/CI-EFFICIENCY.md`'s "2026-11-30 — Phase 30 close" entry.
-Resume with: `/gsd-autonomous` — discuss → plan → execute → verify for Phase 30, then 31, 32, 33.
-Last activity: 2026-11-30 — Phase 30 complete (30-02: the history pin's regeneration, its incremental
-limb, six stand-in cases and `EV-11`); the seed is
+Resume with: `/gsd-autonomous` — discuss → plan → execute → verify for Phase 31, then 32, 33.
+Last activity: 2026-11-30 — Phase 30 complete and verified; the seed is
 `.planning/seeds/frontend-adapters.md`, the owner's direction was "it shouldn't be hard for us to get
 this working with RetroArch".
 
@@ -277,6 +279,27 @@ own start commit before any pricing sentence.
   --all` walks to the range (the 1-commit boundary limb measures 7.92 local = 13.27 hosted-equivalent,
   none of it in the gate), or accept 4.62 and reprice once Phases 31 and 32 are measured.
 
+**The orchestrator's decision on that checkpoint, recorded 2026-11-30 at the Phase 30 close.** The word
+stays **`lever-required`** and the lever is named, not deferred:
+
+- **Lever 2 is taken, by the code review's blocker.** `CR-01` showed that `hygiene.sh --since` scoped
+  only three of its five rules, so the two `git log --all` walks were the O(1,063-commit) cost. Commit
+  `0a9455ce` gives every read the same `$rng`, and the boundary limb now reads
+  `history-scan=incremental baseline=e7db698000 scanned=13 new=0` in **8.83 / 9.38 / 10.03 s wall** and
+  **92.60 / 97.79 / 104.07 cpu-s local** over a 13-commit range (three runs, `--allow-dirty`, the
+  three timing families not normalised) — about 7 cpu-s per commit, so the cost is now per-commit work
+  rather than per-history. The saving moves **no milestone figure**, because the limb is not a gate
+  step; it removes the 13.27 hosted-equivalent spent at every phase boundary.
+- **Lever 1 becomes a binding design constraint on Phases 31 to 33, and this is the act that satisfies
+  the checkpoint.** Any phase that adds in-step cases must either run them **in-process** (no child
+  spawn per case) or price them at the measured spawn cost — **0.219 local cpu-s per `profile` case**
+  and **0.158 per readiness case** — and its plan must state which it chose and why. Phase 31's plan
+  carries that line; its measurement lands at Phase 31's close.
+- **Lever 3 is not available to this run.** The 5.6 ceiling is a standing constant (D-58) and
+  re-pricing it is an owner-level act, so the remaining room is what it is: **0.98** hosted cpu-s for
+  three phases whose frozen prices total 2.90. Phase 31 and Phase 32 are therefore planned and priced
+  from measurement, and a phase that cannot fit its price takes a lever rather than moving the ceiling.
+
 ### Planning overrides recorded by the autonomous run
 
 The v0.2.0 overrides are archived with that milestone's phase records
@@ -358,7 +381,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 162
+- Total plans completed: 164
 - Average duration: -
 - Total execution time: -
 
@@ -389,6 +412,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 24 | 3 | - | - |
 | 25 | 3 of 3 | - | - |
 | 27 | 4 | - | - |
+| 30 | 2 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -1118,7 +1142,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-11-30T16:40:00.000Z
-Stopped at: Completed 30-02-PLAN.md — EV-11 discharged: the history pin regenerated from a full scan
+Stopped at: Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
 phase's cost checkpoint (`lever-required`)
 Resume file: None
