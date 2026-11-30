@@ -74,7 +74,10 @@
 #   discharge-rows=<n>
 #   discharge-resolved=<r>/<g> debt-sources=<n> debt-rows=<n> profile-selftest=<ok>/<total>
 #   covered=<n>/4 live=<n> measured=<n> differed=<k> unmeasured=<n> canary=<state>
-#   class-vocab=<n> deferral-vocab=<n> applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>.
+#   class-vocab=<n> deferral-vocab=<n> applicable-vocab=<n> discharge-vocab=<n> denotation=<n>/<d>
+#   sweep=<n>   (the separability sweep's committed data-row count, plan 30-01, TOOL-14).
+# `sweep=` is the LAST token and is APPENDED, never inserted: the frozen five-token suffix above does not
+# move, so every earlier log stays readable (A-25-04's rule, honoured by appending).
 # The six Phase 27 exit tokens (plan 27-04, TOOL-11's gate half, I14, C6/D-75, W11) sit BETWEEN
 # `profile-selftest=` and the frozen `class-vocab=` suffix, in exactly the order `covered live measured
 # differed unmeasured canary`, and each has ONE named source (T-27-22, lesson 32):
@@ -119,6 +122,35 @@
 # The limb is depth-0 only (`PROFILE_SELFTEST_RETARGET=1` is the per-case opt-in, the
 # `PROFILE_SELFTEST_GENERATOR` precedent), so it adds no `profile-selftest=` case by itself; the ten
 # cases that prove its refusals are ordinary inventory cases.
+# The SEPARABILITY SWEEP limb (plan 30-01, TOOL-14, D-76, W11, W19, W23) reads this tree's committed
+# census -- the kind's measurable set, the 29 committed predictions and the 29 committed measurements --
+# BY FAMILY and regenerates data/expected/profile-sweep.ids on every run, comparing it cell by cell in
+# BOTH directions and by whole-file sha256. No generator runs and no probe is built: the claim TOOL-14
+# makes is SEPARABILITY, so the evidence is a reading of the census the tree already carries, not a
+# second measurement (D-75's throwaway local act stays throwaway). Tokens
+# (tools/check/profile-sweep.cmake states every shape):
+#   profile-sweep-stale: <field> (no sweep row) / (no measurable field) / <field>/<n> (blank) /
+#     <field>/<n> (printed <p>, expected <e>) / <path> (regenerated <sha>, committed <sha>)
+#   profile-sweep-inventory-missing: <path> / profile-sweep-count-inventory-missing: <path> /
+#     profile-sweep-count-missing: <token> /
+#     profile-sweep-count-stale: <token> (printed <p>, expected <e>)
+#   profile-sweep-prediction: <field> (no prediction file) / (not a regular file) /
+#     (no generated_member array)
+#   profile-sweep-family: <field> (two families: <a>, <b>) / <family> (no fields)
+# It prints its own lines, passed through unchanged (I14):
+#   -- profile-sweep families=<n> measured=<n> differed=<k>
+#   -- profile-sweep-family <family> fields=<n> members=<n> measured=<n> moved=<n>
+# The word on the family line is `moved=` and NOT `differed=` on purpose: the sweep line's `differed=`
+# counts FAMILIES carrying a moved field, the pass line's `differed=` is Phase 27's ROW count, and one
+# spelling never carries two quantities (the `named=`-not-`deferred=` precedent). `fields=`/`members=`
+# is the pair that makes a family which LOST a field fail by name instead of shrinking quietly.
+# `sweep=` is APPENDED at the tail of the pass line, after `denotation=`: the frozen five-token suffix
+# (`class-vocab= deferral-vocab= applicable-vocab= discharge-vocab= denotation=`) does not move and no
+# existing token's position changes (A-25-04's rule, honoured by appending rather than inserting). It is
+# read from the COMMITTED table, never from the regeneration (W11), so the figure a reader checks is the
+# figure the tree holds. The limb is depth-0 only (`PROFILE_SELFTEST_SWEEP=1` is the per-case opt-in,
+# the `PROFILE_SELFTEST_RETARGET` precedent), and a child run that does not opt in prints the DECLARED
+# `not-asserted` shape, so the merged line's grammar never depends on the depth.
 # The generator limb is depth-0 only and adds no selftest case (it is not a case of this step), so it
 # moves neither `profile-selftest=` nor any registry count.
 # The I14 sentence is printed on its OWN line immediately before the pass line (`-- profile-measured`),
@@ -414,6 +446,45 @@ if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ] || [ "${PROFILE_SELFTEST_RETARGET:-0
     [ -n "$lr" ] || { lr=not-asserted; rc=1; }
     dn=$(printf '%s\n' "$rline" | sed -n 's/.*deferred-named=\([0-9][0-9]*\).*/\1/p')
     [ -n "$dn" ] || { dn=not-asserted; rc=1; }
+  fi
+fi
+
+# ---- the separability sweep limb (plan 30-01, TOOL-14, D-76, W11, W19, W23) --------------------
+# One script, ONE value line (`sweep=<n> families=<n> measured=<n> differed=<n>`), one
+# `-- profile-sweep` summary line plus one `-- profile-sweep-family` line per family, and seven named
+# refusal tokens (see the header of tools/check/profile-sweep.cmake). It READS this tree's committed
+# census -- the kind's measurable set, the 29 committed predictions and the 29 committed measurements --
+# by FAMILY and regenerates the table on every run, so a hand-edited row is a red gate and not an
+# update. No generator runs, no probe is built: TOOL-14's claim is separability, and a second census
+# would be a second measurement rather than a reading of the one this tree carries (D-75).
+#
+# `sweep=` on the pass line is read from the COMMITTED table and never from the regeneration (W11): the
+# regeneration is what the compare used, so reading the figure from it would let the number agree with
+# itself (T-30-03). The three figures on the sweep line are parsed and guarded with `[ -n ]` and are NOT
+# spliced -- `families`/`measured`/`differed` are the limb's own measurement (I14), and a renamed token
+# is exit 1 rather than an empty comparison.
+#
+# Depth-0 only, with `PROFILE_SELFTEST_SWEEP=1` as the ONE per-case opt-in -- the
+# `PROFILE_SELFTEST_RETARGET` precedent and for the same reason: 65 child runs must not each pay a
+# `cmake -P` start for a limb that is a gate, not a fixture. A child run that does not opt in prints the
+# DECLARED `not-asserted` shape, so the merged line's grammar never depends on the depth.
+sw=not-asserted
+if [ "${PROFILE_SELFTEST_DEPTH:-0}" -lt 1 ] || [ "${PROFILE_SELFTEST_SWEEP:-0}" = 1 ]; then
+  sout=$(cmake -DROOT="$ROOT" -DCHECK_DIR="$CHECK_DIR" -DSTATE="$pstate" \
+    -DCLASSES="$tmp/classes.ids" -P "$CHECK_DIR/profile-sweep.cmake" 2>&1) || rc=1
+  printf '%s\n' "$sout" | grep -v -e '^sweep='
+  sline=$(printf '%s\n' "$sout" | grep -e '^sweep=' | tail -n 1)
+  [ -n "$sline" ] || rc=1
+  if [ "$pstate" = closed ]; then
+    sw_fam=$(printf '%s\n' "$sline" | sed -n 's/.*families=\([0-9][0-9]*\).*/\1/p')
+    [ -n "$sw_fam" ] || rc=1
+    sw_meas=$(printf '%s\n' "$sline" | sed -n 's/.*measured=\([0-9][0-9]*\).*/\1/p')
+    [ -n "$sw_meas" ] || rc=1
+    sw_dif=$(printf '%s\n' "$sline" | sed -n 's/.*differed=\([0-9][0-9]*\).*/\1/p')
+    [ -n "$sw_dif" ] || rc=1
+    # The COMMITTED table's data-row count, read from the file a reader can open (W11).
+    sw=$(awk '!/^#/ && NF' "$ROOT/data/expected/profile-sweep.ids" 2> /dev/null | wc -l | tr -d ' ')
+    [ -n "$sw" ] || { sw=not-asserted; rc=1; }
   fi
 fi
 
@@ -2578,7 +2649,7 @@ if [ "${PROFILE_SELFTEST_DEPTH:-0}" -ge 1 ]; then
 else
   stline="profile-selftest=$st_ok/$st_total"
 fi
-printf -- '-- profile pass %s %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s %s covered=%s live=%s measured=%s differed=%s unmeasured=%s canary=%s class-vocab=%s deferral-vocab=%s applicable-vocab=%s discharge-vocab=%s denotation=%s\n' \
+printf -- '-- profile pass %s %s discharge-rows=%s discharge-resolved=%s debt-sources=%s debt-rows=%s %s covered=%s live=%s measured=%s differed=%s unmeasured=%s canary=%s class-vocab=%s deferral-vocab=%s applicable-vocab=%s discharge-vocab=%s denotation=%s sweep=%s\n' \
   "$kstats" "$clsseg" "$drows" "$dres" "$dsrc" "$drow" "$stline" \
   "$x_covered" "$x_live" "$x_measured" "$x_differed" "$x_unmeasured" "$x_canary" \
-  "$cls" "$def" "$app" "$dis" "$den"
+  "$cls" "$def" "$app" "$dis" "$den" "$sw"
