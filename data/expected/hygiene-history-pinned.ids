@@ -32,7 +32,7 @@ hygiene-history-home-path 5a9d2ead73
 # a token or an owner-image byte; the git authors in history are `szTheory@users.noreply.github.com`,
 # `noreply@github.com`, `noreply@anthropic.com` and `gsd@local`, and no personal address exists. The
 # `hygiene-identity` row is a harness rule about the local identity, not a leak.
-# Disposition: the same as the rows above — accepted without a rewrite, because rewriting published
+# Disposition: the same as the rows above - accepted without a rewrite, because rewriting published
 # history is an owner-only hard stop (AUTONOMY section 1) and would not purge the pull-request refs.
 # Why this is a defect and not a tidy-up: P2's rule is "nothing new", so the release check has been
 # failing on findings the pin never named, and the finding was invisible because `--history` runs only
