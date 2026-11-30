@@ -1,0 +1,18 @@
+# The separability sweep's own counts, pinned (plan 30-01, TOOL-14, W11, T-30-03). Columns: <token> <n>,
+# one line per token this limb prints.
+# Why it exists: `sweep=`, `families=`, `measured=` and `differed=` are figures a reader checks, and a
+# printed figure nothing compares is F-05's defect wearing a different token. Each is counted from the
+# COMMITTED table (the file a reader can open) by tools/check/profile-sweep.cmake and compared to its
+# line here; that script refuses a token this file omits (profile-sweep-count-missing: <token>) and a
+# figure that disagrees (profile-sweep-count-stale: <token> (printed <p>, expected <e>)).
+# The two substrates are therefore different files -- the pin below and the table beside it -- so
+# neither can be a count that agrees with itself.
+# RECOMPUTE these figures from the committed table, never increment them by hand:
+#   awk '!/^#/ && NF' data/expected/profile-sweep.ids | wc -l                          # sweep
+#   awk '!/^#/ && NF { print $2 }' data/expected/profile-sweep.ids | sort -u | wc -l   # families
+#   awk '!/^#/ && NF && $3 == "measured"' data/expected/profile-sweep.ids | wc -l      # measured
+#   awk '!/^#/ && NF && $4 == "moved" { print $2 }' data/expected/profile-sweep.ids | sort -u | wc -l   # differed
+sweep 29
+families 3
+measured 29
+differed 0
