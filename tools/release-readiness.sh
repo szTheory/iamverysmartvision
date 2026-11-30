@@ -5,6 +5,7 @@
 # no git write. Not a gate step (only its selftest is run by the release-assets step).
 #
 #   sh tools/release-readiness.sh [--allow-dirty] [--history] [--release]
+#   sh tools/release-readiness.sh [--allow-dirty] --history-incremental
 #   sh tools/release-readiness.sh --selftest
 #   sh tools/release-readiness.sh --hosted        (ORCHESTRATOR ONLY, see below)
 #
@@ -22,6 +23,19 @@
 #               printed as FAIL with its recorded disposition (D-33), a pair not on the list as NEW FINDING
 #               (exit 1). A history run that had findings never prints a verdict of success. The history
 #               baseline file is never touched and no rule is widened.
+# --history-incremental is the PHASE-BOUNDARY limb of W28 (plan 30-02, EV-11), and it is its own run
+# rather than a section of the report above: it asks ONE question, it must be honest on a root that
+# carries nothing but a pin, and it must be cmake-free. It reads the pin's scanned-through=<40-hex>
+# line, proves it three ways (shape, reachability, ancestry) BEFORE anything is scanned, then scans only
+# <baseline>..HEAD through the same rule implementation, and prints one arithmetic line:
+#   history-scan=incremental baseline=<10-hex> scanned=<n> new=<k>
+# where scanned= is the range's own commit count and new= is the figure the "history findings:" prose line
+# carries, asserted equal before either is printed. An EMPTY range prints
+#   history-scan=empty baseline=<10-hex> scanned=0 new=not-asserted (the pin is at HEAD; nothing to scan)
+# and no findings line, because an empty range is not agreement (W23). A pin line that is absent, blank
+# or not 40 hex, a baseline that does not resolve, and a baseline that is not an ancestor of HEAD are
+# each refused by name (`history-scan-refused: ...`) with exit 1 and no scan. It is NOT a gate step: the
+# full scan costs 5,114 local cpu-s and the container is history-blind.
 #   P4          with --release: row P4 of the release checklist, which requires a section for the version
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
@@ -37,12 +51,16 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,36p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,50p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
 self=$0
 case $self in /*) ;; *) self=$(pwd)/$self ;; esac
+# The script's OWN directory, used to reach its sibling tools/hygiene.sh. Never "$root/tools/hygiene.sh":
+# a scratch IVS_READINESS_ROOT must still drive the REAL reader against the scratch repository's history,
+# so one rule implementation serves two ranges (on the real tree the two paths are identical).
+here=$(cd "$(dirname "$self")" && pwd) || exit 2
 
 # history_compare <findings-file> <pinned-file>: the output lines of hygiene --history have the form
 # "-- FAIL hygiene-<kind>: <detail>"; each is paired as "<token> <detail>" (the detail is the short sha for
@@ -81,6 +99,116 @@ history_compare() {
       printf "history findings: %d (accepted %d, new %d)\n", k, acc, bad
       exit (bad > 0 ? 1 : 0)
     }' "$1"
+}
+
+
+# history_incremental <root>: the phase-boundary RANGE check (W28, plan 30-02, EV-11).
+# The pin's `scanned-through=<40-hex>` line is the range's LEFT side; it is proved three ways before a
+# single commit is read, and each failure is refused BY NAME with no scan, so an unusable baseline can
+# never resolve to an empty range that exits 0 - the exact defect 29-03 recorded. The scan itself is the
+# SAME rule implementation the release check uses, reached through the script's own sibling, and its
+# findings are compared with the same history_compare (same pair grammar, same D-33 wording).
+# `scanned=` is the range's own commit count from git, `new=` is the figure the prose line carries, and
+# the two are asserted equal before either is printed (T-30-13). An EMPTY range prints the
+# `new=not-asserted` shape and NO findings line, because an empty range is not agreement (W23).
+history_incremental() {
+  _hi_root=$1
+  _hi_pin=data/expected/hygiene-history-pinned.ids
+  # W21: stat before open. A path that is absent, unreadable or not a regular file is refused by name.
+  if [ ! -f "$_hi_root/$_hi_pin" ] || [ ! -r "$_hi_root/$_hi_pin" ]; then
+    printf 'history-scan-refused: %s (not a regular file)\n' "$_hi_pin"
+    return 1
+  fi
+  # ONE spelling, one place: the line is `scanned-through=<40-hex>` and the value is the SUFFIX of its
+  # first field. Reading it as a second whitespace-separated field would make it a two-field line, which
+  # is the shape of a pinned <token> <sha> PAIR - and every reader of this file (history_compare here,
+  # and the phase record's both-directions comparison) excludes or counts pairs by field count, so a
+  # spaced value would enter the finding set as a pair the scan never produced.
+  _hi_cnt=$(awk '!/^#/ && NF && $1 ~ /^scanned-through=/' "$_hi_root/$_hi_pin" | wc -l | tr -d ' ')
+  _hi_base=
+  if [ "$_hi_cnt" -gt 0 ]; then
+    _hi_base=$(awk '!/^#/ && NF && $1 ~ /^scanned-through=/ {
+        v = $1
+        sub(/^scanned-through=/, "", v)
+        print v
+        exit
+      }' "$_hi_root/$_hi_pin")
+  fi
+  if [ "$_hi_cnt" -eq 0 ]; then
+    printf 'history-scan-refused: scanned-through (absent)\n'
+    return 1
+  fi
+  if [ -z "$_hi_base" ]; then
+    printf 'history-scan-refused: scanned-through (blank)\n'
+    return 1
+  fi
+  if ! printf '%s\n' "$_hi_base" | grep -E -q '^[0-9a-f]{40}$'; then
+    printf 'history-scan-refused: scanned-through (not 40 hex)\n'
+    return 1
+  fi
+  _hi_short=$(printf '%s' "$_hi_base" | cut -c1-10)
+  # The baseline is proved HERE, in this limb, three ways, each with its own named refusal, so the
+  # boundary check reports the reason itself and a root that is not a repository at all reads as an
+  # unresolvable baseline rather than as a completed scan. The scanner proves it AGAIN before it reads a
+  # commit, so a caller that bypasses this limb cannot scan a bad range either: two implementations, one
+  # rule. Reachability alone is not enough - a sha on an orphan branch resolves and is still not an
+  # ancestor, so <sha>..HEAD would not mean "everything after the baseline".
+  if ! git -C "$_hi_root" cat-file -e "$_hi_base^{commit}" 2> /dev/null; then
+    printf 'history-scan-refused: since (%s) (unresolvable)\n' "$_hi_short"
+    return 1
+  fi
+  if ! git -C "$_hi_root" merge-base --is-ancestor "$_hi_base" HEAD 2> /dev/null; then
+    printf 'history-scan-refused: since (%s) (not an ancestor of HEAD)\n' "$_hi_short"
+    return 1
+  fi
+  _hi_s=0
+  ( cd "$_hi_root" && sh "$here/hygiene.sh" --history --since "$_hi_base" ) \
+    > "$tmp/hi.out" 2> "$tmp/hi.err" < /dev/null || _hi_s=$?
+  # The scanner owns the reachability and ancestry proofs, so a scratch root and the real tree agree on
+  # what a usable baseline is; its two refusals are translated into this limb's one vocabulary.
+  if grep -q -F -- '-- FAIL hygiene-history-since-unresolvable:' "$tmp/hi.out"; then
+    printf 'history-scan-refused: since (%s) (unresolvable)\n' "$_hi_short"
+    return 1
+  fi
+  if grep -q -F -- '-- FAIL hygiene-history-since-not-ancestor:' "$tmp/hi.out"; then
+    printf 'history-scan-refused: since (%s) (not an ancestor of HEAD)\n' "$_hi_short"
+    return 1
+  fi
+  grep '^-- FAIL hygiene-' "$tmp/hi.out" > "$tmp/hi.find" || :
+  # A scan that did not complete must never read as clean: status 2 or more, or a non-zero status with
+  # no finding line, is a refusal and not an empty finding set.
+  if [ "$_hi_s" -ge 2 ] || { [ "$_hi_s" -ne 0 ] && [ ! -s "$tmp/hi.find" ]; }; then
+    printf 'history-scan-refused: scan (did not complete, exit %s)\n' "$_hi_s"
+    return 1
+  fi
+  _hi_n=$(git -C "$_hi_root" rev-list --count "$_hi_base..HEAD" 2> /dev/null) || _hi_n=
+  if [ -z "$_hi_n" ]; then
+    printf 'history-scan-refused: range (%s..HEAD) (unreadable)\n' "$_hi_short"
+    return 1
+  fi
+  # The scanner prints its own commit count only when the range held no finding; when it does print, the
+  # two substrates must agree, so a scan that read a different range cannot pass silently.
+  _hi_hc=$(sed -n 's/^-- hygiene pass mode=history commits=\([0-9][0-9]*\).*$/\1/p' "$tmp/hi.out")
+  if [ -n "$_hi_hc" ] && [ "$_hi_hc" != "$_hi_n" ]; then
+    printf 'history-scan-refused: scanned (%s, the scanner said %s) (disagree)\n' "$_hi_n" "$_hi_hc"
+    return 1
+  fi
+  if [ "$_hi_n" -eq 0 ]; then
+    printf 'history-scan=empty baseline=%s scanned=0 new=not-asserted (the pin is at HEAD; nothing to scan)\n' \
+      "$_hi_short"
+    return 0
+  fi
+  history_compare "$tmp/hi.find" "$_hi_root/$_hi_pin" > "$tmp/hi.cmp" 2>&1 || :
+  cat "$tmp/hi.cmp"
+  _hi_new=$(sed -n 's/^history findings: [0-9][0-9]* (accepted [0-9][0-9]*, new \([0-9][0-9]*\))$/\1/p' \
+    "$tmp/hi.cmp")
+  if [ -z "$_hi_new" ]; then
+    printf 'history-scan-refused: new (no count on the prose line)\n'
+    return 1
+  fi
+  printf 'history-scan=incremental baseline=%s scanned=%s new=%s\n' "$_hi_short" "$_hi_n" "$_hi_new"
+  [ "$_hi_new" -eq 0 ] || return 1
+  return 0
 }
 
 # stgit <git args>: git on the throwaway repository of the selftest with a fixed identity.
@@ -184,12 +312,14 @@ hosted() {
 
 allow_dirty=0
 history=0
+incr=0
 release=0
 mode=local
 while [ "$#" -gt 0 ]; do
   case $1 in
     --allow-dirty) allow_dirty=1 ;;
     --history) history=1 ;;
+    --history-incremental) incr=1 ;;
     --release) release=1 ;;
     --selftest) mode=selftest ;;
     --hosted) mode=hosted ;;
@@ -198,7 +328,11 @@ while [ "$#" -gt 0 ]; do
   esac
   shift
 done
-if [ "$mode" != local ] && [ "$allow_dirty$history$release" != 000 ]; then usage >&2; exit 2; fi
+# The full scan and the range limb answer different questions and are never combined; neither is a
+# modifier of the other, and a release row is meaningless on a range check.
+if [ "$history" -eq 1 ] && [ "$incr" -eq 1 ]; then usage >&2; exit 2; fi
+if [ "$incr" -eq 1 ] && [ "$release" -eq 1 ]; then usage >&2; exit 2; fi
+if [ "$mode" != local ] && [ "$allow_dirty$history$incr$release" != 0000 ]; then usage >&2; exit 2; fi
 
 rc=0
 if [ "$mode" = selftest ]; then
@@ -208,6 +342,35 @@ fi
 if [ "$mode" = hosted ]; then
   hosted
   exit $rc
+fi
+
+# ---- the incremental history limb (W28, plan 30-02) ----
+# Its own run, not a section of the local report: it asks ONE question and must be honest on a root that
+# carries nothing but a pin. The local report's Identity section refuses a root without the seven trees,
+# so a report-shaped limb could never be run against a scratch repository, and printing a whole report to
+# answer one question (or exiting 0 while that report said ABSENT) is the dishonesty this limb removes.
+# It is cmake-free by construction, so a phase boundary costs one shell run.
+if [ "$incr" -eq 1 ]; then
+  unset FILELIST
+  for tool in git awk sed grep sort; do
+    command -v "$tool" > /dev/null 2>&1 || refuse "$tool not found"
+  done
+  root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
+  cd "$root" || exit 2
+  # The dirty check is a courtesy and applies only to a work tree. A root that is not a repository at all
+  # is NOT refused here: the limb's own pin-shape refusals are pure file tests and must fire first (they
+  # are what a boundary check reports), and a root with no history is then refused by name as an
+  # unresolvable baseline rather than as an unreadable tree.
+  if git rev-parse --is-inside-work-tree > /dev/null 2>&1 \
+    && [ "$allow_dirty" -eq 0 ] \
+    && [ -n "$(git status --porcelain --untracked-files=no 2> /dev/null)" ]; then
+    refuse "tracked files differ from HEAD (commit them, or pass --allow-dirty for a local look)"
+  fi
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
+  trap 'rm -rf "$tmp"' EXIT
+  trap 'exit 2' HUP INT TERM
+  history_incremental "$root"
+  exit $?
 fi
 
 # ---- local mode ----
@@ -344,7 +507,7 @@ else
 fi
 if [ "$history" -eq 1 ]; then
   hs=0
-  (cd "$root" && sh tools/hygiene.sh --history) > "$tmp/hist.out" 2> "$tmp/hist.err" < /dev/null || hs=$?
+  (cd "$root" && sh "$here/hygiene.sh" --history) > "$tmp/hist.out" 2> "$tmp/hist.err" < /dev/null || hs=$?
   grep '^-- FAIL hygiene-' "$tmp/hist.out" > "$tmp/hist.find"
   if [ "$hs" -ge 2 ] || { [ "$hs" -ne 0 ] && [ ! -s "$tmp/hist.find" ]; }; then
     printf -- '- history scan (sh tools/hygiene.sh --history): did not complete, exit %s\n' "$hs"
@@ -355,12 +518,23 @@ if [ "$history" -eq 1 ]; then
     history_compare "$tmp/hist.find" data/expected/hygiene-history-pinned.ids > "$tmp/hist.cmp" || hc=$?
     sed 's/^/  - /' "$tmp/hist.cmp"
     [ "$hc" -eq 0 ] || rc=1
+    # The full scan's own arithmetic, with the same equality join the range limb uses: the token's new=
+    # IS the prose line's new, or the run is a failure. `scanned=` is the commit count the scan read.
+    hfull_n=$(git rev-list --all | wc -l | tr -d ' ')
+    hfull_new=$(sed -n 's/^history findings: [0-9][0-9]* (accepted [0-9][0-9]*, new \([0-9][0-9]*\))$/\1/p' \
+      "$tmp/hist.cmp")
+    if [ -z "$hfull_new" ]; then
+      printf 'history-scan=full scanned=%s new=(no count)\n' "$hfull_n"
+      rc=1
+    else
+      printf 'history-scan=full scanned=%s new=%s\n' "$hfull_n" "$hfull_new"
+    fi
     if [ -s "$tmp/hist.find" ]; then
       printf -- '- disposition (D-33): accepted without a rewrite as a delegated decision; the baseline file is not moved and no rule is widened; a new finding fails this check; the owner may veto, a rewrite being an owner-only stop\n'
     fi
   fi
 else
-  printf -- '- history scan: not run (a release step: pass --history; it takes minutes)\n'
+  printf -- '- history scan: not run (a release step: pass --history; it takes minutes; the phase-boundary range check is --history-incremental)\n'
 fi
 
 # ---- P4 ----
