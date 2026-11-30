@@ -31,12 +31,16 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
   fields) and prints `-- profile-sweep families=3 measured=29 differed=0` with `sweep=29` on the
   `profile` step's pass line; the table is regenerated and compared in both directions plus a
   whole-file sha256, and `differed=1` is reachable on a scratch tree (W19).
-- [ ] **EV-11** *(new; the v0.6.0 close §8 lesson)*: the history pin is regenerated from a **full** scan,
+- [x] **EV-11** *(new; the v0.6.0 close §8 lesson)*: the history pin is regenerated from a **full** scan,
   carries `scanned-through=<sha>`, and a later scan covers only `<baseline>..HEAD` and prints
   `scanned=<n> new=0` — so the release check's "nothing new" is derivable rather than hoped for. A
   planted home-path commit after the baseline must be reported as new, and the baseline's own findings
   must not be. **Discharged by `review`** (5,114 local cpu-s; the container is history-blind), never by
-  a gate step.
+  a gate step. **Complete** (plan 30-02): the pin is a full-scan regeneration equal to the scan's finding
+  set in both directions, carries `scanned-through=e7db6980…`, the limb prints
+  `history-scan=incremental baseline=e7db6980 scanned=1 new=0` at the A15 commit, and the six range
+  cases ride `--selftest` at `selftest 10/10`. The full scan measured **796.47 s wall / 6,927.64 s cpu**
+  over 1,063 commits, charged 0.00 to the gate.
 
 ### The frontend
 
@@ -64,7 +68,7 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
 | Requirement | Phase | Status | Evidence (the printed figure a stranger checks) |
 |---|---|---|---|
 | TOOL-14 | 30 | Complete | `-- profile-sweep families=3 measured=29 differed=0`, `sweep=29` on the pass line, `profile-sweep` 8 registry rows, `gates=169 lines=499`, `profile-selftest=65/65` — measured at `52347481` (plan 30-01's limb and case commits); the registry rows land with this line |
-| EV-11 | 30 | Pending | `history-scan=incremental baseline=<10-hex> scanned=<n> new=0` |
+| EV-11 | 30 | Complete | `history-scan=incremental baseline=e7db6980 scanned=1 new=0` (the boundary limb at this commit), the pin's **26** pairs equal `sh tools/hygiene.sh --history`'s finding set in **both** directions over `git rev-list --all` = **1,063** commits, `selftest 10/10` (six range cases, run by the `release-assets` step) — the limb and its cases measured at `973a9b53` and `e7db6980`; this commit carries the regenerated pin, its `scanned-through=` line and its exclusion row |
 | FE-01 | 31 | Pending | `libretro-abi exported=25/25 extra=0 missing=0`, `libretro-imports outside=0`, `libretro-abi-shape <n>/<n>`, `libretro-input mapped=31/31 unmapped=0` |
 | FE-02 | 32 | Pending | `libretro-refusals named=6/6 intercepted=<n>`, `libretro-info keys=<n>/<n> unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused` |
 | FE-03 | 33 | Pending | `frontend-decision=served-by-the-conforming-core` (or `second-adapter-deferred:D13`), `handoffs=10` |
