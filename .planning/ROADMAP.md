@@ -360,11 +360,13 @@ per case and the plan's 0.02-0.05 estimate was 4-10x low. The frozen 1.05 covers
 cases; the overrun is recorded in `30-01-SUMMARY.md`, and the case count was held because eight
 `profile-sweep` registry rows are pinned by that plan's own verify. The phase's charge against 5.6 is
 30-02's to state.
-**Plans**: 2, two waves. `30-01` the per-family separability sweep and its registry rows (wave 1) —
-**complete** 2026-11-30, `TOOL-14` `Complete`, `gates=169 lines=499`, `profile-selftest=65/65`;
-`30-02` the history pin's regeneration, its incremental limb and its stand-in pair (wave 2, atomic shape
-**A15**, dependent on 30-01 because the pin's `scanned-through=<sha>` is a claim about a tree that a
-concurrent commit would falsify).
+**Plans**: 2, two waves.
+
+- [x] `30-01` the per-family separability sweep and its registry rows (wave 1) — complete 2026-11-30,
+  `TOOL-14` `Complete`, `gates=169 lines=499`, `profile-selftest=65/65`
+- [ ] `30-02` the history pin's regeneration, its incremental limb and its stand-in pair (wave 2, atomic
+  shape **A15**, dependent on 30-01 because the pin's `scanned-through=<sha>` is a claim about a tree
+  that a concurrent commit would falsify)
 
 ### Phase 31: A Conforming Core and Its Metadata
 

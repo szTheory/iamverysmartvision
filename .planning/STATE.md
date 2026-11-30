@@ -4,18 +4,17 @@ milestone: v0.7.0
 milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30
 current_phase: 30
 current_phase_name: The Owed First Phase
-current_plan: 1
 status: executing
-stopped_at: "Completed 29-03-PLAN.md — v0.6.0 closed: the exit line, the title sentence, D-76, the sixteen re-booked debt cells and one release-decision line"
-last_updated: "2026-11-30T14:39:58.057Z"
+stopped_at: "Completed 30-01-PLAN.md — TOOL-14 discharged: the per-family separability sweep, its generated table, eight cases and eight registry rows"
+last_updated: "2026-11-30T15:09:50.505Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 30 execution started
-state_head: 72c29a3fc839802f8c7c3c0c3eb5a397b12d6d42
+last_activity_desc: Phase 30 plan 30-01 executed; TOOL-14 Complete
+state_head: 341b42ad3406cc0a1eb754373ad2c08864a63a90
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
 current_plan: 2
 ---
 
@@ -38,8 +37,8 @@ Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four p
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
 Phase: 30 (The Owed First Phase) — EXECUTING.
 Total Plans in Phase: 2
-Plan: 1 of 2
-Status: Executing Phase 30
+Plan: 1 of 2 complete (30-01, TOOL-14 `Complete`); 30-02 next
+Status: 30-01 complete; 30-02 ready to execute
 Frozen upstream artifacts: `.planning/MILESTONE-CONTEXT.md` (D-77, D-78),
 `.planning/ops/GUARDRAILS-v0.7.md` (W24–W28, I15–I17, C8–C9, R17–R18, A12–A15),
 `.planning/research/v0.7.0-scoping-frontends.md` (the argument and the measurements), a fresh
@@ -541,6 +540,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 27 P04 | about 70min | 3 tasks | 28 files |
 | Phase 29 P01 | 78min | 3 tasks | 32 files |
 | Phase 29 P02 | 25min | 2 tasks | 4 files |
+| Phase 30 P01 | 1h 34m | 3 tasks | 32 files |
 
 ## Accumulated Context
 
@@ -941,6 +941,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 29]: 29-03: two of the plan's own verify literals were unsatisfiable by a correct tree and were corrected at execution (both recorded in `29-03-SUMMARY.md`): the two-shell `cmp` normalisation removed only `gate-time`/`gate-cpu` while the gate also emits one `step-time <step> <n>` line per step (38 of them differ between the two shells), so the tree's established three-family normalisation is used; and the record-side id extraction ran over the whole of `29-DEFERRED.md`, which pastes a SECOND id-shaped table (Command B's output) in its section 3, so it returned 38 against the plan's asserted 19 — the 19-row assertion fired exactly as designed (loudly, not by quietly widening the set) and the extraction is scoped to the section-2 table, where it yields 19 and the set equals the generated 19 in both directions
 - [Phase 29]: 29-03: the milestone charge is `2.590 + 1.06 + 0.14 = 3.79` hosted (67.7 percent of 5.6, room 1.81) with each term naming its file, and Phase 29's 0.14 is labelled a FROZEN PRICE rather than a measurement because no hosted row exists for this phase yet (the push row is the orchestrator's, `tools/ci-record.sh` is executor-forbidden); `5.07` and 27-04's `3.79` are superseded as pricing INPUTS by the close's recomputation (R15), while the figure that holds after it is 3.79 re-derived from its four terms
 - [Phase 29]: 29-02: the stale-text sweep (29-SWEEP.md) quotes each sentence AS RENDERED — a literal joined from two wrapped lines matches nothing, so the three that wrap are grepped by a line-local fragment — and the four appended notes are additions only: each superseded phrase keeps its grep -c against the start commit, both files only grew, and the requirements diff has zero removed lines. MILESTONE-CONTEXT.md's 8/4 projection and 3-registry-rows figure are frozen and left alone with their reasons; the v0.6.0 charge is recomputed to 2.590 + 1.06 + 0.14 = 3.79 (67.7 percent of 5.6, room 1.81), superseding 5.07 / 90.5 percent.
+- [Phase 30]: 30-01: the sweep reads the committed census by FAMILY (3 families: 18+7+4=29) and corrects the records' four-family prose; sweep=29 is appended after denotation= so the frozen suffix does not move
+- [Phase 30]: 30-01: measured cost is 3.03 hosted cpu-s against the frozen 1.05 (limb 0.019, eight cases 3.01 because each spawns a full child step; eight pre-existing cases cost the same 1.75 local). The case count was held because the plan's own verify pins eight registry rows; the overrun is recorded for 30-02 to charge
 
 ### Pending Todos
 
@@ -958,7 +960,7 @@ Decision gates (PROJECT.md Decision Register; owner authorization 2026-11-09, `.
 Open questions that remain: unusual cartridge memory maps and further import formats (OQ4; IVSC v1 is the one format, others are v2), IntelliVoice, ECS, Intellivision II and clones (OQ6; a later roadmap decision), the first consumer and any LibFuturo adapter (OQ10; D13 deferred). The first scenario program (OQ9) was decided in Phase 7 (Lamp Tone).
 
 Concerns:
-- **The milestone tool appends a stray `</summary>` to `.planning/state.json`'s `milestone` string** (seen at the v0.2.0 close as audit G-06 and again at the v0.3.0 switch, 2026-11-26, where it took the token from the ROADMAP's `<details><summary>` line). Corrected by hand in the same commit both times. It is a tool defect, not a record defect: check `grep -c '</summary>' .planning/state.json` at every milestone boundary until the tool is fixed.
+- **The milestone tool appends a stray `</summary>` to `.planning/state.json`'s `milestone` string** (seen at the v0.2.0 close as audit G-06 and again at the v0.3.0 switch, 2026-11-26, where it took the token from the ROADMAP's `<details><summary>` line). Corrected by hand in the same commit both times. It is a tool defect, not a record defect: check `grep -c '</summary>' .planning/state.json` at every milestone boundary until the tool is fixed. **Recurred at the 30-01 boundary (2026-11-30) and it is worse than the leak: `state.advance-plan` re-injected the token AND dropped phases 25-29 from the `phases` array.** Repaired with `git checkout -- .planning/state.json`, which is the rule anyway (`EXEC-RULES.md`: `state.json` is never staged by an executor), so the corruption never entered git.
 - **The milestone tool derives `milestone_name` from the ROADMAP's generated archived-milestone heading, not from its own "Current milestone:" line.** At the v0.4.0 opening it wrote `milestone_name: scoped 2026-11-26 (in progress)` into this file's frontmatter and `"milestone": "v0.4.0 — scoped 2026-11-26 (in progress)"` into `.planning/state.json`, both taken from `### v0.4.0 - scoped 2026-11-26 (in progress)` (`ROADMAP.md:410`) instead of `Inspectable Machine, One Default Decided`. Corrected by hand on 2026-11-26 in the same commit as the Phase 17 planning state; the generated heading is left as the tool wrote it, so check both fields at every milestone boundary until the tool is fixed. This is a tool defect, not a record defect, and it is the same class as the `</summary>` leak below.
 - **Two deferred rows are discharged by Phase 17 and must be closed at the v0.4.0 close, not left to look open:** `W3` ("the `flatwrap` → host-shim join is true today but no committed case guards it", Deferred At "Phase 16 close") is closed by `runner-process.judge.flatwrap-shim`; `W4` ("none of the eight `flatwrap` typed tokens appears under `docs/`", Deferred At "Phase 16 close") is closed by the `## Wrap tool refusals` section of `docs/formats/ivsc-v1.md`. Both rows say "the milestone that next touches the container format or the shim", which is this one. They are named here because the plans do not carry them and a records gap is cheaper to close from a note than from a replan.
 - **The document class may be empty.** The 1980 and 1982 catalogs the project holds are already measured null for this question, and no obtainable tier 1–3 source is known to print the rule. That is why the acquisition is one bounded, pre-registered phase with an entry gate (`admissible=<k>`) and a pre-authorized Exit B, and why Phase 23 is independent of it.
@@ -1083,8 +1085,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-29T22:10:30.644Z
-Stopped at: Completed 29-02-PLAN.md — the 19 named with their derivations and the two-substrate proof, and the stale-text sweep; 29-03 (the close) remains
+Last session: 2026-11-30T15:09:50.472Z
+Stopped at: Completed 30-01-PLAN.md — TOOL-14 discharged: the per-family separability sweep, its generated table, eight cases and eight registry rows
 Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
