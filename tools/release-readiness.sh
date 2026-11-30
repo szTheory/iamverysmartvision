@@ -40,8 +40,12 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs four cases on synthetic inputs (a measured-hardware claim, a new history finding, the
-# pinned history findings, a dirty tree) and prints "selftest <ok>/4" as its last line.
+# --selftest runs ten cases on synthetic inputs and prints "selftest <ok>/10" as its last line: a
+# measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, and the six
+# history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
+# own findings are not; an empty range prints not-asserted; a blank scanned-through, an unresolvable
+# baseline and a reachable non-ancestor baseline are each refused by name). The first two of the six are
+# the stand-in PAIR W28 names.
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -51,7 +55,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,50p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,54p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -100,7 +104,6 @@ history_compare() {
       exit (bad > 0 ? 1 : 0)
     }' "$1"
 }
-
 
 # history_incremental <root>: the phase-boundary RANGE check (W28, plan 30-02, EV-11).
 # The pin's `scanned-through=<40-hex>` line is the range's LEFT side; it is proved three ways before a
@@ -216,7 +219,17 @@ stgit() {
   git -C "$st_repo" -c user.name=ctl -c user.email=noreply@github.com -c commit.gpgsign=false "$@"
 }
 
-# selftest: four cases on synthetic inputs; every temporary path is under one mktemp directory.
+# st_repo_new <name>: a fresh throwaway repository under the selftest's own mktemp directory. Nothing
+# about the developer's git can reach it: the environment names no global or system file (exported once
+# by selftest) and `init --template=` gives it no hook template (T-30-12).
+st_repo_new() {
+  st_repo="$st_tmp/$1"
+  mkdir "$st_repo" || return 1
+  stgit init -q --template= || return 1
+  return 0
+}
+
+# selftest: ten cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -224,6 +237,12 @@ selftest() {
   trap 'exit 2' HUP INT TERM
   st_ok=0
   st_pin="$st_root/data/expected/hygiene-history-pinned.ids"
+  # No user, system or template configuration is read by any case: every git call passes the identity
+  # and signing options with -c, the environment names no global file and no repository has a template.
+  GIT_CONFIG_GLOBAL=/dev/null
+  GIT_CONFIG_NOSYSTEM=1
+  export GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
   # claim-measured-hardware: the table generator refuses a claim at tier measured-hardware.
   st_name=claim-measured-hardware
@@ -270,13 +289,8 @@ selftest() {
   # No user, system or template configuration is read: every git call passes the identity and signing
   # options with -c, the environment names no global file and the repository has no hook template.
   st_name=dirty-tree-refused
-  st_repo="$st_tmp/repo"
-  GIT_CONFIG_GLOBAL=/dev/null
-  GIT_CONFIG_NOSYSTEM=1
-  export GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
-  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
   st_s=1
-  if mkdir "$st_repo" && stgit init -q --template= \
+  if st_repo_new repo \
     && printf 'one\n' > "$st_repo/a" && stgit add a \
     && stgit commit -q -m seed > /dev/null 2>&1 \
     && printf 'two\n' > "$st_repo/a"; then
@@ -289,8 +303,152 @@ selftest() {
     printf 'selftest %s FAIL: exit %s\n' "$st_name" "$st_s"
   fi
 
-  printf 'selftest %s/4\n' "$st_ok"
-  [ "$st_ok" -eq 4 ]
+  # ---- the history RANGE cases (W28, plan 30-02, EV-11) ---------------------------------------
+  # The planted shape is ASSEMBLED at run time from a format string and a word, so this script, the plan
+  # and every commit message carry the two halves and never the concatenated path: the string exists
+  # only inside $st_tmp, which the trap above removes (T-30-10).
+
+  # history-scan-new: W28's first half. A commit carrying the planted shape AFTER the baseline is new.
+  st_name=history-scan-new
+  st_s=1
+  if st_repo_new hs-new \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && st_c1=$(stgit rev-parse HEAD) \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'scanned-through=%s\n' "$st_c1" > "$st_repo/data/expected/hygiene-history-pinned.ids" \
+    && printf '%s/%s/x\n' "/Users" "planted" > "$st_repo/planted.txt" \
+    && stgit add planted.txt > /dev/null 2>&1 \
+    && stgit commit -q -m two > /dev/null 2>&1 \
+    && st_c2=$(stgit rev-parse HEAD); then
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history-incremental --allow-dirty \
+      > "$st_tmp/hs-new.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  st_want="history-scan=incremental baseline=$(printf '%s' "$st_c1" | cut -c1-10) scanned=1 new=1"
+  if [ "$st_s" -eq 1 ] && grep -q -x -F "$st_want" "$st_tmp/hs-new.out" 2> /dev/null \
+    && grep -q -x -F "NEW FINDING: hygiene-history-home-path $(printf '%s' "$st_c2" | cut -c1-10)" \
+      "$st_tmp/hs-new.out"; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, the planted finding was not reported as new\n' "$st_name" "$st_s"
+  fi
+
+  # history-scan-baseline-clean: W28's second half. The baseline's OWN findings are not new: the shape is
+  # in the baseline commit, and the next commit REMOVES the file, so no tree in the range carries it. (A
+  # scan reads each commit's TREE, so an empty commit would inherit the shape - the file must go.)
+  st_name=history-scan-baseline-clean
+  st_s=1
+  if st_repo_new hs-clean \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf '%s/%s/x\n' "/Users" "planted" > "$st_repo/planted.txt" \
+    && stgit add planted.txt > /dev/null 2>&1 \
+    && stgit commit -q -m one > /dev/null 2>&1 \
+    && st_c1=$(stgit rev-parse HEAD) \
+    && stgit rm -q planted.txt > /dev/null 2>&1 \
+    && stgit commit -q -m two > /dev/null 2>&1 \
+    && stgit commit -q --allow-empty -m three > /dev/null 2>&1; then
+    printf 'scanned-through=%s\n' "$st_c1" > "$st_repo/data/expected/hygiene-history-pinned.ids"
+    printf 'hygiene-history-home-path %s\n' "$(printf '%s' "$st_c1" | cut -c1-10)" \
+      >> "$st_repo/data/expected/hygiene-history-pinned.ids"
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history-incremental --allow-dirty \
+      > "$st_tmp/hs-clean.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  st_want="history-scan=incremental baseline=$(printf '%s' "$st_c1" | cut -c1-10) scanned=2 new=0"
+  if [ "$st_s" -eq 0 ] && grep -q -x -F "$st_want" "$st_tmp/hs-clean.out" 2> /dev/null \
+    && ! grep -q -F 'NEW FINDING' "$st_tmp/hs-clean.out"; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, the own finding of the baseline read as new\n' "$st_name" "$st_s"
+  fi
+
+  # history-scan-empty-range: a baseline equal to HEAD is NOT agreement (W23, the 29-03 defect):
+  # the not-asserted shape is printed and no findings line at all.
+  st_name=history-scan-empty-range
+  st_s=1
+  if st_repo_new hs-empty \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && st_c1=$(stgit rev-parse HEAD) \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'scanned-through=%s\n' "$st_c1" > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history-incremental --allow-dirty \
+      > "$st_tmp/hs-empty.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  st_want="history-scan=empty baseline=$(printf '%s' "$st_c1" | cut -c1-10) scanned=0 new=not-asserted (the pin is at HEAD; nothing to scan)"
+  if [ "$st_s" -eq 0 ] && grep -q -x -F "$st_want" "$st_tmp/hs-empty.out" 2> /dev/null \
+    && ! grep -q '^history findings:' "$st_tmp/hs-empty.out"; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, an empty range was not reported as not-asserted\n' "$st_name" "$st_s"
+  fi
+
+  # history-scan-pin-blank: a blank baseline is refused BY NAME before any scan runs.
+  st_name=history-scan-pin-blank
+  st_s=1
+  if st_repo_new hs-blank \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'scanned-through=\n' > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history-incremental --allow-dirty \
+      > "$st_tmp/hs-blank.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  if [ "$st_s" -eq 1 ] \
+    && grep -q -x -F 'history-scan-refused: scanned-through (blank)' "$st_tmp/hs-blank.out" 2> /dev/null; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, a blank baseline was not refused by name\n' "$st_name" "$st_s"
+  fi
+
+  # history-scan-since-unresolvable: a well-formed sha that is no commit is refused by name, so a
+  # HEAD..HEAD-shaped range cannot resolve to scanned=0 new=0.
+  st_name=history-scan-since-unresolvable
+  st_s=1
+  if st_repo_new hs-nocommit \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'scanned-through=%s\n' "0000000000000000000000000000000000000000" \
+      > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history-incremental --allow-dirty \
+      > "$st_tmp/hs-nocommit.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  if [ "$st_s" -eq 1 ] \
+    && grep -q -x -F 'history-scan-refused: since (0000000000) (unresolvable)' \
+      "$st_tmp/hs-nocommit.out" 2> /dev/null; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, an unresolvable baseline was not refused by name\n' "$st_name" "$st_s"
+  fi
+
+  # history-scan-since-not-ancestor: the NEAR MISS. A sha on an orphan branch resolves (a bare
+  # `git cat-file -e` would pass it) and is still not an ancestor, so <sha>..HEAD would not mean
+  # "everything after the baseline".
+  st_name=history-scan-since-not-ancestor
+  st_s=1
+  if st_repo_new hs-orphan \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && st_b0=$(stgit rev-parse --abbrev-ref HEAD) \
+    && stgit checkout -q --orphan side > /dev/null 2>&1 \
+    && stgit commit -q --allow-empty -m side > /dev/null 2>&1 \
+    && st_s1=$(stgit rev-parse HEAD) \
+    && stgit checkout -q "$st_b0" > /dev/null 2>&1 \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'scanned-through=%s\n' "$st_s1" > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history-incremental --allow-dirty \
+      > "$st_tmp/hs-orphan.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  st_want="history-scan-refused: since ($(printf '%s' "$st_s1" | cut -c1-10)) (not an ancestor of HEAD)"
+  if [ "$st_s" -eq 1 ] && grep -q -x -F "$st_want" "$st_tmp/hs-orphan.out" 2> /dev/null; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, a non-ancestor baseline was not refused by name\n' "$st_name" "$st_s"
+  fi
+
+  printf 'selftest %s/10\n' "$st_ok"
+  [ "$st_ok" -eq 10 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
