@@ -58,3 +58,17 @@ hygiene-history-home-path f3a6c67a53
 hygiene-history-home-path f8733a77b2
 hygiene-identity identity-not-noreply
 hygiene-message-home-path 9746bf2069
+# Appended 2026-11-30 (plan 30-02, W28, atomic shape A15): the pin's RANGE BASELINE.
+# `scanned-through=` is the commit whose tree the last FULL scan read, and it is the LEFT side of every
+# later scan's range: a scan covers only <scanned-through>..HEAD, so each commit is scanned exactly once
+# and the release check's "nothing new" is derivable rather than hoped for.
+# It is NOT tools/check/hygiene-baseline.txt. That file is the rule-STRICTNESS baseline (which published
+# commits keep the older, narrower rule set); it is never moved, never advanced and never derived from a
+# scan, and no scan may read one for the other. Both are baselines and they answer different questions.
+# The value is the output of `git rev-parse a1439934^`, captured at this plan's start: a1439934 is the
+# commit that recorded the v0.6.0 close's full-scan defect and pinned its findings, and the scan it
+# records ran on that commit's PARENT, before the block that records it existed.
+# ONE SPELLING, ONE PLACE: the line is `scanned-through=<40-hex>`, a single field, so it is NOT a
+# <token> <sha> pair and never enters the finding comparison (which pairs, or counts, two-field lines).
+# A later full scan REWRITES it to the commit that scan read; that rewrite is the A15 commit's job.
+scanned-through=5748eefce57d44f1547744e746a4fbe4cb920455
