@@ -24,7 +24,41 @@ milestone in `.planning/REQUIREMENTS.md`. Archived milestone roadmaps live under
 
 ## Horizons
 
-### Near — v0.6.0 "Every Unknown Measured"
+### Near — v0.7.0 "Playable through Frontends"
+
+Opened 2026-11-30, immediately after v0.6.0 shipped. **Chosen by the owner's direction** ("it
+shouldn't be hard for us to get this working with RetroArch"), captured as
+`.planning/seeds/frontend-adapters.md`; the milestone-choice fan-out was collapsed by that decision,
+and the upstream scoping pass (`.planning/research/v0.7.0-scoping-frontends.md`) turned it into the
+phase shape. Phases continue the numbering at **30**. Obeyable set: `.planning/ops/GUARDRAILS-v0.7.md`.
+
+**Why this one, in one line:** the core is already the shape a libretro core wants — bytes in, bytes
+out, no file I/O, a frame-event stop, deterministic digests — so what is missing is a **conforming**
+adapter, a **content story that embeds no rights-bearing byte**, and a harness independent of the
+adapter's author; the owner's own two cores measure the split at a 543-line adapter against a
+5,718-line harness.
+
+| # | Phase | Goal | Requirement | Gate |
+|---|-------|------|-------------|------|
+| 30 | The Owed First Phase | `TOOL-14`'s per-family separability sweep (restored by D-76) and the history pin regenerated from a full scan (the v0.6.0 close §8 lesson) | TOOL-14, EV-11 | **A measurement and a mechanism:** `sweep=<n> families measured=<n> differed=<k>` from the generated table; `history-scan=incremental baseline=<sha> scanned=<n> new=0` with a planted-finding stand-in |
+| 31 | A Conforming Core and Its Metadata | The `MODULE` target over the unchanged static core, the `retro_*` surface, the project-authored ABI declaration, the export/import/shape pins, the 31-bit input mapping, `retro_serialize*` over IVSN, the `.info` under test | FE-01 | **Two pins, both directions, plus a shape pin:** `libretro-abi exported=25/25 extra=0 missing=0`, `libretro-imports outside=0`, `libretro-abi-shape <n>/<n>`, `libretro-input mapped=31/31 unmapped=0`; the module dlopens and runs one frame |
+| 32 | The Content Envelope and the Fake Frontend | The system-directory envelope, the named refusal matrix with per-case interposition counts, the full fake frontend, and `docs/libretro.md` | FE-02 | **A named refusal, counted:** `libretro-refusals named=6/6 intercepted=<n>`; `libretro-cases=<n>/<n>`; `libretro-info keys=<n>/<n> unknown=0`; `libretro-state roundtrip=1 determinism=1 cross-build=refused` |
+| 33 | The Second Frontend, the Doc and the Close | A bounded read of LibFuturo's interface and licence **before** any use, the recorded decision, the unmeasured list, the `H30-1` handoff row, the close | FE-03 | **A decision and a ledger:** `frontend-decision=served-by-the-conforming-core` (or `second-adapter-deferred:D13`), `handoffs=10`, `claims=29 provisional=28` with its condition on the same line |
+
+**Cost:** ≈**3.95** hosted cpu-s of the 5.6 hard ceiling (70.5 %, room 1.65), priced per unit and per
+phase in the scoping record §2.3. No lever at the opening; three pre-committed levers named with their
+measured savings.
+
+**Droppable:** Phase 33 (C8), if LibFuturo's interface has no public description — the decision then
+lands in the opening commit as an `[UNK]`. **Not droppable:** 31 (the only evidence independent of the
+harness) and 32 (without it the adapter's only evidence is its own source).
+
+**Entry gate.** `GUARDRAILS-v0.7.md` is the file `INDEX.md` points at; this horizon names the phases
+and the droppable one; `REQUIREMENTS.md` carries the four requirements and the traceability table; the
+tree is clean with one worktree and no stashes; `hygiene.sh --history` reads `new=0` against the pin's
+baseline; both shells and the container gate are green at the opening commit.
+
+### Shipped — v0.6.0 "Every Unknown Measured" (closed and archived 2026-11-30)
 
 Selected 2026-11-28 by a four-lens fan-out and a **separate** five-point upstream scoping pass
 (`.planning/MILESTONE-CONTEXT.md`; the five scoping outputs are frozen in
@@ -131,11 +165,21 @@ files.
 ## Phases
 
 <details open>
-<summary>🚧 v0.6.0 Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
+<summary>🚧 v0.7.0 Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30</summary>
+
+- [ ] Phase 30: The Owed First Phase — TOOL-14 (restored), EV-11 — not started
+- [ ] Phase 31: A Conforming Core and Its Metadata — FE-01 — not started
+- [ ] Phase 32: The Content Envelope and the Fake Frontend — FE-02 — not started
+- [ ] Phase 33: The Second Frontend, the Doc and the Close — FE-03 — not started (droppable, C8)
+
+</details>
+
+<details>
+<summary>✅ v0.6.0 Every Unknown Measured (Phases 25 to 29) — SHIPPED and archived 2026-11-30</summary>
 
 - [x] Phase 25: The Applicability Vocabulary (3 plans) — TOOL-12 — complete 2026-11-29, verified `passed` 7/7 at `2b3cb95a`
 - [x] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13 — complete 2026-11-29, verified `passed` 7/7 at `8eb11aab`
-- [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point** — discussed 2026-11-29 (`27-CONTEXT.md`), planned 2026-11-30 (`27-01`..`27-04-PLAN.md`), all four plans complete 2026-11-30 at `fec17d06` (4 of 4 summaries; verification owed)
+- [x] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point** — complete 2026-11-30, verified `passed` 48/48 at `2860d7c7`
 - [ ] Phase 28: The Per-Family Sweep — **DROPPED at the opening** (D-73); TOOL-14 `Deferred`
 - [x] Phase 29: Count, Defer, and Make the Retarget Table a Lookup (3 plans) — EV-10 — complete 2026-11-30 at `e13f734d` (3 of 3 summaries; the close record is `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md`)
 
@@ -293,6 +337,72 @@ regeneration under both presets) is 81.2 hosted cpu-s, 1,450 % of the ceiling. A
 from an alternated local measurement times 1.675 and the hosted row is recorded to monitor, not to
 decide (D-55).
 
+### Phase 30: The Owed First Phase
+
+**Goal**: Discharge the two obligations two records booked into "the next milestone's first phase":
+`TOOL-14`'s per-family separability sweep (D-76) and the history pin regenerated from a full scan with
+an incremental baseline (the v0.6.0 close §8).
+**Requirement**: TOOL-14 (restored), EV-11
+**Depends on**: nothing (first phase of v0.7.0)
+**Exit line**: `-- profile pass … sweep=<n> families measured=<n> differed=<k>` plus
+`history-scan=incremental baseline=<10-hex> scanned=<n> new=0`
+**Success criteria**: (1) the sweep measures each family's fields against their frozen predictions and
+prints what moved, with a `differed>0` branch reachable; (2) the history pin is regenerated from a full
+scan, carries `scanned-through=<sha>`, and a planted home-path commit after the baseline is reported as
+new while the baseline's own findings are not; (3) `TOOL-14` leaves `Deferred`; (4) the gate shape does
+not move (I15).
+**Tier ceiling**: none. **Cost**: 1.05 hosted cpu-s (18.8 % of 5.6).
+**Plans**: 2–3, one wave or two.
+
+### Phase 31: A Conforming Core and Its Metadata
+
+**Goal**: A `MODULE` target over the unchanged static core with the whole `retro_*` surface, a
+project-authored ABI declaration, the export/import/shape pins, the 31-bit input mapping, and the
+`.info` under test.
+**Requirement**: FE-01
+**Depends on**: Phase 30 (the opening commit's counts)
+**Exit line**: `libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=<n> outside=0
+libretro-abi-shape <n>/<n> libretro-input mapped=31/31 unmapped=0`
+**Success criteria**: (1) the exported set is generated from a committed ids file and checked in both
+directions; (2) sizes/offsets/enum values are pinned in a second file and compared by a case (W24);
+(3) the module dlopens and runs one frame; (4) `pkg-install-files=11` and `binaries-listed=0` unmoved
+(I16); (5) no vendored header and no copied constant table (R17).
+**Tier ceiling**: none. **Cost**: 1.63 hosted cpu-s (29.1 %).
+**Plans**: 3, two waves. Atomic shape **A12**.
+
+### Phase 32: The Content Envelope and the Fake Frontend
+
+**Goal**: The system-directory envelope (EXEC + GROM from the frontend's system directory, cartridge
+from the content path), the named refusal matrix with per-case interposition counts, the full fake
+frontend, and `docs/libretro.md`.
+**Requirement**: FE-02
+**Depends on**: Phase 31
+**Exit line**: `libretro-refusals named=6/6 intercepted=<n> libretro-cases=<n>/<n>
+libretro-info keys=<n>/<n> unknown=0 libretro-state roundtrip=1 determinism=1 cross-build=refused`
+**Success criteria**: (1) every absence is refused by name and each case prints the calls it actually
+interposed (W25); (2) the 31 controller bits are mapped or declared `unmapped: <reason>` (I17);
+(3) the `.info`'s keys are committed data, parsed and compared (W26); (4) no EXEC, GROM, cartridge or
+palette is embedded anywhere (D-78, R18); (5) the harness is independent of the adapter's author.
+**Tier ceiling**: none. **Cost**: 1.19 hosted cpu-s (21.3 %).
+**Plans**: 3, two waves. Atomic shape **A13**.
+
+### Phase 33: The Second Frontend, the Doc and the Close
+
+**Goal**: A bounded read of LibFuturo's interface and licence **before** any use, the recorded decision,
+the unmeasured list, the `H30-1` handoff row, and the milestone close.
+**Requirement**: FE-03
+**Depends on**: Phases 31 and 32
+**Exit line**: `frontend-decision=served-by-the-conforming-core` (or `second-adapter-deferred:D13`),
+`handoffs=10`, `claims=29 provisional=28   # …` with its condition on the same line.
+**Success criteria**: (1) the `SRC-` id and rights row precede the read (W12.1); (2) the decision is one
+recorded line with its reversal; (3) `docs/libretro.md` names what is **unmeasured**; (4) `H30-1` is a
+handoff row with `evidence: none` and a gate-checked precondition (W27); (5) the close is written as the
+state a stranger can verify, with one recomputed release line.
+**Droppable (C8)**: if the interface has no public description, the decision lands in the opening commit
+as an `[UNK]` and the doc and handoff row move into Phase 32.
+**Tier ceiling**: none. **Cost**: 0.08 hosted cpu-s (1.4 %).
+**Plans**: 2, one wave. Atomic shape **A14**.
+
 ### v0.6.0 "Every Unknown Measured" — SHIPPED 2026-11-30 (archived)
 
 Four phases, thirteen plans, thirty-six tasks: 25 (the applicability vocabulary), 26 (classify and
@@ -307,6 +417,16 @@ Frozen copies: `.planning/milestones/v0.6.0-ROADMAP.md` (the detail below, as sc
 Exit line as shipped:
 `-- profile pass … covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run deferred=0 deferred-named=19 lookup-rows=48`
 and `-- gate: PASS … steps=38 faults=238 goldens=29 claims=29 provisional=28 prefix-files=11`.
+
+## Coverage (v0.7.0)
+
+| Requirement | Phase | The evidence a stranger checks |
+|---|---|---|
+| `TOOL-14` | 30 | the per-family separability sweep's own generated table, with `differed>0` reachable |
+| `EV-11` | 30 | the regenerated history pin with `scanned-through=<sha>` and an incremental scan that reports `new=0` against its baseline, with a planted finding proving it can fail |
+| `FE-01` | 31 | the export/import/shape pins in both directions and the 31-bit input totality |
+| `FE-02` | 32 | the refusal matrix with per-case interposition counts, the `.info` key parse, and the savestate round-trip |
+| `FE-03` | 33 | the frontend decision line, `handoffs=10`, and `docs/libretro.md`'s unmeasured list |
 
 ## Coverage (v0.6.0)
 
