@@ -35,4 +35,10 @@
 # above, never incremented by hand:
 #   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 66
 # The toy tree's inventory and its pin (27) are untouched: the sweep limb prints `not-asserted` there.
-selftests 66
+# 30-REVIEW-FIX WR-02 appended two cases (`sweep-unreadable-prediction` and
+# `sweep-unreadable-measurement`: a present-but-unreadable file gets its own named refusal), so the
+# figure recomputed from the inventory moved 66 -> 68. Recomputed with the command above, never
+# incremented by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 68
+# The toy tree's inventory and its pin (27) are untouched: the sweep limb prints `not-asserted` there.
+selftests 68

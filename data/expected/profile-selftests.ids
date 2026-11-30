@@ -235,7 +235,13 @@ deferred-reversal
 #                                check, so a refused regeneration left a self-consistent short pair)
 # The arm also regenerates the clean pair afterwards and requires the child run to PASS, so a limb that
 # refused every `-DOUT` run fails the case rather than passing it.
-# selftests=66.
+# 30-REVIEW-FIX WR-02 appended TWO cases for the shape `sw_state` used to collapse into `missing`:
+#   sweep-unreadable-prediction   -> profile-sweep-unreadable: data/profiles/predictions/model.json
+#   sweep-unreadable-measurement  -> profile-sweep-unreadable: data/profiles/measurements/model.json
+# Each fixture is a DANGLING SYMLINK, not a mode-000 file: `test -e` follows the link and fails and
+# `IS_SYMLINK` sees the link, so the case fires for root as well as for an ordinary user (a mode-000 file
+# is readable to root, which would make the stand-in uid-dependent).
+# selftests=68.
 sweep-stale-missing
 sweep-extra
 sweep-cell
@@ -245,3 +251,5 @@ sweep-count-stale
 sweep-differ
 sweep-live
 sweep-generate-refused
+sweep-unreadable-prediction
+sweep-unreadable-measurement
