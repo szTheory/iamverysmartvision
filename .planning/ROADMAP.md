@@ -352,7 +352,10 @@ scan, carries `scanned-through=<sha>`, and a planted home-path commit after the 
 new while the baseline's own findings are not; (3) `TOOL-14` leaves `Deferred`; (4) the gate shape does
 not move (I15).
 **Tier ceiling**: none. **Cost**: 1.05 hosted cpu-s (18.8 % of 5.6).
-**Plans**: 2–3, one wave or two.
+**Plans**: 2, two waves. `30-01` the per-family separability sweep and its registry rows (wave 1);
+`30-02` the history pin's regeneration, its incremental limb and its stand-in pair (wave 2, atomic shape
+**A15**, dependent on 30-01 because the pin's `scanned-through=<sha>` is a claim about a tree that a
+concurrent commit would falsify).
 
 ### Phase 31: A Conforming Core and Its Metadata
 
