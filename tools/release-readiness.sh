@@ -30,7 +30,10 @@
 # <baseline>..HEAD through the same rule implementation, and prints one arithmetic line:
 #   history-scan=incremental baseline=<10-hex> scanned=<n> new=<k>
 # where scanned= is the range's own commit count and new= is the figure the "history findings:" prose line
-# carries, asserted equal before either is printed. An EMPTY range prints
+# carries; scanned= is asserted equal to the scanner's own `commits=` before either is printed (T-30-13).
+# The full scan prints the same join on its own line, `history-scan=full scanned=<n> new=<k>`, with the
+# same two-substrate comparison, so the full mode's `scanned=` is a comparison and not a printed figure.
+# An EMPTY range prints
 #   history-scan=empty baseline=<10-hex> scanned=0 new=not-asserted (the pin is at HEAD; nothing to scan)
 # and no findings line, because an empty range is not agreement (W23). A pin line that is absent, blank
 # or not 40 hex, a baseline that does not resolve, and a baseline that is not an ancestor of HEAD are
@@ -40,12 +43,14 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs ten cases on synthetic inputs and prints "selftest <ok>/10" as its last line: a
-# measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, and the six
+# --selftest runs eleven cases on synthetic inputs and prints "selftest <ok>/11" as its last line: a
+# measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, and the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
-# own findings are not; an empty range prints not-asserted; a blank scanned-through, an unresolvable
-# baseline and a reachable non-ancestor baseline are each refused by name). The first two of the six are
-# the stand-in PAIR W28 names.
+# own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
+# range's, so a clean range still prints new=0 -- the case that catches a limb scoping only its
+# per-commit rules to the range, CR-01; an empty range prints not-asserted; a blank scanned-through, an
+# unresolvable baseline and a reachable non-ancestor baseline are each refused by name). The first two of
+# the seven are the stand-in PAIR W28 names.
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -447,8 +452,42 @@ selftest() {
     printf 'selftest %s FAIL: exit %s, a non-ancestor baseline was not refused by name\n' "$st_name" "$st_s"
   fi
 
-  printf 'selftest %s/10\n' "$st_ok"
-  [ "$st_ok" -eq 10 ]
+  # history-scan-range-only: the case that would have caught CR-01 (30-REVIEW). An identity finding and a
+  # binary-name finding are planted on a SIDE BRANCH that no commit of the range reaches, so a limb that
+  # scopes only its three per-commit rules to <baseline>..HEAD and keeps `git log --all` for the identity
+  # and binary-name rules reports another ref's leak as the range's. The range here is CLEAN, so the run
+  # must print new=0 and exit 0. `gsd@local` is the shape the real tree's leak had and matches no
+  # tree-scan rule (the email rule needs a dotted domain), so this file can carry it literally.
+  st_name=history-scan-range-only
+  st_s=1
+  if st_repo_new hs-side \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && st_c1=$(stgit rev-parse HEAD) \
+    && st_b0=$(stgit rev-parse --abbrev-ref HEAD) \
+    && stgit checkout -q -b side > /dev/null 2>&1 \
+    && : > "$st_repo/.env" \
+    && stgit add .env > /dev/null 2>&1 \
+    && git -C "$st_repo" -c user.name=ctl -c user.email=gsd@local -c commit.gpgsign=false \
+         commit -q -m side > /dev/null 2>&1 \
+    && stgit checkout -q "$st_b0" > /dev/null 2>&1 \
+    && stgit commit -q --allow-empty -m two > /dev/null 2>&1 \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'scanned-through=%s\n' "$st_c1" > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history-incremental --allow-dirty \
+      > "$st_tmp/hs-side.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  st_want="history-scan=incremental baseline=$(printf '%s' "$st_c1" | cut -c1-10) scanned=1 new=0"
+  if [ "$st_s" -eq 0 ] && grep -q -x -F "$st_want" "$st_tmp/hs-side.out" 2> /dev/null \
+    && ! grep -q -F 'NEW FINDING' "$st_tmp/hs-side.out"; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, a finding outside the range was reported as the range\n' \
+      "$st_name" "$st_s"
+  fi
+
+  printf 'selftest %s/11\n' "$st_ok"
+  [ "$st_ok" -eq 11 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
