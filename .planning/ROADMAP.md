@@ -167,7 +167,8 @@ files.
 <details open>
 <summary>🚧 v0.7.0 Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30</summary>
 
-- [ ] Phase 30: The Owed First Phase — TOOL-14 (restored), EV-11 — in progress (30-01 complete, `TOOL-14` `Complete`; EV-11 open)
+- [x] Phase 30: The Owed First Phase — TOOL-14 (restored), EV-11 — complete 2026-11-30 (`TOOL-14` and
+  `EV-11` `Complete`; measured cost 4.62 hosted cpu-s against a frozen 1.05 — `lever-required`)
 - [ ] Phase 31: A Conforming Core and Its Metadata — FE-01 — not started
 - [ ] Phase 32: The Content Envelope and the Fake Frontend — FE-02 — not started
 - [ ] Phase 33: The Second Frontend, the Doc and the Close — FE-03 — not started (droppable, C8)
@@ -351,7 +352,10 @@ prints what moved, with a `differed>0` branch reachable; (2) the history pin is 
 scan, carries `scanned-through=<sha>`, and a planted home-path commit after the baseline is reported as
 new while the baseline's own findings are not; (3) `TOOL-14` leaves `Deferred`; (4) the gate shape does
 not move (I15).
-**Tier ceiling**: none. **Cost**: 1.05 hosted cpu-s (18.8 % of 5.6).
+**Tier ceiling**: none. **Cost**: 1.05 hosted cpu-s (18.8 % of 5.6) — **frozen, and exceeded by the
+measurement: the phase's charge is 4.62 hosted cpu-s (`3.03 + 1.59`), 4.4 times the price, which takes
+the milestone to 7.52 = 134.3 % of the ceiling. The checkpoint word is `lever-required` and the three
+candidate levers are named in `.planning/CI-EFFICIENCY.md` ("2026-11-30 — Phase 30 close").**
 **Measured by 30-01**: the sweep limb costs **0.019 hosted cpu-s** per gate run (0.0113 local, median of
 10, resource child cpu); the **eight selftest cases add 3.01 hosted** (1.80 local, median of three
 alternated pairs against a zero-case inventory) because each case spawns a full child `profile.sh` run —
@@ -364,9 +368,11 @@ cases; the overrun is recorded in `30-01-SUMMARY.md`, and the case count was hel
 
 - [x] `30-01` the per-family separability sweep and its registry rows (wave 1) — complete 2026-11-30,
   `TOOL-14` `Complete`, `gates=169 lines=499`, `profile-selftest=65/65`
-- [ ] `30-02` the history pin's regeneration, its incremental limb and its stand-in pair (wave 2, atomic
+- [x] `30-02` the history pin's regeneration, its incremental limb and its stand-in pair (wave 2, atomic
   shape **A15**, dependent on 30-01 because the pin's `scanned-through=<sha>` is a claim about a tree
-  that a concurrent commit would falsify)
+  that a concurrent commit would falsify) — complete 2026-11-30, `EV-11` `Complete`,
+  `history-scan=incremental baseline=e7db6980 scanned=1 new=0`, pin 26 pairs = the full scan's finding
+  set in both directions, `selftest 10/10`
 
 ### Phase 31: A Conforming Core and Its Metadata
 
