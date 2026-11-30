@@ -33,165 +33,18 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: 29 — Count, Defer, and Make the Retarget Table a Lookup
-Current Plan: 3
-Total Plans in Phase: 3
-`29-DISCUSSION-LOG.md` committed at `06bb6fed`)
-Status: **Complete** — all three plans executed (29-01, 29-02 and 29-03); EV-10 `Complete`; the
-milestone closed at `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md`. Phase 28 / TOOL-14 is restored
-by appended roadmap note as the **first phase of the next milestone** (D-76) and stays `Deferred`.
-7/7). Plan 27-01 is complete (`27-01-SUMMARY.md`): the variant-profile mechanism exists and is proved
-on one field — `cmake/IvsProfileVariant.cmake` writes a two-profile scratch root from the frozen
-`variant_value`, the four generators run once over it, and `ivs_pv_probe_canary` (dev only, absent
-from release) prints `covered=4/4 machine=ok profile-index=0 ... live=1` and refuses an absent
-variant id by name. `data/profiles/` is untouched; both shells are green at the unmoved counts
-(`gate: PASS steps=38/38 controls=420/420 gates=166 lines=459 fields=155 unknown-fields=48
-profile-selftest=25/25`).
-Plan 27-02 is complete (`27-02-SUMMARY.md`): the mapping grew from the canary's one row to all 29, each
-row a COMPILED table read, the renderer writes the frozen token's own spelling with three self-checked
-kinds printed as `render=3/3`, `live` is an AND of the named member's compiled value and a generated-piece diff (a REAL second substrate for the 22 parameter-table rows, a constant 1 for the seven `ivs_profiles.inc` rows -- 27-REVIEW H-1) so the canary prints exactly one `live=1`
-and 28 `live=0`, the whole canary target chain left the default dev build (D-75: a plain
-`cmake --build --preset dev` produces neither the binary nor a canary root), and the gate now reads a
-committed DECLARATION -- the canary is `not-run` with its debt-row reason, printed as `not-asserted`
-with a real `covered=4/4` read from the four base includes, refusing nothing for it. The run path's
-four refusals stay live behind two in-step cases that plant their own `run` manifest. `profile-selftest`
-moved 25 -> 27; `steps=38`, `controls=420`, `gates=166`, `lines=459`, `faults=238`, `goldens=29`,
-`fields=155`, `unknown-fields=48` are unmoved and nothing under `data/profiles/` moved. Both shells are
-green at the same figures (`cmp`-identical after removing the measured timing lines) and the container
-gate PASSes under Ubuntu 24.04 / gcc 13.3.
-Plan 27-03 is complete (`27-03-SUMMARY.md`): the census ran all 29 frozen predictions against the
-machine ONCE, off the gate path — two throwaway roots of 18 and 13 profiles built only by
-`--target ivs_pv_probe_census_a|_b`, 29 raw probe logs and 29 measurement rows committed together, and
-the falsifier prints `compared=31 differed=0`, so `profile-deviations.ids` stays `rows 0` and
-`measured=29 unmeasured=0`. Both pins flipped in A10's commit (`profile-measurements-open.ids`
-`rows 0 -> 29` with `until` kept, `profile-live.ids` 1 -> 29 rows all live, its count pin recomputed)
-and the freeze `12918557` is proved an ancestor with no pinned prediction path in the commit. The
-measured local cost is 21.44 user cpu-s (21.68 real), correcting the 19.79 projection, and the act is
-charged `0.00` hosted. Two defects were fixed first (`df09b9eb`): `string(JSON ... SET)` needs a
-JSON-quoted value, so the 12 string-valued variant members could not be written at all; and the
-63-byte IVSN profile-id cell means four derived `<base>-variant-<slug>` ids overrun it (70/66/65/64),
-so the slug is cut to 30 characters and the plan's two limbs were revised to match (PLAN-LESSONS 34).
-Counts unmoved (`steps=38`, `controls=420`, `gates=166`, `lines=459`, `profile-selftest=27/27`); both
-shells green and `cmp`-identical after normalising the timing lines; container gate PASS; no scratch
-root, container, image or volume left behind.
-Plan 27-04 is complete (`27-04-SUMMARY.md`) and the phase's four plans are all executed: the ONE pass
-line carries the six Phase 27 exit tokens between `profile-selftest=27/27` and the frozen
-`class-vocab=` suffix -- `covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run` --
-and `-- profile-measured measured=29 unmeasured=0 of=48 rows-taken-once-and-pinned
-no-generated-variant-table-reread canary=not-run` is printed on its own line immediately before it.
-Each figure has one named source (`covered` the variant limb's two-substrate read, `live` the count
-pin recomputed in both declared states, `measured`/`unmeasured` a set intersection and its complement
-in the kind's own measurable set, `differed` the falsifier spliced not recomputed, `canary` the
-manifest's DECLARED state), and the figure was shown able to move: a scratch tree with one
-measurement row removed prints `measured=28 unmeasured=1 differed=1` with `covered` still a computed
-4/4. Three `profile-variant` rows moved the registry to `gates=167 lines=462` (recomputed, never
-incremented), TOOL-11 flipped to `Complete` with that measured token in the same commit, and its own
-text gained an APPENDED dated D-75 note so `canary=not-run` has stated authority while the superseded
-`inside c-build` clause stays readable. The eleven toy registries, their ten count files, the toy
-requirements tables and the `important-gates-count-stale` EXPECT literal (`printed 59, expected 60`
--> `printed 60, expected 61`, difference still 1) moved in the same commit; the control runner is
-`controls=420/420`. Both shells are green and identical after normalising the measured timing lines,
-the container gate PASSes under Ubuntu 24.04 / gcc 13.3, hygiene is silent, every invariant is unmoved
-(`steps=38 faults=238 goldens=29 fields=155 unknown-fields=48 prefix-files=11 rights-pinned=4/4
-handoffs=9`), and the tree is clean with no scratch root, container, image or volume left.
-**The milestone's title condition is earned: `measured=29 of 48`.**
-Resume with: `/gsd-autonomous --from 27` (phase verification, Phase 29 and the milestone lifecycle).
-**Settled 2026-11-30 by D-75 (the orchestrator, delegated):** the canary measured **2.46 local cpu-s =
-4.12 hosted** against the 1.94 of room the 5.6 ceiling leaves, so **C6's debt row is taken** —
-`canary: not run: measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves, with no lever
-in L1-L6 remaining`, never a pass. The lever order is exhausted for a measured reason (L1's "one
-generator" clause is unreachable: the variant must be in the memmap registry the probe creates the
-machine from, so memmap + the mutated family's table are two generators, 2.50 hosted, before any
-compile), and repricing the ceiling to fit a check is what W20.1 and C6 forbid. The mechanism stays
-and is built on demand (`EXCLUDE_FROM_ALL`); Phase 27 prices at `0.93 + 0.13 = 1.06` and the
-milestone at `2.590 + 1.06 + 0.14 = 3.79`, under 5.6 with 1.81 of room and under C5's 4.55
-restoration condition. Recorded in `.planning/PROJECT.md` (D-75) and
-`.planning/research/v0.6.0-scoping-cost.md` section 12.
-Last activity: 2026-11-30 — Phase 29 plan 2 complete (the 19 named with their derivations, the
-  two-substrate proof, and the stale-text sweep).
-plan 27-04 is the phase exit (the exit tokens, the three registry rows, the TOOL-11 flip).
-
-**Plan 29-01 is complete** (`29-01-SUMMARY.md`). W1's hand-written per-field retarget search is
-replaced by a lookup GENERATED from the frozen ledger: `tools/check/profile-retarget.cmake` derives
-`data/expected/profile-retarget.ids` (48 rows) and `data/expected/profile-deferred.ids` (19 rows) from
-`data/profile-dependents.json` joined to the committed prediction files and to the kind's OWN class
-words, and the gate REGENERATES both on every run and compares them to the committed files cell by
-cell in both directions AND by whole-file sha256 — so a hand-edited row is a red gate, not an update
-(C7). The ONE pass line now carries `… measurable=29 deferred=0 deferred-named=19 lookup-rows=48
-predicted=29 partition=48/48 …` with the class pin's unchanged `deferred=0` immediately BEFORE the
-limb's 19, so the two figures cannot be read for each other, and the limb prints its own
-`-- profile-retarget rows=48 named=19 none-measured=19 dependents=12 reversal-words=3` line, where the
-ledger's 19 is spelled `named=` and never `deferred=`. `data/expected/profile-reversals.ids` holds the
-three reversal conditions, one per (class, discharge) pair, and each deferred row's key must RESOLVE
-there by name. Ten in-step stand-ins (seven refusal shapes, two deferred-list shapes and the LIVENESS
-case `retarget-live`, which PASSES with `lookup-rows=2 deferred-named=1` from its own two-row ledger)
-move `profile-selftest` 47 -> 57; nine `mutant` rows under the ONE new gate name `profile-retarget`
-naming TOOL-13 move the registry to `gates=168 lines=490`, with all eleven toy registries and all ten
-toy count files recomputed from their own trees (`_good` 57/61 -> 58/62) and the
-`important-gates-count-stale` EXPECT literal's BOTH sides moved by one so its difference stays 1.
-Unmoved: `steps=38 controls=420 faults=238 goldens=29 fields=155 unknown-fields=48 prefix-files=11`,
-and `data/profiles/` gained no profile file (I12). Both shells are green and `diff`-identical
-(`gate: PASS … claims=29 provisional=28`), the Ubuntu 24.04 container gate exits 0 with its log copied
-first and no `ivs-` resource left, hygiene is silent and the tree is clean. `deferred-named=19`
-SUPERSEDES the roadmap's "equals Phase 26's `deferred` count" clause: an equality with a constant
-cannot fail, and the phase's goal is to NAME every field this tree cannot measure. The tenth case
-(`deferred-reversal`) is registered by 29-03 under EV-10 in the same commit that flips EV-10, because
-a row naming a Pending requirement is `important-gates-unknown-id`.
-
-**Plan 29-02 is complete** (`29-02-SUMMARY.md`). The 19 are NAMED, not counted: `29-DEFERRED.md`
-carries one row per non-measurable field with its derived class, its missing mechanism from an
-already-committed closed vocabulary and its reversal key resolved by name in
-`data/expected/profile-reversals.ids`, and every cell is re-derivable from `data/profile-dependents.json`
-by one printed command. The record derives its 19 INDEPENDENTLY of 29-01's generated
-`profile-deferred.ids` (cited by path, read by nothing) — two derivations of one set from one ledger,
-compared by the close, so a row lost between them is a finding. The two figures are proved to have
-different substrates by a THROWAWAY run rather than an argument: one measurable ledger row flipped to
-`policy-refused` in a `mktemp -d` copy moves `deferred-named` 19 -> 20 while the class pin's `deferred`
-stays 0, and the tree was clean afterwards. `29-SWEEP.md` covers every record this milestone touched
-that states the count, the equality or the cost figure — 15 rows plus a full `deferred-named` inventory
-(130 hits, 20 files) — each with a re-runnable command and one of three dispositions; a quote is the
-RENDERING, never a re-joined literal, so the three sentences that wrap are grepped by a line-local
-fragment. Four appended notes: `ROADMAP.md` carries criterion 1's equality superseded by measurement
-(naming both the criterion and the near-horizon row) and the v0.6.0 charge recomputed to
-`2.590 + 1.06 + 0.14 = 3.79` = 67.7 percent of 5.6 with 1.81 of room, superseding `5.07` / 90.5
-percent; `REQUIREMENTS.md` carries EV-10's equality superseded with a pointer at `29-DEFERRED.md` and
-TOOL-13's `deferred=0` sentence CONFIRMED against the start commit. Additions only: each superseded
-phrase keeps its occurrence count, both files only grew, and the requirements diff has zero removed
-lines. `MILESTONE-CONTEXT.md`'s `inert-gated=8` / `policy-refused=4` projection and its `3 registry
-rows` figure are frozen and left alone with their reasons. No count moved, no `data/` file was
-touched, no gate code changed: both shells are green and identical, hygiene is silent, the tree is
-clean. Two plan defects are recorded (`.planning/WINDOWS.md` row 19 and the SUMMARY) so 29-03 does
-not copy their forms.
-
-**Plan 29-03 is complete** (`29-03-SUMMARY.md`) and **v0.6.0 is closed** at
-`.planning/milestones/v0.6.0-MILESTONE-CLOSE.md`. The close prints the exit line from its own logs, not
-from memory — `deferred=0 deferred-named=19 lookup-rows=48`, `profile-selftest=57/57`,
-`covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run`, `denotation=3/3`, and
-`steps=38/38 controls=420/420 faults=238/238 goldens=29 claims=29 provisional=28 prefix-files=11` — and
-states the title sentence the figures carry: **`measured=29 of 48` with `unmeasured=0`**, so TOOL-11's
-title condition is EARNED rather than asserted. The I14 sentence is printed in its honest D-75 form: the
-rows were taken once and pinned, **and** the gate no longer re-reads a generated variant table, so a later
-generator, value or range change can make a committed row false and the gate will not notice — the
-canary's debt row (4.12 hosted against the 1.94 of room the 5.6 ceiling leaves) is named with its reason.
-The claims pair carries its condition on the same line (`claims=29 provisional=28   # no phase of v0.6.0
-can mint: no tag moves, no source is read, no handoff resolves`) and the three acts that could move it are
-named as stops. Both shells ran **sequentially** and are byte-identical after the three measured timing
-lines are normalised; the container gate ran **once**, exited 0 under Ubuntu 24.04 / gcc 13.3.0, and its
-log was copied to `/tmp/ivs-gate-linux-20261129T223355Z.log` **before anything else touched the tree** —
-the copy holds zero `-- FAIL` lines and differs from the host line in exactly the four documented host
-tokens. The two figures the phase produced were **compared, not restated**: the 19 rows of `29-DEFERRED.md`
-and the 19 of `data/expected/profile-deferred.ids` are the same set joined both ways. **D-76** is recorded
-in `.planning/PROJECT.md`: C5's restoration condition is met by measurement (the charge at Phase 27's close
-is `1.06` = `0.93 + 0.13`, ≤ 4.55), so **Phase 28 is restored by an appended roadmap note as the first
-phase of the next milestone**, `TOOL-14` stays `Deferred` until that phase runs and is never `Complete`
-here, and the frozen Phase 28 row keeps its `Dropped at the opening (D-73)` text. EV-10 flips `Complete`
-with its registry row **in the same commit** (the tenth `profile-retarget` case, `deferred-reversal`), so
-`lines` moves 490 -> 491 with `gates` at 168 and no toy mirror moves. The sixteen `STATE.md` rows whose
-Milestone cell read `v0.6.0's records pass` are re-booked to `the next milestone's records pass`, each
-keeping its Status, its evidence and its reason; D-74's dated paragraph above the table is byte-identical
-to the start commit's copy. The release decision is **one recomputed line** and it is not a pass by
-assumption.
-
+Milestone: **v0.6.0 "Every Unknown Measured" — CLOSED and ARCHIVED 2026-11-30.**
+Phases: 25, 26, 27, 29 complete and verified (25 `passed` 7/7, 26 `passed` 7/7, 27 `passed` 48/48,
+29 `passed` 16/16). Phase 28 dropped at the opening (D-73) and restored by appended note into the
+next milestone (D-76). **Title: EARNED** — `measured=29 of 48`, `unmeasured=0`.
+Audit: `.planning/milestones/v0.6.0-MILESTONE-AUDIT.md` — `tech_debt`, nine rows, every one
+`blocks archive? no`. Close: `v0.6.0-MILESTONE-CLOSE.md`. Archive: `v0.6.0-{ROADMAP,REQUIREMENTS,
+CONTEXT}.md` and `v0.6.0-phases/`.
+Release: **`READY, NOT PUBLISHED: blocked by P4`** — the version bump across the five files that carry
+it, a tag on the artifact commit, and a verified draft are the orchestrator's next act.
+Last activity: 2026-11-30 — v0.6.0 archived; the gate is green at `gates=168 lines=491`,
+`profile-selftest=57/57`, `measured=29 differed=0 unmeasured=0 canary=not-run deferred=0
+deferred-named=19 lookup-rows=48`, both shells identical, container gate PASS at the closing tree.
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
 

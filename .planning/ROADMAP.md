@@ -293,189 +293,20 @@ regeneration under both presets) is 81.2 hosted cpu-s, 1,450 % of the ceiling. A
 from an alternated local measurement times 1.675 and the hosted row is recorded to monitor, not to
 decide (D-55).
 
-### Phase 25: The Applicability Vocabulary
+### v0.6.0 "Every Unknown Measured" — SHIPPED 2026-11-30 (archived)
 
-**Goal**: Give the gate a closed vocabulary for *this rule does not apply in this tree's state, and
-here is why* and for *what discharges this rule*, and make the source ledger refuse a non-regular
-file before it reads it.
-**Requirement**: TOOL-12
-**Depends on**: Nothing (first phase of v0.6.0; continues from the shipped Phase 24)
-**Exit line**: `-- profile pass fields=155 unknown-fields=48 applicable-vocab=3 discharge-vocab=3 denotation=3/3`
-and `-- sources-ledger pass … fifo-refused=1`
-**Success criteria**:
-1. A row whose evidence is absent reads `not-applicable: <reason>` from a closed three-word
-   vocabulary, and a blank cell is refused by name.
-2. A fourth vocabulary word is refused by the denotation pin, and a `gate` row with no registered
-   mechanism, a `review` row whose pointer resolves to nothing, and a `none` row with no reversal
-   condition are each refused by their own token.
-3. The kind prints the number of rows it consulted, compared to the row count, so an empty
-   comparison cannot read as agreement.
-4. A FIFO planted in a scratch copy of `data/rights/` is refused by name in under a second while the
-   directory's legitimate rows are still read.
-5. `steps=38`, `fields=155` and `unknown-fields=48` are unmoved on the same pass line.
-**Tier ceiling**: none — the vocabularies are statements about this tree.
-**Cost**: 1.01 hosted cpu-s against the 5.6 ceiling.
-**Closed 2026-11-29.** Three plans, four gate names, `gates=165 lines=446 controls=420` and
-`sources-selftest=57/57`; `25-VERIFICATION.md` records 7/7 must-haves with the exit token re-derived
-from files, the FIFO limb re-measured (0.47 s, `rights-joined=9`), and one accepted debt row (D1: the
-consulted-count refusal needs a doctored-hook case). Measured charge **1.425** hosted cpu-s against
-the 1.01 line: **`reprice`** (the checkpoint line is in `STATE.md`), leaving 0.115 of headroom under
-the 5.6 ceiling for phases 26, 27 and 29 — Phase 26 prices from 1.425, not from 1.18.
-**Plans**: 3, two waves — `25-01` the two vocabularies, the kind and the two rights refusals (A7,
-an ancestor of the first ledger row); `25-02` the Q1/Q2 mechanisms with their stand-ins and liveness
-guards; `25-03` F-12's bounded reader (re-pointable to Phase 29, recorded, never silently dropped).
+Four phases, thirteen plans, thirty-six tasks: 25 (the applicability vocabulary), 26 (classify and
+freeze the predictions), 27 (the measured set), 29 (count, defer, and the lookup). Phase 28 was
+dropped at the opening (D-73) and restored by appended note into the next milestone (D-76).
+**Title: EARNED** — `measured=29 of 48`, `unmeasured=0`.
 
-Plans:
-- [x] 25-01-PLAN.md — the two vocabularies, the two kinds and the two rights refusals (wave 1, A7)
-- [x] 25-02-PLAN.md — the Q1/Q2 mechanisms, their stand-ins and their liveness guards (wave 2)
-- [x] 25-03-PLAN.md — F-12's bounded reader and the phase exit (wave 3)
+Frozen copies: `.planning/milestones/v0.6.0-ROADMAP.md` (the detail below, as scoped),
+`v0.6.0-REQUIREMENTS.md`, `v0.6.0-CONTEXT.md`, `v0.6.0-MILESTONE-CLOSE.md`,
+`v0.6.0-MILESTONE-AUDIT.md` (`tech_debt`, nine rows, none blocking), and `v0.6.0-phases/`.
 
-### Phase 26: Classify, and Freeze What Each Measurement Must Show
-
-**Goal**: Put every one of the 48 fields in exactly one class with its evidence, and commit — before
-any variant is run — the dependents list each measurable field is predicted to move.
-**Requirement**: TOOL-13
-**Depends on**: Phase 25's vocabularies and kind
-**Exit line**: `-- profile pass … classified=48 inert-gated=8 inert-adjudicated=1 policy-refused=4 measurable=<n> deferred=<m> predicted=<n> partition=48/48`
-**Success criteria**:
-1. `8 + 1 + 4 + n + m = 48` is asserted arithmetically and printed as `partition=48/48`.
-2. Inertness is a measurement: a copied generator with one read of an inert key added makes that
-   row go red, and the committed generators hold no read of the nine inert keys.
-3. The one field a mechanism cannot decide (`aliases`) is `inert-adjudicated` with its 19 homonym
-   hits enumerated in the row's own evidence.
-4. Each `policy-refused` row names the exact value and the generator line that refuses it.
-5. One prediction row per measurable field is committed and sha256-pinned before any variant runs,
-   and the falsifier's registry row and stand-in pair exist.
-**Tier ceiling**: none — a classification and a pre-registration are not evidence.
-**Cost**: 1.18 hosted cpu-s (the hard line is 1.295; STATE.md's Phase 25 `reprice` leaves 0.115 of
-headroom under the 5.6 ceiling).
-**Plans**: 3, three waves —
-- [ ] `26-01-PLAN.md` (wave 1) — the two class vocabularies and their count pins, the `reason` schema
-  append, the derived class / partition / floor limbs and their stand-ins
-- [ ] `26-02-PLAN.md` (wave 2) — the mutation probe, the 48 rows and both pin flips (A8), the policy
-  pointer limb and the inert-read tripwire, the `aliases` adjudication and the TOOL-13 amendment note
-- [ ] `26-03-PLAN.md` (wave 3) — the 29 sha256-pinned prediction files, the declared-empty measurement
-  pin, the falsifier and its stand-in pair (A9, an ancestor of the first measurement commit)
-
-**Appended note (plan 26-01, 2026-11-29): the frozen figures in the exit line and criteria 1–3 are
-refuted by measurement, and the criteria are not edited.** The classification is decided by a mutation
-probe (one legal alternate value per field, the four `-P` generators re-run against a one-profile
-scratch root and diffed against the base run), not by a grep, and it measures **13 policy-refused, 5
-inert-gated, 1 inert-adjudicated, 29 measurable, 0 deferred** — so `13 + 5 + 1 + 29 + 0 = 48` is the
-arithmetic, the inert set is **six** keys (not nine), and `aliases`' hits enumerated at HEAD are
-**14** in two named families (not 19). The frozen `8/1/4` came from a grep-based scoping pass and is
-wrong on eight fields; the correction is carried by the appended note in `.planning/REQUIREMENTS.md`
-that plan 26-02 lands, with the probe's commands. `partition=48/48`, the five class counts and the
-falsifier's registration are unchanged as the exit. A frozen row is append-only (W9/I9): the criteria
-text above stands as recorded and this note is the measurement that supersedes its figures.
-
-### Phase 27: The Measured Set
-
-**Goal**: Build the variant-profile probe once, and run every frozen prediction against the machine,
-recording what moved and what did not.
-**Requirement**: TOOL-11 — **the milestone's point**
-**Depends on**: Phase 26's frozen predictions; Phase 25's row schema
-**Exit line**: `-- profile pass … covered=4/4 live=<n> measured=<n> differed=<k> unmeasured=<n>`
-**Success criteria**:
-1. `covered=4/4` is read from the four generated includes' own `*_PROFILE_COUNT` macros, never
-   asserted.
-2. `live=<n>` counts variants whose mutation was found in the generated table.
-3. One measurement row per field prints `field=<id> variant=<id> member=<name> predicted=<token>
-   observed=<token> differ=<0|1>`; a row with an empty `observed` is refused.
-4. A `differ=1` row is an appended deviation with its own commit; the frozen prediction is never
-   edited.
-5. The invariants print unmoved: `profile-fields.ids` 155, `claims=29`, `provisional=28`,
-   `steps=38`, `faults=238`, `goldens=29`, `prefix-files=11`.
-**Tier ceiling**: none — an observation of this tree against itself.
-**Cost**: 2.74 hosted cpu-s, of which the canary is 1.81.
-**Plans**: 4, four waves — `27-01` the tracer: the variant script, the four-consumer probe and one
-field end to end, plus the canary's measured cost and the correction of the three disagreeing figures;
-`27-02` the 29-row mapping, the render contract and `live`, then the canary and deviation limbs in the
-gate with their two in-step cases; `27-03` the census — A10's 29 rows, 29 raw logs and both pin flips,
-with the deviations appended only where the integers disagree; `27-04` the five exit tokens, the
-I14 sentence, the three registry rows with the TOOL-11 flip, the eleven toy mirrors and the phase
-exit. Four waves, not three: the census needs the full mapping, and the exit needs the census.
-
-**Plan progress** (recomputed from the phase directory, never incremented by hand):
-
-- [x] 27-01-PLAN.md — complete, `27-01-SUMMARY.md`
-- [x] 27-02-PLAN.md
-- [x] 27-03-PLAN.md
-- [x] 27-04-PLAN.md — complete, `27-04-SUMMARY.md` (4 of 4)
-
-**Plan 27-04 exit, appended 2026-11-30** (W9/I9: an appended note, never an edit of the frozen line
-above): the exit prints `covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run`
-between `profile-selftest=27/27` and the frozen `class-vocab=` suffix, and
-`-- profile-measured measured=29 unmeasured=0 of=48 rows-taken-once-and-pinned
-no-generated-variant-table-reread canary=not-run` on its own line before it. The registry recomputes
-to `gates=167 lines=462` (three `profile-variant` rows under one new name), TOOL-11 is `Complete` with
-that measured token and an appended D-75 note in its own text, and the eleven toy registries, their
-ten count files and the `important-gates-count-stale` EXPECT literal moved in the same commit. The
-title condition `unmeasured=0` is earned: `measured=29 of 48`. Full record in `27-04-SUMMARY.md`.
-
-**Cost correction, appended 2026-11-30 by plan 27-01** (W9/I9: an appended note, never an edit of the
-frozen line above): the canary measured **2.46 local cpu-s = 4.12 hosted** at plan 27-01's start
-commit `f8393a20`, against the 1.94 of room the 5.6 ceiling leaves. The frozen 1.81 priced the
-`IvsSticTable`-only canary, which this phase cannot use (four consumer TUs must see the variant
-tables). Phase 27 re-prices to **5.05** and the milestone to `2.590 + 5.05 + 0.14 = 7.78`, over the
-ceiling by 2.18. The pre-committed lever order L1-L6 is exhausted, so C6's debt row is recorded; the
-keep-or-reprice decision is the orchestrator's. Full measurement and arithmetic in
-`.planning/research/v0.6.0-scoping-cost.md` section 11 and `27-01-SUMMARY.md`.
-
-### Phase 28: The Per-Family Sweep — **DROPPED at the opening (D-73)**
-
-**Requirement**: TOOL-14 *(Deferred)*
-**Why dropped**: priced 1.05 hosted cpu-s, which puts the milestone at 6.12 = 109.3 % of the 5.6
-hard ceiling. The ceiling binds before the 21 allowance does.
-**What the drop costs**: the separability claim and nothing else. The lookup in Phase 29 is keyed on
-per-field measurements, so a later change to two fields in one family must re-measure both. No
-requirement coverage is lost and no other phase moves.
-**Reversal condition**: the measured charge at Phase 27's close is ≤ 4.55 hosted cpu-s, leaving
-≥ 1.05 of headroom under 5.6; the phase is then restored by an appended note here, never by editing
-the frozen record.
-
-### Phase 29: Count, Defer, and Make the Retarget Table a Lookup
-
-**Goal**: Count and name every field this tree cannot measure, replace the hand-written retarget
-table with a lookup generated from the ledger, and close the milestone in a state a stranger can
-check.
-**Requirement**: EV-10
-**Depends on**: Phases 25, 26 and 27, and Phase 28's recorded drop
-**Exit line**: `-- profile pass … deferred-named=<m> lookup-rows=48 release=READY|PUBLISHED|NOT-PUBLISHED`
-plus `-- gate: PASS … steps=38 faults=238 goldens=29 claims=29 provisional=28 prefix-files=11`
-**Success criteria**:
-1. `deferred-named=<m>` equals Phase 26's `deferred` count, and each row carries its missing
-   mechanism and its reversal condition.
-2. `lookup-rows=48` is printed from the file the lookup reads, and a row with no measured dependents
-   reads `none-measured`, never a blank.
-3. The Ubuntu 24.04 container gate ran with its log copied first, or a visible `not run: <reason>` —
-   never a pass.
-4. Both shells end byte-identical under `cmp`; the stale-text sweep covers every record this
-   milestone touched; the release decision is one recomputed line.
-5. The close prints `measured=<n> of 48` and says plainly if the title was not earned; `STATE.md`'s
-   Deferred Items table names the milestone and the reason for each of the 31 records rows this
-   milestone did not discharge.
-
-**Appended 2026-11-30 (plan 29-02, EV-10):** success criterion 1's equality is **superseded by
-measurement**. It required `deferred-named=<m>` to equal Phase 26's `deferred` count, which is `0`
-by construction (`data/expected/profile-classes-count.ids`: `deferred 0`) — a token that must equal
-a constant cannot fail, which is the vacuous-check shape W19 and `PLAN-LESSONS` 20 refuse. The
-measured figures are **`deferred-named=19`** (the 19 fields this tree cannot measure: 13
-`policy-refused` + 5 `inert-gated` + 1 `inert-adjudicated`, derived in
-`.planning/phases/29-count-defer-and-lookup/29-DEFERRED.md`) and **`deferred=0`** unchanged beside it.
-The two answer different questions and are printed adjacent so neither can be read for the other.
-The clause stands above as written (this note is an addition, never an edit) and the same
-supersession applies to the near-horizon row for Phase 29 in this file's table.
-
-**Tier ceiling**: none.
-**Cost**: 0.14 hosted cpu-s.
-**Plans**: 3, two waves
-- [x] 29-01-PLAN.md — the lookup and the deferred list generated from the ledger, the reversal keys,
-  their pins, the ten in-step stand-ins and the registry rows with their eleven toy mirrors (wave 1)
-- [x] 29-02-PLAN.md — the 19 named with their derivations, the two figures proved to move
-  independently, and the stale-text sweep (wave 1)
-- [ ] 29-03-PLAN.md — the exit measured, D-76 and the Phase 28 restoration note, the debt re-booking,
-  the close record and the release line (wave 2, A11)
+Exit line as shipped:
+`-- profile pass … covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run deferred=0 deferred-named=19 lookup-rows=48`
+and `-- gate: PASS … steps=38 faults=238 goldens=29 claims=29 provisional=28 prefix-files=11`.
 
 ## Coverage (v0.6.0)
 
