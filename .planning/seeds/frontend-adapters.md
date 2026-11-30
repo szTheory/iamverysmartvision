@@ -14,7 +14,7 @@ project-shaped (`retro_load_game` takes three byte spans; `retro_run` takes an a
 
 **Precedent from the owner's own cores, measured 2026-11-30:**
 
-| | `~/projects/nesturbator` | `~/projects/muhtari` |
+| | the owner's NES core (`nesturbator`) | the owner's Atari 7800 core (`muhtari`) |
 |---|---|---|
 | adapter | `libretro/libretro.c` — **543 lines** | `libretro/libretro.c` — 1692 lines (15 controller devices) |
 | conformance harness | `tests/libretro/libretro_host.c` — **5718 lines** | `tests/libretro/host.c` 3646 + `bios.c` 3646-ish + `observe.c` |
