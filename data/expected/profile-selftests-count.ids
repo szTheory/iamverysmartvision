@@ -30,4 +30,9 @@
 #   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 65
 # The toy tree's inventory and its pin (27) are untouched again: the sweep limb prints `not-asserted`
 # there because the toy ledger is declared `rows 0`, so no toy case can exercise it.
-selftests 65
+# 30-REVIEW-FIX WR-01 appended one case (`sweep-generate-refused`: a refusing `-DOUT` run writes
+# nothing), so the figure recomputed from the inventory moved 65 -> 66. Recomputed with the command
+# above, never incremented by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 66
+# The toy tree's inventory and its pin (27) are untouched: the sweep limb prints `not-asserted` there.
+selftests 66
