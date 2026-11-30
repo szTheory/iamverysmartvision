@@ -129,5 +129,14 @@
 #        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
 # No toy registry and no toy count file moves: the toy row already covers TOOL-13 and no toy requirement
 # record names EV-10, so no toy accepted set changes.
-gates 168
-lines 491
+# Plan 30-01 (TOOL-14, D-76): eight `mutant` rows under ONE NEW gate name (`profile-sweep`) move
+# `gates` 168 -> 169 and `lines` 491 -> 499, recomputed from the registry after the append with the
+# command in this file's header, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The eleven toy registries and the ten toy count files move in the same commit, each recomputed from
+# its own tree: the toy row `toy-sweep control toy-control TOOL-13` adds one gate NAME and one line per
+# tree. No toy requirement record changes: the toy trees already hold `TOOL-13` as `Complete`, and a toy
+# row naming an id the toy accepted set does not hold is `important-gates-unknown-id`.
+gates 169
+lines 499

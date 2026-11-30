@@ -167,7 +167,7 @@ files.
 <details open>
 <summary>🚧 v0.7.0 Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30</summary>
 
-- [ ] Phase 30: The Owed First Phase — TOOL-14 (restored), EV-11 — not started
+- [ ] Phase 30: The Owed First Phase — TOOL-14 (restored), EV-11 — in progress (30-01 complete, `TOOL-14` `Complete`; EV-11 open)
 - [ ] Phase 31: A Conforming Core and Its Metadata — FE-01 — not started
 - [ ] Phase 32: The Content Envelope and the Fake Frontend — FE-02 — not started
 - [ ] Phase 33: The Second Frontend, the Doc and the Close — FE-03 — not started (droppable, C8)
@@ -352,7 +352,16 @@ scan, carries `scanned-through=<sha>`, and a planted home-path commit after the 
 new while the baseline's own findings are not; (3) `TOOL-14` leaves `Deferred`; (4) the gate shape does
 not move (I15).
 **Tier ceiling**: none. **Cost**: 1.05 hosted cpu-s (18.8 % of 5.6).
-**Plans**: 2, two waves. `30-01` the per-family separability sweep and its registry rows (wave 1);
+**Measured by 30-01**: the sweep limb costs **0.019 hosted cpu-s** per gate run (0.0113 local, median of
+10, resource child cpu); the **eight selftest cases add 3.01 hosted** (1.80 local, median of three
+alternated pairs against a zero-case inventory) because each case spawns a full child `profile.sh` run —
+eight PRE-EXISTING cases measured the same way cost 1.75 local, so the harness's unit cost is 0.219 local
+per case and the plan's 0.02-0.05 estimate was 4-10x low. The frozen 1.05 covers the limb and not the
+cases; the overrun is recorded in `30-01-SUMMARY.md`, and the case count was held because eight
+`profile-sweep` registry rows are pinned by that plan's own verify. The phase's charge against 5.6 is
+30-02's to state.
+**Plans**: 2, two waves. `30-01` the per-family separability sweep and its registry rows (wave 1) —
+**complete** 2026-11-30, `TOOL-14` `Complete`, `gates=169 lines=499`, `profile-selftest=65/65`;
 `30-02` the history pin's regeneration, its incremental limb and its stand-in pair (wave 2, atomic shape
 **A15**, dependent on 30-01 because the pin's `scanned-through=<sha>` is a claim about a tree that a
 concurrent commit would falsify).
