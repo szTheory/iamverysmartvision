@@ -4,11 +4,11 @@ milestone: v0.7.0
 milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30
 current_phase: 31
 current_phase_name: A Conforming Core and Its Metadata
-status: planning
-stopped_at: Phase 30 complete, ready to plan Phase 31
+status: ready-to-execute
+stopped_at: Phase 31 planned — 3 plans over 3 waves, committed at 5dd2b4bd; nothing executed
 last_updated: "2026-11-30T17:57:07.759Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 30 complete, transitioned to Phase 31
+last_activity_desc: Phase 31 discussed and planned; the autonomous run stopped at a clean execution boundary
 state_head: "0b6228e01c9d79c812b4164cc4254c5b605ecb6c"
 progress:
   total_phases: 4
@@ -37,9 +37,11 @@ same line (W14′); every artifact is evidence tier `none`.
 Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four phases, 30–33; 33
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
 Phase: 31 — A Conforming Core and Its Metadata
-Total Plans in Phase: 0
-Plan: Not started
-Status: Ready to discuss and plan
+Total Plans in Phase: 3
+Plan: 0 of 3 complete (31-01 wave 1, 31-02 wave 2, 31-03 wave 3); **planned and not started**
+Status: Ready to execute — run `/gsd-execute-phase 31`, or `/gsd-autonomous` to drive it through the
+remaining phases. The plan set is committed at `5dd2b4bd`; 31-01 must re-measure the five figures at its
+own start commit before the first edit.
 Phase 30 (The Owed First Phase) is **COMPLETE and verified `passed` 19/19** at `0b6228e0`: `TOOL-14`
 and `EV-11` are both `Complete`, the history pin is a full-scan regeneration carrying
 `scanned-through=e7db6980…`, the boundary limb prints `history-scan=incremental

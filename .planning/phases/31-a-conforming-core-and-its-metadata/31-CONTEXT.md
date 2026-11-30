@@ -140,3 +140,22 @@ named, reachable, and has a committed stand-in that shows it can fire.
 - Any second frontend adapter — refused (R17) and deferred by D13.
 
 </deferred>
+
+---
+
+## Appended 2026-11-30, at planning (the planner's two boundary resolutions, recorded so the records agree)
+
+**1. The one-frame case reads `exec.bin`, so this phase implements the happy read.** ROADMAP criterion
+(3) ("the module dlopens and runs one frame") and this file's "does not deliver the content envelope"
+cannot both hold as written: a frame needs a system image. Phase 31 therefore implements the **happy
+path only** — the `exec.bin` read from `RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY`, and the absent-`grom.bin`
+zero substitution **logged by name** (`v0.7.0-scoping-frontends.md` §3.4) — while Phase 32 keeps the six
+named refusals, the per-case `intercepted` counts, the firmware declarations and the full frontend. The
+sentence in this file's `<domain>` is read with that qualification; the plan's `<context>` states it and
+the probe case's own comment repeats it.
+
+**2. The input mapping table is this phase's, not Phase 32's.** `GUARDRAILS-v0.7` §1.4's A13 row still
+lists "the input mapping table + the `mapped+unmapped=31` case", but Phase 32's exit line carries no
+`libretro-input` token while I17 and the ROADMAP's Phase 31 exit both do. The more specific pair
+(`I17` + the ROADMAP exit line) wins, so `data/expected/libretro-input.ids` and its totality case land
+in Phase 31; the A13 row gets an appended note in plan 31-03 rather than an edit of the frozen record.
