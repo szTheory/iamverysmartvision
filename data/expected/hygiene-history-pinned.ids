@@ -18,11 +18,9 @@ hygiene-message-home-path 955c13fa02
 # still carries it. Same disposition as the six above (accepted without a rewrite), same reason: the
 # matched text is the shape of a scratch path, not a private path with identifying content, and a
 # rewrite of published branch history is an owner-only hard stop.
-hygiene-history-home-path 6d11e4e27e
 # Appended (Phase 10 close): the Phase 10 security record quoted the home-path shapes it was
 # certifying the absence of. Corrected in the same commit that appends this pin; this names the
 # commit that still carries them. Same disposition as the rows above.
-hygiene-history-home-path 5a9d2ead73
 
 # Appended 2026-11-30 (the v0.6.0 close, orchestrator; a DEFECT recorded, not a baseline widened
 # quietly). This file was never exhaustive. `sh tools/hygiene.sh --history` finds 26 findings at the
@@ -70,5 +68,37 @@ hygiene-message-home-path 9746bf2069
 # records ran on that commit's PARENT, before the block that records it existed.
 # ONE SPELLING, ONE PLACE: the line is `scanned-through=<40-hex>`, a single field, so it is NOT a
 # <token> <sha> pair and never enters the finding comparison (which pairs, or counts, two-field lines).
-# A later full scan REWRITES it to the commit that scan read; that rewrite is the A15 commit's job.
-scanned-through=5748eefce57d44f1547744e746a4fbe4cb920455
+# A later full scan REWRITES it to the commit that scan read; that rewrite is the A15 commit's job,
+# and it happened: this block set `scanned-through=5748eefce57d44f1547744e746a4fbe4cb920455` (the output of `git rev-parse
+# a1439934^`), and the A15 block appended below carries the line with the value that scan read.
+# ---- Appended 2026-11-30 (plan 30-02, atomic shape A15): the FULL-SCAN REGENERATION. ---------------
+# This is a regeneration from a full scan of the real history, NOT a baseline widened quietly (W28, the
+# v0.6.0 close section 8 defect). The command was run ONCE, in the foreground, by a plan executor, on the
+# tree of commit e7db698000b88545969e7f509ba2588fd7478534 (the parent of this commit):
+#   sh tools/hygiene.sh --history
+# It exited 1 (findings) after 796.47 s wall and 6,927.64 s cpu (user 6,615.00 + sys 312.64) over the
+# 1,063 commits of `git rev-list --all`. Its COMPLETE output is in 30-02-SUMMARY.md. The guardrail's
+# quoted 5,114 local cpu-s is the v0.6.0 close's measurement of a shorter history; the figure that holds
+# here is the one above, recomputed rather than quoted. The scan is never a gate step (steps=38 is an
+# invariant and the container is history-blind), and it is charged 0.00 to the milestone's cost ceiling.
+# Disposition (D-33), unchanged from every row above: accepted without a rewrite, because the matched text
+# is the SHAPE of a path (/Users/<name>, ~/<dir>), never a credential, a token or an owner-image byte, and
+# a rewrite of published history is an owner-only hard stop that would not purge the pull-request refs.
+#
+# THE SCAN FOUND NOTHING NEW: all 26 pairs it printed were already pinned above, so this block appends no
+# pair. TWO ROWS ARE RETIRED, and that is the one thing a reader must be able to check:
+#   hygiene-history-home-path 5a9d2ead73   (appended by the Phase 10 close)
+#   hygiene-history-home-path 6d11e4e27e   (appended by the Phase 10 entry)
+# Both named commits are NO LONGER IN THE OBJECT DATABASE: `git cat-file -e <sha>^{commit}` exits non-zero
+# for each and neither appears in `git rev-list --all`, so no scan of the real history can ever print them.
+# A pair in this file ASSERTS that a scan reports it, so a row no scan can print is not a pair; it is
+# recorded here as prose, with its value kept, because nothing is lost (I9). Retiring them is what makes
+# the pin EQUAL to the scan's finding set in BOTH directions, which is the invariant that matters
+# (T-30-09): a pair the scan does not produce and a pair it does are each a failure. The pin therefore
+# holds 26 pairs, down from 28, and the drop is exactly these two dead rows and nothing else.
+#
+# `scanned-through=` below is the RANGE baseline: the commit whose tree this scan read, rewritten from the
+# placeholder the block above set. It is NOT tools/check/hygiene-baseline.txt (the rule-strictness
+# baseline, never moved); it is the left side of every later `--since` scan, so the A15 commit itself is
+# the first commit the incremental limb covers, exactly once.
+scanned-through=e7db698000b88545969e7f509ba2588fd7478534
