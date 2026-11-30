@@ -62,12 +62,17 @@
       "number": "29",
       "name": "Count, Defer, and Make the Retarget Table a Lookup",
       "status": "complete"
+    },
+    {
+      "number": "30",
+      "name": "The Owed First Phase",
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Execute Phase 30",
-    "reason": "Phase 30 of v0.7.0 · 2 plans, 2 waves"
+    "command": "/gsd-autonomous",
+    "label": "Discuss and plan Phase 31",
+    "reason": "Phase 31 of v0.7.0 · A Conforming Core and Its Metadata"
   },
-  "updated_at": "2026-11-30T14:39:58.087Z"
+  "updated_at": "2026-11-30T17:57:07.778Z"
 }
