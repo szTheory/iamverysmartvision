@@ -176,3 +176,26 @@ since=e7db6980`, no finding, exit 0.
 `tools/check/steps/profile.sh`, `tools/check/steps/release-assets.sh`.
 
 Gates and the verbatim pass line follow in the appended section below.
+
+## The gate
+
+Both shells were run on the tree this report is committed to (`sh tools/gate.sh`, then
+`dash tools/gate.sh`), each exit 0, and their pass lines are byte-identical. Verbatim:
+
+```
+gate: PASS steps=38/38 controls=420/420 api-calls=19 api-statuses=15 api-rows=61 pinned-defines=120 cc=AppleClang c-presets=2 fault-runs=238 core-imports=7 purity-selftest=7/7 ctest-runs=2 ci-runs=129 ci-uses=2 ci-workflows=2 ci-summary-selftest=11/11 claims=29 provisional=28 handoffs=9 cp1610-rows=74 patterns=1024 unclaimed=0 ambiguous=0 coincidences=1 agree=71 resolved=3 vectors=412 source=291 policy=121 rows-pending=0 policies-pending=0 bus-figure-pages=35 blind-files=12 second-read=12/12 scanned=857 waived=0 discrepancies=110 pending-resolvers=20 open=101 d10-items=47 exit-negative=6/6 exit-negative-derived=110/20/101 discrepancies-selftest=2/2 faults=238/238 tracked=3320 binaries-listed=0 rights-pinned=4/4 terms=9 doc-files=67 profile-keys=155 goldens=29 reports=31 host-dependent=3 release-only=2 mode=tree hygiene-files=3320 hygiene-selftest=3/3 history-commits=1 gates=169 lines=499 input-rows=31 input-policies=11 input-profile-fields=31 files=3320 listings=7 listing-words=1386 manifests=11 effective-yes=8 effective-no=3 rights=21 rights-cleared=1 literal-rows=80 views=2 dump-lines=160 prefix-files=11 archive=members public-symbols=19 defined=141 hdr-alone=10/10 consumer-lines=164 cxx-link=ok pkg-selftest=22/22 records=155 fields=155 unknown-fields=48 classified=48 inert-gated=5 inert-adjudicated=1 policy-refused=13 measurable=29 deferred=0 deferred-named=19 lookup-rows=48 predicted=29 partition=48/48 inert-keys=6 policy-rows=13/13 inert-reads=0 class-join=48/48 discharge-rows=21 discharge-resolved=11/11 debt-sources=2 debt-rows=7 profile-selftest=68/68 covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run class-vocab=5 deferral-vocab=4 applicable-vocab=3 discharge-vocab=3 denotation=3/3 sweep=29 psg-rules=21 psg-vectors=120 psg-policies=12 release-selftest=14/14 runner-files=18 cases=14 sources=17 refs-verified=3/4 sources-candidates=9 admissible=2 source-verdict-rows=9 prints-rule=0 ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9 ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 fifo-refused=0 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1 sources-selftest=57/57 state-rows=88 state-cuts=18 tests-expected=5126 tests-executed=5120 tests-skipped=6 tests-missing=0 docs=68 claim-refs=27 stic-rules=67 stic-rows=64 video-frames=26 video-hash-ties=18 video-frame-pairs=9 tags=10 tiers=8
+```
+
+The three figures this report's fixes could have moved are unmoved: `steps=38/38`, `faults=238/238`,
+`goldens=29`. `gates=169 lines=499` are unmoved too (no registry row was added; the new refusal is a
+shape of the sweep limb, whose `profile-sweep` gate name already exists). The two figures that DID move
+are the ones this report records: `profile-selftest=68/68` and `release-selftest=14/14` (the release
+selftest's case count is its inventory's, unchanged; the readiness script it runs now prints `11/11`).
+
+`sh` and `dash` pass lines are byte-identical (`cmp` clean), so no figure depends on the shell.
+
+---
+
+_Fixed: 2026-11-30_
+_Fixer: Claude (gsd-code-fixer)_
+_Iteration: 1_
