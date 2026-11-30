@@ -23,3 +23,38 @@ hygiene-history-home-path 6d11e4e27e
 # certifying the absence of. Corrected in the same commit that appends this pin; this names the
 # commit that still carries them. Same disposition as the rows above.
 hygiene-history-home-path 5a9d2ead73
+
+# Appended 2026-11-30 (the v0.6.0 close, orchestrator; a DEFECT recorded, not a baseline widened
+# quietly). This file was never exhaustive. `sh tools/hygiene.sh --history` finds 26 findings at the
+# closing tree, not the 8 pinned above: eighteen more home-path shapes and one more commit-message
+# shape, spanning phases 04, 09, 21, 24, 25 and 27, plus one `hygiene-identity` finding. The matched
+# text of every home-path row is the shape of a path (`/Users/<name>`, `~/<dir>`), never a credential,
+# a token or an owner-image byte; the git authors in history are `szTheory@users.noreply.github.com`,
+# `noreply@github.com`, `noreply@anthropic.com` and `gsd@local`, and no personal address exists. The
+# `hygiene-identity` row is a harness rule about the local identity, not a leak.
+# Disposition: the same as the rows above — accepted without a rewrite, because rewriting published
+# history is an owner-only hard stop (AUTONOMY section 1) and would not purge the pull-request refs.
+# Why this is a defect and not a tidy-up: P2's rule is "nothing new", so the release check has been
+# failing on findings the pin never named, and the finding was invisible because `--history` runs only
+# at a release. The lesson is recorded in the v0.6.0 close: the pin must be regenerated from a FULL
+# scan, and the check must run at every phase boundary, not only at a release.
+hygiene-history-home-path 005a46bd90
+hygiene-history-home-path 02abb267e6
+hygiene-history-home-path 0b61a62aed
+hygiene-history-home-path 24442e6c1b
+hygiene-history-home-path 2860d7c76f
+hygiene-history-home-path 4aaa305f58
+hygiene-history-home-path 5748eefce5
+hygiene-history-home-path 58f812233f
+hygiene-history-home-path 9657c142cb
+hygiene-history-home-path a6698342ee
+hygiene-history-home-path a868a9f5dc
+hygiene-history-home-path b3391d1263
+hygiene-history-home-path c46c0c5158
+hygiene-history-home-path d31d62ee97
+hygiene-history-home-path e1e9d1ab5d
+hygiene-history-home-path f0dcd460cc
+hygiene-history-home-path f3a6c67a53
+hygiene-history-home-path f8733a77b2
+hygiene-identity identity-not-noreply
+hygiene-message-home-path 9746bf2069
