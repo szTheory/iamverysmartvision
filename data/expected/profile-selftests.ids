@@ -213,3 +213,28 @@ retarget-live
 deferred-stale-missing
 deferred-extra
 deferred-reversal
+# Plan 30-01 (TOOL-14, D-76, W19, W23) appended EIGHT cases for the per-family separability sweep
+# (tools/check/profile-sweep.cmake): six refusal shapes, W19's `differed=1` reachability case and the
+# limb's LIVENESS case. Each fixture's two generated files come from the REAL generator (`-DOUT`), never
+# from a hand-typed row, so a case can only break the cell it means to break.
+#   sweep-stale-missing       -> profile-sweep-stale: <field> (no sweep row)
+#   sweep-extra               -> profile-sweep-stale: <field> (no measurable field)
+#   sweep-cell                -> profile-sweep-stale: <field>/4 (printed <p>, expected <e>)
+#   sweep-blank               -> profile-sweep-stale: <field>/3 (blank)
+#   sweep-inventory-missing   -> profile-sweep-inventory-missing: data/expected/profile-sweep.ids
+#   sweep-count-stale         -> profile-sweep-count-stale: sweep (printed 1, expected 3)
+#   sweep-differ              -> `-- profile-sweep families=1 measured=1 differed=1` (W19's failing half)
+#   sweep-live                -> PASSES with `sweep=2` and `families=1 measured=2 differed=0` (W19's
+#                                passing half: a limb that refused every input fails THIS case)
+# `sweep-live` is the guard: a correct two-field ledger must GENERATE a consistent table and the child
+# run must PASS with figures read from its own files, or a limb that refused every input would look like
+# seven passing refusals.
+# selftests=65.
+sweep-stale-missing
+sweep-extra
+sweep-cell
+sweep-blank
+sweep-inventory-missing
+sweep-count-stale
+sweep-differ
+sweep-live

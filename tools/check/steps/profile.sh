@@ -1413,6 +1413,31 @@ _pd_retarget() {
   return 0
 }
 
+# _pd_sweep <field>:<class> ...: write the TWO generated sweep files into $_t/data/expected by running
+# the REAL generator with `-DOUT`, never by hand. That is the point, exactly as it is for _pd_retarget: a
+# fixture that typed a row itself could carry a row the generator would not produce, and the case would
+# then be proving the fixture rather than the limb. The `<field>:<class>` pairs are FIXTURE SCAFFOLDING
+# as _pd_classpin's figures are -- on the real tree the class column is the KIND's own derivation, which
+# the child run hands in as `$tmp/classes.ids`; here the fixture has to state what its own rows are,
+# because the generator refuses to derive a class word itself (T-26-01).
+# The call always comes BEFORE the arm's own mutation: a mutation made first would be overwritten by the
+# generation, and every case would then silently prove nothing.
+_pd_sweep() {
+  : > "$_d/sweep-classes.ids"
+  for _swf in "$@"; do
+    printf '%s\n' "$(printf '%s' "$_swf" | tr ':' ' ')" >> "$_d/sweep-classes.ids"
+  done
+  if ! cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -DSTATE=closed \
+      -DCLASSES="$_d/sweep-classes.ids" -DOUT="$_t/data/expected" \
+      -P "$CHECK_DIR/profile-sweep.cmake" > "$_d/sweep.gen" 2>&1; then
+    printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" \
+      'the sweep fixture did not generate (the generator printed its own refusal above)'
+    cat "$_d/sweep.gen"
+    return 1
+  fi
+  return 0
+}
+
 # _pv_base: predictions-differ-zero's tree -- a closed partition 2/2, one agreeing prediction and one
 # measurement -- so a case that adds ONE line adds exactly ONE refusal and the baseline itself is green.
 # The 27-REVIEW-FIX cases use it; the four earlier run-path cases keep their inline fixtures byte for
@@ -1857,6 +1882,10 @@ MD
   # reason: a child run would otherwise pay a `cmake -P` start for a limb that is a gate, not a fixture.
   # Reset here, not defaulted at the call site, because a leaked 1 would run the limb in every later case.
   _ret=0
+  # `_swp` is the same per-case opt-in for the SEPARABILITY SWEEP limb (plan 30-01), depth-0 only for the
+  # same cost reason. Reset beside `_ret` and for the same reason: a leaked 1 would run the limb in every
+  # later case and quietly change 57 pre-existing runs.
+  _swp=0
   case $_c in
     vocab-good)
       # The LIVENESS limb. The three new tokens are asserted beside the six existing ones, so a scratch
@@ -2510,6 +2539,122 @@ profile-deferred-reversal' ;;
         "$_t/data/expected/profile-deferred.ids" > "$_d/df.new"
       mv "$_d/df.new" "$_t/data/expected/profile-deferred.ids"
       _want='-- FAIL profile-deferred-reversal: other/zz-not-a-reversal' ;;
+    # ---- the SEPARABILITY SWEEP limb's stand-ins (plan 30-01, TOOL-14, W19, W23) ------------------
+    # Each case builds predictions-differ-zero's CLEAN base tree, lets the REAL generator write the two
+    # sweep files from that tree's own ledger + prediction + measurement, and THEN makes exactly ONE
+    # change -- so the refusal it asserts is the only difference between the tree that passes
+    # (`sweep-live`) and the tree that fails. `_swp=1` is the depth guard's per-case opt-in; without it
+    # the child would not run the limb at all and every one of these cases would pass vacuously.
+    # The generation comes FIRST and the mutation SECOND in every arm: a mutation made before the call
+    # would be overwritten by it, so every case would silently prove nothing.
+    sweep-stale-missing)
+      # The forward direction of the table compare: a measurable field with no committed sweep row. This
+      # is what makes a SHORT table reachable -- a limb that only checked "every committed row is valid"
+      # would print a smaller `sweep=` that agrees with itself.
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      grep -v '^model ' "$_t/data/expected/profile-sweep.ids" > "$_d/sw.new"
+      mv "$_d/sw.new" "$_t/data/expected/profile-sweep.ids"
+      _want='-- FAIL profile-sweep-stale: model (no sweep row)' ;;
+    sweep-extra)
+      # The reverse direction: a committed row naming a field the kind's derivation does not class
+      # measurable. Separate from the forward walk because one direction alone leaves the other
+      # unreachable.
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      printf 'zz.not.a.field ivs_stic_params.inc measured same ivs_stic_params.inc .zz\n' \
+        >> "$_t/data/expected/profile-sweep.ids"
+      _want='-- FAIL profile-sweep-stale: zz.not.a.field (no measurable field)' ;;
+    sweep-cell)
+      # One CELL of one row, with both sides named: `printed` is the REGENERATION (what the run derived
+      # from the census) and `expected` is the COMMITTED file. A per-cell pass that printed only the
+      # field name would leave a reader unable to tell which side is wrong.
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      awk '!/^#/ && NF && !done && $1 == "model" { $4 = "moved"; done = 1 } { print }' \
+        "$_t/data/expected/profile-sweep.ids" > "$_d/sw.new"
+      mv "$_d/sw.new" "$_t/data/expected/profile-sweep.ids"
+      _want='-- FAIL profile-sweep-stale: model/4 (printed same, expected moved)' ;;
+    sweep-blank)
+      # W23 on the measurement column: `not-measured` is a TOKEN and a blank is a refusal, never an
+      # absence. A blank MIDDLE cell is invisible to a whitespace split as a missing field, so it is
+      # detected by the row's own separator run -- which is why this case blanks the cell rather than
+      # deleting the row.
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      awk '!/^#/ && NF && !done && $1 == "model" { $3 = ""; done = 1 } { print }' \
+        "$_t/data/expected/profile-sweep.ids" > "$_d/sw.new"
+      mv "$_d/sw.new" "$_t/data/expected/profile-sweep.ids"
+      _want='-- FAIL profile-sweep-stale: model/3 (blank)' ;;
+    sweep-inventory-missing)
+      # An ABSENT table is refused by name, never read as "this tree has no rows" (W21/W23).
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      rm -f "$_t/data/expected/profile-sweep.ids"
+      _want='-- FAIL profile-sweep-inventory-missing: data/expected/profile-sweep.ids' ;;
+    sweep-count-stale)
+      # `sweep` is the COMMITTED table's data-row count, so a pin that disagrees with it is the finding.
+      # This is the shape that makes `sweep=1` a comparison and not a number.
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      sed 's/^sweep 1$/sweep 3/' "$_t/data/expected/profile-sweep-count.ids" > "$_d/sw.new"
+      mv "$_d/sw.new" "$_t/data/expected/profile-sweep-count.ids"
+      _want='-- FAIL profile-sweep-count-stale: sweep (printed 1, expected 3)' ;;
+    sweep-differ)
+      # W19's REACHABILITY half, in the `predictions-differ-one` shape: the fixture as generated agrees
+      # (`differed=0`, which `sweep-live` proves), and moving ONE measurement's `observed` must make the
+      # sweep line print `differed=1` with `moved=1` in ITS OWN family. A token that can only print 0 is
+      # refused (W19) -- that is the defect `deferred` had.
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      _pd_measurement model d-1 Y
+      _want='-- profile-sweep families=1 measured=1 differed=1
+-- profile-sweep-family ivs_stic_params.inc fields=1 members=1 measured=1 moved=1
+-- FAIL profile-sweep-stale: model/4 (printed moved, expected same)' ;;
+    sweep-live)
+      # THE LIVENESS CASE (lesson 20). A correct TWO-field fixture must GENERATE a consistent table and
+      # the child run must PASS with the figures its own ledger yields -- `sweep=2` on the pass line and
+      # `families=1 measured=2 differed=0` on the sweep line, both read from files this case wrote.
+      # Without this case the seven refusals above would all be satisfied by a limb that refused every
+      # input, which is the check that cannot fail.
+      _pd_ledger_multi 2
+      _pd_classpin 3 3 1 2 0 0 2
+      _pd_prediction m1 d-1 X
+      _pd_prediction m2 d-2 Y
+      _pd_pin m1
+      _pd_pin m2
+      _pd_measurement m1 d-1 X
+      _pd_measurement m2 d-2 Y
+      _pd_measopen 2
+      # The LOG chain for the two measured fields, in the base tree's own shape: the Nyquist limb refuses
+      # a measured row with no pin row (`profile-logs-row: <field>/(no pin row)`), so a second measurable
+      # field owes its pin row, its log and the log's own digest. The base tree's `model` chain stays, so
+      # the pin's row count and the live count both move to three and are recomputed here rather than
+      # transcribed.
+      printf 'm1 intv-selftest-variant-m1 .moved 1\nm2 intv-selftest-variant-m2 .moved 1\n' \
+        >> "$_t/data/expected/profile-live.ids"
+      printf 'rows 3\nlive 3\n' > "$_t/data/expected/profile-live-count.ids"
+      for _sf in m1 m2; do
+        if [ "$_sf" = m1 ]; then _so=X; else _so=Y; fi
+        _slog="$_t/data/expected/profile-measurement-logs/intv-selftest-variant-$_sf.log"
+        printf 'machine=ok profile-index=2\nfield=%s variant=intv-selftest-variant-%s member=.moved observed=%s base=W live=1 table=ivs_stic_params.inc\ncovered=4/4 render=3/3 rows=1\n' \
+          "$_sf" "$_sf" "$_so" > "$_slog"
+        printf '%s %s\n' "data/expected/profile-measurement-logs/intv-selftest-variant-$_sf.log" \
+          "$(cmake -E sha256sum "$_slog" | awk '{ print $1 }')" \
+          >> "$_t/data/expected/profile-measurement-logs.ids"
+      done
+      _swp=1
+      _pd_sweep m1:measurable m2:measurable zz:inert-gated || return 1
+      _ok='-- profile-sweep families=1 measured=2 differed=0
+sweep=2'
+      _forbid='-- FAIL profile-sweep-' ;;
     *)
       printf -- '-- FAIL profile-selftest-missing: %s\n' "$_c"
       return 2 ;;
@@ -2521,6 +2666,7 @@ profile-deferred-reversal' ;;
   # gate, and the child is the only place the open-stale branch is reachable at all.
   run_bounded 20 "$_d/wd" "$_d/out" env "PROFILE_SELFTEST_DEPTH=$(( ${PROFILE_SELFTEST_DEPTH:-0} + 1 ))" \
     "PROFILE_SELFTEST_GENERATOR=$_gen" "PROFILE_SELFTEST_RETARGET=$_ret" \
+    "PROFILE_SELFTEST_SWEEP=${_swp:-0}" \
     ROOT="$_t" CHECK_DIR="$CHECK_DIR" FILELIST="$_d/filelist" \
     sh "$CHECK_DIR/steps/profile.sh"
   _rc=$?
