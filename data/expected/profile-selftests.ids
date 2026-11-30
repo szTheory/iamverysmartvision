@@ -229,7 +229,13 @@ deferred-reversal
 # `sweep-live` is the guard: a correct two-field ledger must GENERATE a consistent table and the child
 # run must PASS with figures read from its own files, or a limb that refused every input would look like
 # seven passing refusals.
-# selftests=65.
+# 30-REVIEW-FIX WR-01 appended ONE case for the generation path's ordering:
+#   sweep-generate-refused    -> a refusing `-DOUT` run exits 1, refuses by name, and writes NOTHING
+#                                (the table and its count pin used to be written BEFORE the failure
+#                                check, so a refused regeneration left a self-consistent short pair)
+# The arm also regenerates the clean pair afterwards and requires the child run to PASS, so a limb that
+# refused every `-DOUT` run fails the case rather than passing it.
+# selftests=66.
 sweep-stale-missing
 sweep-extra
 sweep-cell
@@ -238,3 +244,4 @@ sweep-inventory-missing
 sweep-count-stale
 sweep-differ
 sweep-live
+sweep-generate-refused

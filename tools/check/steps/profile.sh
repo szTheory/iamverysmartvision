@@ -465,7 +465,7 @@ fi
 # is exit 1 rather than an empty comparison.
 #
 # Depth-0 only, with `PROFILE_SELFTEST_SWEEP=1` as the ONE per-case opt-in -- the
-# `PROFILE_SELFTEST_RETARGET` precedent and for the same reason: 65 child runs must not each pay a
+# `PROFILE_SELFTEST_RETARGET` precedent and for the same reason: 66 child runs must not each pay a
 # `cmake -P` start for a limb that is a gate, not a fixture. A child run that does not opt in prints the
 # DECLARED `not-asserted` shape, so the merged line's grammar never depends on the depth.
 sw=not-asserted
@@ -2618,6 +2618,41 @@ profile-deferred-reversal' ;;
       _want='-- profile-sweep families=1 measured=1 differed=1
 -- profile-sweep-family ivs_stic_params.inc fields=1 members=1 measured=1 moved=1
 -- FAIL profile-sweep-stale: model/4 (printed moved, expected same)' ;;
+    sweep-generate-refused)
+      # WR-01 (30-REVIEW): the ONE generation path must VALIDATE BEFORE IT WRITES. A run whose census
+      # already holds a refusal used to write the table and its count pin first, and the pair it produced
+      # was SELF-CONSISTENT -- the pin was counted from the same truncated row list as the table -- so the
+      # documented recovery ("regenerate with -DOUT and move the file in") would move in a short table
+      # whose own pin agreed with it (T-30-02's hazard, one level down at the file). This case plants a
+      # missing prediction, runs -DOUT into an EMPTY directory, and requires exit 1, the refusal by name
+      # and NOTHING written. It then restores the prediction and generates the clean pair, so the child
+      # run below is the liveness half: a limb that refused every -DOUT run fails HERE, not passes.
+      _pv_base
+      _swp=1
+      printf 'model measurable\nother inert-gated\n' > "$_d/sweep-classes.ids"
+      rm -f "$_t/data/profiles/predictions/model.json"
+      mkdir -p "$_d/genout"
+      _swgen=0
+      cmake -DROOT="$_t" -DCHECK_DIR="$CHECK_DIR" -DSTATE=closed \
+        -DCLASSES="$_d/sweep-classes.ids" -DOUT="$_d/genout" \
+        -P "$CHECK_DIR/profile-sweep.cmake" > "$_d/gen.refused" 2>&1 || _swgen=$?
+      if [ "$_swgen" -eq 0 ]; then
+        printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" 'the refusing -DOUT run exited 0'
+        return 1
+      fi
+      if ! grep -q -F -- '-- FAIL profile-sweep-prediction: model (no prediction file)' \
+        "$_d/gen.refused"; then
+        printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" 'the -DOUT run did not refuse by name'
+        return 1
+      fi
+      if [ -n "$(find "$_d/genout" -mindepth 1 -print 2> /dev/null)" ]; then
+        printf -- '-- FAIL profile-selftest-%s: %s\n' "$_c" 'the refusing -DOUT run wrote a file'
+        return 1
+      fi
+      _pd_prediction model d-1 X
+      _pd_sweep model:measurable other:inert-gated || return 1
+      _ok='sweep=1'
+      _forbid='-- FAIL profile-sweep-' ;;
     sweep-live)
       # THE LIVENESS CASE (lesson 20). A correct TWO-field fixture must GENERATE a consistent table and
       # the child run must PASS with the figures its own ledger yields -- `sweep=2` on the pass line and

@@ -35,7 +35,11 @@
 #   OUT         OPTIONAL. A directory this script WRITES the table and its count pin into. This is the
 #               ONE generation path: it created the committed files once and it is what the in-step
 #               selftest's fixtures use, and the gate NEVER passes it. Writing and comparing in one
-#               invocation would let a wrong regeneration bless itself (T-30-02).
+#               invocation would let a wrong regeneration bless itself (T-30-02). The failure count is
+#               checked BEFORE anything is written (WR-01, 30-REVIEW): a run that has already recorded a
+#               refusal writes NOTHING, because writing the table and its count pin first produced a
+#               SELF-CONSISTENT pair -- the pin was counted from the same truncated row list as the table
+#               -- which is exactly the shape the documented `-DOUT` recovery would then move in.
 #
 # Failure tokens -- SEVEN names, and every shape is stated here because a token whose shapes are not
 # written down is a token a reader has to reconstruct:
@@ -437,15 +441,19 @@ string(APPEND cnt_text "measured ${n_measured}\n")
 string(APPEND cnt_text "differed ${n_differed}\n")
 
 if(DEFINED OUT AND NOT "${OUT}" STREQUAL "")
+  # Validate BEFORE writing (WR-01): a refusing run must leave the destination untouched, so the two
+  # files it would write cannot be a pair that agrees with itself about a census the run already
+  # refused. The check is above `file(MAKE_DIRECTORY)` as well, so a refused run does not even create
+  # the directory.
+  get_property(gen_failures GLOBAL PROPERTY GATE_FAILURES)
+  list(LENGTH gen_failures gen_nf)
+  if(gen_nf GREATER 0)
+    message(FATAL_ERROR "profile-sweep: ${gen_nf} failure(s); nothing written")
+  endif()
   file(MAKE_DIRECTORY "${OUT}")
   file(WRITE "${OUT}/profile-sweep.ids" "${sw_text}")
   file(WRITE "${OUT}/profile-sweep-count.ids" "${cnt_text}")
   message("sweep=${n_rows} families=${n_fams} measured=${n_measured} differed=${n_differed}")
-  get_property(gen_failures GLOBAL PROPERTY GATE_FAILURES)
-  list(LENGTH gen_failures gen_nf)
-  if(gen_nf GREATER 0)
-    message(FATAL_ERROR "profile-sweep: ${gen_nf} failure(s)")
-  endif()
   return()
 endif()
 
