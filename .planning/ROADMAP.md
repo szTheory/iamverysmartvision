@@ -387,8 +387,25 @@ libretro-abi-shape <n>/<n> libretro-input mapped=31/31 unmapped=0`
 directions; (2) sizes/offsets/enum values are pinned in a second file and compared by a case (W24);
 (3) the module dlopens and runs one frame; (4) `pkg-install-files=11` and `binaries-listed=0` unmoved
 (I16); (5) no vendored header and no copied constant table (R17).
-**Tier ceiling**: none. **Cost**: 1.63 hosted cpu-s (29.1 %).
-**Plans**: 3, two waves. Atomic shape **A12**.
+**Tier ceiling**: none. **Cost**: 1.63 hosted cpu-s (29.1 %). The milestone's remaining room at this
+phase's start is **0.98** hosted cpu-s against the 5.6 ceiling (`STATE.md`, the Phase 30 checkpoint), so
+the plan prices from its own start commit and takes **lever 1** — the four pin cases run inside one
+`runner-process` suite with **eight child spawns per preset**, and the input case spawns none.
+**Plans**: 3, three waves. Atomic shape **A12**. The third wave is a correction to the two-wave shape
+scoped at the opening, and the reason is checkable: A12's registry rows are `mutant` rows, and
+`tools/check/steps/important-gates.sh:231-234` resolves a `mutant` id out of `data/expected/tests/*.ids`,
+so a row cannot land in the same wave as the case that creates its id. All three commits stay green; the
+halves that must be atomic (the list and the object; the rows and the requirement's status) are atomic
+within 31-01 and 31-03 respectively.
+
+- [ ] `31-01` the `MODULE` target over the unchanged static core, the project-authored 25-entry
+declaration, the export-list generation and the three ids files (wave 1, A12's first third) — the shape
+file and the 31-bit input table land here too, each with its own comparison script
+- [ ] `31-02` the four pin cases and their three `judge` stand-ins inside the existing `runner-process`
+suite, each printing its exit token as a `# --` TAP comment (wave 2, A12's second third, depends on 31-01)
+- [ ] `31-03` the registry rows under `libretro-abi` and `libretro-input`, the eleven toy mirrors, the
+rights row for the `.info` that Phase 32 will land, the records and the phase's exit line (wave 3, A12's
+third third, depends on 31-01 and 31-02)
 
 ### Phase 32: The Content Envelope and the Fake Frontend
 
