@@ -42,7 +42,10 @@
 # and no findings line, because an empty range is not agreement (W23). A pin line that is absent, blank
 # or not 40 hex, a baseline that does not resolve, and a baseline that is not an ancestor of HEAD are
 # each refused by name (`history-scan-refused: ...`) with exit 1 and no scan. It is NOT a gate step: the
-# full scan costs 5,114 local cpu-s and the container is history-blind.
+# full scan costs 6,927.64 local cpu-s (measured over 1,063 commits at e7db6980; the figure and its
+# `/usr/bin/time -p` command are recorded in data/expected/hygiene-history-pinned.ids) and the container
+# is history-blind. 5,114 cpu-s is the v0.6.0 close's measurement of a shorter history and is superseded
+# here rather than quoted (WR-04, 30-REVIEW; GUARDRAILS-v0.7 W28 still cites it as a frozen citation).
 #   P4          with --release: row P4 of the release checklist, which requires a section for the version
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
