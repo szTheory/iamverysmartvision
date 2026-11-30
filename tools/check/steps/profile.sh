@@ -136,6 +136,9 @@
 #     profile-sweep-count-stale: <token> (printed <p>, expected <e>)
 #   profile-sweep-prediction: <field> (no prediction file) / (not a regular file) /
 #     (no generated_member array)
+#   profile-sweep-unreadable: <path> (not readable)   a pinned prediction or measurement is PRESENT but
+#     this process cannot read it; `EXISTS` is a read test, so presence and readability are asked
+#     separately and the shape is named rather than collapsed into `missing` (WR-02, 30-REVIEW)
 #   profile-sweep-family: <field> (two families: <a>, <b>) / <family> (no fields)
 # It prints its own lines, passed through unchanged (I14):
 #   -- profile-sweep families=<n> measured=<n> differed=<k>
@@ -2618,6 +2621,29 @@ profile-deferred-reversal' ;;
       _want='-- profile-sweep families=1 measured=1 differed=1
 -- profile-sweep-family ivs_stic_params.inc fields=1 members=1 measured=1 moved=1
 -- FAIL profile-sweep-stale: model/4 (printed moved, expected same)' ;;
+    sweep-unreadable-prediction)
+      # WR-02 (30-REVIEW): a prediction that is PRESENT but unreadable has its own name. `EXISTS` is a read
+      # test, so the limb used to report this as `(no prediction file)` -- a false statement about the tree
+      # that sends a reader looking for a deleted file instead of a permissions or ACL problem. The fixture
+      # is a DANGLING SYMLINK rather than a mode-000 file on purpose: `test -e` follows the link and fails
+      # and `IS_SYMLINK` sees the link, so the case fires for root and for an ordinary user alike, while a
+      # mode-000 file is readable to root and would make the stand-in uid-dependent.
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      rm -f "$_t/data/profiles/predictions/model.json"
+      ln -s nowhere.json "$_t/data/profiles/predictions/model.json"
+      _want='-- FAIL profile-sweep-unreadable: data/profiles/predictions/model.json (not readable)' ;;
+    sweep-unreadable-measurement)
+      # WR-02's measurement half: the same shape at data/profiles/measurements/. The row is still emitted
+      # with `not-measured`, so the cell's own `-stale` line may follow; the named refusal is the one that
+      # says what is actually wrong, and it is what this case asserts.
+      _pv_base
+      _swp=1
+      _pd_sweep model:measurable other:inert-gated || return 1
+      rm -f "$_t/data/profiles/measurements/model.json"
+      ln -s nowhere.json "$_t/data/profiles/measurements/model.json"
+      _want='-- FAIL profile-sweep-unreadable: data/profiles/measurements/model.json (not readable)' ;;
     sweep-generate-refused)
       # WR-01 (30-REVIEW): the ONE generation path must VALIDATE BEFORE IT WRITES. A run whose census
       # already holds a refusal used to write the table and its count pin first, and the pair it produced

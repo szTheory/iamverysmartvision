@@ -41,7 +41,7 @@
 #               SELF-CONSISTENT pair -- the pin was counted from the same truncated row list as the table
 #               -- which is exactly the shape the documented `-DOUT` recovery would then move in.
 #
-# Failure tokens -- SEVEN names, and every shape is stated here because a token whose shapes are not
+# Failure tokens -- EIGHT names, and every shape is stated here because a token whose shapes are not
 # written down is a token a reader has to reconstruct:
 #   profile-sweep-stale: <detail>            the table disagrees with the census it is derived from.
 #     <field> (no sweep row)                 a measurable field with no committed table row. This is
@@ -81,6 +81,15 @@
 #                                            (T-30-05).
 #     <field> (no generated_member array)    the prediction's `generated_member` is not the ARRAY of
 #                                            `<include> <member>` strings the family key needs.
+#   profile-sweep-unreadable: <path>         a pinned prediction or measurement file is PRESENT but this
+#                                            process cannot read it (a mode-000 file, an ACL, or a link
+#                                            whose target does not resolve). CMake's `EXISTS` is a READ
+#                                            test, so the shape is asked separately -- `test -e` for
+#                                            presence, `test -r` for readability -- and named here
+#                                            rather than collapsed into `missing`, which is a false
+#                                            statement about the tree and sends a reader looking for a
+#                                            deleted file instead of a permission problem (WR-02). The
+#                                            file is never opened, so a FIFO cannot block the probe.
 #   profile-sweep-family: <detail>           a family-level finding.
 #     <field> (two families: <a>, <b>)       one field's members name two different includes. A guess
 #                                            here would put the field in one family and hide the other.
@@ -140,18 +149,36 @@ if(NOT STATE STREQUAL "closed" OR NOT IS_DIRECTORY "${ROOT}/${PRED_DIR}")
   return()
 endif()
 
-# stat before open (W21). Returns `regular`, `missing` or `notregular`; every caller turns the last two
-# into a refusal BY NAME, so a FIFO at a pinned path is a named finding in under a second.
+# stat before open (W21). Returns `regular`, `missing`, `notregular` or `unreadable`; every caller turns
+# the last three into a refusal BY NAME, so a FIFO at a pinned path is a named finding in under a second.
+#
+# `EXISTS` is a READ test, not a stat: it is false for a path this process may not read and true for one
+# it can (a privileged process reads a mode-000 file), so asking it alone collapses "absent" and
+# "present but unreadable" into `missing` (WR-02, 30-REVIEW). Presence is asked with `test -e` (a stat,
+# which needs only search permission on the directory) and readability with `test -r` (an access check);
+# neither opens the file, so a FIFO at the path cannot block them. A symlink whose target does not
+# resolve is present and unreadable: `test -e` follows the link and fails, and `IS_SYMLINK` sees the link.
 function(sw_state rel out)
-  if(NOT EXISTS "${ROOT}/${rel}")
+  set(swp "${ROOT}/${rel}")
+  execute_process(COMMAND test -e "${swp}" RESULT_VARIABLE sw_present OUTPUT_QUIET ERROR_QUIET)
+  if(NOT sw_present EQUAL 0)
+    if(IS_SYMLINK "${swp}")
+      set(${out} "unreadable" PARENT_SCOPE)
+      return()
+    endif()
     set(${out} "missing" PARENT_SCOPE)
     return()
   endif()
-  if(IS_DIRECTORY "${ROOT}/${rel}")
+  if(IS_DIRECTORY "${swp}")
     set(${out} "notregular" PARENT_SCOPE)
     return()
   endif()
-  file(SIZE "${ROOT}/${rel}" rsz)
+  execute_process(COMMAND test -r "${swp}" RESULT_VARIABLE sw_readable OUTPUT_QUIET ERROR_QUIET)
+  if(NOT sw_readable EQUAL 0)
+    set(${out} "unreadable" PARENT_SCOPE)
+    return()
+  endif()
+  file(SIZE "${swp}" rsz)
   if(NOT rsz GREATER 0)
     set(${out} "notregular" PARENT_SCOPE)
     return()
@@ -232,6 +259,9 @@ foreach(cid IN LISTS cls_ids)
   elseif(pst STREQUAL "notregular")
     gate_fail(profile-sweep-prediction "${cid} (not a regular file)")
     continue()
+  elseif(pst STREQUAL "unreadable")
+    gate_fail(profile-sweep-unreadable "${prel} (not readable)")
+    continue()
   endif()
   file(READ "${ROOT}/${prel}" pdoc)
 
@@ -296,7 +326,13 @@ foreach(cid IN LISTS cls_ids)
   set(meas "not-measured")
   set(delta "same")
   sw_state("${MEAS_DIR}/${cid}.json" mst)
-  if(mst STREQUAL "regular")
+  if(mst STREQUAL "unreadable")
+    # A present-but-unreadable measurement is named, never read as `not-measured`: that token diagnoses a
+    # stale table for what is a permissions or ACL problem (WR-02). The row is still emitted with
+    # `not-measured`, so the reverse walk does not add a second, more misleading `(no measurable field)`
+    # finding; the cell's own `-stale` line may follow this one, which is the honest consequence.
+    gate_fail(profile-sweep-unreadable "${MEAS_DIR}/${cid}.json (not readable)")
+  elseif(mst STREQUAL "regular")
     set(meas "measured")
     file(READ "${ROOT}/${MEAS_DIR}/${cid}.json" mdoc)
     string(JSON mrt ERROR_VARIABLE mrterr TYPE "${mdoc}" rows)
