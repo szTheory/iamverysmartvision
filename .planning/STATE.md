@@ -35,17 +35,26 @@ same line (W14′); every artifact is evidence tier `none`.
 
 Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four phases, 30–33; 33
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
-Phase: 30 (The Owed First Phase) — EXECUTING.
+Phase: 30 (The Owed First Phase) — COMPLETE.
 Total Plans in Phase: 2
-Plan: 1 of 2 complete (30-01, TOOL-14 `Complete`); 30-02 next
-Status: 30-01 complete; 30-02 ready to execute
+Plan: 2 of 2 complete (30-01 `TOOL-14`, 30-02 `EV-11`); Phase 31 next
+Status: Phase 30 complete. Both owed requirements are `Complete`; the history pin is a full-scan
+regeneration carrying `scanned-through=e7db6980…`, the boundary limb prints
+`history-scan=incremental baseline=e7db6980 scanned=1 new=0`, the gate is green under `sh`, `dash` and
+the Ubuntu 24.04 container at `steps=38/38 controls=420/420`, and the phase's measured cost is
+**4.62** hosted cpu-s against a frozen **1.05** — see the Phase 30 checkpoint below, whose word is
+`lever-required`.
 Frozen upstream artifacts: `.planning/MILESTONE-CONTEXT.md` (D-77, D-78),
 `.planning/ops/GUARDRAILS-v0.7.md` (W24–W28, I15–I17, C8–C9, R17–R18, A12–A15),
 `.planning/research/v0.7.0-scoping-frontends.md` (the argument and the measurements), a fresh
 `REQUIREMENTS.md` (TOOL-14, EV-11, FE-01..FE-03), and the ROADMAP's near horizon.
-Cost: ≈3.95 hosted cpu-s of the 5.6 hard ceiling (70.5 %, room 1.65), priced per unit and per phase.
+Cost: ≈**7.52** hosted cpu-s of the 5.6 hard ceiling (**134.3 %**, room **−1.92**), recomputed after
+Phase 30's measurement: the opening's 3.95 replaced Phase 30's 1.05 price with its measured 4.62
+(`3.03` from 30-01 + `1.59` from 30-02). `lever-required` — the levers are named in
+`.planning/CI-EFFICIENCY.md`'s "2026-11-30 — Phase 30 close" entry.
 Resume with: `/gsd-autonomous` — discuss → plan → execute → verify for Phase 30, then 31, 32, 33.
-Last activity: 2026-11-30 — Phase 30 execution started; the seed is
+Last activity: 2026-11-30 — Phase 30 complete (30-02: the history pin's regeneration, its incremental
+limb, six stand-in cases and `EV-11`); the seed is
 `.planning/seeds/frontend-adapters.md`, the owner's direction was "it shouldn't be hard for us to get
 this working with RetroArch".
 
@@ -244,6 +253,29 @@ own start commit before any pricing sentence.
   D-75 form, D-76, the sixteen re-booked debt cells, one `CI-EFFICIENCY.md` entry ending
   `phase29-close: no-lever` and one release-decision line. Full arithmetic in `.planning/CI-EFFICIENCY.md`
   ("2026-11-30 — Phase 29 close") and `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` section 1.
+
+- **Phase 30 — `lever-required`** (the close, plan 30-02). Window recomputed at the close's own commit
+  `45eb5ba7` from `.planning/ci-runs.tsv` (129 data rows; last five `46195293244`, `46195570451`,
+  `46201040321`, `46201320513`, `46225765697`): last-five medians `cpu_s` **432**, `build_s` **36**,
+  `gate_s` **144** — the same three Phase 29's close recomputed, because no hosted row landed in this
+  phase; the median half is arithmetic, not a new measurement, and the phase's push row lands after
+  these close rows with its word re-derived there (it is the orchestrator's to append). The frozen
+  price is **1.05** and the MEASURED addition is **4.62** hosted cpu-s: 30-01's **3.03** (eight
+  `profile-sweep` in-step cases, 1.80 local) plus 30-02's **1.59** (six readiness history-range cases,
+  0.9490 local, median of three alternated pairs against the same script at four cases). That is **4.4
+  times** the price and past the 25 percent `reprice` trigger (**1.3125**). Replacing Phase 30's price
+  with its measurement makes the milestone **`4.62 + 1.63 + 1.19 + 0.08 = 7.52` = 134.3 percent** of
+  the 5.6 hard ceiling, room **−1.92**, before Phase 31 runs — so the word is neither
+  `discharged-within-allowance` (4.62 of 1.05) nor `reprice` (the ceiling is breached, not merely the
+  line wrong) but **`lever-required`**. No lever was taken in this phase: both plans' case counts are
+  pinned by their own verifies (eight `profile-sweep` registry rows; the `selftest 10/10` literal),
+  and 30-02's cases must spawn the real script to stay end-to-end honest. The three candidate levers,
+  each with what would have to be measured, are in `.planning/CI-EFFICIENCY.md` ("2026-11-30 — Phase
+  30 close"): run the in-step cases in-process (measured unit cost 0.158 local per readiness case and
+  0.219 per profile case against a limb whose whole logic on an empty range is 0.126 — the cost is
+  spawn, not logic; up to 4.60 hosted recovered), scope `hygiene.sh`'s two whole-history `git log
+  --all` walks to the range (the 1-commit boundary limb measures 7.92 local = 13.27 hosted-equivalent,
+  none of it in the gate), or accept 4.62 and reprice once Phases 31 and 32 are measured.
 
 ### Planning overrides recorded by the autonomous run
 
@@ -1085,8 +1117,10 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-30T15:09:50.472Z
-Stopped at: Completed 30-01-PLAN.md — TOOL-14 discharged: the per-family separability sweep, its generated table, eight cases and eight registry rows
+Last session: 2026-11-30T16:40:00.000Z
+Stopped at: Completed 30-02-PLAN.md — EV-11 discharged: the history pin regenerated from a full scan
+with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
+phase's cost checkpoint (`lever-required`)
 Resume file: None
 
 **Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,

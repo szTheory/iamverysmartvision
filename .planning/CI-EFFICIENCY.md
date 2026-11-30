@@ -2405,3 +2405,89 @@ header and no row).
 frozen 0.14: the phase's push row is the orchestrator's, and until it lands the 0.14 term is a price
 and not a measurement, which is why it is labelled as one above. The milestone's 3.79 is arithmetic
 over three measured terms and one frozen one.
+
+## 2026-11-30 — Phase 30 close (plan 30-02): the checkpoint recomputed, and a measured overrun that breaches the ceiling
+
+phase30-close: lever-required (cpu_s 424 428 432 519 529, median 432; build_s 36 36 36 41 42, median 36; gate_s 134 140 144 159 167, median 144; priced addition 1.05; measured addition 4.62; allowance 21; ceiling 5.6; milestone after this phase 7.52 = 134.3 percent, room -1.92)
+
+**The arithmetic, over the committed file and not over a memory of it.** The tree at this entry is
+`45eb5ba7` (the A15 commit) plus the records this entry lands. `.planning/ci-runs.tsv` holds **129
+data rows**, and its last five rows are `46195293244`, `46195570451`, `46201040321`, `46201320513` and
+`46225765697`. Each window, sorted, with its middle value:
+
+| Window | The five values, sorted | Median |
+|---|---|---|
+| `cpu_s` (col 13) | 424, 428, 432, 519, 529 | **432** |
+| `build_s` (col 8) | 36, 36, 36, 41, 42 | **36** |
+| `gate_s` (col 10) | 134, 140, 144, 159, 167 | **144** |
+
+These are the same three medians Phase 29's close recomputed, over the same 129 rows: **no hosted row
+landed in this phase**, so the median half is arithmetic and not a new measurement. The phase's push
+row is the orchestrator's to append (`tools/ci-record.sh` is executor-forbidden).
+
+**The phase's charge, recomputed from its two measured terms.** Each term names the file it was
+measured into, and the local figure is the child cpu time (`resource.getrusage(RUSAGE_CHILDREN)`,
+user plus sys) of an alternated A/B pair, converted at the project's recorded local→hosted factor
+**1.675**:
+
+| term | measurement | local cpu-s | hosted cpu-s | its file |
+|---|---|---|---|---|
+| 30-01, the eight `profile-sweep` in-step cases | median of three alternated pairs, 8-case inventory minus 0-case inventory | 1.80 | **3.03** | `30-01-SUMMARY.md` §"Measured cost" |
+| 30-02, the six readiness history-range cases | median of three alternated pairs, `--selftest` at 10 cases minus the same script at 4 (`973a9b53`) | 0.9490 | **1.59** | `30-02-SUMMARY.md` §"Measured cost" |
+| **this phase, measured** | | | **4.62** | `3.03 + 1.59` |
+
+The phase's frozen price is **1.05** (`ROADMAP.md`'s Phase 30 block; `MILESTONE-CONTEXT.md`'s cost
+table). The measured addition is **4.62** — **4.4 times** the price, and past the 25 percent `reprice`
+trigger (`1.05 × 1.25 = 1.3125`).
+
+**The milestone's charge, recomputed from its terms.** v0.7.0 opened at **3.95** (`1.05 + 1.63 + 1.19
++ 0.08`, 70.5 percent of the ceiling; `.planning/STATE.md` §"Current Position"). Replacing Phase 30's
+price with its measurement:
+
+| term | figure | its file |
+|---|---|---|
+| Phase 30, measured | **4.62** | `.planning/STATE.md` §"Phase-boundary cost checkpoints" (Phase 30) |
+| Phase 31, frozen price | **1.63** | `ROADMAP.md` Phase 31 block |
+| Phase 32, frozen price | **1.19** | `ROADMAP.md` Phase 32 block |
+| Phase 33, frozen price | **0.08** | `ROADMAP.md` Phase 33 block |
+| **the milestone** | **7.52** | `4.62 + 1.63 + 1.19 + 0.08` = **134.3 percent** of the 5.6 hard ceiling, room **-1.92** |
+
+**Why `lever-required` and not the other two words.** `discharged-within-allowance` is unreachable:
+4.62 of a 1.05 price is 4.4 times it, and the milestone's own arithmetic now exceeds the hard ceiling
+by 1.92 hosted cpu-s before Phase 31 runs. `reprice` would be the word if the line were merely wrong;
+here the ceiling is breached, which is what `lever-required` names.
+
+**The cause is measured, not guessed, and it is the same cause in both plans.** The *limb* is cheap;
+the *cases* are not. 30-02's incremental limb costs **0.1260 local cpu-s** (median of three) on a
+two-commit scratch repository where its range is empty — that is the logic, and it is one process; the
+readiness selftest's unit cost is **0.158 local cpu-s per case** (0.9490 / 6) against
+30-01's measured **0.219** per `profile` case — because **each case spawns a full child script run**,
+and each of 30-02's six spawns `release-readiness.sh` which spawns `hygiene.sh`, which walks all 1,063
+commits twice for its two repository-wide checks (`git log --all --format=%ae%n%ce` and `git log --all
+--name-only`). Both plans estimated 0.02-0.05 local per case; the harness's real unit cost is 4-11
+times that. Neither plan reduced its case count, and both say why: the case count is pinned by the
+plan's own verify and by the registry rows or the `selftest 10/10` literal, so cutting cases would
+fail the evidence to satisfy a price line.
+
+**The levers, named with what would have to be measured.** No lever was taken in this phase (the plan
+freezes both designs, and `30-02`'s cases must spawn the real script to be end-to-end honest). For the
+next plan that touches either script:
+
+1. **Run the in-step cases in-process** instead of spawning a child per case. The measured unit cost
+   is spawn cost, not logic: 0.158 local per readiness case, 0.219 per profile case, against a limb
+   whose whole logic on an empty range is 0.126 local. Saving if it works: up to `0.9490 + 1.80 =
+   2.75 local` = **4.60
+   hosted**, which would return the phase to ~0.02 hosted. It must be measured, and it costs the
+   end-to-end property the cases exist for, so it is a design decision and not a tidy-up.
+2. **Scope `hygiene.sh`'s two whole-history walks to the range** when `--since` is given. The
+   1-commit boundary limb measures **7.92 local cpu-s** (13.27 hosted-equivalent) because those two
+   `git log --all` walks are O(all history) whatever the range. That is not in the gate (no step runs
+   `--history`), so it moves no milestone figure — but it is 13 hosted-equivalent cpu-s spent at every
+   phase boundary, and the range's whole purpose is that a later scan is cheaper than a full one.
+3. **Accept 4.62 and reprice the milestone** — the honest fallback if 1 and 2 are refused. It needs
+   Phase 31's and 32's own measurements before it can be decided, and it is the orchestrator's call,
+   not an executor's.
+
+**What this entry does not claim.** No hosted figure for Phase 30 and no allowance credit: the phase's
+push row is the orchestrator's, and until it lands both terms are local measurements converted at
+1.675, labelled as such. The 4.62 is a measurement of the gate's *addition*, not of any hosted run.
