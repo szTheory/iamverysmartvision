@@ -1,11 +1,11 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.6.0
-milestone_name: Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
+milestone: v0.7.0
+milestone_name: Playable through Frontends (Phases 25 to 29) — scoped 2026-11-28</summary>
 current_phase: 29
 current_phase_name: Count, Defer, and Make the Retarget Table a Lookup
 current_plan: 3
-status: complete
+status: ready-to-execute
 stopped_at: Completed 29-03-PLAN.md — v0.6.0 closed: the exit line, the title sentence, D-76, the sixteen re-booked debt cells and one release-decision line
 last_updated: "2026-11-29T22:45:00.000Z"
 last_activity: 2026-11-30
@@ -33,18 +33,17 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Milestone: **v0.6.0 "Every Unknown Measured" — CLOSED and ARCHIVED 2026-11-30.**
-Phases: 25, 26, 27, 29 complete and verified (25 `passed` 7/7, 26 `passed` 7/7, 27 `passed` 48/48,
-29 `passed` 16/16). Phase 28 dropped at the opening (D-73) and restored by appended note into the
-next milestone (D-76). **Title: EARNED** — `measured=29 of 48`, `unmeasured=0`.
-Audit: `.planning/milestones/v0.6.0-MILESTONE-AUDIT.md` — `tech_debt`, nine rows, every one
-`blocks archive? no`. Close: `v0.6.0-MILESTONE-CLOSE.md`. Archive: `v0.6.0-{ROADMAP,REQUIREMENTS,
-CONTEXT}.md` and `v0.6.0-phases/`.
-Release: **`READY, NOT PUBLISHED: blocked by P4`** — the version bump across the five files that carry
-it, a tag on the artifact commit, and a verified draft are the orchestrator's next act.
-Last activity: 2026-11-30 — v0.6.0 archived; the gate is green at `gates=168 lines=491`,
-`profile-selftest=57/57`, `measured=29 differed=0 unmeasured=0 canary=not-run deferred=0
-deferred-named=19 lookup-rows=48`, both shells identical, container gate PASS at the closing tree.
+Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four phases, 30–33; 33
+droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
+Phase: 30 (The Owed First Phase) — not started.
+Status: the upstream artifacts are frozen — `.planning/MILESTONE-CONTEXT.md` (D-77, D-78),
+`.planning/ops/GUARDRAILS-v0.7.md` (W24–W28, I15–I17, C8–C9, R17–R18, A12–A15),
+`.planning/research/v0.7.0-scoping-frontends.md` (the argument and the measurements), a fresh
+`REQUIREMENTS.md` (TOOL-14, EV-11, FE-01..FE-03), and the ROADMAP's near horizon.
+Cost: ≈3.95 hosted cpu-s of the 5.6 hard ceiling (70.5 %, room 1.65), priced per unit and per phase.
+Resume with: `/gsd-autonomous` — discuss → plan → execute → verify for Phase 30, then 31, 32, 33.
+Last activity: 2026-11-30 — v0.7.0 opened; the seed is `.planning/seeds/frontend-adapters.md`, the
+owner's direction was "it shouldn't be hard for us to get this working with RetroArch".
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
 
