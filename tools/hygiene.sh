@@ -17,6 +17,13 @@
 #                                   is a fact about the range; turning it into a non-agreement state is
 #                                   the caller's job, never this script's. The strictness baseline
 #                                   (tools/check/hygiene-baseline.txt) is read exactly as in full mode.
+#                                   EVERY rule reads that one commit set, not just the three per-commit
+#                                   rules: the two set rules (identity and binary file name) read
+#                                   `<sha>..HEAD` through the same `$rng` argument, so no finding can
+#                                   come from a commit the reported `commits=` count excludes. Full mode
+#                                   is the same code with `$rng=--all`; a limb that scoped only the
+#                                   per-commit rules would report another ref's leak as the range's
+#                                   (CR-01, 30-REVIEW).
 #
 # Env for --tree: ROOT (repository root; default git toplevel) and FILELIST (newline list of
 # paths relative to ROOT; default git ls-files --cached --others --exclude-standard).
@@ -309,7 +316,8 @@ if [ "$mode" = --tree ]; then
 fi
 
 # --history: publication check over every commit reachable from any ref, or over the range
-# <since>..HEAD when --since was given (W28's incremental half).
+# <since>..HEAD when --since was given (W28's incremental half). `$rng` is the ONE commit set: every git
+# read below passes it, so the per-commit rules and the two set rules cannot disagree about the range.
 git() { command git -c core.quotePath=false "$@"; }
 cd "$(git rev-parse --show-toplevel)" || exit 1
 if [ "$have_since" -eq 1 ]; then
@@ -333,8 +341,10 @@ if [ "$have_since" -eq 1 ]; then
     printf -- '-- hygiene: no scan run (the range baseline is not an ancestor of HEAD)\n'
     exit 1
   fi
+  rng="$since..HEAD"
   git rev-list "$since..HEAD" > "$tmp/commits" || { found unreadable "git-rev-list"; exit 1; }
 else
+  rng=--all
   git rev-list --all > "$tmp/commits" || { found unreadable "git-rev-list"; exit 1; }
 fi
 n=$(grep -c . "$tmp/commits" || true)
@@ -382,13 +392,15 @@ while IFS= read -r c; do
   fi
   if file_leaks "$tmp/msg" "$EMAIL" "$EMAIL_OK" "" "message-$s"; then found message-email "$s"; fi
 done < "$tmp/commits"
-git log --all --format='%ae%n%ce' > "$tmp/idents.raw" || { found unreadable "git-log-identities"; exit 1; }
+# `$rng` is unquoted on purpose: both values are single words this script itself builds (`--all` or
+# `<40-hex>..HEAD`), and the range must reach the identity and binary-name rules too (CR-01).
+git log $rng --format='%ae%n%ce' > "$tmp/idents.raw" || { found unreadable "git-log-identities"; exit 1; }
 sort -u "$tmp/idents.raw" > "$tmp/idents"
 while IFS= read -r e; do
   [ -n "$e" ] || continue
   if ! printf '%s\n' "$e" | grep -q -E -e "$EMAIL_OK"; then found identity "identity-not-noreply"; fi
 done < "$tmp/idents"
-git log --all --name-only --format= > "$tmp/names.raw" || { found unreadable "git-log-names"; exit 1; }
+git log $rng --name-only --format= > "$tmp/names.raw" || { found unreadable "git-log-names"; exit 1; }
 sort -u "$tmp/names.raw" > "$tmp/names"
 # The binary-name rule runs once over the whole sorted list (D-45 lever, plan 04-LEVER-01; it was
 # one grep per name). Its matches keep the list's order, so the loop walks both lists in step and

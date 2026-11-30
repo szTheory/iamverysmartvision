@@ -475,3 +475,37 @@ Files present: `tools/hygiene.sh`, `tools/release-readiness.sh`, `tools/check/st
 `data/expected/important-gates-excluded.ids` (14 rows), `.planning/REQUIREMENTS.md` (`EV-11` `Complete`),
 `.planning/ROADMAP.md`, `.planning/STATE.md`, `.planning/CI-EFFICIENCY.md`. Commits present and ancestors
 of HEAD: `973a9b53`, `e7db6980`, `45eb5ba7`.
+
+---
+
+## Correction appended 2026-11-30 (30-REVIEW CR-01) — the range's finding set
+
+The recorded transcript above is left as it ran. Its reading of the finding is wrong, and the cause is a
+defect in the limb this plan shipped: `hygiene.sh --history --since <sha>` narrowed only `$tmp/commits`
+(`git rev-list "$since..HEAD"`) and kept `git log --all` for the identity and binary-name rules, so
+`--since` scanned `<baseline>..HEAD` for three rules and **every ref** for two. The run above therefore
+reported `history findings: 1 (accepted 1, new 0)` on a range that holds no finding at all.
+
+The range's identities, recomputed from the commit it names:
+
+```
+$ git log e7db6980..HEAD --format='%ae%n%ce' | sort -u
+szTheory@users.noreply.github.com
+```
+
+That address is allowed by `EMAIL_OK`, so the range has **no** identity finding. The
+`-- FAIL hygiene-identity: identity-not-noreply` line in the full-scan transcript above (and the
+`hygiene-identity` pair in the pin) is the repository-wide leak, and the `--since` limb picked it up from
+`git log --all`, not from the range. With CR-01 fixed the same boundary run prints
+`history findings: 0 (accepted 0, new 0)` beside `history-scan=incremental ... scanned=1 new=0`, and the
+`NOTE: pinned pair not found in this run` count drops by the identity pair.
+
+Two consequences for the figures this record states, recorded here rather than edited in place:
+
+- "the scan's two repository-wide walks are O(all history)" holds for **full mode only**. In range mode
+  both walks now read `<baseline>..HEAD`, which is why the cheap limb is cheap.
+- the stand-in count moved: the seven history-range cases (this plan's six plus CR-01's
+  `history-scan-range-only`) make the readiness selftest print `selftest 11/11`, and the `release-assets`
+  step asserts that literal on both sides. The six-case/`10/10` figures above are the plan's own record.
+
+Commit that carries the correction: see `.planning/phases/30-the-owed-first-phase/30-REVIEW-FIX.md`.
