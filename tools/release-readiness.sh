@@ -22,7 +22,11 @@
 #               (token, short sha) pair with data/expected/hygiene-history-pinned.ids: an accepted pair is
 #               printed as FAIL with its recorded disposition (D-33), a pair not on the list as NEW FINDING
 #               (exit 1). A history run that had findings never prints a verdict of success. The history
-#               baseline file is never touched and no rule is widened.
+#               baseline file is never touched and no rule is widened. The full scan prints its own
+#               arithmetic line, `history-scan=full scanned=<n> new=<k>`: `scanned=` is `git rev-list
+#               --all | wc -l` and it is asserted equal to the scanner's own `commits=` (the same
+#               two-substrate join the range limb makes), so it is a comparison and not a printed figure
+#               (WR-03, 30-REVIEW).
 # --history-incremental is the PHASE-BOUNDARY limb of W28 (plan 30-02, EV-11), and it is its own run
 # rather than a section of the report above: it asks ONE question, it must be honest on a root that
 # carries nothing but a pin, and it must be cmake-free. It reads the pin's scanned-through=<40-hex>
@@ -715,12 +719,22 @@ if [ "$history" -eq 1 ]; then
     history_compare "$tmp/hist.find" data/expected/hygiene-history-pinned.ids > "$tmp/hist.cmp" || hc=$?
     sed 's/^/  - /' "$tmp/hist.cmp"
     [ "$hc" -eq 0 ] || rc=1
-    # The full scan's own arithmetic, with the same equality join the range limb uses: the token's new=
-    # IS the prose line's new, or the run is a failure. `scanned=` is the commit count the scan read.
+    # The full scan's own arithmetic, with the SAME two-substrate joins the range limb makes: the token's
+    # new= IS the prose line's new, and `scanned=` (git rev-list --all) is the commit count the scanner
+    # says it read, or the run is a failure (WR-03, 30-REVIEW). The scanner prints its count only when
+    # the scan found nothing, so the join applies exactly when that second substrate exists -- the same
+    # condition the incremental limb uses.
     hfull_n=$(git rev-list --all | wc -l | tr -d ' ')
+    hfull_hc=$(sed -n 's/^-- hygiene pass mode=history commits=\([0-9][0-9]*\).*$/\1/p' "$tmp/hist.out")
     hfull_new=$(sed -n 's/^history findings: [0-9][0-9]* (accepted [0-9][0-9]*, new \([0-9][0-9]*\))$/\1/p' \
       "$tmp/hist.cmp")
-    if [ -z "$hfull_new" ]; then
+    if [ -n "$hfull_hc" ] && [ "$hfull_hc" != "$hfull_n" ]; then
+      # No arithmetic line on a disagreement, exactly as the range limb refuses: printing
+      # `scanned=<n> new=<k>` beside a refusal would be two numbers side by side that read as
+      # arithmetic (the F-05 shape WR-03 names).
+      printf 'history-scan-refused: scanned (%s, the scanner said %s) (disagree)\n' "$hfull_n" "$hfull_hc"
+      rc=1
+    elif [ -z "$hfull_new" ]; then
       printf 'history-scan=full scanned=%s new=(no count)\n' "$hfull_n"
       rc=1
     else
