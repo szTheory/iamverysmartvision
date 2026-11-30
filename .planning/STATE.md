@@ -1,10 +1,10 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.7.0
-milestone_name: Playable through Frontends (Phases 25 to 29) — scoped 2026-11-28</summary>
-current_phase: 29
-current_phase_name: Count, Defer, and Make the Retarget Table a Lookup
-current_plan: 3
+milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30
+current_phase: 30
+current_phase_name: The Owed First Phase
+current_plan: 2
 status: ready-to-execute
 stopped_at: Completed 29-03-PLAN.md — v0.6.0 closed: the exit line, the title sentence, D-76, the sixteen re-booked debt cells and one release-decision line
 last_updated: "2026-11-29T22:45:00.000Z"
@@ -12,10 +12,10 @@ last_activity: 2026-11-30
 last_activity_desc: Phase 29 plan 3 complete (v0.6.0 closed: the exit measured, D-76 recorded, Phase 28 restored by appended note into the next milestone, and the release decided in one line)
 state_head: e13f734dbf012575ba96ef696d0c8a5141aa263f
 progress:
-  total_phases: 5
-  completed_phases: 9
-  total_plans: 13
-  completed_plans: 13
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 2
+  completed_plans: 0
 ---
 
 # Project State

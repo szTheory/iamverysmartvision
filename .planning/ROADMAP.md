@@ -635,3 +635,25 @@ therefore the first phase of the next milestone.** The Phase 28 row above keeps 
 **`Deferred`** until that phase runs and is **never** marked `Complete` at this close, and its reversal
 condition is kept verbatim with one appended line pointing at D-76. The decision is recorded in
 `.planning/PROJECT.md` as D-76, with its own reversal evidence.
+
+### v0.7.0 — scoped 2026-11-30
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 30. The Owed First Phase | 2 planned / 0 executed | Planned | — |
+| 31. A Conforming Core and Its Metadata | 0/0 | Not started | — |
+| 32. The Content Envelope and the Fake Frontend | 0/0 | Not started | — |
+| 33. The Second Frontend, the Doc and the Close | 0/0 | Not started | — |
+
+**Added 2026-11-30 at the start of the autonomous run (a records repair, not a scope change).** The
+opening commit wrote the horizon block, the `## Phases` checklist and the four `### Phase N:` detail
+sections, but no version-leading `### v0.7.0 …` heading under `## Progress`. The milestone reader
+resolves the active milestone from STATE.md's `milestone:` scalar and then wants a level 1–3 heading
+that *leads* with that version (`roadmap-parser.cjs`, `locateMilestoneHeadings` and its
+`MILESTONE_LEADING_PREFIX` rule; `### Near — v0.7.0 …` does not lead with the version and does not
+count); with none it falls back to the `<summary>`/`(Phase Details)` form this roadmap does not use,
+so `query init.manager` answered `phases: []` and `phase_count: 0` while `query roadmap.analyze`
+answered the correct four. Every earlier milestone carries this heading (`### v0.5.0 — scoped
+2026-11-27`, `### v0.6.0 — scoped 2026-11-28`), so this block restores the shape the reader expects.
+No phase, price, gate, requirement or checkbox moves, and the four `### Phase N:` detail sections
+above are unchanged.
