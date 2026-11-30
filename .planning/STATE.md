@@ -4,18 +4,19 @@ milestone: v0.7.0
 milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30
 current_phase: 30
 current_phase_name: The Owed First Phase
-current_plan: 2
-status: ready-to-execute
-stopped_at: Completed 29-03-PLAN.md — v0.6.0 closed: the exit line, the title sentence, D-76, the sixteen re-booked debt cells and one release-decision line
-last_updated: "2026-11-29T22:45:00.000Z"
+current_plan: 1
+status: executing
+stopped_at: "Completed 29-03-PLAN.md — v0.6.0 closed: the exit line, the title sentence, D-76, the sixteen re-booked debt cells and one release-decision line"
+last_updated: "2026-11-30T14:39:58.057Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 29 plan 3 complete (v0.6.0 closed: the exit measured, D-76 recorded, Phase 28 restored by appended note into the next milestone, and the release decided in one line)
-state_head: e13f734dbf012575ba96ef696d0c8a5141aa263f
+last_activity_desc: Phase 30 execution started
+state_head: 72c29a3fc839802f8c7c3c0c3eb5a397b12d6d42
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
   completed_plans: 0
+current_plan: 2
 ---
 
 # Project State
@@ -25,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-28)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.6.0 "Every Unknown Measured" — phases 25, 26, 27 and 29; Phase 28 dropped at the opening (D-73)
+**Current focus:** Phase 30 — The Owed First Phase
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` (the frozen 2026-11-28 scope) and the five
 `.planning/research/v0.6.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.6.md`.
 **The milestone mints no claim:** `claims=29` and `provisional=28`, printed with that condition on the
@@ -35,15 +36,19 @@ same line (W14′); every artifact is evidence tier `none`.
 
 Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four phases, 30–33; 33
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
-Phase: 30 (The Owed First Phase) — not started.
-Status: the upstream artifacts are frozen — `.planning/MILESTONE-CONTEXT.md` (D-77, D-78),
+Phase: 30 (The Owed First Phase) — EXECUTING.
+Total Plans in Phase: 2
+Plan: 1 of 2
+Status: Executing Phase 30
+Frozen upstream artifacts: `.planning/MILESTONE-CONTEXT.md` (D-77, D-78),
 `.planning/ops/GUARDRAILS-v0.7.md` (W24–W28, I15–I17, C8–C9, R17–R18, A12–A15),
 `.planning/research/v0.7.0-scoping-frontends.md` (the argument and the measurements), a fresh
 `REQUIREMENTS.md` (TOOL-14, EV-11, FE-01..FE-03), and the ROADMAP's near horizon.
 Cost: ≈3.95 hosted cpu-s of the 5.6 hard ceiling (70.5 %, room 1.65), priced per unit and per phase.
 Resume with: `/gsd-autonomous` — discuss → plan → execute → verify for Phase 30, then 31, 32, 33.
-Last activity: 2026-11-30 — v0.7.0 opened; the seed is `.planning/seeds/frontend-adapters.md`, the
-owner's direction was "it shouldn't be hard for us to get this working with RetroArch".
+Last activity: 2026-11-30 — Phase 30 execution started; the seed is
+`.planning/seeds/frontend-adapters.md`, the owner's direction was "it shouldn't be hard for us to get
+this working with RetroArch".
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
 
