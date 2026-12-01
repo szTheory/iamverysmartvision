@@ -4281,6 +4281,259 @@ fi
 result runner-process.libretro.info
 [ -z "$info_token" ] || printf '%s\n' "$info_token" >> "$tmp/results"
 
+# runner-process.judge.libretro-info (plan 32-02, FE-02, I7, W19, WR-02, T-32-08): the .info pin's stand-in,
+# with FOUR limbs, each driven through the SAME check_info the accept limb ran and each declaring its COMPLETE
+# finding-token set, so a rejection for a second, unrelated reason is judge-wrong-reason and a stand-in that
+# cannot fail is a finding rather than a pass. Every limb works on a scratch copy of the committed file, so the
+# contract the gate judges is never mutated, and every limb refuses ITSELF by name when its fixture would change
+# nothing (a scratch copy byte-identical to the committed file).
+#   limb 1 - one pin key's row DELETED; declared set exactly libretro-info-missing.
+#   limb 2 - one boolean key's value blanked (`key = ""`); declared set exactly libretro-info-blank (W23).
+#   limb 3 - one key the pin does NOT carry appended; declared set exactly libretro-info-unknown. The appended
+#            spelling is a literal this tree does not use, and the limb refuses itself if the pin happens to
+#            carry it, because then it would change nothing.
+#   limb 4 - one boolean key's value moved OUTSIDE its row's closed set; declared set exactly
+#            libretro-info-value. The chosen row is required to pin `true` or `false` in a `true|false` set, so
+#            the moved word is provably outside the set and the fixture is not a no-op.
+# Neither key is typed: both are read from the pin (the first data row, and the first `true|false` row whose
+# expected cell is a member), so this case cannot drift from the pin it judges.
+: > "$tmp/why"
+ok=1
+info_judge_token=
+_j_iv=$(sed -n 's/^-- libretro-system-info name=[^ ]* version=\([^ ]*\)$/\1/p' "$info_sysinfo" 2> /dev/null | head -n 1)
+_j_missing_key=$(awk '!/^#/ && NF { print $1; exit }' "$info_ids" 2> /dev/null)
+_j_bool_key=$(awk '!/^#/ && NF && $3 == "true|false" && ($2 == "true" || $2 == "false") { print $1; exit }' "$info_ids" 2> /dev/null)
+_j_unk_key=libretro_info_key_the_pin_does_not_carry
+if [ -z "$_j_iv" ]; then
+  ok=0; why libretro-info-missing 'the frame case printed no -- libretro-system-info line, so no limb can pass a built version to the checker'
+elif [ -z "$_j_missing_key" ] || [ -z "$_j_bool_key" ]; then
+  ok=0; why libretro-info-missing 'data/expected/libretro-info.ids carries no first row or no true|false row, so a limb would change nothing'
+elif ! awk -v k="$_j_unk_key" '!/^#/ && NF && $1 == k { f = 1 } END { exit f ? 1 : 0 }' "$info_ids"; then
+  ok=0; why libretro-info-unknown "the pin already carries $_j_unk_key, so appending it would change nothing"
+else
+  _j_limbs=0
+  _j_missing=0
+  _j_blank=0
+  _j_unknown=0
+  _j_value=0
+  cp "$tmp/why" "$tmp/info-judge.accept.why"
+  : > "$tmp/info-judge.limb.why"
+  # Limb 1: one pin key's row deleted.
+  awk -v k="$_j_missing_key" '
+    done == 0 {
+      l = $0; sub(/^[ \t]+/, "", l); p = index(l, "=")
+      if (p > 0) { kk = substr(l, 1, p - 1); gsub(/^[ \t]+/, "", kk); gsub(/[ \t]+$/, "", kk)
+        if (kk == k) { done = 1; next } }
+    }
+    { print }' "$info_file" > "$tmp/info-missing.info"
+  if cmp -s "$info_file" "$tmp/info-missing.info"; then
+    ok=0; why libretro-info-missing "deleting the row of '$_j_missing_key' changed nothing, so the limb would compare nothing"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-info-missing libretro-info-missing check_info "$tmp/info-missing.info" "$info_ids" "$_j_iv"
+    if [ "$_sc" = ok ]; then
+      _j_limbs=$((_j_limbs + 1)); _j_missing=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/info-judge.limb.why"
+    fi
+  fi
+  # Limb 2: one boolean key's value blanked. `key = ""` and `key =` are BOTH blank, and the row is found by its
+  # own `=` separator, never by a field split (W23).
+  awk -v k="$_j_bool_key" '
+    {
+      l = $0; sub(/^[ \t]+/, "", l); p = index(l, "=")
+      if (p > 0) { kk = substr(l, 1, p - 1); gsub(/^[ \t]+/, "", kk); gsub(/[ \t]+$/, "", kk)
+        if (kk == k) { print kk " = \"\""; next } }
+    }
+    { print }' "$info_file" > "$tmp/info-blank.info"
+  if cmp -s "$info_file" "$tmp/info-blank.info"; then
+    ok=0; why libretro-info-blank "blanking the value of '$_j_bool_key' changed nothing, so the limb would compare nothing"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-info-blank libretro-info-blank check_info "$tmp/info-blank.info" "$info_ids" "$_j_iv"
+    if [ "$_sc" = ok ]; then
+      _j_limbs=$((_j_limbs + 1)); _j_blank=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/info-judge.limb.why"
+    fi
+  fi
+  # Limb 3: a key the pin does not carry, appended.
+  awk -v k="$_j_unk_key" '{ print } END { print k " = \"true\"" }' "$info_file" > "$tmp/info-unknown.info"
+  if cmp -s "$info_file" "$tmp/info-unknown.info"; then
+    ok=0; why libretro-info-unknown 'appending the unknown key changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run libretro-info-unknown libretro-info-unknown check_info "$tmp/info-unknown.info" "$info_ids" "$_j_iv"
+    if [ "$_sc" = ok ]; then
+      _j_limbs=$((_j_limbs + 1)); _j_unknown=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/info-judge.limb.why"
+    fi
+  fi
+  # Limb 4: one boolean key's value moved outside its row's closed set.
+  awk -v k="$_j_bool_key" '
+    {
+      l = $0; sub(/^[ \t]+/, "", l); p = index(l, "=")
+      if (p > 0) { kk = substr(l, 1, p - 1); gsub(/^[ \t]+/, "", kk); gsub(/[ \t]+$/, "", kk)
+        if (kk == k) { print kk " = \"not-in-the-set\""; next } }
+    }
+    { print }' "$info_file" > "$tmp/info-value.info"
+  if cmp -s "$info_file" "$tmp/info-value.info"; then
+    ok=0; why libretro-info-value "moving the value of '$_j_bool_key' changed nothing, so the limb would compare nothing"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-info-value libretro-info-value check_info "$tmp/info-value.info" "$info_ids" "$_j_iv"
+    if [ "$_sc" = ok ]; then
+      _j_limbs=$((_j_limbs + 1)); _j_value=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/info-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/info-judge.accept.why" > "$tmp/why"
+  cat "$tmp/info-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    info_judge_token="# -- libretro-info-judge limbs=$_j_limbs missing=$_j_missing blank=$_j_blank unknown=$_j_unknown value=$_j_value"
+  fi
+fi
+result runner-process.judge.libretro-info
+[ -z "$info_judge_token" ] || printf '%s\n' "$info_judge_token" >> "$tmp/results"
+
+# runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
+# VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed
+# id RAN; it cannot see an id that ran `ok` and printed no exit token, because its parser skips `^#`. That is the
+# one failure this view adds, and it is what makes the phase exit line a measurement instead of a list.
+# THE DENOMINATOR is data/expected/tests/runner-process.ids's own count of `^runner-process[.]libretro[.]` ids MINUS
+# ONE: the printer, `runner-process.libretro.cases`, is excluded BY NAME through the single literal `$_self` below.
+# Judge ids do not match the pattern at all - `runner-process.judge.libretro-*` begins `runner-process.judge.` -
+# so they are outside the denominator by the REGEX and NOT by a second exception. There is exactly ONE exception;
+# a reader who believes there are two will add a third.
+# THE NUMERATOR is the results file's own count of counted ids whose `ok` result line is IMMEDIATELY FOLLOWED BY a
+# line beginning `# -- libretro`. It keeps the PREVIOUS line in a variable and never uses `getline`, and that is
+# not a style choice: `getline` CONSUMES the line it reads, so an id whose result line is followed by another
+# result line (exactly the token-less case this view exists to catch) is never visited, and the id that follows a
+# token-less one is dropped too. Measured on this tree's own TAP file, the `getline` form printed `numerator=0`
+# over a results-only extract and `3` over the whole file although four ids carried a token. A numerator that
+# reported the right verdict for the wrong reason, and the wrong count to a reader, is the defect avoided here.
+# BOTH SIDES ARE BUILT FROM THE SAME POPULATION: the printer is excluded from the RESULTS side by the same single
+# literal, not only from the ids-file side. Measured with the printer on one side only, a set comparison reports
+# `> runner-process.libretro.cases` and differs; excluding it on both sides, the sets are equal.
+# THE TOKEN IS PART OF EVERY COUNTED CASE'S CONTRACT AND NOT DECORATION: adding a token is what makes this view
+# pass, and removing one later turns the phase red for a reason that is not a defect. The two negative limbs below
+# are this view's own proof that it can fail - one scratch copy of the results with a counted id's token line(s)
+# deleted must be refused by EXACTLY libretro-cases-token, and one with a counted id removed entirely by EXACTLY
+# libretro-cases-missing. Only when both fired does the case print its token; if either near-miss passed, the case
+# is `not ok` with libretro-cases-vacuous and prints NO token, so a vacuous comparison cannot pass the plan's
+# verify by printing nothing.
+# The figures come from a run THIS case is part of - the results file the suite is writing - never from a
+# build/gate/*/runner-process.txt a previous task left behind.
+: > "$tmp/why"
+ok=1
+cases_token=
+_self=runner-process.libretro.cases
+_cases_ids="$root/data/expected/tests/runner-process.ids"
+
+# cases_view <results> <pair-out> <findings-out>: 0 when every counted id in the ids file produced an `ok` result
+# followed by a token and nothing else differs, 1 otherwise (with one `<token>: <detail>` line per finding in
+# <findings-out>, and `<numerator> <denominator>` in <pair-out>). The ids file is read first (FNR == NR) so the
+# two populations are built in ONE program from two named files.
+cases_view() {
+  : > "$3"
+  awk -v self="$_self" -v numf="$2" -v failf="$3" '
+    FNR == NR {
+      if ($0 !~ /^#/ && NF > 0 && $1 ~ /^runner-process[.]libretro[.]/ && $1 != self) want[$1] = 1
+      next
+    }
+    {
+      if (prev ~ /^ok [0-9]+ runner-process[.]libretro[.]/ && $0 ~ /^# -- libretro/) {
+        id = prev; sub(/^ok [0-9]+ /, "", id)
+        if (id != self) tok[id] = 1
+      }
+      if ($0 ~ /^ok [0-9]+ runner-process[.]libretro[.]/) {
+        id = $0; sub(/^ok [0-9]+ /, "", id)
+        if (id != self) seen[id] = 1
+      }
+      prev = $0
+    }
+    END {
+      n = 0
+      for (id in seen) if (id in tok) n++
+      for (id in seen) if (!(id in tok)) print "libretro-cases-token: " id > failf
+      for (id in want) if (!(id in seen)) print "libretro-cases-missing: " id > failf
+      for (id in seen) if (!(id in want)) print "libretro-cases-extra: " id > failf
+      nd = 0; for (id in want) nd++
+      printf "%d %d\n", n, nd > numf
+      close(numf); close(failf)
+    }
+  ' "$_cases_ids" "$1"
+  if [ -s "$3" ]; then
+    while IFS= read -r _l; do why "${_l%%:*}" "${_l#*: }"; done < "$3"
+    return 1
+  fi
+  return 0
+}
+
+if [ ! -f "$_cases_ids" ]; then
+  ok=0; why libretro-cases-missing "no $_cases_ids"
+else
+  cases_view "$tmp/results" "$tmp/cases.pair" "$tmp/cases.bad" || ok=0
+  read -r _cn _cd < "$tmp/cases.pair"
+  if [ -z "${_cd:-}" ] || [ "$_cd" -lt 1 ]; then
+    ok=0; why libretro-cases-missing "the ids file names no counted id, so the denominator is zero and the view compares nothing"
+  fi
+  # The two negative limbs, on SCRATCH copies of the results - never on the results itself. The id they operate on
+  # is the first counted id the ids file names, so it is derived and never typed.
+  _neg_id=$(awk -v self="$_self" '!/^#/ && NF && $1 ~ /^runner-process[.]libretro[.]/ && $1 != self { print $1; exit }' "$_cases_ids")
+  _neg=0
+  cp "$tmp/why" "$tmp/cases.accept.why" 2> /dev/null || : > "$tmp/cases.accept.why"
+  : > "$tmp/cases.limb.why"
+  if [ -z "$_neg_id" ]; then
+    ok=0; why libretro-cases-vacuous 'the ids file names no counted id, so neither negative limb can be built'
+  else
+    # Limb 1: the contiguous run of `# -- libretro` lines immediately after that id's `ok` result is dropped, so the
+    # id is counted and token-less. No `getline`, so no line is consumed and the rest of the stream is intact.
+    awk -v id="$_neg_id" '
+      {
+        if (skipping && $0 ~ /^# -- libretro/) next
+        skipping = 0
+        print
+        if ($0 ~ /^ok [0-9]+ /) { p = $0; sub(/^ok [0-9]+ /, "", p); if (p == id) skipping = 1 }
+      }' "$tmp/results" > "$tmp/cases-neg-token.res"
+    : > "$tmp/why"
+    self_control_run libretro-cases-token libretro-cases-token cases_view "$tmp/cases-neg-token.res" "$tmp/cases-neg-token.pair" "$tmp/cases-neg-token.bad"
+    if [ "$_sc" = ok ]; then
+      _neg=$((_neg + 1))
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/cases.limb.why"
+    fi
+    # Limb 2: that id's `ok` result AND its token lines are dropped, so the id is in the file and not in the results.
+    awk -v id="$_neg_id" '
+      {
+        if ($0 ~ /^ok [0-9]+ /) { p = $0; sub(/^ok [0-9]+ /, "", p); if (p == id) { skipping = 1; next } }
+        if (skipping && $0 ~ /^# -- libretro/) next
+        skipping = 0
+        print
+      }' "$tmp/results" > "$tmp/cases-neg-missing.res"
+    : > "$tmp/why"
+    self_control_run libretro-cases-missing libretro-cases-missing cases_view "$tmp/cases-neg-missing.res" "$tmp/cases-neg-missing.pair" "$tmp/cases-neg-missing.bad"
+    if [ "$_sc" = ok ]; then
+      _neg=$((_neg + 1))
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/cases.limb.why"
+    fi
+  fi
+  cat "$tmp/cases.accept.why" > "$tmp/why"
+  cat "$tmp/cases.limb.why" >> "$tmp/why"
+  if [ "$_neg" -ne 2 ]; then
+    ok=0
+    why libretro-cases-vacuous "only $_neg of the view's two near-misses fired, so a vacuous comparison would have passed"
+  fi
+  if [ "$ok" -eq 1 ]; then
+    cases_token="# -- libretro-cases=$_cn/$_cd negative=$_neg"
+  fi
+fi
+result runner-process.libretro.cases
+[ -z "$cases_token" ] || printf '%s\n' "$cases_token" >> "$tmp/results"
+
 self_control exit-mismatch exit-code \
   check_scenario "$fakes/exit-mismatch.sh" fake-exit guest-assert-mismatch 10 guest-fail -
 self_control no-report-end report-end \
