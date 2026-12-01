@@ -138,5 +138,18 @@
 # its own tree: the toy row `toy-sweep control toy-control TOOL-13` adds one gate NAME and one line per
 # tree. No toy requirement record changes: the toy trees already hold `TOOL-13` as `Complete`, and a toy
 # row naming an id the toy accepted set does not hold is `important-gates-unknown-id`.
-gates 169
-lines 499
+# Plan 31-03 (2026-12-01, FE-01, A12's third third): three `mutant` rows under TWO NEW gate names
+# (`libretro-abi`, `libretro-input`) move `gates` 169 -> 171 and `lines` 499 -> 502. Both numbers were
+# recomputed from the registry after the append with this file's header command, never incremented by
+# hand:
+#   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print ng, n }' data/expected/important-gates.ids
+# The eleven toy registries and the ten toy count files move in the same commit, each recomputed from
+# ITS OWN registry with the same command: the toy row `toy-libretro control toy-control FE-01` adds one
+# gate NAME and one line per tree, so the good pin moves 59/63 -> 60/64 and every other toy figure is
+# recomputed rather than copied. The two toy requirement records gain their `| FE-01 | Phase 31 |
+# Complete |` row in the same commit, because the toy accepted set is derived the same way. The
+# `important-gates-count-stale` control carries NO count file -- its defect is the registry-vs-pin
+# disagreement -- so BOTH sides of its EXPECT literal move by one and their DIFFERENCE stays 1:
+# `lines (printed 62, expected 63)` becomes `lines (printed 63, expected 64)`.
+gates 171
+lines 502
