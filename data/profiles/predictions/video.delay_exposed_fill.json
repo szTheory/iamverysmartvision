@@ -1,0 +1,13 @@
+{
+  "field": "video.delay_exposed_fill",
+  "variant_value": 1,
+  "generated_member": [
+    "ivs_stic_params.inc .video_delay_exposed_fill"
+  ],
+  "observable": ".video_delay_exposed_fill",
+  "observable_expected": "video_delay_exposed_fill=1",
+  "dependents": [
+    "video.hdelay.default-pinned.exposed-area",
+    "video.vdelay.default-pinned.exposed-area"
+  ]
+}

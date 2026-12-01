@@ -1,0 +1,10 @@
+{
+  "field": "cpu.interrupt_accept_clears_intff",
+  "variant_value": 0,
+  "generated_member": [
+    "ivs_profiles.inc registry_row.intff"
+  ],
+  "observable": "registry_row.intff",
+  "observable_expected": "registry_row.intff=0",
+  "dependents": "none-predicted"
+}

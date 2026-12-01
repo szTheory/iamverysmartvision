@@ -131,18 +131,42 @@
 # permits of either file (the `.ppm`'s `P6` magic and its exact bound, the `.wav`'s `RIFF` magic with its
 # rate and its declared length, and non-emptiness), never a pixel, a sample or a digest. Missing the
 # argument, each case is `not ok` with that reason, never a skip.
-# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>]
+# Since plan 31-02 (FE-01, W24, I17, I15): the eleventh argument is the build-only MODULE
+# ivs_retro_libretro, also a `$<TARGET_FILE:...>` path CMake provides, and it is resolved as a REGULAR FILE
+# rather than as an executable - a MODULE is dlopened, never run, which is the rule the seventh argument
+# already follows. The libretro cases pin the module's contract from four directions and print each exit token
+# as ONE `# -- <token>` TAP comment line, immediately after the case's own result line: `tests-inventory`
+# skips `^#` (its parser's first rule), so the line is invisible to the inventory and readable by a stranger
+# out of build/gate/<preset>/runner-process.txt. Every figure on those lines is counted in the case from a
+# named committed file or from the artifact in the same run, never typed (W11, T-31-09), so the exit line is a
+# printed comparison and not an assertion. Each of the four pin cases carries a committed stand-in under the
+# same suite (the three `runner-process.judge.libretro-*` ids, plus the two live directions inside the exports
+# case) that shows the comparison can fail; the shape stand-in is the one genuinely new one this phase owes,
+# because the export set cannot see a layout change (v0.7.0-scoping-frontends.md section 4.2). A names-only pin
+# is NOT an ABI conformance check: the names pin is the linker's, the shape pin is this suite's case, and
+# neither is a compatibility claim.
+# The twelfth and thirteenth arguments are the two probes 31-01 registered, both `$<TARGET_FILE:...>` paths CMake
+# provides and both EXECUTABLES: ivs_libretro_shape (the ABI shape rows, printed from the declaration) and
+# ivs_libretro_probe (dlopen plus one frame). They are arguments and not paths derived from the module's
+# directory, because a target path is a contract and a sibling-directory guess is a guess (T-31-10). Missing
+# either, the case that needs it is `not ok` with that reason, never a skip.
+# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>]
 # Exit: 0 pass, 1 fail, 77 every case skipped.
 # Env: IVS_TEST_NONCE, IVS_TEST_OUT_DIR, IVS_RUNNER_PROCESS_TIMEOUT.
 LC_ALL=C; export LC_ALL
-usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>]'
-[ "$#" -ge 4 ] && [ "$#" -le 10 ] || { printf '%s\n' "$usage" >&2; exit 1; }
+usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>] [<ivs_libretro_refusals>]'
+[ "$#" -ge 4 ] && [ "$#" -le 15 ] || { printf '%s\n' "$usage" >&2; exit 1; }
 config=${5:-}
 flatwrap_arg=${6:-}
 shim_arg=${7:-}
 harness_arg=${8:-}
 inspect_arg=${9:-}
 present_arg=${10:-}
+module_arg=${11:-}
+shape_arg=${12:-}
+frame_arg=${13:-}
+bind_arg=${14:-}
+refusals_arg=${15:-}
 # Absolute paths: the cwd case runs from another directory.
 abs_dir() { (cd "$1" 2> /dev/null && pwd -P); }
 abs_file() { _d=$(abs_dir "$(dirname "$1")") && printf '%s/%s\n' "$_d" "$(basename "$1")"; }
@@ -175,6 +199,41 @@ harness=
 if [ -n "$harness_arg" ]; then
   harness=$(abs_file "$harness_arg") || { printf 'runner-process-tap: no %s\n' "$harness_arg" >&2; exit 1; }
 fi
+# The build-only MODULE (plan 31-02, FE-01): a MODULE is dlopened, never executed, so it is required to be a
+# regular file and not to carry the execute bit - the shim's rule, copied. Absent, each libretro case reports a
+# finding rather than a skip.
+module=
+if [ -n "$module_arg" ]; then
+  module=$(abs_file "$module_arg") || { printf 'runner-process-tap: no %s\n' "$module_arg" >&2; exit 1; }
+fi
+# The two libretro probes (plan 31-02): executables, so the rule is the execute bit, the same one the ninth and
+# tenth arguments follow. Absent, the case that drives one reports a finding rather than a skip.
+shape_probe=
+if [ -n "$shape_arg" ]; then
+  shape_probe=$(abs_file "$shape_arg") || { printf 'runner-process-tap: no %s\n' "$shape_arg" >&2; exit 1; }
+  [ -x "$shape_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$shape_probe" >&2; exit 1; }
+fi
+frame_probe=
+if [ -n "$frame_arg" ]; then
+  frame_probe=$(abs_file "$frame_arg") || { printf 'runner-process-tap: no %s\n' "$frame_arg" >&2; exit 1; }
+  [ -x "$frame_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$frame_probe" >&2; exit 1; }
+fi
+# The 31-binding input case (Phase 31 code review CR-01, WR-01): an executable, so the execute bit, the same
+# rule the two probes follow. Absent, the case that drives it reports a finding rather than a skip.
+bind_probe=
+if [ -n "$bind_arg" ]; then
+  bind_probe=$(abs_file "$bind_arg") || { printf 'runner-process-tap: no %s\n' "$bind_arg" >&2; exit 1; }
+  [ -x "$bind_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$bind_probe" >&2; exit 1; }
+fi
+# The named refusal matrix (plan 32-01, FE-02, W25): an executable, so the execute bit, the same rule the two probes
+# and the input case follow. It needs no module argument - it INCLUDES the adapter's translation unit and never
+# dlopens anything - so it is handed only a system directory and a scratch directory. Absent, the case that drives it
+# reports a finding rather than a skip.
+refusals_probe=
+if [ -n "$refusals_arg" ]; then
+  refusals_probe=$(abs_file "$refusals_arg") || { printf 'runner-process-tap: no %s\n' "$refusals_arg" >&2; exit 1; }
+  [ -x "$refusals_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$refusals_probe" >&2; exit 1; }
+fi
 inv="$root/data/expected/runner-scenarios.ids"
 outcomes="$root/data/expected/runner-outcomes.ids"
 scen="$root/data/scenarios"
@@ -186,6 +245,7 @@ done
 [ -z "$flatwrap" ] || [ -x "$flatwrap" ] || { printf 'runner-process-tap: %s is not executable\n' "$flatwrap" >&2; exit 1; }
 [ -z "$shim" ] || [ -f "$shim" ] || { printf 'runner-process-tap: %s is not a file\n' "$shim" >&2; exit 1; }
 [ -z "$harness" ] || [ -x "$harness" ] || { printf 'runner-process-tap: %s is not executable\n' "$harness" >&2; exit 1; }
+[ -z "$module" ] || [ -f "$module" ] || { printf 'runner-process-tap: %s is not a file\n' "$module" >&2; exit 1; }
 limit=${IVS_RUNNER_PROCESS_TIMEOUT:-60}
 case $limit in '' | *[!0-9]* | 0) printf 'runner-process-tap: IVS_RUNNER_PROCESS_TIMEOUT=%s\n' "$limit" >&2; exit 1 ;; esac
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/runner-process-tap.XXXXXX") || exit 1
@@ -2903,6 +2963,134 @@ else
 fi
 result runner-process.host.exports
 
+# libretro_defined <module>: the ARTIFACT's own defined names, through the normalisation tools/check/
+# host-symbols.sh applies (skip a line with fewer than two fields, skip an archive-member header ending in ':',
+# drop an `@version` suffix, strip one Darwin leading underscore). Copied here rather than shared, for the
+# reason runner-process.present.link-closure copies the same recipe: the case needs the artifact's OWN reading
+# of its names, produced by a second reader, so the token line is not a comparison of the checker's output to
+# itself (W24's liveness clause, T-31-09).
+libretro_defined() {
+  _ld_darwin=0
+  [ "$(uname -s 2> /dev/null)" = Darwin ] && _ld_darwin=1
+  "${NM:-nm}" -P -g --defined-only "$1" 2> /dev/null | awk -v darwin="$_ld_darwin" '
+    NF < 2 { next }
+    $1 ~ /:$/ { next }
+    { n = $1; sub(/@.*/, "", n); if (darwin && n ~ /^_/) n = substr(n, 2); if (n != "") print n }'
+}
+
+# runner-process.libretro.exports (plan 31-02, FE-01, W24, I7, W11, T-31-09): the conforming MODULE's two name
+# pins, driven through the SAME checker the shim's export case uses and against the MODULE's own two committed
+# files. Nothing new is invented: host-symbols.sh already compares an exported set against an ids file in BOTH
+# directions and subtracts an import allowlist, so this case is one call and a printed reading.
+# The accept limb runs the checker ONCE and reuses its parsed output for both token lines. The two directions
+# are then proved LIVE against the NEW ids file, INSIDE this case rather than as two more ids: the scoping
+# record's section 4.2 requires the demonstration to be run rather than assumed inherited from the shim's,
+# because the shim's ids file and the module's are different contracts. A copy carrying `ivs_not_defined` must
+# be refused as host-symbols-missing, and a copy with one exported name removed must be refused as
+# host-symbols-extra. Both directions matter: on GNU's linker an export-list name nothing defines is accepted
+# silently, so only the missing direction catches a list/artifact disagreement there.
+# WHAT IS PRINTED, and where each figure comes from - no literal count is typed here (W11, T-31-09):
+#   exported=<have>/<want>  <want> is data/expected/libretro-symbols.ids's own data-row count; <have> is the
+#                           ARTIFACT's own defined-name count from libretro_defined above, so the two sides are
+#                           produced by two different readers and a comparison of one to itself cannot pass.
+#   extra=<k> missing=<k>   the checker's own host-symbols-extra and host-symbols-missing finding counts.
+#   allowed=<n>             data/expected/libretro-imports.ids's own data-row count. It is deliberately the
+#                           FILE's count and not the artifact's allowed count: the checker does not report the
+#                           latter, because it varies with the toolchain's fortified and stack-protector forms,
+#                           so a pin on it would be fragile for no evidence.
+#   outside=<k>             the checker's own disallowed-import count (its `imports=` on a pass, its
+#                           host-symbols-import findings otherwise) - 0 on a correct object.
+# Both token lines are written whenever the measurement was MADE, pass or fail: a failing case whose figures are
+# visible says why, and a token that appeared only on success would be unreadable exactly when it matters.
+: > "$tmp/why"
+ok=1
+abi_token=
+imports_token=
+if [ -z "$module" ]; then
+  ok=0; why libretro-module 'the eleventh argument (ivs_retro_libretro) is missing: the export case cannot be run'
+else
+  check_sym="$root/tools/check/host-symbols.sh"
+  sym_ids="$root/data/expected/libretro-symbols.ids"
+  imp_ids="$root/data/expected/libretro-imports.ids"
+  # The DENY set (Phase 31 code review WR-06): subtraction alone bounded what the module may import and nothing
+  # bounded what could be ADDED to the allowlist, so `allowed=<n>` was a report of the file rather than a gate
+  # on it. Every row of data/expected/libretro-import-denies.ids is passed as --deny, so a name that is in both
+  # lists is refused by name and shows up in `outside` below. Read from the file, never typed here.
+  deny_ids="$root/data/expected/libretro-import-denies.ids"
+  deny_flags=
+  if [ -f "$deny_ids" ]; then
+    for _d in $(awk '!/^#/ && NF { print $1 }' "$deny_ids"); do
+      deny_flags="$deny_flags --deny $_d"
+    done
+  fi
+  if [ ! -f "$check_sym" ]; then
+    ok=0; why libretro-exports "no $check_sym"
+  elif [ ! -f "$sym_ids" ] || [ ! -f "$imp_ids" ]; then
+    ok=0; why libretro-exports 'data/expected/libretro-symbols.ids or data/expected/libretro-imports.ids is missing'
+  elif [ ! -f "$deny_ids" ]; then
+    ok=0; why libretro-exports "no $deny_ids: the import allowlist would be subtracted with no deny set, so a new row could admit a new capability silently"
+  elif [ -z "$deny_flags" ]; then
+    ok=0; why libretro-exports "$deny_ids carries no deny row, so the deny set would refuse nothing"
+  else
+    CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ --allow-prefix __ubsan_ \
+      --allow-prefix __sanitizer_ $deny_flags "$module" "$sym_ids" "$imp_ids" > "$tmp/runs/libretro-symbols.out" 2>&1
+    want=$(awk '!/^#/ && NF' "$sym_ids" | grep -c .)
+    rows=$(awk '!/^#/ && NF' "$imp_ids" | grep -c .)
+    have=$(libretro_defined "$module" | sort -u | grep -c .)
+    extra=$(grep -c '^-- FAIL host-symbols-extra: ' "$tmp/runs/libretro-symbols.out")
+    missing=$(grep -c '^-- FAIL host-symbols-missing: ' "$tmp/runs/libretro-symbols.out")
+    outside=$(sed -n 's/^-- host-symbols pass exported=[0-9][0-9]* imports=\([0-9][0-9]*\)$/\1/p' \
+      "$tmp/runs/libretro-symbols.out" | head -n 1)
+    if [ -z "$outside" ]; then
+      # A forbidden allowlist row is a disallowed import in effect: the checker refuses it, so it belongs in
+      # the figure that says how far outside the contract this object's allowlist is (WR-06).
+      outside=$(grep -c -e '^-- FAIL host-symbols-import: ' -e '^-- FAIL host-symbols-import-forbidden: ' \
+        "$tmp/runs/libretro-symbols.out")
+    fi
+    if ! grep -q -x -F -e "-- host-symbols pass exported=$want imports=0" "$tmp/runs/libretro-symbols.out"; then
+      ok=0
+      _lf=$(grep -m 1 -e '^-- FAIL ' "$tmp/runs/libretro-symbols.out")
+      [ -n "$_lf" ] || _lf='the checker printed no pass line and no FAIL line'
+      why libretro-exports "$_lf"
+    fi
+    abi_token="# -- libretro-abi exported=$have/$want extra=$extra missing=$missing"
+    imports_token="# -- libretro-imports allowed=$rows outside=$outside"
+    # Direction 1: a listed name the object does not export.
+    awk '!/^#/ && NF { print $1 }' "$sym_ids" > "$tmp/libretro-extra.ids"
+    printf '%s\n' ivs_not_defined >> "$tmp/libretro-extra.ids"
+    if CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ \
+      --allow-prefix __ubsan_ --allow-prefix __sanitizer_ $deny_flags "$module" "$tmp/libretro-extra.ids" "$imp_ids" \
+      > "$tmp/runs/libretro-symbols-extra.out" 2>&1; then
+      ok=0
+      why libretro-exports-live 'the checker accepted an ids list carrying a name the object does not export'
+    elif ! grep -q -x -F -e '-- FAIL host-symbols-missing: ivs_not_defined' \
+      "$tmp/runs/libretro-symbols-extra.out"; then
+      ok=0
+      why libretro-exports-live "the checker failed, but not by the appended name: $(grep -m 1 -e 'FAIL' \
+        "$tmp/runs/libretro-symbols-extra.out")"
+    fi
+    # Direction 2: an exported name the list does not carry.
+    awk '!/^#/ && NF { print $1 }' "$sym_ids" | grep -v -x -F -e retro_api_version > "$tmp/libretro-short.ids"
+    if [ ! -s "$tmp/libretro-short.ids" ]; then
+      ok=0
+      why libretro-exports-live 'the shortened ids copy is empty, so the extra direction would compare nothing'
+    elif CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ \
+      --allow-prefix __ubsan_ --allow-prefix __sanitizer_ $deny_flags "$module" "$tmp/libretro-short.ids" "$imp_ids" \
+      > "$tmp/runs/libretro-symbols-short.out" 2>&1; then
+      ok=0
+      why libretro-exports-live 'the checker accepted an ids list missing a name the object exports'
+    elif ! grep -q -x -F -e '-- FAIL host-symbols-extra: retro_api_version' \
+      "$tmp/runs/libretro-symbols-short.out"; then
+      ok=0
+      why libretro-exports-live "the checker failed, but not by the dropped name: $(grep -m 1 -e 'FAIL' \
+        "$tmp/runs/libretro-symbols-short.out")"
+    fi
+  fi
+fi
+result runner-process.libretro.exports
+[ -z "$abi_token" ] || printf '%s\n' "$abi_token" >> "$tmp/results"
+[ -z "$imports_token" ] || printf '%s\n' "$imports_token" >> "$tmp/results"
+
 # Judge self-controls (D-23, T-04-59): the same checks run against wrong runners, shell scripts
 # in the temp dir that replay this run's recorded reports with one defect each. A control passes
 # only when the check fails with a finding of its intended token.
@@ -2969,6 +3157,1510 @@ self_control() {
   if [ "$_sc" = ok ]; then ok=1; fi
   result "runner-process.judge.$_slug"
 }
+
+# check_libretro_symbols <ids>: the conforming MODULE's export pin as a JUDGE, so a stand-in is driven through
+# the SAME code path the accept limb used rather than through a re-statement of it. It returns 0 when the
+# checker accepts (self_control_run then reports the stand-in `vacuous`), and otherwise turns each of the
+# checker's own `-- FAIL <token>: <text>` lines into one `why <token> <text>` line, which is exactly what
+# self_control_run's complete-token-set rule reads (review WR-02).
+check_libretro_symbols() {
+  _ls_out="$tmp/runs/libretro-judge.out"
+  if CHECK_DIR="$root/tools/check" ROOT="$root" sh "$root/tools/check/host-symbols.sh" \
+    --allow-prefix __asan_ --allow-prefix __ubsan_ --allow-prefix __sanitizer_ $deny_flags \
+    "$module" "$1" "$root/data/expected/libretro-imports.ids" > "$_ls_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(host-symbols-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_ls_out"
+  return 1
+}
+
+# check_libretro_imports <imports ids>: the import allowlist as a JUDGE, through the same checker and the same
+# --deny set the accept limb used, so a stand-in is driven through the real code path. 0 when the checker
+# accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` it printed.
+check_libretro_imports() {
+  _li_out="$tmp/runs/libretro-imports-judge.out"
+  if CHECK_DIR="$root/tools/check" ROOT="$root" sh "$root/tools/check/host-symbols.sh" \
+    --allow-prefix __asan_ --allow-prefix __ubsan_ --allow-prefix __sanitizer_ $deny_flags \
+    "$module" "$root/data/expected/libretro-symbols.ids" "$1" > "$_li_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(host-symbols-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_li_out"
+  return 1
+}
+
+# runner-process.judge.libretro-symbols (plan 31-02, FE-01, I7, review WR-02): the export pin's two directions
+# proved able to fire on THIS contract, each limb declaring the COMPLETE finding-token set it must observe. A
+# stand-in whose observed set differs from its declared set in EITHER direction is refused as
+# judge-wrong-reason, so a rejection that happened for a second, unrelated reason is a finding and not a pass.
+# This is a case and not an inheritance from runner-process.host.exports because the shim's ids file and the
+# module's are different contracts (scoping record section 4.2): a demonstration proved against one says
+# nothing about the other, so both limbs are RUN here.
+: > "$tmp/why"
+ok=1
+if [ -z "$module" ]; then
+  ok=0; why libretro-symbols 'the eleventh argument (ivs_retro_libretro) is missing: the export stand-ins cannot be run'
+else
+  awk '!/^#/ && NF { print $1 }' "$root/data/expected/libretro-symbols.ids" > "$tmp/judge-sym-extra.ids"
+  printf '%s\n' ivs_not_defined >> "$tmp/judge-sym-extra.ids"
+  awk '!/^#/ && NF { print $1 }' "$root/data/expected/libretro-symbols.ids" \
+    | grep -v -x -F -e retro_api_version > "$tmp/judge-sym-short.ids"
+  : > "$tmp/judge-sym.why"
+  self_control_run libretro-symbols-missing host-symbols-missing check_libretro_symbols "$tmp/judge-sym-extra.ids"
+  [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/judge-sym.why"; }
+  self_control_run libretro-symbols-extra host-symbols-extra check_libretro_symbols "$tmp/judge-sym-short.ids"
+  [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/judge-sym.why"; }
+  # Limb 3 (Phase 31 code review WR-06): the import allowlist's DENY set. The first deny row is appended to a
+  # scratch copy of the committed allowlist - exactly the "a new row admits a new capability" edit - and must
+  # be refused as host-symbols-import-forbidden. One defect, one token: the module does not import the name, so
+  # nothing else moves. Derived from the deny file, never typed.
+  _d1=$(awk '!/^#/ && NF { print $1; exit }' "$deny_ids")
+  if [ -z "$_d1" ]; then
+    ok=0; why libretro-symbols-import-forbidden "$deny_ids carries no deny row, so the limb would append nothing"
+  else
+    awk '!/^#/ && NF { print $1 }' "$imp_ids" > "$tmp/judge-imp-deny.ids"
+    printf '%s\n' "$_d1" >> "$tmp/judge-imp-deny.ids"
+    self_control_run libretro-symbols-import-forbidden host-symbols-import-forbidden \
+      check_libretro_imports "$tmp/judge-imp-deny.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/judge-sym.why"; }
+  fi
+  [ "$ok" -eq 1 ] || cp "$tmp/judge-sym.why" "$tmp/why"
+fi
+result runner-process.judge.libretro-symbols
+
+# runner-process.libretro.shape (plan 31-02, FE-01, W24, I7, W19, W23, T-31-09): the OTHER half of W24, and the
+# half a names pin cannot be. The exported set cannot see a layout change, so a reordered field, a widened flag
+# or a moved constant would pass the export check; this case is what refuses it. The two readers are deliberately
+# different programs: tests/ivs_libretro_shape PRINTS the numbers of host/libretro/ivs_libretro.h and never reads
+# data/expected/libretro-abi-shape.ids, which tools/check/libretro-shape.sh compares against, so a run that
+# compared one of them to itself could not pass. The token prints the committed file's OWN data-row count on both
+# sides - <m>/<m> - so no figure here is typed and a file that shrank or grew moves the printed number.
+: > "$tmp/why"
+ok=1
+shape_token=
+if [ -z "$shape_probe" ]; then
+  ok=0; why libretro-shape 'the twelfth argument (ivs_libretro_shape) is missing: the shape case cannot be run'
+else
+  check_shape="$root/tools/check/libretro-shape.sh"
+  shape_ids="$root/data/expected/libretro-abi-shape.ids"
+  if [ ! -f "$check_shape" ]; then
+    ok=0; why libretro-shape "no $check_shape"
+  elif [ ! -f "$shape_ids" ]; then
+    ok=0; why libretro-shape "no $shape_ids"
+  else
+    m=$(awk '!/^#/ && NF' "$shape_ids" | grep -c .)
+    ROOT="$root" sh "$check_shape" "$shape_probe" "$shape_ids" > "$tmp/runs/libretro-shape.out" 2>&1
+    if ! grep -q -x -F -e "-- libretro-abi-shape $m/$m" "$tmp/runs/libretro-shape.out"; then
+      ok=0
+      _lf=$(grep -m 1 -e '^-- FAIL ' "$tmp/runs/libretro-shape.out")
+      [ -n "$_lf" ] || _lf='the checker printed no pass line and no FAIL line'
+      why libretro-shape "$_lf"
+    fi
+    shape_token="# -- libretro-abi-shape $m/$m"
+  fi
+fi
+result runner-process.libretro.shape
+[ -z "$shape_token" ] || printf '%s\n' "$shape_token" >> "$tmp/results"
+
+# shape_swap <in> <out> <first value> <second value>: a scratch copy of the committed shape file with the FIRST
+# TWO DATA ROWS' values swapped. Both values are read from the file by the caller, never typed, and the comment
+# lines are copied through untouched, so the copy differs from the contract in exactly the two cells. The two rows
+# differ because 31-01 committed the four struct sizes LARGEST FIRST: on a natural order the first two would both
+# be 32 and the swap would change nothing, which is precisely the defect a stand-in exists to prevent.
+shape_swap() {
+  awk -v a="$3" -v b="$4" '
+    /^#/ || !NF { print; next }
+    { n++; if (n == 1) sub(/[^ \t]+$/, a); else if (n == 2) sub(/[^ \t]+$/, b); print }' "$1" > "$2"
+}
+
+# check_libretro_shape <ids>: the shape pin as a JUDGE, through the same checker the accept limb used. 0 when the
+# checker accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` the checker printed.
+check_libretro_shape() {
+  _cs_out="$tmp/runs/libretro-shape-judge.out"
+  if ROOT="$root" sh "$root/tools/check/libretro-shape.sh" "$shape_probe" "$1" > "$_cs_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-abi-shape-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_cs_out"
+  return 1
+}
+
+# runner-process.judge.libretro-shape-stale (plan 31-02, FE-01, I7, W19, review WR-02): THE one genuinely new
+# stand-in this phase owes (v0.7.0-scoping-frontends.md section 4.2). The export set cannot see a layout change, so
+# without this limb a reordered or re-widened field would pass every other case in this phase. Two limbs, and both
+# are needed: limb 1 proves the token FIRES on a real value change, and limb 2 proves it is not STUCK at fail - the
+# same fixture with the two values swapped back must PASS - which is the predictions-differ-zero/-one shape.
+# The declared set for limb 1 carries TWO tokens and that is the honest complete set, not slack: ONE defect (two
+# swapped values) is judged by two limbs of the same checker, the cell comparison (libretro-abi-shape-stale) and
+# the whole-block SHA (libretro-abi-shape-file). Requiring the set EXACTLY is what refuses a rejection for a third,
+# unrelated reason (WR-02).
+: > "$tmp/why"
+ok=1
+if [ -z "$shape_probe" ]; then
+  ok=0; why libretro-shape-stale 'the twelfth argument (ivs_libretro_shape) is missing: the shape stand-in cannot be run'
+else
+  shape_ids="$root/data/expected/libretro-abi-shape.ids"
+  _v1=$(awk '!/^#/ && NF { n++; if (n == 1) { print $3; exit } }' "$shape_ids")
+  _v2=$(awk '!/^#/ && NF { n++; if (n == 2) { print $3; exit } }' "$shape_ids")
+  m=$(awk '!/^#/ && NF' "$shape_ids" | grep -c .)
+  if [ -z "$_v1" ] || [ -z "$_v2" ]; then
+    ok=0
+    why libretro-shape-stale 'the committed shape file carries fewer than two data rows, so the swap would change nothing'
+  elif [ "$_v1" = "$_v2" ]; then
+    ok=0
+    why libretro-shape-stale "the first two shape rows carry the same value ($_v1), so swapping them changes nothing and the stand-in could not fail"
+  else
+    shape_swap "$shape_ids" "$tmp/shape-swapped.ids" "$_v2" "$_v1"
+    shape_swap "$tmp/shape-swapped.ids" "$tmp/shape-restored.ids" "$_v1" "$_v2"
+    : > "$tmp/shape.why"
+    # Limb 1: two swapped values must be refused, by exactly the two tokens that one defect can move.
+    self_control_run libretro-shape-stale 'libretro-abi-shape-stale libretro-abi-shape-file' \
+      check_libretro_shape "$tmp/shape-swapped.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/shape.why"; }
+    # Limb 2: the same fixture with the values swapped BACK must pass, or the token is stuck at fail.
+    if ROOT="$root" sh "$root/tools/check/libretro-shape.sh" "$shape_probe" "$tmp/shape-restored.ids" \
+      > "$tmp/runs/libretro-shape-restored.out" 2>&1; then
+      if ! grep -q -x -F -e "-- libretro-abi-shape $m/$m" "$tmp/runs/libretro-shape-restored.out"; then
+        ok=0
+        why libretro-shape-stale 'the restored copy exited 0 but printed no pass line, so its acceptance proves nothing'
+      fi
+    else
+      ok=0
+      why libretro-shape-stale "the same fixture with the two values swapped BACK was still refused, so the token is stuck at fail: $(grep -m 1 -e '^-- FAIL ' "$tmp/runs/libretro-shape-restored.out")"
+    fi
+    [ "$ok" -eq 1 ] || cat "$tmp/shape.why" >> "$tmp/why"
+  fi
+fi
+result runner-process.judge.libretro-shape-stale
+
+# runner-process.libretro.frame (plan 31-02, FE-01, ROADMAP Phase 31 criterion 3, T-31-10, T-31-11): the module
+# dlopens and delivers ONE FRAME through its OWN entry points. The probe is not linked against ivs_core, so
+# everything it knows about the machine arrives through the module's 25 entries, and it counts the callbacks
+# itself: `frames` is its video-refresh count and `audio` its audio-frame count, so a module that loaded and
+# delivered nothing cannot pass on a comparison of nothing. Since the code review, `frames >= 2` (one run each
+# side of a refused second load, CR-03), `reload == 0` and `distinct >= 2` (two different pixel words over the
+# run, WR-07 - a NULL pixel pointer or a frame of one repeated word no longer passes on the call count alone)
+# are required BEFORE anything else is judged, in that order, and the absent grom.bin is the branch the fixture
+# is built to take: the
+# scratch system directory holds exec.bin copied from the build tree's boot-stub-2.exec and NO grom.bin, so the
+# module's zero substitution (logged by name, checked by the probe) is what runs.
+# HAPPY PATH ONLY. The six named refusals of the system-directory reader, the per-case `intercepted` counts, the
+# .info firmware declarations and the full fake frontend are Phase 32's (31-CONTEXT.md's appended boundary
+# resolution, A13). A reader must not read this case as an envelope conformance check: it proves one frame is
+# delivered through one happy read, and nothing about what happens when a read is refused.
+# A missing probe or a missing module is `not ok` with that reason, never a skip.
+: > "$tmp/why"
+ok=1
+frame_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-frame 'the thirteenth argument (ivs_libretro_probe) is missing: the one-frame case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-frame 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/boot-stub-2.exec" ]; then
+  ok=0; why libretro-frame "no $images/boot-stub-2.exec: the scratch system directory cannot be prepared"
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-frame "no $images/lamp-tone.ivsc: the one-frame case has no content"
+else
+  _sys="$tmp/libretro-sys"
+  if ! mkdir -p "$_sys" || ! cp "$images/boot-stub-2.exec" "$_sys/exec.bin"; then
+    ok=0; why libretro-frame 'the scratch system directory could not be prepared'
+  elif [ -e "$_sys/grom.bin" ]; then
+    ok=0; why libretro-frame 'a grom.bin appeared in the scratch system directory, so the absent-firmware branch would not be the one exercised'
+  else
+    run_one "$tmp" libretro-frame "$frame_probe" "$module" "$_sys" "$images/lamp-tone.ivsc"
+    _fl="$tmp/runs/libretro-frame.out"
+    if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+      ok=0
+      why libretro-frame "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_fl" | head -n 1)"
+    else
+      _frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=[0-9][0-9]* reload=[0-9][0-9]* distinct=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _audio=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=\([0-9][0-9]*\) api=[0-9][0-9]* reload=[0-9][0-9]* distinct=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _api=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=\([0-9][0-9]*\) reload=[0-9][0-9]* distinct=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _reload=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=[0-9][0-9]* reload=\([0-9][0-9]*\) distinct=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _distinct=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=[0-9][0-9]* reload=[0-9][0-9]* distinct=\([0-9][0-9]*\)$/\1/p' "$_fl" | head -n 1)
+      # The level the substitution ACTUALLY arrived at, compared against the committed numbering (CR-02). Two
+      # readers: data/expected/libretro-log-levels.ids and the module's own callback in this process.
+      _grom=$(sed -n 's/^-- libretro-levels grom=\([-0-9][0-9]*\) refuse=[-0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _warn=$(awk '$2 == "warn" { print $1 }' "$root/data/expected/libretro-log-levels.ids")
+      if [ -z "$_api" ]; then
+        ok=0; why libretro-frame 'the probe printed no -- libretro-frame line, so nothing was counted'
+      elif [ "$_api" != "1" ]; then
+        ok=0; why libretro-frame "api=$_api: the module does not report the API version the declaration pins"
+      elif [ "$_frames" -lt 2 ]; then
+        ok=0; why libretro-frame "frames=$_frames: two runs must deliver two frames, so a refused second load that killed the loaded game (CR-03) or a run that delivered nothing cannot pass"
+      elif [ "$_audio" -lt 1 ]; then
+        ok=0; why libretro-frame "audio=$_audio: not one audio frame reached the frontend"
+      elif [ -z "$_warn" ]; then
+        ok=0; why libretro-frame 'data/expected/libretro-log-levels.ids carries no warn row, so the substitution level would be compared to nothing'
+      elif [ "$_grom" != "$_warn" ]; then
+        ok=0; why libretro-frame "the grom.bin substitution arrived at level '$_grom' and the committed numbering puts warn at $_warn"
+      elif [ "$_reload" != "0" ]; then
+        ok=0; why libretro-frame "a second retro_load_game returned '$_reload' while a game was loaded: a refusal leaves the machine as it was (CR-03)"
+      elif [ -z "$_distinct" ] || [ "$_distinct" -lt 2 ]; then
+        ok=0
+        why libretro-frame "distinct='$_distinct': the delivered frames carried fewer than two different pixel words, so a frame of nothing (or a NULL pointer) would have passed the frame count alone (WR-07)"
+      else
+        frame_token="# -- libretro-frame frames=$_frames audio=$_audio api=$_api"
+      fi
+    fi
+  fi
+fi
+result runner-process.libretro.frame
+[ -z "$frame_token" ] || printf '%s\n' "$frame_token" >> "$tmp/results"
+
+# runner-process.libretro.refusals (Phase 31 code review WR-02, W21, W25, T-31-04): a frontend hands the module a
+# PATH and has no watchdog, so the module must refuse a path that is not a regular file BY NAME, before it opens
+# anything. The recorded acceptance (T-31-04) rested on this suite's own watchdog, which says nothing about the
+# artifact: open(2) on a FIFO with no writer blocks forever, and the frontend hangs inside retro_load_game with no
+# timeout, no log line and no way back. The limb below hands the probe a real FIFO as the content path and
+# requires: the probe returned (the watchdog never fired), it returned nonzero, its log named
+# `the content path is not a regular file`, the load took under 1000 ms as the probe's own monotonic clock
+# measured it, and no frame was delivered. A reader that opens before it stats cannot pass any of the four.
+: > "$tmp/why"
+ok=1
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-refusals 'the thirteenth argument (ivs_libretro_probe) is missing: the refusal case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-refusals 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to hand a path to'
+elif [ ! -f "$images/boot-stub-2.exec" ]; then
+  ok=0; why libretro-refusals "no $images/boot-stub-2.exec: the scratch system directory cannot be prepared"
+else
+  _rsys="$tmp/libretro-refuse-sys"
+  _rfifo="$tmp/libretro-refuse.fifo"
+  if ! mkdir -p "$_rsys" || ! cp "$images/boot-stub-2.exec" "$_rsys/exec.bin"; then
+    ok=0; why libretro-refusals 'the scratch system directory could not be prepared'
+  elif ! mkfifo "$_rfifo"; then
+    ok=0; why libretro-refusals 'mkfifo failed, so the non-regular-file limb cannot be built'
+  else
+    run_one "$tmp" libretro-refusal-fifo "$frame_probe" "$module" "$_rsys" "$_rfifo"
+    _rf="$tmp/runs/libretro-refusal-fifo.out"
+    _rms=$(sed -n 's/^-- libretro-load rc=[-0-9][0-9]* ms=\([0-9][0-9]*\)$/\1/p' "$_rf" | head -n 1)
+    if [ "$hung" -eq 1 ]; then
+      ok=0
+      why libretro-refusals "the probe was still running after ${limit}s with a FIFO as the content path: a reader that opens before it stats blocks forever (W21)"
+    elif [ "$rc" -eq 0 ]; then
+      ok=0; why libretro-refusals 'the probe exited 0 with a FIFO as the content path, so the module opened it'
+    elif ! grep -q -F -e 'the content path is not a regular file' "$_rf"; then
+      ok=0
+      why libretro-refusals "the refusal did not name the non-regular path: $(sed -n 's/^-- FAIL //p' "$_rf" | head -n 1)"
+    elif [ -z "$_rms" ]; then
+      ok=0; why libretro-refusals 'the probe printed no -- libretro-load line, so its own elapsed time was not measured'
+    elif [ "$_rms" -ge 1000 ]; then
+      ok=0; why libretro-refusals "the non-regular path was refused after ${_rms} ms: W25 requires under a second"
+    elif grep -q -e '^-- libretro-frame ' "$_rf"; then
+      ok=0; why libretro-refusals 'the refused load still delivered a frame'
+    fi
+    # Limb 2 (WR-03): a frontend that refuses SET_PIXEL_FORMAT. retro_set_environment clears libretro.log on
+    # entry, so a refusal logged before GET_LOG_INTERFACE installs the writer can never reach the frontend and
+    # is dead code. Both named lines must arrive - the callback's own refusal and the load's - and the level
+    # must be the committed `error` row, which is what a level-filtering frontend acts on.
+    run_one "$tmp" libretro-refusal-format "$frame_probe" "$module" "$_rsys" "$images/lamp-tone.ivsc" \
+      --refuse-format
+    _rff="$tmp/runs/libretro-refusal-format.out"
+    _errlvl=$(sed -n 's/^-- libretro-levels grom=[-0-9][0-9]* refuse=\([-0-9][0-9]*\)$/\1/p' "$_rff" | head -n 1)
+    _err=$(awk '$2 == "error" { print $1 }' "$root/data/expected/libretro-log-levels.ids")
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-refusals 'the refused-pixel-format limb did not return'
+    elif [ "$rc" -eq 0 ]; then
+      ok=0; why libretro-refusals 'the module accepted a frontend that refused XRGB8888'
+    elif ! grep -q -F -e 'pixel format refused' "$_rff"; then
+      ok=0
+      why libretro-refusals 'the pixel-format refusal never reached the frontend log: retro_set_environment logged it before it installed the writer (WR-03)'
+    elif ! grep -q -F -e 'the frontend did not accept XRGB8888' "$_rff"; then
+      ok=0; why libretro-refusals 'the load did not name the refused pixel format'
+    elif [ -z "$_err" ]; then
+      ok=0; why libretro-refusals 'data/expected/libretro-log-levels.ids carries no error row, so the refusal level would be compared to nothing'
+    elif [ "$_errlvl" != "$_err" ]; then
+      ok=0; why libretro-refusals "the named refusal arrived at level '$_errlvl' and the committed numbering puts error at $_err"
+    fi
+  fi
+fi
+result runner-process.libretro.refusals
+# The FIFO limb's own token (plan 32-01, FE-02, W25). Two mechanisms refuse a non-regular content path and they must be
+# distinguishable: THIS line is the ARTIFACT-level statement (a FIFO handed to the dlopened module is refused before
+# anything opens, measured by the probe's own monotonic clock) and `# -- libretro-refusals` below is the SOURCE-level
+# statement of each class (the matrix binary counting the calls it interposed). The figure is the `_rms` this case
+# already measured, printed from that value and never re-derived. Phase 32's `libretro-cases` view (32-02) requires an
+# `ok` result followed by at least one `# -- libretro` line for every counted id, so this line is part of the case's
+# contract and not decoration: removing it later turns `libretro-cases` red for a reason that is not a defect.
+[ -z "${_rms:-}" ] || printf '# -- libretro-refusal-fifo ms=%s\n' "$_rms" >> "$tmp/results"
+
+# runner-process.libretro.input (plan 31-02, FE-01, I17, W19, W23, T-31-09): the 31 controller bits are TOTAL.
+# tools/check/libretro-input.sh compares data/expected/libretro-input.ids against data/expected/input-bits.ids in
+# both directions, so a bit with no row and a row naming a bit the inventory does not carry are each refused by
+# name, and a state that is neither `mapped` nor `unmapped:<reason>` is refused too. The case spawns the script
+# ONCE and the comparison is awk INSIDE it, so there is no second child (lever 1, 31-CONTEXT.md's cost section).
+# WHAT IS PRINTED, and where each figure comes from: `mapped` and `unmapped` are the table's own state counts and
+# `total` is data/expected/input-bits.ids's own data-row count, so `mapped + unmapped = total` is a printed
+# arithmetic fact about two committed files and not an assertion inside this case. `total` is asserted to equal
+# the inventory's count here, so a script that counted its own input differently could not pass.
+: > "$tmp/why"
+ok=1
+input_token=
+check_input="$root/tools/check/libretro-input.sh"
+input_table="$root/data/expected/libretro-input.ids"
+input_bits="$root/data/expected/input-bits.ids"
+if [ ! -f "$check_input" ]; then
+  ok=0; why libretro-input "no $check_input"
+elif [ ! -f "$input_table" ] || [ ! -f "$input_bits" ]; then
+  ok=0; why libretro-input 'data/expected/libretro-input.ids or data/expected/input-bits.ids is missing'
+else
+  _t=$(awk '!/^#/ && NF' "$input_bits" | grep -c .)
+  _out="$tmp/runs/libretro-input.out"
+  sh "$check_input" "$input_table" "$input_bits" > "$_out" 2>&1
+  _m=$(sed -n 's/^-- libretro-input mapped=\([0-9][0-9]*\)\/[0-9][0-9]* unmapped=[0-9][0-9]* total=[0-9][0-9]*$/\1/p' "$_out" | head -n 1)
+  _u=$(sed -n 's/^-- libretro-input mapped=[0-9][0-9]*\/[0-9][0-9]* unmapped=\([0-9][0-9]*\) total=[0-9][0-9]*$/\1/p' "$_out" | head -n 1)
+  if [ -z "$_m" ]; then
+    ok=0
+    _lf=$(grep -m 1 -e '^-- FAIL ' "$_out")
+    [ -n "$_lf" ] || _lf='the checker printed no pass line and no FAIL line'
+    why libretro-input "$_lf"
+  elif ! grep -q -x -F -e "-- libretro-input mapped=$_m/$_t unmapped=$_u total=$_t" "$_out"; then
+    ok=0
+    why libretro-input "the pass line does not carry the inventory's own bit count ($_t) as its total: $(grep -m 1 -e '^-- libretro-input mapped=' "$_out")"
+  elif [ "$((_m + _u))" -ne "$_t" ]; then
+    ok=0
+    why libretro-input "mapped + unmapped = $((_m + _u)) is not the inventory's $_t bits, so the table is not total"
+  else
+    input_token="# -- libretro-input mapped=$_m/$_t unmapped=$_u"
+  fi
+fi
+result runner-process.libretro.input
+[ -z "$input_token" ] || printf '%s\n' "$input_token" >> "$tmp/results"
+
+# runner-process.libretro.input-bindings (Phase 31 code review CR-01, WR-01, I17, W19): the case that PRESSES a
+# control, and the reason CR-01 shipped. `libretro-input` above proves the TABLE is total; it says nothing about
+# whether the artifact READS it, and until this case existed nothing in the phase ever set an input bit, so the
+# disc predicate could report two directions for one and no case could see it. The executable INCLUDES
+# host/libretro/ivs_libretro.c, so the predicate, the sampler and the generated table it drives are the module's
+# own bytes; it probes every row of that table and requires EXACTLY the row's bit. The four AXIS rows are probed
+# on the axis and again with a small orthogonal component on each side, which is the shape the unfixed predicate
+# got wrong (a stick 0.29 degrees off vertical reported N|E = $06 = `disc_ene`).
+# WHAT IS PRINTED, and where each figure comes from: `rows` is the ARTIFACT's own binding-table length, `probes`
+# is the number of inputs the case pressed and `ok` the number that named exactly one bit. `rows` is compared to
+# the COMMITTED table's own `mapped` row count - two readers, so a table that shrank or grew cannot agree with
+# itself - and `ok` must equal `probes`, so a case that pressed nothing cannot pass.
+: > "$tmp/why"
+ok=1
+if [ -z "$bind_probe" ]; then
+  ok=0
+  why libretro-input-bindings 'the fourteenth argument (ivs_libretro_input) is missing: the input case cannot be run'
+elif [ ! -f "$input_table" ]; then
+  ok=0; why libretro-input-bindings "no $input_table"
+else
+  run_one "$tmp" libretro-input-bindings "$bind_probe"
+  _bl="$tmp/runs/libretro-input-bindings.out"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-input-bindings "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_bl" | head -n 1)"
+  else
+    _br=$(sed -n 's/^-- libretro-input-bindings rows=\([0-9][0-9]*\) probes=[0-9][0-9]* ok=[0-9][0-9]*$/\1/p' "$_bl" | head -n 1)
+    _bp=$(sed -n 's/^-- libretro-input-bindings rows=[0-9][0-9]* probes=\([0-9][0-9]*\) ok=[0-9][0-9]*$/\1/p' "$_bl" | head -n 1)
+    _bo=$(sed -n 's/^-- libretro-input-bindings rows=[0-9][0-9]* probes=[0-9][0-9]* ok=\([0-9][0-9]*\)$/\1/p' "$_bl" | head -n 1)
+    _bw=$(awk '$3 == "mapped"' "$input_table" | grep -c .)
+    if [ -z "$_br" ]; then
+      ok=0; why libretro-input-bindings 'the case printed no -- libretro-input-bindings line, so nothing was pressed'
+    elif [ "$_br" -ne "$_bw" ]; then
+      ok=0
+      why libretro-input-bindings "the artifact's binding table carries $_br rows and data/expected/libretro-input.ids names $_bw mapped rows, so the table the case pressed is not the table the pin describes"
+    elif [ "$_bo" -ne "$_bp" ]; then
+      ok=0
+      why libretro-input-bindings "only $_bo of $_bp probes named exactly the row's bit: $(sed -n 's/^-- FAIL libretro-input-bindings: //p' "$_bl" | head -n 1)"
+    fi
+  fi
+fi
+result runner-process.libretro.input-bindings
+# The token (plan 32-01, FE-02). 32-02's `libretro-cases` view counts how many `^runner-process\.libretro\.` ids produced
+# an `ok` result FOLLOWED BY at least one `# -- libretro` line, so an id that ran green but printed no token would read
+# short on a correct tree. The figures are the ones this case already computed: `rows` the artifact's own binding-table
+# length, `probes` the inputs it pressed and `ok` the number that named exactly one bit. Printed whenever the
+# measurement was MADE, pass or fail, so a failing case still shows why.
+[ -z "${_br:-}" ] || printf '# -- libretro-input-bindings rows=%s probes=%s ok=%s\n' "$_br" "$_bp" "$_bo" >> "$tmp/results"
+
+# check_libretro_input <table>: the input pin as a JUDGE, through the same script the accept limb ran. 0 when the
+# checker accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` it printed.
+check_libretro_input() {
+  _ci_out="$tmp/runs/libretro-input-judge.out"
+  if sh "$root/tools/check/libretro-input.sh" "$1" "$root/data/expected/input-bits.ids" > "$_ci_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-input-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_ci_out"
+  return 1
+}
+
+# runner-process.judge.libretro-input-gap (plan 31-02, FE-01, I17, W19, review WR-02): WHY this stand-in exists
+# rather than being inherited - I17 refuses "a bit that is neither" BY NAME, and `mapped=31/31 unmapped=0` is only
+# a measurement if that refusal is reachable: a table whose `unmapped` column could never fire would print the
+# same 31/31 for the wrong reason (W19). Two limbs on scratch copies of the committed table, so the contract the
+# gate judges is never mutated:
+#   limb 1 - one row DELETED and a second row's state set to a word that is neither `mapped` nor
+#            `unmapped:<reason>`; the declared set is the complete pair libretro-input-missing +
+#            libretro-input-state, so a stand-in that produced only one of the two is judge-wrong-reason.
+#   limb 2 - the same fixture with the bad state restored, and the declared set is exactly
+#            libretro-input-missing. This is what tells the two limbs apart: neither token can hide the other.
+# Phase 31 code review WR-04 and WR-05 add three more limbs on the same principle - a `mapped` row that reaches
+# nothing and a bit listed twice are exactly the ways `mapped=31/31` can print while the table is not total:
+#   limb 3 - the first joypad row's port changed to 7, which is outside the four controller words the artifact
+#            reads; declared set exactly libretro-input-unreachable.
+#   limb 4 - the first analog row's sign pair changed to 0:0, which no class test can reach; declared set
+#            exactly libretro-input-unreachable.
+#   limb 5 - the first data row appended a second time; declared set exactly libretro-input-duplicate, which is
+#            the only token a duplicate can move because the check refuses it before any count is taken.
+: > "$tmp/why"
+ok=1
+if [ ! -f "$check_input" ]; then
+  ok=0; why libretro-input-gap "no $check_input"
+else
+  _n1=$(awk '!/^#/ && NF { n++; if (n == 1) { print $1; exit } }' "$input_table")
+  _s2=$(awk '!/^#/ && NF { n++; if (n == 2) { print $3; exit } }' "$input_table")
+  if [ -z "$_n1" ] || [ -z "$_s2" ]; then
+    ok=0; why libretro-input-gap 'the committed table carries fewer than two data rows, so the fixture would change nothing'
+  else
+    # The first data row is dropped and the second carries a state that is neither of the two legal forms.
+    awk '!NF || /^#/ { print; next }
+         { n++; if (n == 1) next; if (n == 2) $3 = "neither"; print }' "$input_table" > "$tmp/input-gap.ids"
+    # The same fixture with the bad state restored: the row is still missing, and nothing else is wrong with it.
+    awk '!NF || /^#/ { print; next }
+         { n++; if (n == 1) next; print }' "$input_table" > "$tmp/input-gap-restored.ids"
+    : > "$tmp/input-gap.why"
+    self_control_run libretro-input-gap 'libretro-input-missing libretro-input-state' \
+      check_libretro_input "$tmp/input-gap.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+    self_control_run libretro-input-gap-restored libretro-input-missing \
+      check_libretro_input "$tmp/input-gap-restored.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+    # limb 3: the first joypad row's port becomes 7. 7 is chosen only because it is outside the four words the
+    # artifact reads (IVS_INPUT_CONTROLLER_WORDS); every value outside 0..3 behaves identically and the refusal
+    # names the port it found. Derived from the committed row, never retyped.
+    _jp=$(awk '!/^#/ && NF && $2 ~ /^joypad:/ { print $2; exit }' "$input_table")
+    _jrow=$(awk '!/^#/ && NF && $2 ~ /^joypad:/ { print $1; exit }' "$input_table")
+    if [ -n "$_jp" ] && [ -n "$_jrow" ]; then
+      _jp_bad=$(printf '%s\n' "$_jp" | sed 's/^joypad:[0-3]:/joypad:7:/')
+      awk -v row="$_jrow" -v bad="$_jp_bad" '
+        !NF || /^#/ { print; next }
+        $1 == row && !done { $2 = bad; done = 1 }
+        { print }' "$input_table" > "$tmp/input-unreachable-port.ids"
+      if [ "$_jp_bad" = "$_jp" ]; then
+        ok=0; why libretro-input-unreachable-port "the first joypad row's port could not be moved off 0..3 ($_jp)"
+      else
+        self_control_run libretro-input-unreachable-port libretro-input-unreachable \
+          check_libretro_input "$tmp/input-unreachable-port.ids"
+        [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+      fi
+    else
+      ok=0; why libretro-input-unreachable-port 'the committed table carries no joypad row, so the port limb would change nothing'
+    fi
+    # limb 4: the first analog row's sign pair becomes 0:0, the pair no class test can reach.
+    _arow=$(awk '!/^#/ && NF && $2 ~ /^analog:/ { print $1; exit }' "$input_table")
+    _ap=$(awk '!/^#/ && NF && $2 ~ /^analog:/ { print $2; exit }' "$input_table")
+    if [ -n "$_arow" ] && [ -n "$_ap" ]; then
+      _ap_bad=$(printf '%s\n' "$_ap" | awk -F: 'BEGIN { OFS = ":" } { $4 = "0"; $5 = "0"; print }')
+      awk -v row="$_arow" -v bad="$_ap_bad" '
+        !NF || /^#/ { print; next }
+        $1 == row && !done { $2 = bad; done = 1 }
+        { print }' "$input_table" > "$tmp/input-unreachable-zero.ids"
+      if [ "$_ap_bad" = "$_ap" ]; then
+        ok=0; why libretro-input-unreachable-zero "the first analog row already has both signs 0 ($_ap)"
+      else
+        self_control_run libretro-input-unreachable-zero libretro-input-unreachable \
+          check_libretro_input "$tmp/input-unreachable-zero.ids"
+        [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+      fi
+    else
+      ok=0; why libretro-input-unreachable-zero 'the committed table carries no analog row, so the sign limb would change nothing'
+    fi
+    # limb 5: one data row listed twice.
+    awk '!NF || /^#/ { print; next } !seen++ { first = $0 } { print } END { if (first != "") print first }' \
+      "$input_table" > "$tmp/input-duplicate.ids"
+    self_control_run libretro-input-duplicate libretro-input-duplicate \
+      check_libretro_input "$tmp/input-duplicate.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+    [ "$ok" -eq 1 ] || cat "$tmp/input-gap.why" >> "$tmp/why"
+  fi
+fi
+result runner-process.judge.libretro-input-gap
+
+# ---- The named refusal matrix (plan 32-01, FE-02, W25, W19, I7) ---------------------------------------------
+# Two mechanisms refuse a content path and they are kept apart on purpose (32-CONTEXT.md). The probe's FIFO limb
+# above is the ARTIFACT-LEVEL statement: the dlopened module refuses before anything opens, under a second. The
+# matrix below is the SOURCE-LEVEL statement of each of FE-02's six classes, with the number of calls each case
+# actually interposed. Counting through dlopen would print intercepted=0 for every case - a dlopened object binds
+# fopen/stat to libc or libSystem - so the matrix is a SEPARATELY LINKED binary that INCLUDES the adapter.
+#
+# The scratch trees, prepared once and shared by the accept limb and its stand-ins: a system directory holding the
+# project's own boot stub as exec.bin and NO grom.bin (so the module's zero-GROM substitution is the branch taken
+# and the absent-firmware path is not what is under test), and a scratch directory the binary plants fixtures in.
+refusal_sys="$tmp/libretro-refusal-matrix-sys"
+refusal_scratch="$tmp/libretro-refusal-matrix-scratch"
+refusal_pin="$root/data/expected/libretro-refusals.ids"
+refusal_check="$root/tools/check/libretro-refusals.sh"
+# The ONE reason table (CR-01): the pin names an `IVS_REASON_*` NAME and the comparator resolves the number a case
+# prints through this file. Declared here, before the matrix cases, because the comparator takes it as its third
+# argument and the state case below reads the same file - one path, never two copies of it.
+api_reasons="$root/data/expected/api-reasons.ids"
+refusals_ready=0
+refusals_prepare() {
+  if [ "$refusals_ready" -eq 1 ]; then return 0; fi
+  if ! mkdir -p "$refusal_sys" "$refusal_scratch"; then return 1; fi
+  if ! cp "$images/boot-stub-2.exec" "$refusal_sys/exec.bin"; then return 1; fi
+  if [ -e "$refusal_sys/grom.bin" ]; then return 1; fi
+  refusals_ready=1
+  return 0
+}
+
+# check_refusals <pin> <run output>: the ONE comparison, run through the same script the plan's own verify runs, so
+# the accept limb, the stand-ins and the plan's check are one code path and a stand-in is never a re-statement of
+# the comparison it falsifies. 0 when both programs accepted, otherwise one `why <token> <text>` line per
+# `-- FAIL <token>: <text>` either of them printed. The binary's own findings come FIRST and are read from the run
+# output, because the binary refuses ITSELF when a case intercepted nothing (`libretro-refusals-nothing`); the
+# comparator skips the count comparison for such a limb, so `--misplant` yields exactly one token and not two (WR-02).
+refusal_pass=
+check_refusals() {
+  _cr_rc=0
+  if [ ! -f "$2" ]; then
+    why libretro-refusals-missing "no matrix run output at $2"
+    return 1
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-refusals-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+    _cr_rc=1
+  done < "$2"
+  _cr_out="$tmp/runs/libretro-refusals-check.out"
+  if ! sh "$refusal_check" "$1" "$2" "$api_reasons" > "$_cr_out" 2>&1; then
+    while IFS= read -r _l; do
+      _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-refusals-[a-z-]*\):.*/\1/p')
+      [ -n "$_t" ] || continue
+      why "$_t" "${_l#-- FAIL }"
+      _cr_rc=1
+    done < "$_cr_out"
+  fi
+  [ "$_cr_rc" -eq 0 ] || return 1
+  refusal_pass=$(grep -x -E -- '-- libretro-refusals named=[0-9]+/[0-9]+ limbs=[0-9]+ intercepted=[0-9]+' "$_cr_out" | head -n 1)
+  [ -n "$refusal_pass" ] || { why libretro-refusals-missing 'the comparator printed no pass line'; return 1; }
+  return 0
+}
+
+# runner-process.libretro.refusal-matrix (plan 32-01, FE-02, W25, W19, T-32-02): each of FE-02's six classes is
+# refused BY NAME, and each case prints the number of calls IT drew on its OWN planted path. The comparison lives in
+# tools/check/libretro-refusals.sh - one program, so the accept limb, the stand-ins and the plan's verify cannot
+# disagree. WHAT IS PRINTED, and where each figure comes from: `named` is how many of the pin's own distinct classes
+# produced a named refusal, its denominator is the pin's own class count, `limbs` is the pin's own data-row count and
+# `intercepted` is the sum of the per-case counts THE RUN produced - never a typed figure. A limb that intercepted
+# nothing fails in the binary (`libretro-refusals-nothing`), so a case that exercised no read cannot pass.
+: > "$tmp/why"
+ok=1
+refusal_matrix_token=
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-refusals 'the fifteenth argument (ivs_libretro_refusals) is missing: the matrix case cannot be run'
+elif [ ! -f "$images/boot-stub-2.exec" ]; then
+  ok=0; why libretro-refusals "no $images/boot-stub-2.exec: the scratch system directory cannot be prepared"
+elif [ ! -f "$refusal_pin" ]; then
+  ok=0; why libretro-refusals "no $refusal_pin"
+elif [ ! -f "$refusal_check" ]; then
+  ok=0; why libretro-refusals "no $refusal_check"
+elif [ ! -f "$api_reasons" ]; then
+  ok=0; why libretro-refusals "no $api_reasons: the reason column would be compared to nothing"
+elif ! refusals_prepare; then
+  ok=0; why libretro-refusals 'the scratch system or scratch directory could not be prepared, or a grom.bin appeared in it'
+else
+  run_one "$tmp" libretro-refusals "$refusals_probe" "$refusal_sys" "$refusal_scratch"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-refusals 'the matrix binary was still running when the watchdog fired'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-refusals "exit $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-refusals.out" | head -n 1)"
+  elif ! check_refusals "$refusal_pin" "$tmp/runs/libretro-refusals.out"; then
+    ok=0
+  fi
+  if [ -z "$refusal_pass" ]; then ok=0; fi
+  if [ "$ok" -eq 1 ]; then refusal_matrix_token="# $refusal_pass"; fi
+fi
+result runner-process.libretro.refusal-matrix
+[ -z "$refusal_matrix_token" ] || printf '%s\n' "$refusal_matrix_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-refusal-matrix (plan 32-01, FE-02, W25, I7, W19, WR-02): the matrix's stand-ins,
+# each driven through the SAME comparator the accept limb ran, so a stand-in is never a re-statement of the
+# comparison it falsifies. They are separate limbs because they are separate mechanisms:
+#   1. `--misplant` - the adapter is handed a sibling path the matrix never counts, so the per-path count is 0 and the
+#      binary refuses ITSELF (`libretro-refusals-nothing`). That proves the count can be ZERO and that zero is
+#      refused - the falsifier W19 requires to be reachable in both directions, without which `intercepted=<n>` could
+#      only ever print a positive number.
+#   2. a scratch pin whose first `expected-calls` moved by one (`libretro-refusals-count`) - proves the COMPARISON is
+#      live, not merely that a number is printed.
+#   3. a scratch pin whose first expected TEXT is swapped with another row's (`libretro-refusals-text`) - proves the
+#      NAME is compared and not merely printed.
+#   4. a scratch pin in which the two expected REASON NAMES are swapped (`libretro-refusals-reason`) - Phase 32
+#      review CR-01. `truncated/short` and `wrong-signature/magic` share one expected TEXT on purpose, so the
+#      reason NAME is the only thing that tells them apart; swapping the names proves that comparison is live.
+#   5. a scratch copy of the ACCEPT RUN in which `wrong-signature/magic` reports the TRUNCATED number
+#      (`libretro-refusals-reason`) - CR-01's own near-miss: a run whose reason is TRUNCATED where the pin says
+#      MAGIC. The number is taken from this run's `truncated/short` line, never typed.
+#   6. a scratch copy of the ACCEPT RUN in which the absent case echoes the READ-ERROR case's own log line
+#      (`libretro-refusals-text`) - Phase 32 review CR-02. The absent sentence is a strict PREFIX of the read-error
+#      one, so the comparator's old substring check accepted this run; the two lines are the distinction the typed
+#      reader exists to make, and the replacement line is taken from this run's own bytes, never typed.
+# Each limb declares its COMPLETE finding-token set, so a rejection for a second, unrelated reason is
+# judge-wrong-reason (WR-02). Every limb refuses itself BY NAME when the fixture cannot support it (fewer than two
+# data rows, no two rows with different texts or reason names, no two distinct log lines), because a stand-in that
+# changed nothing would be judged on a comparison of nothing.
+: > "$tmp/why"
+ok=1
+refusal_judge_token=
+_rj_limbs=0
+_rj_nothing=0
+_rj_count=0
+_rj_text=0
+_rj_reason=0
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-refusals-nothing 'the fifteenth argument (ivs_libretro_refusals) is missing: the matrix stand-in cannot be run'
+elif [ ! -f "$refusal_pin" ]; then
+  ok=0; why libretro-refusals-nothing "no $refusal_pin"
+elif [ ! -f "$refusal_check" ]; then
+  ok=0; why libretro-refusals-nothing "no $refusal_check"
+elif [ ! -f "$api_reasons" ]; then
+  ok=0; why libretro-refusals-nothing "no $api_reasons: the reason limb would compare nothing"
+elif [ ! -f "$images/boot-stub-2.exec" ] || ! refusals_prepare; then
+  ok=0; why libretro-refusals-nothing 'the scratch trees for the matrix stand-in could not be prepared'
+elif [ ! -s "$tmp/runs/libretro-refusals.out" ]; then
+  # Limbs 2 and 3 read the ACCEPT run's own output, so without it they would compare nothing and the stand-ins would
+  # be judged on a vacuous comparison. Named, never skipped.
+  ok=0; why libretro-refusals-nothing 'the accept limb produced no matrix output, so the stand-ins would compare nothing'
+else
+  : > "$tmp/refusal-judge.why"
+  run_one "$tmp" libretro-refusals-misplant "$refusals_probe" "$refusal_sys" "$refusal_scratch" --misplant
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-refusals-nothing 'the --misplant limb did not return'
+  else
+    self_control_run libretro-refusals-nothing libretro-refusals-nothing \
+      check_refusals "$refusal_pin" "$tmp/runs/libretro-refusals-misplant.out"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1))
+      _rj_nothing=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+    fi
+  fi
+  # Limb 2: one `expected-calls` moved by one. The accept run's own output is reused - the SAME bytes the accept limb
+  # judged - so the only thing that changed is the pin. The mutation is derived from the committed row, never retyped.
+  _rj_rows=$(awk '!/^#/ && NF' "$refusal_pin" | grep -c .)
+  if [ "$_rj_rows" -lt 2 ]; then
+    ok=0
+    why libretro-refusals-count "the pin carries $_rj_rows data row(s), so moving one count would be indistinguishable from a whole-file change"
+  else
+    awk '!NF || /^#/ { print; next }
+         !done { $3 = $3 + 1; done = 1 }
+         { print }' "$refusal_pin" > "$tmp/refusal-pin-count.ids"
+    if cmp -s "$refusal_pin" "$tmp/refusal-pin-count.ids"; then
+      ok=0
+      why libretro-refusals-count 'the moved-count pin is byte-identical to the committed one, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-count libretro-refusals-count \
+        check_refusals "$tmp/refusal-pin-count.ids" "$tmp/runs/libretro-refusals.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_count=1
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  # Limb 3: the first expected TEXT swapped with another row's. Two rows whose texts DIFFER are required, because
+  # swapping two rows that carry the same sentence would change nothing - the vacuity guard the plan names.
+  _rj_swap=$(awk '!/^#/ && NF {
+                   text = $1; for (i = 5; i <= NF; i++) text = text " " $i
+                   if (n == 0) { first = text; firstrow = $0; n = 1; next }
+                   if (!done && text != first) { print firstrow; print $0; done = 1 }
+                 }' "$refusal_pin")
+  if [ -z "$_rj_swap" ]; then
+    ok=0
+    why libretro-refusals-text 'no two pin rows carry different expected texts, so swapping two would change nothing'
+  else
+    _rj_a=$(printf '%s\n' "$_rj_swap" | sed -n 1p)
+    _rj_b=$(printf '%s\n' "$_rj_swap" | sed -n 2p)
+    _rj_ta=$(printf '%s\n' "$_rj_a" | awk '{ for (i = 5; i <= NF; i++) printf "%s%s", (i > 5 ? " " : ""), $i }')
+    _rj_tb=$(printf '%s\n' "$_rj_b" | awk '{ for (i = 5; i <= NF; i++) printf "%s%s", (i > 5 ? " " : ""), $i }')
+    awk -v ra="$_rj_a" -v rb="$_rj_b" -v ta="$_rj_ta" -v tb="$_rj_tb" '
+      !NF || /^#/ { print; next }
+      $0 == ra { print $1 " " $2 " " $3 " " $4 " " tb; next }
+      $0 == rb { print $1 " " $2 " " $3 " " $4 " " ta; next }
+      { print }' "$refusal_pin" > "$tmp/refusal-pin-text.ids"
+    if cmp -s "$refusal_pin" "$tmp/refusal-pin-text.ids"; then
+      ok=0
+      why libretro-refusals-text 'the swapped-text pin is byte-identical to the committed one, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-text libretro-refusals-text \
+        check_refusals "$tmp/refusal-pin-text.ids" "$tmp/runs/libretro-refusals.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_text=1
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  # Limb 4 (Phase 32 review CR-01): the two expected REASON NAMES swapped. Two rows whose reason names DIFFER are
+  # required, because swapping two rows that carry the same name (or two `-` rows) would change nothing. Both the
+  # `-` rows and the named rows are compared, so the swap is taken between two NAMED rows - the pair the shared
+  # text makes indistinguishable. Declared set exactly libretro-refusals-reason.
+  _rj_rswap=$(awk '!/^#/ && NF && $4 != "-" {
+                    if (n == 0) { first = $4; firstrow = $0; n = 1; next }
+                    if (!done && $4 != first) { print firstrow; print $0; done = 1 }
+                  }' "$refusal_pin")
+  if [ -z "$_rj_rswap" ]; then
+    ok=0
+    why libretro-refusals-reason 'fewer than two pin rows carry different expected reason names, so swapping two would change nothing'
+  else
+    _rj_ra=$(printf '%s\n' "$_rj_rswap" | sed -n 1p)
+    _rj_rb=$(printf '%s\n' "$_rj_rswap" | sed -n 2p)
+    _rj_na=$(printf '%s\n' "$_rj_ra" | awk '{ print $4 }')
+    _rj_nb=$(printf '%s\n' "$_rj_rb" | awk '{ print $4 }')
+    awk -v ra="$_rj_ra" -v rb="$_rj_rb" -v na="$_rj_na" -v nb="$_rj_nb" '
+      !NF || /^#/ { print; next }
+      $0 == ra { $4 = nb; print; next }
+      $0 == rb { $4 = na; print; next }
+      { print }' "$refusal_pin" > "$tmp/refusal-pin-reason.ids"
+    if cmp -s "$refusal_pin" "$tmp/refusal-pin-reason.ids"; then
+      ok=0
+      why libretro-refusals-reason 'the swapped-reason pin is byte-identical to the committed one, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-reason libretro-refusals-reason \
+        check_refusals "$tmp/refusal-pin-reason.ids" "$tmp/runs/libretro-refusals.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_reason=$((_rj_reason + 1))
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  # Limb 5 (Phase 32 review CR-01): the `wrong-signature/magic` case line's `reason=` replaced by the number the
+  # `truncated/short` case printed, both read out of this run. This is the near-miss the review names - a run whose
+  # reason is TRUNCATED where the pin says MAGIC - and the old comparator printed `named=6/6 limbs=7 intercepted=20`
+  # on exactly this run. Declared set exactly libretro-refusals-reason.
+  _rj_trunc_reason=$(awk '$3 == "case=truncated/short" {
+                            for (i = 1; i <= NF; i++) if (index($i, "reason=") == 1) { print substr($i, 8); exit }
+                          }' "$tmp/runs/libretro-refusals.out")
+  _rj_magic_reason=$(awk '$3 == "case=wrong-signature/magic" {
+                            for (i = 1; i <= NF; i++) if (index($i, "reason=") == 1) { print substr($i, 8); exit }
+                          }' "$tmp/runs/libretro-refusals.out")
+  if [ -z "$_rj_trunc_reason" ] || [ "$_rj_trunc_reason" = "-" ] || [ "$_rj_trunc_reason" = "$_rj_magic_reason" ]; then
+    ok=0
+    why libretro-refusals-reason 'the run carries no truncated reason distinct from the wrong-signature one, so the near-miss limb would change nothing'
+  else
+    awk -v k="case=wrong-signature/magic" -v r="$_rj_trunc_reason" '
+      /^-- libretro-refusals case=/ && $3 == k && !done { sub(/reason=[^ ]*$/, "reason=" r); done = 1 }
+      { print }' "$tmp/runs/libretro-refusals.out" > "$tmp/refusal-run-magic-truncated.out"
+    if cmp -s "$tmp/runs/libretro-refusals.out" "$tmp/refusal-run-magic-truncated.out"; then
+      ok=0
+      why libretro-refusals-reason 'the wrong-signature-reports-TRUNCATED run is byte-identical to the accept run, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-reason libretro-refusals-reason \
+        check_refusals "$refusal_pin" "$tmp/refusal-run-magic-truncated.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_reason=$((_rj_reason + 1))
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  # Limb 6 (Phase 32 review CR-02): the absent case's `LOG:` line replaced by the read-error case's OWN line, both
+  # taken from this run's own bytes. The absent expectation is a strict PREFIX of the read-error sentence, so the
+  # comparator's old `grep -F` accepted this run; a WHOLE-LINE comparison refuses it. Declared set exactly
+  # libretro-refusals-text.
+  _rj_io_line=$(awk '/^-- libretro-refusals case=read-error\/io / { want = 1; next }
+                     want && /^LOG: / { print; exit }' "$tmp/runs/libretro-refusals.out")
+  _rj_absent_line=$(awk '/^-- libretro-refusals case=absent\/absent / { want = 1; next }
+                         want && /^LOG: / { print; exit }' "$tmp/runs/libretro-refusals.out")
+  if [ -z "$_rj_io_line" ] || [ "$_rj_io_line" = "$_rj_absent_line" ]; then
+    ok=0
+    why libretro-refusals-text 'the run carries no read-error log line distinct from the absent one, so the prefix limb would change nothing'
+  else
+    awk -v io="$_rj_io_line" '
+      /^-- libretro-refusals case=/ { on = ($3 == "case=absent/absent") ? 1 : 0; print; next }
+      on && /^LOG: / { print io; on = 0; next }
+      { print }' "$tmp/runs/libretro-refusals.out" > "$tmp/refusal-run-absent-io.out"
+    if cmp -s "$tmp/runs/libretro-refusals.out" "$tmp/refusal-run-absent-io.out"; then
+      ok=0
+      why libretro-refusals-text 'the absent-echoes-the-read-error run is byte-identical to the accept run, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-text libretro-refusals-text \
+        check_refusals "$refusal_pin" "$tmp/refusal-run-absent-io.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_text=$((_rj_text + 1))
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  if [ "$ok" -ne 1 ]; then cat "$tmp/refusal-judge.why" >> "$tmp/why"; fi
+  if [ "$ok" -eq 1 ]; then
+    refusal_judge_token="# -- libretro-refusals-judge limbs=$_rj_limbs nothing=$_rj_nothing count=$_rj_count text=$_rj_text reason=$_rj_reason"
+  fi
+fi
+result runner-process.judge.libretro-refusal-matrix
+[ -z "$refusal_judge_token" ] || printf '%s\n' "$refusal_judge_token" >> "$tmp/results"
+
+# ---- The fake frontend's three modes (plan 32-01, FE-02, T-32-04) -------------------------------------------
+# The SAME dlopen probe extended with `--mode av|input|state`, default `frame`, so today's invocation and
+# --refuse-format stay byte-identical and no second binary splits the artifact evidence. It still links no core
+# library and includes only host/libretro/ivs_libretro.h for the module's ABI; the one core TU it compiles is
+# core/src/common/ivs_sha256.c, for the reseal the state mode needs (stated in the probe's header and in
+# tests/CMakeLists.txt, not absorbed).
+#
+# `ivsn-literals.ids` is the ORACLE that predates every serializer in this tree, so anchoring the snapshot's length,
+# prefix, parameter digest and INPUT frame against it is what makes each offset here an observation. The state mode's
+# six extra facts live in `libretro-state.ids` because ivsn-literals.ids is frozen (W9/I9) and because a second copy of
+# a number it already holds is a number that can disagree.
+ivsn_literals="$root/data/expected/ivsn-literals.ids"
+state_ids="$root/data/expected/libretro-state.ids"
+# `api_reasons` is declared with the refusal-matrix paths above: the state case resolves its two printed reasons
+# through the same table the refusal comparator uses, and one declaration is one path.
+modes_sys="$tmp/libretro-modes-sys"
+modes_ready=0
+modes_prepare() {
+  if [ "$modes_ready" -eq 1 ]; then return 0; fi
+  if ! mkdir -p "$modes_sys"; then return 1; fi
+  if ! cp "$images/boot-stub-2.exec" "$modes_sys/exec.bin"; then return 1; fi
+  if [ -e "$modes_sys/grom.bin" ]; then return 1; fi
+  modes_ready=1
+  return 0
+}
+
+# pos_num <value>: 0 when the value is a finite, STRICTLY POSITIVE decimal. fps and sample rate have no second reader
+# in this tree, so the case can only require that the number the module filled is a usable one - a nan, an inf, a
+# zero or a negative would all be refused here, and docs/libretro.md's unmeasured list names the gap.
+pos_num() {
+  awk -v v="$1" 'BEGIN { if (v ~ /^[0-9]+(\.[0-9]+)?$/ && v + 0 > 0) exit 0; exit 1 }'
+}
+
+# runner-process.libretro.av-info (plan 32-01, FE-02, T-32-04): the geometry the MODULE answers, against the RUNNER's
+# own observation of the same profile. `video.geometry` in demo-lamp-tone-pass.report is a real report key printed by
+# runner/report.c, so this is two programs agreeing and not a pin compared to itself; a new ids row would have been a
+# second copy of a number.
+# The swapped-line limb drives the SAME comparison the accept limb ran - the report path is an ARGUMENT - so it costs no
+# second spawn and a stand-in is never a re-statement of the comparison it falsifies. The moved figure is derived from
+# the real report's own geometry, never typed.
+_av_base=
+compare_av() {
+  _cav_expect=$(awk '$1 == "video.geometry" { print $2; exit }' "$1")
+  if [ -z "$_cav_expect" ]; then
+    why libretro-av "no video.geometry row in $1"
+    return 1
+  fi
+  if [ "$_av_base" != "$_cav_expect" ]; then
+    why libretro-av "base=$_av_base runner=$_cav_expect"
+    return 1
+  fi
+  return 0
+}
+: > "$tmp/why"
+ok=1
+av_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-av 'the thirteenth argument (ivs_libretro_probe) is missing: the av case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-av 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to ask'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-av "no $images/lamp-tone.ivsc: the av case has no content"
+elif [ -z "$rep_dir" ]; then
+  ok=0; why libretro-av 'IVS_TEST_OUT_DIR is not set, so the runner report the geometry is compared to does not exist'
+elif [ ! -f "$rep_dir/demo-lamp-tone-pass.report" ]; then
+  ok=0; why libretro-av "no $rep_dir/demo-lamp-tone-pass.report: there is no runner observation to compare against"
+elif ! modes_prepare; then
+  ok=0; why libretro-av 'the scratch system directory could not be prepared'
+else
+  _avrep="$rep_dir/demo-lamp-tone-pass.report"
+  run_one "$tmp" libretro-av "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" --mode av
+  _avf="$tmp/runs/libretro-av.out"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-av "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_avf" | head -n 1)"
+  else
+    _av_base=$(sed -n 's/^-- libretro-av base=\([0-9][0-9]*x[0-9][0-9]*\) max=[^ ]* aspect=[^ ]* fps=.*$/\1/p' "$_avf" | head -n 1)
+    _av_fps=$(sed -n 's/^-- libretro-av .* fps=\([^ ]*\) rate=[^ ]*$/\1/p' "$_avf" | head -n 1)
+    _av_rate=$(sed -n 's/^-- libretro-av .* rate=\([^ ]*\)$/\1/p' "$_avf" | head -n 1)
+    if [ -z "$_av_base" ]; then
+      ok=0; why libretro-av 'the probe printed no -- libretro-av line, so nothing was measured'
+    elif ! compare_av "$_avrep"; then
+      ok=0
+    elif ! pos_num "$_av_fps"; then
+      ok=0; why libretro-av "fps='$_av_fps' is not a finite, strictly positive number (docs/libretro.md names it unmeasured)"
+    elif ! pos_num "$_av_rate"; then
+      ok=0; why libretro-av "rate='$_av_rate' is not a finite, strictly positive number (docs/libretro.md names it unmeasured)"
+    fi
+    # Limb: a scratch report whose geometry moved by one. The comparison must REFUSE it, for exactly its own token.
+    _av_geo=$(awk '$1 == "video.geometry" { print $2; exit }' "$_avrep")
+    _av_w=${_av_geo%x*}
+    _av_h=${_av_geo#*x}
+    if [ -z "$_av_geo" ] || [ -z "$_av_w" ] || [ -z "$_av_h" ]; then
+      ok=0; why libretro-av "the report's video.geometry ('$_av_geo') is not a <w>x<h> figure, so the limb would move nothing"
+    else
+      sed "s/^video[.]geometry .*/video.geometry $((_av_w + 1))x${_av_h}/" "$_avrep" > "$tmp/av-moved.report"
+      if cmp -s "$_avrep" "$tmp/av-moved.report"; then
+        ok=0; why libretro-av 'the moved report is byte-identical to the real one, so the limb would compare nothing'
+      else
+        : > "$tmp/av-limb.why"
+        whytarget="$tmp/av-limb.why"
+        if compare_av "$tmp/av-moved.report"; then
+          ok=0; why libretro-av 'the report whose video.geometry moved by one was ACCEPTED, so equal=1 would prove nothing'
+        else
+          _avt=$(sed -n 's/^\([a-z0-9-]*\):.*/\1/p' "$tmp/av-limb.why" | sort -u)
+          if [ "$_avt" = libretro-av ]; then
+            _av_negative=1
+          else
+            ok=0
+            why libretro-av "the moved report was refused for the wrong reason: $(cat "$tmp/av-limb.why")"
+          fi
+        fi
+        whytarget=
+      fi
+    fi
+    if [ -n "$_av_base" ] && [ -n "${_av_negative:-}" ]; then
+      av_token="# -- libretro-av base=$_av_base runner=$_av_geo equal=1 fps=$_av_fps rate=$_av_rate negative=1"
+    fi
+  fi
+fi
+[ "$ok" -eq 1 ] || av_token=
+result runner-process.libretro.av-info
+[ -z "$av_token" ] || printf '%s\n' "$av_token" >> "$tmp/results"
+
+# runner-process.libretro.input-drive (plan 32-01, FE-02, T-32-04): all 31 rows driven THROUGH the module, comparing
+# obs.input.words and nothing else. The probe's own control row proves the comparison can be zero (the rest of the
+# 79-byte INPUT section and every other section move on every frame, so a whole-section comparison never could be), and
+# the case's second limb proves a row that presses an id no row uses does NOT move - so `moved=31` is a measurement and
+# not a token that can only print its own maximum. `rows` must equal BOTH the table's data-row count and
+# input-bits.ids's own count, two readers of two committed files.
+: > "$tmp/why"
+ok=1
+input_drive_token=
+_id_negative=0
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-input-drive 'the thirteenth argument (ivs_libretro_probe) is missing: the input case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-input-drive 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-input-drive "no $images/lamp-tone.ivsc: the input case has no content"
+elif [ ! -f "$input_table" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-input-drive 'the input table, the bit inventory or the ivsn literals is missing'
+elif ! modes_prepare; then
+  ok=0; why libretro-input-drive 'the scratch system directory could not be prepared'
+else
+  _it_rows=$(awk '!/^#/ && NF' "$input_table" | grep -c .)
+  _it_bits=$(awk '!/^#/ && NF' "$input_bits" | grep -c .)
+  _it_total=$(awk '$1 == "total-bytes" { print $2; exit }' "$ivsn_literals")
+  run_one "$tmp" libretro-input-drive "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode input --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+  _idf="$tmp/runs/libretro-input-drive.out"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-input-drive "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_idf" | head -n 1)"
+  else
+    _id_rows=$(sed -n 's/^-- libretro-input-drive rows=\([0-9][0-9]*\) moved=[0-9][0-9]* bytes=[0-9][0-9]* control=[0-9][0-9]*$/\1/p' "$_idf" | head -n 1)
+    _id_moved=$(sed -n 's/^-- libretro-input-drive rows=[0-9][0-9]* moved=\([0-9][0-9]*\) bytes=[0-9][0-9]* control=[0-9][0-9]*$/\1/p' "$_idf" | head -n 1)
+    _id_bytes=$(sed -n 's/^-- libretro-input-drive rows=[0-9][0-9]* moved=[0-9][0-9]* bytes=\([0-9][0-9]*\) control=[0-9][0-9]*$/\1/p' "$_idf" | head -n 1)
+    _id_ctl=$(sed -n 's/^-- libretro-input-drive rows=[0-9][0-9]* moved=[0-9][0-9]* bytes=[0-9][0-9]* control=\([0-9][0-9]*\)$/\1/p' "$_idf" | head -n 1)
+    if [ -z "$_id_rows" ]; then
+      ok=0; why libretro-input-drive 'the probe printed no -- libretro-input-drive line, so nothing was pressed'
+    elif [ "$_id_rows" -ne "$_it_rows" ] || [ "$_id_rows" -ne "$_it_bits" ]; then
+      ok=0
+      why libretro-input-drive "the probe drove $_id_rows rows, the table names $_it_rows and input-bits.ids names $_it_bits"
+    elif [ "$_id_moved" -ne "$_id_rows" ]; then
+      ok=0
+      why libretro-input-drive "only $_id_moved of $_id_rows rows reached obs.input.words: $(sed -n 's/^-- FAIL libretro-input-drive: //p' "$_idf" | head -n 1)"
+    elif [ -z "$_it_total" ] || [ "$_id_bytes" -ne "$_it_total" ]; then
+      ok=0
+      why libretro-input-drive "the snapshot is $_id_bytes bytes and ivsn-literals.ids states total-bytes $_it_total"
+    elif [ "$_id_ctl" != "0" ]; then
+      ok=0; why libretro-input-drive "the control row moved (control=$_id_ctl), so the comparison is not a measurement"
+    else
+      _id_negative=1
+    fi
+  fi
+  # Limb: the FIRST data row's button moved to the one joypad id NO row presses. That id is DERIVED - the sixteen names
+  # come from the header's own defines and the fifteen used ones from the table - never typed, and the probe must refuse
+  # the table with exactly `libretro-input-drive: row=<n> moved=0`.
+  sed -n 's/^#define IVS_RETRO_DEVICE_ID_JOYPAD_\([A-Z0-9_]*\) .*/\1/p' "$root/host/libretro/ivs_libretro.h" \
+    | sort > "$tmp/joypad-all.names"
+  awk '!/^#/ && NF && $2 ~ /^joypad:/ { n = split($2, f, ":"); print f[3] }' "$input_table" \
+    | sort -u > "$tmp/joypad-used.names"
+  comm -23 "$tmp/joypad-all.names" "$tmp/joypad-used.names" > "$tmp/joypad-unused.names"
+  _id_unused=$(head -n 1 "$tmp/joypad-unused.names")
+  _id_nunused=$(grep -c . "$tmp/joypad-unused.names")
+  _id_port=$(awk '!/^#/ && NF && $2 ~ /^joypad:/ { n = split($2, f, ":"); print f[2]; exit }' "$input_table")
+  if [ "$_id_nunused" -ne 1 ] || [ -z "$_id_unused" ] || [ -z "$_id_port" ]; then
+    ok=0
+    why libretro-input-drive "the table leaves $_id_nunused joypad ids unpressed, so the limb cannot name the one id no row uses"
+  else
+    awk -v bad="joypad:$_id_port:$_id_unused" '!NF || /^#/ { print; next } !done { $2 = bad; done = 1 } { print }' \
+      "$input_table" > "$tmp/input-down-table.ids"
+    if cmp -s "$input_table" "$tmp/input-down-table.ids"; then
+      ok=0; why libretro-input-drive 'the moved row is byte-identical to the committed one, so the limb would change nothing'
+    else
+      run_one "$tmp" libretro-input-drive-down "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+        --mode input --input-table "$tmp/input-down-table.ids" --ivsn-literals "$ivsn_literals"
+      _idl="$tmp/runs/libretro-input-drive-down.out"
+      if [ "$hung" -eq 1 ]; then
+        ok=0; why libretro-input-drive 'the moved-row limb did not return'
+      elif [ "$rc" -eq 0 ]; then
+        ok=0; why libretro-input-drive 'the probe accepted a table whose first row presses an id every row leaves alone'
+      else
+        _idt=$(grep -c -x -E -- '-- FAIL libretro-input-drive: row=[0-9]+ moved=0' "$_idl")
+        _idother=$(grep -c -- '^-- FAIL ' "$_idl")
+        if [ "$_idt" -ne 1 ] || [ "$_idother" -ne 1 ]; then
+          ok=0
+          why libretro-input-drive "the moved-row limb was refused for the wrong reason: $(sed -n 's/^-- FAIL //p' "$_idl" | head -n 1)"
+        else
+          _id_negative=2
+        fi
+      fi
+    fi
+  fi
+  if [ -n "${_id_rows:-}" ]; then
+    input_drive_token="# -- libretro-input-drive rows=$_id_rows moved=$_id_moved bytes=$_id_bytes negative=$_id_negative"
+  fi
+fi
+# A FAILING case must not print a passing token (Phase 32 review WR-03). The old guard kept the token whenever the
+# moved-row limb had fired, so a `not ok` case could still carry `# -- libretro-input-drive rows=31 moved=31 ...`,
+# and `ok=0` is reachable with the limb intact (the control row, or a rows/bytes count mismatch) - the one shape in
+# this phase that let a green token outlive a red result. The limb's own finding still reaches $tmp/why, and
+# rows=/moved=/bytes= are printed from the counters, so nothing is lost by requiring `ok`.
+[ "$ok" -eq 1 ] || input_drive_token=
+result runner-process.libretro.input-drive
+[ -z "$input_drive_token" ] || printf '%s\n' "$input_drive_token" >> "$tmp/results"
+
+# runner-process.libretro.state (plan 32-01, FE-02, T-32-04): the savestate round-trip, its determinism and the
+# cross-build refusal - with the LIVENESS clause the review round demanded. S1 != S2 across two runs and S1 == S1 are
+# required BEFORE any round-trip comparison, so a constant serializer cannot pass. The refusal is at the PARAMS DIGEST
+# (74) and not at the trailer (70): a raw flip trips the trailer check first, so the mode proves BOTH - the unresealed
+# flip must report 70 and the resealed one 74 - and this case resolves both printed numbers to
+# IVS_REASON_SNAP_PROFILE_PARAMS and IVS_REASON_SNAP_TRAILER through api-reasons.ids, so "exactly 70" is a checked fact
+# against the reason table and not a number typed anywhere. The token is spelled EXACTLY as the roadmap spells it, so
+# the phase exit line's `grep -x -F` matches byte for byte.
+: > "$tmp/why"
+ok=1
+state_token=
+state_detail_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-state 'the thirteenth argument (ivs_libretro_probe) is missing: the state case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-state 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-state "no $images/lamp-tone.ivsc: the state case has no content"
+elif [ ! -f "$state_ids" ] || [ ! -f "$ivsn_literals" ] || [ ! -f "$api_reasons" ] || [ ! -f "$input_table" ]; then
+  ok=0; why libretro-state 'libretro-state.ids, ivsn-literals.ids, api-reasons.ids or the input table is missing'
+elif ! modes_prepare; then
+  ok=0; why libretro-state 'the scratch system directory could not be prepared'
+else
+  # The input table is a REQUIRED argument of --mode state (Phase 32 review WR-04): the restored-controller limb
+  # presses the first `joypad:` row of it, so the button it holds is read from the table and never typed here.
+  run_one "$tmp" libretro-state "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode state --state-ids "$state_ids" --ivsn-literals "$ivsn_literals" --input-table "$input_table"
+  _stf="$tmp/runs/libretro-state.out"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-state "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_stf" | head -n 1)"
+  else
+    _st_frames=$(sed -n 's/^-- libretro-state-detail frames=\([0-9][0-9]*\) bytes=[0-9][0-9]* reason=.*$/\1/p' "$_stf" | head -n 1)
+    _st_bytes=$(sed -n 's/^-- libretro-state-detail frames=[0-9][0-9]* bytes=\([0-9][0-9]*\) reason=.*$/\1/p' "$_stf" | head -n 1)
+    _st_reason=$(sed -n 's/^-- libretro-state-detail .* reason=IVS_REASON_\([0-9][0-9]*\) unsealed=.*$/\1/p' "$_stf" | head -n 1)
+    _st_unsealed=$(sed -n 's/^-- libretro-state-detail .* unsealed=IVS_REASON_\([0-9][0-9]*\) liveness=.*$/\1/p' "$_stf" | head -n 1)
+    _st_live=$(sed -n 's/^-- libretro-state-detail .* liveness=\([0-9][0-9]*\) input=.*$/\1/p' "$_stf" | head -n 1)
+    _st_input=$(sed -n 's/^-- libretro-state-detail .* input=\([0-9][0-9]*\)$/\1/p' "$_stf" | head -n 1)
+    _st_total=$(awk '$1 == "total-bytes" { print $2; exit }' "$ivsn_literals")
+    _st_sealed_name=
+    _st_unsealed_name=
+    if [ -n "$_st_reason" ]; then
+      _st_sealed_name=$(awk -v n="$_st_reason" '$2 == n { print $1; exit }' "$api_reasons")
+    fi
+    if [ -n "$_st_unsealed" ]; then
+      _st_unsealed_name=$(awk -v n="$_st_unsealed" '$2 == n { print $1; exit }' "$api_reasons")
+    fi
+    if [ -z "$_st_frames" ]; then
+      ok=0; why libretro-state 'the probe printed no -- libretro-state-detail line, so nothing was proved'
+    elif [ "$_st_live" != "1" ]; then
+      ok=0; why libretro-state "liveness=$_st_live: a constant serializer would pass this case"
+    elif [ "$_st_input" != "1" ]; then
+      ok=0
+      why libretro-state "input=$_st_input: a button held across a state load was dropped, or the limb never pressed one (WR-04)"
+    elif [ -z "$_st_total" ] || [ "$_st_bytes" -ne "$_st_total" ]; then
+      ok=0; why libretro-state "the snapshot is $_st_bytes bytes and ivsn-literals.ids states total-bytes $_st_total"
+    elif [ "$_st_sealed_name" != "IVS_REASON_SNAP_PROFILE_PARAMS" ]; then
+      ok=0
+      why libretro-state "the resealed flip reported reason '$_st_reason', which api-reasons.ids names '${_st_sealed_name:-nothing}' and not IVS_REASON_SNAP_PROFILE_PARAMS"
+    elif [ "$_st_unsealed_name" != "IVS_REASON_SNAP_TRAILER" ]; then
+      ok=0
+      why libretro-state "the unresealed flip reported reason '$_st_unsealed' which api-reasons.ids names '${_st_unsealed_name:-nothing}' and not IVS_REASON_SNAP_TRAILER, so the reseal is not proved to be the mechanism"
+    else
+      state_token='# -- libretro-state roundtrip=1 determinism=1 cross-build=refused'
+      state_detail_token="# -- libretro-state-detail frames=$_st_frames bytes=$_st_bytes reason=IVS_REASON_$_st_reason unsealed=IVS_REASON_$_st_unsealed liveness=$_st_live input=$_st_input"
+    fi
+  fi
+fi
+result runner-process.libretro.state
+[ -z "$state_token" ] || printf '%s\n' "$state_token" >> "$tmp/results"
+[ -z "$state_detail_token" ] || printf '%s\n' "$state_detail_token" >> "$tmp/results"
+
+# ---- The metadata file and the cases view (plan 32-02, FE-02) -----------------------------------------------
+# runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7, T-32-07, T-32-08): the frontend-facing
+# metadata file, judged key by key. The .info is TRACKED, NEVER INSTALLED AND NEVER A RELEASE ASSET (I16): no
+# install rule names it, no pkg-install-files.ids row lists it and no release asset carries it, so nothing in
+# this case may make it a member. WHAT IS PRINTED, and where each figure comes from: `keys=<n>/<m>` is the
+# checker's OWN pair count - <m> is data/expected/libretro-info.ids's own data-row count and <n> the rows that
+# matched - so a pin that lost a row fails the pair instead of shrinking quietly. `unknown=0` is printed only
+# after the checker exited 0, which is the only way that token can be printed at all.
+# THREE READERS, so the run cannot agree with itself: `_iv` is the BUILT ARTIFACT's own answer, read out of the
+# frame case's probe output ($tmp/runs/libretro-frame.out) - same run, same program, no extra child; the pin's
+# `@version` cell is substituted from core/include/ivs/ivs.h; and the tracked file's cell is the third. The
+# checker compares all three.
+# C7's "core/info stems agree": the .info's stem is compared to the MODULE's own built filename, prefix and
+# suffix stripped, so the comparison is against the artifact and never against a typed string. The probe's
+# `name=<n>` is compared to the pin's `display_name` cell by ONE awk, and the pin is the only place a value
+# enters, so this case transcribes nothing.
+# A missing probe output, a missing line in it, a missing .info, pin or checker is `not ok` with that reason,
+# never a skip: the same rule the sixth, seventh and eighth arguments follow.
+info_file="$root/host/libretro/ivs_retro_libretro.info"
+info_ids="$root/data/expected/libretro-info.ids"
+info_header="$root/core/include/ivs/ivs.h"
+info_check="$root/tools/check/libretro-info.sh"
+info_sysinfo="$tmp/runs/libretro-frame.out"
+
+# check_info <info> <pin> <built-version>: the .info pin as a JUDGE, through the SAME checker the accept limb
+# ran. 0 when the checker accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` it
+# printed. The last checker output is left in $_cif_out so the accept limb can read the checker's own pair count
+# rather than recomputing it. The header is this tree's, never an argument, because @version must come from the
+# header the build reads.
+check_info() {
+  _cif_out="$tmp/runs/libretro-info-judge.out"
+  if ROOT="$root" sh "$info_check" "$1" "$2" "$info_header" "$3" > "$_cif_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-info-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_cif_out"
+  return 1
+}
+
+: > "$tmp/why"
+ok=1
+info_token=
+if [ -z "$module" ]; then
+  ok=0; why libretro-info 'the eleventh argument (ivs_retro_libretro) is missing: the .info stem cannot be compared to the artifact'
+elif [ ! -f "$info_file" ]; then
+  ok=0; why libretro-info "no $info_file"
+elif [ ! -f "$info_ids" ]; then
+  ok=0; why libretro-info "no $info_ids"
+elif [ ! -f "$info_check" ]; then
+  ok=0; why libretro-info "no $info_check"
+elif [ ! -f "$info_sysinfo" ]; then
+  ok=0
+  why libretro-info 'the frame case left no probe output, so the built artifact never answered its own version and the version cell would be compared to nothing'
+else
+  _in=$(sed -n 's/^-- libretro-system-info name=\([^ ]*\) version=.*$/\1/p' "$info_sysinfo" | head -n 1)
+  _iv=$(sed -n 's/^-- libretro-system-info name=[^ ]* version=\([^ ]*\)$/\1/p' "$info_sysinfo" | head -n 1)
+  _ist_mod=$(basename "$module")
+  _ist_mod=${_ist_mod%.*}
+  _ist_info=$(basename "$info_file")
+  _ist_info=${_ist_info%.info}
+  _ist_pin=$(awk '$1 == "display_name" { print $2; exit }' "$info_ids")
+  if [ -z "$_in" ] || [ -z "$_iv" ]; then
+    ok=0
+    why libretro-info 'the frame case printed no -- libretro-system-info line, so the built artifact never answered its own name and version'
+  elif [ -z "$_ist_pin" ]; then
+    ok=0
+    why libretro-info 'data/expected/libretro-info.ids carries no display_name row, so the artifact name would be compared to nothing'
+  elif [ "$_ist_mod" != "$_ist_info" ]; then
+    ok=0
+    why libretro-info "the .info stem '$_ist_info' does not equal the module's own OUTPUT_NAME '$_ist_mod' (C7)"
+  elif [ "$_in" != "$_ist_pin" ]; then
+    ok=0
+    why libretro-info "the module answers library_name '$_in' and the pin's display_name cell is '$_ist_pin'"
+  elif check_info "$info_file" "$info_ids" "$_iv"; then
+    _ipass=$(awk '$1 == "--" && $2 == "libretro-info" && $3 ~ /^keys=[0-9][0-9]*\/[0-9][0-9]*$/ && $4 == "unknown=0" { split($3, kv, "="); print kv[2]; exit }' "$_cif_out")
+    if [ -z "$_ipass" ]; then
+      ok=0; why libretro-info 'the checker exited 0 but printed no pass line, so its acceptance proves nothing'
+    else
+      info_token="# -- libretro-info keys=$_ipass unknown=0"
+    fi
+  else
+    ok=0
+  fi
+fi
+result runner-process.libretro.info
+[ -z "$info_token" ] || printf '%s\n' "$info_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-info (plan 32-02, FE-02, I7, W19, WR-02, T-32-08): the .info pin's stand-in,
+# with FOUR limbs, each driven through the SAME check_info the accept limb ran and each declaring its COMPLETE
+# finding-token set, so a rejection for a second, unrelated reason is judge-wrong-reason and a stand-in that
+# cannot fail is a finding rather than a pass. Every limb works on a scratch copy of the committed file, so the
+# contract the gate judges is never mutated, and every limb refuses ITSELF by name when its fixture would change
+# nothing (a scratch copy byte-identical to the committed file).
+#   limb 1 - one pin key's row DELETED; declared set exactly libretro-info-missing.
+#   limb 2 - one boolean key's value blanked (`key = ""`); declared set exactly libretro-info-blank (W23).
+#   limb 3 - one key the pin does NOT carry appended; declared set exactly libretro-info-unknown. The appended
+#            spelling is a literal this tree does not use, and the limb refuses itself if the pin happens to
+#            carry it, because then it would change nothing.
+#   limb 4 - one boolean key's value moved OUTSIDE its row's closed set; declared set exactly
+#            libretro-info-value. The chosen row is required to pin `true` or `false` in a `true|false` set, so
+#            the moved word is provably outside the set and the fixture is not a no-op.
+# Neither key is typed: both are read from the pin (the first data row, and the first `true|false` row whose
+# expected cell is a member), so this case cannot drift from the pin it judges.
+: > "$tmp/why"
+ok=1
+info_judge_token=
+_j_iv=$(sed -n 's/^-- libretro-system-info name=[^ ]* version=\([^ ]*\)$/\1/p' "$info_sysinfo" 2> /dev/null | head -n 1)
+_j_missing_key=$(awk '!/^#/ && NF { print $1; exit }' "$info_ids" 2> /dev/null)
+_j_bool_key=$(awk '!/^#/ && NF && $3 == "true|false" && ($2 == "true" || $2 == "false") { print $1; exit }' "$info_ids" 2> /dev/null)
+_j_unk_key=libretro_info_key_the_pin_does_not_carry
+if [ -z "$_j_iv" ]; then
+  ok=0; why libretro-info-missing 'the frame case printed no -- libretro-system-info line, so no limb can pass a built version to the checker'
+elif [ -z "$_j_missing_key" ] || [ -z "$_j_bool_key" ]; then
+  ok=0; why libretro-info-missing 'data/expected/libretro-info.ids carries no first row or no true|false row, so a limb would change nothing'
+elif ! awk -v k="$_j_unk_key" '!/^#/ && NF && $1 == k { f = 1 } END { exit f ? 1 : 0 }' "$info_ids"; then
+  ok=0; why libretro-info-unknown "the pin already carries $_j_unk_key, so appending it would change nothing"
+else
+  _j_limbs=0
+  _j_missing=0
+  _j_blank=0
+  _j_unknown=0
+  _j_value=0
+  cp "$tmp/why" "$tmp/info-judge.accept.why"
+  : > "$tmp/info-judge.limb.why"
+  # Limb 1: one pin key's row deleted.
+  awk -v k="$_j_missing_key" '
+    done == 0 {
+      l = $0; sub(/^[ \t]+/, "", l); p = index(l, "=")
+      if (p > 0) { kk = substr(l, 1, p - 1); gsub(/^[ \t]+/, "", kk); gsub(/[ \t]+$/, "", kk)
+        if (kk == k) { done = 1; next } }
+    }
+    { print }' "$info_file" > "$tmp/info-missing.info"
+  if cmp -s "$info_file" "$tmp/info-missing.info"; then
+    ok=0; why libretro-info-missing "deleting the row of '$_j_missing_key' changed nothing, so the limb would compare nothing"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-info-missing libretro-info-missing check_info "$tmp/info-missing.info" "$info_ids" "$_j_iv"
+    if [ "$_sc" = ok ]; then
+      _j_limbs=$((_j_limbs + 1)); _j_missing=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/info-judge.limb.why"
+    fi
+  fi
+  # Limb 2: one boolean key's value blanked. `key = ""` and `key =` are BOTH blank, and the row is found by its
+  # own `=` separator, never by a field split (W23).
+  awk -v k="$_j_bool_key" '
+    {
+      l = $0; sub(/^[ \t]+/, "", l); p = index(l, "=")
+      if (p > 0) { kk = substr(l, 1, p - 1); gsub(/^[ \t]+/, "", kk); gsub(/[ \t]+$/, "", kk)
+        if (kk == k) { print kk " = \"\""; next } }
+    }
+    { print }' "$info_file" > "$tmp/info-blank.info"
+  if cmp -s "$info_file" "$tmp/info-blank.info"; then
+    ok=0; why libretro-info-blank "blanking the value of '$_j_bool_key' changed nothing, so the limb would compare nothing"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-info-blank libretro-info-blank check_info "$tmp/info-blank.info" "$info_ids" "$_j_iv"
+    if [ "$_sc" = ok ]; then
+      _j_limbs=$((_j_limbs + 1)); _j_blank=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/info-judge.limb.why"
+    fi
+  fi
+  # Limb 3: a key the pin does not carry, appended.
+  awk -v k="$_j_unk_key" '{ print } END { print k " = \"true\"" }' "$info_file" > "$tmp/info-unknown.info"
+  if cmp -s "$info_file" "$tmp/info-unknown.info"; then
+    ok=0; why libretro-info-unknown 'appending the unknown key changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run libretro-info-unknown libretro-info-unknown check_info "$tmp/info-unknown.info" "$info_ids" "$_j_iv"
+    if [ "$_sc" = ok ]; then
+      _j_limbs=$((_j_limbs + 1)); _j_unknown=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/info-judge.limb.why"
+    fi
+  fi
+  # Limb 4: one boolean key's value moved outside its row's closed set.
+  awk -v k="$_j_bool_key" '
+    {
+      l = $0; sub(/^[ \t]+/, "", l); p = index(l, "=")
+      if (p > 0) { kk = substr(l, 1, p - 1); gsub(/^[ \t]+/, "", kk); gsub(/[ \t]+$/, "", kk)
+        if (kk == k) { print kk " = \"not-in-the-set\""; next } }
+    }
+    { print }' "$info_file" > "$tmp/info-value.info"
+  if cmp -s "$info_file" "$tmp/info-value.info"; then
+    ok=0; why libretro-info-value "moving the value of '$_j_bool_key' changed nothing, so the limb would compare nothing"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-info-value libretro-info-value check_info "$tmp/info-value.info" "$info_ids" "$_j_iv"
+    if [ "$_sc" = ok ]; then
+      _j_limbs=$((_j_limbs + 1)); _j_value=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/info-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/info-judge.accept.why" > "$tmp/why"
+  cat "$tmp/info-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    info_judge_token="# -- libretro-info-judge limbs=$_j_limbs missing=$_j_missing blank=$_j_blank unknown=$_j_unknown value=$_j_value"
+  fi
+fi
+result runner-process.judge.libretro-info
+[ -z "$info_judge_token" ] || printf '%s\n' "$info_judge_token" >> "$tmp/results"
+
+# runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
+# VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed
+# id RAN; it cannot see an id that ran `ok` and printed no exit token, because its parser skips `^#`. That is the
+# one failure this view adds, and it is what makes the phase exit line a measurement instead of a list.
+# THE DENOMINATOR is data/expected/tests/runner-process.ids's own count of `^runner-process[.]libretro[.]` ids MINUS
+# ONE: the printer, `runner-process.libretro.cases`, is excluded BY NAME through the single literal `$_self` below.
+# Judge ids do not match the pattern at all - `runner-process.judge.libretro-*` begins `runner-process.judge.` -
+# so they are outside the denominator by the REGEX and NOT by a second exception. There is exactly ONE exception;
+# a reader who believes there are two will add a third.
+# THE NUMERATOR is the results file's own count of counted ids whose `ok` result line is IMMEDIATELY FOLLOWED BY a
+# line beginning `# -- libretro`. It keeps the PREVIOUS line in a variable and never uses `getline`, and that is
+# not a style choice: `getline` CONSUMES the line it reads, so an id whose result line is followed by another
+# result line (exactly the token-less case this view exists to catch) is never visited, and the id that follows a
+# token-less one is dropped too. Measured on this tree's own TAP file, the `getline` form printed `numerator=0`
+# over a results-only extract and `3` over the whole file although four ids carried a token. A numerator that
+# reported the right verdict for the wrong reason, and the wrong count to a reader, is the defect avoided here.
+# BOTH SIDES ARE BUILT FROM THE SAME POPULATION: the printer is excluded from the RESULTS side by the same single
+# literal, not only from the ids-file side. Measured with the printer on one side only, a set comparison reports
+# `> runner-process.libretro.cases` and differs; excluding it on both sides, the sets are equal.
+# THE TOKEN IS PART OF EVERY COUNTED CASE'S CONTRACT AND NOT DECORATION: adding a token is what makes this view
+# pass, and removing one later turns the phase red for a reason that is not a defect. The two negative limbs below
+# are this view's own proof that it can fail - one scratch copy of the results with a counted id's token line(s)
+# deleted must be refused by EXACTLY libretro-cases-token, and one with a counted id removed entirely by EXACTLY
+# libretro-cases-missing. Only when both fired does the case print its token; if either near-miss passed, the case
+# is `not ok` with libretro-cases-vacuous and prints NO token, so a vacuous comparison cannot pass the plan's
+# verify by printing nothing.
+# The figures come from a run THIS case is part of - the results file the suite is writing - never from a
+# build/gate/*/runner-process.txt a previous task left behind.
+: > "$tmp/why"
+ok=1
+cases_token=
+_self=runner-process.libretro.cases
+_cases_ids="$root/data/expected/tests/runner-process.ids"
+
+# cases_view <results> <pair-out> <findings-out>: 0 when every counted id in the ids file produced an `ok` result
+# followed by a token and nothing else differs, 1 otherwise (with one `<token>: <detail>` line per finding in
+# <findings-out>, and `<numerator> <denominator>` in <pair-out>). The ids file is read first (FNR == NR) so the
+# two populations are built in ONE program from two named files.
+cases_view() {
+  : > "$3"
+  awk -v self="$_self" -v numf="$2" -v failf="$3" '
+    FNR == NR {
+      if ($0 !~ /^#/ && NF > 0 && $1 ~ /^runner-process[.]libretro[.]/ && $1 != self) want[$1] = 1
+      next
+    }
+    {
+      if (prev ~ /^ok [0-9]+ runner-process[.]libretro[.]/ && $0 ~ /^# -- libretro/) {
+        id = prev; sub(/^ok [0-9]+ /, "", id)
+        if (id != self) tok[id] = 1
+      }
+      if ($0 ~ /^ok [0-9]+ runner-process[.]libretro[.]/) {
+        id = $0; sub(/^ok [0-9]+ /, "", id)
+        if (id != self) seen[id] = 1
+      }
+      prev = $0
+    }
+    END {
+      n = 0
+      for (id in seen) if (id in tok) n++
+      for (id in seen) if (!(id in tok)) print "libretro-cases-token: " id > failf
+      for (id in want) if (!(id in seen)) print "libretro-cases-missing: " id > failf
+      for (id in seen) if (!(id in want)) print "libretro-cases-extra: " id > failf
+      nd = 0; for (id in want) nd++
+      printf "%d %d\n", n, nd > numf
+      close(numf); close(failf)
+    }
+  ' "$_cases_ids" "$1"
+  if [ -s "$3" ]; then
+    while IFS= read -r _l; do why "${_l%%:*}" "${_l#*: }"; done < "$3"
+    return 1
+  fi
+  return 0
+}
+
+if [ ! -f "$_cases_ids" ]; then
+  ok=0; why libretro-cases-missing "no $_cases_ids"
+else
+  cases_view "$tmp/results" "$tmp/cases.pair" "$tmp/cases.bad" || ok=0
+  read -r _cn _cd < "$tmp/cases.pair"
+  if [ -z "${_cd:-}" ] || [ "$_cd" -lt 1 ]; then
+    ok=0; why libretro-cases-missing "the ids file names no counted id, so the denominator is zero and the view compares nothing"
+  fi
+  # The two negative limbs, on SCRATCH copies of the results - never on the results itself. The id they operate on
+  # is the first counted id the ids file names, so it is derived and never typed.
+  _neg_id=$(awk -v self="$_self" '!/^#/ && NF && $1 ~ /^runner-process[.]libretro[.]/ && $1 != self { print $1; exit }' "$_cases_ids")
+  _neg=0
+  cp "$tmp/why" "$tmp/cases.accept.why" 2> /dev/null || : > "$tmp/cases.accept.why"
+  : > "$tmp/cases.limb.why"
+  if [ -z "$_neg_id" ]; then
+    ok=0; why libretro-cases-vacuous 'the ids file names no counted id, so neither negative limb can be built'
+  else
+    # Limb 1: the contiguous run of `# -- libretro` lines immediately after that id's `ok` result is dropped, so the
+    # id is counted and token-less. No `getline`, so no line is consumed and the rest of the stream is intact.
+    awk -v id="$_neg_id" '
+      {
+        if (skipping && $0 ~ /^# -- libretro/) next
+        skipping = 0
+        print
+        if ($0 ~ /^ok [0-9]+ /) { p = $0; sub(/^ok [0-9]+ /, "", p); if (p == id) skipping = 1 }
+      }' "$tmp/results" > "$tmp/cases-neg-token.res"
+    : > "$tmp/why"
+    self_control_run libretro-cases-token libretro-cases-token cases_view "$tmp/cases-neg-token.res" "$tmp/cases-neg-token.pair" "$tmp/cases-neg-token.bad"
+    if [ "$_sc" = ok ]; then
+      _neg=$((_neg + 1))
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/cases.limb.why"
+    fi
+    # Limb 2: that id's `ok` result AND its token lines are dropped, so the id is in the file and not in the results.
+    awk -v id="$_neg_id" '
+      {
+        if ($0 ~ /^ok [0-9]+ /) { p = $0; sub(/^ok [0-9]+ /, "", p); if (p == id) { skipping = 1; next } }
+        if (skipping && $0 ~ /^# -- libretro/) next
+        skipping = 0
+        print
+      }' "$tmp/results" > "$tmp/cases-neg-missing.res"
+    : > "$tmp/why"
+    self_control_run libretro-cases-missing libretro-cases-missing cases_view "$tmp/cases-neg-missing.res" "$tmp/cases-neg-missing.pair" "$tmp/cases-neg-missing.bad"
+    if [ "$_sc" = ok ]; then
+      _neg=$((_neg + 1))
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/cases.limb.why"
+    fi
+  fi
+  cat "$tmp/cases.accept.why" > "$tmp/why"
+  cat "$tmp/cases.limb.why" >> "$tmp/why"
+  if [ "$_neg" -ne 2 ]; then
+    ok=0
+    why libretro-cases-vacuous "only $_neg of the view's two near-misses fired, so a vacuous comparison would have passed"
+  fi
+  if [ "$ok" -eq 1 ]; then
+    cases_token="# -- libretro-cases=$_cn/$_cd negative=$_neg"
+  fi
+fi
+result runner-process.libretro.cases
+[ -z "$cases_token" ] || printf '%s\n' "$cases_token" >> "$tmp/results"
+
 self_control exit-mismatch exit-code \
   check_scenario "$fakes/exit-mismatch.sh" fake-exit guest-assert-mismatch 10 guest-fail -
 self_control no-report-end report-end \

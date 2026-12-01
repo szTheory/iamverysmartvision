@@ -15,5 +15,173 @@
 # were recomputed from the registry itself after the append
 # (`awk '!/^#/ && NF {n++; x[$1]=1} END {for (y in x) ng++; print ng, n}' data/expected/important-gates.ids`),
 # not incremented by hand, and the eleven toy registries and their counts move in the same commit.
-gates 162
-lines 439
+# Plan 25-01 (TOOL-12, A7): three rows under two new gate names (`profile-vocab`, `profile-dependents`) move
+# `gates` 162 -> 164 and `lines` 439 -> 442, recomputed from the registry after the append with the command
+# above, never incremented by hand. The eleven toy registries and the ten toy count files move in the same
+# commit, each recomputed from its own tree.
+# Plan 25-02 (TOOL-12, W22): one `profile-discharge` row moves `gates` 164 -> 165 and `lines` 442 -> 443,
+# recomputed from the registry after the append
+# (`awk '!/^#/ && NF {n++; x[$1]=1} END {for (y in x) ng++; print ng, n}' data/expected/important-gates.ids`),
+# never incremented by hand. The row has to land before this plan's own verify: two of the 21 discharge rows
+# point at it, so `discharge-resolved=11/11` is unsatisfiable without it. No toy registry moves: the toy row
+# already covers TOOL-12.
+# Plan 25-03 (TOOL-12, W21/F-12): two `mutant` rows under the EXISTING `source-ledger-rights` gate name move
+# `lines` 443 -> 445 and leave `gates` at 165 -- no new name, so no new gate. Both numbers were recomputed
+# from the registry after the append with the checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry or toy count file moves: the toy row already covers TOOL-12, and the toy tree carries no
+# sources-selftests.ids to resolve a mutant id against -- adding one would be a new toy inventory, refused.
+# Plan 25-04 (TOOL-12, the 25-REVIEW-FIX.md accepted-gap follow-up): one `mutant` row under the EXISTING
+# `profile-dependents` gate name moves `lines` 445 -> 446 and leaves `gates` at 165 -- no new name, so no new
+# gate. Both numbers were recomputed from the registry after the append, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The row registers the new inventory data/expected/profile-selftests.ids, which steps/important-gates.sh
+# now reads as a seventh `mutant` source. No toy registry and no toy count file moves: the toy row already
+# covers TOOL-12, and no toy row names a profile selftest case (the toy trees carry the inventory so the
+# toy `profile` run can read it, but nothing there registers one of its cases).
+# Plan 26-01 (TOOL-13, W18.2): six `mutant` rows under the EXISTING `profile-dependents` gate name move
+# `lines` 446 -> 452 and leave `gates` at 165 -- no new name, so no new gate. Both numbers were recomputed
+# from the registry after the append with the checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The eleven toy registries and the ten toy count files move in the same commit, each recomputed from its own
+# tree: the toy row `toy-classify control toy-control TOOL-13` adds one gate NAME and one line per tree.
+# Plan 26-02 (TOOL-13, T-26-07/T-26-08): two `mutant` rows under the EXISTING `profile-dependents` gate
+# name move `lines` 452 -> 454 and leave `gates` at 165 -- no new name, so no new gate. Both numbers were
+# recomputed from the registry after the append with the checklist walk's command, never incremented by
+# hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-13, and the toy trees carry
+# no cmake/Ivs*Table.cmake generator for the inert tripwire to scan.
+# Plan 26-03 (TOOL-13, W19, A9): five `mutant` rows under ONE NEW gate name (`profile-predictions`) move
+# `gates` 165 -> 166 and `lines` 454 -> 459, recomputed from the registry after the append with the
+# checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The one new name is the price of registering a limb that ships NEW tokens (`-stale`, `-extra`,
+# `-decorative`, `-empty`, `-field`, `-member`, `-dependents`, `-open-stale`, `-measured`) and a new
+# printed check (`profile-dependents-prediction`) with its own stand-in pair. The phase's total is
+# `446 + 6 (26-01) + 2 (26-02) + 5 (26-03) = 459` lines and `165 -> 166` gates, against I13's
+# projection of 167/449: `gates 167` is unreachable because this phase mints ONE new name, not two,
+# and `lines 449` was short by 10. No toy registry and no toy count file moves: the toy row already
+# covers TOOL-13, and no toy row names a prediction case.
+# Plan 27-04 (TOOL-11, I14, I13, W18): three `mutant` rows under ONE NEW gate name (`profile-variant`)
+# move `gates` 166 -> 167 and `lines` 459 -> 462, recomputed from the registry after the append with the
+# checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The one new name is the price of registering a limb that ships NEW tokens
+# (`profile-variant-canary-state`, `-covered-include`, `-not-live`, `-member-absent`) and its own printed
+# measurement (`-- profile-measured`, `-- profile-variant`). The eleven toy registries and the ten toy
+# count files move in the same commit, each recomputed from its own tree: the toy row
+# `toy-variant control toy-control TOOL-11` adds one gate NAME and one line per tree, so the good pin
+# moves 56/60 -> 57/61. The `important-gates-count-stale` control carries NO count file -- its defect is
+# the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and their
+# DIFFERENCE stays 1: `lines (printed 59, expected 60)` becomes `lines (printed 60, expected 61)`.
+# 27-REVIEW-FIX H-3 (W23, TOOL-11): one `mutant` row under the EXISTING `profile-variant` gate name
+# moves `lines` 462 -> 463 and leaves `gates` at 167 -- no new name, so no new gate. Both numbers were
+# recomputed from the registry after the append with the checklist walk's command, never incremented by
+# hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-11, and no toy row names
+# a profile selftest case (the toy trees carry the inventory so the toy `profile` run can read it).
+# 27-REVIEW-FIX H-2 (W19/A10, I14, W23, I7): four `mutant` rows under the EXISTING `profile-variant`
+# gate name move `lines` 463 -> 467 and leave `gates` at 167 -- no new name, so no new gate. Both
+# numbers were recomputed from the registry after the append with the checklist walk's command, never
+# incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-11, and no toy row names
+# a profile selftest case.
+# 27-REVIEW-FIX H-2, continued: nine `mutant` rows under the EXISTING `profile-variant` gate name move
+# `lines` 467 -> 476 and leave `gates` at 167 -- no new name, so no new gate. Both numbers were
+# recomputed from the registry after the append with the checklist walk's command, never incremented by
+# hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-11, and no toy row names
+# a profile selftest case. The toy mirrors therefore stay at `gates 57` / `lines 61` and
+# `important-gates-count-stale`'s EXPECT literal stays at `(printed 60, expected 61)` -- its DIFFERENCE
+# is the control's defect and nothing here moves either side of it.
+# 27-VALIDATION.md (the retroactive Nyquist audit, gaps V-1/V-2/V-3/V-4, 2026-11-30): five `mutant` rows
+# under the EXISTING `profile-variant` gate name move `lines` 476 -> 481 and leave `gates` at 167 -- no
+# new name, so no new gate and no toy mirror move. Both numbers were recomputed from the registry after
+# the append with the checklist walk's command recorded above, never incremented by hand.
+# Plan 29-01 (EV-10, W18, W19, W23, I13): nine `mutant` rows under ONE NEW gate name
+# (`profile-retarget`) move `gates` 167 -> 168 and `lines` 481 -> 490. Both numbers were recomputed from
+# the registry after the append with the command recorded in the header block of
+# data/expected/important-gates.ids, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The eleven toy registries and the ten toy count files move in the same commit, each recomputed from
+# its own tree: the toy row `toy-retarget control toy-control TOOL-13` adds one gate NAME and one line
+# per tree, so the good pin moves 57/61 -> 58/62. The `important-gates-count-stale` control carries NO
+# count file, so BOTH sides of its EXPECT literal move by one and their DIFFERENCE stays 1:
+# `lines (printed 61, expected 62)`.
+# Plan 29-03 (EV-10, the v0.6.0 close): ONE `mutant` row under the EXISTING `profile-retarget` gate name
+# moves `lines` 490 -> 491 and leaves `gates` at 168 -- no new name, so no new gate. Both numbers were
+# recomputed from the registry after the append, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# No toy registry and no toy count file moves: the toy row already covers TOOL-13 and no toy requirement
+# record names EV-10, so no toy accepted set changes.
+# Plan 30-01 (TOOL-14, D-76): eight `mutant` rows under ONE NEW gate name (`profile-sweep`) move
+# `gates` 168 -> 169 and `lines` 491 -> 499, recomputed from the registry after the append with the
+# command in this file's header, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The eleven toy registries and the ten toy count files move in the same commit, each recomputed from
+# its own tree: the toy row `toy-sweep control toy-control TOOL-13` adds one gate NAME and one line per
+# tree. No toy requirement record changes: the toy trees already hold `TOOL-13` as `Complete`, and a toy
+# row naming an id the toy accepted set does not hold is `important-gates-unknown-id`.
+# Plan 31-03 (2026-12-01, FE-01, A12's third third): three `mutant` rows under TWO NEW gate names
+# (`libretro-abi`, `libretro-input`) move `gates` 169 -> 171 and `lines` 499 -> 502. Both numbers were
+# recomputed from the registry after the append with this file's header command, never incremented by
+# hand:
+#   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print ng, n }' data/expected/important-gates.ids
+# The eleven toy registries and the ten toy count files move in the same commit, each recomputed from
+# ITS OWN registry with the same command: the toy row `toy-libretro control toy-control FE-01` adds one
+# gate NAME and one line per tree, so the good pin moves 59/63 -> 60/64 and every other toy figure is
+# recomputed rather than copied. The two toy requirement records gain their `| FE-01 | Phase 31 |
+# Complete |` row in the same commit, because the toy accepted set is derived the same way. The
+# `important-gates-count-stale` control carries NO count file -- its defect is the registry-vs-pin
+# disagreement -- so BOTH sides of its EXPECT literal move by one and their DIFFERENCE stays 1:
+# `lines (printed 62, expected 63)` becomes `lines (printed 63, expected 64)`.
+# Plan 32-02 (2026-12-02, FE-02, W22): two `mutant` rows under TWO NEW gate names (`libretro-refusals`,
+# `libretro-info`) move `gates` 171 -> 173 and `lines` 502 -> 504. Both numbers were recomputed from the
+# registry after the append with this file's header command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The eleven toy registries and the ten toy count files move in the same commit, each recomputed from ITS OWN
+# registry with the same command: the toy row `toy-libretro control toy-control FE-02` reuses a gate name every
+# toy tree already carries, so each toy `gates` figure is UNMOVED and each `lines` figure moves by one (the good
+# pin moves 60/64 -> 60/65). The two toy requirement records gain their `| FE-02 | Phase 32 | Complete |` row in
+# the same commit, because the toy accepted set is derived the same way and a toy row naming an id the toy record
+# does not accept is `important-gates-unknown-id`. The `important-gates-count-stale` control carries NO count
+# file -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and
+# their DIFFERENCE stays 1: `lines (printed 63, expected 64)` becomes `lines (printed 64, expected 65)`.
+gates 173
+lines 505
+# Plan 33-01 (Phase 33, FE-03): one `claims` row moves `lines` 504 -> 505 and `gates` STAYS 173, because the
+# gate name it reuses (`claims`) is one this registry already carries twice. Both figures were recomputed from
+# this registry itself after the append with the command in the header above, never incremented by hand. The
+# row is `claims control claims-handoff-id-missing FE-03`: the mechanism id resolves in
+# data/expected/controls/claims.ids, and the defect it names is exactly the one that would let `handoffs=10` be
+# asserted with nine rows behind it -- so the row and the `FE-03` flip are ONE commit, because this step derives
+# its must-be-covered set from the traceability table's `Complete` rows and refuses both directions
+# (important-gates-unknown-id before the flip, important-gates-complete-uncovered after it without the row).
+# THE CASCADE, each figure recomputed from ITS OWN tree and never copied: the eleven toy registries under
+# tools/check/controls/ each gain one `toy-libretro control toy-control FE-03` row, which reuses a gate name
+# every toy tree already carries, so every toy `gates` figure is UNMOVED and every toy `lines` figure moves by
+# one -- good 60/65 -> 60/66, bad-req-phase5 60/66 -> 60/67, bad-req-phase6 60/66 -> 60/67,
+# req-uncovered-phase5 60/64 -> 60/65, req-uncovered-phase6 59/64 -> 59/65, req-uncovered-phase7 59/64 -> 59/65,
+# uncovered-gate 60/64 -> 60/65, unknown-id 60/66 -> 60/67, unknown-id-phase5 60/66 -> 60/67,
+# unknown-id-phase6 60/66 -> 60/67, and count-stale 60/64 -> 60/65. The ten toy count files were rewritten from
+# their own registry with the header's command. The `important-gates-count-stale` control carries NO count file
+# by design -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one
+# and their DIFFERENCE stays 1: `lines (printed 64, expected 65)` becomes `lines (printed 65, expected 66)`.
+# The two toy requirement records gain `| FE-03 | Phase 33 | Complete |`, because the toy accepted set is
+# derived the same way and a toy row naming an id the toy record does not accept is important-gates-unknown-id.

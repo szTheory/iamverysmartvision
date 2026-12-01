@@ -1,0 +1,10 @@
+{
+  "field": "stic.display_latch_cleared_each_frame",
+  "variant_value": 0,
+  "generated_member": [
+    "ivs_stic_params.inc .display_latch_cleared_each_frame"
+  ],
+  "observable": ".display_latch_cleared_each_frame",
+  "observable_expected": "display_latch_cleared_each_frame=0",
+  "dependents": "none-predicted"
+}

@@ -1,0 +1,9 @@
+{
+  "field": "video.border_ext_strip",
+  "rows": [
+    {
+      "id": "video.border.default-pinned.top-strip-unit",
+      "observed": "video_border_ext_cols=9"
+    }
+  ]
+}

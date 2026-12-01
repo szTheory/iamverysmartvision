@@ -1,0 +1,140 @@
+{
+  "schema_version": "1",
+  "note": "Toy rule-discharge rows (plan 25-01, TOOL-12, W22) for the known-good control tree, resolvable since plan 25-02. The same 21 ids as data/expected/discharge-rules.ids, because the toy registry's toy-vocab row is what the gate resolver must find here: a gate pointer in this tree is 'toy-vocab control toy-control' and the toy controls inventory holds toy-control. The review and none rows carry the SAME pointers as the real record, because those resolvers read prose, and this tree mirrors the four records they read under .planning/ (A-25-08) -- so the derived set, the two dated sections and the seven debt ids are identical in both trees and _good/profile is green without a second spelling of any of them.",
+  "rules": [
+    {
+      "id": "W14-prime",
+      "discharge": "review",
+      "pointer": ".planning/ops/GUARDRAILS-v0.6.md#1",
+      "note": "A reader decides whether a record printed the pair with its condition; the discharge is stated as a gap and never implied away."
+    },
+    {
+      "id": "W14-prime.1",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "The claim step refuses a handoff row that resolves, so the three stops the condition names are machine-checked."
+    },
+    {
+      "id": "W14-prime.2",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "The claim ceiling refuses an established standing that no source read supports, so tier none cannot be promoted by prose."
+    },
+    {
+      "id": "W18",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "The profile-dependents kind dispatched through the existing profile step, with set equality to its inventory in both directions."
+    },
+    {
+      "id": "W18.1",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "The kind's two rights refusals are an ancestor of the first ledger row, proved with git merge-base --is-ancestor."
+    },
+    {
+      "id": "W18.2",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "A fourth vocabulary word is refused by name, so a changed word set is a W9-shaped append and never an edit of a frozen row set."
+    },
+    {
+      "id": "W19",
+      "discharge": "none",
+      "pointer": "T-08",
+      "reversal": "prediction_freeze_lands_and_the_ancestry_limb_is_registered",
+      "note": "No prediction row exists yet: the freeze, its sha256 pin and the ancestry limb land with the first prediction."
+    },
+    {
+      "id": "W19.1",
+      "discharge": "none",
+      "pointer": "T-08",
+      "reversal": "prediction_freeze_names_its_commit_and_the_row_is_re_classed",
+      "note": "The freeze has no commit to name yet, so the row is re-classed when data/expected/profile-predictions.ids lands."
+    },
+    {
+      "id": "W19.2",
+      "discharge": "none",
+      "pointer": "T-11",
+      "reversal": "none_predicted_becomes_a_token_when_the_freeze_lands",
+      "note": "none-predicted is not a token yet because no freeze exists to be silent about; it becomes one with the freeze."
+    },
+    {
+      "id": "W20",
+      "discharge": "none",
+      "pointer": "T-10",
+      "reversal": "canary_probe_lands_inside_c_build_with_live_counted",
+      "note": "No variant probe exists yet, so live=<n> has nothing to count; the probe lands inside c-build with the count."
+    },
+    {
+      "id": "W20.1",
+      "discharge": "none",
+      "pointer": "T-10",
+      "reversal": "one_variant_cap_is_measured_when_the_probe_lands",
+      "note": "The one-variant cap is a measured figure and no probe is measured yet, so the cap is stated here and measured with it."
+    },
+    {
+      "id": "W20.2",
+      "discharge": "none",
+      "pointer": "T-07",
+      "reversal": "gen_shaped_target_lands_under_tests_not_tools",
+      "note": "The GEN_-shaped target does not exist yet; when it lands it lands under tests/ or cmake/ and never under tools/."
+    },
+    {
+      "id": "W21",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "The hygiene step's special-path limb refuses a FIFO, socket, device or dangling symlink at a named root path by name."
+    },
+    {
+      "id": "W21.1",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "This row cites W15's model limb rather than duplicating it: two limbs, two stand-ins, one registered mechanism."
+    },
+    {
+      "id": "W22",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "The profile-discharge kind states one of three values per rule row and refuses a row that states none of them."
+    },
+    {
+      "id": "W22.1",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "The vocabulary is closed: a row carrying a long form is refused by name, so one spelling is the only spelling."
+    },
+    {
+      "id": "W22.2",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "The three worked conversions are the acceptance test: W11.2 to none, I9 to review, ci-runs.tsv to none."
+    },
+    {
+      "id": "W23",
+      "discharge": "gate",
+      "pointer": "toy-vocab control toy-control",
+      "note": "A blank evidence cell is refused by name and the kind prints how many rows it consulted, so a blank is never agreement."
+    },
+    {
+      "id": "W11.2",
+      "discharge": "none",
+      "pointer": "F-07 M-09",
+      "reversal": "append_only_id_and_read_disposition_inventory_with_a_subset_check",
+      "note": "The gate-registry subset check is not built yet; the reversal is an append-only id and read_disposition inventory with a subset check."
+    },
+    {
+      "id": "I9",
+      "discharge": "review",
+      "pointer": ".planning/milestones/v0.5.0-MILESTONE-CLOSE.md#5",
+      "note": "The stale-text sweep is a reader's judgement recorded in the close's dated section, so it is reviewed and not gated."
+    },
+    {
+      "id": "ci-runs.tsv",
+      "discharge": "none",
+      "pointer": "R-04",
+      "reversal": "hosted_ledger_rows_carry_a_recomputed_window_and_a_checkpoint_line",
+      "note": "The hosted ledger's two owed rows are booked, not landed; the reversal is a recomputed window and a checkpoint line per row."
+    }
+  ]
+}

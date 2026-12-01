@@ -1,0 +1,14 @@
+# The profile-dependents ledger's declared opening state (plan 25-01, TOOL-12, W18.1, A-25-05).
+# Columns: <key> <value>, one line per key.
+# Why it exists: a zero-row ledger cannot pass through the generic kind. records.cmake refuses a
+# zero-length collection with profile-dependents-empty, so the profile step's dispatch is driven by
+# THIS pin and never by the record file's existence -- which is what makes both directions
+# falsifiable with one comparison.
+#   rows 0    -> the kind is not invoked; the step prints
+#                `-- profile-dependents open rows=0 until=<until>`, and a record file that exists
+#                with any row is refused as profile-dependents-open-stale.
+#   rows N>0  -> the kind is invoked, so an absent or empty record fails on the kind's own
+#                profile-dependents-file-missing / -file-empty, which is the right name for it.
+# Phase 26 flips `rows` to 48 and removes the `until` line in the same commit that writes the ledger.
+rows 0
+until phase-26-freeze

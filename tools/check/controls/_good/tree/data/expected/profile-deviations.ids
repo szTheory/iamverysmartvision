@@ -1,0 +1,10 @@
+# The deviation count of the prediction falsifier, TOY TREE COPY (plan 27-02, TOOL-11, W19, A10).
+#
+# This is the toy tree's OWN copy because its tree is a different tree: it records no measurement, so it
+# can have recorded no deviation. `rows 0` is a declared state and never a blank (W23): the step
+# compares the falsifier's own `differed` to this figure in BOTH directions, so an unrecorded
+# difference and a phantom record are both refusals by name (`profile-deviations-stale`).
+#
+# RECOMPUTE this figure from the file, never increment it by hand:
+#   awk '!/^#/ && NF && $1 == "rows" { print $2; exit }' data/expected/profile-deviations.ids
+rows 0

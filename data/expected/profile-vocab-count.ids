@@ -1,0 +1,17 @@
+# The two vocabulary counts, pinned (plan 25-01, TOOL-12, W11). Columns: <token> <n>, one line per
+# token the profile step prints.
+# Why it exists: a three-row inventory does not pin its own count. Measured: appending a fourth word
+# to data/expected/profile-applicability.ids left `applicable-vocab=4` printed at rc 0, so the
+# inventory alone said nothing about how many words it held, and nothing refused the growth.
+# A tree with no count file is refused by name (profile-vocab-count-inventory-missing), so deleting
+# this file cannot silence the limb. A token this file does not name is refused by name
+# (profile-vocab-count-missing: <token>), and a printed count that disagrees with its pin is refused
+# with both numbers printed (profile-vocab-count-stale: <token> (printed <p>, expected <e>)).
+# Both numbers were recomputed from the two vocabulary files this run reads, never incremented by hand.
+# Plan 26-01 (TOOL-13) appends the two new closed vocabularies' counts, recomputed from their own
+# files (`awk '!/^#/ && NF' data/expected/profile-classes.ids | wc -l` -> 5,
+# `awk '!/^#/ && NF' data/expected/profile-deferral.ids | wc -l` -> 4), never incremented by hand.
+applicable-vocab 3
+discharge-vocab 3
+class-vocab 5
+deferral-vocab 4

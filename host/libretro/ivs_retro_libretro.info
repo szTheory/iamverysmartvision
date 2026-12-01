@@ -1,0 +1,55 @@
+# The frontend core information file for the conforming MODULE (plan 32-02, FE-02, W26, C7, I16, R13).
+# TRACKED, NEVER INSTALLED AND NEVER A RELEASE ASSET (I16): no install rule names it, no
+# data/expected/pkg-install-files.ids row lists it and no release asset carries it, so the absence of
+# those three IS the non-membership and the way to check it is that no non-comment line of
+# host/CMakeLists.txt names one. Its stem equals the module's OUTPUT_NAME `ivs_retro_libretro`
+# (host/CMakeLists.txt), which is C7's "core/info stems agree".
+#
+# EVERY VALUE IS A FACT THIS TREE CAN PRINT, and the vocabulary is CLOSED in
+# data/expected/libretro-info.ids: a word outside its row's allowed set is `libretro-info-value` by
+# name, and a key this file carries that the pin does not is `libretro-info-unknown`. This file is the
+# data; the pin is the claim surface. The claim tripwire in tools/check/steps/text.sh scans only
+# README.md, CHANGELOG.md and docs/**/*.md, so this file is NOT claim-scanned - which is exactly why the
+# pin carries the word rule instead of relying on that tripwire.
+#
+# The spelling rule, stated once so the file, the pin and the checker read the same thing: EVERY VALUE
+# HERE IS A DOUBLE-QUOTED STRING, the spelling a frontend's own parser reads. The pin spells its
+# expected values UNQUOTED, and tools/check/libretro-info.sh strips exactly one leading and one trailing
+# `"` from the cell below before comparing it. A cell quoted on only one side is a value refusal.
+#
+# display_version is the version THIS BUILD produces, read from core/include/ivs/ivs.h's
+# IVS_API_VERSION_{MAJOR,MINOR,PATCH} through CMakeLists.txt's project() and printed by the module's
+# own retro_get_system_info. The milestone label is not a version this build produces and never appears
+# here. A version bump is therefore one edit in this file, and the checker fails until it is made.
+
+# The identity block: project names only (AGENTS.md forbids the console brand in a product name; the
+# file stem, not `corename`, carries the module identity). manufacturer and systemname describe the
+# HARDWARE, which every core names, and both words already appear factually in data/sources.json.
+display_name = "ivs"
+authors = "ivs"
+corename = "ivs"
+manufacturer = "Mattel"
+systemname = "Intellivision"
+
+# The content block: IVSC v1 is the one content format this tree reads, the module opens the cartridge
+# path (the core takes bytes), and nothing is ever extracted.
+supported_extensions = "ivsc"
+need_fullpath = "true"
+block_extract = "false"
+
+# The capability block: every value below is what this build can actually do, and no word here is a
+# compatibility claim. `savestate_features` is `deterministic` and not a portability word, because a
+# snapshot from another build is refused at the params digest. `supports_no_game` is false because a
+# zero-length cartridge is refused at the core's content reader.
+savestate = "true"
+savestate_features = "deterministic"
+libretro_saves = "false"
+memory_descriptors = "false"
+core_options = "false"
+disk_control = "false"
+supports_no_game = "false"
+is_experimental = "true"
+
+# The version the build produced, cross-checked by the checker against the header AND against the
+# artifact's own answer.
+display_version = "0.5.0"

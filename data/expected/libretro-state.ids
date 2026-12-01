@@ -1,0 +1,38 @@
+# The literal facts the fake frontend's state mode needs and data/expected/ivsn-literals.ids does NOT already hold
+# (plan 32-01, FE-02, T-32-04). Six rows, `<key> <value>`, each derived here on paper:
+#
+#   frames 8                           how many one-frame runs each side of the comparison does. Chosen above 1
+#                                      because the liveness clause needs S1 != S2: one frame would move the machine
+#                                      time and already suffice, so 8 is a margin, not a mechanism.
+#   params-digest-offset 120           24 fixed header bytes + 32 schema digest + 64 profile id = 120, so the
+#                                      32-byte parameter digest of the profile begins there
+#                                      (docs/formats/ivsn-v1.md, the Layout table).
+#   params-digest-bytes 32             one SHA-256.
+#   input-words-row-offset-in-section 7  a section is a 7-byte frame (the text IVSD, the domain byte, the two
+#                                      domain-version bytes), so the INPUT section's first row begins at +7.
+#   input-words-bytes 20               obs.input.words is an array row: a 4-byte count of 4 followed by 4 x 4 bytes
+#                                      (docs/formats/ivsn-v1.md's INPUT rows: `obs.input.words 4 + 4 x 4 = 20`).
+#   expected-reason 74                 IVS_REASON_SNAP_PROFILE_PARAMS: the reason the resealed cross-build flip
+#                                      must produce, resolved to that name through data/expected/api-reasons.ids.
+#
+# THE ABSOLUTE OFFSETS ARE DELIBERATELY NOT COPIED HERE. `trailer-offset`, `trailer-bytes`, `total-bytes`,
+# `section-offset.input`, `header-prefix-hex` and `params-digest-sha256` are READ from
+# data/expected/ivsn-literals.ids, because a second copy of a number is a number that can disagree with the first.
+# The rows above that ARE offsets are offsets WITHIN a structure (the header and a section frame), which that file
+# does not state.
+#
+# THIS IS A NEW SMALL IDS FILE AND NOT AN APPENDED KEY IN ivsn-literals.ids: that file is a frozen oracle (W9/I9),
+# and a new ids file is not a new gate step, fault, golden or control (I15) - it is read by one case's probe and by
+# nothing else.
+#
+# WHY `expected-reason` IS THE SEALED ONE AND NOT BOTH. The state mode requires the SEALED flip to report exactly
+# this row and the UNSEALED flip to report a different, nonzero reason - that is what proves the reseal is the
+# mechanism and not a coincidence. The case then resolves BOTH printed numbers through api-reasons.ids and requires
+# `IVS_REASON_SNAP_PROFILE_PARAMS` for the sealed one and `IVS_REASON_SNAP_TRAILER` for the unsealed one, so
+# "exactly 70" is a checked fact against the reason table rather than a number typed into the probe.
+frames 8
+params-digest-offset 120
+params-digest-bytes 32
+input-words-row-offset-in-section 7
+input-words-bytes 20
+expected-reason 74

@@ -1,0 +1,9 @@
+{
+  "field": "video.collision_border_bit",
+  "rows": [
+    {
+      "id": "video.collision.default-pinned.border-bit",
+      "observed": "video_collision_border_bit=0"
+    }
+  ]
+}

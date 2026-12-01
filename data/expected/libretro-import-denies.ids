@@ -1,0 +1,32 @@
+# The conforming core's import DENY set (Phase 31 code review WR-06, W24, T-31-03): the names that may NEVER
+# appear in data/expected/libretro-imports.ids, refused even when that file lists them.
+#
+# WHY A SECOND FILE. host-symbols.sh subtracts the allowlist from the object's undefined names, so nothing
+# constrained what could be ADDED: appending `open`, `getenv`, `clock_gettime` or `system` to the allowlist
+# would have been admitted silently and the exit token would simply have printed a larger `allowed=<n>` - a
+# report of the file, never a gate on it. The header's rule ("a name added here is a new capability, never an
+# adjustment") had no mechanism behind it. It does now: the checker refuses any name that is in BOTH lists as
+# host-symbols-import-forbidden, so a new capability needs an edit to this file too, which is a visible,
+# reviewable change and not an adjustment to one line.
+#
+# READ BY tests/runner-process-tap.sh, which passes each row as `--deny <name>` to tools/check/host-symbols.sh
+# for BOTH the accept limb and the judge. The list is deliberately not in the script: a literal there would be
+# a second copy of a committed fact, and the ids file is where this project states such things (W24's pattern).
+#
+# THE SET is the interface-independent one: a second content route (open, openat, opendir, readdir), a
+# network route (socket, connect), a process or clock route (system, popen, clock_gettime, time) and the
+# environment (getenv). `stat` is deliberately ABSENT and is a permitted row of the allowlist instead: W21/W25
+# require a reader to stat before it opens, it reads no content, and it is the guard that refuses a FIFO
+# instead of blocking on it (Phase 31 review WR-02). `fopen`, `fread` and `fclose` are the allowlist's whole
+# filesystem surface and are not denied here because they ARE the surface.
+open
+openat
+opendir
+readdir
+socket
+connect
+getenv
+clock_gettime
+time
+system
+popen

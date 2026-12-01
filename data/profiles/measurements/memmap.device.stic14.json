@@ -1,0 +1,9 @@
+{
+  "field": "memmap.device.stic14",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "stic14_record.fill=$0000"
+    }
+  ]
+}

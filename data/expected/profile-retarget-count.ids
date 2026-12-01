@@ -1,0 +1,18 @@
+# The retarget lookup's and the deferred list's own counts, pinned (plan 29-01, EV-10, W11, I13, T-29-02).
+# Columns: <token> <n>, one line per token the profile step prints.
+# Why it exists: `lookup-rows=` and `deferred-named=` are spliced into the step's ONE pass line, and a
+# printed figure nothing compares is F-05's defect wearing a different token. Each is compared to its
+# line here by tools/check/profile-retarget.cmake, which refuses a token this file omits
+# (profile-retarget-count-missing: <token>) and a figure that disagrees
+# (profile-retarget-count-stale: <token> (printed <p>, expected <e>)).
+# `deferred-named` has a SECOND substrate: the class pin's own arithmetic
+# (policy-refused + inert-gated + inert-adjudicated in data/expected/profile-classes-count.ids), so the
+# two must agree or the run prints
+# profile-deferred-count-stale: deferred-named (ledger <a>, classes <b>).
+# RECOMPUTE these figures from the files, never increment them by hand:
+#   awk '!/^#/ && NF' data/expected/profile-retarget.ids | wc -l
+#   awk '!/^#/ && NF' data/expected/profile-deferred.ids | wc -l
+#   awk '!/^#/ && NF' data/expected/profile-reversals.ids | wc -l
+lookup-rows 48
+deferred-named 19
+reversal-words 3

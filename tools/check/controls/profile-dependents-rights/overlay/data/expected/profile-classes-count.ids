@@ -1,0 +1,14 @@
+# The classification counts for this control's fixture ledger (plan 26-01, TOOL-13). Eight rows are
+# read and exactly ONE reaches a class (pd-f, the clean row: generator-read + reason=none ->
+# measurable); the other seven are refused before the derivation. So `classified 1` against `rows 8`
+# is the honest pin and the partition MUST NOT close: this is a refusal tree, and the control now
+# asserts `FAIL profile-dependents-partition: 1/8` instead of letting the refusal appear unannounced.
+rows 8
+classified 1
+inert-gated 0
+inert-adjudicated 0
+policy-refused 0
+measurable 1
+deferred 0
+predicted 0
+measurable-floor 0

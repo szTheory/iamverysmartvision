@@ -1,0 +1,42 @@
+# The classification counts, pinned (plan 26-01, TOOL-13, W11, T-26-02). Columns: <token> <n>, one
+# line per figure the profile-dependents kind prints. tools/check/kinds/profile-dependents.cmake
+# compares each of these to its own `gate_stat` counter and refuses a token this file omits
+# (profile-classes-count-missing: <token>) and a figure that disagrees with both numbers printed
+# (profile-classes-count-stale: <token> (printed <p>, expected <e>)). A tree with no pin file is
+# refused by name (profile-classes-count-inventory-missing: <path>), so deleting this file cannot
+# silence the limb. A printed figure that nothing compares is F-05's defect wearing a different
+# token, which is why `classified` is in the compared set exactly like the five class counts.
+# `rows` is the partition's DENOMINATOR (P6), never list(LENGTH): a ledger that drops a row prints
+# 47/48, and a ledger that prints 47/47 has shrunk its own denominator.
+# `measurable-floor` is the floor the phase refuses to go below: a ledger that deferred everything
+# would otherwise close its own partition arithmetic (the floor exists because "every row deferred"
+# must not pass).
+# THE FIGURES BELOW ARE THE MEASURED OUTCOME OF PLAN 26-02'S MUTATION PROBE, written in the same
+# commit as the 48 ledger rows and the open-pin flip (A8). Every one was RECOMPUTED from the written
+# ledger, never incremented by hand:
+#   python3 -c 'import json,collections; d=json.load(open("data/profile-dependents.json"))["dependents"];
+#     print(collections.Counter((r["applies"], r["reason"], r["discharge"]) for r in d["dependents"]))'
+# The split is 13 policy-refused + 5 inert-gated + 1 inert-adjudicated + 29 measurable + 0 deferred
+# = 48, and `classified 48` is COMPARED like the other five because a printed figure nothing
+# compares is F-05's defect wearing a different token.
+# `measurable-floor 12` has TWO numbers and the units are the smaller: 12 of the 13 committed
+# `*.default-pinned.*` test ids name a field of the 48 (video.hdelay.default-pinned.range says in its
+# own comment that there is no field for it), and those 12 ids name 10 DISTINCT fields (two ids pin
+# video.mob_line_sample). The floor is pinned at the id count, 12 -- the smaller of the two figures
+# that can be defended as a lower bound on `measurable`. Recompute the id figure with
+#   awk '!/^#/ && NF' data/expected/tests/video.ids | grep -c 'default-pinned'   -> 13
+# `predicted` was CARRIED and NOT COMPARED by plan 26-01, whose header promised plan 26-03 would add
+# the comparison in the same commit as the prediction files it counts. Plan 26-03 did: the figure is
+# now the prediction pin limb's matched-digest count (`predictions=<matched>/<n>`), it must equal
+# `measurable` by construction (one prediction file per measurable field), and
+# tools/check/steps/profile.sh refuses a disagreement with this token as
+# profile-classes-count-stale: predicted (printed <p>, expected <e>).
+rows 48
+classified 48
+inert-gated 5
+inert-adjudicated 1
+policy-refused 13
+measurable 29
+deferred 0
+predicted 29
+measurable-floor 12

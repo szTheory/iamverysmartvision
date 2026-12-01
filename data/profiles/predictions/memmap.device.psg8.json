@@ -1,0 +1,12 @@
+{
+  "field": "memmap.device.psg8",
+  "variant_value": {
+    "fill": "$00FF"
+  },
+  "generated_member": [
+    "ivs_profiles.inc psg8_record.fill"
+  ],
+  "observable": "psg8_record.fill",
+  "observable_expected": "psg8_record.fill=$00FF",
+  "dependents": "none-predicted"
+}

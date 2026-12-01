@@ -1,0 +1,255 @@
+# The in-step selftest cases of the profile step, one case name per line. Read by
+# tools/check/steps/profile.sh, which refuses a name it does not know (profile-selftest-missing) and
+# prints profile-selftest=<ok>/<total> on its pass line.
+# Why it exists: the phase-25 code review (25-REVIEW-FIX.md, "Accepted gaps") recorded five declared
+# refusals of this step WITHOUT a committed stand-in, because they did not fit the two profile control
+# directories' eight-token EXPECT cap and a third control directory is refused by the phase's own cap
+# (25-CONTEXT.md "New controls are capped at two"). This inventory is the other limb the review named:
+# an in-step harness in the steps/sources.sh selftest_case shape, which adds NO gate step and NO
+# control directory. Every case builds a here-document scratch tree under the step's own temp
+# directory and runs the step itself on it, one level deep, bounded, and cleaned up on every exit path.
+# The five gaps, one case each:
+#   vocab-word-missing            -> profile-vocab-missing: <word>
+#   vocab-count-missing           -> profile-vocab-count-missing: <token>
+#   vocab-count-inventory-missing -> profile-vocab-count-inventory-missing: <path>
+#   dependents-open-stale         -> profile-dependents-open-stale: rows (printed 1, expected 0)
+#   discharge-resolved-zero       -> profile-discharge-resolved-zero: 0/0
+# The sixth case is the LIVENESS limb: a constructed CORRECT tree must pass, and its pass line must
+# carry the numbers that tree holds. Without it a harness whose scratch tree could never pass would
+# make the five refusal cases vacuous while every one of them looked green.
+# The seventh case closes a REGRESSION the phase-25 review fixer introduced and this harness caught:
+# commit 9746bf20 added the MAKE line `delete .planning/ops/GUARDRAILS-v0.6.md` to the
+# profile-dependents-rights control while leaving that control's EXPECT line
+# `FAIL discharge-rules-id-missing: ` in place, and the derivation limb refuses a missing prose file
+# ONCE by name and then skips the both-way comparison -- so the token became UNREACHABLE in that
+# control and the control was red (measured: `control-token-missing: profile-dependents-rights` at
+# HEAD, with and without this harness). The two branches are mutually exclusive in one run, so
+# discharge-rules-id-missing is a case here and the control keeps the deletion it needs for
+# -derivation-missing. The control's EXPECT drops that one line and nothing else.
+# The generic record token <kind>-missing (a required key absent) is deliberately NOT a case here: it
+# already has a committed stand-in in the profile-missing-key control (EXPECT `profile-missing:
+# model/tag`), so a case would be a second stand-in for the same branch and not a closed gap.
+# selftests=7.
+vocab-good
+vocab-word-missing
+vocab-count-missing
+vocab-count-inventory-missing
+dependents-open-stale
+discharge-resolved-zero
+discharge-rules-id-missing
+# Plan 26-01 (TOOL-13) appends the eight class-derivation cases. What each proves:
+#   classes-vocab-missing            -> profile-vocab-missing: inert-adjudicated (a lost class word)
+#   classes-reason                   -> profile-dependents-reason: model/because (an unknown reason)
+#   classes-partition                -> profile-dependents-partition: 2/3 (the pin is the denominator)
+#   classes-floor                    -> profile-dependents-measurable-floor: 1/2 (a deferred-everything ledger)
+#   classes-count-stale              -> profile-classes-count-missing / -stale (the class count pin)
+#   classes-count-inventory-missing  -> profile-classes-count-inventory-missing (an absent pin is no agreement)
+#   classes-unjoined                 -> profile-dependents-class-unjoined: 2/1 (two counters, two files)
+#   classes-inert-zero               -> profile-dependents-inert-zero: 0 (a vacuous inert scan)
+# selftests=15.
+classes-vocab-missing
+classes-reason
+classes-partition
+classes-floor
+classes-count-stale
+classes-count-inventory-missing
+classes-unjoined
+classes-inert-zero
+# Plan 26-02 (TOOL-13): classes-policy proves the policy-refused pointer limb refuses a line past
+# the end of a real generator by name (not by a CMake FATAL), and classes-inert-read proves the
+# inert-read tripwire fires on a literal occurrence of an inert field id in a generator.
+classes-policy
+classes-inert-read
+# Plan 26-03 (TOOL-13, TOOL-11's Phase 26 half, W19, A9): the prediction freeze's eight cases.
+#   predictions-stale          -> the pin limb's THREE shapes in one run: (missing), the bare stale
+#                                 token, and -decorative for a member naming the table body digest
+#   predictions-extra          -> a pin line for a non-measurable field, AND prediction-extra
+#   predictions-open-stale     -> a measurement present under the declared `rows 0`
+#   predictions-compared-zero  -> ARMED with nothing measured
+#   predictions-differ-zero    -> THE PAIR's liveness half: differed=0 and NO prediction- line
+#   predictions-differ-one     -> THE PAIR's other half: differed=1 AND prediction-missing
+#   predictions-content        -> the four content refusals in one file
+#   predictions-measured-fifo  -> the W21 directory reader refuses a FIFO by name, and cannot hang
+# predictions-differ-zero and predictions-differ-one are a PAIR on purpose: a falsifier that can only
+# report agreement is the check that cannot fail (lesson 20, W19), and `differed` is never a refusal,
+# so the two cases are the only thing that proves both directions stay printable. selftests=25.
+predictions-stale
+predictions-extra
+predictions-open-stale
+predictions-compared-zero
+predictions-differ-zero
+predictions-differ-one
+predictions-content
+predictions-measured-fifo
+# Plan 27-02 (TOOL-11's gate half, W20.1, D-75): the variant limb's two cases, a PAIR on the RUN path.
+# The shipped tree declares the canary `not-run` (D-75: 4.12 hosted cpu-s against the 1.94 of room the
+# 5.6 ceiling leaves), so the gate never regenerates a variant table and never runs the probe. Both
+# cases therefore plant their OWN `run` manifest, their own pinned `live` row and their own stand-in
+# probe in their OWN scratch tree -- that is what keeps the run path's refusals live and falsifiable
+# while the shipped tree pays nothing for the canary. Neither case changes the shipped manifest.
+#   variant-not-live    -> a stand-in probe reporting `covered=3/4` and `live=0` must print BOTH
+#                          profile-variant-covered: 3/4 AND profile-variant-not-live:
+#                          intv-selftest-variant-model/.moved, and `live=0` must be PRINTED -- so a
+#                          dropped mutation is a refusal, and `live=0` is reachable (a limb that could
+#                          only print `live=1` would be the check that cannot fail)
+#   probe-member-absent -> a stand-in probe whose output omits the pinned field must print
+#                          profile-variant-member-absent: model/.moved, so a member the variant table
+#                          does not carry is refused BY NAME rather than left as a crash
+# The fixture ids are DASHED on purpose, and it is load-bearing: the run branch derives the base id
+# with ${vid%%-variant-*}, which returns the id UNCHANGED when the separator is a dot, so a dotted id
+# would refuse profile-variant-canary-base before the stand-in probe was ever executed and neither
+# case would reach the token it exists to print. selftests=27.
+variant-not-live
+probe-member-absent
+# 27-REVIEW-FIX H-3 (W23 on the RUN path, TOOL-11, I7): the review measured a probe row carrying NO
+# `live=` token being read as AGREEMENT -- `-- profile pass ... canary=run live=29` at rc 0 with
+# nothing compared, because the comparison was guarded by `[ -n "$pv_probe_live" ]`. The case plants
+# the same well-formed `run` tree and a probe row that omits ONLY the verdict, so the missing token is
+# the one thing it changes:
+#   variant-live-token-absent -> profile-variant-not-live: <variant-id>/<member> (no live token)
+# selftests=28.
+variant-live-token-absent
+# 27-REVIEW-FIX H-2 (W19/A10, I7, W23, I14): four more stand-ins, each the review's own list of
+# refusals that shipped with NOTHING exercising them.
+#   variant-deviation-unrecorded -> profile-deviations-stale: differed (printed 1, expected 0)
+#                                THE PIN's REFUSING direction. `predictions-differ-one` proves the
+#                                legal direction (a RECORDED difference passes) and writes `rows 1`
+#                                first so it does; this is that tree with the pin left at `rows 0`,
+#                                so an unrecorded difference is refused by name. The two are the pair
+#                                W19 asks for, and the registry row that claimed BOTH directions from
+#                                the one case is corrected in this commit.
+#   live-count-stale            -> profile-live-count-stale: rows (printed 0, expected 1)
+#                                limb (d)'s count pin against the inventory it counts.
+#   live-inventory-missing      -> profile-live-inventory-missing: data/expected/profile-live.ids
+#                                an absent inventory is a refusal, never a zero read (W21/W23).
+#   canary-state-blank          -> profile-variant-canary-state: model/(blank)
+#                                W23 on the MANIFEST: a present-but-blank third column.
+# selftests=32.
+variant-deviation-unrecorded
+live-count-stale
+live-inventory-missing
+canary-state-blank
+# 27-REVIEW-FIX M-1 (TOOL-11, I14, W21): the measured limb's `field` reader. The step parsed the same
+# documents the falsifier parses with a line-anchored `sed`, a second parser for one question: it
+# refused a one-line document the falsifier accepted, and `sed -n 1p` could attribute a document to a
+# ROW's `field` and count a field the falsifier never measured -- silently. The reader is now
+# `string(JSON)` in one cmake start, the same parser, and this PASSING case is its stand-in: a
+# one-line document whose `rows` come first and carry their own `field` key must count as the
+# document's field. A reader that regressed to `sed` refuses it, so the case cannot go vacuous.
+# selftests=33.
+measured-field-one-line
+# 27-REVIEW-FIX H-2, continued: nine more stand-ins, each ONE line beyond a shared base fixture
+# (`_pv_base` / `_pv_run_fixture` -- the clean predictions-differ-zero tree, so a case adds exactly the
+# refusal it names). With these, every REACHABLE refusal token of the variant and measured limbs has a
+# committed stand-in; what remains recorded as accepted debt in 27-REVIEW-FIX.md is the measured limb's
+# three unreachable-by-construction guards, which cannot be stood in without first reordering the limb
+# above the falsifier's own refusal.
+#   canary-missing             -> profile-variant-canary: <path> (missing)                 [W21/W23]
+#   canary-not-regular         -> profile-variant-canary: <path> (not a regular file)      [W21]
+#   canary-fields-two          -> profile-variant-canary: 2 fields (the canary is one)     [W20.1]
+#   canary-shape               -> profile-variant-canary: <line> (not '<field> ...')       [W23]
+#   canary-reason-absent       -> profile-variant-canary-reason: model (absent)            [C6]
+#   covered-include-missing    -> profile-variant-covered-include: <path> (missing)        [W20]
+#   deviations-no-pin          -> profile-deviations-stale: no pin                          [W19/A10]
+#   probe-absent               -> profile-variant-not-live: <vid> (probe absent)            [W20]
+#   canary-base                -> profile-variant-canary-base: <dotted variant-id>          [W23]
+# selftests=42.
+canary-missing
+canary-not-regular
+canary-fields-two
+canary-shape
+canary-reason-absent
+covered-include-missing
+deviations-no-pin
+probe-absent
+canary-base
+# The Nyquist audit's five stand-ins (27-VALIDATION.md gaps V-1/V-2/V-3/V-4, 2026-11-30). The audit
+# found the 29 raw probe logs read by NO gate step: deleting all of them left every exit token
+# unchanged, `live=29` was a self-consistent pair with its own count pin, and the generator limb was
+# registered nowhere. Each case below plants the failing shape in its own scratch tree and asserts the
+# exact refusal token, so the limb that closes the gap cannot be deleted silently:
+#   logs-missing              -> profile-logs: <path> (missing) + profile-logs-row + live-log-disagree
+#   logs-stale                -> profile-logs-stale + -logs-variant + -logs-member + -row-not-from-log
+#   live-pin-log-disagree     -> profile-live-log-disagree (pin 0, log 1)   [the audit's T11 pair]
+#   logs-inventory-missing    -> profile-logs-inventory-missing + profile-logs-extra
+#   variant-generator-refusals-> profile-variant-generator: cmake/IvsProfileVariant.cmake (missing)
+# The first four ride the base fixture's ONE pinned log, which is the real tree's evidence chain in its
+# smallest shape (pin column 2 = the log's stem, column 3 = its `member=`, its `observed=` = the
+# measurement's token, its single `live=1` row = the pin's `live 1`). The fifth is the generator limb's
+# only case: it runs the limb in a child that HAS a `cmake/` and has lost the committed script.
+# selftests=47.
+logs-missing
+logs-stale
+live-pin-log-disagree
+logs-inventory-missing
+variant-generator-refusals
+# Plan 29-01 (EV-10, W18, W19, W21, W23, I13): the RETARGET limb's ten cases. The limb generates the
+# 48-row lookup and the 19-row deferred list from the ledger on every gate run and compares them to the
+# committed files, so each refusal below is the shape that proves one comparison can fail -- and the
+# last one is the LIVENESS half (lesson 20) without which a limb that refused everything would satisfy
+# the other nine.
+#   retarget-stale-missing    -> profile-retarget-stale: <field> (no lookup row)
+#   retarget-extra            -> profile-retarget-stale: <field> (no ledger row)
+#   retarget-blank            -> profile-retarget-stale: <field>/4 (blank)          (W23)
+#   retarget-cell             -> profile-retarget-stale: <field>/2 (printed <p>, expected <e>)
+#   retarget-inventory-missing-> profile-retarget-inventory-missing: <path>
+#   retarget-count-stale      -> profile-retarget-count-stale: lookup-rows (printed 2, expected 3)
+#   retarget-live             -> PASSES with lookup-rows=2 deferred-named=1 from its own two-row ledger
+#   deferred-stale-missing    -> profile-deferred-stale: <field> (no deferred row)
+#   deferred-extra            -> profile-deferred-stale: <field> (measurable in the ledger)
+#   deferred-reversal         -> profile-deferred-reversal: <field>/<key>
+# Every fixture's three generated files come from the REAL generator (`-DOUT`), never from a hand-typed
+# row, so a case can only break the cell it means to break. `retarget-live` is the guard: a correct
+# two-row ledger must GENERATE a consistent lookup and the child run must PASS with figures read from
+# its own ledger, or a limb that refused every input would look like nine passing refusals.
+# selftests=57.
+retarget-stale-missing
+retarget-extra
+retarget-blank
+retarget-cell
+retarget-inventory-missing
+retarget-count-stale
+retarget-live
+deferred-stale-missing
+deferred-extra
+deferred-reversal
+# Plan 30-01 (TOOL-14, D-76, W19, W23) appended EIGHT cases for the per-family separability sweep
+# (tools/check/profile-sweep.cmake): six refusal shapes, W19's `differed=1` reachability case and the
+# limb's LIVENESS case. Each fixture's two generated files come from the REAL generator (`-DOUT`), never
+# from a hand-typed row, so a case can only break the cell it means to break.
+#   sweep-stale-missing       -> profile-sweep-stale: <field> (no sweep row)
+#   sweep-extra               -> profile-sweep-stale: <field> (no measurable field)
+#   sweep-cell                -> profile-sweep-stale: <field>/4 (printed <p>, expected <e>)
+#   sweep-blank               -> profile-sweep-stale: <field>/3 (blank)
+#   sweep-inventory-missing   -> profile-sweep-inventory-missing: data/expected/profile-sweep.ids
+#   sweep-count-stale         -> profile-sweep-count-stale: sweep (printed 1, expected 3)
+#   sweep-differ              -> `-- profile-sweep families=1 measured=1 differed=1` (W19's failing half)
+#   sweep-live                -> PASSES with `sweep=2` and `families=1 measured=2 differed=0` (W19's
+#                                passing half: a limb that refused every input fails THIS case)
+# `sweep-live` is the guard: a correct two-field ledger must GENERATE a consistent table and the child
+# run must PASS with figures read from its own files, or a limb that refused every input would look like
+# seven passing refusals.
+# 30-REVIEW-FIX WR-01 appended ONE case for the generation path's ordering:
+#   sweep-generate-refused    -> a refusing `-DOUT` run exits 1, refuses by name, and writes NOTHING
+#                                (the table and its count pin used to be written BEFORE the failure
+#                                check, so a refused regeneration left a self-consistent short pair)
+# The arm also regenerates the clean pair afterwards and requires the child run to PASS, so a limb that
+# refused every `-DOUT` run fails the case rather than passing it.
+# 30-REVIEW-FIX WR-02 appended TWO cases for the shape `sw_state` used to collapse into `missing`:
+#   sweep-unreadable-prediction   -> profile-sweep-unreadable: data/profiles/predictions/model.json
+#   sweep-unreadable-measurement  -> profile-sweep-unreadable: data/profiles/measurements/model.json
+# Each fixture is a DANGLING SYMLINK, not a mode-000 file: `test -e` follows the link and fails and
+# `IS_SYMLINK` sees the link, so the case fires for root as well as for an ordinary user (a mode-000 file
+# is readable to root, which would make the stand-in uid-dependent).
+# selftests=68.
+sweep-stale-missing
+sweep-extra
+sweep-cell
+sweep-blank
+sweep-inventory-missing
+sweep-count-stale
+sweep-differ
+sweep-live
+sweep-generate-refused
+sweep-unreadable-prediction
+sweep-unreadable-measurement

@@ -1,0 +1,47 @@
+# The one canary variant of the variant-profile probe AND its declared state (TOOL-11, plan 27-01's
+# mechanism, plan 27-02's declared-state grammar, W20.1, C6, D-75).
+#
+# W20.1 makes ONE variant the cap, not a preference: two variants are 7.48 hosted cpu-s, 134 percent
+# of the milestone's 5.6 cpu-s ceiling. The gate therefore reads exactly the variant named here, and
+# the 29-field census is a throwaway local act whose rows are committed (plan 27-03).
+#
+# Grammar: one `<field> <variant-id> <run|not-run>` line per variant, plus optional `# reason:` lines;
+# `#` lines and blank lines are otherwise ignored. This file holds EXACTLY ONE such line. A second line
+# is refused by the step that reads it (`profile-variant-canary: <n> fields (the canary is one)`) and by
+# cmake/IvsProfileVariant.cmake's 17-field cap only at census scale; neither refusal is a preference.
+# cmake/IvsProfileVariant.cmake accepts the same two-or-three-token grammar, so the build and the step
+# read ONE grammar rather than two. The two-token form is legal only in the BUILD tree's census
+# manifests (plan 27-03), which this file is not.
+#
+# The THIRD COLUMN is a DECLARATION, not a measurement: it says whether the GATE runs the probe. The
+# step obeys it and never infers it. `not-run` prints
+#   -- profile-variant not-asserted canary=<variant-id> (not run: <reason>) covered=<n>/4
+# and refuses nothing about the canary: no pin-row lookup, no `profile-variant-member-absent`, no probe
+# run. That line is a DEBT ROW and never a pass (C6/D-75): `not-asserted` is the word, and the reason
+# travels on the same line so the row can never be a bare "not run".
+#
+# `not-run` is D-75's outcome: the canary measured 4.12 hosted cpu-s end to end (2.46 local x 1.675,
+# three alternated pairs at f8393a20) against the 1.94 of room the 5.6 ceiling leaves, and the
+# pre-committed lever order L1-L6 is exhausted for a measured reason. C6's debt row was taken rather
+# than repricing the ceiling (W20.1: "refused at review, not repriced").
+#
+# FLIPPING IT BACK to `run` requires D-75's REVERSAL EVIDENCE -- a measured canary build delta at or
+# below 1.94 hosted cpu-s, or an owner decision to raise the 5.6 ceiling -- and is an APPENDED note plus
+# the re-measured delta. It is never an edit of the frozen reason line below (W9/I9).
+#
+# The variant id is `<base>-variant-<field>` with every character of the field id that is not in
+# [a-z0-9] written as '-' (base: data/profiles/intv-2609-ntsc-family-p1.json). The dots and
+# underscores are slugged because cmake/IvsMemmapTable.cmake:241 accepts a profile id only as
+# ^[a-z0-9][a-z0-9-]*$ of at most 63 characters; the field id is recovered from column 1, so no join
+# needs the variant id to spell the field.
+#
+# The field is video.mob_line_sample: shipped value 0, its frozen prediction's variant_value 1, so the
+# mutation is real, and its two committed dependents (video.mob.default-pinned.sampling-y1x and
+# video.mob.default-pinned.sampling-8x16, data/expected/tests/video.ids) are two different sampling
+# modes rather than one behaviour on two delays. The variant's file sorts BEFORE the base's in the four
+# generators' list(SORT) of relative paths ('-' 0x2D < '.' 0x2E), so its registry index is 0.
+#
+# RECOMPUTE the count from the file, never increment it by hand:
+#   awk '!/^#/ && NF' data/expected/profile-variant-canary.ids | wc -l
+video.mob_line_sample intv-2609-ntsc-family-p1-variant-video-mob-line-sample not-run
+# reason: measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves, with no lever in L1-L6 remaining

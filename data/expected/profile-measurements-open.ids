@@ -1,0 +1,47 @@
+# The measurement directory's declared state (plan 26-03, TOOL-13, TOOL-11, W19, A9).
+# Columns: <key> <value>, one line per key. Mirrors data/expected/profile-dependents-open.ids's
+# argument: a zero-row collection cannot pass through a reader, so the DECLARED state drives the
+# dispatch and both directions stay falsifiable with one comparison.
+#   rows 0    -> data/profiles/measurements/ is declared empty. The falsifier prints
+#                `-- profile-dependents-prediction open compared=0 differed=0 until=<until>` and
+#                skips the comparison, so `compared=0` is a DECLARED state and not a red gate for a
+#                phase that has not measured. A measurement file present under `rows 0` is refused
+#                as profile-predictions-open-stale: rows (printed <n>, expected 0), so the pin
+#                cannot be used to silence a live directory.
+#   rows N>0  -> the comparison is ARMED, and `compared=0` becomes a refusal
+#                (profile-dependents-compared-zero: 0). Phase 27 flips this line in the SAME commit
+#                as its first measurement row.
+# The pin's ABSENCE arms the falsifier too (fail-closed): deleting this file cannot silence the
+# check, and that is the one property a declared state must have.
+# The minimum measurement shape Phase 27 must satisfy, so this pre-registration is checkable:
+#   data/profiles/measurements/<field>.json holding
+#     {"field": "<field id>", "rows": [{"id": "<dependent id or ->", "observed": "<token>"}]}
+# One result line per row; the falsifier joins the two sides on `<field>/<id>`.
+# The `-` id is NOT decoration: a prediction whose `dependents` is the string token `none-predicted`
+# emits the key `<field>/-` (26-REVIEW.md H-1), so a field with no dependent is COMPARABLE and the
+# measurement of it uses `-` here. A one-element list holding the token is REFUSED by name
+# (profile-predictions-dependents: <field>/none-predicted): the token is a declaration of its own,
+# and a list holding it used to drop the field's key, which made a CORRECT measurement read as
+# `prediction-missing`.
+rows 0
+until phase-27-first-measurement
+#
+# ---- FLIPPED at plan 27-03 (A10's measurement commit, 2026-11-30) -------------------------------
+# The census ran all 29 frozen predictions against the machine, so the comparison above is now ARMED:
+# one measurement file per field landed under data/profiles/measurements/ in the same commit as this
+# line, and `compared=0` stopped being a declared state and became a refusal.
+#
+# The `rows 0` line above is KEPT and not deleted, because it is what Phase 26 DECLARED and a reader
+# is entitled to see the declaration beside the measurement that ended it (the same spirit as the
+# `until` line, which is likewise kept: the condition it names was met here, and it names the
+# milestone of the rows that met it).
+#
+# PRECEDENCE, stated because two `rows` tokens now exist in this file: the reader
+# (tools/check/profile-predictions.cmake:395-405) OVERWRITES its `meas_rows` variable on every `rows`
+# token it reads, so the LAST one wins and the line below is the live declaration. If that reader ever
+# changes to a first-match rule, this flip must be re-expressed as an edit of the `rows 0` line --
+# silently re-opening the comparison is exactly what the declared state exists to prevent.
+#
+# RECOMPUTE the figure from the directory, never type it:
+#   find data/profiles/measurements -name '*.json' -type f | wc -l
+rows 29

@@ -29,25 +29,10 @@
 #include "psg/psg.h"
 #include "stic/stic_params.h"
 
-/* Generated record types (the generator writes initializers in this field order). */
-typedef struct ivs_mm_region {
-  uint16_t lo;
-  uint16_t hi;
-  uint16_t size_words; /* backing size, a power of two */
-  uint8_t view;        /* 1 R, 2 W, 3 RW */
-  uint8_t device;      /* IVS_MEMSYS_DEVICE_* */
-  uint8_t gate;        /* IVS_MEMSYS_GATE_* */
-  uint8_t impl;        /* IVS_MEMSYS_IMPL_* */
-  uint8_t phys;        /* IVS_MEMSYS_PHYS_* */
-  uint8_t reserved;
-} ivs_mm_region;
-
-typedef struct ivs_mm_device {
-  uint16_t rmask;
-  uint16_t fill;
-  uint8_t keep; /* 1: a store keeps value & rmask; 0: dropped */
-  uint8_t reserved;
-} ivs_mm_device;
+/* The generated record types (ivs_mm_region, ivs_mm_device) live in memmap/memsys.h: plan 27-01
+ * moved them there so the variant-profile probe's own translation unit can include the generated
+ * ivs_profiles.inc itself and read a device row's `fill` slot, which has no public accessor. The
+ * generator (cmake/IvsMemmapTable.cmake) writes the initializers in that field order. */
 
 /* Granule markers in the generated tables. */
 #define IVS_MM_UNDRIVEN 0xFFu

@@ -1,0 +1,11 @@
+{
+  "field": "stic.bus.fetch_offset_cpu_cycles",
+  "variant_value": 58,
+  "generated_member": [
+    "ivs_stic_params.inc .bus_fetch_offset_cycles",
+    "ivs_stic_params.inc .bus_fetch_offset_ticks"
+  ],
+  "observable": ".bus_fetch_offset_cycles",
+  "observable_expected": "bus_fetch_offset_cycles=58",
+  "dependents": "none-predicted"
+}

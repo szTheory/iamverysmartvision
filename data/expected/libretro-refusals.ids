@@ -1,0 +1,68 @@
+# The conforming core's named refusal matrix (plan 32-01, FE-02, W25, W19, W23, T-32-02): one row per LIMB of the
+# content envelope, five columns
+#   <class> <limb> <expected-calls> <expected-reason-name|-> <expected-text>
+# <class> is one of FE-02's six (absent, non-regular, read-error, truncated, oversized, wrong-signature); <limb>
+# names the sub-case, because a class may have more than one and `open error` is a SECOND LIMB of the read-error
+# case and not a seventh class (32-CONTEXT.md's decision). <expected-calls> is the number of `fopen`/`fread`/
+# `fclose`/`stat` calls the case's OWN PLANTED PATH must draw. <expected-reason-name> is the NAME of the
+# `IVS_REASON_*` the core must report, and `-` when the refusal is the adapter's own and the core never saw the
+# image; it is a NAME and never a number, because the number lives in data/expected/api-reasons.ids and the
+# comparator resolves one to the other. <expected-text> is the exact refusal SENTENCE the module must name on its
+# log channel, compared whole, and it runs to the end of the line: it is the rest of the row, never one field,
+# because a refusal is a sentence.
+#
+# THE COUNT IS CALLS ON THE PLANTED PATH, NEVER A TOTAL. `tests/ivs_libretro_refusals.c` prints both figures
+# (`intercepted` and `total`) and only `intercepted` is compared here. A whole-run total would move the day the
+# firmware read changed; a per-path count is a property of one case's own control flow. Recomputed from the
+# adapter's own reader (host/libretro/ivs_libretro.c), the per-path counts are:
+#   ABSENT / NOT_REGULAR   stat once and return before `fopen`                    -> 1
+#   OPEN                   stat once, `fopen` once, no `fread`                    -> 2
+#   IO                     stat, `fopen`, `fread`, `fclose`                       -> 4
+#   OK (truncated, oversized, wrong-signature)  stat, `fopen`, `fread`, `fclose`  -> 4
+# so the column's own sum is 1 + 1 + 2 + 4 + 4 + 4 + 4 = 20 once all seven limbs are present.
+#
+# TWO REASONS ARE DELIBERATELY UNREACHABLE THROUGH THIS ADAPTER AND NO ROW NAMES THEM: IVS_REASON_TOO_LARGE (2)
+# and IVS_REASON_IMAGE_LONG (22). The adapter's cartridge cap equals IVS_IVSC_MAX_BYTES and its exec cap is
+# 8192 + 1, so `lr_read_file`'s too-long arm fires before the core ever sees an over-length image. The oversized
+# limb therefore expects the ADAPTER's own string, and the core's over-length arms stay pinned by the core's own
+# api-reasons and faults evidence. An expectation naming an unreachable reason is a case that can never fire.
+#
+# The two core-refusal limbs (`truncated`, `wrong-signature`) print `reason=IVS_REASON_<n>` and the CASE resolves
+# the number through data/expected/api-reasons.ids; this file names no number, because a second copy of a reason
+# number is a number that can disagree with the reason table.
+#
+# Plan 32-01 Task 1 landed ONE row (the whole slice proved end to end before the rest was built); Task 2 appended
+# the other six. `named=6/6 limbs=7` is printed from THIS file's own class and row counts, so a pin that lost a row
+# or a class fails instead of shrinking quietly. The measured sum of the `intercepted` column the run produced is
+# 1 + 1 + 2 + 4 + 4 + 4 + 4 = 20, which the plan predicted and the run reproduced.
+#
+# The two core-refusal rows share the same expected TEXT (`the core refused one of the three images`) because that
+# is the sentence the adapter prints; the discriminator is the `reason=IVS_REASON_<n>` the case line carries, which
+# the case resolves through data/expected/api-reasons.ids - 1 for `truncated`, 3 for `wrong-signature`. A pin that
+# tried to encode the number in the text would be a second copy of a reason number.
+absent absent 1 - the content path is absent: no such file, a dangling symlink, or an unreachable directory component
+non-regular dir 1 - the content path is not a regular file
+read-error open 2 - the content path could not be opened
+read-error io 4 - the content path could not be read after it was opened
+truncated short 4 IVS_REASON_TRUNCATED the core refused one of the three images
+oversized over 4 - the content is larger than the container maximum
+wrong-signature magic 4 IVS_REASON_MAGIC the core refused one of the three images
+#
+# APPENDED 2026-12-02 (Phase 32 review CR-01, CR-02). The row shape above changed from FOUR columns
+#   <class> <limb> <expected-calls> <expected-text>
+# to FIVE, with <expected-reason-name|-> inserted BEFORE the text because the text still runs to the end of the
+# row. The change is a STRENGTHENING and no row was dropped, no count moved and no expected value was relaxed:
+#   - CR-01: the case line's `reason=IVS_REASON_<n>` was printed and read by nobody, so `wrong-signature/magic`
+#     passed while the core reported `IVS_REASON_TRUNCATED`, and passed with a number this tree's reason table
+#     does not carry at all. The two core-refusal rows now claim a NAME (IVS_REASON_TRUNCATED, IVS_REASON_MAGIC)
+#     and the comparator resolves the printed number through data/expected/api-reasons.ids. The `-` rows claim the
+#     opposite direction: an adapter-level refusal must NOT name a core reason.
+#   - CR-02: the text column was compared as a SUBSTRING (`grep -F` without `-x`), and this file's own `absent`
+#     sentence was a strict PREFIX of its `read-error/io` sentence, so the absent row passed while the run
+#     reported a read error. The text is now compared WHOLE (equality against the refusal's own sentence, with
+#     the adapter's channel prefix and its ` (IVS_REASON_<n>)` suffix removed - the suffix is the reason
+#     column's job). The sentences themselves are unchanged by that fix.
+# The paragraph above that says the two core rows are told apart by the `reason=` the case resolves through
+# api-reasons.ids is now a CHECKED fact rather than a description: tools/check/libretro-refusals.sh performs the
+# resolution, and the accept limb, the judge stand-ins and the plan's own verify all run that one code path. The
+# two numbers it names in passing (1 and 3) are illustrative only; no number is pinned in this file.

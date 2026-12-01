@@ -1,0 +1,12 @@
+{
+  "field": "psg.noise.lfsr",
+  "variant_value": {
+    "seed": "$00002"
+  },
+  "generated_member": [
+    "ivs_psg_params.inc .noise_seed"
+  ],
+  "observable": ".noise_seed",
+  "observable_expected": "noise_seed=$00002",
+  "dependents": "none-predicted"
+}

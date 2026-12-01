@@ -1,0 +1,12 @@
+{
+  "field": "video.collision_border_bit",
+  "variant_value": 0,
+  "generated_member": [
+    "ivs_stic_params.inc .video_collision_border_bit"
+  ],
+  "observable": ".video_collision_border_bit",
+  "observable_expected": "video_collision_border_bit=0",
+  "dependents": [
+    "video.collision.default-pinned.border-bit"
+  ]
+}

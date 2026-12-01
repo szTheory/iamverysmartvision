@@ -21,7 +21,7 @@
 # requirement that is in neither the registry nor this file (important-gates-complete-uncovered) and
 # refuses a row here whose requirement is not Complete (important-gates-excluded-stale). Deleting a
 # row therefore re-opens the refusal instead of silencing it. There is no '#allow-empty' line: the
-# file holds twelve rows and emptiness is not legal here.
+# file holds fourteen rows and emptiness is not legal here.
 # Close-record requirements (the evidence is a close record or a release action):
 REL-01 close_record_and_release_action_only
 PKG-05 close_record_only_release_rehearsal_transcript_and_moved_prefix_run
@@ -37,3 +37,13 @@ EV-03 gate_machinery_self_evidence_three_controls_and_one_verification
 EV-04 gate_machinery_self_evidence_derived_must_be_covered_set
 TOOL-04 gate_machinery_self_evidence_enforcement_predates_the_requirement_core_symbols_palette_defined
 VID-08 gate_machinery_self_evidence_packet_row_is_a_handoff_and_the_refusal_is_registered_under_EV-05
+# Appended 2026-11-30 (plan 30-02, W28): EV-11's evidence is a REVIEW act - a recorded full-scan command
+# and its complete output in the phase record, plus the incremental limb at the phase boundary - and the
+# full scan can never be a gate step (5,114 local cpu-s at the v0.6.0 close, 6,927.64 measured here, and
+# the container is history-blind). What the gate does carry is the limb's LOGIC: six history-range cases
+# inside tools/release-readiness.sh --selftest, which the release-assets step runs and asserts as
+# 'selftest 10/10' (30-REVIEW-FIX CR-01 appended a seventh, `history-scan-range-only`, so the literal is
+# now 'selftest 11/11' on both sides; no registry row moves, and no id gains an inventory case). That is
+# the machinery's own evidence, not a registerable <gate> <mechanism> <id> row,
+# and no new row could be honest here: an id with no inventory case is refused by the step itself.
+EV-11 review_discharged_history_scan_is_not_a_gate_step

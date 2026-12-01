@@ -21,6 +21,11 @@ grom-image
 ifixit-2609-service-manual
 inspection-output
 libretro-abi
+# Plan 31-03 (2026-12-01, FE-01, GUARDRAILS-v0.7 W12.1, A12's third third): one row for the
+# frontend core information file, written BEFORE any path it governs exists. The `.info` itself is
+# Phase 32's (A13, R13, W26) and this phase owes it only this record: a rights row committed after
+# the bytes it governs is the inversion W12.1 exists to prevent.
+libretro-core-info
 mattel-2609-subassembly-service-1978
 mattel-patent-graphics-de3248224
 presented-owner-art
@@ -31,3 +36,4 @@ tilton-intv-pinouts
 # before any path under tools/present/ exists because a rights row committed after the bytes it
 # governs is the inversion the rule exists to prevent. owner-local-only, source null, taken
 # "nothing", and two refused spellings that occur nowhere in the naming scope today.
+libfuturo-interface

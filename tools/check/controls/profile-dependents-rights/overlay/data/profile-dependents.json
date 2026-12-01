@@ -1,0 +1,85 @@
+{
+  "schema_version": "1",
+  "note": "Stand-in ledger for the W18.1 rights refusals, plan 25-02's Q1 vocabulary and MD-02's two closed-vocabulary refusals (plan 25-01, extended by plans 25-02 and 25-04). pd-a carries a 64-hex token in its evidence cell and a legal observable; pd-b carries a legal evidence cell and an owner-observable. Each is clean on the column the other dirties, so a rule that fired on the clean column is refused by the control's FORBID file. pd-c carries a not-applicable reason that is not a word of data/expected/profile-applicability.ids, pd-d carries the bare token not-applicable (a blank with decoration), pd-e carries no evidence key at all, pd-f is the CLEAN row: a legal vocabulary reason, a legal observable, no digest anywhere, and pd-g/pd-h cite a word outside the two closed vocabularies -- pd-g names a state the applicability vocabulary does not hold, pd-h spells the dead long form gated, which W22.1 exists to refuse. Every row is examined, so the consulted count prints 8/8 and the control FORBIDs profile-dependents-consulted: a refused row was examined, and the count reports an examination, not the refusal (LO-05).",
+  "dependents": [
+    {
+      "id": "pd-a",
+      "field": "pd-a",
+      "applies": "generator-unread",
+      "discharge": "gate",
+      "evidence": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "observable": "the-generated-table-row-for-the-field",
+      "note": "digest in a cell that may not hold one",
+      "reason": "none"
+    },
+    {
+      "id": "pd-b",
+      "field": "pd-b",
+      "applies": "core-read",
+      "discharge": "gate",
+      "evidence": "not-applicable: generator-unread",
+      "observable": "frame 42",
+      "note": "an owner-observable standing in for a machine observation",
+      "reason": "none"
+    },
+    {
+      "id": "pd-c",
+      "field": "pd-c",
+      "applies": "core-read",
+      "discharge": "gate",
+      "evidence": "not-applicable: oops",
+      "observable": "the-clock-read-at-run-time",
+      "note": "a not-applicable reason outside the applicability vocabulary",
+      "reason": "none"
+    },
+    {
+      "id": "pd-d",
+      "field": "pd-d",
+      "applies": "core-read",
+      "discharge": "gate",
+      "evidence": "not-applicable",
+      "observable": "the-flags-word-at-run-time",
+      "note": "the bare token: a blank with decoration, and never agreement",
+      "reason": "none"
+    },
+    {
+      "id": "pd-e",
+      "field": "pd-e",
+      "applies": "core-read",
+      "discharge": "gate",
+      "observable": "the-register-file-at-run-time",
+      "note": "no evidence key at all",
+      "reason": "none"
+    },
+    {
+      "id": "pd-f",
+      "field": "pd-f",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "evidence": "not-applicable: generator-read",
+      "observable": "the-generated-stack-table-row",
+      "note": "the clean row: a legal reason, a legal observable, no digest",
+      "reason": "none"
+    },
+    {
+      "id": "pd-g",
+      "field": "pd-g",
+      "applies": "nonsense-word",
+      "discharge": "gate",
+      "evidence": "the-interrupt-latch-row",
+      "observable": "the-interrupt-latch-state",
+      "note": "applies cites a word in no applicability vocabulary row",
+      "reason": "none"
+    },
+    {
+      "id": "pd-h",
+      "field": "pd-h",
+      "applies": "core-read",
+      "discharge": "gated",
+      "evidence": "the-dma-word-row",
+      "observable": "the-dma-word-state",
+      "note": "discharge spells the dead long form gated (W22.1)",
+      "reason": "none"
+    }
+  ]
+}

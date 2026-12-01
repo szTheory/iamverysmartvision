@@ -18,7 +18,18 @@ set(IVS_HOST_SYMBOLS_FILE "${PROJECT_SOURCE_DIR}/data/expected/host-symbols.ids"
 # The reader cannot see a comment: every comment line begins with '#' and so cannot match this regex.
 file(STRINGS "${IVS_HOST_SYMBOLS_FILE}" IVS_HOST_SYMBOLS REGEX "^[A-Za-z_][A-Za-z0-9_]*$")
 
-add_library(ivs_retro_shim SHARED ivs_retro_shim.c "${PROJECT_SOURCE_DIR}/runner/frame_export.c")
+# One palette in the tree, compiled ONCE per preset (plan 31-01's measured lever). runner/frame_export.c
+# is linked into BOTH the shim and the module, and compiling it twice was measured at 1.60 local cpu-s per
+# dev build - 72 percent of this plan's whole added cost, because the dev preset instruments it. An OBJECT
+# library compiles it once and both targets link the same object, so the palette is still one palette and
+# the tree has one copy of it. The runner's own copy is part of the runner library and is untouched.
+add_library(ivs_host_frame_export OBJECT "${PROJECT_SOURCE_DIR}/runner/frame_export.c")
+target_include_directories(ivs_host_frame_export PRIVATE "${PROJECT_SOURCE_DIR}/runner"
+  "${PROJECT_SOURCE_DIR}/core/include")
+target_link_libraries(ivs_host_frame_export PRIVATE ivs_warnings ivs_san)
+set_target_properties(ivs_host_frame_export PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(ivs_retro_shim SHARED ivs_retro_shim.c $<TARGET_OBJECTS:ivs_host_frame_export>)
 target_include_directories(ivs_retro_shim PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 # The only place in the tree where IVS_API is defined (D-35). The escaped quotes are required: the flag
@@ -51,3 +62,181 @@ endif()
 
 # NO INSTALL RULE HERE, EVER: the object is build-only (D-35). Plan 15-02 proves the absence from the
 # installed package's inventory and from tools/check/binary-ext.txt.
+
+# ---------------------------------------------------------------------------------------------------
+# The conforming core (plan 31-01, FE-01, W24, R9, R17, I16): ivs_retro_libretro, a MODULE over the
+# SAME ivs_core / ivs_refpcm objects the runner links. The core gains no callback, no sink and no option
+# bag (R9): this is a build target, never an interface seam inside the core.
+# Four properties, and each is the reason it is written here:
+#   - MODULE, PREFIX "" and an explicit platform SUFFIX: a frontend dlopens a file, so the artifact is
+#     not a shared library with a library's soname and not a program;
+#   - the export list is GENERATED from data/expected/libretro-symbols.ids, so the artifact and the pin
+#     are one contract (Apple -exported_symbols_list, GNU --version-script with `local: *`);
+#   - IVS_API is defined for this target alone as default visibility, because every project target
+#     carries -fvisibility=hidden (cmake/IvsWarnings.cmake) and the installed headers keep IVS_API empty;
+#   - the version string retro_get_system_info answers is a compile definition DERIVED from
+#     core/include/ivs/ivs.h's own macros through project() (W10's chain), never a hand-typed literal.
+# The palette is reached by compiling runner/frame_export.c IN rather than copying it (one palette in the
+# tree, never in core/), and the one PCM converter is linked as ivs_refpcm (never a second one).
+# NO INSTALL RULE for this target either, and none may be added: the absence IS the non-membership
+# (I16). The way to check it is that no non-comment line of this file names one.
+set(IVS_LIBRETRO_SYMBOLS_FILE "${PROJECT_SOURCE_DIR}/data/expected/libretro-symbols.ids")
+# The reader cannot see a comment: every comment line begins with '#' and so cannot match this regex.
+file(STRINGS "${IVS_LIBRETRO_SYMBOLS_FILE}" IVS_LIBRETRO_SYMBOLS REGEX "^[A-Za-z_][A-Za-z0-9_]*$")
+
+add_library(ivs_retro_libretro MODULE libretro/ivs_libretro.c $<TARGET_OBJECTS:ivs_host_frame_export>)
+target_include_directories(ivs_retro_libretro PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/libretro" "${CMAKE_CURRENT_BINARY_DIR}"
+  "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
+target_compile_definitions(ivs_retro_libretro PRIVATE
+  "IVS_API=__attribute__((visibility(\"default\")))"
+  "IVS_RETRO_BUILD_VERSION=\"${PROJECT_VERSION}\"")
+target_link_libraries(ivs_retro_libretro PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)
+set_target_properties(ivs_retro_libretro PROPERTIES OUTPUT_NAME ivs_retro_libretro PREFIX "")
+if(APPLE)
+  set_target_properties(ivs_retro_libretro PROPERTIES SUFFIX ".dylib")
+else()
+  set_target_properties(ivs_retro_libretro PROPERTIES SUFFIX ".so")
+endif()
+
+# The export list, one contract file read by the linker here and by tools/check/host-symbols.sh there, in
+# both directions. Apple's ld adds the leading underscore itself, so the generated list carries it and
+# the check's norm() recipe strips it again; GNU's version script names the symbol as written.
+if(APPLE)
+  set(ivs_libretro_exports "")
+  foreach(sym IN LISTS IVS_LIBRETRO_SYMBOLS)
+    string(APPEND ivs_libretro_exports "_${sym}\n")
+  endforeach()
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/libretro-exports.txt" CONTENT "${ivs_libretro_exports}")
+  target_link_options(ivs_retro_libretro PRIVATE
+    "LINKER:-exported_symbols_list,${CMAKE_CURRENT_BINARY_DIR}/libretro-exports.txt")
+else()
+  set(ivs_libretro_exports "{ global:\n")
+  foreach(sym IN LISTS IVS_LIBRETRO_SYMBOLS)
+    string(APPEND ivs_libretro_exports "  ${sym};\n")
+  endforeach()
+  string(APPEND ivs_libretro_exports "  local: *;\n};\n")
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/libretro-exports.map" CONTENT "${ivs_libretro_exports}")
+  target_link_options(ivs_retro_libretro PRIVATE
+    "LINKER:--version-script,${CMAKE_CURRENT_BINARY_DIR}/libretro-exports.map")
+endif()
+
+# ---------------------------------------------------------------------------------------------------
+# The controller-bit binding table, GENERATED from data/expected/libretro-input.ids (plan 31-01, FE-01,
+# I17, T-31-07). The table the artifact uses and the table the case checks are then the SAME BYTES: a
+# hand-edited row is a build change and not a silent divergence between the pin and the artifact.
+# Every row is transcribed TEXTUALLY, so no number is copied a second time: the bit is the core's own
+# IVS_CTRL_* constant, a joypad button is IVS_RETRO_DEVICE_ID_JOYPAD_<suffix> of the header's own name, and
+# an analog direction becomes the sign pair plus one of the four ratio classes the adapter tests. A row
+# declared `unmapped: <reason>` generates NO binding and says so in a comment: the table stays total (the
+# check proves it) while the artifact simply has nothing to read for that bit.
+set(IVS_LIBRETRO_INPUT_FILE "${PROJECT_SOURCE_DIR}/data/expected/libretro-input.ids")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${IVS_LIBRETRO_INPUT_FILE}")
+file(STRINGS "${IVS_LIBRETRO_INPUT_FILE}" IVS_LIBRETRO_INPUT_ROWS)
+set(ivs_libretro_bindings
+  "/* GENERATED from data/expected/libretro-input.ids by host/CMakeLists.txt. Do not edit this file:\n * edit the ids file and re-configure, or the pin and the artifact disagree (I17). */\n")
+foreach(row IN LISTS IVS_LIBRETRO_INPUT_ROWS)
+  string(STRIP "${row}" row)
+  if(row STREQUAL "" OR row MATCHES "^#")
+    continue()
+  endif()
+  separate_arguments(cols UNIX_COMMAND "${row}")
+  list(LENGTH cols ncols)
+  if(NOT ncols EQUAL 3)
+    message(FATAL_ERROR
+      "data/expected/libretro-input.ids: expected '<ivs_ctrl_name> <frontend_input_id|-> <state>', got: ${row}")
+  endif()
+  list(GET cols 0 ctrl)
+  list(GET cols 1 src)
+  list(GET cols 2 state)
+  if(state MATCHES "^unmapped:")
+    string(APPEND ivs_libretro_bindings "  /* ${ctrl} is declared unmapped: no binding is generated. */\n")
+    continue()
+  endif()
+  if(NOT state STREQUAL "mapped")
+    message(FATAL_ERROR
+      "data/expected/libretro-input.ids: ${ctrl} has state '${state}', which is neither mapped nor unmapped:<reason>")
+  endif()
+  string(REPLACE ":" ";" parts "${src}")
+  list(LENGTH parts nparts)
+  list(GET parts 0 kind)
+  if(kind STREQUAL "joypad")
+    if(NOT nparts EQUAL 3)
+      message(FATAL_ERROR "data/expected/libretro-input.ids: ${ctrl} has a malformed joypad token '${src}'")
+    endif()
+    list(GET parts 1 port)
+    list(GET parts 2 button)
+    # WR-04: the port is transcribed TEXTUALLY into `${port}u` and lr_sample_input silently skips a binding
+    # whose port is outside IVS_INPUT_CONTROLLER_WORDS (4), so a row outside 0..3 is a configure error here as
+    # well as a named refusal in tools/check/libretro-input.sh. The button is a header constant suffix, so a
+    # name the header does not carry is a compile error; the shape of the token is refused here.
+    if(NOT port MATCHES "^[0-3]$")
+      message(FATAL_ERROR
+        "data/expected/libretro-input.ids: ${ctrl} names port '${port}', which is outside 0..3 - the words the artifact reads")
+    endif()
+    if(NOT button MATCHES "^[A-Z][A-Z0-9]*$")
+      message(FATAL_ERROR
+        "data/expected/libretro-input.ids: ${ctrl} names button '${button}', which is not an IVS_RETRO_DEVICE_ID_JOYPAD_* suffix")
+    endif()
+    string(APPEND ivs_libretro_bindings
+      "  { ${ctrl}, IVS_LIBRETRO_BIND_JOYPAD, ${port}u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_${button}, 0, 0, 0 },\n")
+  elseif(kind STREQUAL "analog")
+    if(NOT nparts EQUAL 6)
+      message(FATAL_ERROR "data/expected/libretro-input.ids: ${ctrl} has a malformed analog token '${src}'")
+    endif()
+    list(GET parts 1 port)
+    list(GET parts 2 axis)
+    list(GET parts 3 sx)
+    list(GET parts 4 sy)
+    list(GET parts 5 cls)
+    # WR-04, mirrored from tools/check/libretro-input.sh: a port the artifact cannot read and a sign pair no
+    # class test can reach are configure errors, so a hand edit fails the build instead of generating a dead row.
+    if(NOT port MATCHES "^[0-3]$")
+      message(FATAL_ERROR
+        "data/expected/libretro-input.ids: ${ctrl} names port '${port}', which is outside 0..3 - the words the artifact reads")
+    endif()
+    if("${sx}" STREQUAL "0" AND "${sy}" STREQUAL "0")
+      message(FATAL_ERROR
+        "data/expected/libretro-input.ids: ${ctrl} has both analog signs 0, so no class test can reach it")
+    endif()
+    if(axis STREQUAL "left")
+      set(axis_c "IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT")
+    else()
+      message(FATAL_ERROR "data/expected/libretro-input.ids: ${ctrl} names axis '${axis}', which is not one of the analog selectors")
+    endif()
+    if("${sx}" STREQUAL "+")
+      set(sx_c "1")
+    elseif("${sx}" STREQUAL "-")
+      set(sx_c "-1")
+    elseif("${sx}" STREQUAL "0")
+      set(sx_c "0")
+    else()
+      message(FATAL_ERROR "data/expected/libretro-input.ids: ${ctrl} has horizontal sign '${sx}', which is not +, - or 0")
+    endif()
+    if("${sy}" STREQUAL "+")
+      set(sy_c "1")
+    elseif("${sy}" STREQUAL "-")
+      set(sy_c "-1")
+    elseif("${sy}" STREQUAL "0")
+      set(sy_c "0")
+    else()
+      message(FATAL_ERROR "data/expected/libretro-input.ids: ${ctrl} has vertical sign '${sy}', which is not +, - or 0")
+    endif()
+    if(cls STREQUAL "axis")
+      set(cls_c "IVS_LIBRETRO_DISC_AXIS")
+    elseif(cls STREQUAL "shallow")
+      set(cls_c "IVS_LIBRETRO_DISC_SHALLOW")
+    elseif(cls STREQUAL "diag")
+      set(cls_c "IVS_LIBRETRO_DISC_DIAG")
+    elseif(cls STREQUAL "steep")
+      set(cls_c "IVS_LIBRETRO_DISC_STEEP")
+    else()
+      message(FATAL_ERROR "data/expected/libretro-input.ids: ${ctrl} has class '${cls}', which is not one of the four ratio classes")
+    endif()
+    string(APPEND ivs_libretro_bindings
+      "  { ${ctrl}, IVS_LIBRETRO_BIND_ANALOG, ${port}u, ${axis_c}, 0, ${sx_c}, ${sy_c}, ${cls_c} },\n")
+  else()
+    message(FATAL_ERROR "data/expected/libretro-input.ids: ${ctrl} names binding kind '${kind}', which is not joypad or analog")
+  endif()
+endforeach()
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/ivs_libretro_bindings.inc" CONTENT "${ivs_libretro_bindings}")

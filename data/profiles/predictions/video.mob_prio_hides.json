@@ -1,0 +1,12 @@
+{
+  "field": "video.mob_prio_hides",
+  "variant_value": 1,
+  "generated_member": [
+    "ivs_stic_params.inc .video_mob_prio_hides"
+  ],
+  "observable": ".video_mob_prio_hides",
+  "observable_expected": "video_mob_prio_hides=1",
+  "dependents": [
+    "video.mob.default-pinned.prio-set"
+  ]
+}

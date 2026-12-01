@@ -277,6 +277,21 @@ learn from it that `ivs-present` exists. The close record's section 6 carries th
 row, and no page was written here because a documentation page for the limb is a capability this phase's
 out-of-scope list refuses.
 
+### (i.5) The line recomputed at the v0.6.0 close, and P2's stale count (appended 2026-11-30, plan 29-03, EV-10)
+
+The v0.6.0 close carries the same release-decision line, recomputed from this tree rather than quoted:
+the milestone adds no installed file (`prefix-files=11`, measured from `data/expected/pkg-install-files.ids`)
+and no consumer-callable capability, so the package shape is unchanged and the wording of `(i.4)` still
+holds verbatim. Its decision line is `READY, NOT PUBLISHED: blocked by P4`, because the header macros
+still read `0.5.0`, `git tag --list` has no `v0.6.0`, and `CHANGELOG.md` has no `## [0.6.0]` section.
+
+**Correction to `(d)` P2, recorded here because `(d)` is not edited.** P2 says the `--history` findings
+"equal the pinned **six**". The pin file is the authority and it holds **eight** at this close:
+`grep -v '^#' data/expected/hygiene-history-pinned.ids | wc -l` -> 8 (seven `hygiene-history-home-path`
+and one `hygiene-message-home-path`; the two extra rows were appended at the Phase 10 entry and the
+Phase 10 close). P2's rule is unchanged and the check is unchanged — only the number in its prose was
+stale. A later reader should read "the pinned set" from the file, never a count from this prose.
+
 ## (j) The owner route, rehearsed from the source archive (plan 16-02, PKG-06, GUARDRAILS-v0.3 V10 and section 2.10)
 
 The route is the three commands of `docs/owner-images.md` ("The route from the source archive, in three

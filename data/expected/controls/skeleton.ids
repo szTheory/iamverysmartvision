@@ -6,6 +6,7 @@ integrity-non-ascii
 integrity-path-charset
 profile-bad-conflict-id
 profile-blank-value
+profile-dependents-rights
 profile-empty-inventory
 profile-empty-record-file
 profile-missing-field
@@ -15,6 +16,7 @@ profile-tier5-tag
 profile-ukdc-without-evidence
 profile-unknown-key
 profile-unknown-tag
+profile-vocab-discharge
 vocab-conflated-id
 vocab-duplicate-id
 vocab-missing-key

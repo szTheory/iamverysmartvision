@@ -1,0 +1,36 @@
+# Profile-dependents ledger (plan 25-01, TOOL-12, W18/W23, A-25-05). One row per field whose
+# dependents were written or changed. A row is a classification of THIS tree's state and never
+# evidence (W14-prime.2): `applies` and `discharge` each cite a word of a closed vocabulary, and an
+# evidence cell that does not apply reads `not-applicable: <reason>` with the reason drawn from
+# data/expected/profile-applicability.ids. The DSL cannot state that closure (`enumfrom` reads ids
+# from a JSON record, not an `.ids` file), so kinds/profile-dependents.cmake loads both files and
+# refuses an unknown word by name -- profile-dependents-applies / profile-dependents-discharge.
+# `evidence` and `observable` are deliberately NOT `req`. records.cmake turns a missing req key into
+# <kind>-missing, and a row with no evidence key must reach the kind hook and be refused there as
+# profile-dependents-empty-evidence -- a blank is a refusal, never <kind>-missing. A req on either
+# column would steal that refusal and prove the wrong half of it.
+# `reason` IS `req` (plan 26-01, TOOL-13, W18.2, W23), and for the SAME split the header above
+# explains: a missing key must be <kind>-missing, whereas a BLANK value must reach the hook and be
+# refused there as profile-dependents-reason. Its value is a word of
+# data/expected/profile-deferral.ids or the sentinel `none`, which is a legal recorded answer and
+# never a blank -- the DSL cannot state that closure, so kinds/profile-dependents.cmake loads the
+# file and refuses an unknown word by name.
+# The `not-applicable: <reason>` grammar is NOT here either: the DSL has no negation, and a `match`
+# regex that accepts the prefix also accepts a blank reason, so a -format token would prove the wrong
+# half. Both rules live in kinds/profile-dependents.cmake.
+file data/profile-dependents.json
+topkeys schema_version note dependents
+top schema_version STRING
+top note STRING
+top dependents ARRAY
+array dependents
+idkey id
+inventory data/expected/profile-dependents.ids
+keys id field applies discharge reason evidence observable note
+req id STRING
+req field STRING
+req applies STRING
+req discharge STRING
+req reason STRING
+req note STRING
+hook profile-dependents

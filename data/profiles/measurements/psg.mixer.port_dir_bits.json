@@ -1,0 +1,9 @@
+{
+  "field": "psg.mixer.port_dir_bits",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "port_dir_row.output=0"
+    }
+  ]
+}

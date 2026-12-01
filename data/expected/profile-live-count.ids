@@ -1,0 +1,24 @@
+# The `live` inventory's own counts, pinned (plan 27-02, TOOL-11, W20.1, I14). Columns: <token> <n>,
+# one line per figure the step recomputes from data/expected/profile-live.ids.
+#
+# Why it exists: Phase 27's exit reads `live=` from this pin (I14), so the pin must be a figure
+# RECOMPUTED from its file and never a number typed beside it -- a pin nothing recomputes is a count
+# read from nothing (T-27-12). This is data/expected/profile-selftests-count.ids's shape on purpose: a
+# tree that carries an inventory carries the count that inventory holds, an ABSENT pin is refused by
+# name (`profile-live-inventory-missing: <path>`), and a hand-edited or stale figure is
+# `profile-live-count-stale: <token> (printed <p>, expected <e>)`.
+#
+#   rows <n>  the non-comment line count of data/expected/profile-live.ids
+#   live <n>  the number of those rows whose fourth column is 1
+#
+# The step reads BOTH figures in BOTH of the canary's declared states -- `run` and `not-run` -- because
+# 27-04's exit reads `live=` from this pin whether or not the gate regenerates a variant table. The
+# recompute is deliberately NOT the canary's own pin-row lookup: the `not-run` branch never looks up the
+# canary's row, never refuses a member and never runs the probe, so the declared state cannot be
+# laundered into a pass through the count limb.
+#
+# RECOMPUTE both figures from the inventory, never increment them by hand:
+#   awk '!/^#/ && NF' data/expected/profile-live.ids | wc -l
+#   awk '!/^#/ && NF && $4 == 1' data/expected/profile-live.ids | wc -l
+rows 29
+live 29

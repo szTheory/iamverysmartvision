@@ -1,0 +1,12 @@
+{
+  "field": "psg.mixer.port_dir_bits",
+  "variant_value": {
+    "output": 0
+  },
+  "generated_member": [
+    "ivs_psg_params.inc port_dir_row.output"
+  ],
+  "observable": "port_dir_row.output",
+  "observable_expected": "port_dir_row.output=0",
+  "dependents": "none-predicted"
+}

@@ -1,16 +1,22 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.6.0
-milestone_name: Every Unknown Measured
-status: planning
-last_updated: "2026-11-29T04:27:07.024Z"
-last_activity: 2026-11-28
+milestone: null
+milestone_name: none — v0.7.0 closed 2026-12-01
+current_phase: null
+current_phase_name: none — v0.7.0 is closed and archived
+status: milestone-closed
+stopped_at: v0.7.0 closed and archived 2026-12-01 (audit `tech_debt`, nine rows, none blocking); the next milestone awaits the v0.8.0 re-triage
+last_updated: "2026-12-01T22:50:10.516Z"
+last_activity: 2026-12-01
+last_activity_desc: v0.7.0 closed and archived; the next milestone awaits the v0.8.0 re-triage
+state_head: fa4098dea011ea233470941131870740dd548d06
 progress:
-  total_phases: 0
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 4
+  completed_phases: 4
+  total_plans: 9
+  completed_plans: 9
+  percent: 100
+current_plan: 3
 ---
 
 # Project State
@@ -20,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-28)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.6.0 "Every Unknown Measured" — phases 25, 26, 27 and 29; Phase 28 dropped at the opening (D-73)
+**Current focus:** Phase 32 — The Content Envelope and the Fake Frontend
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` (the frozen 2026-11-28 scope) and the five
 `.planning/research/v0.6.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.6.md`.
 **The milestone mints no claim:** `claims=29` and `provisional=28`, printed with that condition on the
@@ -28,11 +34,29 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-11-28 — Milestone v0.6.0 started
+**No open milestone.** v0.7.0 "Playable through Frontends" is closed and archived 2026-12-01: four phases
+(30-33), nine plans, twenty-four tasks, **nothing dropped**; audit `tech_debt` with nine rows and none
+blocking; integration `integrated` after its one blocker was fixed; every phase verified `passed`
+(31: 14/14, 32: 21/21, 33: 10/10) and every `VALIDATION.md` `COMPLIANT`.
 
+**The closing tree:** `steps=38/38 controls=420/420 faults=238/238 goldens=29 prefix-files=11
+binaries-listed=0 claims=29 provisional=28 handoffs=10 gates=173 lines=505 tests-expected=5160
+tests-executed=5154 tests-missing=0 docs=69 rights=23 rights-cleared=3 rights-pinned=5/5 sources=18`,
+green under `sh`, `dash` **and** the Ubuntu 24.04 container (`gate-linux: exit 0`).
+
+**The exit lines:** `libretro-abi exported=25/25 extra=0 missing=0`, `libretro-imports allowed=15
+outside=0`, `libretro-abi-shape 61/61`, `libretro-input mapped=31/31 unmapped=0`;
+`libretro-refusals named=6/6 limbs=7 intercepted=20`, `libretro-cases=11/11 negative=2`,
+`libretro-info keys=17/17 unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused`;
+`frontend-decision=second-adapter-deferred:D13`, `handoffs=10`.
+
+**Archived:** `.planning/milestones/v0.7.0-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT,MILESTONE-CLOSE,INTEGRATION}.md`
+and `v0.7.0-phases/`. **Release:** `READY, NOT PUBLISHED: blocked by P8` — no tag exists.
+
+**What the owner owes:** one line on the cost ceiling (10.62-10.70 of the 5.6 hard ceiling, checkpoint word
+`reprice`, no lever taken — `D-58` makes re-pricing an owner act), and `H30-1` (a real frontend loading the
+module) from `docs/handoffs.md`. **Resume with** `/gsd-new-milestone`: the v0.8.0 re-triage runs the
+standing ritual in `.planning/ops/MILESTONE-RITUAL.md`.
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
 
@@ -155,6 +179,125 @@ own start commit before any pricing sentence.
   allowance is **4.32** (20.6 percent). The milestone's four frozen prices sum to **3.435**
   (`1.425 + 0.310 + 1.335 + 0.365`), which is the roadmap's figure and not this table's charge.
 
+- **Phase 25 — `reprice`.** Window recomputed at the phase's close commit `2b3cb95a` from
+  `.planning/ci-runs.tsv` (129 data rows): last-five medians `cpu_s` **432**, `build_s` **36**,
+  `gate_s` **144** over runs `46195293244`, `46195570451`, `46201040321`, `46201320513`,
+  `46225765697` — **no hosted run was added in this phase**, so the median half is arithmetic and
+  not a new measurement; the phase's push row lands one commit after the close rows with its word
+  re-derived there. The frozen line was **1.01**; the phase's measured addition is **1.425**:
+  two extra kind dispatches in the existing `profile` step (0.40, measured 0.24 local cpu-s), two
+  consolidated controls (0.62), the seven-case in-step `profile-selftest` harness (0.35), seven
+  registry rows (0.035) and the `profile-vocab.cmake` limb (0.02). That is **+41 percent** over
+  the line and **past** the 25 percent trigger (**1.2625**), so the word is `reprice`, not
+  `discharged-within-allowance`. Charge **1.425** against the 21 hosted cpu-s allowance (6.8
+  percent); cumulative against the 5.6 hard ceiling is **1.425 = 25.4 percent**. The milestone's
+  frozen Σ was 5.07 = 90.5 percent of the ceiling and this phase's overrun moves the projected
+  Σ to **5.485 = 98.0 percent**, so **the remaining headroom is 0.115 hosted cpu-s** and Phase 26
+  must price from 1.425 rather than from 1.18. No lever is taken yet; the pre-committed order
+  (cost scoping §4.1, L1–L6) decides if Phase 26's own checkpoint crosses. What the overrun
+  bought is named, not implied: the two controls prove every refusal the phase declares, and the
+  seven-case harness closed the five stand-in gaps the code review found that two controls'
+  eight-token EXPECT caps could not carry.
+
+- **Phase 26 — `discharged-within-allowance`.** Window recomputed at the phase's close commit
+  `8eb11aab` from `.planning/ci-runs.tsv` (129 data rows): last-five medians `cpu_s` **432**,
+  `build_s` **36**, `gate_s` **144** — unchanged, because no hosted run was added this phase; the
+  median half is arithmetic, not a new measurement, and the phase's push row lands one commit after
+  the close rows with its word re-derived there. The frozen line was **1.18** and the measured
+  addition is **1.165**: thirteen registry rows (0.065), eighteen new in-step cases (0.90, the
+  falsifier pair and every review-fix stand-in among them, and **zero** control directories), the
+  predictions script and its 29 sha256 pins (0.15) and the two vocabulary additions with their count
+  rows (0.05). That is **1.3 percent under** the line, inside the 25 percent band, so the word is
+  `discharged-within-allowance`. Charge **1.165**; cumulative against the 5.6 hard ceiling is
+  **2.590 = 46.3 percent**, leaving **3.01** for phases 27 and 29, which the frozen prices put at
+  2.88 (2.74 + 0.14) — **0.13 of spare headroom**, so Phase 27 prices from 2.590 and its checkpoint
+  is the milestone's decisive one. The phase bought, by name: the class derived rather than stored,
+  every class figure compared to a pin, the two count joins made set-based after the review found
+  them counting, and the prediction freeze proved an ancestor of HEAD.
+
+- **Phase 27 — `discharged-within-allowance`.** Window recomputed at the phase's close commit
+  `fec17d06` from `.planning/ci-runs.tsv` (129 data rows): last-five medians `cpu_s` **432**,
+  `build_s` **36**, `gate_s` **144** — unchanged, because no hosted run was added this phase; the
+  median half is arithmetic, not a new measurement, and the phase's push row lands one commit after
+  the close rows with its word re-derived there. The frozen line was **2.74** (of which the canary
+  1.81) and the measured addition is **1.06**: the frozen non-canary part **0.93** (27-01's residual
+  plus 27-04's six exit tokens and three registry rows) + **0.13** (27-02's declared-not-run limb:
+  `0.05` limb + `0.02` four include reads and the glob + `0.02` live-count pin + `0.01` deviation pin
+  + `0.03` the two in-step cases) + **0.00** for 27-03's census, which is a throwaway local act off
+  the gate path. That is **61.3 percent under** the line, inside the 25 percent band, so the word is
+  `discharged-within-allowance` and not `reprice`. Charge **1.06**; cumulative against the 5.6 hard
+  ceiling is **2.590 + 1.06 = 3.65 = 65.2 percent**, leaving **1.95** for Phase 29's frozen 0.14 —
+  the milestone projects **`2.590 + 1.06 + 0.14 = 3.79`** under 5.6 with **1.81 of room**, and under
+  C5's 4.55 restoration condition. The lever is named: **C6's debt row under D-75**, taken because
+  the canary measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves and L1-L6 is
+  exhausted — a debt row is never a pass, and the exit prints `canary=not-run` with its reason on
+  the same line. What the phase bought, by name: 29 frozen predictions compared against the machine
+  once with the row and its raw log committed together (`compared=31 differed=0`), the measurement
+  printed on the gate's own pass line from six named files, and `measured=29 of 48` with
+  `unmeasured=0`, which is the milestone's title condition.
+
+- **Phase 29 — `discharged-within-allowance`** (the close, plan 29-03). Window recomputed at the close's
+  own start commit `e13f734d` from `.planning/ci-runs.tsv` (129 data rows; last five `46195293244`,
+  `46195570451`, `46201040321`, `46201320513`, `46225765697`): last-five medians `cpu_s` **432**,
+  `build_s` **36**, `gate_s` **144** — the same three 29-02 recomputed, because no hosted row landed in
+  this phase; the median half is arithmetic, not a new measurement, and the phase's push row lands one
+  commit after the close rows with its word re-derived there (it is the orchestrator's to append). The
+  frozen price is **0.14** and this close's own share is **0.03** — 21.4 percent of the price and
+  *under* it, so neither the 25 percent `reprice` trigger nor `lever-required` is reachable. Charge
+  **0.14** (the frozen price, labelled a price and not a measurement); cumulative against the 5.6 hard
+  ceiling is **`2.590 + 1.06 + 0.14 = 3.79` = 67.7 percent**, room **1.81**, and under C5's 4.55
+  restoration condition — which is what **D-76** acts on. `5.07` (the opening's frozen
+  `1.01 + 1.18 + 2.74 + 0.14`) and 27-04's `3.79` were both **superseded as pricing inputs** by this
+  recomputation (R15); the figure that holds is 3.79, re-derived from its four terms. What the close
+  bought, by name: the exit line and the title sentence printed from the files, the I14 sentence in its
+  D-75 form, D-76, the sixteen re-booked debt cells, one `CI-EFFICIENCY.md` entry ending
+  `phase29-close: no-lever` and one release-decision line. Full arithmetic in `.planning/CI-EFFICIENCY.md`
+  ("2026-11-30 — Phase 29 close") and `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md` section 1.
+
+- **Phase 30 — `lever-required`** (the close, plan 30-02). Window recomputed at the close's own commit
+  `45eb5ba7` from `.planning/ci-runs.tsv` (129 data rows; last five `46195293244`, `46195570451`,
+  `46201040321`, `46201320513`, `46225765697`): last-five medians `cpu_s` **432**, `build_s` **36**,
+  `gate_s` **144** — the same three Phase 29's close recomputed, because no hosted row landed in this
+  phase; the median half is arithmetic, not a new measurement, and the phase's push row lands after
+  these close rows with its word re-derived there (it is the orchestrator's to append). The frozen
+  price is **1.05** and the MEASURED addition is **4.62** hosted cpu-s: 30-01's **3.03** (eight
+  `profile-sweep` in-step cases, 1.80 local) plus 30-02's **1.59** (six readiness history-range cases,
+  0.9490 local, median of three alternated pairs against the same script at four cases). That is **4.4
+  times** the price and past the 25 percent `reprice` trigger (**1.3125**). Replacing Phase 30's price
+  with its measurement makes the milestone **`4.62 + 1.63 + 1.19 + 0.08 = 7.52` = 134.3 percent** of
+  the 5.6 hard ceiling, room **−1.92**, before Phase 31 runs — so the word is neither
+  `discharged-within-allowance` (4.62 of 1.05) nor `reprice` (the ceiling is breached, not merely the
+  line wrong) but **`lever-required`**. No lever was taken in this phase: both plans' case counts are
+  pinned by their own verifies (eight `profile-sweep` registry rows; the `selftest 10/10` literal),
+  and 30-02's cases must spawn the real script to stay end-to-end honest. The three candidate levers,
+  each with what would have to be measured, are in `.planning/CI-EFFICIENCY.md` ("2026-11-30 — Phase
+  30 close"): run the in-step cases in-process (measured unit cost 0.158 local per readiness case and
+  0.219 per profile case against a limb whose whole logic on an empty range is 0.126 — the cost is
+  spawn, not logic; up to 4.60 hosted recovered), scope `hygiene.sh`'s two whole-history `git log
+  --all` walks to the range (the 1-commit boundary limb measures 7.92 local = 13.27 hosted-equivalent,
+  none of it in the gate), or accept 4.62 and reprice once Phases 31 and 32 are measured.
+
+**The orchestrator's decision on that checkpoint, recorded 2026-11-30 at the Phase 30 close.** The word
+stays **`lever-required`** and the lever is named, not deferred:
+
+- **Lever 2 is taken, by the code review's blocker.** `CR-01` showed that `hygiene.sh --since` scoped
+  only three of its five rules, so the two `git log --all` walks were the O(1,063-commit) cost. Commit
+  `0a9455ce` gives every read the same `$rng`, and the boundary limb now reads
+  `history-scan=incremental baseline=e7db698000 scanned=13 new=0` in **8.83 / 9.38 / 10.03 s wall** and
+  **92.60 / 97.79 / 104.07 cpu-s local** over a 13-commit range (three runs, `--allow-dirty`, the
+  three timing families not normalised) — about 7 cpu-s per commit, so the cost is now per-commit work
+  rather than per-history. The saving moves **no milestone figure**, because the limb is not a gate
+  step; it removes the 13.27 hosted-equivalent spent at every phase boundary.
+- **Lever 1 becomes a binding design constraint on Phases 31 to 33, and this is the act that satisfies
+  the checkpoint.** Any phase that adds in-step cases must either run them **in-process** (no child
+  spawn per case) or price them at the measured spawn cost — **0.219 local cpu-s per `profile` case**
+  and **0.158 per readiness case** — and its plan must state which it chose and why. Phase 31's plan
+  carries that line; its measurement lands at Phase 31's close.
+- **Lever 3 is not available to this run.** The 5.6 ceiling is a standing constant (D-58) and
+  re-pricing it is an owner-level act, so the remaining room is what it is: **0.98** hosted cpu-s for
+  three phases whose frozen prices total 2.90. Phase 31 and Phase 32 are therefore planned and priced
+  from measurement, and a phase that cannot fit its price takes a lever rather than moving the ceiling.
+
 ### Planning overrides recorded by the autonomous run
 
 The v0.2.0 overrides are archived with that milestone's phase records
@@ -236,7 +379,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 158
+- Total plans completed: 171
 - Average duration: -
 - Total execution time: -
 
@@ -265,6 +408,12 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 22 | 3 | - | - |
 | 23 | 2 | - | - |
 | 24 | 3 | - | - |
+| 25 | 3 of 3 | - | - |
+| 27 | 4 | - | - |
+| 30 | 2 | - | - |
+| 31 | 3 | - | - |
+| 32 | 3 | - | - |
+| 33 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -439,6 +588,18 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 22 P01 | single session | 3 tasks | 22 files |
 | Phase 22 P02 | single session, two commits | 2 tasks | 21 files |
 | Phase 22 P03 | single session | 3 tasks | 20 files |
+| Phase 25 P01 | about 100min | 4 tasks | 63 files |
+| Phase 25 P02 | about 55min | 3 tasks | 23 files |
+| Phase 25 P03 | about 45min | 2 tasks | 5 files |
+| Phase 27 P01 | 70m | 2 tasks | 5 files |
+| Phase 27 P02 | about 95min | 3 tasks | 17 files |
+| Phase 27 P03 | 80 | 2 tasks | 65 files |
+| Phase 27 P04 | about 70min | 3 tasks | 28 files |
+| Phase 29 P01 | 78min | 3 tasks | 32 files |
+| Phase 29 P02 | 25min | 2 tasks | 4 files |
+| Phase 30 P01 | 1h 34m | 3 tasks | 32 files |
+| Phase 31 P02 | 74 min | 3 tasks | 4 files |
+| Phase 31 P03 | 2h 41m | 3 tasks | 33 files |
 
 ## Accumulated Context
 
@@ -805,11 +966,60 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 23]: the output's approved **parent directory** is held as an `O_DIRECTORY` descriptor across the machine run and each output is created with `openat(…, O_CREAT|O_EXCL|O_NOFOLLOW)` on it, with an identity re-check immediately before each create — the security audit's F-01 proved the pre-fix code could be redirected into `runner/` mid-run with rc 0 and the gate green; a swapped parent is now a `present-output-tree` refusal (no fourth token)
 - [Phase 23]: six of the plan's own `<automated>` commands could not run as written (wrong artifact names `ivs_pack`/`libivs_retro.dylib`, an anchored `^ok runner-process` grep, a `_good/pkg-install` control that cannot exist, `ROOT=.` breaking the `cd`-ing step, a one-preset test count, and a `FORBID` comment read as a third token) — recorded as a planning lesson in `23-VERIFICATION.md` and `23-VALIDATION.md` §2, not as phase failures; the delivered tree is green under the commands that exist
 - [Phase 23]: `runner/frame_export.h`'s stale "one consumer" sentence is deliberately **not** corrected, because ROADMAP criterion 3 requires `git diff --name-only <phase-21-close> <phase-23-close> -- runner/` to be empty; the criterion outranks the comment, and the deviation is recorded in `23-02-SUMMARY.md`
+- [Phase 25]: 25-01: the denotation numerator counts PINNED rows and `applicable-vocab=` counts the file's rows, because both limbs are only non-vacuous that way - a fourth word must print `applicable-vocab=4` so `profile-vocab-count-stale` fires, while a re-pointed word must print `denotation=2/3` so `3/3` really means both vocabularies fully pinned
+- [Phase 25]: 25-01: the ledger's dispatch is driven by `data/expected/profile-dependents-open.ids`, never by the record file's existence, because `records.cmake` refuses a zero-length collection; the pin is what makes both directions falsifiable with one comparison (`profile-dependents-open-stale` for pin 0 with rows, the kind's own `-file-missing` for pin N>0 with no record)
+- [Phase 25]: 25-01: a registry row is registered per (gate name, proving mechanism), not per refusal token - three discharge rows would be three byte-identical lines naming one control under this phase's two-control cap, and `lines` would count one proof three times
+- [Phase 25]: 25-01: the empty-ledger stand-in is a zero-row record, not a zero-byte file, because the committed `integrity` step refuses an empty file anywhere in the tree (`-- FAIL integrity-empty-file`); the plan's own text already treats a zero-row array as 0
+- [Phase 25]: 25-01: `sources-no-files`' `MAKE` gained `delete data/discharge.json`, because that control's premise is a tree with no `data/**/*.json` at all and the toy tree now carries one
+- [Phase 25]: 25-02: a blank evidence cell, a bare `not-applicable`, an absent key and an empty array are ONE token (`profile-dependents-empty-evidence`) because a bare token is a blank with decoration; an unknown reason is a second token, so the two defects stay distinguishable and neither can be swallowed by the other
+- [Phase 25]: 25-02: a stat that must be visible on a FAILING run is printed twice - `gate_stat` for the pass line and `message(STATUS ...)` before `gate_finish` - because `lib.cmake:35-44` emits the stats only on the pass branch, which is the branch that did not fire
+- [Phase 25]: 25-02: the two inventory comparisons keep their own prefixes - `profile-discharge-id-*` is the schema's record-vs-inventory question and `discharge-rules-id-*` is the derived-set-vs-inventory question; one doctored inventory line fires both, and the two consolidated controls prove one direction each
+- [Phase 25]: 25-02: the mirror drift limb (`ascii-render <src> | cmp - <mirror>`) is a verify and not a committed check; a rotted mirror is caught by its effect on the derived set or a resolver's answer, and adding the `cmp` would be a new mechanism under a phase whose token list is fixed (R16) - recorded as an accepted limitation
+- [Phase 25]: 25-02: `STATE.md` is a mirror SOURCE, so completing a plan re-renders `tools/check/controls/_good/tree/.planning/STATE.md` in the metadata commit; the four `cmp`s are silent at HEAD and `_good/profile` stays green
+- [Phase 25]: 25-03: `if(EXISTS <path>)` is TRUE for a FIFO, so it proves nothing about readability; the only POSIX-safe pre-open test is `file(SIZE)` (a bare stat, 0 on a FIFO, no block) followed by one `sh -c 'test -f'` over the zero-size candidates, which is also false for a FIFO and true for an empty regular file. `cmake -E sha256sum` blocks on a FIFO and `if(IS_READABLE)` (3.29+) is TRUE for one, so both are refused
+- [Phase 25]: 25-03: a refusal that must be counted AND named needs two carriers on one classification -- `gate_stat(fifo-refused)` for the number on the pass line and one `message(STATUS ...)` per entry for the name -- because a stat cannot carry a path and a message cannot carry a total; `rights-joined` beside it is the liveness limb, since a reader that refuses everything drives it to 0
+- [Phase 25]: 25-03: a PASS-branch selftest case's finding lives only in its temp dir, so a planted value is unreachable from a committed artifact unless the case prints it; `sources-selftest-fifo-refused: fifo-refused=1 rights-joined=2` is that line, and it is deliberately `sources-selftest-` prefixed rather than a stat so `gate.sh`'s `^-- <step> pass ` token extraction cannot mistake it for one
+- [Phase 25]: 25-03: `sources.sh` had no timeout anywhere, so the two new cases run under `run_bounded` (background the command, arm a `sleep`+`kill -TERM` watchdog behind an `.armed` marker, poll bounded) -- `c-faults.sh`'s shape and lesson 10's arming rule. A regression in the bounded read is now a named refusal in 20 s instead of a hung gate whose only backstop is CI's `timeout-minutes`
+- [Phase 25]: 25-03: `source-ledger-fifo-unclassified: data/rights (sh rc <n>)` is deliberately INFORMATIONAL and unregistered (an I7 deviation, recorded): a third selftest case plus a third registry row would move the phase's declared `sources-selftest=57/57` and `lines=445`. It names the CAUSE; the refusal stays on the registered `source-ledger-rights-not-clearable`, which every unclassified candidate slug draws
 
 - [v0.5.0 close]: the audit's M-01 was a real close blocker, not a rounding difference — four hosted runs were missing from `.planning/ci-runs.tsv` (`46026555910`, `46026960695`, `46195293244`, `46195570451`). Completed from their own ids, the last-five window is `cpu_s` **387** / `build_s` **35** / `gate_s` **120** and Phase 24 is `discharged-within-allowance` (387 ≤ 388 + 0.365); with only the two newest rows it would have been 424 and `reprice`. The window is arithmetic over the file and the word is path-dependent, which is why an incomplete ledger is a blocker.
 - [v0.5.0 close]: the audit's M-02 was real too — `ROADMAP.md` carried two stale `24 … 0/3 Pending` rows and an "in execution" block that plan 24-03 had recorded as "reconciled". Both tables and both prose blocks now read all four phases `Complete` on 2026-11-28, and the reconciliation is checked by reading the rows rather than by grepping for one stale phrase.
 - [v0.5.0 close]: the audit's M-04 stands as **carried debt with a reason**, not as a silent gap: Phase 24 has no `24-SECURITY.md` and no `24-REVIEW.md`, and `24-VALIDATION.md` is `draft`. Phase 24 adds no *capability*, but it is **not** source-free: `git diff --stat 05a7efee HEAD -- . ':!.planning'` measures **44 files**, led by `tools/hygiene.sh` **+146** (the clean-state limb EV-09 rests on) and `tools/gate-linux.sh` **+35** (the `ivs-gate-linux` naming), plus the GCC `format-truncation` portability fix in `tools/present/present.c`. The honest reason the skip is carried rather than a gap is narrower: the limb reads named paths and opens none of them, `gate-linux.sh` is a local pre-push helper that never enters CI, and the only code that handles operator-named output paths is `present.c`, whose surface Phase 23's `threats_open: 0` audit covers and whose four diagnostics the container gate itself forced closed. That is a judgement, not a measurement, and it is booked as debt (audit M-04/T-03) rather than claimed as done. The debt is booked for v0.6.0's records pass rather than claimed as done.
 - [v0.5.0 close]: the audit's M-05 is the milestone's most important lesson: **W16's container gate did not run at Phases 22 and 23, and Phase 23's new C limb did not compile under GCC 13.** Its `passed` verdict was a false green on Linux until Phase 24's first container run found four `-Werror=format-truncation` sites. A phase that adds C cannot be called green on a macOS-only gate.
+- [Phase 27]: 27-01: the variant id is <base>-variant-<field> with every non-[a-z0-9] character of the field id written as '-', because cmake/IvsMemmapTable.cmake:241 accepts a profile id only as ^[a-z0-9][a-z0-9-]*$ of at most 63 characters; the plan's literal '<base>-variant.<field>' is refused by the generator, and the field id is recovered from manifest column 1 so nothing joins on the variant id's spelling
+- [Phase 27]: 27-01: the canary measured 2.46 local cpu-s = 4.12 hosted (dev only; the release preset's delta is zero by measurement), against the 1.94 of room the 5.6 ceiling leaves; Phase 27 re-prices to 5.05 and the milestone to 7.78, over the ceiling by 2.18; lever order L1-L6 exhausted, so C6's debt row is recorded and the keep-or-drop decision is escalated to the orchestrator
+- [Phase 27]: 27-02: the 29-row mapping, the render contract with three self-checked kinds, live as a two-substrate diff (1 of 29 live on the canary), the whole canary chain out of the default dev build (D-75), the canary declared not-run with its reason, the three pins and the two run-path cases; profile-selftest 25 -> 27
+- [Phase 27]: the variant id is <base>-variant-<slug> cut to 30 characters: the IVSN profile-id cell is 63 bytes (docs/formats/ivsn-v1.md:52) and four of the 29 derived ids overrun it (70/66/65/64), so cmake/IvsProfileVariant.cmake truncates the slug to 63 - length(prefix), refuses two lines deriving one id, and prints truncated=<n>
+- [Phase 27]: the census is a throwaway local act charged to nothing: 21.44 local user cpu-s measured against the 19.79 projection, and 0.00 hosted on the gate because D-75 means no step runs a variant
+- [Phase 27]: differed=0: all 29 measured tokens are byte-equal to their frozen observable_expected, so profile-deviations.ids stays rows 0 and T-27-16's spelling-vs-integer classification never had to be made
+- [Phase 29]: 29-01: deferred-named=19 is NOT the class pin's deferred=0 — an equality with a constant cannot fail (W19/lesson 20). The 19 are the rows the ledger cannot measure (13 policy-refused + 5 inert-gated + 1 inert-adjudicated), each with its missing mechanism from an ALREADY COMMITTED closed vocabulary and its reversal key resolved by name in data/expected/profile-reversals.ids; deferred=0 prints unchanged immediately before them so the two figures cannot be read for each other, and the limb's own measurement line spells its 19 as named= so it never reuses the class pin's token.
+- [Phase 29]: 29-01: the lookup is GENERATED and pinned, never hand-written — tools/check/profile-retarget.cmake derives the 48 rows from data/profile-dependents.json joined to the committed prediction files and to the kind's OWN class words (an input, never a second derivation, T-26-01), and the gate regenerates them on every run and compares cell by cell in both directions AND by whole-file sha256 last, so a hand-edited row is a red gate. The class column is read from $tmp/classes.ids, produced by ONE awk read that also feeds $tmp/measurable.ids.
+- [Phase 29]: 29-01: nine registry rows name TOOL-13, not EV-10 — the lookup and the deferred list are readings of the ledger TOOL-13 froze, and a row naming a Pending requirement is important-gates-unknown-id. The tenth case (deferred-reversal) is registered by 29-03 under EV-10 in the same commit as the flip, and the appended registry block says so rather than leaving a reader to count nine where there are ten.
+- [Phase 29]: 29-02: deferred-named=19 and deferred=0 move independently, and a throwaway scratch-ledger flip PROVES it — one measurable row flipped to policy-refused in a mktemp copy moves the ledger's figure 19 -> 20 while the class pin's deferred stays 0. The 19 are named one row each in 29-DEFERRED.md with a class, a missing mechanism from an already-committed closed vocabulary and a reversal key resolved by name in data/expected/profile-reversals.ids; the record reads NOTHING from 29-01's generated profile-deferred.ids (two independent derivations, compared by the close).
+- [Phase 29]: 29-03: the close's debt figure is a DEFINED PREDICATE, never a presence test — `debt-rows` is the number of `STATE.md` Deferred Items table rows whose Milestone cell reads `the next milestone's records pass` (`grep -c "^|.*the next milestone's records pass" .planning/STATE.md`), which is exactly the 16 rows this milestone re-booked and did not discharge; the same command over the start commit's copy (`git show <start>:.planning/STATE.md | grep -c "^|.*v0.6.0's records pass"`) gives the same 16, so a row dropped or invented by the re-booking is a failure and not a figure. The **31** the three records carry is a DIFFERENT quantity with no derivable predicate in this tree: it is printed beside it as `recorded 31` and is never the checked one
+- [Phase 29]: 29-03: two of the plan's own verify literals were unsatisfiable by a correct tree and were corrected at execution (both recorded in `29-03-SUMMARY.md`): the two-shell `cmp` normalisation removed only `gate-time`/`gate-cpu` while the gate also emits one `step-time <step> <n>` line per step (38 of them differ between the two shells), so the tree's established three-family normalisation is used; and the record-side id extraction ran over the whole of `29-DEFERRED.md`, which pastes a SECOND id-shaped table (Command B's output) in its section 3, so it returned 38 against the plan's asserted 19 — the 19-row assertion fired exactly as designed (loudly, not by quietly widening the set) and the extraction is scoped to the section-2 table, where it yields 19 and the set equals the generated 19 in both directions
+- [Phase 29]: 29-03: the milestone charge is `2.590 + 1.06 + 0.14 = 3.79` hosted (67.7 percent of 5.6, room 1.81) with each term naming its file, and Phase 29's 0.14 is labelled a FROZEN PRICE rather than a measurement because no hosted row exists for this phase yet (the push row is the orchestrator's, `tools/ci-record.sh` is executor-forbidden); `5.07` and 27-04's `3.79` are superseded as pricing INPUTS by the close's recomputation (R15), while the figure that holds after it is 3.79 re-derived from its four terms
+- [Phase 29]: 29-02: the stale-text sweep (29-SWEEP.md) quotes each sentence AS RENDERED — a literal joined from two wrapped lines matches nothing, so the three that wrap are grepped by a line-local fragment — and the four appended notes are additions only: each superseded phrase keeps its grep -c against the start commit, both files only grew, and the requirements diff has zero removed lines. MILESTONE-CONTEXT.md's 8/4 projection and 3-registry-rows figure are frozen and left alone with their reasons; the v0.6.0 charge is recomputed to 2.590 + 1.06 + 0.14 = 3.79 (67.7 percent of 5.6, room 1.81), superseding 5.07 / 90.5 percent.
+- [Phase 30]: 30-01: the sweep reads the committed census by FAMILY (3 families: 18+7+4=29) and corrects the records' four-family prose; sweep=29 is appended after denotation= so the frozen suffix does not move
+- [Phase 30]: 30-01: measured cost is 3.03 hosted cpu-s against the frozen 1.05 (limb 0.019, eight cases 3.01 because each spawns a full child step; eight pre-existing cases cost the same 1.75 local). The case count was held because the plan's own verify pins eight registry rows; the overrun is recorded for 30-02 to charge
+
+- [Phase 31]: 31-01: the disc's 16 directions are read from the left analog axis pair with a dead zone of
+  8192 and four ratio classes at 1/5, 2/3, 3/2 and 5 — within 0.07 degrees of the exact 22.5-degree sector
+  boundaries, all integer arithmetic, no libm. The 12 keypad keys and 3 side buttons take 15 of the 16
+  joypad ids; DOWN is the spare.
+- [Phase 31]: 31-01: the shape pin holds 61 rows, not the predicted 55 — the adapter needs six constants
+  the prediction did not count (the axis class, two analog axis selectors, the analog index, two log
+  levels). The count is recomputed from the file and the token prints `<m>/<m>` from the file.
+- [Phase 31]: 31-01: the four struct sizes are committed LARGEST FIRST, because system_info and game_info
+  are both 32 bytes and a natural order made the plan's own swapped-pair stand-in a no-op.
+- [Phase 31]: 31-01: measured cost 1.31 hosted cpu-s against a predicted 0.30. The measured cause of the
+  3.74 before the lever: the module compiled `runner/frame_export.c` a SECOND time (1.60 local cpu-s per
+  dev build, 72 % of the whole addition). The lever — one `OBJECT` library shared by the shim and the
+  module — cut it by 65 %. The phase checkpoint's word stays `lever-required`.
+- [Phase 31]: 31-01: the content path does NOT stat before open; that is the system-directory reader's
+  rule and lands with it in Phase 32 (T-31-04 accepted with its residual recorded). The bounded read is
+  what replaces it here.
+- [Phase 31]: 31-02: the four libretro pin cases and their three judge stand-ins ride the existing runner-process suite as seven new ids (173 to 180) and print each exit token as a '# --' TAP comment, which tests-inventory skips by its first rule; the shape stand-in's limb 1 declares TWO tokens (libretro-abi-shape-stale and -file) because one swapped pair is judged by two limbs of one checker; the release preset's module imports __chkstk_darwin, so the union allowlist gained that row (Rule 2, allowed=12 to 13); measured 2.61 hosted cpu-s against the plan's 0.55
 
 ### Pending Todos
 
@@ -827,7 +1037,7 @@ Decision gates (PROJECT.md Decision Register; owner authorization 2026-11-09, `.
 Open questions that remain: unusual cartridge memory maps and further import formats (OQ4; IVSC v1 is the one format, others are v2), IntelliVoice, ECS, Intellivision II and clones (OQ6; a later roadmap decision), the first consumer and any LibFuturo adapter (OQ10; D13 deferred). The first scenario program (OQ9) was decided in Phase 7 (Lamp Tone).
 
 Concerns:
-- **The milestone tool appends a stray `</summary>` to `.planning/state.json`'s `milestone` string** (seen at the v0.2.0 close as audit G-06 and again at the v0.3.0 switch, 2026-11-26, where it took the token from the ROADMAP's `<details><summary>` line). Corrected by hand in the same commit both times. It is a tool defect, not a record defect: check `grep -c '</summary>' .planning/state.json` at every milestone boundary until the tool is fixed.
+- **The milestone tool appends a stray `</summary>` to `.planning/state.json`'s `milestone` string** (seen at the v0.2.0 close as audit G-06 and again at the v0.3.0 switch, 2026-11-26, where it took the token from the ROADMAP's `<details><summary>` line). Corrected by hand in the same commit both times. It is a tool defect, not a record defect: check `grep -c '</summary>' .planning/state.json` at every milestone boundary until the tool is fixed. **Recurred at the 30-01 boundary (2026-11-30) and it is worse than the leak: `state.advance-plan` re-injected the token AND dropped phases 25-29 from the `phases` array.** Repaired with `git checkout -- .planning/state.json`, which is the rule anyway (`EXEC-RULES.md`: `state.json` is never staged by an executor), so the corruption never entered git.
 - **The milestone tool derives `milestone_name` from the ROADMAP's generated archived-milestone heading, not from its own "Current milestone:" line.** At the v0.4.0 opening it wrote `milestone_name: scoped 2026-11-26 (in progress)` into this file's frontmatter and `"milestone": "v0.4.0 — scoped 2026-11-26 (in progress)"` into `.planning/state.json`, both taken from `### v0.4.0 - scoped 2026-11-26 (in progress)` (`ROADMAP.md:410`) instead of `Inspectable Machine, One Default Decided`. Corrected by hand on 2026-11-26 in the same commit as the Phase 17 planning state; the generated heading is left as the tool wrote it, so check both fields at every milestone boundary until the tool is fixed. This is a tool defect, not a record defect, and it is the same class as the `</summary>` leak below.
 - **Two deferred rows are discharged by Phase 17 and must be closed at the v0.4.0 close, not left to look open:** `W3` ("the `flatwrap` → host-shim join is true today but no committed case guards it", Deferred At "Phase 16 close") is closed by `runner-process.judge.flatwrap-shim`; `W4` ("none of the eight `flatwrap` typed tokens appears under `docs/`", Deferred At "Phase 16 close") is closed by the `## Wrap tool refusals` section of `docs/formats/ivsc-v1.md`. Both rows say "the milestone that next touches the container format or the shim", which is this one. They are named here because the plans do not carry them and a records gap is cheaper to close from a note than from a replan.
 - **The document class may be empty.** The 1980 and 1982 catalogs the project holds are already measured null for this question, and no obtainable tier 1–3 source is known to print the rule. That is why the acquisition is one bounded, pre-registered phase with an entry gate (`admissible=<k>`) and a pre-authorized Exit B, and why Phase 23 is independent of it.
@@ -855,22 +1065,22 @@ refuses. The rows keep their evidence, their owners and their reasons unchanged.
 | Evidence | **G-03 — `ledger-class-unknown` has no `important-gates.ids` row** (an I7 violation). | **Closed** by `fix(21): pin the W11.3 denotations, register the class gate, widen the naming scan`: `source-candidates-class mutant ledger-class-unknown ORACLE-01`. Evidence: `SECURITY.md` F-09 | Phase 21 close | Closed post-audit |
 | Evidence | **G-04 — the two printed counts (`sources-candidates`, `admissible`) are not pinned**: deleting the `gate_stat` leaves the step green with the token gone. | **Closed** by `fix(21): derive the two ledger counts at the print site`: `tools/check/sources-stats.cmake` re-derives both from the ledger and refuses `sources-stat-missing` / `sources-stat-underived`; the step prints the derivation, so Phase 22's entry gate reads a number the ledger holds. Stand-ins `ledger-stat-missing`, `ledger-stat-underived`; both audit edits re-run and refused. Evidence: `SECURITY.md` F-03 | Phase 21 close | Closed post-audit |
 | Evidence | **G-05 — W11.3's denotations are unpinned**: a wrong mapping-table pair still reads `ledger-vocab=7/7`. | **Closed** by `fix(21): pin the W11.3 denotations, register the class gate, widen the naming scan`: `VOCAB_PAIRS` pins each word to its pair and a mismatch is `source-ledger-vocab-denotation: <word>`; case `ledger-vocab-denotation`; the audit's re-pointing re-run and refused. Evidence: `SECURITY.md` F-05, `REVIEW.md` L-06 now closed | Phase 21 close | Closed post-audit |
-| Evidence | **G-06 — two trusted one-offs**: the form-commit sha is unchecked and the selftest inventory↔arm parity is a hand `diff`, so an arm with no name is silently dead while the comment says they "cannot disagree". | **Open**, and the only gap keeping `21-VALIDATION.md` at `nyquist_compliant: false` (19/24). Its two halves are now `SECURITY.md` **F-06** and **F-10**, each with its own row below; the cheapest closure is unchanged | Phase 21 close | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **F-06 — the `form-commit` sha is machine-read by nothing**, and both records that carry it are unpinned, so zeroing it in `data/expected/source-ledger-freeze.ids:10,12` and `docs/stic/source-ledger.md:145` leaves the gate green. Needs a pure cross-check that the records carry the same value (no git, so the history-blind container gate can run it). | Open (`SECURITY.md` F-06 = G-06a) | Security audit 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **F-07 — W11.2's append-only rule has no mechanism**: an in-place `read_disposition` edit passes once the pin is re-taken, because the gate is history-blind by design. The audit's own remedy is to state the rule as a review act in the ledger page or to keep an append-only `id`+`read_disposition` inventory. Phase 22 read dispositions but did not land the inventory — it landed a **derived** disposition join (`source-verdict-candidate-disposition`, CR-01) instead, which catches an inconsistent pair but not an in-place edit, so the row is re-pointed rather than closed. | Open (`SECURITY.md` F-07; re-pointed at Phase 22's close) | Security audit 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **F-10 — a selftest `case` arm with no inventory line is silently dead**: the step refuses a name with no arm (`sources-selftest-missing`) and not an arm with no name, while its comment claims the two "cannot disagree". Needs a `sources-selftest-dead: <name>` token and one `mutant` row. | Open (`SECURITY.md` F-10 = G-06b) | Security audit 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **F-11 — the frozen list's header `candidates=<n>` is compared to nothing**: setting it to 12 over a 9-row list and re-pinning reads `ledger-ids=9/9`. Low because the bytes are pinned, so only a re-pinned edit can move it. | Open (`SECURITY.md` F-11) | Security audit 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
+| Evidence | **G-06 — two trusted one-offs**: the form-commit sha is unchecked and the selftest inventory↔arm parity is a hand `diff`, so an arm with no name is silently dead while the comment says they "cannot disagree". | **Open**, and the only gap keeping `21-VALIDATION.md` at `nyquist_compliant: false` (19/24). Its two halves are now `SECURITY.md` **F-06** and **F-10**, each with its own row below; the cheapest closure is unchanged | Phase 21 close | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **F-06 — the `form-commit` sha is machine-read by nothing**, and both records that carry it are unpinned, so zeroing it in `data/expected/source-ledger-freeze.ids:10,12` and `docs/stic/source-ledger.md:145` leaves the gate green. Needs a pure cross-check that the records carry the same value (no git, so the history-blind container gate can run it). | Open (`SECURITY.md` F-06 = G-06a) | Security audit 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **F-07 — W11.2's append-only rule has no mechanism**: an in-place `read_disposition` edit passes once the pin is re-taken, because the gate is history-blind by design. The audit's own remedy is to state the rule as a review act in the ledger page or to keep an append-only `id`+`read_disposition` inventory. Phase 22 read dispositions but did not land the inventory — it landed a **derived** disposition join (`source-verdict-candidate-disposition`, CR-01) instead, which catches an inconsistent pair but not an in-place edit, so the row is re-pointed rather than closed. | Open (`SECURITY.md` F-07; re-pointed at Phase 22's close) | Security audit 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **F-10 — a selftest `case` arm with no inventory line is silently dead**: the step refuses a name with no arm (`sources-selftest-missing`) and not an arm with no name, while its comment claims the two "cannot disagree". Needs a `sources-selftest-dead: <name>` token and one `mutant` row. | Open (`SECURITY.md` F-10 = G-06b) | Security audit 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **F-11 — the frozen list's header `candidates=<n>` is compared to nothing**: setting it to 12 over a 9-row list and re-pinning reads `ledger-ids=9/9`. Low because the bytes are pinned, so only a re-pinned edit can move it. | Open (`SECURITY.md` F-11) | Security audit 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
 | Evidence | **F-12 — a FIFO at `data/rights/*.json` hangs `sources-ledger.cmake`** (`file(GLOB)` then `file(READ)`; measured, killed at 20 s). Not reachable through git and not reachable from `FILELIST`, so it needs a locally hand-crafted tree. | Open, low (`SECURITY.md` F-12) | Security audit 2026-11-28 | **v0.6.0 Phase 25** — taken as a mechanism (W21): stat-before-open, a named refusal, a planted-FIFO stand-in and a consulted-count limb |
 | Evidence | **F-13 — the in-step selftest inventory is unbounded**: N lines in `data/expected/sources-selftests.ids` build N trees and run three cmake scripts each, so a tracked-file edit is a linear cost multiplier on every gate run. Advisory: an actor who can edit tracked files has larger levers. | Open, advisory (`SECURITY.md` F-13) | Security audit 2026-11-28 | Next milestone's cost review |
 | Evidence | **F-01 (Phase 22) — the exit's bounded final negative was retirable with the gate green**: the six `resolver` rows' `open` status was a count compared to nothing (`open=100`, rc 0) and their appended `closed-negative:` sentence was compared to nothing (`open=101`, rc 0). This is Phase 21 F-03's shape on the phase's own subject. | **Closed** by `fix(22): F-01 make the exit's bounded final negative checkable` (`4c950ed4`): `tools/check/exit-negative.cmake` re-derives the three counts at the print site and compares the six rows to `data/expected/exit-negative.ids` with their dated append required; tokens `exit-negative-count-{missing,underived}`, `exit-negative-{status,retracted}`; stand-ins are the two in-step cases plus the `exit-negative-retracted` control; both exploits re-run and refused, and an appended re-open accepted. Evidence: `SECURITY.md` `## High findings closed` (F-01), T-22-13 now CLOSED | Phase 22 close | Closed post-audit |
 | Evidence | **F-02 (Phase 22) — the five-word disposition vocabulary was written twice**, so a sixth schema-legal word made every join skip the row (`prints-rule=0`, green). | **Closed** by `fix(22): F-02 write the disposition vocabulary once and refuse an unknown word` (`a9cc7b1d`): the schema's `match disposition` is gone, `VOCAB_DISP` in the join is the one list, and an unknown word is `source-verdict-disposition-vocab: <id>`; stand-in `ledger-verdict-disposition-vocab`; the audit's `prints-rule-claimed` row re-run and refused. Evidence: `SECURITY.md` F-02 | Phase 22 close | Closed post-audit |
 | Evidence | **F-04 (Phase 22) — the second-read protocol page was outside the refused-spelling scan**: three planted spellings left seven scanning steps green (Phase 21 F-08's shape one phase later). | **Closed** by `fix(22): F-04 put the second-read protocol page inside the naming scan` (`96d90a89`): the page joins `rights_scan_naming`'s exact-page set (nine → ten), measured 0 hits for all 18 refused and owner-local tokens before the widening; the `rights-naming-ledger-pages` control plants a spelling in it; the audit's three spellings re-run and refused. The pin half is deliberately not taken (no checker reads the page) and that decision is stated in `rights-lib.cmake`. Evidence: `SECURITY.md` F-04 | Phase 22 close | Closed post-audit |
 | Evidence | **F-05 (Phase 22) — the `important-gates` registry's count was compared to nothing**: deleting one `VID-09` row read `gates=156 lines=429` at rc 0, so 12 of the 13 rows could be deleted one at a time. | **Closed** by `fix(22): F-05 compare the registry's own count to a named expectation` (`bff6e553`): `gates`/`lines` are compared to `data/expected/important-gates-count.ids`, carried per tree (real, good tree, nine registry overlays); tokens `important-gates-count-{inventory-missing,missing,stale}`; stand-in the `important-gates-count-stale` control; the audit's deletion re-run and refused on both tokens. Evidence: `SECURITY.md` F-05 | Phase 22 close | Closed post-audit |
-| Evidence | **F-03 (Phase 22) — a duplicate JSON member key defeats the paraphrase bound**: `"paraphrase": "<55 words incl. a quotation>", "paraphrase": "-"` passes every limb once the pin is re-taken, because `string(JSON …)` returns the last value and `kinds/source-verdict.cmake` bounds only that one. Same class as the accepted `.planning/` residual but on the one column that is supposed to be bounded. Needs the kind to count `"<key>":` occurrences in each row's raw text and refuse a repeated key by name, and the limit stated in the kind's header where the bound is claimed. | Open, medium (`SECURITY.md` F-03) | Security audit 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
+| Evidence | **F-03 (Phase 22) — a duplicate JSON member key defeats the paraphrase bound**: `"paraphrase": "<55 words incl. a quotation>", "paraphrase": "-"` passes every limb once the pin is re-taken, because `string(JSON …)` returns the last value and `kinds/source-verdict.cmake` bounds only that one. Same class as the accepted `.planning/` residual but on the one column that is supposed to be bounded. Needs the kind to count `"<key>":` occurrences in each row's raw text and refuse a repeated key by name, and the limit stated in the kind's header where the bound is claimed. | Open, medium (`SECURITY.md` F-03) | Security audit 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
 | Evidence | **F-06 (Phase 22) — a FIFO at `data/rights/*.json` hangs `sources-ledger.cmake`** (`file(GLOB)` then `file(READ)` at `:870-873`; measured `timeout 15` → rc 124, no output). Not reachable through git, so it needs a locally hand-crafted tree. | Open, low (`SECURITY.md` F-06) — the **same item** as the Phase 21 `F-12` row above, carried rather than re-opened; no second row of debt is booked for it | Security audit 2026-11-28 | Next milestone, with the W15 named-path limb |
 | Evidence | **F-07 (Phase 22) — `data/expected/sources-selftests.ids` is unbounded**: each line builds a tree and runs five cmake scripts, and this audit's F-02 fix grew it 54 → 55. Advisory: an actor who can edit tracked files has larger levers. | Open, advisory (`SECURITY.md` F-07) — the **same item** as the Phase 21 `F-13` row above, carried rather than re-opened, with the count updated | Security audit 2026-11-28 | Next milestone's cost review |
-| Evidence | **F-08 (Phase 22) — at `prints-rule=0` the eight reader `verdict` cells are joined to nothing**, and `important-gates.ids` said otherwise. Confirmed by the audit: the disagreement clause is scoped to `prints-rule` rows and this tree holds none, so flipping a reader row's `verdict` with the pin re-taken leaves the ledger green. Needs either a join of every reading row's references to their verdicts (printing the count actually consulted) or the registry sentence softened. | Open, low (`SECURITY.md` F-08) — the **same item** as the `WR-05 (Phase 22 review)` row above, now confirmed by the audit; one owner, one closure route | Security audit 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **20 generic `records.cmake` DSL tokens are newly reachable** through the two new kinds and have no stand-in (6 confirmed by mutation); the 35 hook/limb tokens do all have one. | Open (`21-VALIDATION.md`) | Phase 21 close | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
+| Evidence | **F-08 (Phase 22) — at `prints-rule=0` the eight reader `verdict` cells are joined to nothing**, and `important-gates.ids` said otherwise. Confirmed by the audit: the disagreement clause is scoped to `prints-rule` rows and this tree holds none, so flipping a reader row's `verdict` with the pin re-taken leaves the ledger green. Needs either a join of every reading row's references to their verdicts (printing the count actually consulted) or the registry sentence softened. | Open, low (`SECURITY.md` F-08) — the **same item** as the `WR-05 (Phase 22 review)` row above, now confirmed by the audit; one owner, one closure route | Security audit 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **20 generic `records.cmake` DSL tokens are newly reachable** through the two new kinds and have no stand-in (6 confirmed by mutation); the 35 hook/limb tokens do all have one. | Open (`21-VALIDATION.md`) | Phase 21 close | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
 | Integration | **W3** the `flatwrap` → host-shim join is true today but no committed case guards it: `runner-process.host.digests` loads the `ivs_pack` image and `pack.judge.flatwrap-roundtrip` loads a wrap output through the *runner*, so the two writers (each restating the 8 magic bytes) could diverge with both suites green. The integration check measured them byte-identical on 2026-11-26 | **Closed** by plan 17-02 (`be69a5e`): `runner-process.judge.flatwrap-shim` asserts the shim's digest against the container the tool wrote, with a committed replay stand-in | Phase 16 close | Closed at the v0.4.0 close |
 | Integration | **W4** none of the eight `flatwrap` typed tokens appears under `docs/`: the write-side contract lives only in `tools/flatwrap/flatwrap.c` and `data/expected/flat-refusals.ids`, and `docs/formats/ivsc-v1.md` is a parser spec with no writer section. The load side and the six derived-output refusals are documented | **Closed** by plan 17-02 (`4e0c894`): `docs/formats/ivsc-v1.md` carries `## Wrap tool refusals`, the eight tokens in the inventory's order, `diff`-silent | Phase 16 close | Closed at the v0.4.0 close |
 
@@ -902,14 +1112,14 @@ refuses. The rows keep their evidence, their owners and their reasons unchanged.
 | Milestone lifecycle | the milestone audit, the milestone completion and the cleanup of Phase 8 | Next: the lifecycle sequence after the records pull request | Phase 8 | Now |
 | Settings | the branch ruleset (PR + `gate`, no force push, no deletion) and the tag ruleset (no update, no deletion, from a green `main`) recommended in `.planning/AUTONOMY.md` section 1 | **Not applied** (the close read returned no ruleset) | Phase 4 / Phase 8 | Orchestrator, at the next repository-settings action |
 
-| Evidence | **WR-02 (Phase 22 review) — the verdict record's `pdf_page` column is grammar-checked and joined to nothing.** Changing `gi-1980-catalog`'s `pdf_page` from `pdf 191, 192, 193, 199` to `pdf 999` with the pin re-taken leaves every limb green, so the one column that says *which committed evidence* a reading rests on is unchecked. Needs a join of each reading row's page numbers to the pages the block names for that row's question keys. | Open, medium (`REVIEW.md` WR-02) | Phase 22 code review 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **WR-04 (Phase 22 review) — the `sources` step header's stat list no longer matches its pass line.** The header omits `verdict-second-read` and `verdict-columns` and orders `verdict-ids` differently, which is the L-02 defect the header itself records as fixed once; nothing checks header against line. Needs the list regenerated from the printed line (or one derived from the other at run time). | Open, medium (`REVIEW.md` WR-04) | Phase 22 code review 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **WR-05 (Phase 22 review) — the second-read disagreement clause never runs at `prints-rule=0`.** On this tree the eight `verdict` cells of `data/stic/second-reader.json` are read into the cache and compared to nothing; only the freeze pin stands between them and an edit, and `important-gates.ids:860` overstates what runs. Needs either a join of every reading row's references to their verdicts, or the sentence softened to name the referential join. | Open, medium (`REVIEW.md` WR-05) | Phase 22 code review 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **WR-06 (Phase 22 review) — the six appended `resolver` sentences assert a closed negative over a question the cited record never asked.** One literal string names no question key; the cited artifact answers four display-path keys, none of which is C7/C81/C86/C96/C97/C98's question. Needs each sentence to name the keys its negative rests on. | Open, medium (`REVIEW.md` WR-06) | Phase 22 code review 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **IN-01 (Phase 22 review) — the paraphrase guard's non-ASCII half has no case.** The third refusal (`^[ -~]*$`) is live but nothing committed proves it; needs one case whose paraphrase carries a curly quote assembled from bytes so no non-ASCII literal enters a tracked file. | Open, low (`REVIEW.md` IN-01) | Phase 22 code review 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **IN-02 (Phase 22 review) — two cases are refused for more reasons than they state.** A `-` on a non-`not-read` row fires both `-second-read-missing` and `-count`, and the two paraphrase cases set `second_read: "-"` on a `not-printed` row; hygiene only, the tokens are right. Needs the rows to carry a resolving second read, or the double-report stated in the case comment. | Open, low (`REVIEW.md` IN-02) | Phase 22 code review 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **IN-03 (Phase 22 review) — `verdict-second-read`'s numerator and denominator come from one loop.** A record with no reading rows would print `0/0`, not the `0/8` the comment and `22-02-SUMMARY.md` claim; the guard that catches that shape is `source-verdict-empty`/`-second-read-missing`. Needs the denominator counted from the reading rows' question keys. | Open, low (`REVIEW.md` IN-03) | Phase 22 code review 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
-| Evidence | **IN-04 (Phase 22 review) — the frozen verdict copy's header counts are compared to nothing at gate time.** `rows=9 prints-rule=0` is correct today but a stale header would be green; only a plan `<verify>` command compares it (the open F-11 shape). Needs the comparison moved into the ledger limb that parses the file, or the counts dropped. | Open, low (`REVIEW.md` IN-04) | Phase 22 code review 2026-11-28 | v0.6.0's records pass — not taken at the v0.5.0 close (`v0.5.0-MILESTONE-CLOSE.md` section 8), carried with its evidence unchanged |
+| Evidence | **WR-02 (Phase 22 review) — the verdict record's `pdf_page` column is grammar-checked and joined to nothing.** Changing `gi-1980-catalog`'s `pdf_page` from `pdf 191, 192, 193, 199` to `pdf 999` with the pin re-taken leaves every limb green, so the one column that says *which committed evidence* a reading rests on is unchecked. Needs a join of each reading row's page numbers to the pages the block names for that row's question keys. | Open, medium (`REVIEW.md` WR-02) | Phase 22 code review 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **WR-04 (Phase 22 review) — the `sources` step header's stat list no longer matches its pass line.** The header omits `verdict-second-read` and `verdict-columns` and orders `verdict-ids` differently, which is the L-02 defect the header itself records as fixed once; nothing checks header against line. Needs the list regenerated from the printed line (or one derived from the other at run time). | Open, medium (`REVIEW.md` WR-04) | Phase 22 code review 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **WR-05 (Phase 22 review) — the second-read disagreement clause never runs at `prints-rule=0`.** On this tree the eight `verdict` cells of `data/stic/second-reader.json` are read into the cache and compared to nothing; only the freeze pin stands between them and an edit, and `important-gates.ids:860` overstates what runs. Needs either a join of every reading row's references to their verdicts, or the sentence softened to name the referential join. | Open, medium (`REVIEW.md` WR-05) | Phase 22 code review 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **WR-06 (Phase 22 review) — the six appended `resolver` sentences assert a closed negative over a question the cited record never asked.** One literal string names no question key; the cited artifact answers four display-path keys, none of which is C7/C81/C86/C96/C97/C98's question. Needs each sentence to name the keys its negative rests on. | Open, medium (`REVIEW.md` WR-06) | Phase 22 code review 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **IN-01 (Phase 22 review) — the paraphrase guard's non-ASCII half has no case.** The third refusal (`^[ -~]*$`) is live but nothing committed proves it; needs one case whose paraphrase carries a curly quote assembled from bytes so no non-ASCII literal enters a tracked file. | Open, low (`REVIEW.md` IN-01) | Phase 22 code review 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **IN-02 (Phase 22 review) — two cases are refused for more reasons than they state.** A `-` on a non-`not-read` row fires both `-second-read-missing` and `-count`, and the two paraphrase cases set `second_read: "-"` on a `not-printed` row; hygiene only, the tokens are right. Needs the rows to carry a resolving second read, or the double-report stated in the case comment. | Open, low (`REVIEW.md` IN-02) | Phase 22 code review 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **IN-03 (Phase 22 review) — `verdict-second-read`'s numerator and denominator come from one loop.** A record with no reading rows would print `0/0`, not the `0/8` the comment and `22-02-SUMMARY.md` claim; the guard that catches that shape is `source-verdict-empty`/`-second-read-missing`. Needs the denominator counted from the reading rows' question keys. | Open, low (`REVIEW.md` IN-03) | Phase 22 code review 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
+| Evidence | **IN-04 (Phase 22 review) — the frozen verdict copy's header counts are compared to nothing at gate time.** `rows=9 prints-rule=0` is correct today but a stale header would be green; only a plan `<verify>` command compares it (the open F-11 shape). Needs the comparison moved into the ledger limb that parses the file, or the counts dropped. | Open, low (`REVIEW.md` IN-04) | Phase 22 code review 2026-11-28 | the next milestone's records pass — not taken at the v0.6.0 close (`v0.6.0-MILESTONE-CLOSE.md` section 3, D-74, R16), carried with its evidence unchanged |
 **Note on the Evidence / D-09-06 row above (Phase 13, plan 13-04, 2026-11-25):** that row's
 deferral is **discharged**, and its text is left as written (GUARDRAILS 2.10) because the deferral
 was true of Phase 9 and the discharge is this amendment. Plan 13-04 met the row's own reversal
@@ -952,9 +1162,28 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-28T23:13:43.000Z
-Stopped at: Milestone v0.5.0 complete and archived — ready for a new milestone
+Last session: 2026-12-01T05:23:26.340Z
+Stopped at: Phase 33 complete, ready to verify Phase 32
+`sh`, `dash` and the Ubuntu 24.04 container; `gates=171 lines=502`, `rights=22 rights-cleared=2`,
+`FE-01` `Complete`, the exit line printed from the gate's TAP file; measured 0.02 hosted cpu-s and the
+phase's charge is 3.94 against a frozen 1.63 (`lever-required`). Phase 31 is ready for
+`/gsd-verify-work`; Phases 32 and 33 follow.
 Resume file: None
+
+**Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
+with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
+phase's cost checkpoint (`lever-required`)
+Resume file: None
+
+**Phase 26 review-fix disposition (2026-11-30).** `26-REVIEW-FIX.md` records 14 findings in scope,
+12 fixed and 2 accepted with reasons (`L-2`'s two structural halves would move the pass line's token
+set or add a gate step; the review's two unnumbered one-line extras have no measured exploit).
+`freeze-commit` is re-pointed at the commit that now holds the frozen content — the H-1 fix changed 19
+prediction shapes, so a line still naming `acaf86c8` would be an ancestry claim no longer true — and
+`git log -1 --format=%H -- data/profiles/predictions` verifies it. No pinned figure moved:
+`steps=38 controls=420 faults=238 goldens=29 fields=155 unknown-fields=48 gates=166 lines=459` and the
+profile pass line is byte-identical. `data/expected/profile-selftests-count.ids` is the one new file.
+Still owed to Phase 27: the completed W19 ancestry probe against its first measurement commit.
 
 The milestone is complete and archived, and no milestone is open. `.planning/milestones/` holds
 `v0.5.0-ROADMAP.md`, `v0.5.0-REQUIREMENTS.md`, `v0.5.0-CONTEXT.md`, `v0.5.0-phases/` (the four
@@ -1036,3 +1265,55 @@ It drives discuss → plan → execute → verify per phase, keeps `main` green,
 rows and runs the release flow. The orchestrator's opening acts come first (`GUARDRAILS-v0.6` §5):
 the v0.5.0 release decision (P1 is discharged; the remaining blocker is P4 — no tag) and the opening
 commit. Phase 25 is the first phase; Phase 28 is dropped at the opening by arithmetic (D-73).
+
+### v0.7.0 phase checkpoints (appended, newest last)
+
+- **phase32-close — `lever-required`.** Priced **1.19** frozen; measured **2.06-2.08** hosted
+  (`32-01` 1.81 = two TUs at `0.19 + 0.21` dev and `0.16` release local, plus 8 children at the measured
+  `0.065` per child, times `1.675`; `32-02` 0.25 = 5 children per preset; `32-03` 0.02), so the milestone
+  stands at **≈10.62 of the 5.6 hard ceiling = 189.6 %, room -5.02** with Phase 33 (0.08) still to run.
+  Levers available **L1 + L2 + L3 = 1.25**, taken **none**: the whole set is 42 % of a breach that already
+  exists, and **L2 is unavailable for correctness** (a dlopened DSO binds `fopen`/`stat` to libc, so
+  `intercepted` would print 0 and W25 would be unprovable). The window this checkpoint divides by is the
+  same 129-row file: `cpu_s 432 build_s 36 gate_s 144 test_s 108 total_s 156`, recomputed at the phase's
+  own start commit `d5e10a8f`, not quoted. **The ceiling decision is the owner's one line at the milestone
+  close** (D-58): reprice 5.6, or record the milestone as over and say so.
+
+### Phase 33 boundary (appended 2026-12-01 at plan 33-01's close)
+
+**Phase 33 is complete and v0.7.0 is closed.** `FE-03` is `Complete`; the milestone record is
+`.planning/milestones/v0.7.0-MILESTONE-CLOSE.md`. The exit line, printed by the steps that own each
+figure and not counted here:
+
+- `frontend-decision=second-adapter-deferred:D13` — the bounded read returned `read-outcome:
+  not-libretro-shaped` (an experimental C source API, not a frontend-facing module), and `D-13`'s own
+  condition ("not before a real consumer exists") is what defers the adapter, not a preference. `D-79`
+  records it with its reversal on the same row.
+- `handoffs=10` — from `-- claims pass claims=29 provisional=28 handoffs=10`, counted from
+  `data/expected/handoffs.ids`. `H30-1` is `handed-off`, `evidence: none`, never a phase exit criterion.
+- `claims=29 provisional=28   # no phase of v0.7.0 can mint: no tag moves, no source is read into a tier, no handoff resolves`
+- `gates=173 lines=505` (recomputed from `data/expected/important-gates.ids`), `sources=18`,
+  `rights=23 rights-cleared=3`, `rights-pinned=5/5`, `docs=69`, `controls=420/420`, `steps=38/38`.
+
+**The checkpoint word is `reprice`, and the reason it changed.** Phases 31 and 32 both read
+`lever-required` because a lever existed and was taken inside the phase. The pre-committed set is now
+exhausted for a measured reason — the remaining lever (in-process case execution) is 0.158-0.219 local
+cpu-s **per case** and is a new mechanism, which `R17` refuses mid-milestone — so **no lever was taken and
+no saving is claimed**. The milestone closes at **10.62 of the 5.6 hard ceiling (189.6 %, room −5.02)**
+recomputed from its three measured terms (Phase 30 `4.62`, Phase 31 `3.94`, Phase 32 `2.06`), with Phase
+33's own addition **owed** to the orchestrator's alternated measurement (frozen `0.08`, predicted `0.02`;
+at the frozen figure the milestone closes at `10.70`, at the predicted one about `10.64`). Re-pricing the
+ceiling is a standing constant (`D-58`) and an owner-level act; the close prints that one line.
+
+**Release: `READY, NOT PUBLISHED: blocked by P8`** (the draft read and the publication act need `gh`; no
+tag exists).
+
+**The next owner of every open row** is in the close record's §3. In summary: the owner for `H30-1` and
+for the ceiling line; the orchestrator for this milestone's push row, the `<stage2>` placeholders, PR and
+issue triage, the ruleset read, the tag, the release publication and the alternated cost measurement; the
+next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition phase for the
+`trade-press-teardown` class (`K1`/`D-66`); the owner may veto the pinned history disposition for
+`7026f019dc`.
+
+**Resume with:** `/gsd-new-milestone` — the v0.8.0 re-triage runs the standing ritual in
+`.planning/ops/MILESTONE-RITUAL.md`.

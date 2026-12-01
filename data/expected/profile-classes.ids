@@ -1,0 +1,16 @@
+# The classification vocabulary (plan 26-01, TOOL-13, W18.2). One row per word: <word> <meaning>.
+# The class of a ledger row is DERIVED, never stored: tools/check/kinds/profile-dependents.cmake
+# computes it from the row's `applies`, `reason` and `discharge` cells and prints it per row
+# (`field=<id> class=<word>`). A stored `class` column would let a row contradict its own evidence
+# with every limb green (T-26-01), so the schema's `keys` line carries `reason` and not `class`.
+# The five meanings are pinned against tools/check/profile-vocab.cmake's CLASS_PAIRS list, so a word
+# whose stored meaning is not the meaning that word denotes is refused BY WORD
+# (profile-vocab-denotation) -- membership alone would let a silent re-pointing pass (F-05).
+# W9: append-only. A sixth word is an append with its own commit (W18.2), never an edit of these
+# five rows, and it moves data/expected/profile-vocab-count.ids in the same commit: a five-row
+# inventory does not pin its own count.
+inert-gated no-generator-reads-the-field-and-a-gate-proves-it-inert
+inert-adjudicated a-mechanism-cannot-decide-the-field-so-a-dated-adjudication-does
+policy-refused the-generator-compares-the-value-against-a-closed-set-and-refuses-any-other-member
+measurable the-value-is-accepted-and-moves-a-designated-initializer-member
+deferred no-prediction-can-be-written-for-the-field-before-the-freeze

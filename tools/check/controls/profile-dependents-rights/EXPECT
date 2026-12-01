@@ -1,0 +1,8 @@
+FAIL profile-dependents-digest: 
+FAIL profile-dependents-owner-observable: 
+FAIL profile-dependents-empty-evidence: 
+FAIL profile-dependents-not-applicable: 
+FAIL profile-dependents-applies: pd-g
+FAIL profile-dependents-discharge: pd-h
+FAIL discharge-rules-derivation-missing: .planning/ops/GUARDRAILS-v0.6.md
+FAIL profile-dependents-partition: 1/8

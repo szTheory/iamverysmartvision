@@ -1,0 +1,9 @@
+{
+  "field": "stic.bus.fetch_offset_cpu_cycles",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "bus_fetch_offset_cycles=58"
+    }
+  ]
+}

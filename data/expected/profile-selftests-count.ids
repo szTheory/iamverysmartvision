@@ -1,0 +1,44 @@
+# The in-step selftest inventory's own count, pinned (plan 26-01's harness, pinned by the Phase 26
+# review fix). Columns: <token> <n>, one line per token the step prints.
+# Why it exists: `profile-selftest=<ok>/<total>`'s DENOMINATOR was pinned by nothing -- `total` was
+# whatever data/expected/profile-selftests.ids happened to hold, so deleting one case printed
+# `profile-selftest=24/24` at rc 0 (measured: `grep -v '^predictions-differ-zero$'` left the run green).
+# `predictions-differ-zero` is W19's liveness half ("one predicts X and measures X and must report
+# `differed=0`"), so its disappearance would have left the half that CAN fail looking like the whole
+# proof -- the F-05 defect class this phase names twice.
+# This is data/expected/important-gates-count.ids's shape on purpose: a tree that carries an inventory
+# carries the count that inventory holds, an ABSENT pin file is refused by name
+# (profile-selftest-count-inventory-missing), and a deleted or added case is `-stale`
+# (profile-selftest-count-stale: selftests (printed <p>, expected <e>)).
+# RECOMPUTE this figure from the inventory, never increment it by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l
+# The toy trees under tools/check/controls/ carry their own copy for the same reason their registries
+# carry their own count file: their inventory is a different inventory.
+# 27-VALIDATION.md (the retroactive Nyquist audit, 2026-11-30) appended five cases -- the log limb's
+# four refusal shapes and the generator limb's one -- so the figure recomputed from the inventory moved
+# 42 -> 47. Recomputed with the command above, never incremented by hand; the toy tree's own inventory
+# is a different inventory (27 cases) and its pin stays at 27.
+# Plan 29-01 (EV-10, W18, W19, W23, I13) appended ten cases -- the retarget limb's seven refusal
+# shapes, the deferred list's two, and the limb's LIVENESS case -- so the figure recomputed from the
+# inventory moved 47 -> 57. Recomputed with the command above, never incremented by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 57
+# The toy tree's inventory and its pin (27) are untouched: this limb prints `not-asserted` there
+# because the toy ledger is declared `rows 0`, so no toy case can exercise it.
+# Plan 30-01 (TOOL-14, D-76, W19, W23) appended eight cases -- the separability sweep's six refusal
+# shapes, W19's `differed=1` reachability case and the limb's LIVENESS case -- so the figure recomputed
+# from the inventory moved 57 -> 65. Recomputed with the command above, never incremented by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 65
+# The toy tree's inventory and its pin (27) are untouched again: the sweep limb prints `not-asserted`
+# there because the toy ledger is declared `rows 0`, so no toy case can exercise it.
+# 30-REVIEW-FIX WR-01 appended one case (`sweep-generate-refused`: a refusing `-DOUT` run writes
+# nothing), so the figure recomputed from the inventory moved 65 -> 66. Recomputed with the command
+# above, never incremented by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 66
+# The toy tree's inventory and its pin (27) are untouched: the sweep limb prints `not-asserted` there.
+# 30-REVIEW-FIX WR-02 appended two cases (`sweep-unreadable-prediction` and
+# `sweep-unreadable-measurement`: a present-but-unreadable file gets its own named refusal), so the
+# figure recomputed from the inventory moved 66 -> 68. Recomputed with the command above, never
+# incremented by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l   -> 68
+# The toy tree's inventory and its pin (27) are untouched: the sweep limb prints `not-asserted` there.
+selftests 68

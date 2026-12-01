@@ -1,0 +1,69 @@
+# The retarget lookup (plan 29-01, EV-10, W18, W11, W23, I13, C7). GENERATED, never hand-written.
+# tools/check/profile-retarget.cmake derives every row below from data/profile-dependents.json joined
+# to the committed prediction files under data/profiles/predictions/, and the gate REGENERATES this
+# file on every run and compares it cell by cell in BOTH directions AND by whole-file sha256
+# (profile-retarget-stale). Editing a row here by hand is therefore a red gate, not an update:
+# regenerate with the -DOUT path and move the file in.
+# Columns: <field> <applies> <discharge> <dependents...>
+#   field       the ledger's field id, in LEDGER ORDER (the order data/profile-dependents.json holds),
+#               so a diff of this file against a regenerated one reads as a ledger diff.
+#   applies     the ledger's own applicability word (data/expected/profile-applicability.ids).
+#   discharge   the ledger's own discharge word (data/expected/profile-discharge.ids).
+#   dependents  the ids the field's committed prediction declares, space separated; the single token
+#               `-` when the prediction declares the STRING token `none-predicted` (its own declaration
+#               that the field has no dependent id); the single token `none-measured` when this tree
+#               has no committed prediction for the field at all. A BLANK fourth column is refused by
+#               name -- profile-retarget-stale: <field>/4 (blank) -- because `none-measured` is a TOKEN
+#               and never an absence (W23): a row that measured nothing says so.
+# `lookup-rows=` on the profile step's pass line is THIS file's data-row count, read from this file and
+# not from the regeneration (W11). It is the figure that retires W1's hand-written per-field retarget
+# search (C7): a retarget reads a row from here instead of searching the tree.
+# Recompute the figures with the commands in data/expected/profile-retarget-count.ids's header.
+input.port_output_read generator-read gate none-measured
+power_on_fill.gram generator-read gate none-measured
+power_on_fill.psg generator-read gate none-measured
+power_on_fill.ram generator-read gate none-measured
+power_on_fill.stic generator-read gate none-measured
+psg.clock_phase_ticks generator-read gate none-measured
+psg.counter_model generator-read gate none-measured
+psg.mirrors generator-read gate none-measured
+psg.reset generator-read gate none-measured
+stic.access_gating_when_off generator-read gate none-measured
+stic.late_grant generator-read gate none-measured
+video.display_off_fill generator-read gate none-measured
+video.last_card_column_drop generator-read gate none-measured
+aliases generator-unread review none-measured
+board_revision generator-unread gate none-measured
+cartridge.slots generator-unread gate none-measured
+cpu.ebci_default generator-unread gate none-measured
+reset.flags generator-unread gate none-measured
+reset.registers_other generator-unread gate none-measured
+bus.line_sample_lag_cpu_cycles generator-read gate -
+cpu.interrupt_accept_clears_intff generator-read gate -
+memmap.cart_span generator-read gate -
+memmap.device.psg8 generator-read gate -
+memmap.device.ram8 generator-read gate -
+memmap.device.stic14 generator-read gate -
+memmap.device.stub generator-read gate -
+memmap.undriven_read generator-read gate -
+psg.mixer.port_dir_bits generator-read gate -
+psg.noise.lfsr generator-read gate -
+psg.period_zero.noise generator-read gate -
+psg.write_strobe_ticks generator-read gate -
+stic.access_strobe_ticks generator-read gate -
+stic.bus.count generator-read gate -
+stic.bus.fetch_offset_cpu_cycles generator-read gate -
+stic.bus.first_start_cpu_cycles generator-read gate -
+stic.display_latch_cleared_each_frame generator-read gate -
+stic.frame_phase_ticks generator-read gate -
+stic.power_on generator-read gate -
+video.border_ext_strip generator-read gate video.border.default-pinned.top-strip-unit
+video.border_follows_delay generator-read gate video.border.default-pinned.follows-delay
+video.collision_border_bit generator-read gate video.collision.default-pinned.border-bit
+video.collision_display_off generator-read gate video.collision.default-pinned.display-off
+video.collision_offscreen generator-read gate video.collision.default-pinned.offscreen
+video.collision_x0_interacts generator-read gate video.collision.default-pinned.x0
+video.delay_exposed_fill generator-read gate video.hdelay.default-pinned.exposed-area video.vdelay.default-pinned.exposed-area
+video.delay_mob_in_exposed generator-read gate video.vdelay.default-pinned.mob-in-exposed
+video.mob_line_sample generator-read gate video.mob.default-pinned.sampling-y1x video.mob.default-pinned.sampling-8x16
+video.mob_prio_hides generator-read gate video.mob.default-pinned.prio-set

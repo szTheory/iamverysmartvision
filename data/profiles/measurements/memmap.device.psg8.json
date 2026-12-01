@@ -1,0 +1,9 @@
+{
+  "field": "memmap.device.psg8",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "psg8_record.fill=$00FF"
+    }
+  ]
+}

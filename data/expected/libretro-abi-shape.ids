@@ -1,0 +1,95 @@
+# The conforming core's ABI SHAPE pin (plan 31-01, FE-01, W24, T-31-02): the sizes, field offsets and
+# constant values a frontend depends on, one row per quantity, `<kind> <name> <value>` with kind `size`,
+# `offset` or `enum`. This is the SECOND half of W24 and it is the half a names pin cannot be: the exported
+# set cannot see a layout change, so a reordered field, a widened flag or a moved constant would pass the
+# export check and fail here.
+# One file, read twice, and the two readers are deliberately different programs:
+#   - tests/ivs_libretro_shape.c PRINTS these numbers from host/libretro/ivs_libretro.h and never reads this
+#     file, so the comparison is not self-referential (W24's liveness clause: the export pin reads
+#     data/expected/libretro-symbols.ids and this pin reads THIS file, so a run that compared one of them
+#     to itself could not pass);
+#   - tools/check/libretro-shape.sh compares the printed rows against these rows CELL BY CELL IN BOTH
+#     DIRECTIONS and then compares the whole regenerated block by sha256 LAST, so a stray reordering fails
+#     even when every value still matches somewhere.
+# The rows cover the four struct sizes; the 19 field offsets a frontend reads (system_info 5, game_info 4,
+# av_info 2, game_geometry 5, system_timing 2, log_callback 1); and the 38 constant values (api version 1,
+# pixel format 3, device 3, joypad 16, region 2, memory 4, environment command 4, analog selector 3, log
+# level 2). The count is RECOMPUTED from this file by the check, which prints `<m>/<m>`; the arithmetic above
+# is a reading aid and never the figure the token prints.
+# THE FILE IS FROZEN. A change is an appended note with its own commit (W9/I9), never a re-pin in place: a
+# re-pin in place would make every earlier statement about the layout unverifiable.
+# `ivs_retro_system_av_info.timing` is 24 and not 20 because the struct's alignment is eight (it holds two
+# doubles): the four-byte geometry ends at 20 and the padding to 24 is part of the layout a frontend reads.
+# The pointer width is printed by the probe's trailer and refused by the check when it is not eight, so a
+# 32-bit host cannot silently compare a shifted offset.
+size ivs_retro_system_av_info 40
+size ivs_retro_system_info 32
+size ivs_retro_game_info 32
+size ivs_retro_game_geometry 20
+offset ivs_retro_system_info.library_name 0
+offset ivs_retro_system_info.library_version 8
+offset ivs_retro_system_info.valid_extensions 16
+offset ivs_retro_system_info.need_fullpath 24
+offset ivs_retro_system_info.block_extract 25
+offset ivs_retro_game_info.path 0
+offset ivs_retro_game_info.data 8
+offset ivs_retro_game_info.size 16
+offset ivs_retro_game_info.meta 24
+offset ivs_retro_system_av_info.geometry 0
+offset ivs_retro_system_av_info.timing 24
+offset ivs_retro_game_geometry.base_width 0
+offset ivs_retro_game_geometry.base_height 4
+offset ivs_retro_game_geometry.max_width 8
+offset ivs_retro_game_geometry.max_height 12
+offset ivs_retro_game_geometry.aspect_ratio 16
+offset ivs_retro_system_timing.fps 0
+offset ivs_retro_system_timing.sample_rate 8
+offset ivs_retro_log_callback.log 0
+enum IVS_RETRO_API_VERSION 1
+enum IVS_RETRO_PIXEL_FORMAT_0RGB1555 0
+enum IVS_RETRO_PIXEL_FORMAT_XRGB8888 1
+enum IVS_RETRO_PIXEL_FORMAT_RGB565 2
+enum IVS_RETRO_DEVICE_NONE 0
+enum IVS_RETRO_DEVICE_JOYPAD 1
+enum IVS_RETRO_DEVICE_ANALOG 5
+enum IVS_RETRO_DEVICE_ID_JOYPAD_B 0
+enum IVS_RETRO_DEVICE_ID_JOYPAD_Y 1
+enum IVS_RETRO_DEVICE_ID_JOYPAD_SELECT 2
+enum IVS_RETRO_DEVICE_ID_JOYPAD_START 3
+enum IVS_RETRO_DEVICE_ID_JOYPAD_UP 4
+enum IVS_RETRO_DEVICE_ID_JOYPAD_DOWN 5
+enum IVS_RETRO_DEVICE_ID_JOYPAD_LEFT 6
+enum IVS_RETRO_DEVICE_ID_JOYPAD_RIGHT 7
+enum IVS_RETRO_DEVICE_ID_JOYPAD_A 8
+enum IVS_RETRO_DEVICE_ID_JOYPAD_X 9
+enum IVS_RETRO_DEVICE_ID_JOYPAD_L 10
+enum IVS_RETRO_DEVICE_ID_JOYPAD_R 11
+enum IVS_RETRO_DEVICE_ID_JOYPAD_L2 12
+enum IVS_RETRO_DEVICE_ID_JOYPAD_R2 13
+enum IVS_RETRO_DEVICE_ID_JOYPAD_L3 14
+enum IVS_RETRO_DEVICE_ID_JOYPAD_R3 15
+enum IVS_RETRO_REGION_NTSC 0
+enum IVS_RETRO_REGION_PAL 1
+enum IVS_RETRO_MEMORY_SAVE_RAM 0
+enum IVS_RETRO_MEMORY_RTC 1
+enum IVS_RETRO_MEMORY_SYSTEM_RAM 2
+enum IVS_RETRO_MEMORY_VIDEO_RAM 3
+enum IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE 3
+enum IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY 9
+enum IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT 10
+enum IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE 27
+enum IVS_RETRO_DEVICE_ID_ANALOG_X 0
+enum IVS_RETRO_DEVICE_ID_ANALOG_Y 1
+enum IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT 0
+enum IVS_RETRO_LOG_WARN 2
+enum IVS_RETRO_LOG_ERROR 3
+# APPENDED NOTE, 2026-12-01, Phase 31 code review CR-02: the two rows directly above moved from 3 and 4 to 2
+# and 3, and the frozen rule on this file is honoured by this note rather than by silence. The rows are not a
+# re-pin in place of a working statement: they were WRONG. The interface's log-level enum is DEBUG = 0,
+# INFO = 1, WARN = 2, ERROR = 3, so a module writing WARN at 3 printed its one substitution at ERROR severity
+# and a module writing ERROR at 4 wrote a value outside the enum, which every level-filtering frontend drops -
+# all 20 refusal call sites were mute. The pin could not catch it because both sides of this comparison are
+# host/libretro/ivs_libretro.h (R17 forbids a vendored interface header), which is why the numbering is now
+# also committed in data/expected/libretro-log-levels.ids and compared by runner-process against the level the
+# module actually hands the frontend. The earlier statement is preserved here, in this note, with its old
+# values; the row count is unchanged (61), and the block sha therefore moves with these two cells.
