@@ -766,7 +766,7 @@ condition is kept verbatim with one appended line pointing at D-76. The decision
 | 30. The Owed First Phase | 2/2 | Complete    | 2026-11-30 |
 | 31. A Conforming Core and Its Metadata | 3/3 | Complete    | 2026-12-01 |
 | 32. The Content Envelope and the Fake Frontend | 3/3 | Complete    | 2026-12-01 |
-| 33. The Second Frontend, the Doc and the Close | 0/0 | Not started | — |
+| 33. The Second Frontend, the Doc and the Close | 1/1 | Complete    | 2026-12-01 |
 
 **Added 2026-11-30 at the start of the autonomous run (a records repair, not a scope change).** The
 opening commit wrote the horizon block, the `## Phases` checklist and the four `### Phase N:` detail
