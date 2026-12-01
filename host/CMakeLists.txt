@@ -166,6 +166,18 @@ foreach(row IN LISTS IVS_LIBRETRO_INPUT_ROWS)
     endif()
     list(GET parts 1 port)
     list(GET parts 2 button)
+    # WR-04: the port is transcribed TEXTUALLY into `${port}u` and lr_sample_input silently skips a binding
+    # whose port is outside IVS_INPUT_CONTROLLER_WORDS (4), so a row outside 0..3 is a configure error here as
+    # well as a named refusal in tools/check/libretro-input.sh. The button is a header constant suffix, so a
+    # name the header does not carry is a compile error; the shape of the token is refused here.
+    if(NOT port MATCHES "^[0-3]$")
+      message(FATAL_ERROR
+        "data/expected/libretro-input.ids: ${ctrl} names port '${port}', which is outside 0..3 - the words the artifact reads")
+    endif()
+    if(NOT button MATCHES "^[A-Z][A-Z0-9]*$")
+      message(FATAL_ERROR
+        "data/expected/libretro-input.ids: ${ctrl} names button '${button}', which is not an IVS_RETRO_DEVICE_ID_JOYPAD_* suffix")
+    endif()
     string(APPEND ivs_libretro_bindings
       "  { ${ctrl}, IVS_LIBRETRO_BIND_JOYPAD, ${port}u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_${button}, 0, 0, 0 },\n")
   elseif(kind STREQUAL "analog")
@@ -177,6 +189,16 @@ foreach(row IN LISTS IVS_LIBRETRO_INPUT_ROWS)
     list(GET parts 3 sx)
     list(GET parts 4 sy)
     list(GET parts 5 cls)
+    # WR-04, mirrored from tools/check/libretro-input.sh: a port the artifact cannot read and a sign pair no
+    # class test can reach are configure errors, so a hand edit fails the build instead of generating a dead row.
+    if(NOT port MATCHES "^[0-3]$")
+      message(FATAL_ERROR
+        "data/expected/libretro-input.ids: ${ctrl} names port '${port}', which is outside 0..3 - the words the artifact reads")
+    endif()
+    if("${sx}" STREQUAL "0" AND "${sy}" STREQUAL "0")
+      message(FATAL_ERROR
+        "data/expected/libretro-input.ids: ${ctrl} has both analog signs 0, so no class test can reach it")
+    endif()
     if(axis STREQUAL "left")
       set(axis_c "IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT")
     else()

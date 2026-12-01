@@ -16,13 +16,20 @@
 #   `mapped` with `-` in the frontend-id column          -> libretro-input-noid: <name>
 #   `unmapped:<reason>` carrying a frontend id           -> libretro-input-unmapped-id: <name>
 #   any blank column                                     -> libretro-input-blank: <name>/<column>  (W23)
+#   a `mapped` row the ARTIFACT can never act on          -> libretro-input-unreachable: <name>  (WR-04)
 #   a missing or empty input file                        -> libretro-input-inventory-missing: <path>
+# The last is the half a totality check can otherwise report as covered: `mapped=31/31` says every bit has a
+# row, not that the row reaches the artifact. A port outside 0..3 or an analog sign pair of 0:0 is a row
+# host/CMakeLists.txt generates a binding for that `lr_sample_input` skips or `lr_disc_word` can never match.
+# Both are refused here, and the same two ranges are a configure error in the generator, so a hand edit cannot
+# reach the artifact.
 # The counts are read from the two committed files and never from the artifact: `total` is input-bits.ids's
 # own data-row count, `mapped` and `unmapped` are the table's own state counts. The pass line prints all
 # three, so `mapped + unmapped = total` is a printed arithmetic fact and not an assertion inside the script.
 # Stat before open (W21): a non-regular file at either path is refused by name and never opened.
 # Tokens: libretro-input-missing, libretro-input-extra, libretro-input-state, libretro-input-noid,
-#   libretro-input-unmapped-id, libretro-input-blank, libretro-input-inventory-missing.
+#   libretro-input-unmapped-id, libretro-input-blank, libretro-input-unreachable,
+#   libretro-input-inventory-missing.
 # Pass: -- libretro-input mapped=<m>/<total> unmapped=<u> total=<t>
 # Exit: 0 pass, 1 a finding, 2 a usage error or a missing input.
 LC_ALL=C; export LC_ALL
@@ -95,6 +102,59 @@ awk '{
      }' "$tmp/table.rows" > "$tmp/rules.out"
 cat "$tmp/rules.out"
 [ ! -s "$tmp/rules.out" ] || rc=1
+
+# A `mapped` row the artifact can never act on (WR-04). The grammar is the one the table's own header states,
+# and each refusal is a fact about the artifact: `host/CMakeLists.txt` transcribes the port TEXTUALLY, and
+# `lr_sample_input` silently skips a binding whose port is outside IVS_INPUT_CONTROLLER_WORDS (4), while an
+# analog row whose sign pair is 0:0 can match no class test at all (both axes zero is inside the dead zone).
+awk '{
+       name = $1
+       if ($3 != "mapped") next
+       n = split($2, f, ":")
+       if (f[1] == "joypad") {
+         if (n != 3) {
+           printf "-- FAIL libretro-input-unreachable: %s (joypad token has %d fields, not 3)\n", name, n
+           next
+         }
+         if (f[2] !~ /^[0-3]$/) {
+           printf "-- FAIL libretro-input-unreachable: %s (port %s is outside 0..3, the words the artifact reads)\n", name, f[2]
+           next
+         }
+         if (f[3] !~ /^[A-Z][A-Z0-9]*$/) {
+           printf "-- FAIL libretro-input-unreachable: %s (button name \"%s\" is not a header constant suffix)\n", name, f[3]
+         }
+         next
+       }
+       if (f[1] == "analog") {
+         if (n != 6) {
+           printf "-- FAIL libretro-input-unreachable: %s (analog token has %d fields, not 6)\n", name, n
+           next
+         }
+         if (f[2] !~ /^[0-3]$/) {
+           printf "-- FAIL libretro-input-unreachable: %s (port %s is outside 0..3, the words the artifact reads)\n", name, f[2]
+           next
+         }
+         if (f[3] != "left") {
+           printf "-- FAIL libretro-input-unreachable: %s (axis \"%s\" is not the analog selector the artifact reads)\n", name, f[3]
+           next
+         }
+         if (f[4] !~ /^[-+0]$/ || f[5] !~ /^[-+0]$/) {
+           printf "-- FAIL libretro-input-unreachable: %s (sign pair %s:%s is not two of +, - and 0)\n", name, f[4], f[5]
+           next
+         }
+         if (f[4] == "0" && f[5] == "0") {
+           printf "-- FAIL libretro-input-unreachable: %s (both signs are 0, so no class test can reach this row)\n", name
+           next
+         }
+         if (f[6] !~ /^(axis|shallow|diag|steep)$/) {
+           printf "-- FAIL libretro-input-unreachable: %s (class \"%s\" is not one of the four)\n", name, f[6]
+         }
+         next
+       }
+       printf "-- FAIL libretro-input-unreachable: %s (frontend id names binding kind \"%s\", which is neither joypad nor analog)\n", name, f[1]
+     }' "$tmp/table.rows" > "$tmp/reach.out"
+cat "$tmp/reach.out"
+[ ! -s "$tmp/reach.out" ] || rc=1
 
 [ "$rc" -eq 0 ] || exit 1
 mapped=$(awk '$3 == "mapped"' "$tmp/table.rows" | grep -c .)
