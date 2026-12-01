@@ -464,4 +464,26 @@ runner-process.libretro.state
 #   in the same run, so no extra child is spawned and a run cannot agree with itself. The `.info` is TRACKED, NEVER
 #   INSTALLED and never a release asset (I16): this case adds no install rule, no pkg-install-files row and no
 #   release asset. Prints `# -- libretro-info keys=<n>/<m> unknown=0`.
+# runner-process.judge.libretro.info (plan 32-02, FE-02, I7, W19, T-32-08): the .info pin's stand-in, with FOUR
+#   limbs on scratch copies of the committed file - one pin key's row deleted, one boolean key's value blanked
+#   (`key = ""`), one key the pin does not carry appended, and one boolean key's value moved outside its row's
+#   closed set. Each limb declares its COMPLETE finding-token set and drives the SAME check_info the accept limb
+#   ran, and each refuses itself by name when its fixture would change nothing. Both keys are read from the pin,
+#   never typed. Prints
+#   `# -- libretro-info-judge limbs=4 missing=1 blank=1 unknown=1 value=1`.
+# runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, T-32-10): the phase's SECOND exit token, and a VIEW
+#   of two existing refusals rather than a third inventory. The inventory proves every listed id RAN; it cannot see
+#   an id that ran `ok` and printed no exit token, because its parser skips `^#`. The denominator is this file's own
+#   count of `^runner-process[.]libretro[.]` ids minus ONE - the printer, this id, excluded by a single literal -
+#   and judge ids are outside the pattern by the REGEX, not by a second exception. The numerator is the results
+#   file's own count of counted ids whose `ok` result line is IMMEDIATELY FOLLOWED BY a `# -- libretro` line, read by
+#   keeping the previous line and never by `getline` (which consumes the line it reads and would drop both the
+#   token-less id and its neighbour). Both id sets are built from the SAME population, so the comparison is a
+#   comparison. Its two negative limbs - one counted id's token lines dropped, one counted id removed entirely -
+#   must each be refused by exactly their own token before the case prints anything, so a vacuous view cannot pass.
+#   Prints `# -- libretro-cases=<n>/<d> negative=2`. The token is part of each counted case's CONTRACT: adding a
+#   token is what makes this view pass, and removing one later turns the phase red for a reason that is not a
+#   defect.
 runner-process.libretro.info
+runner-process.judge.libretro-info
+runner-process.libretro.cases
