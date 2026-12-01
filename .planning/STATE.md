@@ -50,8 +50,15 @@ outside=0`, `libretro-abi-shape 61/61`, `libretro-input mapped=31/31 unmapped=0`
 `libretro-info keys=17/17 unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused`;
 `frontend-decision=second-adapter-deferred:D13`, `handoffs=10`.
 
-**Archived:** `.planning/milestones/v0.7.0-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT,MILESTONE-CLOSE,INTEGRATION}.md`
-and `v0.7.0-phases/`. **Release:** `READY, NOT PUBLISHED: blocked by P8` — no tag exists.
+**Archived:** `.planning/milestones/v0.7.0-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT,MILESTONE-CLOSE,INTEGRATION,CONTEXT}.md`
+and `v0.7.0-phases/`. **`MILESTONE-CONTEXT.md` is absent**, as it is between milestones.
+
+**Published:** PR #51 merged as `b55b4853` after the `gate` check passed, so `origin/main` carries the
+milestone. Two hosted rows are recorded in `.planning/ci-runs.tsv` (`46769156010` pull_request, `46769885482`
+push) and the window is **131 rows**; both runs rebuilt from nothing because local `main` was 230 commits
+ahead, so their `cpu_s` 730/558 are a backlog artefact and not a gate regression
+(`.planning/CI-EFFICIENCY.md`'s close entry says so). **Release:** `READY, NOT PUBLISHED: blocked by P8` —
+no tag exists, and the `tags: release tags are immutable` ruleset means a tag is a one-way act.
 
 **What the owner owes:** one line on the cost ceiling (10.62-10.70 of the 5.6 hard ceiling, checkpoint word
 `reprice`, no lever taken — `D-58` makes re-pricing an owner act), and `H30-1` (a real frontend loading the
