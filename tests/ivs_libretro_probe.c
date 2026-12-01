@@ -389,6 +389,8 @@ static int ids_load(const char *path, probe_ids *out)
     char *key;
     char *val;
     size_t len;
+    size_t klen;
+    size_t vlen;
 
     while (*p == ' ' || *p == '\t') {
       p++;
@@ -421,8 +423,22 @@ static int ids_load(const char *path, probe_ids *out)
       printf("-- FAIL libretro-probe-ids: %s carries more than %u rows\n", path, (unsigned)PROBE_IDS_MAX);
       return 0;
     }
-    (void)snprintf(out->row[out->n].key, (size_t)PROBE_KEY_LEN, "%s", key);
-    (void)snprintf(out->row[out->n].val, (size_t)PROBE_VAL_LEN, "%s", val);
+    /* A key or value that does not fit is a REFUSAL BY NAME, never a truncation (W23's rule applied to a
+     * reader): a silently shortened key would make `ids_get` miss a row that is present, and a shortened
+     * digest would compare unequal for a reason nothing printed. The copy is `memcpy` of the measured
+     * length rather than `snprintf("%s")`, because gcc's -Wformat-truncation cannot see the bound above
+     * and refuses the build on the Ubuntu leg while Apple clang accepts it - the container gate found
+     * exactly that at the phase's close, which is what W16 is for. */
+    klen = strlen(key);
+    vlen = strlen(val);
+    if (klen >= (size_t)PROBE_KEY_LEN || vlen >= (size_t)PROBE_VAL_LEN) {
+      (void)fclose(f);
+      printf("-- FAIL libretro-probe-ids: %s carries a key or value longer than the row bounds (%u/%u)\n",
+             path, (unsigned)PROBE_KEY_LEN, (unsigned)PROBE_VAL_LEN);
+      return 0;
+    }
+    memcpy(out->row[out->n].key, key, klen + 1u);
+    memcpy(out->row[out->n].val, val, vlen + 1u);
     out->n++;
   }
   (void)fclose(f);
