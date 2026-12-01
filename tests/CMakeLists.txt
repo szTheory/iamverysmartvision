@@ -765,12 +765,15 @@ target_link_libraries(ivs_host_harness PRIVATE ivs_warnings ivs_san ${CMAKE_DL_L
 # the fake frontend executable itself, which drives it. The ninth (plan 18-02, TOOL-02) is the build-only inspection
 # instrument: the inspection cases drive it as a script does and report a finding, never a skip, when it is missing. The
 # tenth (plan 23-02, TOOL-10) is the build-only presentation limb: the presentation cases drive it as an operator does and
-# report a finding, never a skip, when it is missing.
+# report a finding, never a skip, when it is missing. The eleventh (plan 31-02, FE-01, W24, I17) is the build-only MODULE
+# ivs_retro_libretro: the four libretro pin cases and their three judge stand-ins dlopen it through its own entry points and
+# report a finding, never a skip, when it is missing. It is a TARGET PATH, never an environment variable and never a
+# sibling-directory guess, so the suite cannot pass by finding a module some other run built (T-31-10).
 add_test(NAME runner-process
   COMMAND sh "${CMAKE_SOURCE_DIR}/tests/runner-process-tap.sh" "${CMAKE_SOURCE_DIR}"
           "$<TARGET_FILE:ivs_run>" "$<TARGET_FILE:ivs_pack>" "${IVS_IMAGES_DIR}" "$<CONFIG>"
           "$<TARGET_FILE:ivs_flatwrap>" "$<TARGET_FILE:ivs_retro_shim>" "$<TARGET_FILE:ivs_host_harness>"
-          "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>")
+          "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>" "$<TARGET_FILE:ivs_retro_libretro>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
 
 add_executable(ivs_libretro_probe ivs_libretro_probe.c)

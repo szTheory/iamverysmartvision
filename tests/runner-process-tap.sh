@@ -131,18 +131,33 @@
 # permits of either file (the `.ppm`'s `P6` magic and its exact bound, the `.wav`'s `RIFF` magic with its
 # rate and its declared length, and non-emptiness), never a pixel, a sample or a digest. Missing the
 # argument, each case is `not ok` with that reason, never a skip.
-# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>]
+# Since plan 31-02 (FE-01, W24, I17, I15): the eleventh argument is the build-only MODULE
+# ivs_retro_libretro, also a `$<TARGET_FILE:...>` path CMake provides, and it is resolved as a REGULAR FILE
+# rather than as an executable - a MODULE is dlopened, never run, which is the rule the seventh argument
+# already follows. The libretro cases pin the module's contract from four directions and print each exit token
+# as ONE `# -- <token>` TAP comment line, immediately after the case's own result line: `tests-inventory`
+# skips `^#` (its parser's first rule), so the line is invisible to the inventory and readable by a stranger
+# out of build/gate/<preset>/runner-process.txt. Every figure on those lines is counted in the case from a
+# named committed file or from the artifact in the same run, never typed (W11, T-31-09), so the exit line is a
+# printed comparison and not an assertion. Each of the four pin cases carries a committed stand-in under the
+# same suite (the three `runner-process.judge.libretro-*` ids, plus the two live directions inside the exports
+# case) that shows the comparison can fail; the shape stand-in is the one genuinely new one this phase owes,
+# because the export set cannot see a layout change (v0.7.0-scoping-frontends.md section 4.2). A names-only pin
+# is NOT an ABI conformance check: the names pin is the linker's, the shape pin is this suite's case, and
+# neither is a compatibility claim.
+# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>]
 # Exit: 0 pass, 1 fail, 77 every case skipped.
 # Env: IVS_TEST_NONCE, IVS_TEST_OUT_DIR, IVS_RUNNER_PROCESS_TIMEOUT.
 LC_ALL=C; export LC_ALL
-usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>]'
-[ "$#" -ge 4 ] && [ "$#" -le 10 ] || { printf '%s\n' "$usage" >&2; exit 1; }
+usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>]'
+[ "$#" -ge 4 ] && [ "$#" -le 11 ] || { printf '%s\n' "$usage" >&2; exit 1; }
 config=${5:-}
 flatwrap_arg=${6:-}
 shim_arg=${7:-}
 harness_arg=${8:-}
 inspect_arg=${9:-}
 present_arg=${10:-}
+module_arg=${11:-}
 # Absolute paths: the cwd case runs from another directory.
 abs_dir() { (cd "$1" 2> /dev/null && pwd -P); }
 abs_file() { _d=$(abs_dir "$(dirname "$1")") && printf '%s/%s\n' "$_d" "$(basename "$1")"; }
@@ -175,6 +190,13 @@ harness=
 if [ -n "$harness_arg" ]; then
   harness=$(abs_file "$harness_arg") || { printf 'runner-process-tap: no %s\n' "$harness_arg" >&2; exit 1; }
 fi
+# The build-only MODULE (plan 31-02, FE-01): a MODULE is dlopened, never executed, so it is required to be a
+# regular file and not to carry the execute bit - the shim's rule, copied. Absent, each libretro case reports a
+# finding rather than a skip.
+module=
+if [ -n "$module_arg" ]; then
+  module=$(abs_file "$module_arg") || { printf 'runner-process-tap: no %s\n' "$module_arg" >&2; exit 1; }
+fi
 inv="$root/data/expected/runner-scenarios.ids"
 outcomes="$root/data/expected/runner-outcomes.ids"
 scen="$root/data/scenarios"
@@ -186,6 +208,7 @@ done
 [ -z "$flatwrap" ] || [ -x "$flatwrap" ] || { printf 'runner-process-tap: %s is not executable\n' "$flatwrap" >&2; exit 1; }
 [ -z "$shim" ] || [ -f "$shim" ] || { printf 'runner-process-tap: %s is not a file\n' "$shim" >&2; exit 1; }
 [ -z "$harness" ] || [ -x "$harness" ] || { printf 'runner-process-tap: %s is not executable\n' "$harness" >&2; exit 1; }
+[ -z "$module" ] || [ -f "$module" ] || { printf 'runner-process-tap: %s is not a file\n' "$module" >&2; exit 1; }
 limit=${IVS_RUNNER_PROCESS_TIMEOUT:-60}
 case $limit in '' | *[!0-9]* | 0) printf 'runner-process-tap: IVS_RUNNER_PROCESS_TIMEOUT=%s\n' "$limit" >&2; exit 1 ;; esac
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/runner-process-tap.XXXXXX") || exit 1
@@ -2903,6 +2926,116 @@ else
 fi
 result runner-process.host.exports
 
+# libretro_defined <module>: the ARTIFACT's own defined names, through the normalisation tools/check/
+# host-symbols.sh applies (skip a line with fewer than two fields, skip an archive-member header ending in ':',
+# drop an `@version` suffix, strip one Darwin leading underscore). Copied here rather than shared, for the
+# reason runner-process.present.link-closure copies the same recipe: the case needs the artifact's OWN reading
+# of its names, produced by a second reader, so the token line is not a comparison of the checker's output to
+# itself (W24's liveness clause, T-31-09).
+libretro_defined() {
+  _ld_darwin=0
+  [ "$(uname -s 2> /dev/null)" = Darwin ] && _ld_darwin=1
+  "${NM:-nm}" -P -g --defined-only "$1" 2> /dev/null | awk -v darwin="$_ld_darwin" '
+    NF < 2 { next }
+    $1 ~ /:$/ { next }
+    { n = $1; sub(/@.*/, "", n); if (darwin && n ~ /^_/) n = substr(n, 2); if (n != "") print n }'
+}
+
+# runner-process.libretro.exports (plan 31-02, FE-01, W24, I7, W11, T-31-09): the conforming MODULE's two name
+# pins, driven through the SAME checker the shim's export case uses and against the MODULE's own two committed
+# files. Nothing new is invented: host-symbols.sh already compares an exported set against an ids file in BOTH
+# directions and subtracts an import allowlist, so this case is one call and a printed reading.
+# The accept limb runs the checker ONCE and reuses its parsed output for both token lines. The two directions
+# are then proved LIVE against the NEW ids file, INSIDE this case rather than as two more ids: the scoping
+# record's section 4.2 requires the demonstration to be run rather than assumed inherited from the shim's,
+# because the shim's ids file and the module's are different contracts. A copy carrying `ivs_not_defined` must
+# be refused as host-symbols-missing, and a copy with one exported name removed must be refused as
+# host-symbols-extra. Both directions matter: on GNU's linker an export-list name nothing defines is accepted
+# silently, so only the missing direction catches a list/artifact disagreement there.
+# WHAT IS PRINTED, and where each figure comes from - no literal count is typed here (W11, T-31-09):
+#   exported=<have>/<want>  <want> is data/expected/libretro-symbols.ids's own data-row count; <have> is the
+#                           ARTIFACT's own defined-name count from libretro_defined above, so the two sides are
+#                           produced by two different readers and a comparison of one to itself cannot pass.
+#   extra=<k> missing=<k>   the checker's own host-symbols-extra and host-symbols-missing finding counts.
+#   allowed=<n>             data/expected/libretro-imports.ids's own data-row count. It is deliberately the
+#                           FILE's count and not the artifact's allowed count: the checker does not report the
+#                           latter, because it varies with the toolchain's fortified and stack-protector forms,
+#                           so a pin on it would be fragile for no evidence.
+#   outside=<k>             the checker's own disallowed-import count (its `imports=` on a pass, its
+#                           host-symbols-import findings otherwise) - 0 on a correct object.
+# Both token lines are written whenever the measurement was MADE, pass or fail: a failing case whose figures are
+# visible says why, and a token that appeared only on success would be unreadable exactly when it matters.
+: > "$tmp/why"
+ok=1
+abi_token=
+imports_token=
+if [ -z "$module" ]; then
+  ok=0; why libretro-module 'the eleventh argument (ivs_retro_libretro) is missing: the export case cannot be run'
+else
+  check_sym="$root/tools/check/host-symbols.sh"
+  sym_ids="$root/data/expected/libretro-symbols.ids"
+  imp_ids="$root/data/expected/libretro-imports.ids"
+  if [ ! -f "$check_sym" ]; then
+    ok=0; why libretro-exports "no $check_sym"
+  elif [ ! -f "$sym_ids" ] || [ ! -f "$imp_ids" ]; then
+    ok=0; why libretro-exports 'data/expected/libretro-symbols.ids or data/expected/libretro-imports.ids is missing'
+  else
+    CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ --allow-prefix __ubsan_ \
+      --allow-prefix __sanitizer_ "$module" "$sym_ids" "$imp_ids" > "$tmp/runs/libretro-symbols.out" 2>&1
+    want=$(awk '!/^#/ && NF' "$sym_ids" | grep -c .)
+    rows=$(awk '!/^#/ && NF' "$imp_ids" | grep -c .)
+    have=$(libretro_defined "$module" | sort -u | grep -c .)
+    extra=$(grep -c '^-- FAIL host-symbols-extra: ' "$tmp/runs/libretro-symbols.out")
+    missing=$(grep -c '^-- FAIL host-symbols-missing: ' "$tmp/runs/libretro-symbols.out")
+    outside=$(sed -n 's/^-- host-symbols pass exported=[0-9][0-9]* imports=\([0-9][0-9]*\)$/\1/p' \
+      "$tmp/runs/libretro-symbols.out" | head -n 1)
+    if [ -z "$outside" ]; then
+      outside=$(grep -c '^-- FAIL host-symbols-import: ' "$tmp/runs/libretro-symbols.out")
+    fi
+    if ! grep -q -x -F -e "-- host-symbols pass exported=$want imports=0" "$tmp/runs/libretro-symbols.out"; then
+      ok=0
+      _lf=$(grep -m 1 -e '^-- FAIL ' "$tmp/runs/libretro-symbols.out")
+      [ -n "$_lf" ] || _lf='the checker printed no pass line and no FAIL line'
+      why libretro-exports "$_lf"
+    fi
+    abi_token="# -- libretro-abi exported=$have/$want extra=$extra missing=$missing"
+    imports_token="# -- libretro-imports allowed=$rows outside=$outside"
+    # Direction 1: a listed name the object does not export.
+    awk '!/^#/ && NF { print $1 }' "$sym_ids" > "$tmp/libretro-extra.ids"
+    printf '%s\n' ivs_not_defined >> "$tmp/libretro-extra.ids"
+    if CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ \
+      --allow-prefix __ubsan_ --allow-prefix __sanitizer_ "$module" "$tmp/libretro-extra.ids" "$imp_ids" \
+      > "$tmp/runs/libretro-symbols-extra.out" 2>&1; then
+      ok=0
+      why libretro-exports-live 'the checker accepted an ids list carrying a name the object does not export'
+    elif ! grep -q -x -F -e '-- FAIL host-symbols-missing: ivs_not_defined' \
+      "$tmp/runs/libretro-symbols-extra.out"; then
+      ok=0
+      why libretro-exports-live "the checker failed, but not by the appended name: $(grep -m 1 -e 'FAIL' \
+        "$tmp/runs/libretro-symbols-extra.out")"
+    fi
+    # Direction 2: an exported name the list does not carry.
+    awk '!/^#/ && NF { print $1 }' "$sym_ids" | grep -v -x -F -e retro_api_version > "$tmp/libretro-short.ids"
+    if [ ! -s "$tmp/libretro-short.ids" ]; then
+      ok=0
+      why libretro-exports-live 'the shortened ids copy is empty, so the extra direction would compare nothing'
+    elif CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ \
+      --allow-prefix __ubsan_ --allow-prefix __sanitizer_ "$module" "$tmp/libretro-short.ids" "$imp_ids" \
+      > "$tmp/runs/libretro-symbols-short.out" 2>&1; then
+      ok=0
+      why libretro-exports-live 'the checker accepted an ids list missing a name the object exports'
+    elif ! grep -q -x -F -e '-- FAIL host-symbols-extra: retro_api_version' \
+      "$tmp/runs/libretro-symbols-short.out"; then
+      ok=0
+      why libretro-exports-live "the checker failed, but not by the dropped name: $(grep -m 1 -e 'FAIL' \
+        "$tmp/runs/libretro-symbols-short.out")"
+    fi
+  fi
+fi
+result runner-process.libretro.exports
+[ -z "$abi_token" ] || printf '%s\n' "$abi_token" >> "$tmp/results"
+[ -z "$imports_token" ] || printf '%s\n' "$imports_token" >> "$tmp/results"
+
 # Judge self-controls (D-23, T-04-59): the same checks run against wrong runners, shell scripts
 # in the temp dir that replay this run's recorded reports with one defect each. A control passes
 # only when the check fails with a finding of its intended token.
@@ -2969,6 +3102,51 @@ self_control() {
   if [ "$_sc" = ok ]; then ok=1; fi
   result "runner-process.judge.$_slug"
 }
+
+# check_libretro_symbols <ids>: the conforming MODULE's export pin as a JUDGE, so a stand-in is driven through
+# the SAME code path the accept limb used rather than through a re-statement of it. It returns 0 when the
+# checker accepts (self_control_run then reports the stand-in `vacuous`), and otherwise turns each of the
+# checker's own `-- FAIL <token>: <text>` lines into one `why <token> <text>` line, which is exactly what
+# self_control_run's complete-token-set rule reads (review WR-02).
+check_libretro_symbols() {
+  _ls_out="$tmp/runs/libretro-judge.out"
+  if CHECK_DIR="$root/tools/check" ROOT="$root" sh "$root/tools/check/host-symbols.sh" \
+    --allow-prefix __asan_ --allow-prefix __ubsan_ --allow-prefix __sanitizer_ \
+    "$module" "$1" "$root/data/expected/libretro-imports.ids" > "$_ls_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(host-symbols-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_ls_out"
+  return 1
+}
+
+# runner-process.judge.libretro-symbols (plan 31-02, FE-01, I7, review WR-02): the export pin's two directions
+# proved able to fire on THIS contract, each limb declaring the COMPLETE finding-token set it must observe. A
+# stand-in whose observed set differs from its declared set in EITHER direction is refused as
+# judge-wrong-reason, so a rejection that happened for a second, unrelated reason is a finding and not a pass.
+# This is a case and not an inheritance from runner-process.host.exports because the shim's ids file and the
+# module's are different contracts (scoping record section 4.2): a demonstration proved against one says
+# nothing about the other, so both limbs are RUN here.
+: > "$tmp/why"
+ok=1
+if [ -z "$module" ]; then
+  ok=0; why libretro-symbols 'the eleventh argument (ivs_retro_libretro) is missing: the export stand-ins cannot be run'
+else
+  awk '!/^#/ && NF { print $1 }' "$root/data/expected/libretro-symbols.ids" > "$tmp/judge-sym-extra.ids"
+  printf '%s\n' ivs_not_defined >> "$tmp/judge-sym-extra.ids"
+  awk '!/^#/ && NF { print $1 }' "$root/data/expected/libretro-symbols.ids" \
+    | grep -v -x -F -e retro_api_version > "$tmp/judge-sym-short.ids"
+  : > "$tmp/judge-sym.why"
+  self_control_run libretro-symbols-missing host-symbols-missing check_libretro_symbols "$tmp/judge-sym-extra.ids"
+  [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/judge-sym.why"; }
+  self_control_run libretro-symbols-extra host-symbols-extra check_libretro_symbols "$tmp/judge-sym-short.ids"
+  [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/judge-sym.why"; }
+  [ "$ok" -eq 1 ] || cp "$tmp/judge-sym.why" "$tmp/why"
+fi
+result runner-process.judge.libretro-symbols
 self_control exit-mismatch exit-code \
   check_scenario "$fakes/exit-mismatch.sh" fake-exit guest-assert-mismatch 10 guest-fail -
 self_control no-report-end report-end \
