@@ -18,7 +18,18 @@ set(IVS_HOST_SYMBOLS_FILE "${PROJECT_SOURCE_DIR}/data/expected/host-symbols.ids"
 # The reader cannot see a comment: every comment line begins with '#' and so cannot match this regex.
 file(STRINGS "${IVS_HOST_SYMBOLS_FILE}" IVS_HOST_SYMBOLS REGEX "^[A-Za-z_][A-Za-z0-9_]*$")
 
-add_library(ivs_retro_shim SHARED ivs_retro_shim.c "${PROJECT_SOURCE_DIR}/runner/frame_export.c")
+# One palette in the tree, compiled ONCE per preset (plan 31-01's measured lever). runner/frame_export.c
+# is linked into BOTH the shim and the module, and compiling it twice was measured at 1.60 local cpu-s per
+# dev build - 72 percent of this plan's whole added cost, because the dev preset instruments it. An OBJECT
+# library compiles it once and both targets link the same object, so the palette is still one palette and
+# the tree has one copy of it. The runner's own copy is part of the runner library and is untouched.
+add_library(ivs_host_frame_export OBJECT "${PROJECT_SOURCE_DIR}/runner/frame_export.c")
+target_include_directories(ivs_host_frame_export PRIVATE "${PROJECT_SOURCE_DIR}/runner"
+  "${PROJECT_SOURCE_DIR}/core/include")
+target_link_libraries(ivs_host_frame_export PRIVATE ivs_warnings ivs_san)
+set_target_properties(ivs_host_frame_export PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(ivs_retro_shim SHARED ivs_retro_shim.c $<TARGET_OBJECTS:ivs_host_frame_export>)
 target_include_directories(ivs_retro_shim PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 # The only place in the tree where IVS_API is defined (D-35). The escaped quotes are required: the flag
@@ -73,7 +84,7 @@ set(IVS_LIBRETRO_SYMBOLS_FILE "${PROJECT_SOURCE_DIR}/data/expected/libretro-symb
 # The reader cannot see a comment: every comment line begins with '#' and so cannot match this regex.
 file(STRINGS "${IVS_LIBRETRO_SYMBOLS_FILE}" IVS_LIBRETRO_SYMBOLS REGEX "^[A-Za-z_][A-Za-z0-9_]*$")
 
-add_library(ivs_retro_libretro MODULE libretro/ivs_libretro.c "${PROJECT_SOURCE_DIR}/runner/frame_export.c")
+add_library(ivs_retro_libretro MODULE libretro/ivs_libretro.c $<TARGET_OBJECTS:ivs_host_frame_export>)
 target_include_directories(ivs_retro_libretro PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/libretro" "${CMAKE_CURRENT_BINARY_DIR}"
   "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
