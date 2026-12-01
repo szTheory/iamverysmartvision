@@ -1,5 +1,37 @@
 # Milestones
 
+## v0.7.0 Playable through Frontends (Closed: 2026-12-01)
+
+**Phases completed:** 4 phases (30, 31, 32, 33), **9 plans**, 24 tasks. **Nothing dropped:** Phase 33 was droppable by C8 if LibFuturo's interface had no public description; it had one, so the phase ran and produced a decision rather than a shrug.
+**Scoped:** 2026-11-30 · **Closed:** 2026-12-01 · **Title:** **EARNED** — a conforming frontend surface whose every claim is refused.
+
+| Phase | Plans | Requirement | Verdict (decided from the tree, not from a phase record) |
+|---|---|---|---|
+| 30. The Owed First Phase | 2/2 | `TOOL-14`, `EV-11` | `closed` — the per-family sweep restored by D-76 (`families=3 measured=29 differed=0`, `sweep=29`), and the history pin regenerated from a full scan with an incremental baseline (`scanned=1 new=0`, 26 pairs equal to the scan's finding set in both directions) |
+| 31. A Conforming Core and Its Metadata | 3/3 | `FE-01` | `closed` — the `MODULE` over the **unchanged** static core, the project-authored declaration, the export/import/shape pins in both directions (`25/25`, `outside=0`, `61/61`), the 31-bit input totality (`mapped=31/31`), and a code review that found three Critical adapter defects no automated case caught |
+| 32. The Content Envelope and the Fake Frontend | 3/3 | `FE-02` | `closed` — the typed reader with every absence refused by name, the interposing matrix with **per-path** counts (`named=6/6 limbs=7 intercepted=20`), the fake frontend's three modes (`libretro-cases=11/11`, `libretro-state roundtrip=1 determinism=1 cross-build=refused`), the `.info` under test (`keys=17/17 unknown=0`), and `docs/libretro.md`; code review 2 Critical / 5 Warning all closed |
+| 33. The Second Frontend, the Doc and the Close | 1/1 | `FE-03` | `closed` — the rights row and `SRC-` id land **before** the read (proved by ancestry), the bounded read returns `not-libretro-shaped`, `frontend-decision=second-adapter-deferred:D13` on D-13's own condition, `H30-1` with `evidence: none` and its five mirrors, `handoffs 9 → 10` |
+
+**Key accomplishments:**
+- **The adapter is thin and the harness is the artifact.** 543 lines of precedent said so; this milestone proved it in its own tree: the module is a `MODULE` target over the same objects the runner links (no seam, no hook, `core/` byte-unchanged across all four phases), and the evidence that matters is the harness — a dlopen probe that links no core, an interposing matrix that counts the calls it actually made, and a `.info` checker that reads its keys from a pin rather than from its own source.
+- **Every absence is refused by name, and the refusal is counted.** `libretro-refusals named=6/6 limbs=7 intercepted=20` — the sum of seven per-path counts, never a total as the verdict, because a case that intercepted nothing must fail rather than pass on a real read (W25). The code review then found that the reason field was printed and never read, and that the text check was a substring — both fixed with near-misses that prove they can fail.
+- **The content story embeds no rights-bearing byte.** The cartridge is the content; EXEC and GROM come from the frontend's system directory; the distributable path is the project's own boot stub plus a zero GROM made in memory. `supports_no_game = "false"` by measurement, not preference.
+- **The second frontend was decided, not built.** The bounded read found an experimental C source API with no stable binary or plugin ABI, Apache-2.0; D-13's condition ("not before a real consumer exists") is what defers the adapter. The read took nothing, and its authorisation is an ancestor of the read.
+- **Zero new gate steps, faults or goldens.** `steps=38/38 controls=420/420 faults=238/238 goldens=29 prefix-files=11 binaries-listed=0`, byte-identical under `sh` and `dash`, and the Ubuntu container gate green at the closing tree with its log copied first. The declared deltas were `tests-expected +16`, `gates +2`, `lines +3`, `docs +1`, `rights-pinned +1`, `sources +1`, `rights +1`, `rights-cleared +1`, `handoffs +1`, each recomputed from its own file.
+- **The container gate earned its keep twice.** It caught a gcc-only `-Werror=format-truncation` defect in the probe that Apple clang accepts (fixed as a named refusal rather than a truncation), and a scratch path quoted in a record that the host gate refused by name.
+
+**Known verification overrides:** **four**, one per phase. Every phase's `VERIFICATION.md` digest is marked stale by the close, because the milestone's later records (ROADMAP.md, REQUIREMENTS.md, STATE.md, the close, and one factual sentence in `docs/libretro.md`) were edited after the verifiers ran. **No phase's own evidence changed after its verification**: for Phase 33, `git diff --name-only f42fc387..HEAD` contains no source, ids, test or tool file; for Phase 32 the only covered file changed is `docs/libretro.md`, corrected because it named a `.info` path no build rule produced. The gate is green at the closing tree under all three environments, and every exit line in the audit was reproduced from the gate's own pass line.
+
+**Cost, recomputed not quoted:** the milestone charges **10.62-10.70 hosted cpu-s** of the 21 allowance — **≈190 percent of the 5.6 hard ceiling**, room ≈ −5.0 — from its three measured phase terms (30 `4.62`, 31 `3.94`, 32 `2.06`) plus Phase 33's frozen `0.08` or predicted `0.02`. **The checkpoint word is `reprice`, not `lever-required`**, because the pre-committed lever set (1.25 hosted) is 42 % of a breach that already exists and the only lever with real weight is a new mechanism R17 refuses mid-milestone. **No lever was taken and no saving is claimed.** The one decision the close hands the owner is that line (D-58).
+
+**What it deliberately did not do:** mint a claim (`claims=29 provisional=28`, every artifact tier `none`), run a real frontend (`H30-1`, `evidence: none`), install or ship the module, the `.info` or a host (`prefix-files=11` unmoved), embed a rights-bearing byte, or build a second adapter.
+
+**Audit:** `.planning/milestones/v0.7.0-MILESTONE-AUDIT.md` (`tech_debt`, nine rows, none blocking).
+**Integration:** `.planning/milestones/v0.7.0-INTEGRATION.md` (one blocker and six warnings, all dispositioned).
+**Close:** `.planning/milestones/v0.7.0-MILESTONE-CLOSE.md`. **Release:** `READY, NOT PUBLISHED: blocked by P8` — no tag exists.
+
+---
+
 ## v0.6.0 Every Unknown Measured (Closed: 2026-11-30)
 
 **Phases completed:** 4 phases (25, 26, 27, 29), 13 plans, 36 tasks. **Phase 28 dropped at the opening** (D-73) by arithmetic, and **restored by appended note** as the next milestone's first phase (D-76), because the measured charge came in at 1.06 against C5's ≤ 4.55 condition.

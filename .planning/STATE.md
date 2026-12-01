@@ -1,14 +1,14 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.7.0
-milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30
-current_phase: 33
-current_phase_name: The Second Frontend, the Doc and the Close
-status: milestone-complete
-stopped_at: Phase 33 complete and verified `passed` 10/10; all four phases done — the milestone is ready to audit and close
+milestone: null
+milestone_name: none — v0.7.0 closed 2026-12-01
+current_phase: null
+current_phase_name: none — v0.7.0 is closed and archived
+status: milestone-closed
+stopped_at: v0.7.0 closed and archived 2026-12-01 (audit `tech_debt`, nine rows, none blocking); the next milestone awaits the v0.8.0 re-triage
 last_updated: "2026-12-01T22:50:10.516Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 33 complete and verified 10/10; the milestone is ready to audit and close
+last_activity_desc: v0.7.0 closed and archived; the next milestone awaits the v0.8.0 re-triage
 state_head: fa4098dea011ea233470941131870740dd548d06
 progress:
   total_phases: 4
@@ -34,39 +34,29 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-Milestone: **v0.7.0 "Playable through Frontends"** — OPENED 2026-11-30, four phases 30-33 (33 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
-Phase: 33 — The Second Frontend, the Doc and the Close
-Total Plans in Phase: 1
-Plan: 1 of 1 complete
-Status: Phase complete — verification `passed` 10/10 (`33-VERIFICATION.md`); `FE-03` `Complete`; **all four phases of v0.7.0 are done**
-Notes: **Phases 30 and 31 are complete, verified and closed.** `TOOL-14` and `EV-11` (30) and `FE-01` (31) are all `Complete`; the gate is green under `sh`, `dash` and the Ubuntu 24.04 container at `steps=38/38 controls=420/420 faults=238/238 goldens=29 gates=171 lines=502 rights=22 rights-cleared=2 profile-selftest=68/68 prefix-files=11 handoffs=9 claims=29 provisional=28`; and the Phase 31 exit line prints from the gate's own TAP file: `libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=15 outside=0 libretro-abi-shape 61/61 libretro-input mapped=31/31 unmapped=0`.
-Notes: **Phase 31's code review mattered.** It found three Critical adapter defects that no automated case caught — a disc predicate that delivered a nearly-vertical stick as ENE, a log-level enum one above the interface's, and a second `retro_load_game` that killed the running game — plus eight warnings. All eleven are fixed in their own commits with the case or stand-in that proves each (`31-REVIEW-FIX.md`), and the phase gained the first case that actually presses a control (`libretro-input-bindings rows=31 probes=39 ok=39`).
-Notes: **The cost ceiling is breached by measurement, and that is a decision the owner now owes.** Phase 30 measured **4.62** against a frozen 1.05; Phase 31 measured **3.94** against 1.63. The milestone stands at **8.56 of the 5.6 hard ceiling (152.9 %, room -2.96)** with Phases 32 (frozen 1.19) and 33 (0.08) still to run — a projection of about **9.83, or 175 %**. Both phase checkpoints are worded `lever-required`. The levers taken so far are inside their phases, not against the ceiling: a shared palette `OBJECT` library (saving 1.60 local cpu-s per dev build) and `hygiene.sh`'s range-scoped history walks. The remaining lever with real weight is running in-step cases in-process instead of spawning a child per case (measured 0.158-0.219 local cpu-s per case); the alternative is re-pricing the ceiling, which is a standing constant (D-58) and an owner-level act. **Phase 32 is not droppable** (the roadmap says so explicitly), so the recommendation is to plan it, price it from its own start commit, and bring the owner one decision line at the milestone close rather than mid-phase.
-**Correction appended 2026-12-01 at the Phase 32 close:** the figures in the paragraph above are the Phase 31 boundary's, kept as recorded. Phase 32 measured **2.06-2.08** against a frozen 1.19, so the milestone stands at **≈10.62 of the 5.6 hard ceiling (189.6 %, room -5.02)** with Phase 33 (frozen 0.08) still to run; the checkpoint line and its terms are in the v0.7.0 checkpoints section below. No lever was taken and the reason is recorded there.
-Frozen upstream artifacts: `.planning/MILESTONE-CONTEXT.md` (D-77, D-78), `.planning/ops/GUARDRAILS-v0.7.md` (W24-W28, I15-I17, C8-C9, R17-R18, A12-A15), `.planning/research/v0.7.0-scoping-frontends.md`, `REQUIREMENTS.md` and the ROADMAP's near horizon.
-Resume with: `/gsd-autonomous` — discuss -> plan -> execute -> verify for Phase 33.
-Last activity: 2026-12-01 — Phase 33 complete, transitioned to Phase 32
+**No open milestone.** v0.7.0 "Playable through Frontends" is closed and archived 2026-12-01: four phases
+(30-33), nine plans, twenty-four tasks, **nothing dropped**; audit `tech_debt` with nine rows and none
+blocking; integration `integrated` after its one blocker was fixed; every phase verified `passed`
+(31: 14/14, 32: 21/21, 33: 10/10) and every `VALIDATION.md` `COMPLIANT`.
 
-Notes: **Phase 32 is complete, verified `passed` 21/21 and closed.** `FE-02` is `Complete`. The gate is
-green under `sh`, `dash` and the Ubuntu 24.04 container (`gate-linux: exit 0`, log copied first, exactly
-four allowed host tokens differing) at `steps=38/38 controls=420/420 faults=238/238 goldens=29
-gates=173 lines=504 tests-expected=5160 tests-executed=5154 tests-missing=0 docs=69 rights-pinned=5/5
-prefix-files=11 binaries-listed=0 handoffs=9 claims=29 provisional=28`. The phase's four exit tokens print
-from the gate's own TAP file: `libretro-refusals named=6/6 limbs=7 intercepted=20`,
-`libretro-cases=11/11 negative=2`, `libretro-info keys=17/17 unknown=0`,
-`libretro-state roundtrip=1 determinism=1 cross-build=refused`.
-Notes: **The container gate earned its keep.** `sh tools/gate-linux.sh` found a defect the host gate could
-not see — the probe's `ids_load` used `snprintf("%s")` into a 64-byte key, which gcc's
-`-Werror=format-truncation` refuses and Apple clang accepts. Fixed in `f47dfce2` as a named refusal plus a
-`memcpy` of the measured length (a truncation would have made `ids_get` miss a row that is present). That
-is the second Ubuntu-only defect this milestone's container leg has caught.
-Notes: **Phase 32 measured 2.06-2.08 against a frozen 1.19**, so the milestone now stands at about
-**10.62 of the 5.6 hard ceiling (189.6 %, room -5.02)** with Phase 33 (frozen 0.08) still to run. The
-checkpoint is worded `lever-required` and **no lever was taken**, because the entire pre-committed set
-(1.25 hosted) is 42 % of a breach that already exists, and L2 is unavailable for correctness rather than
-merely expensive: sharing the conformance harness's process would put the interposition in the binary that
-`dlopen`s the module, where `fopen`/`stat` bind libc and `intercepted` would print 0 for every case. The
-reprice is the owner's one line at the milestone close (D-58).
+**The closing tree:** `steps=38/38 controls=420/420 faults=238/238 goldens=29 prefix-files=11
+binaries-listed=0 claims=29 provisional=28 handoffs=10 gates=173 lines=505 tests-expected=5160
+tests-executed=5154 tests-missing=0 docs=69 rights=23 rights-cleared=3 rights-pinned=5/5 sources=18`,
+green under `sh`, `dash` **and** the Ubuntu 24.04 container (`gate-linux: exit 0`).
+
+**The exit lines:** `libretro-abi exported=25/25 extra=0 missing=0`, `libretro-imports allowed=15
+outside=0`, `libretro-abi-shape 61/61`, `libretro-input mapped=31/31 unmapped=0`;
+`libretro-refusals named=6/6 limbs=7 intercepted=20`, `libretro-cases=11/11 negative=2`,
+`libretro-info keys=17/17 unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused`;
+`frontend-decision=second-adapter-deferred:D13`, `handoffs=10`.
+
+**Archived:** `.planning/milestones/v0.7.0-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT,MILESTONE-CLOSE,INTEGRATION}.md`
+and `v0.7.0-phases/`. **Release:** `READY, NOT PUBLISHED: blocked by P8` — no tag exists.
+
+**What the owner owes:** one line on the cost ceiling (10.62-10.70 of the 5.6 hard ceiling, checkpoint word
+`reprice`, no lever taken — `D-58` makes re-pricing an owner act), and `H30-1` (a real frontend loading the
+module) from `docs/handoffs.md`. **Resume with** `/gsd-new-milestone`: the v0.8.0 re-triage runs the
+standing ritual in `.planning/ops/MILESTONE-RITUAL.md`.
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
 
