@@ -456,3 +456,12 @@ runner-process.judge.libretro-refusal-matrix
 runner-process.libretro.av-info
 runner-process.libretro.input-drive
 runner-process.libretro.state
+# runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7): the frontend-facing metadata file, judged
+#   key by key against data/expected/libretro-info.ids. The pin's data-row count is the pair count, so a pin that
+#   lost a row fails instead of shrinking quietly; the file's stem is compared to the MODULE's own built filename
+#   (C7), and display_version is compared across three readers - the header the build reads, the tracked file and
+#   the built artifact's own `-- libretro-system-info version=<v>` line, read out of the frame case's probe output
+#   in the same run, so no extra child is spawned and a run cannot agree with itself. The `.info` is TRACKED, NEVER
+#   INSTALLED and never a release asset (I16): this case adds no install rule, no pkg-install-files row and no
+#   release asset. Prints `# -- libretro-info keys=<n>/<m> unknown=0`.
+runner-process.libretro.info
