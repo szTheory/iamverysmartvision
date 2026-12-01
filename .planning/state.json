@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.7.0 — Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30",
+  "milestone": "v0.7.0 — Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30</summary>",
   "phases": [
     {
       "number": "1",
@@ -42,31 +42,6 @@
       "number": "8",
       "name": "STIC Completion, Save State and Performance Baselines",
       "status": "complete"
-    },
-    {
-      "number": "25",
-      "name": "The Applicability Vocabulary",
-      "status": "complete"
-    },
-    {
-      "number": "26",
-      "name": "Classify, and Freeze What Each Measurement Must Show",
-      "status": "complete"
-    },
-    {
-      "number": "27",
-      "name": "The Measured Set",
-      "status": "complete"
-    },
-    {
-      "number": "29",
-      "name": "Count, Defer, and Make the Retarget Table a Lookup",
-      "status": "complete"
-    },
-    {
-      "number": "30",
-      "name": "The Owed First Phase",
-      "status": "complete"
     }
   ],
   "next": {
@@ -74,5 +49,5 @@
     "label": "Advance to the next step",
     "reason": "Phase 2 of 4 · executing"
   },
-  "updated_at": "2026-12-01T02:01:39.037Z"
+  "updated_at": "2026-12-01T03:17:09.688Z"
 }
