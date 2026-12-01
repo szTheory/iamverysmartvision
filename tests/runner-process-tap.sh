@@ -3337,8 +3337,11 @@ result runner-process.judge.libretro-shape-stale
 # dlopens and delivers ONE FRAME through its OWN entry points. The probe is not linked against ivs_core, so
 # everything it knows about the machine arrives through the module's 25 entries, and it counts the callbacks
 # itself: `frames` is its video-refresh count and `audio` its audio-frame count, so a module that loaded and
-# delivered nothing cannot pass on a comparison of nothing. `api == 1` and `frames >= 1` are required BEFORE
-# anything else is judged, in that order, and the absent grom.bin is the branch the fixture is built to take: the
+# delivered nothing cannot pass on a comparison of nothing. Since the code review, `frames >= 2` (one run each
+# side of a refused second load, CR-03), `reload == 0` and `distinct >= 2` (two different pixel words over the
+# run, WR-07 - a NULL pixel pointer or a frame of one repeated word no longer passes on the call count alone)
+# are required BEFORE anything else is judged, in that order, and the absent grom.bin is the branch the fixture
+# is built to take: the
 # scratch system directory holds exec.bin copied from the build tree's boot-stub-2.exec and NO grom.bin, so the
 # module's zero substitution (logged by name, checked by the probe) is what runs.
 # HAPPY PATH ONLY. The six named refusals of the system-directory reader, the per-case `intercepted` counts, the
@@ -3370,10 +3373,11 @@ else
       ok=0
       why libretro-frame "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_fl" | head -n 1)"
     else
-      _frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=[0-9][0-9]* reload=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
-      _audio=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=\([0-9][0-9]*\) api=[0-9][0-9]* reload=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
-      _api=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=\([0-9][0-9]*\) reload=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
-      _reload=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=[0-9][0-9]* reload=\([0-9][0-9]*\)$/\1/p' "$_fl" | head -n 1)
+      _frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=[0-9][0-9]* reload=[0-9][0-9]* distinct=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _audio=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=\([0-9][0-9]*\) api=[0-9][0-9]* reload=[0-9][0-9]* distinct=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _api=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=\([0-9][0-9]*\) reload=[0-9][0-9]* distinct=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _reload=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=[0-9][0-9]* reload=\([0-9][0-9]*\) distinct=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _distinct=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=[0-9][0-9]* reload=[0-9][0-9]* distinct=\([0-9][0-9]*\)$/\1/p' "$_fl" | head -n 1)
       # The level the substitution ACTUALLY arrived at, compared against the committed numbering (CR-02). Two
       # readers: data/expected/libretro-log-levels.ids and the module's own callback in this process.
       _grom=$(sed -n 's/^-- libretro-levels grom=\([-0-9][0-9]*\) refuse=[-0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
@@ -3392,6 +3396,9 @@ else
         ok=0; why libretro-frame "the grom.bin substitution arrived at level '$_grom' and the committed numbering puts warn at $_warn"
       elif [ "$_reload" != "0" ]; then
         ok=0; why libretro-frame "a second retro_load_game returned '$_reload' while a game was loaded: a refusal leaves the machine as it was (CR-03)"
+      elif [ -z "$_distinct" ] || [ "$_distinct" -lt 2 ]; then
+        ok=0
+        why libretro-frame "distinct='$_distinct': the delivered frames carried fewer than two different pixel words, so a frame of nothing (or a NULL pointer) would have passed the frame count alone (WR-07)"
       else
         frame_token="# -- libretro-frame frames=$_frames audio=$_audio api=$_api"
       fi
