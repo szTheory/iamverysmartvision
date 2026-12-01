@@ -174,9 +174,10 @@ be closed later.
   produces; nothing in this tree judges what a frame or a tone is worth. [nc]
 - **The metadata file's key spellings are an assumption** against the cited source row, not an
   observation of a parser accepting them. The pin records the assumption where it can be read.
-- **The two timing values the geometry case reports have no second reader.** They are printed, they are
-  compared to the runner's own geometry for the same profile, and no independent measurement
-  corroborates either of them.
+- **The two timing values the geometry case reports have no second reader.** They are printed and
+  required to be finite and strictly positive, and nothing compares them to a measurement; only the
+  geometry is compared, and it is compared to the runner's own `video.geometry` for the same profile.
+  `runner/report.c` carries no `fps` or sample-rate row, so there is nothing to compare them to.
 
 ## Claims
 
