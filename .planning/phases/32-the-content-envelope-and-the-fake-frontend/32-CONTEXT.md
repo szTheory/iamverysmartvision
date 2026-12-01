@@ -345,3 +345,25 @@ edit:** `retro_unserialize` now passes a report and prints `IVS_REASON_<n>`, bec
 at all — which is what makes 74 an observation instead of an assertion, and is W25's rule applied to the
 snapshot path. The mode additionally requires the **unresealed** flip to report 70, so a reseal that
 changed nothing is refused by name rather than passing on the sealed run alone.
+
+---
+
+## Appended 2026-12-01, at planning completion (a tool defect, recorded rather than worked around)
+
+`gsd_run query check.decision-coverage-plan` answers `passed: false`, `reason: could-not-parse`, `total:
+null`. The cause is a **grammar mismatch, not a missing decision**: this file is a smart-discuss
+`<decisions>` block, which by the smart-discuss contract carries **no `D-NN` ids** (the ids are the
+planner's), while `bin/lib/decisions.cjs` extracts only `- **D-NN:**` / `- **D4-NN:**` /
+`- **D-NN — title**` bullets and treats the prose `D-77`/`D-78`/`D-35` tokens in the decision text as
+evidence that the block is decision-shaped. Both halves are doing what they were written to do; the two
+contracts disagree. **The gate did not pass and is not recorded as passing.**
+
+The coverage it exists to provide was provided by a different mechanism in this run, and its result is
+recorded: the `gsd-plan-checker`'s `context_compliance` dimension read this file against all three plans
+and **found one real gap** — the swapped-`av`-line liveness clause the judge-id decision names was absent
+from 32-01 Task 3 — which the revision then added, with its proof. Two further boundary resolutions in
+this file (the UI-SPEC false positive and the cross-build reseal) were checked against the plans in the
+same dimension. **The lesson is booked for the next milestone**, where it belongs: either the smart-discuss
+template gains phase-prefixed ids (`D32-NN`, the grammar the parser already supports) or the parser stops
+treating prose `D-NN` tokens as block evidence. It is not fixed here, because changing either one is a
+harness change that would need its own stand-in and its own gate-cost accounting.
