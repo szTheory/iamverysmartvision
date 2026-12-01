@@ -13,12 +13,13 @@
 #   followed by that case's own `LOG:` echo lines. <api reasons> is data/expected/api-reasons.ids, the ONE table
 #   that turns the number a case prints into the name the pin claims (CR-01): the pin carries no number, because a
 #   second copy of a reason number is a number that can disagree with the reason table.
-# WHAT IT COMPARES, row by row, in both columns:
+# WHAT IT COMPARES, row by row, in every column:
 #   <expected-calls> against the case's printed `intercepted`   -> libretro-refusals-count: case=... intercepted=... expected=...
 #   <expected-text>  against the case's own `LOG:` echo lines    -> libretro-refusals-text: case=...
 #   <expected-reason-name> against the case's printed `reason=`,
 #     resolved through <api reasons>                             -> libretro-refusals-reason: case=...
 #   a pin row with no matching case line                        -> libretro-refusals-missing: case=...
+#   a missing or empty pin file                                 -> libretro-refusals-inventory-missing / -inventory-empty
 # THE REASON IS COMPARED, NOT MERELY PRINTED (Phase 32 review CR-01). The case line carries
 # `reason=IVS_REASON_<n>` from the core's own report and the pin carries the NAME that number must resolve to, or
 # `-` for a refusal the adapter makes itself. The number is resolved through api-reasons.ids, so an invented
@@ -35,7 +36,6 @@
 # `, the channel a frontend routes on) and, when present, the core-reason suffix the reason column judges
 # (` (IVS_REASON_<n>)`). Neither removal is a substring search: a detail that does not carry the prefix is
 # compared whole and simply fails, which is what a log line from somewhere else should do.
-#   a missing or empty pin file                                 -> libretro-refusals-inventory-missing / -inventory-empty
 # A LIMB THAT INTERCEPTED NOTHING IS REFUSED, NEVER SKIPPED (Phase 32 review WR-02). It used to be skipped - it
 # has no count to compare - and the comparator then printed `named=6/6 limbs=7 intercepted=0` and exited 0 on a run
 # where every case intercepted nothing. The binary refuses such a run too, but the comparator is a STANDALONE
@@ -46,7 +46,7 @@
 # The denominators are recomputed FROM THE PIN, never typed: `limbs` is the pin's own data-row count and the
 # denominator of `named` is the pin's own distinct class count, so a pin that lost a row or a class fails instead of
 # shrinking quietly (W11).
-# Stat before open (W21): a non-regular file at either path is refused by name and never opened.
+# Stat before open (W21): a non-regular file at any of the three paths is refused by name and never opened.
 # Tokens: libretro-refusals-count, libretro-refusals-text, libretro-refusals-reason, libretro-refusals-nothing,
 #   libretro-refusals-missing, libretro-refusals-inventory-missing, libretro-refusals-inventory-empty.
 # Pass: -- libretro-refusals named=<judged>/<classes> limbs=<rows> intercepted=<sum>
