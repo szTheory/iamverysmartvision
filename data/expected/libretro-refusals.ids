@@ -40,7 +40,7 @@
 # is the sentence the adapter prints; the discriminator is the `reason=IVS_REASON_<n>` the case line carries, which
 # the case resolves through data/expected/api-reasons.ids - 1 for `truncated`, 3 for `wrong-signature`. A pin that
 # tried to encode the number in the text would be a second copy of a reason number.
-absent absent 1 - the content path could not be read
+absent absent 1 - the content path is absent: no such file, a dangling symlink, or an unreachable directory component
 non-regular dir 1 - the content path is not a regular file
 read-error open 2 - the content path could not be opened
 read-error io 4 - the content path could not be read after it was opened
