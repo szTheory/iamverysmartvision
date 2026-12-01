@@ -310,3 +310,17 @@ finding-token set, and **no case can pass on a comparison of nothing**.
 - Re-pricing the 5.6 ceiling — an owner act (D-58), handed over at the milestone close as one line.
 
 </deferred>
+
+---
+
+## Appended 2026-12-01, at planning (the UI-SPEC gate's false positive, recorded so the records agree)
+
+`gsd_run check ui-plan-gate 32` answers `frontend: true` with `hasFrontendEvidence: false`,
+`matchedToken: "frontend"` and `matchedLine: "### Phase 32: The Content Envelope and the Fake Frontend"`.
+The match is the word **Frontend in the phase title**, and in this project that word means a **libretro
+frontend** — a consumer of the `retro_*` surface — not a user interface. The phase ships a C adapter, a
+test harness and one Markdown page; `GUARDRAILS-v0.7` R17 refuses overlays, remapping UI and shaders, and
+the milestone's Out of Scope refuses every host-layer window. **No `UI-SPEC.md` is generated**, because a
+design contract for this phase would assert a design surface the phase does not have. This is a recorded
+answer, not a skipped check: if a later phase genuinely has a UI, the gate's `hasFrontendEvidence` limb is
+the one to read, and this note is what a reader finds when they ask why Phase 32 has no design contract.
