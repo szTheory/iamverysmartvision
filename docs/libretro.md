@@ -1,0 +1,194 @@
+# The libretro frontend module
+
+`host/libretro/ivs_libretro.c` is the project's libretro adapter: one shared module, built by the host
+preset, that a libretro frontend loads at run time and that speaks the `retro_*` surface and nothing else.
+The module is **build-only and never installed**: no install rule names it, no package-file inventory
+lists it and no release asset carries it, so the way to check that is that no non-comment line of
+`host/CMakeLists.txt` installs one. The metadata file beside it is a non-member for the same reason.
+
+This page describes the module the tree builds. It states no count of anything: every figure it would
+otherwise quote is printed by a step that computes it, and each section below names the file that holds
+the data. The artifact's claim state is `data/claims.json` and the token the claims step prints, not a
+number transcribed here. [nc]
+
+Nothing on this page is evidence and no sentence on it carries a tier: an adapter agreeing with its own
+harness is a statement about this tree, not about any console, any frontend or any cartridge. [nc]
+
+## What it is built on
+
+The module is a `MODULE` target over the **unchanged** static core: it links the same `ivs_core` and
+`ivs_refpcm` objects the runner links, and it adds no core function, no callback, no sink and no option
+bag. The one file it compiles rather than links is `runner/frame_export.c`, so the index-to-XRGB
+conversion and the palette are the tree's single copy rather than a second one inside the adapter.
+
+The declaration, `host/libretro/ivs_libretro.h`, is **project-authored and libretro-shaped**. It was
+written from the documented shape of the interface and is never a claim that this module is a libretro
+core in the sense another frontend would recognise; no header was vendored and no constant table was
+copied, which is why the shape can be pinned without shipping anyone else's text.
+
+Three pins hold the shape, each by file name and none of them by a figure in this page:
+
+- `data/expected/libretro-symbols.ids` is the export list, and the linker's exported-symbol list is
+  **generated from it** at configure time, so the artifact and the pin cannot disagree about what the
+  module exports.
+- `data/expected/libretro-imports.ids` is the module's whole import surface, and
+  `data/expected/libretro-import-denies.ids` names what it may not import. The adapter's file access is
+  the content path plus two firmware paths inside the frontend's system directory, which is the entire
+  filesystem surface the imports file allows.
+- `data/expected/libretro-abi-shape.ids` is the ABI shape, read back out of the declaration by a probe
+  that links no core and includes only that declaration. [nc]
+
+## Controls
+
+The controller bits are a **set this page does not count**. Each bit of the machine's logical controller
+word has exactly one row in `data/expected/libretro-input.ids`, and every one of them is either mapped to
+a frontend input or declared `unmapped: <reason>` — a bit that is neither is refused by name. The bit
+indices themselves are pinned in `data/expected/input-bits.ids`, which is append-only: an index never
+moves and is never reused, because scenarios and goldens record input by these bits. [nc]
+
+The binding table the artifact uses is **generated at build time** from `data/expected/libretro-input.ids`,
+so the table the module reads and the table the check compares are the same bytes. There is no
+hand-written second copy anywhere in the tree, and a hand-edited row is a build change rather than a
+silent divergence between the pin and the artifact.
+
+The disc is a set of directions read from the left analog axis pair, not a set of buttons. With `x` and
+`y` the frontend's signed axis values, a direction is chosen by the **ratio** of the two magnitudes
+against four thresholds, and the ratio class decides which sectors the direction spans: a near-flat pair
+is the horizontal axis, a near-vertical pair is the vertical axis, and the classes between them are the
+shallow, diagonal and steep directions. Every test is integer arithmetic — the module links no maths
+library and computes no angle — and the thresholds are the tangents of the sector boundaries rather than
+the angles themselves. The threshold-and-class table lives in `data/expected/libretro-input.ids`'s own
+header, which is where a reader should read it.
+
+## The device mapping
+
+One joypad port carries the machine's controller word. The module maps the frontend's first controller
+port to the machine's first PSG port and reads no further port, so a frontend that hands it a second port
+gets no input through it. The disc directions are the exception to the joypad mapping: they are read from
+the left analog axis pair, as described above, and the same ratio class selects the sector.
+
+Which physical control on which controller reaches which id is **the frontend's own remapping decision**,
+not this module's. A frontend's remapping screen is where a person decides that; the module only names
+the ids it reads. The handoff row for a person who wants to check that against a real frontend is
+`H30-1`, and this page names it by id and writes no procedure, because a procedure here would rot into a
+name the build may not produce. [nc]
+
+## The content story
+
+The **cartridge is the content path**: the single file the frontend names when it asks the module to load
+a game. The module opens that path and reads it bounded — one byte above the container maximum — so a
+streaming or oversized source is a named refusal rather than a silent truncation.
+
+The two firmware images are **not** content and are **not** embedded: `exec.bin` and `grom.bin` are read
+from the system directory the frontend names on its environment channel, and nothing of either is
+compiled into the module. A frontend that names no system directory is refused by name rather than
+searched for.
+
+An absent `grom.bin` is the one substitution the module makes, and it is made **visibly**: a zero-filled
+GROM is built in memory and the substitution is logged by name on the frontend's log channel, so a
+default nobody can see never happens. An `exec.bin` that is absent, unreadable or the wrong length is a
+refusal, because a machine with no EXEC has nothing to execute. [nc]
+
+## Refusals
+
+Every absence is refused **by name**, on the frontend's log channel, under the channel name
+`retro_load_game refused`. The named classes are absent content, a path that is not a regular file, a
+read error, a truncated image, an oversized image and a wrong signature; the open-error outcome is a
+second limb of the read-error class rather than a class of its own, so no named string is left untested
+and the matrix's own class count is the requirement's list.
+
+The strings a reader should carry away are quoted here exactly:
+
+- `the content path is not a regular file` — a path is **stat'ed before it is opened**, always. A
+  frontend hands this module a path and keeps no watchdog, and opening a FIFO with no writer blocks
+  forever, so a path that is not a regular file is refused in under a second and is never opened. [nc]
+- `grom.bin absent` — the substitution above, at warn level, never at debug level and never silently.
+
+Each case of the refusal matrix prints **the number of calls it actually interposed on its own planted
+path** — never a whole-run total, because a total would move the day the firmware read changed while a
+per-path count is a property of one case's own control flow. The expectation for each case is one row of
+`data/expected/libretro-refusals.ids`, carrying that case's own count and the exact text the module must
+name. [nc]
+
+Where the core has already judged something, the module prints the core's own reason as
+`IVS_REASON_<n>` and the case resolves the number through `data/expected/api-reasons.ids`. This page
+names neither the number nor that table's contents: a second copy of a reason number is a number that can
+disagree with the reason table.
+
+## The metadata file
+
+`host/libretro/ivs_retro_libretro.info` is the file a libretro frontend's own parser reads to learn what
+this module calls itself and what it can do. It sits beside the module and its **stem equals the module's
+output name**, which is the agreement a frontend relies on to pair the two files. Like the module it is
+tracked, build-only and never installed, and it is never a release asset.
+
+Every value in it is a fact this tree can print, and every value is a double-quoted string — the spelling
+a frontend's parser reads. The keys are pinned in `data/expected/libretro-info.ids`: one row per key,
+with the expected value and, where the value is drawn from a closed set of words, that set. A key the
+file carries that the pin does not is refused by name, and a key the pin carries that the file does not
+is refused by name, so neither direction can drift.
+
+**The pin is the claim surface and this page does not transcribe it.** A transcription would be a second
+copy that rots the day a key is added, and it would also put the file's own spelling of a rights-bearing
+key name onto a page a person reads — a copy the tree would then have to pin a second time. The pin is
+the copy; the page is the pointer to it. [nc]
+
+The version cell is neither hand-typed nor compared to a label: it is checked against the header the
+build reads **and** against the built artifact's own answer, so a version bump that leaves the cell
+behind is a refusal until the cell is edited.
+
+## Snapshots are exact-build
+
+A snapshot the module writes is an `.ivsn` state document, and a snapshot is **exact-build**: it carries
+a digest over the profile parameters that produced it, and a snapshot from a different build is refused
+at that digest rather than half-loaded. The refusal names the core's own reason, so a caller can tell an
+exact-build mismatch from a corrupt snapshot instead of seeing one word for both.
+
+The harness proves three things, and this page states them as the harness's own: a snapshot written and
+read back inside one process is the same state, the same work twice produces the same bytes, and a
+snapshot whose parameters were changed is refused. It also proves that the comparison is not
+self-referential — the two serialized buffers must differ before the round trip is counted, so a
+constant serializer cannot slip through. [nc]
+
+What the harness does **not** prove is that a snapshot travels between builds, machines or versions of
+this module. It does not, and the refusal above is the design decision that says so rather than a gap to
+be closed later.
+
+## What is unmeasured
+
+- **No real frontend has loaded this module.** Every case in this tree drives the artifact through the
+  project's own probe, which `dlopen`s it and answers its callbacks with counting stubs. That is a
+  statement about this tree's adapter, not about any frontend's behaviour. [nc]
+- **No picture or sound judgement exists.** The harness compares digests and geometry the core already
+  produces; nothing in this tree judges what a frame or a tone is worth. [nc]
+- **The metadata file's key spellings are an assumption** against the cited source row, not an
+  observation of a parser accepting them. The pin records the assumption where it can be read.
+- **The two timing values the geometry case reports have no second reader.** They are printed, they are
+  compared to the runner's own geometry for the same profile, and no independent measurement
+  corroborates either of them.
+
+## Claims
+
+The claim ledger is `data/claims.json`, and the claim state of this project is the token the claims step
+prints from that file — `-- claims pass claims=<n> provisional=<n> handoffs=<n>` — never a number written
+here. **This phase mints no claim:** no row of `data/claims.json` is added, no tier moves and no source is
+read into a tier, so the token is unmoved and this page is cited by nothing. [nc]
+
+## What this page is not
+
+It is **not a compatibility claim**. It is not a statement that this module is a libretro core in the
+sense a real frontend would accept, and it is not a statement about any frontend, any console or any
+cartridge. [nc]
+
+It is **not a handoff packet**. The handoff packet is `docs/handoffs.md`, whose rows are the human-only
+items and which is the only page that carries an instruction sheet; this page names `H30-1` by id and
+writes no procedure.
+
+It is **not evidence**. No gate step opens this page as an authority, no case reads it and no claim points
+at it. It is prose a person reads, and it is tier `none`.
+
+## Amendments
+
+Empty. A prose difference found later is an appended line under this heading and a recorded deviation,
+never an edit of the text above it. Phase 33 may append at most one line here; it may not rewrite a
+section.
