@@ -101,6 +101,18 @@ defect `29-03` recorded.
 
 A commit that carries the left column of W24–W28 and not its partners is a stop, not a re-bless.
 
+**Note under the A13 row, appended 2026-12-01 at plan 31-03 (an append, not an edit: the row keeps its
+words).** A13's contents list still carries "the input mapping table + the `mapped+unmapped=31` case"
+in Phase 32's commit, and that is not where they landed: the table and its case land in **Phase 31
+under A12**, because `ROADMAP.md`'s Phase 31 exit line prints `libretro-input mapped=31/31 unmapped=0`
+while Phase 32's exit line carries no `libretro-input` token at all, and because a token printed by one
+phase cannot be evidenced by another phase's commit. The more specific pair (`I17` plus the Phase 31
+exit line) wins over the general list. The two records this note reconciles are this table's A13 row and
+`ROADMAP.md`'s Phase 31 block; `31-CONTEXT.md`'s appended boundary resolution (2) is the decision that
+settled it, and `data/expected/libretro-input.ids` plus `runner-process.libretro.input` and its `judge`
+stand-in are what Phase 31 actually landed. Read A13's row with this note; do not read it as a claim
+that Phase 32 owes the input table.
+
 ---
 
 ## 2. The retarget checklist every plan walks
