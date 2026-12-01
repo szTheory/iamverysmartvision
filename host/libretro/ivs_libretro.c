@@ -9,13 +9,14 @@
  *     `grom.bin` inside the system directory the frontend named through the environment channel. There
  *     is no directory walk and no second content route (data/expected/libretro-imports.ids is the whole
  *     filesystem surface: fopen, fread, fclose).
+ *   - every path is STATTED BEFORE IT IS OPENED (W21, W25; Phase 31 review WR-02). A frontend hands this
+ *     module a path and has no watchdog, and open(2) on a FIFO with no writer blocks forever: so a path
+ *     that is not a regular file is refused BY NAME in under a second and is never opened. The earlier
+ *     recorded acceptance rested on the test SUITE's watchdog, which says nothing about the artifact.
  *   - the content read is BOUNDED: one byte above the container maximum, so an oversized or streaming
- *     source cannot exhaust memory and an over-cap read is a named refusal rather than a truncation.
- *     This is why the content path does NOT stat before open: W21/W25's stat-before-open is the
- *     SYSTEM-DIRECTORY reader's rule and lands with that reader in Phase 32, and a $INODE64-mangled
- *     Darwin `stat` would put two platform spellings in one pin for a limb this phase does not own. The
- *     bound on the read is what replaces it here, and the suite's watchdog judges a blocking open as
- *     `hung` - a failure, never a pass.
+ *     source cannot exhaust memory and an over-cap read is a named refusal rather than a truncation. The
+ *     bound and the stat are two different guards and both are kept: the stat refuses a path that is not
+ *     a regular file, the bound refuses a regular file that is too long.
  *   - an absent `grom.bin` is substituted by a 2048-byte zero GROM MADE IN MEMORY and logged BY NAME on
  *     the frontend's log channel. It is never silent: a substitution nobody can see is a default.
  *   - no palette of its own: the index -> XRGB conversion goes through ivs_frameppm_palette from
@@ -34,6 +35,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "frame_export.h"
 #include "ivs/ivs.h"
@@ -250,15 +252,43 @@ static void lr_teardown_machine(void)
   memset(libretro.words, 0, sizeof libretro.words);
 }
 
+/* Stats `path` BEFORE anything opens it (W21/W25). Returns 1 when the stat succeeded and sets *is_regular to
+ * whether the path names a regular file; returns 0 when the path cannot be statted at all (absent, dangling
+ * symlink, unreadable directory component), which the callers name separately from "not a regular file".
+ * The order matters: a reader that opens first has already blocked on a FIFO by the time it could ask what
+ * it opened, and a frontend has no watchdog. */
+static int lr_stat_kind(const char *path, int *is_regular)
+{
+  struct stat sb;
+  *is_regular = 0;
+  if (stat(path, &sb) != 0) {
+    return 0;
+  }
+  *is_regular = S_ISREG(sb.st_mode) ? 1 : 0;
+  return 1;
+}
+
 /* Reads a whole file into a buffer capped at cap bytes plus one, so the caller can tell "at most cap"
- * from "longer than cap". Returns 1 and sets *len on success; 0 on an open or read error or on an
- * allocation failure, and *too_long is set when the file is longer than cap. */
-static int lr_read_file(const char *path, uint8_t *buf, size_t cap, size_t *len, int *too_long)
+ * from "longer than cap". Returns 1 and sets *len on success; 0 on a non-regular path, an open or read
+ * error or an allocation failure, and *too_long is set when the file is longer than cap. *not_regular is
+ * set when the path exists but is not a regular file, so the caller can name that refusal instead of
+ * reporting the file as absent. */
+static int lr_read_file(const char *path, uint8_t *buf, size_t cap, size_t *len, int *too_long,
+                        int *not_regular)
 {
   FILE *f;
   size_t n;
+  int is_regular = 0;
   *len = 0u;
   *too_long = 0;
+  *not_regular = 0;
+  if (!lr_stat_kind(path, &is_regular)) {
+    return 0; /* absent or unreachable: the caller names that, and an absent grom.bin is a substitution */
+  }
+  if (!is_regular) {
+    *not_regular = 1;
+    return 0;
+  }
   f = fopen(path, "rb");
   if (f == NULL) {
     return 0;
@@ -841,6 +871,7 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
   size_t exec_len = 0u;
   size_t grom_len = 0u;
   int too_long = 0;
+  int not_regular = 0;
   const char *sysdir = NULL;
   char exec_path[IVS_LIBRETRO_PATH_MAX];
   char grom_path[IVS_LIBRETRO_PATH_MAX];
@@ -891,30 +922,43 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
     lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "no storage for the three images");
     goto done;
   }
-  /* The content path: one bounded read, capped one byte above the container maximum, so an oversized or
-   * streaming source cannot exhaust memory and an over-cap read is a named refusal. */
-  if (!lr_read_file(game->path, cart, IVS_LIBRETRO_CART_MAX_BYTES, &cart_len, &too_long)) {
-    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path could not be read");
+  /* The content path: statted before it is opened, then ONE bounded read capped one byte above the container
+   * maximum, so a path that is not a regular file is refused by name before anything can block and an
+   * oversized or streaming source cannot exhaust memory. */
+  if (!lr_read_file(game->path, cart, IVS_LIBRETRO_CART_MAX_BYTES, &cart_len, &too_long, &not_regular)) {
+    if (not_regular) {
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path is not a regular file");
+    } else {
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path could not be read");
+    }
     goto done;
   }
   if (too_long) {
     lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content is larger than the container maximum");
     goto done;
   }
-  if (!lr_read_file(exec_path, exec, IVS_LIBRETRO_EXEC_BYTES, &exec_len, &too_long)) {
-    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is absent from the system directory");
+  if (!lr_read_file(exec_path, exec, IVS_LIBRETRO_EXEC_BYTES, &exec_len, &too_long, &not_regular)) {
+    if (not_regular) {
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is not a regular file");
+    } else {
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is absent from the system directory");
+    }
     goto done;
   }
   if (too_long) {
     lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is longer than 8192 bytes");
     goto done;
   }
-  /* grom.bin is OPTIONAL: an absent one is a 2048-byte zero GROM made here, logged by name. */
-  if (lr_read_file(grom_path, grom, IVS_LIBRETRO_GROM_BYTES, &grom_len, &too_long)) {
+  /* grom.bin is OPTIONAL: an ABSENT one is a 2048-byte zero GROM made here, logged by name. A path that
+   * exists and is not a regular file is NOT absent and is never substituted: it is refused by name. */
+  if (lr_read_file(grom_path, grom, IVS_LIBRETRO_GROM_BYTES, &grom_len, &too_long, &not_regular)) {
     if (too_long) {
       lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "grom.bin is longer than 2048 bytes");
       goto done;
     }
+  } else if (not_regular) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "grom.bin is not a regular file");
+    goto done;
   } else {
     memset(grom, 0, IVS_LIBRETRO_GROM_BYTES);
     grom_len = IVS_LIBRETRO_GROM_BYTES;
