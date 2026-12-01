@@ -4,18 +4,17 @@ milestone: v0.7.0
 milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30
 current_phase: 33
 current_phase_name: The Second Frontend, the Doc and the Close
-status: planning
+status: executing
 stopped_at: Phase 32 complete, ready to plan Phase 33
-last_updated: "2026-12-01T21:15:28.818Z"
+last_updated: "2026-12-01T22:01:05.997Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 32 complete, transitioned to Phase 33
-state_head: 4fc936584bca4b35c69c4961d9fe13803fbb4de3
+state_head: d940235cccad720e8000c2e511d0dd00f533dfce
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 8
+  total_plans: 9
   completed_plans: 8
-  percent: 75
 current_plan: 3
 ---
 
@@ -35,10 +34,10 @@ same line (W14′); every artifact is evidence tier `none`.
 ## Current Position
 
 Milestone: **v0.7.0 "Playable through Frontends"** — OPENED 2026-11-30, four phases 30-33 (33 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
-Phase: 33 — The Second Frontend, the Doc and the Close
-Total Plans in Phase: 3
+Phase: 33 (The Second Frontend, the Doc and the Close) — READY TO EXECUTE
+Total Plans in Phase: 1
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Notes: **Phases 30 and 31 are complete, verified and closed.** `TOOL-14` and `EV-11` (30) and `FE-01` (31) are all `Complete`; the gate is green under `sh`, `dash` and the Ubuntu 24.04 container at `steps=38/38 controls=420/420 faults=238/238 goldens=29 gates=171 lines=502 rights=22 rights-cleared=2 profile-selftest=68/68 prefix-files=11 handoffs=9 claims=29 provisional=28`; and the Phase 31 exit line prints from the gate's own TAP file: `libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=15 outside=0 libretro-abi-shape 61/61 libretro-input mapped=31/31 unmapped=0`.
 Notes: **Phase 31's code review mattered.** It found three Critical adapter defects that no automated case caught — a disc predicate that delivered a nearly-vertical stick as ENE, a log-level enum one above the interface's, and a second `retro_load_game` that killed the running game — plus eight warnings. All eleven are fixed in their own commits with the case or stand-in that proves each (`31-REVIEW-FIX.md`), and the phase gained the first case that actually presses a control (`libretro-input-bindings rows=31 probes=39 ok=39`).
 Notes: **The cost ceiling is breached by measurement, and that is a decision the owner now owes.** Phase 30 measured **4.62** against a frozen 1.05; Phase 31 measured **3.94** against 1.63. The milestone stands at **8.56 of the 5.6 hard ceiling (152.9 %, room -2.96)** with Phases 32 (frozen 1.19) and 33 (0.08) still to run — a projection of about **9.83, or 175 %**. Both phase checkpoints are worded `lever-required`. The levers taken so far are inside their phases, not against the ceiling: a shared palette `OBJECT` library (saving 1.60 local cpu-s per dev build) and `hygiene.sh`'s range-scoped history walks. The remaining lever with real weight is running in-step cases in-process instead of spawning a child per case (measured 0.158-0.219 local cpu-s per case); the alternative is re-pricing the ceiling, which is a standing constant (D-58) and an owner-level act. **Phase 32 is not droppable** (the roadmap says so explicitly), so the recommendation is to plan it, price it from its own start commit, and bring the owner one decision line at the milestone close rather than mid-phase.
