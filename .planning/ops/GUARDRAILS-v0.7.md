@@ -184,3 +184,23 @@ pin's **baseline** (W28), never to a count.
 5. The release decision, one recomputed line.
 6. One sentence naming what a frontend user can and cannot do, in claim-table form (profile + tier +
    artifact), never a compatibility adjective.
+
+**Note under the A13 row, appended 2026-12-01 at Phase 32 (an append, not an edit: the row keeps its
+words).** A13's contents list says "the named refusals", and two records enumerate them differently:
+`REQUIREMENTS.md`'s `FE-02` says *absent, truncated, oversized, non-regular, read error, wrong signature*,
+while `v0.7.0-scoping-frontends.md` §4.3 says *absent, truncated, oversized, non-regular, read error, open
+error*. **`FE-02` wins**, because the exit token `libretro-refusals named=6/6` evidences the requirement
+and `important-gates` derives the accepted set from the traceability table, not from research prose. The
+scoping table is also not self-consistent with the code it cites: its `absent` cell points at
+`IVS_REASON_SNAP_SLOT_MISSING`'s sibling, and that reason (75) is a *savestate* reason with no
+content-read counterpart; its `oversized` cell names `IVS_REASON_IMAGE_LONG`/`TOO_LARGE`, and both are
+**unreachable through this adapter** because the adapter's own cap fires first (`lr_read_file`'s
+`too_long`), so the oversized case expects the adapter's own string and the core's over-length arms stay
+pinned by the core's own `api-reasons`/faults evidence. `open error` is not lost: it is a named string the
+typed reader produces and is exercised as a second limb of the read-error case, so **no named string is
+untested** and `named=6/6` counts `FE-02`'s own six. The limbs are seven and the per-case counts are
+`1+1+2+4+4+4+4 = 20`, recomputed from `data/expected/libretro-refusals.ids`; the pin is
+`data/expected/libretro-refusals.ids` and the comparator is `tools/check/libretro-refusals.sh`, which is
+**not** a gate step (`steps` counts `tools/check/steps/*.sh`), so `steps=38` is unmoved. This note is the
+reconciliation `32-CONTEXT.md` promised; the three records it reconciles are this table's A13 row,
+`REQUIREMENTS.md`'s `FE-02` and the scoping record's §4.3.
