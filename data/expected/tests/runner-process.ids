@@ -353,8 +353,11 @@ runner-process.judge.libretro-symbols
 #   the checker to be refused by exactly `libretro-abi-shape-stale` and `libretro-abi-shape-file` - one defect, two
 #   limbs of one checker, which is why the declared set carries two tokens; limb 2 swaps them BACK and requires the
 #   same fixture to PASS, so the token is neither stuck at fail nor stuck at pass (W19).
-# runner-process.libretro.frame: the module dlopens and delivers one frame through its own 25 entry points, with
-#   `api == 1` and `frames >= 1` required before anything else is judged and the absent grom.bin the branch taken.
+# runner-process.libretro.frame: the module dlopens and delivers frames through its own 25 entry points, with
+#   `api == 1`, `frames >= 2`, `reload == 0` and `distinct >= 2` required before anything else is judged and the
+#   absent grom.bin the branch taken. `frames >= 2` is the code review's CR-03 (a refused second load must leave
+#   the first game alive, so two runs must deliver two frames) and `distinct >= 2` is its WR-07 (two different
+#   pixel words over the run, so a NULL pointer or a frame of one repeated word cannot pass on the call count).
 #   Prints `# -- libretro-frame frames=<n> audio=<n> api=1`. HAPPY PATH ONLY: the six named refusals of the
 #   system-directory read, the per-case `intercepted` counts and the full fake frontend are Phase 32's (A13).
 runner-process.libretro.shape

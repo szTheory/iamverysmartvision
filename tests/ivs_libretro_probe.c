@@ -17,10 +17,11 @@
  *   must refuse the format, name the refusal on the log channel it installed, and refuse the load.
  * Output: `-- libretro-load rc=<n> ms=<n>` (the load call's return and its elapsed milliseconds), then
  * `-- libretro-levels grom=<n|-> refuse=<n|->` (the levels the module handed this frontend), then
- * one line `-- libretro-frame frames=<n> audio=<n> api=<n> reload=<n>`, plus one `LOG:` line per log line the
- * module wrote. Exit 0 only when api is 1, TWO video frames were delivered (one run each side of a refused
- * second load), and that second load returned 0 - a run that delivered nothing, or a refused load that
- * silently killed the loaded game, cannot pass on a comparison of nothing. A missing argument or a module
+ * one line `-- libretro-frame frames=<n> audio=<n> api=<n> reload=<n> distinct=<n>`, plus one `LOG:` line per
+ * log line the module wrote. Exit 0 only when api is 1, TWO video frames were delivered (one run each side of
+ * a refused second load), that second load returned 0, and the run carried at least TWO DISTINCT pixel words -
+ * a run that delivered nothing, a frame of nothing, or a refused load that silently killed the loaded game
+ * cannot pass on a comparison of nothing. A missing argument or a module
  * that will not load is a finding (exit 1 with a `-- FAIL` line), never a skip.
  */
 #include <dlfcn.h>
@@ -44,7 +45,15 @@ typedef struct probe_counts {
   int named_grom;       /* 1 when a log line named grom.bin */
   int grom_level;       /* the level the grom.bin substitution arrived at, -1 when no such line */
   int refuse_level;     /* the level of the first line that is not the grom line, -1 when none */
+  unsigned distinct;    /* distinct 32-bit pixel words over every delivered frame (capped) */
+  unsigned null_frames; /* video_refresh calls that handed a NULL pixel pointer */
 } probe_counts;
+
+/* How many distinct pixel words the probe will remember. Two is the number the verdict needs (one word is a
+ * frame of nothing); the cap keeps the comparison bounded and the count is a lower bound beyond it. */
+#define PROBE_DISTINCT_MAX 64u
+static uint32_t seen_words[PROBE_DISTINCT_MAX];
+static unsigned seen_n;
 
 static probe_counts counts;
 
@@ -56,10 +65,43 @@ static int refuse_format;
  * is a number and not an impression. */
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
-  (void)data;
-  (void)pitch;
   if (width != 0u && height != 0u) {
     counts.frames++;
+  }
+  /* WR-07: the pointer is the frame. A call that hands NULL, or a frame whose every word is the same, is a
+   * frame of NOTHING and the count below must not be able to pass on it. The words are read through memcpy
+   * so an unaligned row base is not undefined behaviour under the sanitizers. */
+  if (data == NULL) {
+    counts.null_frames++;
+    return;
+  }
+  /* Distinct words over EVERY frame the run delivered, capped. Counting across the run rather than inside
+   * one frame is what makes the figure a statement about the PALETTE PATH: the fixture this case drives draws
+   * a black screen and then a coloured one, so a converter that never reached the palette, or a module that
+   * handed an untouched buffer, cannot reach two. */
+  {
+    const uint8_t *base = (const uint8_t *)data;
+    unsigned y;
+    for (y = 0u; y < height; y++) {
+      unsigned x;
+      for (x = 0u; x < width; x++) {
+        uint32_t word = 0u;
+        unsigned k;
+        int found = 0;
+        memcpy(&word, base + (size_t)y * pitch + (size_t)x * sizeof word, sizeof word);
+        for (k = 0u; k < seen_n; k++) {
+          if (seen_words[k] == word) {
+            found = 1;
+            break;
+          }
+        }
+        if (found == 0 && seen_n < PROBE_DISTINCT_MAX) {
+          seen_words[seen_n] = word;
+          seen_n++;
+        }
+      }
+    }
+    counts.distinct = seen_n;
   }
 }
 
@@ -327,12 +369,23 @@ int main(int argc, char **argv)
 
   /* ONE line, printed from the counters, and the verdict is computed from the same numbers a reader sees. */
   print_levels();
-  printf("-- libretro-frame frames=%u audio=%u api=%u reload=%d\n", counts.frames, counts.audio_frames, version,
-         reload);
+  printf("-- libretro-frame frames=%u audio=%u api=%u reload=%d distinct=%u\n", counts.frames,
+         counts.audio_frames, version, reload, counts.distinct);
   if (version != IVS_RETRO_API_VERSION || counts.frames < 2u) {
     printf("-- FAIL libretro-frame-empty: frames=%u api=%u (two runs must deliver two frames: a run that\n"
            "delivered nothing, or a refused second load that killed the first game, cannot pass)\n",
            counts.frames, version);
+    return 1;
+  }
+  if (counts.null_frames != 0u) {
+    printf("-- FAIL libretro-frame-null: %u video_refresh call(s) handed a NULL pixel pointer while this frontend\n"
+           "never asked for a dupe\n",
+           counts.null_frames);
+    return 1;
+  }
+  if (counts.distinct < 2u) {
+    printf("-- FAIL libretro-frame-blank: distinct=%u, so the delivered frame carried %s\n", counts.distinct,
+           counts.distinct == 0u ? "no pixel at all" : "one repeated word and nothing else");
     return 1;
   }
   if (reload != 0) {
