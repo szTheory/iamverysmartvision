@@ -154,8 +154,8 @@
 # Exit: 0 pass, 1 fail, 77 every case skipped.
 # Env: IVS_TEST_NONCE, IVS_TEST_OUT_DIR, IVS_RUNNER_PROCESS_TIMEOUT.
 LC_ALL=C; export LC_ALL
-usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>]'
-[ "$#" -ge 4 ] && [ "$#" -le 14 ] || { printf '%s\n' "$usage" >&2; exit 1; }
+usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>] [<ivs_libretro_refusals>]'
+[ "$#" -ge 4 ] && [ "$#" -le 15 ] || { printf '%s\n' "$usage" >&2; exit 1; }
 config=${5:-}
 flatwrap_arg=${6:-}
 shim_arg=${7:-}
@@ -166,6 +166,7 @@ module_arg=${11:-}
 shape_arg=${12:-}
 frame_arg=${13:-}
 bind_arg=${14:-}
+refusals_arg=${15:-}
 # Absolute paths: the cwd case runs from another directory.
 abs_dir() { (cd "$1" 2> /dev/null && pwd -P); }
 abs_file() { _d=$(abs_dir "$(dirname "$1")") && printf '%s/%s\n' "$_d" "$(basename "$1")"; }
@@ -223,6 +224,15 @@ bind_probe=
 if [ -n "$bind_arg" ]; then
   bind_probe=$(abs_file "$bind_arg") || { printf 'runner-process-tap: no %s\n' "$bind_arg" >&2; exit 1; }
   [ -x "$bind_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$bind_probe" >&2; exit 1; }
+fi
+# The named refusal matrix (plan 32-01, FE-02, W25): an executable, so the execute bit, the same rule the two probes
+# and the input case follow. It needs no module argument - it INCLUDES the adapter's translation unit and never
+# dlopens anything - so it is handed only a system directory and a scratch directory. Absent, the case that drives it
+# reports a finding rather than a skip.
+refusals_probe=
+if [ -n "$refusals_arg" ]; then
+  refusals_probe=$(abs_file "$refusals_arg") || { printf 'runner-process-tap: no %s\n' "$refusals_arg" >&2; exit 1; }
+  [ -x "$refusals_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$refusals_probe" >&2; exit 1; }
 fi
 inv="$root/data/expected/runner-scenarios.ids"
 outcomes="$root/data/expected/runner-outcomes.ids"
@@ -3476,6 +3486,14 @@ else
   fi
 fi
 result runner-process.libretro.refusals
+# The FIFO limb's own token (plan 32-01, FE-02, W25). Two mechanisms refuse a non-regular content path and they must be
+# distinguishable: THIS line is the ARTIFACT-level statement (a FIFO handed to the dlopened module is refused before
+# anything opens, measured by the probe's own monotonic clock) and `# -- libretro-refusals` below is the SOURCE-level
+# statement of each class (the matrix binary counting the calls it interposed). The figure is the `_rms` this case
+# already measured, printed from that value and never re-derived. Phase 32's `libretro-cases` view (32-02) requires an
+# `ok` result followed by at least one `# -- libretro` line for every counted id, so this line is part of the case's
+# contract and not decoration: removing it later turns `libretro-cases` red for a reason that is not a defect.
+[ -z "${_rms:-}" ] || printf '# -- libretro-refusal-fifo ms=%s\n' "$_rms" >> "$tmp/results"
 
 # runner-process.libretro.input (plan 31-02, FE-01, I17, W19, W23, T-31-09): the 31 controller bits are TOTAL.
 # tools/check/libretro-input.sh compares data/expected/libretro-input.ids against data/expected/input-bits.ids in
@@ -3669,6 +3687,143 @@ else
   fi
 fi
 result runner-process.judge.libretro-input-gap
+
+# ---- The named refusal matrix (plan 32-01, FE-02, W25, W19, I7) ---------------------------------------------
+# Two mechanisms refuse a content path and they are kept apart on purpose (32-CONTEXT.md). The probe's FIFO limb
+# above is the ARTIFACT-LEVEL statement: the dlopened module refuses before anything opens, under a second. The
+# matrix below is the SOURCE-LEVEL statement of each of FE-02's six classes, with the number of calls each case
+# actually interposed. Counting through dlopen would print intercepted=0 for every case - a dlopened object binds
+# fopen/stat to libc or libSystem - so the matrix is a SEPARATELY LINKED binary that INCLUDES the adapter.
+#
+# The scratch trees, prepared once and shared by the accept limb and its stand-ins: a system directory holding the
+# project's own boot stub as exec.bin and NO grom.bin (so the module's zero-GROM substitution is the branch taken
+# and the absent-firmware path is not what is under test), and a scratch directory the binary plants fixtures in.
+refusal_sys="$tmp/libretro-refusal-matrix-sys"
+refusal_scratch="$tmp/libretro-refusal-matrix-scratch"
+refusal_pin="$root/data/expected/libretro-refusals.ids"
+refusal_check="$root/tools/check/libretro-refusals.sh"
+refusals_ready=0
+refusals_prepare() {
+  if [ "$refusals_ready" -eq 1 ]; then return 0; fi
+  if ! mkdir -p "$refusal_sys" "$refusal_scratch"; then return 1; fi
+  if ! cp "$images/boot-stub-2.exec" "$refusal_sys/exec.bin"; then return 1; fi
+  if [ -e "$refusal_sys/grom.bin" ]; then return 1; fi
+  refusals_ready=1
+  return 0
+}
+
+# check_refusals <pin> <run output>: the ONE comparison, run through the same script the plan's own verify runs, so
+# the accept limb, the stand-ins and the plan's check are one code path and a stand-in is never a re-statement of
+# the comparison it falsifies. 0 when both programs accepted, otherwise one `why <token> <text>` line per
+# `-- FAIL <token>: <text>` either of them printed. The binary's own findings come FIRST and are read from the run
+# output, because the binary refuses ITSELF when a case intercepted nothing (`libretro-refusals-nothing`); the
+# comparator skips the count comparison for such a limb, so `--misplant` yields exactly one token and not two (WR-02).
+refusal_pass=
+check_refusals() {
+  _cr_rc=0
+  if [ ! -f "$2" ]; then
+    why libretro-refusals-missing "no matrix run output at $2"
+    return 1
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-refusals-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+    _cr_rc=1
+  done < "$2"
+  _cr_out="$tmp/runs/libretro-refusals-check.out"
+  if ! sh "$refusal_check" "$1" "$2" > "$_cr_out" 2>&1; then
+    while IFS= read -r _l; do
+      _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-refusals-[a-z-]*\):.*/\1/p')
+      [ -n "$_t" ] || continue
+      why "$_t" "${_l#-- FAIL }"
+      _cr_rc=1
+    done < "$_cr_out"
+  fi
+  [ "$_cr_rc" -eq 0 ] || return 1
+  refusal_pass=$(grep -x -E -- '-- libretro-refusals named=[0-9]+/[0-9]+ limbs=[0-9]+ intercepted=[0-9]+' "$_cr_out" | head -n 1)
+  [ -n "$refusal_pass" ] || { why libretro-refusals-missing 'the comparator printed no pass line'; return 1; }
+  return 0
+}
+
+# runner-process.libretro.refusal-matrix (plan 32-01, FE-02, W25, W19, T-32-02): each of FE-02's six classes is
+# refused BY NAME, and each case prints the number of calls IT drew on its OWN planted path. The comparison lives in
+# tools/check/libretro-refusals.sh - one program, so the accept limb, the stand-ins and the plan's verify cannot
+# disagree. WHAT IS PRINTED, and where each figure comes from: `named` is how many of the pin's own distinct classes
+# produced a named refusal, its denominator is the pin's own class count, `limbs` is the pin's own data-row count and
+# `intercepted` is the sum of the per-case counts THE RUN produced - never a typed figure. A limb that intercepted
+# nothing fails in the binary (`libretro-refusals-nothing`), so a case that exercised no read cannot pass.
+: > "$tmp/why"
+ok=1
+refusal_matrix_token=
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-refusals 'the fifteenth argument (ivs_libretro_refusals) is missing: the matrix case cannot be run'
+elif [ ! -f "$images/boot-stub-2.exec" ]; then
+  ok=0; why libretro-refusals "no $images/boot-stub-2.exec: the scratch system directory cannot be prepared"
+elif [ ! -f "$refusal_pin" ]; then
+  ok=0; why libretro-refusals "no $refusal_pin"
+elif [ ! -f "$refusal_check" ]; then
+  ok=0; why libretro-refusals "no $refusal_check"
+elif ! refusals_prepare; then
+  ok=0; why libretro-refusals 'the scratch system or scratch directory could not be prepared, or a grom.bin appeared in it'
+else
+  run_one "$tmp" libretro-refusals "$refusals_probe" "$refusal_sys" "$refusal_scratch"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-refusals 'the matrix binary was still running when the watchdog fired'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-refusals "exit $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-refusals.out" | head -n 1)"
+  elif ! check_refusals "$refusal_pin" "$tmp/runs/libretro-refusals.out"; then
+    ok=0
+  fi
+  if [ -z "$refusal_pass" ]; then ok=0; fi
+  if [ "$ok" -eq 1 ]; then refusal_matrix_token="# $refusal_pass"; fi
+fi
+result runner-process.libretro.refusal-matrix
+[ -z "$refusal_matrix_token" ] || printf '%s\n' "$refusal_matrix_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-refusal-matrix (plan 32-01, FE-02, W25, I7, W19, WR-02): the matrix's stand-ins, each
+# driven through the SAME comparator the accept limb ran. Limb 1 is `--misplant`: the adapter is handed a sibling path
+# the matrix never counts, so the per-path count is 0 and the binary refuses ITSELF. That proves the count can be ZERO
+# and that zero is refused - the falsifier W19 requires to be reachable in both directions, without which
+# `intercepted=<n>` could only ever print a positive number. Each limb declares its COMPLETE finding-token set, so a
+# rejection for a second, unrelated reason is judge-wrong-reason.
+: > "$tmp/why"
+ok=1
+refusal_judge_token=
+_rj_limbs=0
+_rj_nothing=0
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-refusals-nothing 'the fifteenth argument (ivs_libretro_refusals) is missing: the matrix stand-in cannot be run'
+elif [ ! -f "$refusal_pin" ]; then
+  ok=0; why libretro-refusals-nothing "no $refusal_pin"
+elif [ ! -f "$refusal_check" ]; then
+  ok=0; why libretro-refusals-nothing "no $refusal_check"
+elif [ ! -f "$images/boot-stub-2.exec" ] || ! refusals_prepare; then
+  ok=0; why libretro-refusals-nothing 'the scratch trees for the matrix stand-in could not be prepared'
+else
+  : > "$tmp/refusal-judge.why"
+  run_one "$tmp" libretro-refusals-misplant "$refusals_probe" "$refusal_sys" "$refusal_scratch" --misplant
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-refusals-nothing 'the --misplant limb did not return'
+  else
+    self_control_run libretro-refusals-nothing libretro-refusals-nothing \
+      check_refusals "$refusal_pin" "$tmp/runs/libretro-refusals-misplant.out"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1))
+      _rj_nothing=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+    fi
+  fi
+  if [ "$ok" -ne 1 ]; then cat "$tmp/refusal-judge.why" >> "$tmp/why"; fi
+  if [ "$_rj_limbs" -ne 0 ]; then
+    refusal_judge_token="# -- libretro-refusals-judge limbs=$_rj_limbs nothing=$_rj_nothing"
+  fi
+fi
+result runner-process.judge.libretro-refusal-matrix
+[ -z "$refusal_judge_token" ] || printf '%s\n' "$refusal_judge_token" >> "$tmp/results"
+
 self_control exit-mismatch exit-code \
   check_scenario "$fakes/exit-mismatch.sh" fake-exit guest-assert-mismatch 10 guest-fail -
 self_control no-report-end report-end \

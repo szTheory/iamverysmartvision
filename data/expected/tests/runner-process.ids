@@ -401,3 +401,24 @@ runner-process.judge.libretro-input-gap
 #   before retro_set_environment installed the writer.
 runner-process.libretro.input-bindings
 runner-process.libretro.refusals
+# Plan 32-01 (FE-02, W25, W19, W23, I7, I15): the named refusal matrix. Two ids in this plan's first task and no more,
+# because the matrix is ONE mechanism: a source-level case and its stand-in. It rides the existing suite, so steps=38,
+# controls=420, faults=238 and goldens=29 are unmoved (I15) and only tests-expected moves, recomputed from this file.
+# runner-process.libretro.refusal-matrix: tests/ivs_libretro_refusals INCLUDES host/libretro/ivs_libretro.c behind four
+#   function-like macros (fopen/fread/fclose/stat) and counts, per PLANTED PATH, the calls each of FE-02's six classes
+#   actually draws; the shipped MODULE gains no hook, no `#ifdef` and no test macro (W24). It is a separately linked
+#   binary and never a mode of the dlopen probe: a dlopened object binds fopen/stat to libc or libSystem, so counting
+#   through dlopen would print intercepted=0 for every case and every refusal would pass on a real read. The comparison
+#   lives in tools/check/libretro-refusals.sh, which reads data/expected/libretro-refusals.ids and the run's output and
+#   prints `# -- libretro-refusals named=<judged>/<pin classes> limbs=<pin rows> intercepted=<sum the run produced>`.
+#   The token is part of this case's contract and not decoration: 32-02's `libretro-cases` view requires an `ok` result
+#   followed by at least one `# -- libretro` line for every counted id, so removing it later turns that view red for a
+#   reason that is not a defect.
+# runner-process.judge.libretro-refusal-matrix: the stand-in that proves the matrix can fail, driven through the SAME
+#   comparator the accept limb ran. `--misplant` hands the adapter a sibling path the matrix never counts, so the
+#   per-path count is 0 and the binary refuses ITSELF as `libretro-refusals-nothing` - which is W19's falsifier in both
+#   directions: zero is PRODUCIBLE and zero is REFUSED, without which `intercepted=<n>` could only print a positive
+#   number. It declares its COMPLETE finding-token set, so a rejection for a second reason is judge-wrong-reason
+#   (WR-02). Prints `# -- libretro-refusals-judge limbs=<k> nothing=1`.
+runner-process.libretro.refusal-matrix
+runner-process.judge.libretro-refusal-matrix
