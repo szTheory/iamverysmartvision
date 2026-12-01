@@ -3351,6 +3351,52 @@ fi
 result runner-process.libretro.frame
 [ -z "$frame_token" ] || printf '%s\n' "$frame_token" >> "$tmp/results"
 
+# runner-process.libretro.refusals (Phase 31 code review WR-02, W21, W25, T-31-04): a frontend hands the module a
+# PATH and has no watchdog, so the module must refuse a path that is not a regular file BY NAME, before it opens
+# anything. The recorded acceptance (T-31-04) rested on this suite's own watchdog, which says nothing about the
+# artifact: open(2) on a FIFO with no writer blocks forever, and the frontend hangs inside retro_load_game with no
+# timeout, no log line and no way back. The limb below hands the probe a real FIFO as the content path and
+# requires: the probe returned (the watchdog never fired), it returned nonzero, its log named
+# `the content path is not a regular file`, the load took under 1000 ms as the probe's own monotonic clock
+# measured it, and no frame was delivered. A reader that opens before it stats cannot pass any of the four.
+: > "$tmp/why"
+ok=1
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-refusals 'the thirteenth argument (ivs_libretro_probe) is missing: the refusal case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-refusals 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to hand a path to'
+elif [ ! -f "$images/boot-stub-2.exec" ]; then
+  ok=0; why libretro-refusals "no $images/boot-stub-2.exec: the scratch system directory cannot be prepared"
+else
+  _rsys="$tmp/libretro-refuse-sys"
+  _rfifo="$tmp/libretro-refuse.fifo"
+  if ! mkdir -p "$_rsys" || ! cp "$images/boot-stub-2.exec" "$_rsys/exec.bin"; then
+    ok=0; why libretro-refusals 'the scratch system directory could not be prepared'
+  elif ! mkfifo "$_rfifo"; then
+    ok=0; why libretro-refusals 'mkfifo failed, so the non-regular-file limb cannot be built'
+  else
+    run_one "$tmp" libretro-refusal-fifo "$frame_probe" "$module" "$_rsys" "$_rfifo"
+    _rf="$tmp/runs/libretro-refusal-fifo.out"
+    _rms=$(sed -n 's/^-- libretro-load rc=[-0-9][0-9]* ms=\([0-9][0-9]*\)$/\1/p' "$_rf" | head -n 1)
+    if [ "$hung" -eq 1 ]; then
+      ok=0
+      why libretro-refusals "the probe was still running after ${limit}s with a FIFO as the content path: a reader that opens before it stats blocks forever (W21)"
+    elif [ "$rc" -eq 0 ]; then
+      ok=0; why libretro-refusals 'the probe exited 0 with a FIFO as the content path, so the module opened it'
+    elif ! grep -q -F -e 'the content path is not a regular file' "$_rf"; then
+      ok=0
+      why libretro-refusals "the refusal did not name the non-regular path: $(sed -n 's/^-- FAIL //p' "$_rf" | head -n 1)"
+    elif [ -z "$_rms" ]; then
+      ok=0; why libretro-refusals 'the probe printed no -- libretro-load line, so its own elapsed time was not measured'
+    elif [ "$_rms" -ge 1000 ]; then
+      ok=0; why libretro-refusals "the non-regular path was refused after ${_rms} ms: W25 requires under a second"
+    elif grep -q -e '^-- libretro-frame ' "$_rf"; then
+      ok=0; why libretro-refusals 'the refused load still delivered a frame'
+    fi
+  fi
+fi
+result runner-process.libretro.refusals
+
 # runner-process.libretro.input (plan 31-02, FE-01, I17, W19, W23, T-31-09): the 31 controller bits are TOTAL.
 # tools/check/libretro-input.sh compares data/expected/libretro-input.ids against data/expected/input-bits.ids in
 # both directions, so a bit with no row and a row naming a bit the inventory does not carry are each refused by

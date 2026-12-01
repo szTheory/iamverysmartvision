@@ -13,7 +13,8 @@
  * are the content envelope's and land in Phase 32 (31-CONTEXT.md's appended boundary resolution).
  *
  * Usage: ivs_libretro_probe <module> <system dir> <cart path>
- * Output: `-- libretro-levels grom=<n|-> refuse=<n|->` (the levels the module handed this frontend), then
+ * Output: `-- libretro-load rc=<n> ms=<n>` (the load call's return and its elapsed milliseconds), then
+ * `-- libretro-levels grom=<n|-> refuse=<n|->` (the levels the module handed this frontend), then
  * one line `-- libretro-frame frames=<n> audio=<n> api=<n> reload=<n>`, plus one `LOG:` line per log line the
  * module wrote. Exit 0 only when api is 1, TWO video frames were delivered (one run each side of a refused
  * second load), and that second load returned 0 - a run that delivered nothing, or a refused load that
@@ -26,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "libretro/ivs_libretro.h"
 
@@ -108,6 +110,18 @@ static void on_log(int level, const char *fmt, ...)
   /* Printed, never swallowed: a case that must see the NAMED refusal reads it from here, so the module's
    * own text is the evidence and not the callback's return value. */
   printf("LOG: %s\n", line);
+}
+
+/* Milliseconds on a monotonic clock, -1 when the clock cannot be read. The one place this probe measures
+ * time: the load call, so a refusal that is supposed to happen BEFORE anything opens (W25's non-regular
+ * file) can be shown to have taken under a second rather than being asserted from a comment. */
+static long long now_ms(void)
+{
+  struct timespec ts;
+  if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) {
+    return -1;
+  }
+  return (long long)ts.tv_sec * 1000LL + (long long)(ts.tv_nsec / 1000000L);
 }
 
 /* The levels the module handed the frontend, printed as a line of their own because the two numbers are the
@@ -213,6 +227,8 @@ int main(int argc, char **argv)
   ivs_retro_game_info game;
   unsigned version;
   int reload;
+  int load_rc;
+  long long load_t0;
 
   if (argc != 4) {
     printf("usage: ivs_libretro_probe <module> <system dir> <cart path>\n");
@@ -269,8 +285,11 @@ int main(int argc, char **argv)
   api.set_input_state(on_state);
   api.set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
 
+  load_t0 = now_ms();
   game.path = cart;
-  if (api.load_game(&game) != 1) {
+  load_rc = api.load_game(&game);
+  printf("-- libretro-load rc=%d ms=%lld\n", load_rc, now_ms() - load_t0);
+  if (load_rc != 1) {
     print_levels();
     printf("-- FAIL libretro-probe-load: the module refused the content (log lines=%d)\n", counts.log_lines);
     api.deinit();

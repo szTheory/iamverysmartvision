@@ -5,9 +5,11 @@
 # adapter's whole filesystem surface is three calls" is a static fact and not a promise.
 #
 # THE RULE, stated in the opposite direction to data/expected/host-imports.ids: the three filesystem names
-# here are the module's WHOLE filesystem surface, so `open`, `openat`, `opendir`, `readdir`, `stat`,
-# `socket`, `connect`, `getenv`, `clock_gettime`, `time`, `system` and `popen` are refused by name. A name
-# added here is a new capability, never an adjustment.
+# here are the module's WHOLE filesystem surface, so `open`, `openat`, `opendir`, `readdir`, `socket`,
+# `connect`, `getenv`, `clock_gettime`, `time`, `system` and `popen` are refused by name. `stat` is the ONE
+# permitted metadata call, because W21/W25 require a reader to stat before it opens: it reads no content, it
+# answers "is this a regular file" before anything can block (Phase 31 review WR-02). A name added here is a
+# new capability, never an adjustment.
 #
 # THE LIST IS A UNION ACROSS THE TWO GATE PLATFORMS and it is only ever SUBTRACTED: a name that is inert
 # on one platform is not a finding, and a missing one is. Each reason says which platform needs it where
@@ -21,6 +23,13 @@ fopen
 fread
 # fclose: every open above is closed on the success path, the refusal path and the too-long path.
 fclose
+# stat: the stat-before-open guard (W21/W25, Phase 31 review WR-02). It is called on each of the three paths
+#   BEFORE the fopen beside it and opens nothing, so a FIFO, a directory or a device is refused by name in
+#   under a second instead of blocking a frontend that has no watchdog. It is metadata, not content: the
+#   module still reads no byte outside the three opens above. A Darwin toolchain that spells it
+#   `stat$INODE64` needs its own row here, which is the union rule this file already states; the Apple
+#   clang measured at plan 31-04 emits plain `stat`.
+stat
 # ferror: a short read is told from an end of file by the stream's own error flag, so a read error is a
 #   named refusal and never a silently truncated image.
 ferror
