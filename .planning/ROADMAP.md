@@ -173,8 +173,8 @@ files.
   `gates=171 lines=502`, `rights=22 rights-cleared=2`, exit line printed from the gate's own TAP file;
   measured cost 3.94 hosted cpu-s against a frozen 1.63 — `lever-required`, and the phase did not land
   inside its price)
-- [ ] Phase 32: The Content Envelope and the Fake Frontend — FE-02 — not started
-- [ ] Phase 33: The Second Frontend, the Doc and the Close — FE-03 — not started (droppable, C8)
+- [x] Phase 32: The Content Envelope and the Fake Frontend — FE-02 — **complete 2026-12-01**, verified `passed` 21/21, then the code review's 2 Critical + 5 Warning findings closed in their own commits (`32-REVIEW-FIX.md`); measured 2.06-2.08 hosted cpu-s against a frozen 1.19 — `lever-required`, and the phase did not land inside its price
+- [x] Phase 33: The Second Frontend, the Doc and the Close — FE-03 — **complete 2026-12-01**, verified `passed` 10/10; the bounded read returned `not-libretro-shaped`, so `frontend-decision=second-adapter-deferred:D13` on D-13's own condition; `handoffs 9 → 10`
 
 </details>
 

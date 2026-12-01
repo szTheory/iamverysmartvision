@@ -123,9 +123,11 @@ disagree with the reason table.
 ## The metadata file
 
 `host/libretro/ivs_retro_libretro.info` is the file a libretro frontend's own parser reads to learn what
-this module calls itself and what it can do. It sits beside the module and its **stem equals the module's
-output name**, which is the agreement a frontend relies on to pair the two files. Like the module it is
-tracked, build-only and never installed, and it is never a release asset.
+this module calls itself and what it can do. It is **tracked in the source tree and copied beside the
+module** by the person setting the frontend up; no build rule writes that copy, because the module and this
+file are non-members (no install rule, no release asset). Its **stem equals the module's output name**,
+which is the agreement a frontend relies on to pair the two files. Like the module it is build-only and
+never installed, and it is never a release asset.
 
 Every value in it is a fact this tree can print, and every value is a double-quoted string — the spelling
 a frontend's parser reads. The keys are pinned in `data/expected/libretro-info.ids`: one row per key,
