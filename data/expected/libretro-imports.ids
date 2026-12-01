@@ -36,6 +36,14 @@ snprintf
 # __snprintf_chk: the glibc _FORTIFY_SOURCE form of snprintf, emitted when the destination size is known.
 #   Inert on Darwin; listed because this file is a union across the two gate platforms.
 __snprintf_chk
+# __chkstk_darwin: the Darwin compiler-rt stack-probe stub, called from the prologue of a function whose frame
+#   is large enough that the guard page must be touched first. Emitted by Apple clang at -O2 and NOT at the dev
+#   preset's -O1, so the RELEASE module imports it and the dev one does not - which is why plan 31-02 measured
+#   `outside=1` and a red release preset on its first gate run and added this row rather than narrowing the case.
+#   It is the same class as __stack_chk_fail and bzero above: pure stack/memory, no content route, clock,
+#   environment, thread, randomness source, assert, abort or libm name. Inert on GNU; a union row, never a
+#   capability.
+__chkstk_darwin
 # The GNU C runtime's own weak stubs, emitted by crtbeginS/crtendS into every ELF shared object and not by
 # the object's own code: the two Intel-Transactional-Memory clone hooks, the atexit finalizer the crt calls
 # back through, and the profiling startup hook. None is a content route, a clock, an environment, a
