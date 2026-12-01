@@ -278,7 +278,11 @@ static int lr_read_file(const char *path, uint8_t *buf, size_t cap, size_t *len,
 }
 
 /* The 16-direction disc predicate: which IVS_CTRL_DISC_* bits the frontend's left axis pair names. The
- * signs pick the quadrant and the ratio class picks the sector; the class boundaries are stated above. */
+ * signs pick the quadrant and the ratio class picks the sector; the class boundaries are stated above.
+ * The AXIS class is TWO sectors that share a class number, so the dominant axis - the same comparison the
+ * class test already made - is what decides which of the two a probe belongs to. Reading both signs there
+ * would set two bits for one direction: a stick 0.29 degrees off vertical would report N|E = $06, which the
+ * guest decodes as `disc_ene` (Phase 31 review CR-01; tests/ivs_libretro_input.c presses every row). */
 static uint32_t lr_disc_word(int x, int y)
 {
   int ax = x < 0 ? -x : x;
@@ -309,10 +313,13 @@ static uint32_t lr_disc_word(int x, int y)
       continue;
     }
     if (b->cls == IVS_LIBRETRO_DISC_AXIS) {
-      /* An axis direction is named by the one axis that is nonzero: the vertical axis by sign_y, the
-       * horizontal one by sign_x. The other sign is irrelevant once the ratio class is AXIS. */
-      if (b->sign_y != 0 && sy == b->sign_y) {
-        bit |= b->bit;
+      /* An axis direction is named by the DOMINANT axis alone: the vertical axis (ay >= 5*ax, the same
+       * comparison the class test made) by sign_y, the horizontal one by sign_x. The other sign is not a
+       * second way to match - it is the component that is small enough to be inside this sector. */
+      if (ay > ax) {
+        if (b->sign_y != 0 && sy == b->sign_y) {
+          bit |= b->bit;
+        }
       } else if (b->sign_x != 0 && sx == b->sign_x) {
         bit |= b->bit;
       }

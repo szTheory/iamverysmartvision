@@ -777,7 +777,8 @@ add_test(NAME runner-process
           "$<TARGET_FILE:ivs_run>" "$<TARGET_FILE:ivs_pack>" "${IVS_IMAGES_DIR}" "$<CONFIG>"
           "$<TARGET_FILE:ivs_flatwrap>" "$<TARGET_FILE:ivs_retro_shim>" "$<TARGET_FILE:ivs_host_harness>"
           "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>" "$<TARGET_FILE:ivs_retro_libretro>"
-          "$<TARGET_FILE:ivs_libretro_shape>" "$<TARGET_FILE:ivs_libretro_probe>")
+          "$<TARGET_FILE:ivs_libretro_shape>" "$<TARGET_FILE:ivs_libretro_probe>"
+          "$<TARGET_FILE:ivs_libretro_input>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
 
 add_executable(ivs_libretro_probe ivs_libretro_probe.c)
@@ -794,3 +795,17 @@ add_executable(ivs_libretro_shape ivs_libretro_shape.c)
 target_include_directories(ivs_libretro_shape PRIVATE
   "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro")
 target_link_libraries(ivs_libretro_shape PRIVATE ivs_warnings ivs_san)
+
+# The 31-binding input case (Phase 31 code review CR-01, WR-01): the one case that PRESSES a control. It
+# INCLUDES host/libretro/ivs_libretro.c rather than re-implementing it, so the predicate, the sampler and
+# the GENERATED ivs_bindings[] table it asserts on are the artifact's own bytes; the module itself stays a
+# build-only MODULE and this executable is never linked into it (I16). It needs the generated
+# ivs_libretro_bindings.inc from the host build directory, the palette OBJECT library the module uses (one
+# palette, never a second compilation) and the core the module drives. Like the two probes it is not a
+# ctest test of its own: runner-process drives it, so no suite is added.
+add_executable(ivs_libretro_input ivs_libretro_input.c $<TARGET_OBJECTS:ivs_host_frame_export>)
+target_include_directories(ivs_libretro_input PRIVATE
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro" "${PROJECT_BINARY_DIR}/host"
+  "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
+target_compile_definitions(ivs_libretro_input PRIVATE "IVS_RETRO_BUILD_VERSION=\"${PROJECT_VERSION}\"")
+target_link_libraries(ivs_libretro_input PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)

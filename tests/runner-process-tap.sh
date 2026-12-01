@@ -150,12 +150,12 @@
 # ivs_libretro_probe (dlopen plus one frame). They are arguments and not paths derived from the module's
 # directory, because a target path is a contract and a sibling-directory guess is a guess (T-31-10). Missing
 # either, the case that needs it is `not ok` with that reason, never a skip.
-# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>]
+# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>]
 # Exit: 0 pass, 1 fail, 77 every case skipped.
 # Env: IVS_TEST_NONCE, IVS_TEST_OUT_DIR, IVS_RUNNER_PROCESS_TIMEOUT.
 LC_ALL=C; export LC_ALL
-usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>]'
-[ "$#" -ge 4 ] && [ "$#" -le 13 ] || { printf '%s\n' "$usage" >&2; exit 1; }
+usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>]'
+[ "$#" -ge 4 ] && [ "$#" -le 14 ] || { printf '%s\n' "$usage" >&2; exit 1; }
 config=${5:-}
 flatwrap_arg=${6:-}
 shim_arg=${7:-}
@@ -165,6 +165,7 @@ present_arg=${10:-}
 module_arg=${11:-}
 shape_arg=${12:-}
 frame_arg=${13:-}
+bind_arg=${14:-}
 # Absolute paths: the cwd case runs from another directory.
 abs_dir() { (cd "$1" 2> /dev/null && pwd -P); }
 abs_file() { _d=$(abs_dir "$(dirname "$1")") && printf '%s/%s\n' "$_d" "$(basename "$1")"; }
@@ -215,6 +216,13 @@ frame_probe=
 if [ -n "$frame_arg" ]; then
   frame_probe=$(abs_file "$frame_arg") || { printf 'runner-process-tap: no %s\n' "$frame_arg" >&2; exit 1; }
   [ -x "$frame_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$frame_probe" >&2; exit 1; }
+fi
+# The 31-binding input case (Phase 31 code review CR-01, WR-01): an executable, so the execute bit, the same
+# rule the two probes follow. Absent, the case that drives it reports a finding rather than a skip.
+bind_probe=
+if [ -n "$bind_arg" ]; then
+  bind_probe=$(abs_file "$bind_arg") || { printf 'runner-process-tap: no %s\n' "$bind_arg" >&2; exit 1; }
+  [ -x "$bind_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$bind_probe" >&2; exit 1; }
 fi
 inv="$root/data/expected/runner-scenarios.ids"
 outcomes="$root/data/expected/runner-outcomes.ids"
@@ -3374,6 +3382,49 @@ else
 fi
 result runner-process.libretro.input
 [ -z "$input_token" ] || printf '%s\n' "$input_token" >> "$tmp/results"
+
+# runner-process.libretro.input-bindings (Phase 31 code review CR-01, WR-01, I17, W19): the case that PRESSES a
+# control, and the reason CR-01 shipped. `libretro-input` above proves the TABLE is total; it says nothing about
+# whether the artifact READS it, and until this case existed nothing in the phase ever set an input bit, so the
+# disc predicate could report two directions for one and no case could see it. The executable INCLUDES
+# host/libretro/ivs_libretro.c, so the predicate, the sampler and the generated table it drives are the module's
+# own bytes; it probes every row of that table and requires EXACTLY the row's bit. The four AXIS rows are probed
+# on the axis and again with a small orthogonal component on each side, which is the shape the unfixed predicate
+# got wrong (a stick 0.29 degrees off vertical reported N|E = $06 = `disc_ene`).
+# WHAT IS PRINTED, and where each figure comes from: `rows` is the ARTIFACT's own binding-table length, `probes`
+# is the number of inputs the case pressed and `ok` the number that named exactly one bit. `rows` is compared to
+# the COMMITTED table's own `mapped` row count - two readers, so a table that shrank or grew cannot agree with
+# itself - and `ok` must equal `probes`, so a case that pressed nothing cannot pass.
+: > "$tmp/why"
+ok=1
+if [ -z "$bind_probe" ]; then
+  ok=0
+  why libretro-input-bindings 'the fourteenth argument (ivs_libretro_input) is missing: the input case cannot be run'
+elif [ ! -f "$input_table" ]; then
+  ok=0; why libretro-input-bindings "no $input_table"
+else
+  run_one "$tmp" libretro-input-bindings "$bind_probe"
+  _bl="$tmp/runs/libretro-input-bindings.out"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-input-bindings "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_bl" | head -n 1)"
+  else
+    _br=$(sed -n 's/^-- libretro-input-bindings rows=\([0-9][0-9]*\) probes=[0-9][0-9]* ok=[0-9][0-9]*$/\1/p' "$_bl" | head -n 1)
+    _bp=$(sed -n 's/^-- libretro-input-bindings rows=[0-9][0-9]* probes=\([0-9][0-9]*\) ok=[0-9][0-9]*$/\1/p' "$_bl" | head -n 1)
+    _bo=$(sed -n 's/^-- libretro-input-bindings rows=[0-9][0-9]* probes=[0-9][0-9]* ok=\([0-9][0-9]*\)$/\1/p' "$_bl" | head -n 1)
+    _bw=$(awk '$3 == "mapped"' "$input_table" | grep -c .)
+    if [ -z "$_br" ]; then
+      ok=0; why libretro-input-bindings 'the case printed no -- libretro-input-bindings line, so nothing was pressed'
+    elif [ "$_br" -ne "$_bw" ]; then
+      ok=0
+      why libretro-input-bindings "the artifact's binding table carries $_br rows and data/expected/libretro-input.ids names $_bw mapped rows, so the table the case pressed is not the table the pin describes"
+    elif [ "$_bo" -ne "$_bp" ]; then
+      ok=0
+      why libretro-input-bindings "only $_bo of $_bp probes named exactly the row's bit: $(sed -n 's/^-- FAIL libretro-input-bindings: //p' "$_bl" | head -n 1)"
+    fi
+  fi
+fi
+result runner-process.libretro.input-bindings
 
 # check_libretro_input <table>: the input pin as a JUDGE, through the same script the accept limb ran. 0 when the
 # checker accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` it printed.
