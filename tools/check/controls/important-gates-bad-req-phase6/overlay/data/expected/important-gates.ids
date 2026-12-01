@@ -70,3 +70,6 @@ toy-classify control toy-control TOOL-13
 toy-variant control toy-control TOOL-11
 toy-retarget control toy-control TOOL-13
 toy-sweep control toy-control TOOL-13
+# Plan 31-03 (FE-01): one toy line for the Phase 31 requirement. Appended at the END so the two
+# controls whose EXPECT names a line number keep their line numbers.
+toy-libretro control toy-control FE-01

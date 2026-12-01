@@ -44,7 +44,7 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
 
 ### The frontend
 
-- [ ] **FE-01**: a conforming libretro core exists as a build-only `MODULE` over the **unchanged** static
+- [x] **FE-01**: a conforming libretro core exists as a build-only `MODULE` over the **unchanged** static
   core — the `retro_*` surface, a **project-authored** ABI declaration (no vendored header, no copied
   constant table), the export set checked in both directions from a committed ids file, the import set
   bounded, the ABI **shape** (sizes, offsets, enum values) pinned in a second file and compared by a
@@ -69,9 +69,24 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
 |---|---|---|---|
 | TOOL-14 | 30 | Complete | `-- profile-sweep families=3 measured=29 differed=0`, `sweep=29` on the pass line, `profile-sweep` 8 registry rows, `gates=169 lines=499`, `profile-selftest=65/65` — measured at `52347481` (plan 30-01's limb and case commits); the registry rows land with this line |
 | EV-11 | 30 | Complete | `history-scan=incremental baseline=e7db6980 scanned=1 new=0` (the boundary limb at this commit), the pin's **26** pairs equal `sh tools/hygiene.sh --history`'s finding set in **both** directions over `git rev-list --all` = **1,063** commits, `selftest 10/10` (six range cases, run by the `release-assets` step) — the limb and its cases measured at `973a9b53` and `e7db6980`; this commit carries the regenerated pin, its `scanned-through=` line and its exclusion row |
-| FE-01 | 31 | Pending | `libretro-abi exported=25/25 extra=0 missing=0`, `libretro-imports outside=0`, `libretro-abi-shape <n>/<n>`, `libretro-input mapped=31/31 unmapped=0` |
+| FE-01 | 31 | Complete | `libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=13 outside=0 libretro-abi-shape 61/61 libretro-input mapped=31/31 unmapped=0` — the four `# --` tokens of the gate's own TAP file (`build/gate/dev/runner-process.txt`), with `25`, `13`, `61` and `31` re-counted from `data/expected/libretro-symbols.ids`, `libretro-imports.ids`, `libretro-abi-shape.ids` and `input-bits.ids`; plus `gates=171 lines=502` recomputed from `data/expected/important-gates.ids` and `rights=22 rights-cleared=2` from the `manifests` pass line. The `.info` clause of this requirement's text is Phase 32's `libretro-info keys=<n>/<n> unknown=0`; this phase lands the rights row it needs — see the appended note below the table |
 | FE-02 | 32 | Pending | `libretro-refusals named=6/6 intercepted=<n>`, `libretro-info keys=<n>/<n> unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused` |
 | FE-03 | 33 | Pending | `frontend-decision=served-by-the-conforming-core` (or `second-adapter-deferred:D13`), `handoffs=10` |
+
+**Appended 2026-12-01, at plan 31-03 (the scoped reading `31-CONTEXT.md` froze, recorded here so the
+records agree).** `FE-01`'s text names three things whose *evidence* this phase does not print: the `.info`
+"parsed and compared at gate time", the savestate round-trip (`retro_serialize*` over IVSN — the three
+entry points are among the 25 names this phase exports, and their round-trip token is Phase 32's), and
+the full content envelope. All three are Phase 32's (A13, W26) and all three are evidenced by that
+phase's own tokens (`libretro-info keys=<n>/<n> unknown=0`,
+`libretro-state roundtrip=1 determinism=1 cross-build=refused`, `libretro-refusals named=6/6`). What
+Phase 31 commits and this line evidence is the conforming core itself — the `MODULE` over the unchanged
+static core, the project-authored declaration, the export/import/shape pins, the 31-bit input table —
+plus the **rights row**
+`data/rights/libretro-core-info.json` that the `.info` will need, landed before the artifact because a
+rights row committed after the bytes it governs is the inversion `GUARDRAILS-v0.7` W12.1 prevents. So
+this line is complete for what this phase committed and it does not claim Phase 32's evidence; the
+`.info` clause's owner is named rather than implied. `FE-02`'s and `FE-03`'s rows are untouched.
 
 ## Out of Scope (v0.7.0)
 
