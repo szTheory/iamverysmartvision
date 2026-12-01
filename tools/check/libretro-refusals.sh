@@ -14,6 +14,15 @@
 #   <expected-calls> against the case's printed `intercepted`   -> libretro-refusals-count: case=... intercepted=... expected=...
 #   <expected-text>  against the case's own `LOG:` echo lines    -> libretro-refusals-text: case=...
 #   a pin row with no matching case line                        -> libretro-refusals-missing: case=...
+# THE TEXT IS COMPARED WHOLE, NEVER AS A SUBSTRING (Phase 32 review CR-02). `grep -F` without `-x` accepted a
+# substring, and the pin's `absent` sentence was a strict PREFIX of the `read-error/io` one, so an absent case
+# that printed the read-error line satisfied the absent row - the one distinction the typed reader was
+# introduced to make, unenforced by the mechanism that judged it. `case_detail` therefore reduces each `LOG:`
+# echo to the refusal's own SENTENCE and the comparison is `grep -F -x`, whole-line equality. The two
+# adornments it removes are fixed and are not part of the claim: the adapter's channel prefix (`ivs: <what>:
+# `, the channel a frontend routes on) and, when present, the core-reason suffix the reason column judges
+# (` (IVS_REASON_<n>)`). Neither removal is a substring search: a detail that does not carry the prefix is
+# compared whole and simply fails, which is what a log line from somewhere else should do.
 #   a missing or empty pin file                                 -> libretro-refusals-inventory-missing / -inventory-empty
 # ORDERING (WR-02), and it is load-bearing: a limb whose printed `intercepted` is 0 is NOT count-compared. The
 # binary has already refused it as `libretro-refusals-nothing`, and a limb that intercepted nothing has no count to
@@ -69,11 +78,21 @@ case_field() {
       /^-- libretro-refusals case=/ { on = ($3 == k) ? 1 : 0; next }
       on && /^LOG: / { print substr($0, 6) }' "$run"
   else
+    # A field is found by PREFIX, not by "value followed by a space": `reason=` is the LAST field of the case
+    # line, so a pattern that required a trailing space could never read it (Phase 32 review CR-01).
     awk -v k="case=$_key" -v f="$_field" '
       /^-- libretro-refusals case=/ && $3 == k {
-        if ($0 ~ (" " f "=[^ ]* ")) { sub(".* " f "=", ""); sub(" .*", ""); print; exit }
+        for (i = 1; i <= NF; i++) {
+          if (index($i, f "=") == 1) { print substr($i, length(f) + 2); exit }
+        }
       }' "$run"
   fi
+}
+
+# The DETAIL of one case's `LOG:` echo: the sentence the module named, with the adapter's channel prefix and its
+# core-reason suffix removed. See the header note (CR-02): what remains is compared WHOLE.
+case_detail() {
+  case_field "$1" LOG | sed -e 's/^ivs: [^:]*: //' -e 's/ (IVS_REASON_[0-9][0-9]*)$//'
 }
 
 sum=0
@@ -93,7 +112,7 @@ while read -r cls limb want_calls want_text; do
     if [ "$got_calls" -ne "$want_calls" ]; then
       bad libretro-refusals-count "$key intercepted=$got_calls expected=$want_calls"
     fi
-    if ! case_field "$key" LOG | grep -q -F -e "$want_text"; then
+    if ! case_detail "$key" | grep -q -F -x -e "$want_text"; then
       bad libretro-refusals-text "$key"
     fi
   fi

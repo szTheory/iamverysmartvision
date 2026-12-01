@@ -3788,9 +3788,9 @@ fi
 result runner-process.libretro.refusal-matrix
 [ -z "$refusal_matrix_token" ] || printf '%s\n' "$refusal_matrix_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-refusal-matrix (plan 32-01, FE-02, W25, I7, W19, WR-02): the matrix's THREE
-# stand-ins, each driven through the SAME comparator the accept limb ran, so a stand-in is never a re-statement of the
-# comparison it falsifies. They are three limbs because they are three different mechanisms:
+# runner-process.judge.libretro-refusal-matrix (plan 32-01, FE-02, W25, I7, W19, WR-02): the matrix's stand-ins,
+# each driven through the SAME comparator the accept limb ran, so a stand-in is never a re-statement of the
+# comparison it falsifies. They are separate limbs because they are separate mechanisms:
 #   1. `--misplant` - the adapter is handed a sibling path the matrix never counts, so the per-path count is 0 and the
 #      binary refuses ITSELF (`libretro-refusals-nothing`). That proves the count can be ZERO and that zero is
 #      refused - the falsifier W19 requires to be reachable in both directions, without which `intercepted=<n>` could
@@ -3799,10 +3799,14 @@ result runner-process.libretro.refusal-matrix
 #      live, not merely that a number is printed.
 #   3. a scratch pin whose first expected TEXT is swapped with another row's (`libretro-refusals-text`) - proves the
 #      NAME is compared and not merely printed.
+#   4. a scratch copy of the ACCEPT RUN in which the absent case echoes the READ-ERROR case's own log line
+#      (`libretro-refusals-text`) - Phase 32 review CR-02. The absent sentence is a strict PREFIX of the read-error
+#      one, so the comparator's old substring check accepted this run; the two lines are the distinction the typed
+#      reader exists to make, and the replacement line is taken from this run's own bytes, never typed.
 # Each limb declares its COMPLETE finding-token set, so a rejection for a second, unrelated reason is
-# judge-wrong-reason (WR-02). Limbs 2 and 3 each refuse themselves BY NAME when the pin cannot support them (fewer
-# than two data rows, or no two rows with different texts), because a stand-in that changed nothing would be judged
-# on a comparison of nothing.
+# judge-wrong-reason (WR-02). Limbs 2, 3 and 4 each refuse themselves BY NAME when the fixture cannot support them
+# (fewer than two data rows, no two rows with different texts, or no two distinct log lines), because a stand-in
+# that changed nothing would be judged on a comparison of nothing.
 : > "$tmp/why"
 ok=1
 refusal_judge_token=
@@ -3890,6 +3894,36 @@ else
       if [ "$_sc" = ok ]; then
         _rj_limbs=$((_rj_limbs + 1))
         _rj_text=1
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  # Limb 4 (Phase 32 review CR-02): the absent case's `LOG:` line replaced by the read-error case's OWN line, both
+  # taken from this run's own bytes. The absent expectation is a strict PREFIX of the read-error sentence, so the
+  # comparator's old `grep -F` accepted this run; a WHOLE-LINE comparison refuses it. Declared set exactly
+  # libretro-refusals-text.
+  _rj_io_line=$(awk '/^-- libretro-refusals case=read-error\/io / { want = 1; next }
+                     want && /^LOG: / { print; exit }' "$tmp/runs/libretro-refusals.out")
+  _rj_absent_line=$(awk '/^-- libretro-refusals case=absent\/absent / { want = 1; next }
+                         want && /^LOG: / { print; exit }' "$tmp/runs/libretro-refusals.out")
+  if [ -z "$_rj_io_line" ] || [ "$_rj_io_line" = "$_rj_absent_line" ]; then
+    ok=0
+    why libretro-refusals-text 'the run carries no read-error log line distinct from the absent one, so the prefix limb would change nothing'
+  else
+    awk -v io="$_rj_io_line" '
+      /^-- libretro-refusals case=/ { on = ($3 == "case=absent/absent") ? 1 : 0; print; next }
+      on && /^LOG: / { print io; on = 0; next }
+      { print }' "$tmp/runs/libretro-refusals.out" > "$tmp/refusal-run-absent-io.out"
+    if cmp -s "$tmp/runs/libretro-refusals.out" "$tmp/refusal-run-absent-io.out"; then
+      ok=0
+      why libretro-refusals-text 'the absent-echoes-the-read-error run is byte-identical to the accept run, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-text libretro-refusals-text \
+        check_refusals "$refusal_pin" "$tmp/refusal-run-absent-io.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_text=$((_rj_text + 1))
       else
         ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
       fi
