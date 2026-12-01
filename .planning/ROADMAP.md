@@ -435,6 +435,19 @@ ten toy count files recomputed from their own trees, `steps=38` `faults=238` `go
 measured **0.02** hosted cpu-s against the plan's predicted 0.15 (see
 `.planning/phases/31-a-conforming-core-and-its-metadata/31-03-SUMMARY.md`)
 
+> **Correction appended 2026-12-01 (plan 32-03), under the block and not into it:** the two lines above
+> print `tests-expected=5140`, and the file computed **2572 × 2 = 5144** at that close — the two
+> `31-REVIEW-FIX` ids × the two presets. `31-REVIEW-FIX.md`'s "Figures that moved" table already carries
+> 5144, so the two records disagreed and this note is the reconciliation. The `5140` was written from a
+> plan's **prediction rather than recomputed** from the file, which is `PLAN-LESSONS.md` lesson 32's
+> clause 2 in its planning form: a figure a correct implementation cannot satisfy because the baseline
+> was quoted instead of measured. The phase's own words are left exactly as printed. **No current figure
+> is given here on purpose** — the file's count moves with every phase that appends an id, and Phase
+> 32's own two plans moved it twice, so the command is the durable thing: `awk '!/^#/ && NF' data/expected/tests/*.ids | wc -l`, times the two presets. Every
+> gate line carries the value as `tests-expected=`, printed by the step that computes it, and that is
+> where a reader should read it. There is **no gate mechanism** that would have caught this: the gate
+> compares executed to expected within a run, never a record against the file.
+
 ### Phase 32: The Content Envelope and the Fake Frontend
 
 **Goal**: The system-directory envelope (EXEC + GROM from the frontend's system directory, cartridge
@@ -450,6 +463,46 @@ interposed (W25); (2) the 31 controller bits are mapped or declared `unmapped: <
 palette is embedded anywhere (D-78, R18); (5) the harness is independent of the adapter's author.
 **Tier ceiling**: none. **Cost**: 1.19 hosted cpu-s (21.3 %).
 **Plans**: 3, two waves. Atomic shape **A13**.
+
+- [x] `32-01` the typed content reader and the named refusal matrix — `host/libretro/ivs_libretro.c`'s
+reader becomes a typed outcome, `tests/ivs_libretro_refusals.c` includes the adapter and counts calls on
+its own planted path, the probe gains `--mode frame|av|input|state` and the system-info line, and
+`data/expected/libretro-refusals.ids` / `libretro-state.ids` are the two new pins (wave 1, A13's first
+third) — **complete 2026-12-01**, gate PASS under `sh` and `dash`, `tests-expected` 5144 → **5154**
+(recomputed, `5 ids × 2`), `runner-process.ids` 180 → **187**; measured **1.81** hosted cpu-s against
+the plan's predicted share of 1.19 (see `32-01-SUMMARY.md`)
+- [x] `32-02` the tracked `.info`, its closed-vocabulary pin and the checker that reads keys from the pin,
+plus the `libretro-cases` view and two `mutant` registry rows (wave 2, A13's second third, depends on
+32-01) — **complete 2026-12-01**, gate PASS under `sh` and `dash`, `tests-expected` 5154 → **5160**
+(recomputed, `3 ids × 2`), `rights-pinned` 4 → **5**, `gates` 171 → **173** and `lines` 502 → **504**
+(recomputed from the registry), `keys` 0 → **17**; measured **0.25** hosted cpu-s against the plan's
+predicted 0.55 (see `32-02-SUMMARY.md`)
+- [x] `32-03` `docs/libretro.md` written complete and put **inside** the rights naming scan, with one
+control overlay proving the new scope live, and the phase's two record corrections (wave 2, A13's third
+third, depends on 32-01) — **complete 2026-12-01**, `docs` 68 → **69** (recomputed by
+`tools/check/steps/text.sh`), the naming page set 11 → **12**, `controls=420` **unmoved** (the control
+gains a limb, not an id), `rights-pinned` **not asserted here** (32-02 owns the 4 → 5 move); predicted
+**0.02** hosted cpu-s and recorded as **predicted** — this plan adds no child process, so the alternated
+protocol has no child to price (see `32-03-SUMMARY.md`)
+
+**The phase's exit line is the boundary's to print**, after both wave-2 plans are committed: it is a view
+of two presets' TAP files, recomputed at that moment from `data/expected/libretro-refusals.ids`,
+`data/expected/tests/runner-process.ids`, `data/expected/libretro-info.ids` and the results file. No plan
+of this phase claims it, because 32-02 and 32-03 run in the same wave.
+
+**Two rules the page carries have no mechanism, and they are recorded as such** (W22 requires every rule
+row to state `gate`, `review` or `none` with a pointer; lesson 31 is why a rule with no mechanism is
+quoted rather than obeyed):
+
+| rule | disposition | pointer |
+|---|---|---|
+| the page states no count literal and transcribes no key table | `review` | `docs/libretro.md`'s `## The metadata file`, and the header of `data/expected/libretro-info.ids` |
+| the page names `H30-1` by id only and writes no procedure | `review` | `docs/handoffs.md` and Phase 33's `A14` row |
+
+**No gate mechanism backs either row.** The only two automated limbs this page has are the `text` step's
+claim-word list (every claim-word line carries `[nc]`) and the `files` step's rights naming scan (the page
+joined it at 11 → 12); neither can see a count literal or a written procedure, so a later reader must not
+mistake these `review` rows for checks.
 
 ### Phase 33: The Second Frontend, the Doc and the Close
 
