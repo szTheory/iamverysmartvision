@@ -151,5 +151,17 @@
 # `important-gates-count-stale` control carries NO count file -- its defect is the registry-vs-pin
 # disagreement -- so BOTH sides of its EXPECT literal move by one and their DIFFERENCE stays 1:
 # `lines (printed 62, expected 63)` becomes `lines (printed 63, expected 64)`.
-gates 171
-lines 502
+# Plan 32-02 (2026-12-02, FE-02, W22): two `mutant` rows under TWO NEW gate names (`libretro-refusals`,
+# `libretro-info`) move `gates` 171 -> 173 and `lines` 502 -> 504. Both numbers were recomputed from the
+# registry after the append with this file's header command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The eleven toy registries and the ten toy count files move in the same commit, each recomputed from ITS OWN
+# registry with the same command: the toy row `toy-libretro control toy-control FE-02` reuses a gate name every
+# toy tree already carries, so each toy `gates` figure is UNMOVED and each `lines` figure moves by one (the good
+# pin moves 60/64 -> 60/65). The two toy requirement records gain their `| FE-02 | Phase 32 | Complete |` row in
+# the same commit, because the toy accepted set is derived the same way and a toy row naming an id the toy record
+# does not accept is `important-gates-unknown-id`. The `important-gates-count-stale` control carries NO count
+# file -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and
+# their DIFFERENCE stays 1: `lines (printed 63, expected 64)` becomes `lines (printed 64, expected 65)`.
+gates 173
+lines 504

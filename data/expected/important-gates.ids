@@ -1230,3 +1230,22 @@ profile-sweep mutant sweep-live TOOL-14
 libretro-abi mutant runner-process.judge.libretro-symbols FE-01
 libretro-abi mutant runner-process.judge.libretro-shape-stale FE-01
 libretro-input mutant runner-process.judge.libretro-input-gap FE-01
+# Plan 32-02 (2026-12-02, FE-02, W22, I7, T-32-07, T-32-08): TWO `mutant` rows under TWO NEW gate names move
+# `gates` 171 -> 173 and `lines` 502 -> 504, recomputed from this registry after the append with the command
+# this project records, never incremented by hand:
+#   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print ng, n }' data/expected/important-gates.ids
+# The two names are the phase's own exit tokens. `libretro-refusals` covers the named refusal matrix plan
+# 32-01 landed (`libretro-refusals named=6/6 intercepted=<n>`), and `libretro-info` covers the metadata
+# file's pin and its four-limb judge (`libretro-info keys=<n>/<n> unknown=0`). ONE name for both would claim
+# the metadata pin is a refusal matrix, and registering either under an existing name would file a mechanism
+# under a gate that does not run it (W22) - a registry row under a name the exit line does not print would
+# be a mechanism no token points at. Both ids are `judge` stand-ins already in
+# data/expected/tests/runner-process.ids (this step resolves a `mutant` id out of data/expected/tests/*.ids),
+# so no row is an orphan. Each row makes its mechanism non-vacuous: the matrix can see a per-path count of
+# zero, a moved expected count and a swapped expected text, and the .info pin can see a deleted key, a blank
+# cell, an unknown key and a value outside its row's closed set. The rows and FE-02's `Complete` land in ONE
+# commit, because this step derives its must-be-covered set from the traceability table's `Complete` rows and
+# refuses both directions: a row naming a non-Complete requirement is important-gates-unknown-id, and a
+# Complete requirement with no row is important-gates-complete-uncovered.
+libretro-refusals mutant runner-process.judge.libretro-refusal-matrix FE-02
+libretro-info mutant runner-process.judge.libretro-info FE-02

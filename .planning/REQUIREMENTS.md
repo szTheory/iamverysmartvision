@@ -57,6 +57,22 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
   interposed; a fake frontend drives the real adapter end to end (callbacks, geometry, the 31-bit input
   matrix, the savestate round-trip and its determinism, every refusal); `docs/libretro.md` documents the
   controls, the content story and what is **unmeasured**.
+  **Appended 2026-12-02, at plan 32-02 (the reading this phase froze, recorded here so the records agree).**
+  The requirement's word "absence" is doing **double duty**, and this phase froze the split: "a load that must
+  be refused" and "a path that is not there" are two different things, and only *absent* and *non-regular* are
+  absences of a **path**. The other four classes the requirement lists — truncated, oversized, read error,
+  wrong signature — are refusals of **content that is present**, and `named=6/6` counts exactly the
+  requirement's own six-word list, not six kinds of missing file. That is why `libretro-refusals` prints
+  `named=6/6 limbs=7`: `limbs` is the pin's own data-row count and carries the `read-error` case's second
+  limb (the `open` route beside the `io` route), so the two figures differ on purpose and neither is a total.
+  This note also records the boundary the status above depends on: FE-02's own text names `docs/libretro.md`,
+  and that page is plan **32-03**'s — a sibling in the same wave as 32-02, not part of 32-02. The phase's exit
+  line is the boundary that judges both plans together, so `Complete` here claims the tokens this phase prints
+  and does **not** claim a page 32-02 did not write. If 32-03 does not land, this status is corrected by a
+  further **appended** note, never by editing this line or the requirement's words. And `libretro-info
+  keys=17/17 unknown=0` is a statement about **this tree's own pin**, not a conformance claim: the seventeen
+  key spellings are `[ASSUMED]` against `SRC-libretro-api-docs` and the pin records that, with the artifact a
+  non-member so a wrong spelling is a recorded defect and not a shipped one.
 - [ ] **FE-03**: the second frontend is decided by a **bounded read of its interface and licence before
   any use** — one `SRC-` id, one rights row, one decision line with its reversal. The outcome is either
   `served-by-the-conforming-core` (if it is a libretro frontend) or `second-adapter-deferred` (D-13's
@@ -70,7 +86,7 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
 | TOOL-14 | 30 | Complete | `-- profile-sweep families=3 measured=29 differed=0`, `sweep=29` on the pass line, `profile-sweep` 8 registry rows, `gates=169 lines=499`, `profile-selftest=65/65` — measured at `52347481` (plan 30-01's limb and case commits); the registry rows land with this line |
 | EV-11 | 30 | Complete | `history-scan=incremental baseline=e7db6980 scanned=1 new=0` (the boundary limb at this commit), the pin's **26** pairs equal `sh tools/hygiene.sh --history`'s finding set in **both** directions over `git rev-list --all` = **1,063** commits, `selftest 10/10` (six range cases, run by the `release-assets` step) — the limb and its cases measured at `973a9b53` and `e7db6980`; this commit carries the regenerated pin, its `scanned-through=` line and its exclusion row |
 | FE-01 | 31 | Complete | `libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=15 outside=0 libretro-abi-shape 61/61 libretro-input mapped=31/31 unmapped=0` — the four `# --` tokens of the gate's own TAP file (`build/gate/dev/runner-process.txt`), with `25`, `15`, `61` and `31` re-counted from `data/expected/libretro-symbols.ids`, `libretro-imports.ids`, `libretro-abi-shape.ids` and `input-bits.ids`; plus `gates=171 lines=502` recomputed from `data/expected/important-gates.ids` and `rights=22 rights-cleared=2` from the `manifests` pass line. `allowed` is **15** and not the 14 plan 31-03 measured: the Phase 31 code review's WR-02 added the `stat` row (a reader stats before it opens, W21/W25), recomputed from `data/expected/libretro-imports.ids` at `31-REVIEW-FIX.md`'s commit, not incremented. The `.info` clause of this requirement's text is Phase 32's `libretro-info keys=<n>/<n> unknown=0`; this phase lands the rights row it needs — see the appended note below the table |
-| FE-02 | 32 | Pending | `libretro-refusals named=6/6 intercepted=<n>`, `libretro-info keys=<n>/<n> unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused` |
+| FE-02 | 32 | Complete | `libretro-refusals named=6/6 intercepted=20`, `libretro-cases=11/11 negative=2`, `libretro-info keys=17/17 unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused` — the four `# --` tokens of the gate's own TAP file (`build/gate/dev/runner-process.txt`), with `6` re-counted from `data/expected/libretro-refusals.ids` (its own distinct classes), `11` from `data/expected/tests/runner-process.ids`'s own count of `^runner-process[.]libretro[.]` ids minus the one printer that id list excludes by name, `17` from `data/expected/libretro-info.ids`'s own data-row count, and `20` the sum of the seven per-path counts the matrix printed; plus `gates=173 lines=504` recomputed from `data/expected/important-gates.ids` and `rights-pinned=5/5` from the `files` pass line |
 | FE-03 | 33 | Pending | `frontend-decision=served-by-the-conforming-core` (or `second-adapter-deferred:D13`), `handoffs=10` |
 
 **Appended 2026-12-01, at plan 31-03 (the scoped reading `31-CONTEXT.md` froze, recorded here so the
