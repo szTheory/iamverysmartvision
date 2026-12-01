@@ -2,10 +2,10 @@
 phase: "32"
 slug: "the-content-envelope-and-the-fake-frontend"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
-# audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+# audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: true) (#2117)
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-01"
 ---
 
@@ -42,21 +42,20 @@ created: "2026-12-01"
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 32-01-01 | 01 | 1 | FE-02 | T-32-01 | stat-before-open, refuse non-regular by name under a second | integration (artifact limb) | `ctest --preset dev -R runner-process` | ❌ W1 | ⬜ pending |
-| 32-01-02 | 01 | 1 | FE-02 | T-32-01 | the typed reader names absent / open / read / too-long distinctly | integration | the same | ❌ W1 | ⬜ pending |
-| 32-01-03 | 01 | 1 | FE-02 | T-32-01 | each of the six classes refused by name, each printing its own interposed count | integration (one spawn, per-path limbs) | `ctest --preset dev -R runner-process` then `grep 'libretro-refusals' build/gate/dev/runner-process.txt` | ❌ W1 | ⬜ pending |
-| 32-01-04 | 01 | 1 | FE-02 | T-32-02 | a plant at a path the adapter never opens reports `intercepted=0` and is refused | integration (judge) | the same | ❌ W1 | ⬜ pending |
-| 32-02-01 | 02 | 2 | FE-02 | — | geometry equals the runner's own observation for the same profile | integration | the same, plus `grep '^video.geometry ' "$IVS_TEST_OUT_DIR/runner/demo-lamp-tone-pass.report"` | ❌ W2 | ⬜ pending |
-| 32-02-02 | 02 | 2 | FE-02 | — | all 31 bits move the snapshot | integration | the same | ❌ W2 | ⬜ pending |
-| 32-02-03 | 02 | 2 | FE-02 | T-32-03 | round-trip, determinism, cross-build refusal, with `S1 != S2` liveness | integration | the same | ❌ W2 | ⬜ pending |
-| 32-02-04 | 02 | 2 | FE-02 | T-32-04 | the `.info`'s 17 keys parse and compare; `unknown=0`; blank refused | integration + one child | the same, plus `sh tools/check/libretro-info.sh …` | ❌ W2 | ⬜ pending |
-| 32-02-05 | 02 | 2 | FE-02 | T-32-04 | `display_version` equals the built artifact's own answer | integration | the same | ❌ W2 | ⬜ pending |
-| 32-02-06 | 02 | 2 | FE-02 | T-32-04 | missing / blank / unknown each refused by name, and the restored file passes | integration (judge) | the same | ❌ W2 | ⬜ pending |
-| 32-03-01 | 03 | 2 | FE-02 | — | `libretro-cases` view equals the inventory, both directions | integration (pure shell) | the same | ❌ W2 | ⬜ pending |
-| 32-03-02 | 03 | 2 | FE-02 | T-32-05 | the page is inside the rights naming scan, shown live by an overlay | unit (control) | `sh tools/check/run-controls.sh rights-naming-ledger-pages` | ❌ W2 | ⬜ pending |
-| 32-03-03 | 03 | 2 | FE-02 | T-32-04 | `savestate` in the `.info` is a recorded pin pair with a stale check | integration | the full gate's `files` step | ❌ W2 | ⬜ pending |
+Reconciled 2026-12-01 against the three committed plans (32-01: 3 tasks, 32-02: 3 tasks, 32-03: 2 tasks)
+and `32-VERIFICATION.md` (21/21). The earlier draft carried a per-item map whose IDs did not match the
+plans' task count and put `libretro-cases` in 32-03; the view lives in 32-02 Task 2.
+
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | Status |
+|---------|------|------|-------------|------------|-----------------|-----------|-------------------|--------|
+| 32-01-01 | 01 | 1 | FE-02 | T-32-01 | stat-before-open; the typed reader names absent / open / read / too-long distinctly; one refusal end to end with its own interposed count | integration | `ctest --preset dev -R '^runner-process$'` then `grep 'libretro-refusals' build/gate/dev/runner-process.txt` | ✅ green |
+| 32-01-02 | 01 | 1 | FE-02 | T-32-01 | the other five classes, each refused by name with its own per-path count; the `io` limb's route measured (`fmemopen`) | integration | the same | ✅ green |
+| 32-01-03 | 01 | 1 | FE-02 | T-32-02 | the fake frontend's three modes: geometry against the runner's own report, 31 bits driven through the module, the round-trip / determinism / cross-build refusal with `S1 != S2` liveness | integration | the same | ✅ green |
+| 32-02-01 | 02 | 2 | FE-02 | T-32-04 | the `.info` parses against a closed vocabulary; `unknown=0`; blank refused; `display_version` equals the built artifact's own answer | integration + one child | the same, plus `sh tools/check/libretro-info.sh` | ✅ green |
+| 32-02-02 | 02 | 2 | FE-02 | T-32-04 | the four judge limbs refuse a missing key, a blank, an unknown key and an out-of-vocabulary value, each by its own token; `libretro-cases` equals the inventory both ways | integration | the same | ✅ green |
+| 32-02-03 | 02 | 2 | FE-02 | T-32-10 | the two registry rows land with `FE-02` `Complete`; the eleven toy registries and ten toy count files recomputed from their own trees | unit (registry) | `sh tools/check/run-controls.sh` and the `important-gates` step | ✅ green |
+| 32-03-01 | 03 | 2 | FE-02 | T-32-05 | the page is inside the rights naming scan (11 → 12), shown live by an overlay limb | unit (control) | `sh tools/check/run-controls.sh rights-naming-ledger-pages` | ✅ green |
+| 32-03-02 | 03 | 2 | FE-02 | — | the two appended ROADMAP corrections, anchored on phrases absent at HEAD | unit (records) | `sh tools/check/steps/records.sh` via the gate | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -64,12 +63,12 @@ created: "2026-12-01"
 
 ## Wave 0 Requirements
 
-- [ ] `tests/ivs_libretro_refusals.c` — the interposing TU (one include, four function-like macros)
-- [ ] `tools/check/libretro-info.sh` — the `.info` checker (awk inside, one child)
-- [ ] `data/expected/libretro-refusals.ids` — one row per planted path, per case
-- [ ] `data/expected/libretro-info.ids` — 17 keys with closed vocabularies, `@version` the one metavariable
-- [ ] `data/expected/libretro-state.ids` — the state case's expectations
-- [ ] The `io` limb's portability measurement (`fmemopen` route vs a fifth `ferror` macro), recorded before
+- [x] `tests/ivs_libretro_refusals.c` — the interposing TU (one include, four function-like macros)
+- [x] `tools/check/libretro-info.sh` — the `.info` checker (awk inside, one child)
+- [x] `data/expected/libretro-refusals.ids` — one row per planted path, per case
+- [x] `data/expected/libretro-info.ids` — 17 keys with closed vocabularies, `@version` the one metavariable
+- [x] `data/expected/libretro-state.ids` — the state case's expectations
+- [x] The `io` limb's portability measurement (`fmemopen` route vs a fifth `ferror` macro), recorded before
       it is written — the one mechanism whose route is `[ASSUMED]` until measured.
 
 *No framework install: the gate exists.*
@@ -89,11 +88,11 @@ handoff row with `evidence: none`, and is **not** a phase exit criterion (W27).*
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency under the quick run's wall time
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency under the quick run's wall time
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-12-01 (reconciled against the three committed plans and 32-VERIFICATION.md)
