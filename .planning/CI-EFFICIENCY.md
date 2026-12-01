@@ -2522,3 +2522,31 @@ standing constant (`D-58`) and an owner-level act; the close prints that one lin
 
 **What this entry does not claim.** No hosted figure for Phase 33, and no allowance credit. Until the
 push row lands, the last term is local and labelled as such.
+
+### The v0.7.0 close's two hosted rows, and what the backlog cost (appended 2026-12-01)
+
+The milestone's PR and push runs are recorded: `46769156010` (`pull_request`, sha `41e1b35d`, build 55 /
+gate 177 / test 232 / cpu **730**) and `46769885482` (`push`, sha `b55b4853`, build 41 / gate 140 / test
+181 / cpu **558**). The window is now **131 data rows**; the last five are `46201040321`, `46201320513`,
+`46225765697`, `46769156010`, `46769885482`, and the medians recompute to
+
+```
+cpu_s 519   build_s 41   gate_s 159   test_s 118   total_s 173
+```
+
+against `432 / 36 / 144 / 108 / 156` before them. **The movement is a backlog artefact, not a gate
+regression, and the distinction matters:** local `main` was **230 commits** ahead of `origin/main`, so
+both runs rebuilt the whole tree from nothing — `build_s` 41→55 on the PR and the sanitized `c-tests`
+leg dominating `test_s`. A steady-state run on an incremental tree is the 130-190 s class the rest of the
+table records. **No lever is taken on this evidence**, because the opportunity it names is not in the
+gate: it is that a milestone should push at each phase boundary rather than at the close, and that is a
+process change the next milestone's ritual can adopt without touching a single check. Recorded here so the
+next efficiency review does not re-derive it from two rows that look like a regression.
+
+**The ruleset record is corrected too.** `.planning/AUTONOMY.md` §1's 2026-11-11 entry says branch
+protection was "recommended, not applied by agents". It **is** applied: ruleset `28169379`
+("main: PR and gate", created 2026-11-26) requires a pull request and a passing `gate` check, and ruleset
+`28169381` makes release tags immutable. The first push attempt was declined with `GH013` naming both. The
+delegated flow therefore is branch → PR → wait for `gate` → merge, which is what this close did
+(PR #51, `gate` SUCCESS, merged as `b55b4853`). The AUTONOMY entry's wording is superseded by this
+paragraph; its *intent* (apply the rulesets) was satisfied on 2026-11-26.
