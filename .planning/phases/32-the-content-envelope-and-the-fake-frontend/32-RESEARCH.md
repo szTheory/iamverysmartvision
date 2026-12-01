@@ -743,6 +743,19 @@ denominator `14 − 1 = 13`; the numerator must be 13, which requires the two to
 case must also require the id set in the results to equal the id set in the file, so a case that stopped
 running is `libretro-cases-missing` here as well as `tests-missing` in the inventory.
 
+**Appended 2026-12-01, at planning (a correction to the figure above; the figure itself is not edited).** The
+arithmetic `6 + 5 (32-01) + 3 (32-02) = 14`, denominator `14 − 1 = 13`, is **superseded by 12 and 11**, and
+the reason is the regex the same paragraph states: `runner-process.judge.libretro-refusal-matrix` and
+`runner-process.judge.libretro-info` begin `runner-process.judge.`, so they do **not** match
+`^runner-process[.]libretro[.]` and are outside the denominator — and outside the numerator with them. The
+five ids 32-01 adds are therefore **four** counted (`libretro.refusal-matrix`, `libretro.av-info`,
+`libretro.input-drive`, `libretro.state`) plus one judge, and the three 32-02 adds are **two** counted
+(`libretro.info`, `libretro.cases`) plus one judge: `6 + 4 + 2 = 12`, denominator `12 − 1 = 11`, numerator
+`11`. Measured on the committed inventory at the planning commit: `182` rows of which `6` match the pattern,
+so the plan's own re-measure after 32-01 (`187` rows, `10` matching) and after 32-02 (`190` rows, `12`
+matching) are the figures to reconcile against. The plans carry 12/11; this note is why, and it is an
+**append** — the paragraph above keeps the figure it was written with, per W9/I9.
+
 ## 7. The three-plan / two-wave decomposition and the A13 boundary
 
 ### 7.1 The plans
