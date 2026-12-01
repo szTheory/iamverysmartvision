@@ -5,11 +5,11 @@ milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-
 current_phase: 31
 current_phase_name: A Conforming Core and Its Metadata
 status: executing
-stopped_at: Phase 31 plan 01 complete at 033231fa — gate PASS under sh and dash; plan 02 next
+stopped_at: Phase 31 plan 02 complete at de1218d6 — gate PASS under sh and dash; plan 03 next
 last_updated: "2026-12-01T05:20:00.000Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 31 plan 01 executed and committed
-state_head: 033231fa
+last_activity_desc: Phase 31 plan 02 executed and committed
+state_head: de1218d6016385b1f1be0cbc16ce40c64c320769
 progress:
   total_phases: 4
   completed_phases: 1
@@ -37,9 +37,18 @@ Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four p
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
 Phase: 31 (A Conforming Core and Its Metadata) — EXECUTING
 Total Plans in Phase: 3
-Plan: 2 of 3
-Status: Executing Phase 31
-Notes: **31-01 is complete at `033231fa`** — the `MODULE` over the unchanged static core, the 25-entry
+Plan: 3 of 3
+Status: Ready to execute
+Notes: **31-02 is complete at `de1218d6`** — the four libretro pin cases and their three judge stand-ins
+inside the existing `runner-process` suite, seven new ids (173 → 180), `tests-expected` 5126 → **5140**
+(`7 × 2`, recomputed) with `steps=38 controls=420 faults=238 goldens=29 prefix-files=11 gates=169 lines=499
+claims=29 provisional=28 handoffs=9` all unmoved, gate PASS under `sh` and `dash`; the four exit tokens
+print identically on both presets: `libretro-abi exported=25/25 extra=0 missing=0`,
+`libretro-imports allowed=13 outside=0`, `libretro-abi-shape 61/61`,
+`libretro-input mapped=31/31 unmapped=0`; measured **2.61** hosted cpu-s against the plan's 0.55 (see
+`.planning/phases/31-a-conforming-core-and-its-metadata/31-02-SUMMARY.md`). `FE-01` stays `Pending`:
+its discharge is the phase's exit line, which needs 31-03's registry rows.
+Notes (31-01): **31-01 is complete at `033231fa`** — the `MODULE` over the unchanged static core, the 25-entry
 project-authored declaration, the export/import/shape/input pins and the one-frame probe, gate PASS under
 `sh` and `dash` at `steps=38 controls=420 faults=238 goldens=29 prefix-files=11 gates=169 lines=499
 claims=29 provisional=28 handoffs=9`, `core/` untouched, `binaries-listed=0`. Its measured cost is **1.31
@@ -610,6 +619,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 29 P01 | 78min | 3 tasks | 32 files |
 | Phase 29 P02 | 25min | 2 tasks | 4 files |
 | Phase 30 P01 | 1h 34m | 3 tasks | 32 files |
+| Phase 31 P02 | 74 min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -1029,6 +1039,7 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 31]: 31-01: the content path does NOT stat before open; that is the system-directory reader's
   rule and lands with it in Phase 32 (T-31-04 accepted with its residual recorded). The bounded read is
   what replaces it here.
+- [Phase 31]: 31-02: the four libretro pin cases and their three judge stand-ins ride the existing runner-process suite as seven new ids (173 to 180) and print each exit token as a '# --' TAP comment, which tests-inventory skips by its first rule; the shape stand-in's limb 1 declares TWO tokens (libretro-abi-shape-stale and -file) because one swapped pair is judged by two limbs of one checker; the release preset's module imports __chkstk_darwin, so the union allowlist gained that row (Rule 2, allowed=12 to 13); measured 2.61 hosted cpu-s against the plan's 0.55
 
 ### Pending Todos
 
@@ -1172,8 +1183,9 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-12-01T05:20:00.000Z
-Stopped at: Phase 31 plan 01 complete at `033231fa` (gate PASS under `sh` and `dash`, `core/` untouched,
-measured 1.31 hosted cpu-s); plan 02 is next
+Stopped at: Phase 31 plan 02 complete at `de1218d6` (gate PASS under `sh` and `dash`, `core/` untouched,
+`steps=38 controls=420 faults=238 goldens=29 prefix-files=11` unmoved, `tests-expected` 5140, measured
+2.61 hosted cpu-s); plan 03 is next
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31

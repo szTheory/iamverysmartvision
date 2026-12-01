@@ -403,8 +403,14 @@ declaration, the export-list generation and the three ids files (wave 1, A12's f
 file and the 31-bit input table land here too, each with its own comparison script — **complete
 2026-12-01 at `033231fa`**, gate PASS under `sh` and `dash`; measured 1.31 hosted cpu-s against the
 plan's predicted 0.30 (see `.planning/phases/31-a-conforming-core-and-its-metadata/31-01-SUMMARY.md`)
-- [ ] `31-02` the four pin cases and their three `judge` stand-ins inside the existing `runner-process`
+- [x] `31-02` the four pin cases and their three `judge` stand-ins inside the existing `runner-process`
 suite, each printing its exit token as a `# --` TAP comment (wave 2, A12's second third, depends on 31-01)
+— **complete 2026-12-01 at `de1218d6`**, gate PASS under `sh` and `dash`, `steps=38` `faults=238`
+`goldens=29` `controls=420` `prefix-files=11` `handoffs=9` unmoved and `tests-expected` 5126 → **5140**
+(recomputed, `7 × 2`); `runner-process` ids 173 → **180**; measured **2.61** hosted cpu-s against the
+plan's predicted 0.55, because the twelve added children per preset cost 0.78 local each pair rather
+than the eight the plan priced — the lever that would have to be taken is named in
+`.planning/phases/31-a-conforming-core-and-its-metadata/31-02-SUMMARY.md`
 - [ ] `31-03` the registry rows under `libretro-abi` and `libretro-input`, the eleven toy mirrors, the
 rights row for the `.info` that Phase 32 will land, the records and the phase's exit line (wave 3, A12's
 third third, depends on 31-01 and 31-02)
