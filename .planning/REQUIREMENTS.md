@@ -51,7 +51,7 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
   case, the 31 controller bits each mapped or declared `unmapped: <reason>`, `retro_serialize*` over
   IVSN, and the `.info` parsed and compared at gate time. The module is non-installed and non-shipped
   (`pkg-install-files=11`, `binaries-listed=0` unmoved).
-- [ ] **FE-02**: the content envelope is the cartridge, with **EXEC and GROM read from the frontend's
+- [x] **FE-02**: the content envelope is the cartridge, with **EXEC and GROM read from the frontend's
   system directory** and nothing embedded; every absence (absent, truncated, oversized, non-regular,
   read error, wrong signature) is refused **by name** and each fault case prints the calls it actually
   interposed; a fake frontend drives the real adapter end to end (callbacks, geometry, the 31-bit input
@@ -73,7 +73,7 @@ is not a compatibility claim.** `measured-hardware` stays unreachable and `CL-00
   keys=17/17 unknown=0` is a statement about **this tree's own pin**, not a conformance claim: the seventeen
   key spellings are `[ASSUMED]` against `SRC-libretro-api-docs` and the pin records that, with the artifact a
   non-member so a wrong spelling is a recorded defect and not a shipped one.
-- [ ] **FE-03**: the second frontend is decided by a **bounded read of its interface and licence before
+- [x] **FE-03**: the second frontend is decided by a **bounded read of its interface and licence before
   any use** — one `SRC-` id, one rights row, one decision line with its reversal. The outcome is either
   `served-by-the-conforming-core` (if it is a libretro frontend) or `second-adapter-deferred` (D-13's
   condition, "not before a real consumer exists"). The real-RetroArch session is a **handoff row**
