@@ -169,7 +169,10 @@ files.
 
 - [x] Phase 30: The Owed First Phase — TOOL-14 (restored), EV-11 — complete 2026-11-30 (`TOOL-14` and
   `EV-11` `Complete`; measured cost 4.62 hosted cpu-s against a frozen 1.05 — `lever-required`)
-- [ ] Phase 31: A Conforming Core and Its Metadata — FE-01 — not started
+- [x] Phase 31: A Conforming Core and Its Metadata — FE-01 — complete 2026-12-01 (3 of 3 summaries;
+  `gates=171 lines=502`, `rights=22 rights-cleared=2`, exit line printed from the gate's own TAP file;
+  measured cost 3.94 hosted cpu-s against a frozen 1.63 — `lever-required`, and the phase did not land
+  inside its price)
 - [ ] Phase 32: The Content Envelope and the Fake Frontend — FE-02 — not started
 - [ ] Phase 33: The Second Frontend, the Doc and the Close — FE-03 — not started (droppable, C8)
 
@@ -700,7 +703,7 @@ condition is kept verbatim with one appended line pointing at D-76. The decision
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 30. The Owed First Phase | 2/2 | Complete    | 2026-11-30 |
-| 31. A Conforming Core and Its Metadata | 0/0 | Not started | — |
+| 31. A Conforming Core and Its Metadata | 3/3 | Complete    | 2026-12-01 |
 | 32. The Content Envelope and the Fake Frontend | 0/0 | Not started | — |
 | 33. The Second Frontend, the Doc and the Close | 0/0 | Not started | — |
 
