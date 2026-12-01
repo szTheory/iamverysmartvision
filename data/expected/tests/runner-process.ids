@@ -383,7 +383,11 @@ runner-process.judge.libretro-input-gap
 # nothing in the phase set an input bit - which is how CR-01 shipped, with a nearly-vertical stick reporting N|E =
 # $06 = `disc_ene`. It rides the existing suite as one more id, so steps=38, controls=420, faults=238 and
 # goldens=29 are unmoved (I15) and tests-expected moves by 1 x 2 presets, recomputed from this file.
-# runner-process.libretro.input-bindings
+# runner-process.libretro.input-bindings: tests/ivs_libretro_input INCLUDES host/libretro/ivs_libretro.c and probes
+#   every row of the generated table, requiring exactly that row's bit; the four AXIS rows are probed on the axis
+#   and again with a small orthogonal component on each side, which is the shape CR-01 got wrong. Prints
+#   `-- libretro-input-bindings rows=<n> probes=<n> ok=<n>` with `rows` the artifact's own table length, compared
+#   to the committed table's own `mapped` row count, and `ok == probes` required.
 # Phase 31 code review (WR-02, W21, W25, I15): the path that is not a regular file. A frontend hands the module a
 # path and has no watchdog; the recorded acceptance T-31-04 rested on this SUITE's watchdog, which says nothing about
 # the artifact. The limb hands the probe a real FIFO and requires a named refusal, in under 1000 ms as the probe's own
@@ -395,9 +399,5 @@ runner-process.judge.libretro-input-gap
 #   SET_PIXEL_FORMAT with 0 and requires BOTH named lines - `pixel format refused` and `the frontend did not
 #   accept XRGB8888` - at the committed `error` level; before the fix the first line was dead code, logged
 #   before retro_set_environment installed the writer.
-runner-process.libretro.refusals: tests/ivs_libretro_input INCLUDES host/libretro/ivs_libretro.c and probes
-#   every row of the generated table, requiring exactly that row's bit; the four AXIS rows are probed on the axis
-#   and again with a small orthogonal component on each side, which is the shape CR-01 got wrong. Prints
-#   `-- libretro-input-bindings rows=<n> probes=<n> ok=<n>` with `rows` the artifact's own table length, compared
-#   to the committed table's own `mapped` row count, and `ok == probes` required.
 runner-process.libretro.input-bindings
+runner-process.libretro.refusals

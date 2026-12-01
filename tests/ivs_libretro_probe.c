@@ -24,6 +24,11 @@
  * cannot pass on a comparison of nothing. A missing argument or a module
  * that will not load is a finding (exit 1 with a `-- FAIL` line), never a skip.
  */
+/* The load timer reads CLOCK_MONOTONIC, which is POSIX and not ISO C: under the project's -std=c17 the
+ * declaration is hidden on glibc unless the feature-test macro is stated before the first include. Apple's
+ * libc exposes it either way, which is why the host gate could not see this and the Ubuntu leg could. */
+#define _POSIX_C_SOURCE 200809L
+
 #include <dlfcn.h>
 #include <stdarg.h>
 #include <stdint.h>
