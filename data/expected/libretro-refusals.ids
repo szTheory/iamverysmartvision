@@ -28,8 +28,19 @@
 # the number through data/expected/api-reasons.ids; this file names no number, because a second copy of a reason
 # number is a number that can disagree with the reason table.
 #
-# Plan 32-01 Task 1 lands ONE row: the whole slice (typed reader, interposing TU, matrix binary, this pin row,
-# the case, the judge limb and the phase token) is provable before the rest is built. The other six rows land in
-# Task 2, and `named=6/6 limbs=7` is printed from THIS file's own class and row counts, so a pin that lost a row
-# or a class fails instead of shrinking quietly.
+# Plan 32-01 Task 1 landed ONE row (the whole slice proved end to end before the rest was built); Task 2 appended
+# the other six. `named=6/6 limbs=7` is printed from THIS file's own class and row counts, so a pin that lost a row
+# or a class fails instead of shrinking quietly. The measured sum of the `intercepted` column the run produced is
+# 1 + 1 + 2 + 4 + 4 + 4 + 4 = 20, which the plan predicted and the run reproduced.
+#
+# The two core-refusal rows share the same expected TEXT (`the core refused one of the three images`) because that
+# is the sentence the adapter prints; the discriminator is the `reason=IVS_REASON_<n>` the case line carries, which
+# the case resolves through data/expected/api-reasons.ids - 1 for `truncated`, 3 for `wrong-signature`. A pin that
+# tried to encode the number in the text would be a second copy of a reason number.
 absent absent 1 the content path could not be read
+non-regular dir 1 the content path is not a regular file
+read-error open 2 the content path could not be opened
+read-error io 4 the content path could not be read after it was opened
+truncated short 4 the core refused one of the three images
+oversized over 4 the content is larger than the container maximum
+wrong-signature magic 4 the core refused one of the three images

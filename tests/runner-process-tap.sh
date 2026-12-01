@@ -3782,17 +3782,28 @@ fi
 result runner-process.libretro.refusal-matrix
 [ -z "$refusal_matrix_token" ] || printf '%s\n' "$refusal_matrix_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-refusal-matrix (plan 32-01, FE-02, W25, I7, W19, WR-02): the matrix's stand-ins, each
-# driven through the SAME comparator the accept limb ran. Limb 1 is `--misplant`: the adapter is handed a sibling path
-# the matrix never counts, so the per-path count is 0 and the binary refuses ITSELF. That proves the count can be ZERO
-# and that zero is refused - the falsifier W19 requires to be reachable in both directions, without which
-# `intercepted=<n>` could only ever print a positive number. Each limb declares its COMPLETE finding-token set, so a
-# rejection for a second, unrelated reason is judge-wrong-reason.
+# runner-process.judge.libretro-refusal-matrix (plan 32-01, FE-02, W25, I7, W19, WR-02): the matrix's THREE
+# stand-ins, each driven through the SAME comparator the accept limb ran, so a stand-in is never a re-statement of the
+# comparison it falsifies. They are three limbs because they are three different mechanisms:
+#   1. `--misplant` - the adapter is handed a sibling path the matrix never counts, so the per-path count is 0 and the
+#      binary refuses ITSELF (`libretro-refusals-nothing`). That proves the count can be ZERO and that zero is
+#      refused - the falsifier W19 requires to be reachable in both directions, without which `intercepted=<n>` could
+#      only ever print a positive number.
+#   2. a scratch pin whose first `expected-calls` moved by one (`libretro-refusals-count`) - proves the COMPARISON is
+#      live, not merely that a number is printed.
+#   3. a scratch pin whose first expected TEXT is swapped with another row's (`libretro-refusals-text`) - proves the
+#      NAME is compared and not merely printed.
+# Each limb declares its COMPLETE finding-token set, so a rejection for a second, unrelated reason is
+# judge-wrong-reason (WR-02). Limbs 2 and 3 each refuse themselves BY NAME when the pin cannot support them (fewer
+# than two data rows, or no two rows with different texts), because a stand-in that changed nothing would be judged
+# on a comparison of nothing.
 : > "$tmp/why"
 ok=1
 refusal_judge_token=
 _rj_limbs=0
 _rj_nothing=0
+_rj_count=0
+_rj_text=0
 if [ -z "$refusals_probe" ]; then
   ok=0; why libretro-refusals-nothing 'the fifteenth argument (ivs_libretro_refusals) is missing: the matrix stand-in cannot be run'
 elif [ ! -f "$refusal_pin" ]; then
@@ -3801,6 +3812,10 @@ elif [ ! -f "$refusal_check" ]; then
   ok=0; why libretro-refusals-nothing "no $refusal_check"
 elif [ ! -f "$images/boot-stub-2.exec" ] || ! refusals_prepare; then
   ok=0; why libretro-refusals-nothing 'the scratch trees for the matrix stand-in could not be prepared'
+elif [ ! -s "$tmp/runs/libretro-refusals.out" ]; then
+  # Limbs 2 and 3 read the ACCEPT run's own output, so without it they would compare nothing and the stand-ins would
+  # be judged on a vacuous comparison. Named, never skipped.
+  ok=0; why libretro-refusals-nothing 'the accept limb produced no matrix output, so the stand-ins would compare nothing'
 else
   : > "$tmp/refusal-judge.why"
   run_one "$tmp" libretro-refusals-misplant "$refusals_probe" "$refusal_sys" "$refusal_scratch" --misplant
@@ -3816,9 +3831,67 @@ else
       ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
     fi
   fi
+  # Limb 2: one `expected-calls` moved by one. The accept run's own output is reused - the SAME bytes the accept limb
+  # judged - so the only thing that changed is the pin. The mutation is derived from the committed row, never retyped.
+  _rj_rows=$(awk '!/^#/ && NF' "$refusal_pin" | grep -c .)
+  if [ "$_rj_rows" -lt 2 ]; then
+    ok=0
+    why libretro-refusals-count "the pin carries $_rj_rows data row(s), so moving one count would be indistinguishable from a whole-file change"
+  else
+    awk '!NF || /^#/ { print; next }
+         !done { $3 = $3 + 1; done = 1 }
+         { print }' "$refusal_pin" > "$tmp/refusal-pin-count.ids"
+    if cmp -s "$refusal_pin" "$tmp/refusal-pin-count.ids"; then
+      ok=0
+      why libretro-refusals-count 'the moved-count pin is byte-identical to the committed one, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-count libretro-refusals-count \
+        check_refusals "$tmp/refusal-pin-count.ids" "$tmp/runs/libretro-refusals.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_count=1
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  # Limb 3: the first expected TEXT swapped with another row's. Two rows whose texts DIFFER are required, because
+  # swapping two rows that carry the same sentence would change nothing - the vacuity guard the plan names.
+  _rj_swap=$(awk '!/^#/ && NF {
+                   text = $1; for (i = 4; i <= NF; i++) text = text " " $i
+                   if (n == 0) { first = text; firstrow = $0; n = 1; next }
+                   if (!done && text != first) { print firstrow; print $0; done = 1 }
+                 }' "$refusal_pin")
+  if [ -z "$_rj_swap" ]; then
+    ok=0
+    why libretro-refusals-text 'no two pin rows carry different expected texts, so swapping two would change nothing'
+  else
+    _rj_a=$(printf '%s\n' "$_rj_swap" | sed -n 1p)
+    _rj_b=$(printf '%s\n' "$_rj_swap" | sed -n 2p)
+    _rj_ta=$(printf '%s\n' "$_rj_a" | awk '{ for (i = 4; i <= NF; i++) printf "%s%s", (i > 4 ? " " : ""), $i }')
+    _rj_tb=$(printf '%s\n' "$_rj_b" | awk '{ for (i = 4; i <= NF; i++) printf "%s%s", (i > 4 ? " " : ""), $i }')
+    awk -v ra="$_rj_a" -v rb="$_rj_b" -v ta="$_rj_ta" -v tb="$_rj_tb" '
+      !NF || /^#/ { print; next }
+      $0 == ra { print $1 " " $2 " " $3 " " tb; next }
+      $0 == rb { print $1 " " $2 " " $3 " " ta; next }
+      { print }' "$refusal_pin" > "$tmp/refusal-pin-text.ids"
+    if cmp -s "$refusal_pin" "$tmp/refusal-pin-text.ids"; then
+      ok=0
+      why libretro-refusals-text 'the swapped-text pin is byte-identical to the committed one, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-text libretro-refusals-text \
+        check_refusals "$tmp/refusal-pin-text.ids" "$tmp/runs/libretro-refusals.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_text=1
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
   if [ "$ok" -ne 1 ]; then cat "$tmp/refusal-judge.why" >> "$tmp/why"; fi
-  if [ "$_rj_limbs" -ne 0 ]; then
-    refusal_judge_token="# -- libretro-refusals-judge limbs=$_rj_limbs nothing=$_rj_nothing"
+  if [ "$ok" -eq 1 ]; then
+    refusal_judge_token="# -- libretro-refusals-judge limbs=$_rj_limbs nothing=$_rj_nothing count=$_rj_count text=$_rj_text"
   fi
 fi
 result runner-process.judge.libretro-refusal-matrix

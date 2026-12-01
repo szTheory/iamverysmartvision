@@ -48,12 +48,40 @@
  *   followed by that case's own `LOG:` echo lines.
  * Exit: 0 every case named its refusal and intercepted at least one call; 1 a case intercepted nothing or a
  *   fixture could not be prepared; 2 a usage error.
+ *
+ * THE SEVEN LIMBS AND THE SIX CLASSES (32-CONTEXT.md): `open error` is a SECOND LIMB of the read-error case and not a
+ * seventh class, so `named=6/6` counts FE-02's own enumeration and no named string is left untested. The fixtures are
+ * all things a frontend can hand a module:
+ *   absent/absent            nothing at the content path                 stat fails                       1 call
+ *   non-regular/dir          a DIRECTORY at the content path             stat says not-regular            1 call
+ *   read-error/open          a regular file the open refuses             stat, then fopen returns NULL    2 calls
+ *   read-error/io            a regular file whose READ fails             stat, fopen, fread, fclose       4 calls
+ *   truncated/short          a zero-byte file                            the read succeeds, the core refuses 4
+ *   oversized/over           one byte over the container maximum         the adapter's own cap fires     4 calls
+ *   wrong-signature/magic    a file whose first eight bytes are not IVSC  the read succeeds, the core refuses 4
+ * The `non-regular` limb is a DIRECTORY and never a FIFO: a FIFO read with no writer blocks the whole binary, and the
+ * artifact-level FIFO limb belongs to the dlopen probe, where the suite's watchdog bounds it. `mode-000` is refused as
+ * a fixture too - that is EACCES at `fopen`, i.e. the `open` limb, and the container gate may run as root, where the
+ * mode would not deny anything.
+ *
+ * THE `io` ROUTE IS MEASURED, NOT ASSUMED. `lr_read_file` decides "read error" by `ferror(f) != 0`, and a wrapper for
+ * `fread` CANNOT set a stream's error indicator from outside. So the `io` limb hands the adapter a WRITE-ONLY memory
+ * stream (`fmemopen(buf, n, "w")`) as the opened file: the real `fread` fails and the real `ferror` reports it. That
+ * was measured on this host (Apple clang, Darwin) and in the Ubuntu 24.04 container (gcc 13) before the limb was
+ * written - both printed `fmemopen=ok fread=0 ferror=1` - which is why no fifth macro over `ferror` and no dropped
+ * limb is recorded as a deviation: the route deviates from nothing.
  */
+/* `fmemopen` is POSIX-2008 and not ISO C, so under the project's -std=c17 the declaration is hidden on glibc unless
+ * the feature-test macro is stated before the first include. Apple's libc exposes it either way, which is why the host
+ * build alone could not have caught its absence. */
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 /* The counters. `calls_planted` is the figure the pin compares; `calls_total` is printed beside it so a reader
  * can see the difference between "this case drew one call on its own path" and "this case drew one call". */
@@ -72,6 +100,9 @@ static int f_is_planted;
  * indicator from outside). */
 static int fail_open;
 static FILE *io_stream;
+/* The buffer the `io` limb's write-only memory stream writes into. Nothing is ever written to it: the stream exists so
+ * that a READ from it fails with the real error indicator set. */
+static unsigned char io_buf[64];
 
 /* One case's log lines, buffered so the case line can be printed BEFORE its own echo: the comparator associates
  * a `LOG:` line with the `case=` line above it, and printing during the load would put the echo first. */
@@ -291,6 +322,12 @@ typedef struct rf_case {
 
 static const rf_case rf_cases[] = {
     {"absent", "absent", "absent"},
+    {"non-regular", "dir", "dir"},
+    {"read-error", "open", "open-fail"},
+    {"read-error", "io", "io"},
+    {"truncated", "short", "short"},
+    {"oversized", "over", "over"},
+    {"wrong-signature", "magic", "magic"},
 };
 
 static const size_t rf_case_count = sizeof rf_cases / sizeof rf_cases[0];
@@ -302,16 +339,111 @@ static int refuse_fixture(const char *what, const char *detail)
   return 0;
 }
 
-/* Prepares the scratch directory for one case. 1 on success. Every failure is a named finding, never a skip. */
+/* Removes whatever is at the content path, file or directory. 1 when nothing is left there. */
+static int clean_content(const char *path)
+{
+  struct stat sb;
+
+  if (lstat(path, &sb) != 0) {
+    return 1;
+  }
+  if (S_ISDIR(sb.st_mode)) {
+    return rmdir(path) == 0;
+  }
+  return unlink(path) == 0;
+}
+
+/* Plants a regular file of `len` bytes of `fill`. 1 on success. */
+static int plant_file(const char *path, size_t len, unsigned char fill)
+{
+  unsigned char block[256];
+  size_t done = 0u;
+  size_t i;
+  FILE *f;
+
+  for (i = 0u; i < sizeof block; i++) {
+    block[i] = fill;
+  }
+  f = fopen(path, "wb");
+  if (f == NULL) {
+    return 0;
+  }
+  while (done < len) {
+    size_t chunk = len - done;
+    if (chunk > sizeof block) {
+      chunk = sizeof block;
+    }
+    if (fwrite(block, 1u, chunk, f) != chunk) {
+      (void)fclose(f);
+      return 0;
+    }
+    done += chunk;
+  }
+  return fclose(f) == 0;
+}
+
+/* Prepares the scratch directory for one case. 1 on success. Every failure is a named finding, never a skip, and the
+ * two switches are reset here so one case's failure mode can never leak into the next. */
 static int prepare_fixture(const rf_case *c, const char *content)
 {
+  struct stat sb;
+
+  fail_open = 0;
+  io_stream = NULL;
+  if (!clean_content(content)) {
+    return refuse_fixture("the content path could not be cleared", content);
+  }
   if (strcmp(c->fixture, "absent") == 0) {
     /* Nothing at the content path: the adapter's stat must fail, which is the whole of this limb. */
-    if (remove(content) != 0) {
-      struct stat sb;
-      if (stat(content, &sb) == 0) {
-        return refuse_fixture("the absent fixture could not be planted", content);
-      }
+    if (stat(content, &sb) == 0) {
+      return refuse_fixture("the absent fixture is still present", content);
+    }
+    return 1;
+  }
+  if (strcmp(c->fixture, "dir") == 0) {
+    /* A DIRECTORY: stat succeeds and says not-regular, and nothing blocks - the FIFO limb is the probe's. */
+    if (mkdir(content, (mode_t)0700) != 0) {
+      return refuse_fixture("a directory could not be planted at the content path", content);
+    }
+    return 1;
+  }
+  if (strcmp(c->fixture, "open-fail") == 0) {
+    if (!plant_file(content, 66u, 0u)) {
+      return refuse_fixture("the open-error fixture could not be planted", content);
+    }
+    fail_open = 1;
+    return 1;
+  }
+  if (strcmp(c->fixture, "io") == 0) {
+    if (!plant_file(content, 66u, 0u)) {
+      return refuse_fixture("the read-error fixture could not be planted", content);
+    }
+    /* The MEASURED route: a write-only memory stream, so the real fread fails and the real ferror reports it. */
+    io_stream = fmemopen(io_buf, sizeof io_buf, "w");
+    if (io_stream == NULL) {
+      return refuse_fixture("the write-only memory stream could not be opened", NULL);
+    }
+    return 1;
+  }
+  if (strcmp(c->fixture, "short") == 0) {
+    /* Zero bytes: the read SUCCEEDS and the CORE refuses, so this limb is the core's reason and not the reader's. */
+    if (!plant_file(content, 0u, 0u)) {
+      return refuse_fixture("the truncated fixture could not be planted", content);
+    }
+    return 1;
+  }
+  if (strcmp(c->fixture, "over") == 0) {
+    /* One byte over the container maximum, so the ADAPTER's cap fires before the core ever sees the image. */
+    if (!plant_file(content, (size_t)IVS_LIBRETRO_CART_MAX_BYTES + 1u, 0u)) {
+      return refuse_fixture("the oversized fixture could not be planted", content);
+    }
+    return 1;
+  }
+  if (strcmp(c->fixture, "magic") == 0) {
+    /* Long enough to clear the core's minimum length (66) and wrong in its first byte, so the reason is MAGIC and
+     * never TRUNCATED: the fixture must reach the validator it is written to exercise. */
+    if (!plant_file(content, 66u, 0u)) {
+      return refuse_fixture("the wrong-signature fixture could not be planted", content);
     }
     return 1;
   }
