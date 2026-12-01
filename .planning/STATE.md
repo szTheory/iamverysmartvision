@@ -5,16 +5,16 @@ milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-
 current_phase: 31
 current_phase_name: A Conforming Core and Its Metadata
 status: executing
-stopped_at: Phase 31 planned — 3 plans over 3 waves, committed at 5dd2b4bd; nothing executed
-last_updated: "2026-12-01T02:01:39.014Z"
-last_activity: 2026-11-30
-last_activity_desc: Phase 31 execution started
-state_head: a790b570060845ad06647f164e97278e65bb12f4
+stopped_at: Phase 31 plan 01 complete at 033231fa — gate PASS under sh and dash; plan 02 next
+last_updated: "2026-12-01T05:20:00.000Z"
+last_activity: 2026-12-01
+last_activity_desc: Phase 31 plan 01 executed and committed
+state_head: 033231fa
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
 current_plan: 2
 ---
 
@@ -37,9 +37,15 @@ Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four p
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
 Phase: 31 (A Conforming Core and Its Metadata) — EXECUTING
 Total Plans in Phase: 3
-Plan: 1 of 3
+Plan: 2 of 3
 Status: Executing Phase 31
-Notes: the plan set is committed at `5dd2b4bd` and 31-01 must re-measure the five figures at its own start commit before the first edit.
+Notes: **31-01 is complete at `033231fa`** — the `MODULE` over the unchanged static core, the 25-entry
+project-authored declaration, the export/import/shape/input pins and the one-frame probe, gate PASS under
+`sh` and `dash` at `steps=38 controls=420 faults=238 goldens=29 prefix-files=11 gates=169 lines=499
+claims=29 provisional=28 handoffs=9`, `core/` untouched, `binaries-listed=0`. Its measured cost is **1.31
+hosted cpu-s** against a predicted 0.30 (before the shared-palette lever: 3.74 — the module compiled
+`runner/frame_export.c` a second time at 1.60 local cpu-s per dev build). 31-02 (the four pin cases) is
+next; 31-03 owes the registry rows, the toy mirrors, the rights row and the Ubuntu container gate.
 Phase 30 (The Owed First Phase) is **COMPLETE and verified `passed` 19/19** at `0b6228e0`: `TOOL-14`
 and `EV-11` are both `Complete`, the history pin is a full-scan regeneration carrying
 `scanned-through=e7db6980…`, the boundary limb prints `history-scan=incremental
@@ -55,6 +61,12 @@ Cost: ≈**7.52** hosted cpu-s of the 5.6 hard ceiling (**134.3 %**, room **−1
 Phase 30's measurement: the opening's 3.95 replaced Phase 30's 1.05 price with its measured 4.62
 (`3.03` from 30-01 + `1.59` from 30-02). `lever-required` — the levers are named in
 `.planning/CI-EFFICIENCY.md`'s "2026-11-30 — Phase 30 close" entry.
+**Appended 2026-12-01, at 31-01's completion.** The milestone's charge recomputes from the plan's own
+measurement: `4.62` (Phase 30) `+ 1.31` (31-01) `+ 1.63` (31-02 and 31-03's frozen price) `= 7.56` hosted
+cpu-s = **135.0 percent** of the 5.6 hard ceiling, room **−1.96**. 31-01 predicted 0.30 and measured 1.31;
+the cause is measured (a duplicate compile of `runner/frame_export.c` at 1.60 local cpu-s per dev build,
+removed by one shared `OBJECT` library, which took the addition from 3.74 to 1.31). The phase checkpoint's
+word stays `lever-required` and 31-02's lever 1 is unchanged.
 Resume with: `/gsd-autonomous` — discuss → plan → execute → verify for Phase 31, then 32, 33.
 Last activity: 2026-11-30 — Phase 31 execution started
 `.planning/seeds/frontend-adapters.md`, the owner's direction was "it shouldn't be hard for us to get
@@ -413,6 +425,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 25 | 3 of 3 | - | - |
 | 27 | 4 | - | - |
 | 30 | 2 | - | - |
+| 31 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -1000,6 +1013,23 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 30]: 30-01: the sweep reads the committed census by FAMILY (3 families: 18+7+4=29) and corrects the records' four-family prose; sweep=29 is appended after denotation= so the frozen suffix does not move
 - [Phase 30]: 30-01: measured cost is 3.03 hosted cpu-s against the frozen 1.05 (limb 0.019, eight cases 3.01 because each spawns a full child step; eight pre-existing cases cost the same 1.75 local). The case count was held because the plan's own verify pins eight registry rows; the overrun is recorded for 30-02 to charge
 
+- [Phase 31]: 31-01: the disc's 16 directions are read from the left analog axis pair with a dead zone of
+  8192 and four ratio classes at 1/5, 2/3, 3/2 and 5 — within 0.07 degrees of the exact 22.5-degree sector
+  boundaries, all integer arithmetic, no libm. The 12 keypad keys and 3 side buttons take 15 of the 16
+  joypad ids; DOWN is the spare.
+- [Phase 31]: 31-01: the shape pin holds 61 rows, not the predicted 55 — the adapter needs six constants
+  the prediction did not count (the axis class, two analog axis selectors, the analog index, two log
+  levels). The count is recomputed from the file and the token prints `<m>/<m>` from the file.
+- [Phase 31]: 31-01: the four struct sizes are committed LARGEST FIRST, because system_info and game_info
+  are both 32 bytes and a natural order made the plan's own swapped-pair stand-in a no-op.
+- [Phase 31]: 31-01: measured cost 1.31 hosted cpu-s against a predicted 0.30. The measured cause of the
+  3.74 before the lever: the module compiled `runner/frame_export.c` a SECOND time (1.60 local cpu-s per
+  dev build, 72 % of the whole addition). The lever — one `OBJECT` library shared by the shim and the
+  module — cut it by 65 %. The phase checkpoint's word stays `lever-required`.
+- [Phase 31]: 31-01: the content path does NOT stat before open; that is the system-directory reader's
+  rule and lands with it in Phase 32 (T-31-04 accepted with its residual recorded). The bounded read is
+  what replaces it here.
+
 ### Pending Todos
 
 None yet.
@@ -1141,8 +1171,12 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-11-30T16:40:00.000Z
-Stopped at: Phase 30 complete, ready to plan Phase 31
+Last session: 2026-12-01T05:20:00.000Z
+Stopped at: Phase 31 plan 01 complete at `033231fa` (gate PASS under `sh` and `dash`, `core/` untouched,
+measured 1.31 hosted cpu-s); plan 02 is next
+Resume file: None
+
+**Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
 phase's cost checkpoint (`lever-required`)
 Resume file: None

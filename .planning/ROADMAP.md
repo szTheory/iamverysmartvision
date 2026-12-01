@@ -398,9 +398,11 @@ so a row cannot land in the same wave as the case that creates its id. All three
 halves that must be atomic (the list and the object; the rows and the requirement's status) are atomic
 within 31-01 and 31-03 respectively.
 
-- [ ] `31-01` the `MODULE` target over the unchanged static core, the project-authored 25-entry
+- [x] `31-01` the `MODULE` target over the unchanged static core, the project-authored 25-entry
 declaration, the export-list generation and the three ids files (wave 1, A12's first third) — the shape
-file and the 31-bit input table land here too, each with its own comparison script
+file and the 31-bit input table land here too, each with its own comparison script — **complete
+2026-12-01 at `033231fa`**, gate PASS under `sh` and `dash`; measured 1.31 hosted cpu-s against the
+plan's predicted 0.30 (see `.planning/phases/31-a-conforming-core-and-its-metadata/31-01-SUMMARY.md`)
 - [ ] `31-02` the four pin cases and their three `judge` stand-ins inside the existing `runner-process`
 suite, each printing its exit token as a `# --` TAP comment (wave 2, A12's second third, depends on 31-01)
 - [ ] `31-03` the registry rows under `libretro-abi` and `libretro-input`, the eleven toy mirrors, the
