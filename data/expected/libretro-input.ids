@@ -1,0 +1,66 @@
+# The conforming core's controller-bit mapping (plan 31-01, FE-01, I17, W24, T-31-07): one row per bit of
+# data/expected/input-bits.ids, columns
+#   <ivs_ctrl_name> <frontend_input_id|-> <mapped|unmapped:<reason>>
+# THE TABLE IS TOTAL (I17): every one of the 31 bits is either mapped here or declared `unmapped: <reason>`,
+# `mapped + unmapped = 31` is printed on every run by tools/check/libretro-input.sh, and a bit that is
+# neither is refused by name. The `unmapped:` state EXISTS and is used by nothing in this file: it is
+# reachable in the check's own refusals and in its stand-in, which is what makes `unmapped=0` a measurement
+# rather than a token that can only print one value (W19).
+#
+# THE SECOND COLUMN IS ONE WHITESPACE-FREE TOKEN, because the column is one field. Its grammar:
+#   joypad:<port>:<BUTTON>            one joypad button on the frontend's controller port <port>
+#   analog:<port>:<index>:<sx>:<sy>:<class>   one disc direction, read from the left analog axis pair
+# The 31 bits live in ONE logical controller word per PSG port (core/include/ivs/ivs_run.h), so <port> is
+# which frontend controller port carries that word; the module maps port 0 to PSG port 0 and reads no
+# further port. `joypad:` names a constant of host/libretro/ivs_libretro.h by its suffix, and `analog:`'s
+# <class> names one of the four ratio classes below - the generator in host/CMakeLists.txt turns each token
+# into a C initializer TEXTUALLY, so there is no second copy of any number and a hand-edited row is a build
+# change rather than a silent divergence between the pin and the artifact (I17).
+#
+# THE DISC'S THRESHOLD AND RATIO TABLE, stated here because a direction is an angle and the token is short.
+# With x and y the frontend's signed 16-bit left-axis values, a = |x|, b = |y| and T = 8192:
+#   a < T and b < T          no direction
+#   b/a < 1/5                the horizontal axis   (E or W, by the sign of x)
+#   1/5 <= b/a < 2/3         class `shallow`      (ENE, ESE, WSW, WNW)
+#   2/3 <= b/a < 3/2         class `diag`         (NE, SE, SW, NW)
+#   3/2 <= b/a < 5           class `steep`        (NNE, SSE, SSW, NNW)
+#   5 <= b/a                 the vertical axis    (N or S, by the sign of y)
+# The boundaries 1/5, 2/3, 3/2 and 5 are the tangents of 11.31, 33.69, 56.31 and 78.69 degrees, within 0.07
+# degrees of the exact 22.5-degree sector boundaries, and every test is integer arithmetic: the module
+# links no libm and computes no angle.
+#
+# THE MAPPING IS THIS PROJECT'S CHOICE and it is pinned here, not argued: the twelve keypad keys take the
+# twelve joypad buttons that are not the d-pad, the three side buttons take UP, LEFT and RIGHT, and the
+# sixteenth joypad id (DOWN) is used by no control. A frontend's own remapping decides which physical
+# control reaches each id; that is a handoff procedure (H30-1, Phase 33) and not a claim of this file.
+IVS_CTRL_KEY_1 joypad:0:B mapped
+IVS_CTRL_KEY_2 joypad:0:Y mapped
+IVS_CTRL_KEY_3 joypad:0:A mapped
+IVS_CTRL_KEY_4 joypad:0:X mapped
+IVS_CTRL_KEY_5 joypad:0:L mapped
+IVS_CTRL_KEY_6 joypad:0:R mapped
+IVS_CTRL_KEY_7 joypad:0:L2 mapped
+IVS_CTRL_KEY_8 joypad:0:R2 mapped
+IVS_CTRL_KEY_9 joypad:0:L3 mapped
+IVS_CTRL_KEY_CLEAR joypad:0:SELECT mapped
+IVS_CTRL_KEY_0 joypad:0:R3 mapped
+IVS_CTRL_KEY_ENTER joypad:0:START mapped
+IVS_CTRL_DISC_N analog:0:left:0:+:axis mapped
+IVS_CTRL_DISC_NNE analog:0:left:+:+:steep mapped
+IVS_CTRL_DISC_NE analog:0:left:+:+:diag mapped
+IVS_CTRL_DISC_ENE analog:0:left:+:+:shallow mapped
+IVS_CTRL_DISC_E analog:0:left:+:0:axis mapped
+IVS_CTRL_DISC_ESE analog:0:left:+:-:shallow mapped
+IVS_CTRL_DISC_SE analog:0:left:+:-:diag mapped
+IVS_CTRL_DISC_SSE analog:0:left:+:-:steep mapped
+IVS_CTRL_DISC_S analog:0:left:0:-:axis mapped
+IVS_CTRL_DISC_SSW analog:0:left:-:-:steep mapped
+IVS_CTRL_DISC_SW analog:0:left:-:-:diag mapped
+IVS_CTRL_DISC_WSW analog:0:left:-:-:shallow mapped
+IVS_CTRL_DISC_W analog:0:left:-:0:axis mapped
+IVS_CTRL_DISC_WNW analog:0:left:-:+:shallow mapped
+IVS_CTRL_DISC_NW analog:0:left:-:+:diag mapped
+IVS_CTRL_DISC_NNW analog:0:left:-:+:steep mapped
+IVS_CTRL_SIDE_TOP joypad:0:UP mapped
+IVS_CTRL_SIDE_LOWER_LEFT joypad:0:LEFT mapped
+IVS_CTRL_SIDE_LOWER_RIGHT joypad:0:RIGHT mapped
