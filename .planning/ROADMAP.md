@@ -391,12 +391,23 @@ directions; (2) sizes/offsets/enum values are pinned in a second file and compar
 phase's start is **0.98** hosted cpu-s against the 5.6 ceiling (`STATE.md`, the Phase 30 checkpoint), so
 the plan prices from its own start commit and takes **lever 1** — the four pin cases run inside one
 `runner-process` suite with **eight child spawns per preset**, and the input case spawns none.
-**Plans**: 3, three waves. Atomic shape **A12**. The third wave is a correction to the two-wave shape
+**Plans**: 3, three waves.
+Atomic shape **A12**. The third wave is a correction to the two-wave shape
 scoped at the opening, and the reason is checkable: A12's registry rows are `mutant` rows, and
 `tools/check/steps/important-gates.sh:231-234` resolves a `mutant` id out of `data/expected/tests/*.ids`,
 so a row cannot land in the same wave as the case that creates its id. All three commits stay green; the
 halves that must be atomic (the list and the object; the rows and the requirement's status) are atomic
 within 31-01 and 31-03 respectively.
+**Measured cost: 3.94 hosted cpu-s against the frozen 1.63 — `lever-required`, and the phase did NOT
+land inside its price.** The arithmetic is `1.31` (31-01, predicted 0.30) `+ 2.61` (31-02, predicted
+0.55) `+ 0.02` (31-03, predicted 0.15) `= 3.94`, which is 2.42 times the frozen price and **2.96 over
+the 0.98 the milestone had left** at this phase's start. The milestone's charge recomputes to
+`4.62` (Phase 30) `+ 3.94` `= 8.56` hosted cpu-s of the 5.6 hard ceiling (**152.9 %**, room
+**−2.96**). Two causes, both measured rather than guessed: a duplicate compile of
+`runner/frame_export.c` (removed by one shared `OBJECT` library, which took 31-01 from 3.74 to 1.31) and
+a case count of twelve child spawns per preset where the plan priced eight (31-02). 31-03 added records
+and mirrors only — no case, no step — and its three pure checkers moved `+0.01` local cpu-s in total,
+which is inside their own measurement noise.
 
 - [x] `31-01` the `MODULE` target over the unchanged static core, the project-authored 25-entry
 declaration, the export-list generation and the three ids files (wave 1, A12's first third) — the shape
@@ -411,9 +422,15 @@ suite, each printing its exit token as a `# --` TAP comment (wave 2, A12's secon
 plan's predicted 0.55, because the twelve added children per preset cost 0.78 local each pair rather
 than the eight the plan priced — the lever that would have to be taken is named in
 `.planning/phases/31-a-conforming-core-and-its-metadata/31-02-SUMMARY.md`
-- [ ] `31-03` the registry rows under `libretro-abi` and `libretro-input`, the eleven toy mirrors, the
+- [x] `31-03` the registry rows under `libretro-abi` and `libretro-input`, the eleven toy mirrors, the
 rights row for the `.info` that Phase 32 will land, the records and the phase's exit line (wave 3, A12's
-third third, depends on 31-01 and 31-02)
+third third, depends on 31-01 and 31-02) — **complete 2026-12-01**, gate PASS under `sh` and `dash`,
+`gates` 169 → **171** and `lines` 499 → **502** (recomputed), `rights` 21 → **22** and `rights-cleared`
+1 → **2**, `FE-01` **Complete** in the same commit as its three rows, the eleven toy registries and the
+ten toy count files recomputed from their own trees, `steps=38` `faults=238` `goldens=29`
+`controls=420` `prefix-files=11` `handoffs=9` `binaries-listed=0` unmoved and `tests-expected=5140`;
+measured **0.02** hosted cpu-s against the plan's predicted 0.15 (see
+`.planning/phases/31-a-conforming-core-and-its-metadata/31-03-SUMMARY.md`)
 
 ### Phase 32: The Content Envelope and the Fake Frontend
 
