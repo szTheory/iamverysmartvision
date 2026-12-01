@@ -785,9 +785,16 @@ add_test(NAME runner-process
           "$<TARGET_FILE:ivs_libretro_input>" "$<TARGET_FILE:ivs_libretro_refusals>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
 
-add_executable(ivs_libretro_probe ivs_libretro_probe.c)
+# The fake frontend (plan 31-01; --mode frame|av|input|state since plan 32-01, FE-02, T-32-04). ONE recorded
+# deviation from "links no core": the state mode must reseal a snapshot trailer, and the tree has exactly one
+# SHA-256 - core/src/common/ivs_sha256.c - so this target COMPILES that one integer-only utility TU and includes
+# common/ivs_sha256.h. `target_link_libraries` is unmoved (still no ivs_core), the module is still dlopened, and
+# only host/libretro/ivs_libretro.h is included for the module's ABI, so every case remains a statement about the
+# ARTIFACT rather than about the runner. The alternative - a second, hand-written SHA-256 in a test - would be a
+# copied constant table and a second implementation of a security-relevant digest (R17), so it is refused.
+add_executable(ivs_libretro_probe ivs_libretro_probe.c "${PROJECT_SOURCE_DIR}/core/src/common/ivs_sha256.c")
 target_include_directories(ivs_libretro_probe PRIVATE
-  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro")
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro" "${PROJECT_SOURCE_DIR}/core/src")
 target_link_libraries(ivs_libretro_probe PRIVATE ivs_warnings ivs_san ${CMAKE_DL_LIBS})
 
 # The ABI shape probe (plan 31-01, FE-01, W24, T-31-02): prints the size, offset and value rows of
