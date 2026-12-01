@@ -4191,6 +4191,96 @@ result runner-process.libretro.state
 [ -z "$state_token" ] || printf '%s\n' "$state_token" >> "$tmp/results"
 [ -z "$state_detail_token" ] || printf '%s\n' "$state_detail_token" >> "$tmp/results"
 
+# ---- The metadata file and the cases view (plan 32-02, FE-02) -----------------------------------------------
+# runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7, T-32-07, T-32-08): the frontend-facing
+# metadata file, judged key by key. The .info is TRACKED, NEVER INSTALLED AND NEVER A RELEASE ASSET (I16): no
+# install rule names it, no pkg-install-files.ids row lists it and no release asset carries it, so nothing in
+# this case may make it a member. WHAT IS PRINTED, and where each figure comes from: `keys=<n>/<m>` is the
+# checker's OWN pair count - <m> is data/expected/libretro-info.ids's own data-row count and <n> the rows that
+# matched - so a pin that lost a row fails the pair instead of shrinking quietly. `unknown=0` is printed only
+# after the checker exited 0, which is the only way that token can be printed at all.
+# THREE READERS, so the run cannot agree with itself: `_iv` is the BUILT ARTIFACT's own answer, read out of the
+# frame case's probe output ($tmp/runs/libretro-frame.out) - same run, same program, no extra child; the pin's
+# `@version` cell is substituted from core/include/ivs/ivs.h; and the tracked file's cell is the third. The
+# checker compares all three.
+# C7's "core/info stems agree": the .info's stem is compared to the MODULE's own built filename, prefix and
+# suffix stripped, so the comparison is against the artifact and never against a typed string. The probe's
+# `name=<n>` is compared to the pin's `display_name` cell by ONE awk, and the pin is the only place a value
+# enters, so this case transcribes nothing.
+# A missing probe output, a missing line in it, a missing .info, pin or checker is `not ok` with that reason,
+# never a skip: the same rule the sixth, seventh and eighth arguments follow.
+info_file="$root/host/libretro/ivs_retro_libretro.info"
+info_ids="$root/data/expected/libretro-info.ids"
+info_header="$root/core/include/ivs/ivs.h"
+info_check="$root/tools/check/libretro-info.sh"
+info_sysinfo="$tmp/runs/libretro-frame.out"
+
+# check_info <info> <pin> <built-version>: the .info pin as a JUDGE, through the SAME checker the accept limb
+# ran. 0 when the checker accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` it
+# printed. The last checker output is left in $_cif_out so the accept limb can read the checker's own pair count
+# rather than recomputing it. The header is this tree's, never an argument, because @version must come from the
+# header the build reads.
+check_info() {
+  _cif_out="$tmp/runs/libretro-info-judge.out"
+  if ROOT="$root" sh "$info_check" "$1" "$2" "$info_header" "$3" > "$_cif_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-info-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_cif_out"
+  return 1
+}
+
+: > "$tmp/why"
+ok=1
+info_token=
+if [ -z "$module" ]; then
+  ok=0; why libretro-info 'the eleventh argument (ivs_retro_libretro) is missing: the .info stem cannot be compared to the artifact'
+elif [ ! -f "$info_file" ]; then
+  ok=0; why libretro-info "no $info_file"
+elif [ ! -f "$info_ids" ]; then
+  ok=0; why libretro-info "no $info_ids"
+elif [ ! -f "$info_check" ]; then
+  ok=0; why libretro-info "no $info_check"
+elif [ ! -f "$info_sysinfo" ]; then
+  ok=0
+  why libretro-info 'the frame case left no probe output, so the built artifact never answered its own version and the version cell would be compared to nothing'
+else
+  _in=$(sed -n 's/^-- libretro-system-info name=\([^ ]*\) version=.*$/\1/p' "$info_sysinfo" | head -n 1)
+  _iv=$(sed -n 's/^-- libretro-system-info name=[^ ]* version=\([^ ]*\)$/\1/p' "$info_sysinfo" | head -n 1)
+  _ist_mod=$(basename "$module")
+  _ist_mod=${_ist_mod%.*}
+  _ist_info=$(basename "$info_file")
+  _ist_info=${_ist_info%.info}
+  _ist_pin=$(awk '$1 == "display_name" { print $2; exit }' "$info_ids")
+  if [ -z "$_in" ] || [ -z "$_iv" ]; then
+    ok=0
+    why libretro-info 'the frame case printed no -- libretro-system-info line, so the built artifact never answered its own name and version'
+  elif [ -z "$_ist_pin" ]; then
+    ok=0
+    why libretro-info 'data/expected/libretro-info.ids carries no display_name row, so the artifact name would be compared to nothing'
+  elif [ "$_ist_mod" != "$_ist_info" ]; then
+    ok=0
+    why libretro-info "the .info stem '$_ist_info' does not equal the module's own OUTPUT_NAME '$_ist_mod' (C7)"
+  elif [ "$_in" != "$_ist_pin" ]; then
+    ok=0
+    why libretro-info "the module answers library_name '$_in' and the pin's display_name cell is '$_ist_pin'"
+  elif check_info "$info_file" "$info_ids" "$_iv"; then
+    _ipass=$(awk '$1 == "--" && $2 == "libretro-info" && $3 ~ /^keys=[0-9][0-9]*\/[0-9][0-9]*$/ && $4 == "unknown=0" { split($3, kv, "="); print kv[2]; exit }' "$_cif_out")
+    if [ -z "$_ipass" ]; then
+      ok=0; why libretro-info 'the checker exited 0 but printed no pass line, so its acceptance proves nothing'
+    else
+      info_token="# -- libretro-info keys=$_ipass unknown=0"
+    fi
+  else
+    ok=0
+  fi
+fi
+result runner-process.libretro.info
+[ -z "$info_token" ] || printf '%s\n' "$info_token" >> "$tmp/results"
+
 self_control exit-mismatch exit-code \
   check_scenario "$fakes/exit-mismatch.sh" fake-exit guest-assert-mismatch 10 guest-fail -
 self_control no-report-end report-end \
