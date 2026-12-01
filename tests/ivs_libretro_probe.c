@@ -13,10 +13,12 @@
  * are the content envelope's and land in Phase 32 (31-CONTEXT.md's appended boundary resolution).
  *
  * Usage: ivs_libretro_probe <module> <system dir> <cart path>
- * Output: exactly one line `-- libretro-frame frames=<n> audio=<n> api=<n>`. Exit 0 only when api is 1
- * and at least ONE VIDEO FRAME was delivered BEFORE anything is compared: a run that delivered nothing
- * cannot pass on a comparison of nothing. A missing argument or a module that will not load is a finding
- * (exit 1 with a `-- FAIL` line), never a skip.
+ * Output: `-- libretro-levels grom=<n|-> refuse=<n|->` (the levels the module handed this frontend), then
+ * one line `-- libretro-frame frames=<n> audio=<n> api=<n> reload=<n>`, plus one `LOG:` line per log line the
+ * module wrote. Exit 0 only when api is 1, TWO video frames were delivered (one run each side of a refused
+ * second load), and that second load returned 0 - a run that delivered nothing, or a refused load that
+ * silently killed the loaded game, cannot pass on a comparison of nothing. A missing argument or a module
+ * that will not load is a finding (exit 1 with a `-- FAIL` line), never a skip.
  */
 #include <dlfcn.h>
 #include <stdarg.h>
@@ -210,6 +212,7 @@ int main(int argc, char **argv)
   probe_api api;
   ivs_retro_game_info game;
   unsigned version;
+  int reload;
 
   if (argc != 4) {
     printf("usage: ivs_libretro_probe <module> <system dir> <cart path>\n");
@@ -275,16 +278,30 @@ int main(int argc, char **argv)
     return 1;
   }
   api.run();
+  /* Phase 31 review CR-03: a SECOND load while a game is loaded must refuse and must leave the first game
+   * alive. The second run below is the liveness half: a module that cleared `loaded` on the refused load
+   * delivers no second frame, so `reload=0` alone would pass on the broken artifact and `frames >= 2` is
+   * what refuses it. */
+  reload = api.load_game(&game);
+  api.run();
   api.unload_game();
   api.deinit();
   (void)dlclose(handle);
 
   /* ONE line, printed from the counters, and the verdict is computed from the same numbers a reader sees. */
   print_levels();
-  printf("-- libretro-frame frames=%u audio=%u api=%u\n", counts.frames, counts.audio_frames, version);
-  if (version != IVS_RETRO_API_VERSION || counts.frames < 1u) {
-    printf("-- FAIL libretro-frame-empty: frames=%u api=%u (a run that delivered nothing cannot pass)\n",
+  printf("-- libretro-frame frames=%u audio=%u api=%u reload=%d\n", counts.frames, counts.audio_frames, version,
+         reload);
+  if (version != IVS_RETRO_API_VERSION || counts.frames < 2u) {
+    printf("-- FAIL libretro-frame-empty: frames=%u api=%u (two runs must deliver two frames: a run that\n"
+           "delivered nothing, or a refused second load that killed the first game, cannot pass)\n",
            counts.frames, version);
+    return 1;
+  }
+  if (reload != 0) {
+    printf("-- FAIL libretro-frame-reload: a second retro_load_game returned %d, so a loaded game was accepted\n"
+           "again instead of being refused by name\n",
+           reload);
     return 1;
   }
   if (!counts.named_grom) {

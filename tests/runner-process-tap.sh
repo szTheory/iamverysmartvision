@@ -3320,9 +3320,10 @@ else
       ok=0
       why libretro-frame "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_fl" | head -n 1)"
     else
-      _frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
-      _audio=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=\([0-9][0-9]*\) api=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
-      _api=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=\([0-9][0-9]*\)$/\1/p' "$_fl" | head -n 1)
+      _frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=[0-9][0-9]* reload=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _audio=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=\([0-9][0-9]*\) api=[0-9][0-9]* reload=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _api=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=\([0-9][0-9]*\) reload=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _reload=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=[0-9][0-9]* reload=\([0-9][0-9]*\)$/\1/p' "$_fl" | head -n 1)
       # The level the substitution ACTUALLY arrived at, compared against the committed numbering (CR-02). Two
       # readers: data/expected/libretro-log-levels.ids and the module's own callback in this process.
       _grom=$(sed -n 's/^-- libretro-levels grom=\([-0-9][0-9]*\) refuse=[-0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
@@ -3331,14 +3332,16 @@ else
         ok=0; why libretro-frame 'the probe printed no -- libretro-frame line, so nothing was counted'
       elif [ "$_api" != "1" ]; then
         ok=0; why libretro-frame "api=$_api: the module does not report the API version the declaration pins"
-      elif [ "$_frames" -lt 1 ]; then
-        ok=0; why libretro-frame "frames=$_frames: the module loaded and delivered no video frame, so no later comparison can mean anything"
+      elif [ "$_frames" -lt 2 ]; then
+        ok=0; why libretro-frame "frames=$_frames: two runs must deliver two frames, so a refused second load that killed the loaded game (CR-03) or a run that delivered nothing cannot pass"
       elif [ "$_audio" -lt 1 ]; then
         ok=0; why libretro-frame "audio=$_audio: not one audio frame reached the frontend"
       elif [ -z "$_warn" ]; then
         ok=0; why libretro-frame 'data/expected/libretro-log-levels.ids carries no warn row, so the substitution level would be compared to nothing'
       elif [ "$_grom" != "$_warn" ]; then
         ok=0; why libretro-frame "the grom.bin substitution arrived at level '$_grom' and the committed numbering puts warn at $_warn"
+      elif [ "$_reload" != "0" ]; then
+        ok=0; why libretro-frame "a second retro_load_game returned '$_reload' while a game was loaded: a refusal leaves the machine as it was (CR-03)"
       else
         frame_token="# -- libretro-frame frames=$_frames audio=$_audio api=$_api"
       fi

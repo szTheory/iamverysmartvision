@@ -286,7 +286,8 @@ IVS_API void retro_cheat_set(unsigned index, unsigned char enabled, const char *
 /* Loads the content the frontend names: the cartridge at game->path, `exec.bin` from the system
  * directory the frontend named, and `grom.bin` when it is there (a 2048-byte zero GROM made in memory
  * and LOGGED BY NAME when it is not). Returns 1 on success and 0 on a named refusal, with the machine
- * left exactly as it was. */
+ * left exactly as it was - including a second load while a game is loaded, which is refused by name and
+ * changes nothing (Phase 31 review CR-03). */
 IVS_API int retro_load_game(const ivs_retro_game_info *game);
 
 /* Refused by name: this project has one content format and no special game types. */
