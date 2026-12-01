@@ -1,0 +1,10 @@
+{
+  "id": "libretro-core-info",
+  "item": "the frontend core information file",
+  "disposition": "cleared",
+  "basis": "D-78",
+  "source": "SRC-libretro-api-docs",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "The file this row governs is authored by this project and carries only facts this tree can print from its own build output: its own name, its own declared extensions, and the firmware it expects the frontend to place. Nothing is taken, so `taken` is `nothing`, and no spelling is refused. The source is the same reading the `libretro-abi` row cites, SRC-libretro-api-docs: the Libretro Docs core development page is where the field names of this file are described, and a `cleared` row must name a source that resolves in data/sources.json (rights-source-missing), so `null` here would be a row the checker refuses rather than a row that grants nothing. The token list is deliberately empty as a RECORDED answer and not as a missing one: the field names this row would otherwise refuse are governed by the `libretro-abi` row, which is cleared, and a non-empty list here would make one row refuse what another clears (the `core-info-strings` row states the same rule for the same reason). The row lands BEFORE the artifact it governs, because a rights row committed after the bytes it governs is the inversion GUARDRAILS W12.1 exists to prevent; the artifact itself, its key pin and its parse-and-compare case are Phase 32's (A13, R13, W26), and this row is the only thing Phase 31 owes them. A `cleared` disposition is a decision about naming and shipping, not a finding about behaviour: it says the file may be named, never that anything in it is true."
+}
