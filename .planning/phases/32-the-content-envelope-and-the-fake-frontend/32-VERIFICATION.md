@@ -276,3 +276,32 @@ assumes. That is what tier `none` means, and it is the whole of what this phase 
 
 _Verified: 2026-12-01T19:53:50Z_
 _Verifier: Claude (gsd-verifier)_
+
+---
+
+## Appended 2026-12-01, after the code review and its fixes (an append, not an edit of the table above)
+
+This report's 21/21 was measured at `f47dfce2`. The phase's code review then found **2 Critical and 5
+Warning** defects that the gate and the harness could not see, and all seven were fixed in their own
+commits with their own near-misses (`32-REVIEW-FIX.md`). The two Criticals were both in the refusal
+comparison: `reason=IVS_REASON_<n>` was printed and never read, so `wrong-signature` could pass while the
+core reported `IVS_REASON_TRUNCATED`; and the text check was a substring match, so `absent` passed while
+reporting a read error — the exact distinction the typed reader was introduced to make. The fixes moved
+the pin to five fields and the comparator to a three-argument form, which is why the tokens read
+`libretro-refusals-judge limbs=6 … reason=2` and `libretro-state … input=1` after them.
+
+**The gate was re-run at the fixing commit `347253d1` and is green in all three environments**: `sh` and
+`dash` byte-identical at `steps=38/38 controls=420/420 gates=173 lines=504 tests-expected=5160
+tests-executed=5154 tests-missing=0 docs=69 rights-pinned=5/5 prefix-files=11 binaries-listed=0
+handoffs=9 claims=29 provisional=28`, and `sh tools/gate-linux.sh` → `gate-linux: exit 0` with the four
+allowed host tokens differing. The counts this report tabulates did not move; the fixes changed
+comparisons, not pins.
+
+**One finding the gate caught in this report itself, recorded because it is instructive:** the forward
+obligation list quoted the stray worktree's absolute path, which the `hygiene` step refuses by name (a
+scratch path in a record is a hygiene finding). The path is no longer quoted and the worktree is removed.
+`hygiene.sh --tree` and the gate's own `hygiene-history` limb are both green at `347253d1`, and
+`hygiene.sh --history --since e7db698000b88545969e7f509ba2588fd7478534` reads `commits=73`, `new=0`.
+
+**The status above stands: `passed`, 21/21.** The review's seven findings are closed and the phase's
+evidence is stronger for them, not weaker.
