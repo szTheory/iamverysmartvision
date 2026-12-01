@@ -749,6 +749,12 @@ target_include_directories(ivs_host_harness PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}
   "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 target_link_libraries(ivs_host_harness PRIVATE ivs_warnings ivs_san ${CMAKE_DL_LIBS})
 
+# The one-frame probe (plan 31-01, FE-01, W24): dlopen the build-only MODULE ivs_retro_libretro, resolve
+# the 25 names data/expected/libretro-symbols.ids pins, and run one frame through the module's OWN entry
+# points. It links ivs_warnings, ivs_san and ${CMAKE_DL_LIBS} and NOT ivs_core, exactly as
+# ivs_host_harness does, so everything it knows about the machine arrives through the module. It is not a
+# ctest test of its own: the runner-process suite drives it, so the test inventory does not move here.
+
 # Suite runner-process (D-20, D-21, D-23, plan 04-20): the real ivs-run of this preset on every
 # scenario of data/expected/runner-scenarios.ids, judged by exit code and report text; the images
 # are this preset's build-tree outputs (IVS_IMAGES_DIR). Reports go to
@@ -766,3 +772,8 @@ add_test(NAME runner-process
           "$<TARGET_FILE:ivs_flatwrap>" "$<TARGET_FILE:ivs_retro_shim>" "$<TARGET_FILE:ivs_host_harness>"
           "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
+
+add_executable(ivs_libretro_probe ivs_libretro_probe.c)
+target_include_directories(ivs_libretro_probe PRIVATE
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro")
+target_link_libraries(ivs_libretro_probe PRIVATE ivs_warnings ivs_san ${CMAKE_DL_LIBS})

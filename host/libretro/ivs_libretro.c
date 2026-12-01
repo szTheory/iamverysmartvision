@@ -1,0 +1,1047 @@
+/* SPDX-License-Identifier: MIT */
+/* The conforming core (plan 31-01, FE-01, W24, I17, R9, R17): the 25 entries of
+ * host/libretro/ivs_libretro.h over the UNCHANGED static core. The module is a build target over the
+ * same ivs_core / ivs_refpcm objects the runner links; the core gains no callback, no sink and no
+ * option bag (R9). The surface is libretro-shaped and never compatible; nothing was vendored.
+ *
+ * Six rules this file exists to keep:
+ *   - the content path is the ONLY file the frontend names that this module opens, plus `exec.bin` and
+ *     `grom.bin` inside the system directory the frontend named through the environment channel. There
+ *     is no directory walk and no second content route (data/expected/libretro-imports.ids is the whole
+ *     filesystem surface: fopen, fread, fclose).
+ *   - the content read is BOUNDED: one byte above the container maximum, so an oversized or streaming
+ *     source cannot exhaust memory and an over-cap read is a named refusal rather than a truncation.
+ *     This is why the content path does NOT stat before open: W21/W25's stat-before-open is the
+ *     SYSTEM-DIRECTORY reader's rule and lands with that reader in Phase 32, and a $INODE64-mangled
+ *     Darwin `stat` would put two platform spellings in one pin for a limb this phase does not own. The
+ *     bound on the read is what replaces it here, and the suite's watchdog judges a blocking open as
+ *     `hung` - a failure, never a pass.
+ *   - an absent `grom.bin` is substituted by a 2048-byte zero GROM MADE IN MEMORY and logged BY NAME on
+ *     the frontend's log channel. It is never silent: a substitution nobody can see is a default.
+ *   - no palette of its own: the index -> XRGB conversion goes through ivs_frameppm_palette from
+ *     runner/frame_export.c, compiled into this object, so the tree has one palette and one converter.
+ *   - no second PCM converter: the delivered level stream is fed to tools/pcm/ivs_refpcm.c.
+ *   - no hand-written input table: the binding table is GENERATED at build time from
+ *     data/expected/libretro-input.ids, so the table the artifact uses and the table the case checks are
+ *     the same bytes (I17). This file has one reader of it and no second copy.
+ * The four environment commands it issues are the only four: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
+ * GET_LOG_INTERFACE and GET_CAN_DUPE. Everything else on that channel is left alone.
+ */
+#include "libretro/ivs_libretro.h"
+
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "frame_export.h"
+#include "ivs/ivs.h"
+#include "ivs_refpcm.h"
+
+/* The one registered profile this module drives (data/profiles/intv-2609-ntsc-family-p1.json). */
+#define IVS_LIBRETRO_PROFILE "intv-2609-ntsc-family-p1"
+/* The rate the reference converter runs at, and the rate av_info declares: this module converts, so this
+ * is the converter's output rate and never the core's native level rate (223721.5625 Hz). */
+#define IVS_LIBRETRO_SAMPLE_RATE IVS_REFPCM_RATE_48000
+/* The largest instance storage this module will allocate; the profile needs far less. */
+#define IVS_LIBRETRO_STORAGE_MAX ((size_t)1u << 20)
+/* Bytes of one XRGB pixel this module delivers. */
+#define IVS_LIBRETRO_PIXEL_BYTES 4u
+/* Bytes of one delivered level sample (level_A, level_B, level_C, 0). */
+#define IVS_LIBRETRO_LEVEL_BYTES 4u
+/* The core's exact system-image sizes (core/include/ivs/ivs_machine.h): EXEC 8192 bytes, GROM 2048
+ * bytes, and the largest cartridge container the profile accepts. Each read is capped ONE BYTE above the
+ * size so the core's own IMAGE_SHORT / IMAGE_LONG / TOO_LARGE refusal sees the true length. */
+#define IVS_LIBRETRO_EXEC_BYTES 8192u
+#define IVS_LIBRETRO_GROM_BYTES 2048u
+#define IVS_LIBRETRO_CART_MAX_BYTES 131256u
+/* The longest system-directory path this module will join a firmware name onto. A longer one is a named
+ * refusal, never a truncation. */
+#define IVS_LIBRETRO_PATH_MAX 4096u
+/* The pending input events held between frames. One event is produced per frame at most, and every run
+ * applies the first, so the cap is a guard against a core that stops consuming rather than a schedule. */
+#define IVS_LIBRETRO_EVENTS_MAX 8u
+/* The slots one frame needs. IVS_RUN_F_STOP_ON_FRAME completes at most one frame, so the video capacity is
+ * one slot plus the profile's slack and the audio and log capacities are two (the effective delta may be
+ * a whole frame, and floor(D / F) + 1 is the documented formula). */
+#define IVS_LIBRETRO_SLOTS 2u
+/* The disc's dead zone, in the frontend's signed 16-bit axis units: below it a direction is not pressed. */
+#define IVS_LIBRETRO_DISC_THRESHOLD 8192
+/* The four ratio classes of the 16 disc directions. A direction is the sign of the two axes plus the class
+ * its angle falls in; the boundaries are the rationals 1/5, 2/3, 3/2 and 5, which are within 0.07 degrees
+ * of the exact 22.5-degree sector boundaries (atan 1/5 = 11.31, atan 2/3 = 33.69, atan 3/2 = 56.31,
+ * atan 5 = 78.69) and need no floating point. */
+#define IVS_LIBRETRO_DISC_AXIS 0
+#define IVS_LIBRETRO_DISC_SHALLOW 1
+#define IVS_LIBRETRO_DISC_DIAG 2
+#define IVS_LIBRETRO_DISC_STEEP 3
+/* The two binding kinds the generated table carries. */
+#define IVS_LIBRETRO_BIND_JOYPAD 0
+#define IVS_LIBRETRO_BIND_ANALOG 1
+
+/* One generated binding: one Intellivision control bit, and where on the frontend's side it is read from.
+ * A joypad binding reads a button; an analog binding reads the direction predicate (sign_x, sign_y,
+ * class) against the left axis pair. The generated file names every field, so a row cannot be reordered
+ * without changing this struct too. */
+typedef struct ivs_libretro_binding {
+  uint32_t bit;   /* IVS_CTRL_* of the control this binding carries */
+  int kind;       /* IVS_LIBRETRO_BIND_* */
+  unsigned port;  /* the frontend controller port the input is read from */
+  unsigned index; /* the analog index (IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT), unused by a joypad binding */
+  int id;         /* the joypad button id, unused by an analog binding */
+  int sign_x;     /* analog: the sign of the horizontal axis, 0 for the vertical axis */
+  int sign_y;     /* analog: the sign of the vertical axis, 0 for the horizontal axis */
+  int cls;        /* analog: IVS_LIBRETRO_DISC_* */
+} ivs_libretro_binding;
+
+/* The binding table. Plan 31-01 Task 1 lands it here so the object builds; plan 31-01 Task 3 moves the
+ * source of truth to data/expected/libretro-input.ids and GENERATES this initializer from it at build
+ * time, so the table the artifact uses and the table the case checks are the same bytes (I17). */
+static const ivs_libretro_binding ivs_bindings[] = {
+  /* The twelve keypad keys, in the bit order of data/expected/input-bits.ids. */
+  { IVS_CTRL_KEY_1, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_B, 0, 0, 0 },
+  { IVS_CTRL_KEY_2, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_Y, 0, 0, 0 },
+  { IVS_CTRL_KEY_3, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_A, 0, 0, 0 },
+  { IVS_CTRL_KEY_4, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_X, 0, 0, 0 },
+  { IVS_CTRL_KEY_5, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_L, 0, 0, 0 },
+  { IVS_CTRL_KEY_6, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_R, 0, 0, 0 },
+  { IVS_CTRL_KEY_7, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_L2, 0, 0, 0 },
+  { IVS_CTRL_KEY_8, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_R2, 0, 0, 0 },
+  { IVS_CTRL_KEY_9, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_L3, 0, 0, 0 },
+  { IVS_CTRL_KEY_CLEAR, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_SELECT, 0, 0, 0 },
+  { IVS_CTRL_KEY_0, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_R3, 0, 0, 0 },
+  { IVS_CTRL_KEY_ENTER, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_START, 0, 0, 0 },
+  /* The sixteen disc directions: the sign of the two axes plus the ratio class of the angle. */
+  { IVS_CTRL_DISC_N, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 0, 1, IVS_LIBRETRO_DISC_AXIS },
+  { IVS_CTRL_DISC_NNE, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 1, 1, IVS_LIBRETRO_DISC_STEEP },
+  { IVS_CTRL_DISC_NE, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 1, 1, IVS_LIBRETRO_DISC_DIAG },
+  { IVS_CTRL_DISC_ENE, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 1, 1, IVS_LIBRETRO_DISC_SHALLOW },
+  { IVS_CTRL_DISC_E, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 1, 0, IVS_LIBRETRO_DISC_AXIS },
+  { IVS_CTRL_DISC_ESE, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 1, -1, IVS_LIBRETRO_DISC_SHALLOW },
+  { IVS_CTRL_DISC_SE, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 1, -1, IVS_LIBRETRO_DISC_DIAG },
+  { IVS_CTRL_DISC_SSE, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 1, -1, IVS_LIBRETRO_DISC_STEEP },
+  { IVS_CTRL_DISC_S, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, 0, -1, IVS_LIBRETRO_DISC_AXIS },
+  { IVS_CTRL_DISC_SSW, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, -1, -1, IVS_LIBRETRO_DISC_STEEP },
+  { IVS_CTRL_DISC_SW, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, -1, -1, IVS_LIBRETRO_DISC_DIAG },
+  { IVS_CTRL_DISC_WSW, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, -1, -1, IVS_LIBRETRO_DISC_SHALLOW },
+  { IVS_CTRL_DISC_W, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, -1, 0, IVS_LIBRETRO_DISC_AXIS },
+  { IVS_CTRL_DISC_WNW, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, -1, 1, IVS_LIBRETRO_DISC_SHALLOW },
+  { IVS_CTRL_DISC_NW, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, -1, 1, IVS_LIBRETRO_DISC_DIAG },
+  { IVS_CTRL_DISC_NNW, IVS_LIBRETRO_BIND_ANALOG, 0u, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, 0, -1, 1, IVS_LIBRETRO_DISC_STEEP },
+  /* The three side buttons. SIDE_TOP is the two top side buttons as ONE code (C15). */
+  { IVS_CTRL_SIDE_TOP, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_UP, 0, 0, 0 },
+  { IVS_CTRL_SIDE_LOWER_LEFT, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_LEFT, 0, 0, 0 },
+  { IVS_CTRL_SIDE_LOWER_RIGHT, IVS_LIBRETRO_BIND_JOYPAD, 0u, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_RIGHT, 0, 0, 0 },
+};
+
+static const size_t ivs_binding_count = sizeof ivs_bindings / sizeof ivs_bindings[0];
+
+typedef struct ivs_libretro_state {
+  ivs_machine *machine;
+  void *raw_storage; /* the malloc'd block; storage is an aligned address inside it */
+  void *storage;     /* the aligned instance bytes handed to ivs_machine_create */
+  size_t storage_bytes;
+  ivs_retro_environment_t env;
+  ivs_retro_video_refresh_t video;
+  ivs_retro_audio_sample_t audio;
+  ivs_retro_audio_sample_batch_t audio_batch;
+  ivs_retro_input_poll_t poll;
+  ivs_retro_input_state_t state;
+  ivs_retro_log_printf_t log;
+  int have_pixel_format;
+  int can_dupe;
+  int loaded;
+  uint32_t words[IVS_INPUT_CONTROLLER_WORDS];
+  ivs_input_event sched[IVS_LIBRETRO_EVENTS_MAX];
+  uint32_t sched_n;
+  uint32_t consumed;
+  uint8_t *video_buf;
+  uint64_t video_cap;
+  uint8_t *audio_buf;
+  uint64_t audio_cap;
+  uint8_t *logbuf;
+  uint64_t log_cap;
+  uint32_t *xrgb;
+  size_t xrgb_cap;
+  int16_t *pcm;
+  size_t pcm_cap;
+  int16_t *stereo;
+  size_t stereo_cap;
+  ivs_refpcm_state rp;
+  int rp_ready;
+  ivs_info info;
+  int have_info;
+} ivs_libretro_state;
+
+static ivs_libretro_state libretro;
+
+/* ---- Small helpers ------------------------------------------------------------------ */
+
+/* Writes one line on the frontend's log channel when it installed one, and does nothing when it did not.
+ * A refusal is still a refusal: the channel is how it is named, not whether it happened. */
+static void lr_log(int level, const char *what, const char *detail)
+{
+  if (libretro.log == NULL) {
+    return;
+  }
+  libretro.log(level, "ivs: %s: %s", what, detail == NULL ? "" : detail);
+}
+
+/* Grows *buf to at least need bytes. 1 on success, 0 when the request cannot be represented or the
+ * allocator refused; never a truncation. */
+static int lr_reserve(uint8_t **buf, uint64_t *cap, uint64_t need)
+{
+  size_t n;
+  uint8_t *p;
+  if (need <= *cap) {
+    return 1;
+  }
+  n = (size_t)need;
+  if ((uint64_t)n != need) {
+    return 0;
+  }
+  p = (uint8_t *)realloc(*buf, n);
+  if (p == NULL) {
+    return 0;
+  }
+  *buf = p;
+  *cap = need;
+  return 1;
+}
+
+static int lr_reserve_pixels(uint32_t **buf, size_t *cap, size_t need)
+{
+  uint32_t *p;
+  if (need <= *cap) {
+    return 1;
+  }
+  if (need > SIZE_MAX / sizeof *p) {
+    return 0;
+  }
+  p = (uint32_t *)realloc(*buf, need * sizeof *p);
+  if (p == NULL) {
+    return 0;
+  }
+  *buf = p;
+  *cap = need;
+  return 1;
+}
+
+static int lr_reserve_pcm(int16_t **buf, size_t *cap, size_t need)
+{
+  int16_t *p;
+  if (need <= *cap) {
+    return 1;
+  }
+  if (need > SIZE_MAX / sizeof *p) {
+    return 0;
+  }
+  p = (int16_t *)realloc(*buf, need * sizeof *p);
+  if (p == NULL) {
+    return 0;
+  }
+  *buf = p;
+  *cap = need;
+  return 1;
+}
+
+/* Reads the instance information into libretro.info. 1 on success. */
+static int lr_read_info(void)
+{
+  if (libretro.machine == NULL) {
+    return 0;
+  }
+  memset(&libretro.info, 0, sizeof libretro.info);
+  libretro.info.struct_size = (uint32_t)sizeof libretro.info;
+  if (ivs_machine_info(libretro.machine, &libretro.info) != IVS_OK) {
+    libretro.have_info = 0;
+    return 0;
+  }
+  libretro.have_info = 1;
+  return 1;
+}
+
+/* Destroys the machine and frees the instance storage; the output buffers stay, because a second
+ * retro_init reuses them. */
+static void lr_teardown_machine(void)
+{
+  if (libretro.machine != NULL) {
+    (void)ivs_machine_destroy(libretro.machine);
+    libretro.machine = NULL;
+  }
+  free(libretro.raw_storage);
+  libretro.raw_storage = NULL;
+  libretro.storage = NULL;
+  libretro.storage_bytes = 0u;
+  libretro.loaded = 0;
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  libretro.rp_ready = 0;
+  libretro.have_info = 0;
+  memset(libretro.words, 0, sizeof libretro.words);
+}
+
+/* Reads a whole file into a buffer capped at cap bytes plus one, so the caller can tell "at most cap"
+ * from "longer than cap". Returns 1 and sets *len on success; 0 on an open or read error or on an
+ * allocation failure, and *too_long is set when the file is longer than cap. */
+static int lr_read_file(const char *path, uint8_t *buf, size_t cap, size_t *len, int *too_long)
+{
+  FILE *f;
+  size_t n;
+  *len = 0u;
+  *too_long = 0;
+  f = fopen(path, "rb");
+  if (f == NULL) {
+    return 0;
+  }
+  n = fread(buf, 1u, cap + 1u, f);
+  if (ferror(f) != 0) {
+    (void)fclose(f);
+    return 0;
+  }
+  if (n > cap) {
+    *too_long = 1;
+    n = cap + 1u;
+  }
+  (void)fclose(f);
+  *len = n;
+  return 1;
+}
+
+/* The 16-direction disc predicate: which IVS_CTRL_DISC_* bits the frontend's left axis pair names. The
+ * signs pick the quadrant and the ratio class picks the sector; the class boundaries are stated above. */
+static uint32_t lr_disc_word(int x, int y)
+{
+  int ax = x < 0 ? -x : x;
+  int ay = y < 0 ? -y : y;
+  int sx = (x > 0) - (x < 0);
+  int sy = (y > 0) - (y < 0);
+  int cls;
+  uint32_t bit = 0u;
+  size_t i;
+
+  if (ax < IVS_LIBRETRO_DISC_THRESHOLD && ay < IVS_LIBRETRO_DISC_THRESHOLD) {
+    return 0u;
+  }
+  if (5 * ay < ax) {
+    cls = IVS_LIBRETRO_DISC_AXIS; /* the horizontal axis */
+  } else if (3 * ay < 2 * ax) {
+    cls = IVS_LIBRETRO_DISC_SHALLOW;
+  } else if (2 * ay < 3 * ax) {
+    cls = IVS_LIBRETRO_DISC_DIAG;
+  } else if (ay < 5 * ax) {
+    cls = IVS_LIBRETRO_DISC_STEEP;
+  } else {
+    cls = IVS_LIBRETRO_DISC_AXIS; /* the vertical axis */
+  }
+  for (i = 0u; i < ivs_binding_count; i++) {
+    const ivs_libretro_binding *b = &ivs_bindings[i];
+    if (b->kind != IVS_LIBRETRO_BIND_ANALOG || b->cls != cls) {
+      continue;
+    }
+    if (b->cls == IVS_LIBRETRO_DISC_AXIS) {
+      /* An axis direction is named by the one axis that is nonzero: the vertical axis by sign_y, the
+       * horizontal one by sign_x. The other sign is irrelevant once the ratio class is AXIS. */
+      if (b->sign_y != 0 && sy == b->sign_y) {
+        bit |= b->bit;
+      } else if (b->sign_x != 0 && sx == b->sign_x) {
+        bit |= b->bit;
+      }
+      continue;
+    }
+    if (sx == b->sign_x && sy == b->sign_y) {
+      bit |= b->bit;
+    }
+  }
+  return bit;
+}
+
+/* Samples every binding once and appends an event when the words changed. The poll callback is the
+ * frontend's "now read your inputs" signal; the state callback answers each button and axis. */
+static void lr_sample_input(void)
+{
+  uint32_t words[IVS_INPUT_CONTROLLER_WORDS];
+  uint32_t disc = 0u;
+  size_t i;
+  int changed = 0;
+
+  memset(words, 0, sizeof words);
+  if (libretro.poll != NULL) {
+    libretro.poll();
+  }
+  if (libretro.state != NULL) {
+    disc = lr_disc_word((int)libretro.state(0u, IVS_RETRO_DEVICE_ANALOG,
+                                           IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, IVS_RETRO_DEVICE_ID_ANALOG_X),
+                        (int)libretro.state(0u, IVS_RETRO_DEVICE_ANALOG,
+                                           IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, IVS_RETRO_DEVICE_ID_ANALOG_Y));
+    for (i = 0u; i < ivs_binding_count; i++) {
+      const ivs_libretro_binding *b = &ivs_bindings[i];
+      if (b->port >= IVS_INPUT_CONTROLLER_WORDS) {
+        continue;
+      }
+      if (b->kind == IVS_LIBRETRO_BIND_JOYPAD) {
+        if (libretro.state(b->port, IVS_RETRO_DEVICE_JOYPAD, 0u, (unsigned)b->id) != 0) {
+          words[b->port] |= b->bit;
+        }
+      } else if ((disc & b->bit) != 0u) {
+        words[b->port] |= b->bit;
+      }
+    }
+  }
+  for (i = 0u; i < IVS_INPUT_CONTROLLER_WORDS; i++) {
+    if (words[i] != libretro.words[i]) {
+      changed = 1;
+    }
+  }
+  if (!changed) {
+    return;
+  }
+  memcpy(libretro.words, words, sizeof words);
+  if (libretro.sched_n >= IVS_LIBRETRO_EVENTS_MAX) {
+    /* A core that stopped consuming is a finding, never a truncated schedule: the event is dropped only
+     * because the run that follows refuses when the schedule is full. */
+    return;
+  }
+  memset(&libretro.sched[libretro.sched_n], 0, sizeof libretro.sched[0]);
+  libretro.sched[libretro.sched_n].at_tick = libretro.info.time_ticks;
+  memcpy(libretro.sched[libretro.sched_n].controller, words, sizeof words);
+  libretro.sched_n++;
+}
+
+/* Delivers the completed frame slots at the declared pitch, one video_refresh per frame. 1 on success,
+ * 0 on a slot that is not a palette index (a core change, never something to render anyway). */
+static int lr_deliver_video(uint64_t bytes)
+{
+  uint64_t frames;
+  uint64_t i;
+  unsigned w = (unsigned)libretro.info.video_width;
+  unsigned h = (unsigned)libretro.info.video_height;
+  size_t npix;
+  size_t stride;
+
+  if (bytes == 0u) {
+    return 1;
+  }
+  if (libretro.info.video_slot_bytes == 0u || w == 0u || h == 0u) {
+    return 0;
+  }
+  frames = bytes / libretro.info.video_slot_bytes;
+  if (frames == 0u) {
+    return 1;
+  }
+  npix = (size_t)w * (size_t)h;
+  if (!lr_reserve_pixels(&libretro.xrgb, &libretro.xrgb_cap, npix)) {
+    return 0;
+  }
+  stride = (size_t)w;
+  for (i = 0u; i < frames; i++) {
+    const uint8_t *slot = libretro.video_buf + (size_t)(i * libretro.info.video_slot_bytes);
+    const uint8_t *plane = slot + IVS_FRAME_HEADER_BYTES;
+    size_t k;
+    for (k = 0u; k < npix; k++) {
+      uint8_t rgb[3];
+      uint32_t entry = plane[k] == IVS_PIXEL_BLANK ? IVS_FRAMEPPM_PALETTE_ENTRIES - 1u : (uint32_t)plane[k];
+      if (ivs_frameppm_palette(entry, rgb) != 1) {
+        return 0;
+      }
+      libretro.xrgb[k] = ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | (uint32_t)rgb[2];
+    }
+    if (libretro.video != NULL) {
+      libretro.video(libretro.xrgb, w, h, stride * IVS_LIBRETRO_PIXEL_BYTES);
+    }
+  }
+  return 1;
+}
+
+/* Delivers the level samples this call wrote through the one reference converter, duplicated to the
+ * interface's interleaved stereo frames. 1 on success. */
+static int lr_deliver_audio(uint64_t bytes)
+{
+  size_t nsamples;
+  size_t bound;
+  size_t produced = 0u;
+  size_t i;
+
+  if (bytes == 0u || !libretro.rp_ready) {
+    return 1;
+  }
+  nsamples = (size_t)(bytes / IVS_LIBRETRO_LEVEL_BYTES);
+  if (nsamples == 0u) {
+    return 1;
+  }
+  bound = ivs_refpcm_out_bound(&libretro.rp, nsamples);
+  if (bound == SIZE_MAX || !lr_reserve_pcm(&libretro.pcm, &libretro.pcm_cap, bound)) {
+    return 0;
+  }
+  if (ivs_refpcm_feed(&libretro.rp, libretro.audio_buf, nsamples, libretro.pcm, bound, &produced) != IVS_REFPCM_OK) {
+    return 0;
+  }
+  if (produced == 0u) {
+    return 1;
+  }
+  if (libretro.audio_batch != NULL) {
+    if (produced > SIZE_MAX / 2u || !lr_reserve_pcm(&libretro.stereo, &libretro.stereo_cap, produced * 2u)) {
+      return 0;
+    }
+    for (i = 0u; i < produced; i++) {
+      libretro.stereo[2u * i] = libretro.pcm[i];
+      libretro.stereo[2u * i + 1u] = libretro.pcm[i];
+    }
+    if (libretro.audio_batch(libretro.stereo, produced) != produced) {
+      return 0;
+    }
+    return 1;
+  }
+  if (libretro.audio != NULL) {
+    for (i = 0u; i < produced; i++) {
+      libretro.audio(libretro.pcm[i], libretro.pcm[i]);
+    }
+  }
+  return 1;
+}
+
+/* ---- The entry points --------------------------------------------------------------- */
+
+IVS_API unsigned retro_api_version(void)
+{
+  return IVS_RETRO_API_VERSION;
+}
+
+IVS_API void retro_init(void)
+{
+  ivs_storage_requirements req;
+  ivs_create_options co;
+  ivs_status st;
+  uintptr_t base;
+  uintptr_t aligned;
+  size_t total;
+  void *raw;
+
+  /* The callbacks are NOT cleared here: the shape lets a frontend install them before it creates the
+   * instance, and a creation that silently dropped them would refuse every run. */
+  lr_teardown_machine();
+
+  memset(&req, 0, sizeof req);
+  req.struct_size = (uint32_t)sizeof req;
+  st = ivs_machine_storage_requirements(IVS_LIBRETRO_PROFILE, &req);
+  if (st != IVS_OK || req.size_bytes == 0u || req.align_bytes == 0u ||
+      req.size_bytes > IVS_LIBRETRO_STORAGE_MAX || (req.align_bytes & (req.align_bytes - 1u)) != 0u) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_init refused", "the profile's storage requirements are unusable");
+    return;
+  }
+  total = (size_t)req.size_bytes + (size_t)req.align_bytes;
+  raw = malloc(total);
+  if (raw == NULL) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_init refused", "no storage for the instance");
+    return;
+  }
+  /* Aligned by hand, exactly as runner/exec.c's ex_create does: the core takes no allocator (D-01). */
+  base = (uintptr_t)raw;
+  aligned = (base + (uintptr_t)(req.align_bytes - 1u)) & ~(uintptr_t)(req.align_bytes - 1u);
+  memset(&co, 0, sizeof co);
+  co.struct_size = (uint32_t)sizeof co;
+  co.profile_id = IVS_LIBRETRO_PROFILE;
+  st = ivs_machine_create(&co, (void *)aligned, (size_t)req.size_bytes, &libretro.machine);
+  if (st != IVS_OK) {
+    libretro.machine = NULL;
+    free(raw);
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_init refused", "ivs_machine_create refused the profile");
+    return;
+  }
+  libretro.raw_storage = raw;
+  libretro.storage = (void *)aligned;
+  libretro.storage_bytes = (size_t)req.size_bytes;
+  (void)lr_read_info();
+}
+
+IVS_API void retro_deinit(void)
+{
+  lr_teardown_machine();
+  free(libretro.video_buf);
+  free(libretro.audio_buf);
+  free(libretro.logbuf);
+  free(libretro.xrgb);
+  free(libretro.pcm);
+  free(libretro.stereo);
+  memset(&libretro, 0, sizeof libretro);
+}
+
+IVS_API void retro_set_environment(ivs_retro_environment_t cb)
+{
+  unsigned char can_dupe = 0u;
+  ivs_retro_log_callback log_cb;
+
+  libretro.env = cb;
+  libretro.have_pixel_format = 0;
+  libretro.log = NULL;
+  if (cb == NULL) {
+    return;
+  }
+  /* Exactly one pixel format is accepted. A frontend that will not take XRGB8888 gets a named refusal
+   * when it loads, never a frame in a format it did not ask for. */
+  {
+    unsigned format = IVS_RETRO_PIXEL_FORMAT_XRGB8888;
+    if (cb(IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &format) != 0) {
+      libretro.have_pixel_format = 1;
+    } else {
+      lr_log(IVS_RETRO_LOG_ERROR, "pixel format refused",
+             "XRGB8888 is the only format this core delivers");
+    }
+  }
+  /* The log writer, so a substitution and a refusal can be named on the frontend's own channel. */
+  memset(&log_cb, 0, sizeof log_cb);
+  log_cb.log = NULL;
+  if (cb(IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &log_cb) != 0 && log_cb.log != NULL) {
+    libretro.log = log_cb.log;
+  }
+  /* A repeated frame may be passed as a NULL pointer only when the frontend says it can dupe. This core
+   * always delivers its own pointer, so the answer is recorded and never used to send a NULL frame. */
+  libretro.can_dupe = 0;
+  if (cb(IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE, &can_dupe) != 0 && can_dupe != 0u) {
+    libretro.can_dupe = 1;
+  }
+}
+
+IVS_API void retro_set_video_refresh(ivs_retro_video_refresh_t cb)
+{
+  libretro.video = cb;
+}
+
+IVS_API void retro_set_audio_sample(ivs_retro_audio_sample_t cb)
+{
+  libretro.audio = cb;
+}
+
+IVS_API void retro_set_audio_sample_batch(ivs_retro_audio_sample_batch_t cb)
+{
+  libretro.audio_batch = cb;
+}
+
+IVS_API void retro_set_input_poll(ivs_retro_input_poll_t cb)
+{
+  libretro.poll = cb;
+}
+
+IVS_API void retro_set_input_state(ivs_retro_input_state_t cb)
+{
+  libretro.state = cb;
+}
+
+IVS_API void retro_get_system_info(ivs_retro_system_info *info)
+{
+  if (info == NULL) {
+    return;
+  }
+  /* The version is the one the BUILD produced: IVS_RETRO_BUILD_VERSION is a compile definition derived
+   * from core/include/ivs/ivs.h's own macros through project(), never a hand-typed string (W10's chain). */
+  info->library_name = "ivs";
+  info->library_version = IVS_RETRO_BUILD_VERSION;
+  info->valid_extensions = "ivsc";
+  info->need_fullpath = (unsigned char)1u;
+  info->block_extract = (unsigned char)0u;
+}
+
+IVS_API void retro_get_system_av_info(ivs_retro_system_av_info *av)
+{
+  double fps = 0.0;
+
+  if (av == NULL) {
+    return;
+  }
+  memset(av, 0, sizeof *av);
+  if (!libretro.have_info) {
+    return;
+  }
+  av->geometry.base_width = (unsigned)libretro.info.video_width;
+  av->geometry.base_height = (unsigned)libretro.info.video_height;
+  av->geometry.max_width = (unsigned)libretro.info.video_width;
+  av->geometry.max_height = (unsigned)libretro.info.video_height;
+  if (libretro.info.video_height != 0u) {
+    av->geometry.aspect_ratio = (float)libretro.info.video_width / (float)libretro.info.video_height;
+  }
+  if (libretro.info.crystal_hz_den != 0u && libretro.info.nominal_frame_ticks != 0u) {
+    fps = (double)libretro.info.crystal_hz_num /
+          ((double)libretro.info.crystal_hz_den * (double)libretro.info.nominal_frame_ticks);
+  }
+  av->timing.fps = fps;
+  av->timing.sample_rate = (double)IVS_LIBRETRO_SAMPLE_RATE;
+}
+
+IVS_API void retro_set_controller_port_device(unsigned port, unsigned device)
+{
+  if (device != IVS_RETRO_DEVICE_JOYPAD) {
+    lr_log(IVS_RETRO_LOG_ERROR, "controller port device refused", "only IVS_RETRO_DEVICE_JOYPAD is accepted");
+    return;
+  }
+  if (port >= IVS_INPUT_CONTROLLER_WORDS) {
+    lr_log(IVS_RETRO_LOG_ERROR, "controller port refused", "the profile has two connected controllers");
+  }
+}
+
+IVS_API void retro_reset(void)
+{
+  if (libretro.machine == NULL || !libretro.loaded) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_reset refused", "no machine is loaded");
+    return;
+  }
+  if (ivs_machine_reset(libretro.machine, IVS_RESET_POWER_ON) != IVS_OK) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_reset refused", "the core refused the power-on reset");
+    return;
+  }
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  libretro.rp_ready = 0;
+  (void)lr_read_info();
+  if (libretro.have_info) {
+    libretro.rp_ready = ivs_refpcm_init(&libretro.rp, libretro.info.crystal_hz_num, libretro.info.crystal_hz_den,
+                                        libretro.info.audio_sample_ticks, IVS_LIBRETRO_SAMPLE_RATE) == IVS_REFPCM_OK;
+  }
+}
+
+IVS_API void retro_run(void)
+{
+  ivs_run_request q;
+  ivs_run_report rep;
+  ivs_status st;
+  uint64_t now;
+  uint64_t slots;
+  uint64_t video_need;
+  uint64_t audio_need;
+  uint64_t log_need;
+
+  if (libretro.machine == NULL || !libretro.loaded) {
+    return;
+  }
+  if (!lr_read_info() || libretro.info.nominal_frame_ticks == 0u) {
+    return;
+  }
+  if (libretro.sched_n >= IVS_LIBRETRO_EVENTS_MAX) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_run refused", "the input schedule is full");
+    return;
+  }
+  now = libretro.info.time_ticks;
+  lr_sample_input();
+  /* The documented capacity formulas (ivs/ivs_run.h), with one frame in flight: IVS_RUN_F_STOP_ON_FRAME
+   * completes at most one frame whatever the target, so the video capacity is one slot plus the profile's
+   * slack and the audio and log capacities are the floor(D / F) + 1 bound with D = one frame. */
+  slots = IVS_LIBRETRO_SLOTS;
+  video_need = (uint64_t)libretro.info.video_bytes_per_frame *
+               ((uint64_t)1u + (uint64_t)libretro.info.video_slack_frames);
+  audio_need = (uint64_t)libretro.info.audio_bytes_per_frame * slots;
+  log_need = (uint64_t)libretro.info.psg_log_record_bytes *
+             (uint64_t)libretro.info.psg_log_records_per_frame * slots;
+  if (!lr_reserve(&libretro.video_buf, &libretro.video_cap, video_need) ||
+      !lr_reserve(&libretro.audio_buf, &libretro.audio_cap, audio_need) ||
+      !lr_reserve(&libretro.logbuf, &libretro.log_cap, log_need)) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_run refused", "no storage for one frame");
+    return;
+  }
+  memset(&q, 0, sizeof q);
+  q.struct_size = (uint32_t)sizeof q;
+  q.flags = IVS_RUN_F_STOP_ON_FRAME;
+  q.target_ticks = now + libretro.info.nominal_frame_ticks;
+  q.video = video_need != 0u ? libretro.video_buf : NULL;
+  q.video_capacity = video_need;
+  q.audio = audio_need != 0u ? libretro.audio_buf : NULL;
+  q.audio_capacity = audio_need;
+  q.psg_log = log_need != 0u ? libretro.logbuf : NULL;
+  q.psg_log_capacity = log_need;
+  q.events = libretro.consumed < libretro.sched_n ? &libretro.sched[libretro.consumed] : NULL;
+  q.event_count = libretro.sched_n - libretro.consumed;
+  memset(&rep, 0, sizeof rep);
+  rep.struct_size = (uint32_t)sizeof rep;
+  st = ivs_machine_run(libretro.machine, &q, &rep);
+  if (st != IVS_OK || rep.stop_reason == IVS_STOP_INTERNAL) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_run refused", ivs_run_stop_name(rep.stop_reason));
+    return;
+  }
+  libretro.consumed += rep.input_consumed;
+  if (libretro.consumed >= libretro.sched_n) {
+    libretro.sched_n = 0u;
+    libretro.consumed = 0u;
+  }
+  if (!lr_deliver_video(rep.video_bytes_written) || !lr_deliver_audio(rep.audio_bytes_written)) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_run refused", "the frame could not be delivered");
+  }
+}
+
+IVS_API size_t retro_serialize_size(void)
+{
+  uint64_t bytes = 0u;
+  if (libretro.machine == NULL || !libretro.loaded) {
+    return 0u;
+  }
+  if (ivs_machine_snapshot_size(libretro.machine, &bytes) != IVS_OK || bytes > SIZE_MAX) {
+    return 0u;
+  }
+  return (size_t)bytes;
+}
+
+IVS_API int retro_serialize(void *data, size_t size)
+{
+  uint64_t need = 0u;
+  uint64_t written = 0u;
+
+  if (libretro.machine == NULL || !libretro.loaded || data == NULL) {
+    return 0;
+  }
+  if (ivs_machine_snapshot_size(libretro.machine, &need) != IVS_OK) {
+    return 0;
+  }
+  if ((uint64_t)size != need) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_serialize refused", "the buffer is not the snapshot's exact length");
+    return 0;
+  }
+  if (ivs_machine_snapshot_save(libretro.machine, (uint8_t *)data, (uint64_t)size, &written) != IVS_OK) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_serialize refused", "the core refused the snapshot");
+    return 0;
+  }
+  return written == need ? 1 : 0;
+}
+
+IVS_API int retro_unserialize(const void *data, size_t size)
+{
+  if (libretro.machine == NULL || !libretro.loaded || data == NULL) {
+    return 0;
+  }
+  if (ivs_machine_snapshot_restore(libretro.machine, (const uint8_t *)data, (uint64_t)size, NULL) != IVS_OK) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_unserialize refused", "the core refused the snapshot");
+    return 0;
+  }
+  (void)lr_read_info();
+  return 1;
+}
+
+IVS_API void retro_cheat_reset(void)
+{
+  lr_log(IVS_RETRO_LOG_ERROR, "retro_cheat_reset refused", "no_cheat_engine: this core has no cheat engine");
+}
+
+IVS_API void retro_cheat_set(unsigned index, unsigned char enabled, const char *code)
+{
+  (void)index;
+  (void)enabled;
+  (void)code;
+  lr_log(IVS_RETRO_LOG_ERROR, "retro_cheat_set refused", "no_cheat_engine: this core has no cheat engine");
+}
+
+/* The rollback of a refused load that got as far as the power-on reset: after the reset the machine is
+ * POWERED, where ivs_machine_unload refuses BAD_STATE, so the undo is a fresh, image-less instance over
+ * the same storage. */
+static void lr_rebuild_machine(void)
+{
+  ivs_create_options co;
+  if (libretro.machine != NULL) {
+    (void)ivs_machine_destroy(libretro.machine);
+    libretro.machine = NULL;
+  }
+  memset(&co, 0, sizeof co);
+  co.struct_size = (uint32_t)sizeof co;
+  co.profile_id = IVS_LIBRETRO_PROFILE;
+  if (libretro.storage != NULL &&
+      ivs_machine_create(&co, libretro.storage, libretro.storage_bytes, &libretro.machine) != IVS_OK) {
+    libretro.machine = NULL;
+  }
+  libretro.loaded = 0;
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  libretro.rp_ready = 0;
+  libretro.have_info = 0;
+  memset(libretro.words, 0, sizeof libretro.words);
+  if (libretro.machine != NULL) {
+    (void)lr_read_info();
+  }
+}
+
+IVS_API int retro_load_game(const ivs_retro_game_info *game)
+{
+  ivs_load_report rep;
+  ivs_status st;
+  unsigned committed = 0u;
+  uint8_t *cart = NULL;
+  uint8_t *exec = NULL;
+  uint8_t *grom = NULL;
+  size_t cart_len = 0u;
+  size_t exec_len = 0u;
+  size_t grom_len = 0u;
+  int too_long = 0;
+  const char *sysdir = NULL;
+  char exec_path[IVS_LIBRETRO_PATH_MAX];
+  char grom_path[IVS_LIBRETRO_PATH_MAX];
+  int n;
+  int ok = 0;
+
+  if (libretro.machine == NULL) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "retro_init has not created an instance");
+    return 0;
+  }
+  if (!libretro.have_pixel_format) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the frontend did not accept XRGB8888");
+    return 0;
+  }
+  if (game == NULL || game->path == NULL) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "no content path was named");
+    return 0;
+  }
+  if (libretro.env == NULL ||
+      libretro.env(IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &sysdir) == 0 || sysdir == NULL) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the frontend named no system directory");
+    return 0;
+  }
+  n = snprintf(exec_path, sizeof exec_path, "%s/exec.bin", sysdir);
+  if (n < 0 || (size_t)n >= sizeof exec_path) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the system directory path is too long for exec.bin");
+    return 0;
+  }
+  n = snprintf(grom_path, sizeof grom_path, "%s/grom.bin", sysdir);
+  if (n < 0 || (size_t)n >= sizeof grom_path) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the system directory path is too long for grom.bin");
+    return 0;
+  }
+
+  cart = (uint8_t *)malloc((size_t)IVS_LIBRETRO_CART_MAX_BYTES + 1u);
+  exec = (uint8_t *)malloc((size_t)IVS_LIBRETRO_EXEC_BYTES + 1u);
+  grom = (uint8_t *)malloc((size_t)IVS_LIBRETRO_GROM_BYTES + 1u);
+  if (cart == NULL || exec == NULL || grom == NULL) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "no storage for the three images");
+    goto done;
+  }
+  /* The content path: one bounded read, capped one byte above the container maximum, so an oversized or
+   * streaming source cannot exhaust memory and an over-cap read is a named refusal. */
+  if (!lr_read_file(game->path, cart, IVS_LIBRETRO_CART_MAX_BYTES, &cart_len, &too_long)) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path could not be read");
+    goto done;
+  }
+  if (too_long) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content is larger than the container maximum");
+    goto done;
+  }
+  if (!lr_read_file(exec_path, exec, IVS_LIBRETRO_EXEC_BYTES, &exec_len, &too_long)) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is absent from the system directory");
+    goto done;
+  }
+  if (too_long) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is longer than 8192 bytes");
+    goto done;
+  }
+  /* grom.bin is OPTIONAL: an absent one is a 2048-byte zero GROM made here, logged by name. */
+  if (lr_read_file(grom_path, grom, IVS_LIBRETRO_GROM_BYTES, &grom_len, &too_long)) {
+    if (too_long) {
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "grom.bin is longer than 2048 bytes");
+      goto done;
+    }
+  } else {
+    memset(grom, 0, IVS_LIBRETRO_GROM_BYTES);
+    grom_len = IVS_LIBRETRO_GROM_BYTES;
+    lr_log(IVS_RETRO_LOG_WARN, "grom.bin absent",
+           "substituted a 2048-byte zero GROM made in memory, exactly as the zero-grom scenario role does");
+  }
+
+  memset(&rep, 0, sizeof rep);
+  rep.struct_size = (uint32_t)sizeof rep;
+  rep.image.struct_size = (uint32_t)sizeof rep.image;
+  st = ivs_machine_load(libretro.machine, IVS_KIND_EXEC, exec, exec_len, NULL, &rep);
+  if (st != IVS_OK) {
+    goto refuse;
+  }
+  committed |= 1u;
+  st = ivs_machine_load(libretro.machine, IVS_KIND_GROM, grom, grom_len, NULL, &rep);
+  if (st != IVS_OK) {
+    goto refuse;
+  }
+  committed |= 2u;
+  st = ivs_machine_load(libretro.machine, IVS_KIND_CARTRIDGE, cart, cart_len, NULL, &rep);
+  if (st != IVS_OK) {
+    goto refuse;
+  }
+  committed |= 4u;
+  st = ivs_machine_reset(libretro.machine, IVS_RESET_POWER_ON);
+  if (st != IVS_OK) {
+    goto refuse_powered;
+  }
+  if (!lr_read_info()) {
+    goto refuse_powered;
+  }
+  if (ivs_refpcm_init(&libretro.rp, libretro.info.crystal_hz_num, libretro.info.crystal_hz_den,
+                      libretro.info.audio_sample_ticks, IVS_LIBRETRO_SAMPLE_RATE) != IVS_REFPCM_OK) {
+    goto refuse_powered;
+  }
+  libretro.rp_ready = 1;
+  libretro.loaded = 1;
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  memset(libretro.words, 0, sizeof libretro.words);
+  ok = 1;
+  goto done;
+
+refuse:
+  /* ivs_machine_load is validate-then-commit per kind and refuses a load into a powered machine, so the
+   * phase is OFF here and every unload below is legal. Unloading an absent kind is a no-op. */
+  if ((committed & 4u) != 0u) {
+    (void)ivs_machine_unload(libretro.machine, IVS_KIND_CARTRIDGE);
+  }
+  if ((committed & 2u) != 0u) {
+    (void)ivs_machine_unload(libretro.machine, IVS_KIND_GROM);
+  }
+  if ((committed & 1u) != 0u) {
+    (void)ivs_machine_unload(libretro.machine, IVS_KIND_EXEC);
+  }
+  libretro.loaded = 0;
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  libretro.rp_ready = 0;
+  (void)lr_read_info();
+  lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the core refused one of the three images");
+  goto done;
+
+refuse_powered:
+  lr_rebuild_machine();
+  lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the core refused the power-on reset");
+  goto done;
+
+done:
+  free(cart);
+  free(exec);
+  free(grom);
+  return ok;
+}
+
+IVS_API int retro_load_game_special(unsigned game_type, const ivs_retro_game_info *info, size_t num_info)
+{
+  (void)info;
+  (void)num_info;
+  (void)game_type;
+  lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game_special refused", "no_special_game_type: one content format only");
+  return 0;
+}
+
+IVS_API void retro_unload_game(void)
+{
+  lr_teardown_machine();
+}
+
+IVS_API unsigned retro_get_region(void)
+{
+  return IVS_RETRO_REGION_NTSC;
+}
+
+IVS_API void *retro_get_memory_data(unsigned id)
+{
+  /* NULL for every id is the FINAL answer, not a stub: the core owns its memory, no battery exists and no
+   * region is aliased. Each of the four ids is a recognised region with no data behind it. */
+  if (id == IVS_RETRO_MEMORY_SAVE_RAM || id == IVS_RETRO_MEMORY_RTC || id == IVS_RETRO_MEMORY_SYSTEM_RAM ||
+      id == IVS_RETRO_MEMORY_VIDEO_RAM) {
+    return NULL;
+  }
+  return NULL;
+}
+
+IVS_API size_t retro_get_memory_size(unsigned id)
+{
+  if (id == IVS_RETRO_MEMORY_SAVE_RAM || id == IVS_RETRO_MEMORY_RTC || id == IVS_RETRO_MEMORY_SYSTEM_RAM ||
+      id == IVS_RETRO_MEMORY_VIDEO_RAM) {
+    return 0u;
+  }
+  return 0u;
+}
