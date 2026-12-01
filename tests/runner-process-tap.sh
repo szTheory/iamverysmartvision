@@ -4237,7 +4237,12 @@ else
     input_drive_token="# -- libretro-input-drive rows=$_id_rows moved=$_id_moved bytes=$_id_bytes negative=$_id_negative"
   fi
 fi
-[ "$ok" -eq 1 ] || [ "$_id_negative" -eq 2 ] || input_drive_token=
+# A FAILING case must not print a passing token (Phase 32 review WR-03). The old guard kept the token whenever the
+# moved-row limb had fired, so a `not ok` case could still carry `# -- libretro-input-drive rows=31 moved=31 ...`,
+# and `ok=0` is reachable with the limb intact (the control row, or a rows/bytes count mismatch) - the one shape in
+# this phase that let a green token outlive a red result. The limb's own finding still reaches $tmp/why, and
+# rows=/moved=/bytes= are printed from the counters, so nothing is lost by requiring `ok`.
+[ "$ok" -eq 1 ] || input_drive_token=
 result runner-process.libretro.input-drive
 [ -z "$input_drive_token" ] || printf '%s\n' "$input_drive_token" >> "$tmp/results"
 
