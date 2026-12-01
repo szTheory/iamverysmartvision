@@ -12,7 +12,9 @@
  * refusals, the per-case `intercepted` counts, the `.info` firmware declarations and a full fake frontend
  * are the content envelope's and land in Phase 32 (31-CONTEXT.md's appended boundary resolution).
  *
- * Usage: ivs_libretro_probe <module> <system dir> <cart path>
+ * Usage: ivs_libretro_probe <module> <system dir> <cart path> [--refuse-format]
+ *   --refuse-format answers SET_PIXEL_FORMAT with 0, the frontend that will not take XRGB8888: the module
+ *   must refuse the format, name the refusal on the log channel it installed, and refuse the load.
  * Output: `-- libretro-load rc=<n> ms=<n>` (the load call's return and its elapsed milliseconds), then
  * `-- libretro-levels grom=<n|-> refuse=<n|->` (the levels the module handed this frontend), then
  * one line `-- libretro-frame frames=<n> audio=<n> api=<n> reload=<n>`, plus one `LOG:` line per log line the
@@ -45,6 +47,10 @@ typedef struct probe_counts {
 } probe_counts;
 
 static probe_counts counts;
+
+/* 1 when this frontend refuses SET_PIXEL_FORMAT, which is the WR-03 limb: a refusal the module logs before
+ * it installs the log writer can never reach the frontend, and this is the only way to see the difference. */
+static int refuse_format;
 
 /* The six callbacks a frontend installs. Each counts what reached it, so "the module delivered nothing"
  * is a number and not an impression. */
@@ -149,6 +155,11 @@ static int on_environment(unsigned cmd, void *data)
         return 0;
       }
       counts.pixel_format = *(const int *)data;
+      if (refuse_format != 0) {
+        /* A frontend that will not take XRGB8888: the module must REFUSE it and must NAME the refusal on
+         * the log channel it installed. This is the frontend half of Phase 31 review WR-03. */
+        return 0;
+      }
       return counts.pixel_format == (int)IVS_RETRO_PIXEL_FORMAT_XRGB8888 ? 1 : 0;
     case IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
       if (data == NULL) {
@@ -230,9 +241,16 @@ int main(int argc, char **argv)
   int load_rc;
   long long load_t0;
 
-  if (argc != 4) {
-    printf("usage: ivs_libretro_probe <module> <system dir> <cart path>\n");
+  if (argc != 4 && argc != 5) {
+    printf("usage: ivs_libretro_probe <module> <system dir> <cart path> [--refuse-format]\n");
     return 1;
+  }
+  if (argc == 5) {
+    if (strcmp(argv[4], "--refuse-format") != 0) {
+      printf("usage: ivs_libretro_probe <module> <system dir> <cart path> [--refuse-format]\n");
+      return 1;
+    }
+    refuse_format = 1;
   }
   module = argv[1];
   system_dir = argv[2];

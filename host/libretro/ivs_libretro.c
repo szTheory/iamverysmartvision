@@ -583,8 +583,17 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
   if (cb == NULL) {
     return;
   }
+  /* The log writer FIRST, so a substitution and a refusal can be named on the frontend's own channel -
+   * including the pixel-format refusal below. The order is not cosmetic: this function clears
+   * libretro.log on entry, so a refusal logged before the writer is installed can never reach the frontend
+   * and is dead code (Phase 31 review WR-03). */
+  memset(&log_cb, 0, sizeof log_cb);
+  log_cb.log = NULL;
+  if (cb(IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &log_cb) != 0 && log_cb.log != NULL) {
+    libretro.log = log_cb.log;
+  }
   /* Exactly one pixel format is accepted. A frontend that will not take XRGB8888 gets a named refusal
-   * when it loads, never a frame in a format it did not ask for. */
+   * here and a named refusal when it loads, never a frame in a format it did not ask for. */
   {
     unsigned format = IVS_RETRO_PIXEL_FORMAT_XRGB8888;
     if (cb(IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &format) != 0) {
@@ -593,12 +602,6 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
       lr_log(IVS_RETRO_LOG_ERROR, "pixel format refused",
              "XRGB8888 is the only format this core delivers");
     }
-  }
-  /* The log writer, so a substitution and a refusal can be named on the frontend's own channel. */
-  memset(&log_cb, 0, sizeof log_cb);
-  log_cb.log = NULL;
-  if (cb(IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &log_cb) != 0 && log_cb.log != NULL) {
-    libretro.log = log_cb.log;
   }
   /* A repeated frame may be passed as a NULL pointer only when the frontend says it can dupe. This core
    * always delivers its own pointer, so the answer is recorded and never used to send a NULL frame. */

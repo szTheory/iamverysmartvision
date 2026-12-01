@@ -3393,6 +3393,29 @@ else
     elif grep -q -e '^-- libretro-frame ' "$_rf"; then
       ok=0; why libretro-refusals 'the refused load still delivered a frame'
     fi
+    # Limb 2 (WR-03): a frontend that refuses SET_PIXEL_FORMAT. retro_set_environment clears libretro.log on
+    # entry, so a refusal logged before GET_LOG_INTERFACE installs the writer can never reach the frontend and
+    # is dead code. Both named lines must arrive - the callback's own refusal and the load's - and the level
+    # must be the committed `error` row, which is what a level-filtering frontend acts on.
+    run_one "$tmp" libretro-refusal-format "$frame_probe" "$module" "$_rsys" "$images/lamp-tone.ivsc" \
+      --refuse-format
+    _rff="$tmp/runs/libretro-refusal-format.out"
+    _errlvl=$(sed -n 's/^-- libretro-levels grom=[-0-9][0-9]* refuse=\([-0-9][0-9]*\)$/\1/p' "$_rff" | head -n 1)
+    _err=$(awk '$2 == "error" { print $1 }' "$root/data/expected/libretro-log-levels.ids")
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-refusals 'the refused-pixel-format limb did not return'
+    elif [ "$rc" -eq 0 ]; then
+      ok=0; why libretro-refusals 'the module accepted a frontend that refused XRGB8888'
+    elif ! grep -q -F -e 'pixel format refused' "$_rff"; then
+      ok=0
+      why libretro-refusals 'the pixel-format refusal never reached the frontend log: retro_set_environment logged it before it installed the writer (WR-03)'
+    elif ! grep -q -F -e 'the frontend did not accept XRGB8888' "$_rff"; then
+      ok=0; why libretro-refusals 'the load did not name the refused pixel format'
+    elif [ -z "$_err" ]; then
+      ok=0; why libretro-refusals 'data/expected/libretro-log-levels.ids carries no error row, so the refusal level would be compared to nothing'
+    elif [ "$_errlvl" != "$_err" ]; then
+      ok=0; why libretro-refusals "the named refusal arrived at level '$_errlvl' and the committed numbering puts error at $_err"
+    fi
   fi
 fi
 result runner-process.libretro.refusals
