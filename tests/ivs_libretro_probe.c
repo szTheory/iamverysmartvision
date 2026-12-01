@@ -1,0 +1,267 @@
+/* SPDX-License-Identifier: MIT */
+/* The one-frame probe (plan 31-01, FE-01, W24): dlopen the build-only MODULE ivs_retro_libretro, resolve
+ * the 25 names data/expected/libretro-symbols.ids pins, answer the frontend's six callbacks with counting
+ * stubs, load the project's own content through the module's OWN entry points, and run exactly one frame.
+ * It is NOT linked against ivs_core, and that is the point: everything it knows about the machine arrives
+ * through the module's entries, which is what makes the one-frame case a statement about the ARTIFACT
+ * rather than about the runner.
+ *
+ * The frontend it imitates is the distributable path of the scoping record (section 3.4), and nothing
+ * more: its system directory holds `exec.bin` = the project's own boot stub and NO `grom.bin`, so the
+ * module's zero-GROM substitution is the branch taken and its log line names the file. The six named
+ * refusals, the per-case `intercepted` counts, the `.info` firmware declarations and a full fake frontend
+ * are the content envelope's and land in Phase 32 (31-CONTEXT.md's appended boundary resolution).
+ *
+ * Usage: ivs_libretro_probe <module> <system dir> <cart path>
+ * Output: exactly one line `-- libretro-frame frames=<n> audio=<n> api=<n>`. Exit 0 only when api is 1
+ * and at least ONE VIDEO FRAME was delivered BEFORE anything is compared: a run that delivered nothing
+ * cannot pass on a comparison of nothing. A missing argument or a module that will not load is a finding
+ * (exit 1 with a `-- FAIL` line), never a skip.
+ */
+#include <dlfcn.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "libretro/ivs_libretro.h"
+
+/* What the probe observed, filled by the counting stubs below. */
+typedef struct probe_counts {
+  unsigned frames;      /* video_refresh calls */
+  unsigned audio_frames; /* frames handed to audio_sample_batch, plus single samples */
+  unsigned polls;       /* input_poll calls */
+  const char *system_dir;
+  int pixel_format;     /* the format the module asked for, 0 when it asked for none */
+  int log_lines;        /* lines the module wrote on the log channel */
+  int named_grom;       /* 1 when a log line named grom.bin */
+} probe_counts;
+
+static probe_counts counts;
+
+/* The six callbacks a frontend installs. Each counts what reached it, so "the module delivered nothing"
+ * is a number and not an impression. */
+static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
+{
+  (void)data;
+  (void)pitch;
+  if (width != 0u && height != 0u) {
+    counts.frames++;
+  }
+}
+
+static void on_audio(int16_t left, int16_t right)
+{
+  (void)left;
+  (void)right;
+  counts.audio_frames++;
+}
+
+static size_t on_audio_batch(const int16_t *data, size_t frames)
+{
+  (void)data;
+  counts.audio_frames += (unsigned)frames;
+  return frames;
+}
+
+static void on_poll(void)
+{
+  counts.polls++;
+}
+
+static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned id)
+{
+  (void)port;
+  (void)device;
+  (void)index;
+  (void)id;
+  return 0;
+}
+
+static void on_log(int level, const char *fmt, ...)
+{
+  char line[512];
+  va_list ap;
+
+  (void)level;
+  counts.log_lines++;
+  if (fmt == NULL) {
+    return;
+  }
+  /* The message is FORMATTED here, exactly as a frontend's log writer would, so "the substitution was
+   * logged BY NAME" is a fact about the text and not about the format string. */
+  va_start(ap, fmt);
+  (void)vsnprintf(line, sizeof line, fmt, ap);
+  va_end(ap);
+  if (strstr(line, "grom.bin") != NULL) {
+    counts.named_grom = 1;
+  }
+}
+
+/* The environment channel, answered the way a frontend answers it: exactly the four commands the module
+ * issues, and 0 for everything else. */
+static int on_environment(unsigned cmd, void *data)
+{
+  switch (cmd) {
+    case IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT:
+      if (data == NULL) {
+        return 0;
+      }
+      counts.pixel_format = *(const int *)data;
+      return counts.pixel_format == (int)IVS_RETRO_PIXEL_FORMAT_XRGB8888 ? 1 : 0;
+    case IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
+      if (data == NULL) {
+        return 0;
+      }
+      *(const char **)data = counts.system_dir;
+      return 1;
+    case IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
+      if (data == NULL) {
+        return 0;
+      }
+      ((ivs_retro_log_callback *)data)->log = on_log;
+      return 1;
+    case IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE: {
+      unsigned char *can_dupe = (unsigned char *)data;
+      if (can_dupe == NULL) {
+        return 0;
+      }
+      *can_dupe = 1u;
+      return 1;
+    }
+    default:
+      return 0;
+  }
+}
+
+/* The 25 entries, resolved by the names the ids file pins. */
+typedef struct probe_api {
+  unsigned (*api_version)(void);
+  void (*init)(void);
+  void (*deinit)(void);
+  void (*set_environment)(ivs_retro_environment_t);
+  void (*set_video_refresh)(ivs_retro_video_refresh_t);
+  void (*set_audio_sample)(ivs_retro_audio_sample_t);
+  void (*set_audio_sample_batch)(ivs_retro_audio_sample_batch_t);
+  void (*set_input_poll)(ivs_retro_input_poll_t);
+  void (*set_input_state)(ivs_retro_input_state_t);
+  void (*get_system_info)(ivs_retro_system_info *);
+  void (*get_system_av_info)(ivs_retro_system_av_info *);
+  void (*set_controller_port_device)(unsigned, unsigned);
+  void (*reset)(void);
+  void (*run)(void);
+  size_t (*serialize_size)(void);
+  int (*serialize)(void *, size_t);
+  int (*unserialize)(const void *, size_t);
+  void (*cheat_reset)(void);
+  void (*cheat_set)(unsigned, unsigned char, const char *);
+  int (*load_game)(const ivs_retro_game_info *);
+  int (*load_game_special)(unsigned, const ivs_retro_game_info *, size_t);
+  void (*unload_game)(void);
+  unsigned (*get_region)(void);
+  void *(*get_memory_data)(unsigned);
+  size_t (*get_memory_size)(unsigned);
+} probe_api;
+
+/* Resolves one name; a NULL resolve is a named finding, never a silent skip. */
+static void *resolve(void *handle, const char *name)
+{
+  void *p;
+  (void)dlerror();
+  p = dlsym(handle, name);
+  if (p == NULL) {
+    printf("-- FAIL libretro-probe-dlsym: %s\n", name);
+    exit(1);
+  }
+  return p;
+}
+
+int main(int argc, char **argv)
+{
+  const char *module;
+  const char *system_dir;
+  const char *cart;
+  void *handle;
+  probe_api api;
+  ivs_retro_game_info game;
+  unsigned version;
+
+  if (argc != 4) {
+    printf("usage: ivs_libretro_probe <module> <system dir> <cart path>\n");
+    return 1;
+  }
+  module = argv[1];
+  system_dir = argv[2];
+  cart = argv[3];
+  memset(&counts, 0, sizeof counts);
+  memset(&api, 0, sizeof api);
+  memset(&game, 0, sizeof game);
+  counts.system_dir = system_dir;
+
+  handle = dlopen(module, RTLD_NOW | RTLD_LOCAL);
+  if (handle == NULL) {
+    printf("-- FAIL libretro-probe-dlopen: %s\n", dlerror() == NULL ? module : dlerror());
+    return 1;
+  }
+  *(void **)(&api.api_version) = resolve(handle, "retro_api_version");
+  *(void **)(&api.init) = resolve(handle, "retro_init");
+  *(void **)(&api.deinit) = resolve(handle, "retro_deinit");
+  *(void **)(&api.set_environment) = resolve(handle, "retro_set_environment");
+  *(void **)(&api.set_video_refresh) = resolve(handle, "retro_set_video_refresh");
+  *(void **)(&api.set_audio_sample) = resolve(handle, "retro_set_audio_sample");
+  *(void **)(&api.set_audio_sample_batch) = resolve(handle, "retro_set_audio_sample_batch");
+  *(void **)(&api.set_input_poll) = resolve(handle, "retro_set_input_poll");
+  *(void **)(&api.set_input_state) = resolve(handle, "retro_set_input_state");
+  *(void **)(&api.get_system_info) = resolve(handle, "retro_get_system_info");
+  *(void **)(&api.get_system_av_info) = resolve(handle, "retro_get_system_av_info");
+  *(void **)(&api.set_controller_port_device) = resolve(handle, "retro_set_controller_port_device");
+  *(void **)(&api.reset) = resolve(handle, "retro_reset");
+  *(void **)(&api.run) = resolve(handle, "retro_run");
+  *(void **)(&api.serialize_size) = resolve(handle, "retro_serialize_size");
+  *(void **)(&api.serialize) = resolve(handle, "retro_serialize");
+  *(void **)(&api.unserialize) = resolve(handle, "retro_unserialize");
+  *(void **)(&api.cheat_reset) = resolve(handle, "retro_cheat_reset");
+  *(void **)(&api.cheat_set) = resolve(handle, "retro_cheat_set");
+  *(void **)(&api.load_game) = resolve(handle, "retro_load_game");
+  *(void **)(&api.load_game_special) = resolve(handle, "retro_load_game_special");
+  *(void **)(&api.unload_game) = resolve(handle, "retro_unload_game");
+  *(void **)(&api.get_region) = resolve(handle, "retro_get_region");
+  *(void **)(&api.get_memory_data) = resolve(handle, "retro_get_memory_data");
+  *(void **)(&api.get_memory_size) = resolve(handle, "retro_get_memory_size");
+
+  version = api.api_version();
+  api.init();
+  api.set_environment(on_environment);
+  api.set_video_refresh(on_video);
+  api.set_audio_sample(on_audio);
+  api.set_audio_sample_batch(on_audio_batch);
+  api.set_input_poll(on_poll);
+  api.set_input_state(on_state);
+  api.set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
+
+  game.path = cart;
+  if (api.load_game(&game) != 1) {
+    printf("-- FAIL libretro-probe-load: the module refused the content (log lines=%d)\n", counts.log_lines);
+    api.deinit();
+    (void)dlclose(handle);
+    return 1;
+  }
+  api.run();
+  api.unload_game();
+  api.deinit();
+  (void)dlclose(handle);
+
+  /* ONE line, printed from the counters, and the verdict is computed from the same numbers a reader sees. */
+  printf("-- libretro-frame frames=%u audio=%u api=%u\n", counts.frames, counts.audio_frames, version);
+  if (version != IVS_RETRO_API_VERSION || counts.frames < 1u) {
+    printf("-- FAIL libretro-frame-empty: frames=%u api=%u (a run that delivered nothing cannot pass)\n",
+           counts.frames, version);
+    return 1;
+  }
+  if (!counts.named_grom) {
+    printf("-- FAIL libretro-frame-grom-unnamed: the absent grom.bin was substituted without a named log line\n");
+    return 1;
+  }
+  return 0;
+}

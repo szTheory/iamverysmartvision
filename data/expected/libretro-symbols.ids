@@ -1,0 +1,50 @@
+# The conforming core's export contract (plan 31-01, FE-01, W24, D-48, R17): the 25 names the build-only
+# MODULE ivs_retro_libretro exports, and the only names it may export. One file, read twice, so the
+# artifact and the pin cannot drift apart silently:
+#   - host/CMakeLists.txt generates the linker's export list from these lines (Apple
+#     -exported_symbols_list, GNU --version-script with `local: *`), so an exported name outside this
+#     file cannot exist in a built object;
+#   - tools/check/host-symbols.sh compares the built object's exported set against these lines in
+#     BOTH directions, so a listed name the object does not export (host-symbols-missing) and an
+#     exported name the list does not carry (host-symbols-extra) are each refused by name.
+# This is a NAMES pin and nothing more. It is not an ABI conformance check on its own (W24): the layout of
+# the structs and the VALUES of the constants are pinned by data/expected/libretro-abi-shape.ids and
+# compared by tools/check/libretro-shape.sh. The two pins read different files, so a run that compared one
+# of them to itself could not pass.
+# One contract, one spelling: the identifiers below are the ones host/libretro/ivs_libretro.h declares and
+# host/libretro/ivs_libretro.c defines, verbatim. The surface is libretro-shaped and NEVER compatible; it is
+# project-authored and nothing was vendored (D-48; rights row `libretro-abi`, disposition cleared, taken:
+# nothing). The count is the whole retro_* surface: 6 setters + init/deinit/api_version + 2 info getters +
+# 6 run/serialize + 2 cheat + 3 load/unload + get_region + 2 memory = 25.
+# The linker, not a convention, fixes the surface: on Darwin a listed name no object defines fails the link
+# outright, and on GNU the link succeeds while the check's missing-name direction reports it, which is why
+# both directions exist.
+# A comment line begins with '#' and so cannot match the reader's ^[A-Za-z_][A-Za-z0-9_]*$ regex: the block
+# is skipped because it does not look like a name, not because a reader understands comments.
+# Write the names without a leading underscore; the Darwin underscore is added when the export list is
+# generated and stripped again by the check's norm() recipe.
+retro_api_version
+retro_init
+retro_deinit
+retro_set_environment
+retro_set_video_refresh
+retro_set_audio_sample
+retro_set_audio_sample_batch
+retro_set_input_poll
+retro_set_input_state
+retro_get_system_info
+retro_get_system_av_info
+retro_set_controller_port_device
+retro_reset
+retro_run
+retro_serialize_size
+retro_serialize
+retro_unserialize
+retro_cheat_reset
+retro_cheat_set
+retro_load_game
+retro_load_game_special
+retro_unload_game
+retro_get_region
+retro_get_memory_data
+retro_get_memory_size
