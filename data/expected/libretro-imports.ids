@@ -53,3 +53,11 @@ __chkstk_darwin
 _ITM_deregisterTMCloneTable
 _ITM_registerTMCloneTable
 __cxa_finalize
+# __gmon_start__: the profiling startup hook the paragraph above already names, and the row it did not
+#   write. Corrected by plan 31-03 on the Ubuntu 24.04 container leg (W16), which measured
+#   `host-symbols-import: __gmon_start__` and `-- libretro-imports allowed=13 outside=1` on BOTH presets:
+#   crtbeginS/crtendS emit it `weak undefined` into every ELF shared object, so it is the runtime's
+#   artifact and not the adapter's import. Inert on Darwin (Mach-O has no such stub), which is why the
+#   host gate never saw it and the container gate exists. A union row, never a capability: no content
+#   route, clock, environment, thread, randomness source, assert, abort or libm name.
+__gmon_start__
