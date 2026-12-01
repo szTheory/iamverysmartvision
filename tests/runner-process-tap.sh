@@ -3580,6 +3580,12 @@ else
   fi
 fi
 result runner-process.libretro.input-bindings
+# The token (plan 32-01, FE-02). 32-02's `libretro-cases` view counts how many `^runner-process\.libretro\.` ids produced
+# an `ok` result FOLLOWED BY at least one `# -- libretro` line, so an id that ran green but printed no token would read
+# short on a correct tree. The figures are the ones this case already computed: `rows` the artifact's own binding-table
+# length, `probes` the inputs it pressed and `ok` the number that named exactly one bit. Printed whenever the
+# measurement was MADE, pass or fail, so a failing case still shows why.
+[ -z "${_br:-}" ] || printf '# -- libretro-input-bindings rows=%s probes=%s ok=%s\n' "$_br" "$_bp" "$_bo" >> "$tmp/results"
 
 # check_libretro_input <table>: the input pin as a JUDGE, through the same script the accept limb ran. 0 when the
 # checker accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` it printed.
@@ -3896,6 +3902,294 @@ else
 fi
 result runner-process.judge.libretro-refusal-matrix
 [ -z "$refusal_judge_token" ] || printf '%s\n' "$refusal_judge_token" >> "$tmp/results"
+
+# ---- The fake frontend's three modes (plan 32-01, FE-02, T-32-04) -------------------------------------------
+# The SAME dlopen probe extended with `--mode av|input|state`, default `frame`, so today's invocation and
+# --refuse-format stay byte-identical and no second binary splits the artifact evidence. It still links no core
+# library and includes only host/libretro/ivs_libretro.h for the module's ABI; the one core TU it compiles is
+# core/src/common/ivs_sha256.c, for the reseal the state mode needs (stated in the probe's header and in
+# tests/CMakeLists.txt, not absorbed).
+#
+# `ivsn-literals.ids` is the ORACLE that predates every serializer in this tree, so anchoring the snapshot's length,
+# prefix, parameter digest and INPUT frame against it is what makes each offset here an observation. The state mode's
+# six extra facts live in `libretro-state.ids` because ivsn-literals.ids is frozen (W9/I9) and because a second copy of
+# a number it already holds is a number that can disagree.
+ivsn_literals="$root/data/expected/ivsn-literals.ids"
+state_ids="$root/data/expected/libretro-state.ids"
+api_reasons="$root/data/expected/api-reasons.ids"
+modes_sys="$tmp/libretro-modes-sys"
+modes_ready=0
+modes_prepare() {
+  if [ "$modes_ready" -eq 1 ]; then return 0; fi
+  if ! mkdir -p "$modes_sys"; then return 1; fi
+  if ! cp "$images/boot-stub-2.exec" "$modes_sys/exec.bin"; then return 1; fi
+  if [ -e "$modes_sys/grom.bin" ]; then return 1; fi
+  modes_ready=1
+  return 0
+}
+
+# pos_num <value>: 0 when the value is a finite, STRICTLY POSITIVE decimal. fps and sample rate have no second reader
+# in this tree, so the case can only require that the number the module filled is a usable one - a nan, an inf, a
+# zero or a negative would all be refused here, and docs/libretro.md's unmeasured list names the gap.
+pos_num() {
+  awk -v v="$1" 'BEGIN { if (v ~ /^[0-9]+(\.[0-9]+)?$/ && v + 0 > 0) exit 0; exit 1 }'
+}
+
+# runner-process.libretro.av-info (plan 32-01, FE-02, T-32-04): the geometry the MODULE answers, against the RUNNER's
+# own observation of the same profile. `video.geometry` in demo-lamp-tone-pass.report is a real report key printed by
+# runner/report.c, so this is two programs agreeing and not a pin compared to itself; a new ids row would have been a
+# second copy of a number.
+# The swapped-line limb drives the SAME comparison the accept limb ran - the report path is an ARGUMENT - so it costs no
+# second spawn and a stand-in is never a re-statement of the comparison it falsifies. The moved figure is derived from
+# the real report's own geometry, never typed.
+_av_base=
+compare_av() {
+  _cav_expect=$(awk '$1 == "video.geometry" { print $2; exit }' "$1")
+  if [ -z "$_cav_expect" ]; then
+    why libretro-av "no video.geometry row in $1"
+    return 1
+  fi
+  if [ "$_av_base" != "$_cav_expect" ]; then
+    why libretro-av "base=$_av_base runner=$_cav_expect"
+    return 1
+  fi
+  return 0
+}
+: > "$tmp/why"
+ok=1
+av_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-av 'the thirteenth argument (ivs_libretro_probe) is missing: the av case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-av 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to ask'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-av "no $images/lamp-tone.ivsc: the av case has no content"
+elif [ -z "$rep_dir" ]; then
+  ok=0; why libretro-av 'IVS_TEST_OUT_DIR is not set, so the runner report the geometry is compared to does not exist'
+elif [ ! -f "$rep_dir/demo-lamp-tone-pass.report" ]; then
+  ok=0; why libretro-av "no $rep_dir/demo-lamp-tone-pass.report: there is no runner observation to compare against"
+elif ! modes_prepare; then
+  ok=0; why libretro-av 'the scratch system directory could not be prepared'
+else
+  _avrep="$rep_dir/demo-lamp-tone-pass.report"
+  run_one "$tmp" libretro-av "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" --mode av
+  _avf="$tmp/runs/libretro-av.out"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-av "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_avf" | head -n 1)"
+  else
+    _av_base=$(sed -n 's/^-- libretro-av base=\([0-9][0-9]*x[0-9][0-9]*\) max=[^ ]* aspect=[^ ]* fps=.*$/\1/p' "$_avf" | head -n 1)
+    _av_fps=$(sed -n 's/^-- libretro-av .* fps=\([^ ]*\) rate=[^ ]*$/\1/p' "$_avf" | head -n 1)
+    _av_rate=$(sed -n 's/^-- libretro-av .* rate=\([^ ]*\)$/\1/p' "$_avf" | head -n 1)
+    if [ -z "$_av_base" ]; then
+      ok=0; why libretro-av 'the probe printed no -- libretro-av line, so nothing was measured'
+    elif ! compare_av "$_avrep"; then
+      ok=0
+    elif ! pos_num "$_av_fps"; then
+      ok=0; why libretro-av "fps='$_av_fps' is not a finite, strictly positive number (docs/libretro.md names it unmeasured)"
+    elif ! pos_num "$_av_rate"; then
+      ok=0; why libretro-av "rate='$_av_rate' is not a finite, strictly positive number (docs/libretro.md names it unmeasured)"
+    fi
+    # Limb: a scratch report whose geometry moved by one. The comparison must REFUSE it, for exactly its own token.
+    _av_geo=$(awk '$1 == "video.geometry" { print $2; exit }' "$_avrep")
+    _av_w=${_av_geo%x*}
+    _av_h=${_av_geo#*x}
+    if [ -z "$_av_geo" ] || [ -z "$_av_w" ] || [ -z "$_av_h" ]; then
+      ok=0; why libretro-av "the report's video.geometry ('$_av_geo') is not a <w>x<h> figure, so the limb would move nothing"
+    else
+      sed "s/^video[.]geometry .*/video.geometry $((_av_w + 1))x${_av_h}/" "$_avrep" > "$tmp/av-moved.report"
+      if cmp -s "$_avrep" "$tmp/av-moved.report"; then
+        ok=0; why libretro-av 'the moved report is byte-identical to the real one, so the limb would compare nothing'
+      else
+        : > "$tmp/av-limb.why"
+        whytarget="$tmp/av-limb.why"
+        if compare_av "$tmp/av-moved.report"; then
+          ok=0; why libretro-av 'the report whose video.geometry moved by one was ACCEPTED, so equal=1 would prove nothing'
+        else
+          _avt=$(sed -n 's/^\([a-z0-9-]*\):.*/\1/p' "$tmp/av-limb.why" | sort -u)
+          if [ "$_avt" = libretro-av ]; then
+            _av_negative=1
+          else
+            ok=0
+            why libretro-av "the moved report was refused for the wrong reason: $(cat "$tmp/av-limb.why")"
+          fi
+        fi
+        whytarget=
+      fi
+    fi
+    if [ -n "$_av_base" ] && [ -n "${_av_negative:-}" ]; then
+      av_token="# -- libretro-av base=$_av_base runner=$_av_geo equal=1 fps=$_av_fps rate=$_av_rate negative=1"
+    fi
+  fi
+fi
+[ "$ok" -eq 1 ] || av_token=
+result runner-process.libretro.av-info
+[ -z "$av_token" ] || printf '%s\n' "$av_token" >> "$tmp/results"
+
+# runner-process.libretro.input-drive (plan 32-01, FE-02, T-32-04): all 31 rows driven THROUGH the module, comparing
+# obs.input.words and nothing else. The probe's own control row proves the comparison can be zero (the rest of the
+# 79-byte INPUT section and every other section move on every frame, so a whole-section comparison never could be), and
+# the case's second limb proves a row that presses an id no row uses does NOT move - so `moved=31` is a measurement and
+# not a token that can only print its own maximum. `rows` must equal BOTH the table's data-row count and
+# input-bits.ids's own count, two readers of two committed files.
+: > "$tmp/why"
+ok=1
+input_drive_token=
+_id_negative=0
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-input-drive 'the thirteenth argument (ivs_libretro_probe) is missing: the input case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-input-drive 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-input-drive "no $images/lamp-tone.ivsc: the input case has no content"
+elif [ ! -f "$input_table" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-input-drive 'the input table, the bit inventory or the ivsn literals is missing'
+elif ! modes_prepare; then
+  ok=0; why libretro-input-drive 'the scratch system directory could not be prepared'
+else
+  _it_rows=$(awk '!/^#/ && NF' "$input_table" | grep -c .)
+  _it_bits=$(awk '!/^#/ && NF' "$input_bits" | grep -c .)
+  _it_total=$(awk '$1 == "total-bytes" { print $2; exit }' "$ivsn_literals")
+  run_one "$tmp" libretro-input-drive "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode input --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+  _idf="$tmp/runs/libretro-input-drive.out"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-input-drive "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_idf" | head -n 1)"
+  else
+    _id_rows=$(sed -n 's/^-- libretro-input-drive rows=\([0-9][0-9]*\) moved=[0-9][0-9]* bytes=[0-9][0-9]* control=[0-9][0-9]*$/\1/p' "$_idf" | head -n 1)
+    _id_moved=$(sed -n 's/^-- libretro-input-drive rows=[0-9][0-9]* moved=\([0-9][0-9]*\) bytes=[0-9][0-9]* control=[0-9][0-9]*$/\1/p' "$_idf" | head -n 1)
+    _id_bytes=$(sed -n 's/^-- libretro-input-drive rows=[0-9][0-9]* moved=[0-9][0-9]* bytes=\([0-9][0-9]*\) control=[0-9][0-9]*$/\1/p' "$_idf" | head -n 1)
+    _id_ctl=$(sed -n 's/^-- libretro-input-drive rows=[0-9][0-9]* moved=[0-9][0-9]* bytes=[0-9][0-9]* control=\([0-9][0-9]*\)$/\1/p' "$_idf" | head -n 1)
+    if [ -z "$_id_rows" ]; then
+      ok=0; why libretro-input-drive 'the probe printed no -- libretro-input-drive line, so nothing was pressed'
+    elif [ "$_id_rows" -ne "$_it_rows" ] || [ "$_id_rows" -ne "$_it_bits" ]; then
+      ok=0
+      why libretro-input-drive "the probe drove $_id_rows rows, the table names $_it_rows and input-bits.ids names $_it_bits"
+    elif [ "$_id_moved" -ne "$_id_rows" ]; then
+      ok=0
+      why libretro-input-drive "only $_id_moved of $_id_rows rows reached obs.input.words: $(sed -n 's/^-- FAIL libretro-input-drive: //p' "$_idf" | head -n 1)"
+    elif [ -z "$_it_total" ] || [ "$_id_bytes" -ne "$_it_total" ]; then
+      ok=0
+      why libretro-input-drive "the snapshot is $_id_bytes bytes and ivsn-literals.ids states total-bytes $_it_total"
+    elif [ "$_id_ctl" != "0" ]; then
+      ok=0; why libretro-input-drive "the control row moved (control=$_id_ctl), so the comparison is not a measurement"
+    else
+      _id_negative=1
+    fi
+  fi
+  # Limb: the FIRST data row's button moved to the one joypad id NO row presses. That id is DERIVED - the sixteen names
+  # come from the header's own defines and the fifteen used ones from the table - never typed, and the probe must refuse
+  # the table with exactly `libretro-input-drive: row=<n> moved=0`.
+  sed -n 's/^#define IVS_RETRO_DEVICE_ID_JOYPAD_\([A-Z0-9_]*\) .*/\1/p' "$root/host/libretro/ivs_libretro.h" \
+    | sort > "$tmp/joypad-all.names"
+  awk '!/^#/ && NF && $2 ~ /^joypad:/ { n = split($2, f, ":"); print f[3] }' "$input_table" \
+    | sort -u > "$tmp/joypad-used.names"
+  comm -23 "$tmp/joypad-all.names" "$tmp/joypad-used.names" > "$tmp/joypad-unused.names"
+  _id_unused=$(head -n 1 "$tmp/joypad-unused.names")
+  _id_nunused=$(grep -c . "$tmp/joypad-unused.names")
+  _id_port=$(awk '!/^#/ && NF && $2 ~ /^joypad:/ { n = split($2, f, ":"); print f[2]; exit }' "$input_table")
+  if [ "$_id_nunused" -ne 1 ] || [ -z "$_id_unused" ] || [ -z "$_id_port" ]; then
+    ok=0
+    why libretro-input-drive "the table leaves $_id_nunused joypad ids unpressed, so the limb cannot name the one id no row uses"
+  else
+    awk -v bad="joypad:$_id_port:$_id_unused" '!NF || /^#/ { print; next } !done { $2 = bad; done = 1 } { print }' \
+      "$input_table" > "$tmp/input-down-table.ids"
+    if cmp -s "$input_table" "$tmp/input-down-table.ids"; then
+      ok=0; why libretro-input-drive 'the moved row is byte-identical to the committed one, so the limb would change nothing'
+    else
+      run_one "$tmp" libretro-input-drive-down "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+        --mode input --input-table "$tmp/input-down-table.ids" --ivsn-literals "$ivsn_literals"
+      _idl="$tmp/runs/libretro-input-drive-down.out"
+      if [ "$hung" -eq 1 ]; then
+        ok=0; why libretro-input-drive 'the moved-row limb did not return'
+      elif [ "$rc" -eq 0 ]; then
+        ok=0; why libretro-input-drive 'the probe accepted a table whose first row presses an id every row leaves alone'
+      else
+        _idt=$(grep -c -x -E -- '-- FAIL libretro-input-drive: row=[0-9]+ moved=0' "$_idl")
+        _idother=$(grep -c -- '^-- FAIL ' "$_idl")
+        if [ "$_idt" -ne 1 ] || [ "$_idother" -ne 1 ]; then
+          ok=0
+          why libretro-input-drive "the moved-row limb was refused for the wrong reason: $(sed -n 's/^-- FAIL //p' "$_idl" | head -n 1)"
+        else
+          _id_negative=2
+        fi
+      fi
+    fi
+  fi
+  if [ -n "${_id_rows:-}" ]; then
+    input_drive_token="# -- libretro-input-drive rows=$_id_rows moved=$_id_moved bytes=$_id_bytes negative=$_id_negative"
+  fi
+fi
+[ "$ok" -eq 1 ] || [ "$_id_negative" -eq 2 ] || input_drive_token=
+result runner-process.libretro.input-drive
+[ -z "$input_drive_token" ] || printf '%s\n' "$input_drive_token" >> "$tmp/results"
+
+# runner-process.libretro.state (plan 32-01, FE-02, T-32-04): the savestate round-trip, its determinism and the
+# cross-build refusal - with the LIVENESS clause the review round demanded. S1 != S2 across two runs and S1 == S1 are
+# required BEFORE any round-trip comparison, so a constant serializer cannot pass. The refusal is at the PARAMS DIGEST
+# (74) and not at the trailer (70): a raw flip trips the trailer check first, so the mode proves BOTH - the unresealed
+# flip must report 70 and the resealed one 74 - and this case resolves both printed numbers to
+# IVS_REASON_SNAP_PROFILE_PARAMS and IVS_REASON_SNAP_TRAILER through api-reasons.ids, so "exactly 70" is a checked fact
+# against the reason table and not a number typed anywhere. The token is spelled EXACTLY as the roadmap spells it, so
+# the phase exit line's `grep -x -F` matches byte for byte.
+: > "$tmp/why"
+ok=1
+state_token=
+state_detail_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-state 'the thirteenth argument (ivs_libretro_probe) is missing: the state case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-state 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-state "no $images/lamp-tone.ivsc: the state case has no content"
+elif [ ! -f "$state_ids" ] || [ ! -f "$ivsn_literals" ] || [ ! -f "$api_reasons" ]; then
+  ok=0; why libretro-state 'libretro-state.ids, ivsn-literals.ids or api-reasons.ids is missing'
+elif ! modes_prepare; then
+  ok=0; why libretro-state 'the scratch system directory could not be prepared'
+else
+  run_one "$tmp" libretro-state "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode state --state-ids "$state_ids" --ivsn-literals "$ivsn_literals"
+  _stf="$tmp/runs/libretro-state.out"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why libretro-state "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_stf" | head -n 1)"
+  else
+    _st_frames=$(sed -n 's/^-- libretro-state-detail frames=\([0-9][0-9]*\) bytes=[0-9][0-9]* reason=.*$/\1/p' "$_stf" | head -n 1)
+    _st_bytes=$(sed -n 's/^-- libretro-state-detail frames=[0-9][0-9]* bytes=\([0-9][0-9]*\) reason=.*$/\1/p' "$_stf" | head -n 1)
+    _st_reason=$(sed -n 's/^-- libretro-state-detail .* reason=IVS_REASON_\([0-9][0-9]*\) unsealed=.*$/\1/p' "$_stf" | head -n 1)
+    _st_unsealed=$(sed -n 's/^-- libretro-state-detail .* unsealed=IVS_REASON_\([0-9][0-9]*\) liveness=.*$/\1/p' "$_stf" | head -n 1)
+    _st_live=$(sed -n 's/^-- libretro-state-detail .* liveness=\([0-9][0-9]*\)$/\1/p' "$_stf" | head -n 1)
+    _st_total=$(awk '$1 == "total-bytes" { print $2; exit }' "$ivsn_literals")
+    _st_sealed_name=
+    _st_unsealed_name=
+    if [ -n "$_st_reason" ]; then
+      _st_sealed_name=$(awk -v n="$_st_reason" '$2 == n { print $1; exit }' "$api_reasons")
+    fi
+    if [ -n "$_st_unsealed" ]; then
+      _st_unsealed_name=$(awk -v n="$_st_unsealed" '$2 == n { print $1; exit }' "$api_reasons")
+    fi
+    if [ -z "$_st_frames" ]; then
+      ok=0; why libretro-state 'the probe printed no -- libretro-state-detail line, so nothing was proved'
+    elif [ "$_st_live" != "1" ]; then
+      ok=0; why libretro-state "liveness=$_st_live: a constant serializer would pass this case"
+    elif [ -z "$_st_total" ] || [ "$_st_bytes" -ne "$_st_total" ]; then
+      ok=0; why libretro-state "the snapshot is $_st_bytes bytes and ivsn-literals.ids states total-bytes $_st_total"
+    elif [ "$_st_sealed_name" != "IVS_REASON_SNAP_PROFILE_PARAMS" ]; then
+      ok=0
+      why libretro-state "the resealed flip reported reason '$_st_reason', which api-reasons.ids names '${_st_sealed_name:-nothing}' and not IVS_REASON_SNAP_PROFILE_PARAMS"
+    elif [ "$_st_unsealed_name" != "IVS_REASON_SNAP_TRAILER" ]; then
+      ok=0
+      why libretro-state "the unresealed flip reported reason '$_st_unsealed' which api-reasons.ids names '${_st_unsealed_name:-nothing}' and not IVS_REASON_SNAP_TRAILER, so the reseal is not proved to be the mechanism"
+    else
+      state_token='# -- libretro-state roundtrip=1 determinism=1 cross-build=refused'
+      state_detail_token="# -- libretro-state-detail frames=$_st_frames bytes=$_st_bytes reason=IVS_REASON_$_st_reason unsealed=IVS_REASON_$_st_unsealed liveness=$_st_live"
+    fi
+  fi
+fi
+result runner-process.libretro.state
+[ -z "$state_token" ] || printf '%s\n' "$state_token" >> "$tmp/results"
+[ -z "$state_detail_token" ] || printf '%s\n' "$state_detail_token" >> "$tmp/results"
 
 self_control exit-mismatch exit-code \
   check_scenario "$fakes/exit-mismatch.sh" fake-exit guest-assert-mismatch 10 guest-fail -

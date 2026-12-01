@@ -1,27 +1,61 @@
 /* SPDX-License-Identifier: MIT */
-/* The one-frame probe (plan 31-01, FE-01, W24): dlopen the build-only MODULE ivs_retro_libretro, resolve
- * the 25 names data/expected/libretro-symbols.ids pins, answer the frontend's six callbacks with counting
- * stubs, load the project's own content through the module's OWN entry points, and run exactly one frame.
+/* The fake frontend (plan 31-01, FE-01, W24; extended by plan 32-01, FE-02, T-32-04): dlopen the build-only
+ * MODULE ivs_retro_libretro, resolve the 25 names data/expected/libretro-symbols.ids pins, answer the
+ * frontend's callbacks, load the project's own content through the module's OWN entry points, and drive it.
+ *
  * It is NOT linked against ivs_core, and that is the point: everything it knows about the machine arrives
- * through the module's entries, which is what makes the one-frame case a statement about the ARTIFACT
- * rather than about the runner.
+ * through the module's entries, which is what makes each case a statement about the ARTIFACT rather than about
+ * the runner.
  *
- * The frontend it imitates is the distributable path of the scoping record (section 3.4), and nothing
- * more: its system directory holds `exec.bin` = the project's own boot stub and NO `grom.bin`, so the
- * module's zero-GROM substitution is the branch taken and its log line names the file. The six named
- * refusals, the per-case `intercepted` counts, the `.info` firmware declarations and a full fake frontend
- * are the content envelope's and land in Phase 32 (31-CONTEXT.md's appended boundary resolution).
+ * ONE RECORDED DEVIATION from that link shape, stated rather than hidden (32-CONTEXT.md's appended boundary
+ * resolution). To reach IVS_REASON_SNAP_PROFILE_PARAMS the state mode must reseal a snapshot trailer, and the
+ * tree has exactly one SHA-256: core/src/common/ivs_sha256.c. So this target COMPILES that one utility TU and
+ * includes common/ivs_sha256.h. It is an integer-only utility with no machine, no state and no runner symbol,
+ * `target_link_libraries` is unmoved (still no ivs_core), the module is still dlopened, and only
+ * host/libretro/ivs_libretro.h is included for the module's ABI. The alternative - a second, hand-written
+ * SHA-256 in a test - would be a copied constant table and a second implementation of a security-relevant
+ * digest, so it is refused (R17).
  *
- * Usage: ivs_libretro_probe <module> <system dir> <cart path> [--refuse-format]
- *   --refuse-format answers SET_PIXEL_FORMAT with 0, the frontend that will not take XRGB8888: the module
- *   must refuse the format, name the refusal on the log channel it installed, and refuse the load.
- * Output: `-- libretro-load rc=<n> ms=<n>` (the load call's return and its elapsed milliseconds), then
- * `-- libretro-levels grom=<n|-> refuse=<n|->` (the levels the module handed this frontend), then
- * one line `-- libretro-frame frames=<n> audio=<n> api=<n> reload=<n> distinct=<n>`, plus one `LOG:` line per
- * log line the module wrote. Exit 0 only when api is 1, TWO video frames were delivered (one run each side of
- * a refused second load), that second load returned 0, and the run carried at least TWO DISTINCT pixel words -
- * a run that delivered nothing, a frame of nothing, or a refused load that silently killed the loaded game
- * cannot pass on a comparison of nothing. A missing argument or a module
+ * THE FOUR MODES (plan 32-01). Today's invocation and --refuse-format stay byte-identical; --mode defaults to
+ * `frame`, so an old command line runs exactly what it ran before.
+ *   --mode frame   the Phase 31 one-frame case, plus exactly one line: `-- libretro-system-info name=<n>
+ *                  version=<v>` from the module's OWN answer, so 32-02's .info checker compares the metadata
+ *                  file's cells to the built artifact's answer and not to a hand-typed cell.
+ *   --mode av      `-- libretro-av base=<w>x<h> max=<w>x<h> aspect=<a> fps=<f> rate=<r>`, printed from what the
+ *                  module filled. The case compares `base` to the RUNNER's own video.geometry for the same
+ *                  profile - two programs, no new pin. fps and rate have no second reader in this tree, so the
+ *                  case requires them finite and strictly positive and docs/libretro.md's unmeasured list says so.
+ *   --mode input   all 31 rows driven THROUGH the module, comparing obs.input.words and nothing else.
+ *   --mode state   the savestate round-trip, its determinism, its liveness clause and the cross-build refusal.
+ *
+ * WHY --mode input COMPARES ONLY obs.input.words (the review round got this wrong once). The compared range is
+ * 20 bytes at section-offset.input + 7: the array row is a u32 count of 4 followed by 4 x u32. The rest of the
+ * 79-byte INPUT section is deliberately OUTSIDE the comparison - obs.input.count, obs.input.floor_tick and
+ * obs.input.chain move on EVERY frame (they record the applied-event count, the floor and the chain digest), and
+ * so does every other section of the container. A whole-snapshot or whole-section comparison could therefore
+ * never print moved=0 and the control row below could never fire, so it would prove nothing. A CONTROL ROW runs
+ * two clearing frames and requires the compared bytes to be UNCHANGED; if they move, the comparison is not a
+ * measurement and the mode refuses by name.
+ *
+ * WHY THE INPUT ROWS NEED A CLEARING FRAME. The adapter schedules an input event only when the sampled words
+ * differ from its cached words, so two consecutive rows producing the same word would schedule nothing and the
+ * second would read moved=0 for a reason that is not a defect. The clearing frame (state answering nothing)
+ * returns the cached word to zero before each row is pressed.
+ *
+ * THE CLAIM IS ONLY "the pressed bit reached obs.input.words" - an IVSN state row, observable in retro_serialize
+ * bytes - and never a guest semantic. A claim about what the guest does with the bit would be a compatibility
+ * claim this milestone refuses.
+ *
+ * Usage: ivs_libretro_probe <module> <system dir> <cart path> [options]
+ *   --mode <frame|av|input|state>   default frame
+ *   --refuse-format                 answer SET_PIXEL_FORMAT with 0
+ *   --input-table <path>            data/expected/libretro-input.ids        (--mode input)
+ *   --state-ids <path>              data/expected/libretro-state.ids        (--mode state)
+ *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, --mode state)
+ * Every path is an ARGUMENT, never a sibling-directory guess (T-31-10). An unknown option, a missing mode value
+ * or a missing required path is a usage error naming the four modes, exit 1 - never a silent `frame`.
+ * Output: `-- libretro-load rc=<n> ms=<n>`, `-- libretro-levels ...`, and one line per mode; plus one `LOG:` line
+ * per log line the module wrote. Exit 0 only when the mode's own verdict holds; a missing argument or a module
  * that will not load is a finding (exit 1 with a `-- FAIL` line), never a skip.
  */
 /* The load timer reads CLOCK_MONOTONIC, which is POSIX and not ISO C: under the project's -std=c17 the
@@ -37,6 +71,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "common/ivs_sha256.h"
 #include "libretro/ivs_libretro.h"
 
 /* What the probe observed, filled by the counting stubs below. */
@@ -62,9 +97,24 @@ static unsigned seen_n;
 
 static probe_counts counts;
 
+/* The last line the module wrote, kept whole so a mode can read the REASON the adapter named. The adapter prints
+ * `the core refused the snapshot (IVS_REASON_<n>)`, which is the only channel a frontend has for it, and reading
+ * it here is what makes a pinned reason an observation instead of an assertion. */
+#define PROBE_LOG_LEN 512u
+static char last_log[PROBE_LOG_LEN];
+
 /* 1 when this frontend refuses SET_PIXEL_FORMAT, which is the WR-03 limb: a refusal the module logs before
  * it installs the log writer can never reach the frontend, and this is the only way to see the difference. */
 static int refuse_format;
+
+/* The state callback's answer for --mode input. Inactive (all zeroes) for every other mode, so the frame, av and
+ * state cases answer exactly what they answered before this mode existed. */
+static int drive_active;
+static int drive_joypad;
+static unsigned drive_port;
+static unsigned drive_id;
+static int drive_x;
+static int drive_y;
 
 /* The six callbacks a frontend installs. Each counts what reached it, so "the module delivered nothing"
  * is a number and not an impression. */
@@ -129,18 +179,33 @@ static void on_poll(void)
   counts.polls++;
 }
 
+/* The state callback. Silent (every answer 0) unless --mode input has installed one row's answer, so the other
+ * modes see exactly what they saw before. */
 static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned id)
 {
-  (void)port;
-  (void)device;
-  (void)index;
-  (void)id;
-  return 0;
+  if (drive_active == 0) {
+    return (int16_t)0;
+  }
+  if (drive_joypad != 0) {
+    if (device == IVS_RETRO_DEVICE_JOYPAD && index == 0u && port == drive_port && id == drive_id) {
+      return (int16_t)1;
+    }
+    return (int16_t)0;
+  }
+  if (device == IVS_RETRO_DEVICE_ANALOG && index == IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT && port == drive_port) {
+    if (id == IVS_RETRO_DEVICE_ID_ANALOG_X) {
+      return (int16_t)drive_x;
+    }
+    if (id == IVS_RETRO_DEVICE_ID_ANALOG_Y) {
+      return (int16_t)drive_y;
+    }
+  }
+  return (int16_t)0;
 }
 
 static void on_log(int level, const char *fmt, ...)
 {
-  char line[512];
+  char line[PROBE_LOG_LEN];
   va_list ap;
 
   counts.log_lines++;
@@ -154,6 +219,7 @@ static void on_log(int level, const char *fmt, ...)
   va_start(ap, fmt);
   (void)vsnprintf(line, sizeof line, fmt, ap);
   va_end(ap);
+  (void)snprintf(last_log, sizeof last_log, "%s", line);
   if (strstr(line, "grom.bin") != NULL) {
     counts.named_grom = 1;
     counts.grom_level = level;
@@ -275,11 +341,763 @@ static void *resolve(void *handle, const char *name)
   return p;
 }
 
+/* ---- Reading the committed data ------------------------------------------------------ */
+
+/* One `<key> <value>` row of an ids file. The value runs to the end of the line, because a digest or a hex
+ * prefix is one token but a sentence would not be. */
+#define PROBE_IDS_MAX 64u
+#define PROBE_KEY_LEN 64u
+#define PROBE_VAL_LEN 256u
+typedef struct probe_ids_row {
+  char key[PROBE_KEY_LEN];
+  char val[PROBE_VAL_LEN];
+} probe_ids_row;
+typedef struct probe_ids {
+  probe_ids_row row[PROBE_IDS_MAX];
+  size_t n;
+} probe_ids;
+
+/* One data row of data/expected/libretro-input.ids: `<ivs_ctrl_name> <frontend_input_id|-> <state>`. */
+#define PROBE_ROWS_MAX 64u
+#define PROBE_NAME_LEN 48u
+#define PROBE_FID_LEN 64u
+#define PROBE_STATE_LEN 32u
+typedef struct probe_row {
+  char name[PROBE_NAME_LEN];
+  char fid[PROBE_FID_LEN];
+  char state[PROBE_STATE_LEN];
+} probe_row;
+typedef struct probe_table {
+  probe_row row[PROBE_ROWS_MAX];
+  size_t n;
+} probe_table;
+
+/* 1 on success. A missing or unreadable file is a named finding, never a skip. */
+static int ids_load(const char *path, probe_ids *out)
+{
+  FILE *f;
+  char line[512];
+
+  out->n = 0u;
+  f = fopen(path, "r");
+  if (f == NULL) {
+    printf("-- FAIL libretro-probe-ids: cannot read %s\n", path);
+    return 0;
+  }
+  while (fgets(line, (int)sizeof line, f) != NULL) {
+    char *p = line;
+    char *key;
+    char *val;
+    size_t len;
+
+    while (*p == ' ' || *p == '\t') {
+      p++;
+    }
+    if (*p == '#' || *p == '\n' || *p == '\0') {
+      continue;
+    }
+    key = p;
+    while (*p != '\0' && *p != ' ' && *p != '\t' && *p != '\n') {
+      p++;
+    }
+    if (*p == '\0') {
+      (void)fclose(f);
+      printf("-- FAIL libretro-probe-ids: %s carries a row with no value\n", path);
+      return 0;
+    }
+    *p = '\0';
+    p++;
+    while (*p == ' ' || *p == '\t') {
+      p++;
+    }
+    val = p;
+    len = strlen(val);
+    while (len > 0u && (val[len - 1u] == '\n' || val[len - 1u] == '\r' || val[len - 1u] == ' ')) {
+      val[len - 1u] = '\0';
+      len--;
+    }
+    if (out->n >= PROBE_IDS_MAX) {
+      (void)fclose(f);
+      printf("-- FAIL libretro-probe-ids: %s carries more than %u rows\n", path, (unsigned)PROBE_IDS_MAX);
+      return 0;
+    }
+    (void)snprintf(out->row[out->n].key, (size_t)PROBE_KEY_LEN, "%s", key);
+    (void)snprintf(out->row[out->n].val, (size_t)PROBE_VAL_LEN, "%s", val);
+    out->n++;
+  }
+  (void)fclose(f);
+  if (out->n == 0u) {
+    printf("-- FAIL libretro-probe-ids: %s carries no data row\n", path);
+    return 0;
+  }
+  return 1;
+}
+
+static const char *ids_get(const probe_ids *p, const char *key)
+{
+  size_t i;
+  for (i = 0u; i < p->n; i++) {
+    if (strcmp(p->row[i].key, key) == 0) {
+      return p->row[i].val;
+    }
+  }
+  return NULL;
+}
+
+/* The unsigned value of one ids row, and a named finding when it is absent or not a number. */
+static int ids_uint(const probe_ids *p, const char *key, unsigned long *out)
+{
+  const char *v = ids_get(p, key);
+  char *end = NULL;
+  unsigned long n;
+
+  if (v == NULL) {
+    printf("-- FAIL libretro-probe-ids: no '%s' row\n", key);
+    return 0;
+  }
+  n = strtoul(v, &end, 10);
+  if (end == v || (end != NULL && *end != '\0')) {
+    printf("-- FAIL libretro-probe-ids: '%s' is not a decimal number: %s\n", key, v);
+    return 0;
+  }
+  *out = n;
+  return 1;
+}
+
+/* 1 on success. The three columns are copied, so a row cannot be reordered without this file being read again. */
+static int table_load(const char *path, probe_table *out)
+{
+  FILE *f;
+  char line[512];
+
+  out->n = 0u;
+  f = fopen(path, "r");
+  if (f == NULL) {
+    printf("-- FAIL libretro-probe-ids: cannot read %s\n", path);
+    return 0;
+  }
+  while (fgets(line, (int)sizeof line, f) != NULL) {
+    char *p = line;
+    size_t col = 0u;
+    char *field[4];
+    size_t i;
+
+    while (*p == ' ' || *p == '\t') {
+      p++;
+    }
+    if (*p == '#' || *p == '\n' || *p == '\0') {
+      continue;
+    }
+    for (i = 0u; i < 4u; i++) {
+      field[i] = NULL;
+    }
+    while (col < 4u) {
+      field[col] = p;
+      col++;
+      while (*p != '\0' && *p != ' ' && *p != '\t' && *p != '\n') {
+        p++;
+      }
+      if (*p == '\0' || *p == '\n') {
+        *p = '\0';
+        break;
+      }
+      *p = '\0';
+      p++;
+      while (*p == ' ' || *p == '\t') {
+        p++;
+      }
+      if (*p == '\0' || *p == '\n') {
+        break;
+      }
+    }
+    if (field[0] == NULL || field[1] == NULL || field[2] == NULL) {
+      (void)fclose(f);
+      printf("-- FAIL libretro-probe-ids: %s carries a row with fewer than three columns\n", path);
+      return 0;
+    }
+    if (out->n >= PROBE_ROWS_MAX) {
+      (void)fclose(f);
+      printf("-- FAIL libretro-probe-ids: %s carries more than %u rows\n", path, (unsigned)PROBE_ROWS_MAX);
+      return 0;
+    }
+    (void)snprintf(out->row[out->n].name, (size_t)PROBE_NAME_LEN, "%s", field[0]);
+    (void)snprintf(out->row[out->n].fid, (size_t)PROBE_FID_LEN, "%s", field[1]);
+    (void)snprintf(out->row[out->n].state, (size_t)PROBE_STATE_LEN, "%s", field[2]);
+    out->n++;
+  }
+  (void)fclose(f);
+  if (out->n == 0u) {
+    printf("-- FAIL libretro-probe-ids: %s carries no data row\n", path);
+    return 0;
+  }
+  return 1;
+}
+
+/* Decodes a hex string into out; 1 on success and *len set. A non-hex character or an odd length is a finding. */
+static int hex_decode(const char *hex, uint8_t *out, size_t max, size_t *len)
+{
+  size_t n = strlen(hex);
+  size_t i;
+
+  if ((n % 2u) != 0u || n / 2u > max) {
+    return 0;
+  }
+  for (i = 0u; i < n / 2u; i++) {
+    unsigned v = 0u;
+    unsigned k;
+    for (k = 0u; k < 2u; k++) {
+      char c = hex[2u * i + k];
+      unsigned d;
+      if (c >= '0' && c <= '9') {
+        d = (unsigned)(c - '0');
+      } else if (c >= 'a' && c <= 'f') {
+        d = (unsigned)(c - 'a') + 10u;
+      } else if (c >= 'A' && c <= 'F') {
+        d = (unsigned)(c - 'A') + 10u;
+      } else {
+        return 0;
+      }
+      v = (v << 4) | d;
+    }
+    out[i] = (uint8_t)v;
+  }
+  *len = n / 2u;
+  return 1;
+}
+
+/* A big-endian u32 from four bytes. */
+static uint32_t be32(const uint8_t *p)
+{
+  return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+}
+
+/* The first `IVS_REASON_<n>` in the last log line, or -1. The number is the core's own, named by the adapter;
+ * this probe never invents one and never restates the reason table. */
+static int reason_from_last_log(void)
+{
+  const char *p = strstr(last_log, "IVS_REASON_");
+  if (p == NULL) {
+    return -1;
+  }
+  return (int)strtol(p + 11, NULL, 10);
+}
+
+/* ---- The input table's two binding kinds --------------------------------------------- */
+
+/* The probe magnitudes for an analog row. These are test INPUTS and never a pinned copy of the artifact: 20000
+ * and 10000 put the shallow class at ratio 1/2, 20000/20000 the diagonal at 1, 10000/30000 the steep class at 3,
+ * and 0 puts an axis direction on the axis itself. A changed class boundary moves the module's answer and this
+ * case fails by name, which is the point. */
+#define PROBE_ANALOG_BIG 20000
+#define PROBE_ANALOG_HALF 10000
+#define PROBE_ANALOG_STEEP 30000
+
+/* The sixteen joypad ids, by the suffix data/expected/libretro-input.ids spells. The NUMBERS come from the
+ * header's own constants; only the spelling of each name is repeated here, and that spelling is the ids file's
+ * grammar (tools/check/libretro-input.sh refuses a token that is not a header constant suffix). */
+typedef struct probe_button {
+  const char *name;
+  int id;
+} probe_button;
+
+static const probe_button probe_buttons[] = {
+    {"B", IVS_RETRO_DEVICE_ID_JOYPAD_B},           {"Y", IVS_RETRO_DEVICE_ID_JOYPAD_Y},
+    {"SELECT", IVS_RETRO_DEVICE_ID_JOYPAD_SELECT}, {"START", IVS_RETRO_DEVICE_ID_JOYPAD_START},
+    {"UP", IVS_RETRO_DEVICE_ID_JOYPAD_UP},         {"DOWN", IVS_RETRO_DEVICE_ID_JOYPAD_DOWN},
+    {"LEFT", IVS_RETRO_DEVICE_ID_JOYPAD_LEFT},     {"RIGHT", IVS_RETRO_DEVICE_ID_JOYPAD_RIGHT},
+    {"A", IVS_RETRO_DEVICE_ID_JOYPAD_A},           {"X", IVS_RETRO_DEVICE_ID_JOYPAD_X},
+    {"L", IVS_RETRO_DEVICE_ID_JOYPAD_L},           {"R", IVS_RETRO_DEVICE_ID_JOYPAD_R},
+    {"L2", IVS_RETRO_DEVICE_ID_JOYPAD_L2},         {"R2", IVS_RETRO_DEVICE_ID_JOYPAD_R2},
+    {"L3", IVS_RETRO_DEVICE_ID_JOYPAD_L3},         {"R3", IVS_RETRO_DEVICE_ID_JOYPAD_R3},
+};
+
+static int button_id(const char *name)
+{
+  size_t i;
+  for (i = 0u; i < sizeof probe_buttons / sizeof probe_buttons[0]; i++) {
+    if (strcmp(probe_buttons[i].name, name) == 0) {
+      return probe_buttons[i].id;
+    }
+  }
+  return -1;
+}
+
+/* Splits s on ':' in place; returns the number of fields found (capped at max). */
+static size_t split_colon(char *s, char **out, size_t max)
+{
+  size_t n = 0u;
+  char *p = s;
+
+  while (n < max) {
+    out[n] = p;
+    n++;
+    p = strchr(p, ':');
+    if (p == NULL) {
+      break;
+    }
+    *p = '\0';
+    p++;
+  }
+  return n;
+}
+
+/* Installs one table row's answer on the state callback. 1 on success; 0 when the row names something the
+ * callback cannot answer, which the caller reports as `row=<n> moved=0`. */
+static int row_prepare(const probe_row *r)
+{
+  char buf[PROBE_FID_LEN];
+  char *f[8];
+  size_t n;
+
+  if (strlen(r->fid) >= sizeof buf) {
+    return 0;
+  }
+  (void)snprintf(buf, sizeof buf, "%s", r->fid);
+  n = split_colon(buf, f, 8u);
+  drive_active = 1;
+  drive_joypad = 0;
+  drive_x = 0;
+  drive_y = 0;
+  if (strcmp(f[0], "joypad") == 0) {
+    int id;
+    if (n != 3u) {
+      return 0;
+    }
+    id = button_id(f[2]);
+    if (id < 0) {
+      return 0;
+    }
+    drive_joypad = 1;
+    drive_port = (unsigned)strtoul(f[1], NULL, 10);
+    drive_id = (unsigned)id;
+    return 1;
+  }
+  if (strcmp(f[0], "analog") == 0) {
+    int sx;
+    int sy;
+    int x;
+    int y;
+    if (n != 6u) {
+      return 0;
+    }
+    sx = strcmp(f[3], "-") == 0 ? -1 : (strcmp(f[3], "+") == 0 ? 1 : 0);
+    sy = strcmp(f[4], "-") == 0 ? -1 : (strcmp(f[4], "+") == 0 ? 1 : 0);
+    if (strcmp(f[5], "axis") == 0) {
+      if (sy != 0) {
+        x = 0;
+        y = sy * PROBE_ANALOG_BIG;
+      } else {
+        x = sx * PROBE_ANALOG_BIG;
+        y = 0;
+      }
+    } else if (strcmp(f[5], "shallow") == 0) {
+      x = sx * PROBE_ANALOG_BIG;
+      y = sy * PROBE_ANALOG_HALF;
+    } else if (strcmp(f[5], "diag") == 0) {
+      x = sx * PROBE_ANALOG_BIG;
+      y = sy * PROBE_ANALOG_BIG;
+    } else if (strcmp(f[5], "steep") == 0) {
+      x = sx * PROBE_ANALOG_HALF;
+      y = sy * PROBE_ANALOG_STEEP;
+    } else {
+      return 0;
+    }
+    drive_joypad = 0;
+    drive_port = (unsigned)strtoul(f[1], NULL, 10);
+    drive_x = x;
+    drive_y = y;
+    return 1;
+  }
+  return 0;
+}
+
+/* ---- The modes ----------------------------------------------------------------------- */
+
+/* --mode av: print exactly what the module filled. Nothing is computed here, because the case compares `base`
+ * to the runner's own observation of the same profile and a computed figure would be a third opinion. */
+static int mode_av(const probe_api *api)
+{
+  ivs_retro_system_av_info av;
+
+  memset(&av, 0, sizeof av);
+  api->get_system_av_info(&av);
+  printf("-- libretro-av base=%ux%u max=%ux%u aspect=%.6f fps=%.6f rate=%.6f\n", av.geometry.base_width,
+         av.geometry.base_height, av.geometry.max_width, av.geometry.max_height,
+         (double)av.geometry.aspect_ratio, av.timing.fps, av.timing.sample_rate);
+  return 0;
+}
+
+/* Anchors the INPUT section against the committed literals. 1 when every field agrees; a disagreement is named
+ * and no offset is used on an unanchored buffer. `row_off` and `row_bytes` are returned only on success. */
+static int anchor_input(const uint8_t *snap, size_t len, const probe_ids *lit, size_t *sec_off, size_t *row_off,
+                        size_t *row_bytes, const char *token)
+{
+  unsigned long total = 0u;
+  unsigned long soff = 0u;
+  uint8_t prefix[64];
+  size_t prefix_len = 0u;
+  const char *hex = ids_get(lit, "header-prefix-hex");
+  uint32_t count;
+
+  if (!ids_uint(lit, "total-bytes", &total) || !ids_uint(lit, "section-offset.input", &soff)) {
+    return 0;
+  }
+  if ((size_t)total != len) {
+    printf("-- FAIL %s: length=%u total-bytes=%lu\n", token, (unsigned)len, total);
+    return 0;
+  }
+  if (hex == NULL || !hex_decode(hex, prefix, sizeof prefix, &prefix_len)) {
+    printf("-- FAIL %s: header-prefix-hex is absent or not hex\n", token);
+    return 0;
+  }
+  if (memcmp(snap, prefix, prefix_len) != 0) {
+    printf("-- FAIL %s: the first %u bytes are not header-prefix-hex\n", token, (unsigned)prefix_len);
+    return 0;
+  }
+  if (soff + 7u > len) {
+    printf("-- FAIL %s: section-offset.input=%lu is past the buffer\n", token, soff);
+    return 0;
+  }
+  if (memcmp(snap + soff, "IVSD", 4u) != 0) {
+    printf("-- FAIL %s: no IVSD frame at section-offset.input=%lu\n", token, soff);
+    return 0;
+  }
+  if (snap[soff + 4u] != 18u) {
+    printf("-- FAIL %s: the INPUT frame's domain is %u, not 18\n", token, (unsigned)snap[soff + 4u]);
+    return 0;
+  }
+  if (snap[soff + 5u] != 0u || snap[soff + 6u] != 1u) {
+    printf("-- FAIL %s: the INPUT frame's version is not 00 01\n", token);
+    return 0;
+  }
+  count = be32(snap + soff + 7u);
+  if (count != 4u) {
+    printf("-- FAIL %s: the obs.input.words row count is %lu, not 4\n", token, (unsigned long)count);
+    return 0;
+  }
+  *sec_off = (size_t)soff;
+  *row_off = (size_t)soff + 7u;
+  *row_bytes = 4u + 4u * (size_t)count;
+  return 1;
+}
+
+/* --mode input: drive all 31 rows through the module and compare obs.input.words and nothing else. */
+static int mode_input(const probe_api *api, const probe_ids *lit, const probe_table *table)
+{
+  size_t len;
+  uint8_t *s0 = NULL;
+  uint8_t *sa = NULL;
+  uint8_t *si = NULL;
+  uint8_t *sc = NULL;
+  size_t sec_off = 0u;
+  size_t row_off = 0u;
+  size_t row_bytes = 0u;
+  unsigned moved = 0u;
+  unsigned control_moved = 0u;
+  size_t i;
+  int ok = 1;
+
+  len = api->serialize_size();
+  if (len == 0u) {
+    printf("-- FAIL libretro-input-drive: the module reports a snapshot size of 0\n");
+    return 1;
+  }
+  s0 = (uint8_t *)malloc(len);
+  sa = (uint8_t *)malloc(len);
+  si = (uint8_t *)malloc(len);
+  sc = (uint8_t *)malloc(len);
+  if (s0 == NULL || sa == NULL || si == NULL || sc == NULL) {
+    printf("-- FAIL libretro-input-drive: no storage for the four snapshot buffers\n");
+    free(s0);
+    free(sa);
+    free(si);
+    free(sc);
+    return 1;
+  }
+  if (!api->serialize(s0, len)) {
+    printf("-- FAIL libretro-input-drive: the module refused the neutral snapshot\n");
+    goto out;
+  }
+  if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-input-anchor")) {
+    goto out;
+  }
+  /* The CONTROL ROW. Two clearing frames and no input: the compared bytes must not move, or the comparison is
+   * not a measurement of the pressed bit and no row's `moved` could mean anything. */
+  if (!api->unserialize(s0, len)) {
+    printf("-- FAIL libretro-input-drive: the module refused the neutral snapshot on restore\n");
+    goto out;
+  }
+  drive_active = 0;
+  api->run();
+  api->run();
+  if (!api->serialize(sc, len)) {
+    printf("-- FAIL libretro-input-drive: the module refused the control snapshot\n");
+    goto out;
+  }
+  if (memcmp(sc + row_off, s0 + row_off, row_bytes) != 0) {
+    control_moved = 1u;
+    printf("-- FAIL libretro-input-drive-control: the frame alone moved obs.input.words\n");
+    ok = 0;
+  }
+  for (i = 0u; i < table->n; i++) {
+    /* 1. the neutral snapshot; 2. one CLEARING frame, which returns the adapter's cached word to zero so the
+     * next frame's change-detection schedules an event; 3. the snapshot before; 4. one pressed frame answering
+     * exactly this row; 5. the snapshot after. */
+    if (!api->unserialize(s0, len)) {
+      printf("-- FAIL libretro-input-drive: row=%u moved=0 (the neutral snapshot was refused)\n", (unsigned)(i + 1u));
+      ok = 0;
+      continue;
+    }
+    drive_active = 0;
+    api->run();
+    if (!api->serialize(sa, len)) {
+      printf("-- FAIL libretro-input-drive: row=%u moved=0 (the before-snapshot was refused)\n", (unsigned)(i + 1u));
+      ok = 0;
+      continue;
+    }
+    if (!row_prepare(&table->row[i])) {
+      drive_active = 0;
+      printf("-- FAIL libretro-input-drive: row=%u moved=0 (the row names an input the callback cannot answer)\n",
+             (unsigned)(i + 1u));
+      ok = 0;
+      continue;
+    }
+    api->run();
+    drive_active = 0;
+    if (!api->serialize(si, len)) {
+      printf("-- FAIL libretro-input-drive: row=%u moved=0 (the after-snapshot was refused)\n", (unsigned)(i + 1u));
+      ok = 0;
+      continue;
+    }
+    if (memcmp(sa + row_off, si + row_off, row_bytes) != 0) {
+      moved++;
+    } else {
+      printf("-- FAIL libretro-input-drive: row=%u moved=0\n", (unsigned)(i + 1u));
+      ok = 0;
+    }
+  }
+  printf("-- libretro-input-drive rows=%u moved=%u bytes=%u control=%u\n", (unsigned)table->n, moved,
+         (unsigned)len, control_moved);
+  if (moved != (unsigned)table->n) {
+    ok = 0;
+  }
+  if (control_moved != 0u) {
+    ok = 0;
+  }
+out:
+  free(s0);
+  free(sa);
+  free(si);
+  free(sc);
+  return ok == 1 ? 0 : 1;
+}
+
+/* --mode state: the round-trip, its determinism, its liveness clause and the cross-build refusal. */
+static int mode_state(const probe_api *api, const probe_ids *lit, const probe_ids *st)
+{
+  unsigned long frames = 0u;
+  unsigned long pdo = 0u;
+  unsigned long pdb = 0u;
+  unsigned long roff = 0u;
+  unsigned long rbytes = 0u;
+  unsigned long expected = 0u;
+  unsigned long total = 0u;
+  unsigned long trailer = 0u;
+  size_t len;
+  uint8_t *s1 = NULL;
+  uint8_t *s2 = NULL;
+  uint8_t *s3 = NULL;
+  uint8_t *s4 = NULL;
+  uint8_t *d = NULL;
+  uint8_t prefix[64];
+  size_t prefix_len = 0u;
+  size_t sec_off = 0u;
+  size_t row_off = 0u;
+  size_t row_bytes = 0u;
+  unsigned long k;
+  int unsealed = -1;
+  int sealed = -1;
+  int liveness = 0;
+  int ok = 1;
+
+  if (!ids_uint(st, "frames", &frames) || !ids_uint(st, "params-digest-offset", &pdo) ||
+      !ids_uint(st, "params-digest-bytes", &pdb) || !ids_uint(st, "input-words-row-offset-in-section", &roff) ||
+      !ids_uint(st, "input-words-bytes", &rbytes) || !ids_uint(st, "expected-reason", &expected)) {
+    return 1;
+  }
+  if (!ids_uint(lit, "total-bytes", &total) || !ids_uint(lit, "trailer-offset", &trailer)) {
+    return 1;
+  }
+  if (frames == 0u) {
+    printf("-- FAIL libretro-state-anchor: frames=0, so the two runs could not differ and the liveness clause would be vacuous\n");
+    return 1;
+  }
+  len = api->serialize_size();
+  if (len == 0u) {
+    printf("-- FAIL libretro-state-anchor: the module reports a snapshot size of 0\n");
+    return 1;
+  }
+  s1 = (uint8_t *)malloc(len);
+  s2 = (uint8_t *)malloc(len);
+  s3 = (uint8_t *)malloc(len);
+  s4 = (uint8_t *)malloc(len);
+  d = (uint8_t *)malloc(len);
+  if (s1 == NULL || s2 == NULL || s3 == NULL || s4 == NULL || d == NULL) {
+    printf("-- FAIL libretro-state-anchor: no storage for the five snapshot buffers\n");
+    goto out;
+  }
+  for (k = 0u; k < frames; k++) {
+    api->run();
+  }
+  if (!api->serialize(s1, len)) {
+    printf("-- FAIL libretro-state-anchor: the module refused the first snapshot\n");
+    goto out;
+  }
+  /* ANCHOR BEFORE ANY OFFSET IS USED. Each field is a separate finding, so a wrong offset is named rather than
+   * silently observing a different reason. */
+  if ((size_t)total != len) {
+    printf("-- FAIL libretro-state-anchor: length=%u total-bytes=%lu\n", (unsigned)len, total);
+    goto out;
+  }
+  {
+    const char *hex = ids_get(lit, "header-prefix-hex");
+    if (hex == NULL || !hex_decode(hex, prefix, sizeof prefix, &prefix_len)) {
+      printf("-- FAIL libretro-state-anchor: header-prefix-hex is absent or not hex\n");
+      goto out;
+    }
+    if (memcmp(s1, prefix, prefix_len) != 0) {
+      printf("-- FAIL libretro-state-anchor: the first %u bytes are not header-prefix-hex\n", (unsigned)prefix_len);
+      goto out;
+    }
+  }
+  {
+    /* The anchor that proves offset `params-digest-offset` really is the parameter digest and not merely a byte
+     * inside the header: the committed digest must be the bytes that offset names. */
+    const char *hex = ids_get(lit, "params-digest-sha256");
+    uint8_t want[IVS_SHA256_DIGEST_BYTES];
+    size_t want_len = 0u;
+    if (hex == NULL || !hex_decode(hex, want, sizeof want, &want_len) || want_len != (size_t)pdb) {
+      printf("-- FAIL libretro-state-anchor: params-digest-sha256 is absent, not hex, or not %lu bytes\n", pdb);
+      goto out;
+    }
+    if ((size_t)pdo + want_len > len) {
+      printf("-- FAIL libretro-state-anchor: params-digest-offset=%lu is past the buffer\n", pdo);
+      goto out;
+    }
+    if (memcmp(s1 + pdo, want, want_len) != 0) {
+      printf("-- FAIL libretro-state-anchor: bytes [%lu, %lu) are not params-digest-sha256\n", pdo, pdo + pdb);
+      goto out;
+    }
+  }
+  if (!anchor_input(s1, len, lit, &sec_off, &row_off, &row_bytes, "libretro-state-anchor")) {
+    goto out;
+  }
+  if (row_off != (size_t)sec_off + (size_t)roff || row_bytes != (size_t)rbytes) {
+    printf("-- FAIL libretro-state-anchor: the committed words row is [%lu, %lu) and the frame says [%u, %u)\n",
+           (size_t)sec_off + roff, (size_t)sec_off + roff + rbytes, (unsigned)row_off,
+           (unsigned)(row_off + row_bytes));
+    goto out;
+  }
+  if ((size_t)trailer + IVS_SHA256_DIGEST_BYTES != len) {
+    printf("-- FAIL libretro-state-anchor: trailer-offset=%lu plus 32 is not the snapshot's %u bytes\n", trailer,
+           (unsigned)len);
+    goto out;
+  }
+
+  for (k = 0u; k < frames; k++) {
+    api->run();
+  }
+  if (!api->serialize(s2, len)) {
+    printf("-- FAIL libretro-state-anchor: the module refused the second snapshot\n");
+    goto out;
+  }
+  /* 1. LIVENESS, and it comes BEFORE any round-trip comparison so a constant serializer cannot pass: the
+   * comparator is exercised in BOTH directions. */
+  if (memcmp(s1, s2, len) != 0 && memcmp(s1, s1, len) == 0) {
+    liveness = 1;
+  } else {
+    printf("-- FAIL libretro-state-liveness: S1 == S2\n");
+    ok = 0;
+    goto out;
+  }
+  /* 2. DETERMINISM: restore S1, run the same length, and the snapshot must be S2 again. */
+  if (!api->unserialize(s1, len)) {
+    printf("-- FAIL libretro-state-determinism: the module refused S1\n");
+    ok = 0;
+    goto out;
+  }
+  for (k = 0u; k < frames; k++) {
+    api->run();
+  }
+  if (!api->serialize(s3, len) || memcmp(s3, s2, len) != 0) {
+    printf("-- FAIL libretro-state-determinism: restore(S1) + %lu frames is not S2\n", frames);
+    ok = 0;
+    goto out;
+  }
+  /* 3. ROUND-TRIP: restore S1 and serialize again; the bytes must be S1. */
+  if (!api->unserialize(s1, len)) {
+    printf("-- FAIL libretro-state-roundtrip: the module refused S1\n");
+    ok = 0;
+    goto out;
+  }
+  if (!api->serialize(s4, len) || memcmp(s4, s1, len) != 0) {
+    printf("-- FAIL libretro-state-roundtrip: restore(S1) then serialize is not S1\n");
+    ok = 0;
+    goto out;
+  }
+  /* 4. THE CROSS-BUILD REFUSAL, in both directions. A raw flip trips the TRAILER check before the identity
+   * checks, so the unresealed flip can never reach the params reason; the resealed one recomputes the trailer
+   * over [0, trailer-offset) and reaches it. Requiring BOTH numbers proves the mechanism instead of assuming it. */
+  memcpy(d, s1, len);
+  d[pdo] = (uint8_t)(d[pdo] ^ 0xFFu);
+  last_log[0] = '\0';
+  if (api->unserialize(d, len)) {
+    printf("-- FAIL libretro-state-reason: unsealed=- sealed=- (the unresealed flip was ACCEPTED)\n");
+    ok = 0;
+    goto out;
+  }
+  unsealed = reason_from_last_log();
+  ivs_sha256_digest(d, (size_t)trailer, d + trailer);
+  last_log[0] = '\0';
+  if (api->unserialize(d, len)) {
+    printf("-- FAIL libretro-state-reason: unsealed=%d sealed=- (the resealed flip was ACCEPTED)\n", unsealed);
+    ok = 0;
+    goto out;
+  }
+  sealed = reason_from_last_log();
+  if (sealed != (int)expected || unsealed == sealed || unsealed <= 0) {
+    printf("-- FAIL libretro-state-reason: unsealed=%d sealed=%d\n", unsealed, sealed);
+    ok = 0;
+    goto out;
+  }
+  printf("-- libretro-state-detail frames=%lu bytes=%u reason=IVS_REASON_%d unsealed=IVS_REASON_%d liveness=%d\n",
+         frames, (unsigned)len, sealed, unsealed, liveness);
+out:
+  free(s1);
+  free(s2);
+  free(s3);
+  free(s4);
+  free(d);
+  return ok == 1 ? 0 : 1;
+}
+
+/* ---- main ---------------------------------------------------------------------------- */
+
+static void usage(void)
+{
+  printf("usage: ivs_libretro_probe <module> <system dir> <cart path> [--mode frame|av|input|state]\n"
+         "       [--refuse-format] [--input-table <path>] [--state-ids <path>] [--ivsn-literals <path>]\n");
+}
+
 int main(int argc, char **argv)
 {
   const char *module;
   const char *system_dir;
   const char *cart;
+  const char *mode = "frame";
+  const char *input_table = NULL;
+  const char *state_ids = NULL;
+  const char *ivsn_literals = NULL;
   void *handle;
   probe_api api;
   ivs_retro_game_info game;
@@ -287,21 +1105,68 @@ int main(int argc, char **argv)
   int reload;
   int load_rc;
   long long load_t0;
+  int i;
 
-  if (argc != 4 && argc != 5) {
-    printf("usage: ivs_libretro_probe <module> <system dir> <cart path> [--refuse-format]\n");
+  if (argc < 4) {
+    usage();
     return 1;
-  }
-  if (argc == 5) {
-    if (strcmp(argv[4], "--refuse-format") != 0) {
-      printf("usage: ivs_libretro_probe <module> <system dir> <cart path> [--refuse-format]\n");
-      return 1;
-    }
-    refuse_format = 1;
   }
   module = argv[1];
   system_dir = argv[2];
   cart = argv[3];
+  for (i = 4; i < argc; i++) {
+    if (strcmp(argv[i], "--refuse-format") == 0) {
+      refuse_format = 1;
+    } else if (strcmp(argv[i], "--mode") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      mode = argv[i];
+    } else if (strcmp(argv[i], "--input-table") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      input_table = argv[i];
+    } else if (strcmp(argv[i], "--state-ids") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      state_ids = argv[i];
+    } else if (strcmp(argv[i], "--ivsn-literals") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      ivsn_literals = argv[i];
+    } else {
+      usage();
+      return 1;
+    }
+  }
+  /* A mode that is not one of the four is a usage error, never a silent `frame`. */
+  if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
+      strcmp(mode, "state") != 0) {
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "input") == 0 && (input_table == NULL || ivsn_literals == NULL)) {
+    printf("-- FAIL libretro-probe-usage: --mode input needs --input-table and --ivsn-literals\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "state") == 0 && (state_ids == NULL || ivsn_literals == NULL)) {
+    printf("-- FAIL libretro-probe-usage: --mode state needs --state-ids and --ivsn-literals\n");
+    usage();
+    return 1;
+  }
+
   memset(&counts, 0, sizeof counts);
   counts.grom_level = -1;
   counts.refuse_level = -1;
@@ -350,8 +1215,61 @@ int main(int argc, char **argv)
   api.set_input_state(on_state);
   api.set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
 
-  load_t0 = now_ms();
+  /* The metadata the module itself answers, on ONE line. 32-02's .info checker compares the metadata file's
+   * cells to this, so a hand-typed cell in that file is red until it equals what the build produced. Printed for
+   * every mode: it is one line, it costs no spawn, and a mode that did not print it would make the checker's
+   * input depend on which case ran first. */
+  {
+    ivs_retro_system_info si;
+    memset(&si, 0, sizeof si);
+    api.get_system_info(&si);
+    printf("-- libretro-system-info name=%s version=%s\n", si.library_name == NULL ? "-" : si.library_name,
+           si.library_version == NULL ? "-" : si.library_version);
+  }
+
   game.path = cart;
+  if (strcmp(mode, "frame") != 0) {
+    int rc;
+    load_t0 = now_ms();
+    load_rc = api.load_game(&game);
+    printf("-- libretro-load rc=%d ms=%lld\n", load_rc, now_ms() - load_t0);
+    if (load_rc != 1) {
+      print_levels();
+      printf("-- FAIL libretro-probe-load: the module refused the content (log lines=%d)\n", counts.log_lines);
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    if (strcmp(mode, "av") == 0) {
+      rc = mode_av(&api);
+    } else if (strcmp(mode, "input") == 0) {
+      probe_table table;
+      probe_ids lit;
+      if (!table_load(input_table, &table) || !ids_load(ivsn_literals, &lit)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_input(&api, &lit, &table);
+    } else {
+      probe_ids lit;
+      probe_ids st;
+      if (!ids_load(ivsn_literals, &lit) || !ids_load(state_ids, &st)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_state(&api, &lit, &st);
+    }
+    api.unload_game();
+    api.deinit();
+    (void)dlclose(handle);
+    return rc;
+  }
+
+  load_t0 = now_ms();
   load_rc = api.load_game(&game);
   printf("-- libretro-load rc=%d ms=%lld\n", load_rc, now_ms() - load_t0);
   if (load_rc != 1) {
