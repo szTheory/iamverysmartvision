@@ -3331,6 +3331,102 @@ else
 fi
 result runner-process.libretro.frame
 [ -z "$frame_token" ] || printf '%s\n' "$frame_token" >> "$tmp/results"
+
+# runner-process.libretro.input (plan 31-02, FE-01, I17, W19, W23, T-31-09): the 31 controller bits are TOTAL.
+# tools/check/libretro-input.sh compares data/expected/libretro-input.ids against data/expected/input-bits.ids in
+# both directions, so a bit with no row and a row naming a bit the inventory does not carry are each refused by
+# name, and a state that is neither `mapped` nor `unmapped:<reason>` is refused too. The case spawns the script
+# ONCE and the comparison is awk INSIDE it, so there is no second child (lever 1, 31-CONTEXT.md's cost section).
+# WHAT IS PRINTED, and where each figure comes from: `mapped` and `unmapped` are the table's own state counts and
+# `total` is data/expected/input-bits.ids's own data-row count, so `mapped + unmapped = total` is a printed
+# arithmetic fact about two committed files and not an assertion inside this case. `total` is asserted to equal
+# the inventory's count here, so a script that counted its own input differently could not pass.
+: > "$tmp/why"
+ok=1
+input_token=
+check_input="$root/tools/check/libretro-input.sh"
+input_table="$root/data/expected/libretro-input.ids"
+input_bits="$root/data/expected/input-bits.ids"
+if [ ! -f "$check_input" ]; then
+  ok=0; why libretro-input "no $check_input"
+elif [ ! -f "$input_table" ] || [ ! -f "$input_bits" ]; then
+  ok=0; why libretro-input 'data/expected/libretro-input.ids or data/expected/input-bits.ids is missing'
+else
+  _t=$(awk '!/^#/ && NF' "$input_bits" | grep -c .)
+  _out="$tmp/runs/libretro-input.out"
+  sh "$check_input" "$input_table" "$input_bits" > "$_out" 2>&1
+  _m=$(sed -n 's/^-- libretro-input mapped=\([0-9][0-9]*\)\/[0-9][0-9]* unmapped=[0-9][0-9]* total=[0-9][0-9]*$/\1/p' "$_out" | head -n 1)
+  _u=$(sed -n 's/^-- libretro-input mapped=[0-9][0-9]*\/[0-9][0-9]* unmapped=\([0-9][0-9]*\) total=[0-9][0-9]*$/\1/p' "$_out" | head -n 1)
+  if [ -z "$_m" ]; then
+    ok=0
+    _lf=$(grep -m 1 -e '^-- FAIL ' "$_out")
+    [ -n "$_lf" ] || _lf='the checker printed no pass line and no FAIL line'
+    why libretro-input "$_lf"
+  elif ! grep -q -x -F -e "-- libretro-input mapped=$_m/$_t unmapped=$_u total=$_t" "$_out"; then
+    ok=0
+    why libretro-input "the pass line does not carry the inventory's own bit count ($_t) as its total: $(grep -m 1 -e '^-- libretro-input mapped=' "$_out")"
+  elif [ "$((_m + _u))" -ne "$_t" ]; then
+    ok=0
+    why libretro-input "mapped + unmapped = $((_m + _u)) is not the inventory's $_t bits, so the table is not total"
+  else
+    input_token="# -- libretro-input mapped=$_m/$_t unmapped=$_u"
+  fi
+fi
+result runner-process.libretro.input
+[ -z "$input_token" ] || printf '%s\n' "$input_token" >> "$tmp/results"
+
+# check_libretro_input <table>: the input pin as a JUDGE, through the same script the accept limb ran. 0 when the
+# checker accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` it printed.
+check_libretro_input() {
+  _ci_out="$tmp/runs/libretro-input-judge.out"
+  if sh "$root/tools/check/libretro-input.sh" "$1" "$root/data/expected/input-bits.ids" > "$_ci_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-input-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_ci_out"
+  return 1
+}
+
+# runner-process.judge.libretro-input-gap (plan 31-02, FE-01, I17, W19, review WR-02): WHY this stand-in exists
+# rather than being inherited - I17 refuses "a bit that is neither" BY NAME, and `mapped=31/31 unmapped=0` is only
+# a measurement if that refusal is reachable: a table whose `unmapped` column could never fire would print the
+# same 31/31 for the wrong reason (W19). Two limbs on scratch copies of the committed table, so the contract the
+# gate judges is never mutated:
+#   limb 1 - one row DELETED and a second row's state set to a word that is neither `mapped` nor
+#            `unmapped:<reason>`; the declared set is the complete pair libretro-input-missing +
+#            libretro-input-state, so a stand-in that produced only one of the two is judge-wrong-reason.
+#   limb 2 - the same fixture with the bad state restored, and the declared set is exactly
+#            libretro-input-missing. This is what tells the two limbs apart: neither token can hide the other.
+: > "$tmp/why"
+ok=1
+if [ ! -f "$check_input" ]; then
+  ok=0; why libretro-input-gap "no $check_input"
+else
+  _n1=$(awk '!/^#/ && NF { n++; if (n == 1) { print $1; exit } }' "$input_table")
+  _s2=$(awk '!/^#/ && NF { n++; if (n == 2) { print $3; exit } }' "$input_table")
+  if [ -z "$_n1" ] || [ -z "$_s2" ]; then
+    ok=0; why libretro-input-gap 'the committed table carries fewer than two data rows, so the fixture would change nothing'
+  else
+    # The first data row is dropped and the second carries a state that is neither of the two legal forms.
+    awk '!NF || /^#/ { print; next }
+         { n++; if (n == 1) next; if (n == 2) $3 = "neither"; print }' "$input_table" > "$tmp/input-gap.ids"
+    # The same fixture with the bad state restored: the row is still missing, and nothing else is wrong with it.
+    awk '!NF || /^#/ { print; next }
+         { n++; if (n == 1) next; print }' "$input_table" > "$tmp/input-gap-restored.ids"
+    : > "$tmp/input-gap.why"
+    self_control_run libretro-input-gap 'libretro-input-missing libretro-input-state' \
+      check_libretro_input "$tmp/input-gap.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+    self_control_run libretro-input-gap-restored libretro-input-missing \
+      check_libretro_input "$tmp/input-gap-restored.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+    [ "$ok" -eq 1 ] || cat "$tmp/input-gap.why" >> "$tmp/why"
+  fi
+fi
+result runner-process.judge.libretro-input-gap
 self_control exit-mismatch exit-code \
   check_scenario "$fakes/exit-mismatch.sh" fake-exit guest-assert-mismatch 10 guest-fail -
 self_control no-report-end report-end \
