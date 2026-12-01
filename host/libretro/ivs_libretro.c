@@ -847,6 +847,19 @@ IVS_API int retro_unserialize(const void *data, size_t size)
     lr_log(IVS_RETRO_LOG_ERROR, "retro_unserialize refused", detail);
     return 0;
   }
+  /* A RESTORED SNAPSHOT RE-READS THE CONTROLLER (Phase 32 review WR-04). The adapter caches the controller words
+   * it last sampled (`libretro.words`, which is how `lr_sample_input` detects a CHANGE) and queues input events for
+   * future ticks. Both belong to the timeline that was just replaced: leaving them stale makes the next frame
+   * compare the frontend's answer against a word the restored machine never had, so a button the user is STILL
+   * holding is never delivered again until it is released and re-pressed, and an event queued for a tick in the
+   * old timeline is applied at a tick that now means something else. Every other entry point that replaces the
+   * machine clears both (`lr_teardown_machine`, `lr_rebuild_machine`, `retro_reset`, `retro_load_game`); this one
+   * did not, which is the asymmetry the review names. Zeroing `words` is the correct post-restore semantics and
+   * not merely a reset: the next `lr_sample_input` re-derives the word from the frontend's CURRENT answer and
+   * queues an event only when that answer is non-zero. */
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  memset(libretro.words, 0, sizeof libretro.words);
   (void)lr_read_info();
   return 1;
 }
