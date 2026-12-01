@@ -519,7 +519,15 @@ state a stranger can verify, with one recomputed release line.
 **Droppable (C8)**: if the interface has no public description, the decision lands in the opening commit
 as an `[UNK]` and the doc and handoff row move into Phase 32.
 **Tier ceiling**: none. **Cost**: 0.08 hosted cpu-s (1.4 %).
-**Plans**: 2, one wave. Atomic shape **A14**.
+**Plans**: 1, one wave. Atomic shape **A14**.
+
+| plan | wave | what it moves |
+|---|---|---|
+| 33-01 | 1 | the bounded read under a committed rights row (`sources` 17 → 18, `rights` 22 → 23, `rights-cleared` 2 → 3); the decision (`frontend-decision=second-adapter-deferred:D13`, `D-79`); the `H30-1` handoff row with its five mirrors (`handoffs` 9 → 10) and its packet section; `FE-03` `Complete` with its registry row (`lines` 504 → 505, toy `lines` 65 → 66) and the full toy cascade; and the close. `steps=38`, `controls=420`, `faults=238`, `goldens=29`, `prefix-files=11`, `tests-expected=5160`, `claims=29 provisional=28` all unmoved |
+
+**Appended 2026-12-01 (plan 33-01), reconciling `A14`'s contents list by note and never by edit.** `A14` names two contents this phase does **not** build, and neither is owed. (1) "The precondition case" is already built and gate-checked: `runner-process.libretro.info`, `runner-process.libretro.exports` and `runner-process.judge.libretro-symbols` read the **built artifact** on every gate run and compare it to committed ids, which is `W27`'s precondition exactly, so `H30-1` **cites** those three ids and a fourth case would read the same artifact for a suffix and a directory literal. (2) `docs/libretro.md`'s unmeasured list was written **complete** by plan 32-03, including its `## What is unmeasured` section, so `A14`'s clause about it is discharged and appending to it would be a second copy of a record that already exists; the page's own rule allows at most one appended line and **zero** were appended. The block's own words above are kept as written.
+
+**Closed 2026-12-01.** `FE-03` is `Complete`, the milestone is closed at `.planning/milestones/v0.7.0-MILESTONE-CLOSE.md`, and the next horizon is the v0.8.0 re-triage.
 
 ### v0.6.0 "Every Unknown Measured" — SHIPPED 2026-11-30 (archived)
 

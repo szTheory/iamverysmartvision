@@ -258,3 +258,59 @@ single-substrate for the seven `ivs_profiles.inc` rows (the memmap blocks encode
 index, so the block-diff half cannot discriminate there), and the probe TU is compiled by no gate step
 under D-75. And the release posture: `READY, NOT PUBLISHED: blocked by P4`, cleared by a version bump
 across the five files that carry it, a tag on the artifact commit, and a verified draft.
+
+## Milestone: v0.7.0 — The Conforming Core (closed 2026-12-01)
+
+**What worked.** The upstream freeze again, and one thing on top of it that v0.6.0 did not have: **the
+ordering rule was made a commit boundary rather than a sentence.** `W12.1` says a rights row precedes the
+first page of a source, and Phase 33 turned that into two commits whose relationship is checked by
+`git merge-base --is-ancestor`, with the read note's own `<verify>` refusing while `PROJECT.md` carries a
+decision token. A rule that lives in prose is quoted; a rule that lives in an ancestry check is obeyed.
+
+The second thing that worked is **the plan executing itself against a scratch tree before it was
+committed**. Thirty-three mirror files had to move together and each had to be recomputed from its own
+tree, and the plan's `[VALIDATED]` lines were written from real runs against `git archive HEAD | tar -x`.
+The cost of that was one scratch copy; the saving was a cascade that landed on the first attempt.
+
+**What was inefficient.** Two things, and the first is the same one v0.6.0 named. **A plan literal that
+was reasoned about rather than measured against the tree**: plan 33-01's task 3 said the toy row reuses "a
+gate name every toy tree already carries" and named `toy-libretro`, which is true — but the first attempt
+appended the *real* gate name `claims`, which no toy tree carries, so every toy `gates` figure moved by
+one instead of staying put. The registry recompute caught it immediately (the plan's own per-tree figures
+did not match), and the fix was mechanical. The lesson is not new; it is lesson 34 applied one level
+deeper: **a figure that must not move needs its non-movement asserted, not assumed.**
+
+The second is the container gate. It was deferred to the orchestrator by the dispatch, so the plan's one
+container obligation is owed rather than discharged at the close. That is a correct trade under a
+time budget and a bad habit under none: the gate that found Phase 32's `snprintf` defect was the
+container, and a milestone that closes without one has closed on the host's compiler only.
+
+**The patterns established.**
+- **The decision token is a one-to-one map from a single closed line.** `read-outcome:` has three legal
+  values, `grep -cxE` must return exactly 1, and each value maps to exactly one `frontend-decision=`
+  spelling. A decision that cannot be re-derived from one line is a decision nobody can check.
+- **A handoff row's precondition is a citation, not a new case.** `H30-1` cites three existing cases that
+  read the built artifact; building a fourth would have cost `tests-expected +4`, a second toy cascade and
+  a new id, for no new evidence. `W27` was written for exactly this and it paid.
+- **A "half-landed" pair is a red gate, so the pair is one commit.** Six pairs in this milestone refuse in
+  both directions; the commit boundary is the enforcement, not a convention.
+
+**The decision that mattered.** The bounded read found a **C source API, not a frontend-facing module**,
+and the tempting move was to call that a near miss and reach for `served-by-the-conforming-core` on the
+strength of the word "interface". `D-13`'s condition settled it: an adapter is gated on a real consumer
+existing, and **a read is not a consumer**. So the token is `second-adapter-deferred:D13`, the reason is
+the gate's own condition and not a preference, and `D-79`'s reversal names the one thing that would change
+it. The milestone's exit token is therefore a deferral with a named owner rather than a claim with a
+suffix — which is the whole difference between a record and an advertisement.
+
+**Carried Into the Next Milestone.**
+
+| the row | its next owner |
+|---|---|
+| a LibFuturo adapter | the milestone that meets `D-13`'s condition (a named consumer) |
+| `H30-1` — a real frontend loading the module | the owner, from `docs/handoffs.md` |
+| re-pricing the 5.6 hosted cpu-s ceiling | the owner (`D-58`); the close prints the line |
+| `TOOL-14` (Phase 28, dropped) | the next roadmap re-triage (`D-76`) |
+| the `trade-press-teardown` class (`classes-covered=5/6`) | a source-acquisition phase (`K1`/`D-66`) |
+| the pinned history row `7026f019dc` | the owner, who may veto and choose a rewrite |
+| the alternated cost measurement of plan 33-01, the push row, the `<stage2>` placeholders, triage, the ruleset read, the tag | the orchestrator |

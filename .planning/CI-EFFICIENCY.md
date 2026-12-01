@@ -2491,3 +2491,34 @@ next plan that touches either script:
 **What this entry does not claim.** No hosted figure for Phase 30 and no allowance credit: the phase's
 push row is the orchestrator's, and until it lands both terms are local measurements converted at
 1.675, labelled as such. The 4.62 is a measurement of the gate's *addition*, not of any hosted run.
+
+## Appended 2026-12-01 (Phase 33 close, plan 33-01): the window at the close, and the charge recomputed
+
+**The window, recomputed from `.planning/ci-runs.tsv` at `ef742635`** (129 data rows; last five run ids
+`46195293244`, `46195570451`, `46201040321`, `46201320513`, `46225765697`; each figure the third of five
+sorted values of its own column): `build_s 36`, `test_s 108`, `gate_s 144`, `total_s 156`, `cpu_s 432`.
+No hosted row landed after the Phase 32 boundary, so this is arithmetic over the file and not a new
+measurement, and it is the same window the Phase 33 plan printed at its own start commit.
+
+**The charge, recomputed from its three measured terms**: `4.62` (Phase 30) + `3.94` (Phase 31) + `2.06`
+(Phase 32) = **10.62** hosted cpu-s against the **5.6** hard ceiling — `189.6 %`, room **−5.02**. Each
+term names its own checkpoint line in `.planning/STATE.md` §"Phase-boundary cost checkpoints"; none is
+quoted from a summary.
+
+**Phase 33's own addition is owed, not guessed.** The plan froze `0.08` and predicted `0.02`; the
+alternated measurement (`/usr/bin/time -p`, three pairs, ×1.675) runs the two gate shells, and those are
+the orchestrator's after the plan returns. At the frozen figure the milestone closes at `10.70`
+(`191.1 %`, room `−5.10`); at the predicted figure it closes at about `10.64` (`190.0 %`, room `−5.04`).
+Both are over the ceiling and neither is a measurement.
+
+**The checkpoint word at the close is `reprice`, and the difference from the two boundaries before it is
+the point.** Phase 31 and Phase 32 both read `lever-required` and both were honest, because a lever
+existed and was taken inside the phase (the shared palette `OBJECT` library, and `hygiene.sh`'s
+range-scoped history walks). The pre-committed lever set is now exhausted for a **measured** reason: the
+remaining lever worth having — in-process case execution instead of a child per case — is `0.158–0.219`
+local cpu-s **per case**, and it is a new mechanism, which `R17` refuses mid-milestone. **No lever was
+taken at this close and no saving is claimed.** What remains is re-pricing the ceiling, which is a
+standing constant (`D-58`) and an owner-level act; the close prints that one line and does not decide it.
+
+**What this entry does not claim.** No hosted figure for Phase 33, and no allowance credit. Until the
+push row lands, the last term is local and labelled as such.

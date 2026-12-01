@@ -139,3 +139,17 @@ hygiene-history-home-path 4c2ed93929
 # commit below is the one that carries the quoted form; the correction is in a later commit, not in it. The
 # owner may veto this disposition and choose a rewrite.
 hygiene-history-home-path 7026f019dc
+# Appended 2026-12-01 (Phase 33, plan 33-01, the same correction, found by re-running the range scan after
+# the commit above). The plan measured ONE off-pin pair at its start commit and named only the research
+# commit. Re-measured at the close with `sh tools/hygiene.sh --history --since e7db6980`, the range holds
+# THREE: the research commit, the plan commit and the planning-state commit, because each of those commits'
+# TREES still carried the research file's quoted form -- the scan reads a tree per commit, so a file added
+# in one commit is a finding in every later commit whose tree still holds it, until the commit that
+# corrects it. The correction landed in b955da92, so no commit from there onward is a finding. This is the
+# v0.6.0 close's lesson restated at a smaller scale: the pin must be regenerated from a scan of the range,
+# not from the one commit a record happened to name. Same disposition as every row above -- accepted
+# without a rewrite, the matched text is the SHAPE of a path and never a credential, and a rewrite of
+# published branch history is an owner-only hard stop (AUTONOMY section 1). The owner may veto this
+# disposition and choose a rewrite.
+hygiene-history-home-path d940235ccc
+hygiene-history-home-path 36640efd72
