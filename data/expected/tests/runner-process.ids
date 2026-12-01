@@ -324,3 +324,19 @@ runner-process.present.link-closure
 # frame-ppm-user-content guard's position before the ex_create(&x) CALL SITE (the last ex_create( line, never
 # the definition), so a guard moved after the call fails here with d31-order.
 runner-process.present.d31-non-regression
+# Plan 31-02 (FE-01, W24, I7, I15, W11): the conforming MODULE's export and import pins, and the stand-in that
+# proves the pin's two directions can fire on THIS contract rather than only on the shim's. Four ids in this
+# plan, three in the next block; the four pin cases and three judge stand-ins ride the EXISTING suite as new
+# ids, so steps=38, controls=420, faults=238 and goldens=29 are unmoved and only tests-expected moves, by
+# 7 x 2 presets, recomputed from this file and never incremented.
+# runner-process.libretro.exports: tools/check/host-symbols.sh compares the artifact's exported set against
+#   data/expected/libretro-symbols.ids in both directions and its undefined set against
+#   data/expected/libretro-imports.ids; the two live directions are re-run on scratch copies of the NEW ids file
+#   inside the case. Prints `# -- libretro-abi exported=<have>/<want> extra=<k> missing=<k>` and
+#   `# -- libretro-imports allowed=<n> outside=<k>`, every figure counted from a named file or from the
+#   artifact in the same run.
+# runner-process.judge.libretro-symbols: two limbs, each declaring its COMPLETE finding-token set
+#   (host-symbols-missing, then host-symbols-extra), so a stand-in rejected for a second reason is
+#   judge-wrong-reason and not a pass (review WR-02).
+runner-process.libretro.exports
+runner-process.judge.libretro-symbols
