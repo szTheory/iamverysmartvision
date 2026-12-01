@@ -124,3 +124,18 @@ hygiene-history-home-path 7752705160
 hygiene-history-home-path f7f20c0a30
 hygiene-history-home-path 93270c3017
 hygiene-history-home-path 4c2ed93929
+# Appended 2026-12-01 (Phase 33, plan 33-01, D-33's disposition unchanged): ONE finding, one shape, and it
+# was found at a phase boundary rather than at a release. The Phase 33 research record's "Deliberately not
+# consulted" paragraph named the sibling project's working copy by its absolute path. `sh tools/hygiene.sh
+# --tree` refused the file by name (`-- FAIL hygiene-home-path`, rc 1) at this plan's start commit, so the
+# tree was RED before this task touched it; the sentence was rewritten in this commit to name the project by
+# title only and the scan is green again. What was believed: the research record's own subject was the
+# ABSENCE of a read, so a path in it looked like a location rather than a finding. What changed: lesson 25
+# says a record certifying the absence of a path shape must not quote the shape, and that is exactly what
+# the paragraph did. What did not: the matched text is the SHAPE of a path the project's own records quote
+# routinely (/Users/<name>), never a credential, a token or an owner-image byte, so the disposition is the
+# same one every row above records - accepted without a rewrite, because a rewrite of published branch
+# history is an owner-only hard stop (AUTONOMY section 1) and would not purge the pull-request refs. The
+# commit below is the one that carries the quoted form; the correction is in a later commit, not in it. The
+# owner may veto this disposition and choose a rewrite.
+hygiene-history-home-path 7026f019dc

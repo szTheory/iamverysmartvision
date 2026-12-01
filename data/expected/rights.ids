@@ -36,3 +36,4 @@ tilton-intv-pinouts
 # before any path under tools/present/ exists because a rights row committed after the bytes it
 # governs is the inversion the rule exists to prevent. owner-local-only, source null, taken
 # "nothing", and two refused spellings that occur nowhere in the naming scope today.
+libfuturo-interface
