@@ -17,30 +17,41 @@ A deterministic, observable machine core whose every compatibility claim is
 bound to an exactly named profile and independent evidence — never an
 unqualified "it runs Intellivision games" label.
 
-## Current Milestone: v0.7.0 Playable through Frontends
+## Shipped: v0.7.0 Playable through Frontends (closed 2026-12-01)
 
-**Goal:** Turn the deterministic core into something a frontend can actually drive — a conforming
-libretro core as a build-only module over the unchanged static core, with its exported surface pinned
-twice (names by the linker, shape by a case), a content envelope that reads EXEC and GROM from the
-frontend's system directory and embeds nothing, and a fake-frontend harness that is independent of the
-adapter's author — behind the first phase two records already booked (the restored `TOOL-14` sweep and
-the incremental history pin).
+Four phases, nine plans, twenty-four tasks; **nothing dropped** (Phase 33 was droppable by C8 and ran).
+**Title EARNED — a conforming frontend surface whose every claim is refused.** Audit `tech_debt` (nine
+rows, none blocking); integration `integrated` after its one blocker was fixed.
 
-**Target features:**
-- The owed first phase (`TOOL-14` restored by D-76, `EV-11` new): the per-family separability sweep and
-  a history pin regenerated from a full scan with an incremental baseline (the v0.6.0 close §8 lesson).
-- A conforming core and its metadata (`FE-01`): the `MODULE` target, the project-authored ABI
-  declaration, export/import/shape pins, the 31-bit input mapping, `retro_serialize*` over IVSN, and the
-  `.info` parsed and compared at gate time.
-- The content envelope and the fake frontend (`FE-02`): the system-directory reader, the named refusal
-  matrix with per-case interposition counts, the full harness, and `docs/libretro.md`.
-- The decision and the close (`FE-03`): a bounded read of LibFuturo's interface and licence **before**
-  any use, the recorded decision, the unmeasured list, and the `H30-1` handoff row.
+A conforming libretro core as a **build-only `MODULE` over the unchanged static core** — the exported
+surface pinned twice (names by the linker in both directions, shape by a case), the import set bounded, the
+31 controller bits total — a content envelope that reads EXEC and GROM from the frontend's system directory
+and **embeds nothing**, every absence refused **by name** with each fault case printing the calls it
+actually interposed, a fake frontend that links no core and drives the real module end to end, and
+`docs/libretro.md`. The second frontend was **decided, not built**: the bounded read found an experimental
+C source API rather than a frontend-facing module, so `D-13`'s own condition defers the adapter
+(`D-79`, `frontend-decision=second-adapter-deferred:D13`), and the one procedure no tool can perform is
+`H30-1`, a ledger row with `evidence: none` whose precondition is gate-checked.
 
-**Scope record:** `.planning/MILESTONE-CONTEXT.md` (D-77, D-78). **Guardrails:**
-`.planning/ops/GUARDRAILS-v0.7.md`. **Scoping:** `.planning/research/v0.7.0-scoping-frontends.md`.
-**Cost:** ≈3.95 hosted cpu-s of the 5.6 hard ceiling (70.5 %, room 1.65).
-**This milestone mints no claim:** an adapter passing its own harness is not a compatibility claim.
+**It mints no claim** (`claims=29 provisional=28`), **installs and ships nothing** (`prefix-files=11`,
+`binaries-listed=0`), and **closed over its cost ceiling** — 10.62-10.70 of the 5.6 hard ceiling,
+checkpoint word `reprice`, no lever taken for a recorded reason. The one decision it hands the owner is
+that line. Archived under `.planning/milestones/v0.7.0-*`.
+
+## Current Milestone: none — awaiting the v0.8.0 re-triage
+
+**There is no open milestone.** `MILESTONE-CONTEXT.md` is absent between milestones, as it is after every
+close; `REQUIREMENTS.md` holds v0.7.0's closed set until the next opening replaces it wholesale; and the
+ROADMAP's near horizon is empty by design. The next milestone is chosen by the standing ritual in
+`.planning/ops/MILESTONE-RITUAL.md`: refresh the rolling roadmap (near / mid / long, every row naming its
+gate) → inspect state and recompute every figure → fan the milestone choice out by lens and auto-select one
+recommendation → a separate upstream scoping pass → freeze the upstream artifacts → hand the owner one
+`/gsd-autonomous` command. Start it with `/gsd-new-milestone`.
+
+**What the next milestone inherits, and must not re-ask:** the audit's nine debt rows, each with an owner
+(`.planning/milestones/v0.7.0-MILESTONE-AUDIT.md` §6); the owner's one cost decision (`D-58`); `H30-1`
+unperformed; the `[ASSUMED]` `.info` key spellings; and the lesson this milestone would make a rule — *a
+figure that must not move needs its non-movement asserted, not assumed*.
 
 ## Shipped: v0.6.0 Every Unknown Measured (closed 2026-11-30)
 

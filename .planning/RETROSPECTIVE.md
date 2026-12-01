@@ -259,7 +259,13 @@ index, so the block-diff half cannot discriminate there), and the probe TU is co
 under D-75. And the release posture: `READY, NOT PUBLISHED: blocked by P4`, cleared by a version bump
 across the five files that carry it, a tag on the artifact commit, and a verified draft.
 
-## Milestone: v0.7.0 — The Conforming Core (closed 2026-12-01)
+## Milestone: v0.7.0 — Playable through Frontends (closed 2026-12-01)
+
+> **Corrected 2026-12-01 at the close.** This heading read "The Conforming Core", which is the *title the
+> milestone earned*, not its name. `MILESTONE-CONTEXT.md`, the ROADMAP, `REQUIREMENTS.md` and
+> `MILESTONES.md` all name it **Playable through Frontends**; the integration check found the two spellings
+> and the name wins. The earned title is recorded in `MILESTONES.md` as "EARNED — a conforming frontend
+> surface whose every claim is refused".
 
 **What worked.** The upstream freeze again, and one thing on top of it that v0.6.0 did not have: **the
 ordering rule was made a commit boundary rather than a sentence.** `W12.1` says a rights row precedes the
@@ -314,3 +320,26 @@ suffix — which is the whole difference between a record and an advertisement.
 | the `trade-press-teardown` class (`classes-covered=5/6`) | a source-acquisition phase (`K1`/`D-66`) |
 | the pinned history row `7026f019dc` | the owner, who may veto and choose a rewrite |
 | the alternated cost measurement of plan 33-01, the push row, the `<stage2>` placeholders, triage, the ruleset read, the tag | the orchestrator |
+
+**Appended 2026-12-01 at the milestone close — the audit's nine tech-debt rows, each with its owner.**
+The table above was written by the phase-33 close; this block adds the rows the *audit* raised, so the
+carry-forward list is the audit's and not a subset of it.
+
+| the row | its next owner |
+|---|---|
+| **the 5.6 ceiling is breached by measurement (≈190 %, room ≈ −5.0)** — reprice, or record the milestone as over | the owner (`D-58`), from the close's one line |
+| the 17 `.info` key spellings are `[ASSUMED]` — no in-tree file can prove a key name | the milestone that ships a host, or a real-RetroArch session |
+| eleven history findings pinned, not rewritten (a scratch path in a Phase 32 record) | the owner, who may veto and choose a rewrite |
+| `frontend-decision` is not a gate token — a decision, not a printed figure | recorded; adding a token would be a new gate row, which `I15` refuses |
+| two host adapters coexist and are not cross-compared | accepted: two different contracts by design; what matters *is* cross-compared |
+| the archived v0.6.0 ROADMAP block still says "four phases, five plans" | the next roadmap re-triage (append-only archive) |
+| the decision-coverage gate cannot parse a smart-discuss CONTEXT | the next milestone: a harness change with its own stand-in and cost accounting |
+| `TOOL-14`'s sweep found `differed=0` | a *result*, not a gap — printed with its falsifier |
+| `H30-1` unperformed | the owner, from `docs/handoffs.md` |
+
+**The lesson this milestone would make a rule, if the next opening writes one:** *a figure that must not
+move needs its non-movement asserted, not assumed.* Three times in this milestone a count that should have
+stayed put was reasoned about instead of measured — the toy `gates` figure, the `tests-expected=5140` in
+the ROADMAP, and the `eight handed-off` in the close — and each was caught by a mechanism that recomputed
+it from a file. The mechanisms worked; the lesson is that the *author* keeps reaching for arithmetic it has
+not run.
