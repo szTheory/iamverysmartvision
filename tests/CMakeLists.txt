@@ -768,12 +768,16 @@ target_link_libraries(ivs_host_harness PRIVATE ivs_warnings ivs_san ${CMAKE_DL_L
 # report a finding, never a skip, when it is missing. The eleventh (plan 31-02, FE-01, W24, I17) is the build-only MODULE
 # ivs_retro_libretro: the four libretro pin cases and their three judge stand-ins dlopen it through its own entry points and
 # report a finding, never a skip, when it is missing. It is a TARGET PATH, never an environment variable and never a
-# sibling-directory guess, so the suite cannot pass by finding a module some other run built (T-31-10).
+# sibling-directory guess, so the suite cannot pass by finding a module some other run built (T-31-10). The twelfth and
+# thirteenth (plan 31-02) are the two probes 31-01 registered: ivs_libretro_shape prints the ABI shape rows from the
+# declaration, and ivs_libretro_probe dlopens the module and delivers one frame. Both are TARGET PATHS for the same reason:
+# a derived `dirname(module)` path is a guess, a target path is a contract.
 add_test(NAME runner-process
   COMMAND sh "${CMAKE_SOURCE_DIR}/tests/runner-process-tap.sh" "${CMAKE_SOURCE_DIR}"
           "$<TARGET_FILE:ivs_run>" "$<TARGET_FILE:ivs_pack>" "${IVS_IMAGES_DIR}" "$<CONFIG>"
           "$<TARGET_FILE:ivs_flatwrap>" "$<TARGET_FILE:ivs_retro_shim>" "$<TARGET_FILE:ivs_host_harness>"
-          "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>" "$<TARGET_FILE:ivs_retro_libretro>")
+          "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>" "$<TARGET_FILE:ivs_retro_libretro>"
+          "$<TARGET_FILE:ivs_libretro_shape>" "$<TARGET_FILE:ivs_libretro_probe>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
 
 add_executable(ivs_libretro_probe ivs_libretro_probe.c)

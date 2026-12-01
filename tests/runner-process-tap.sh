@@ -145,12 +145,17 @@
 # because the export set cannot see a layout change (v0.7.0-scoping-frontends.md section 4.2). A names-only pin
 # is NOT an ABI conformance check: the names pin is the linker's, the shape pin is this suite's case, and
 # neither is a compatibility claim.
-# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>]
+# The twelfth and thirteenth arguments are the two probes 31-01 registered, both `$<TARGET_FILE:...>` paths CMake
+# provides and both EXECUTABLES: ivs_libretro_shape (the ABI shape rows, printed from the declaration) and
+# ivs_libretro_probe (dlopen plus one frame). They are arguments and not paths derived from the module's
+# directory, because a target path is a contract and a sibling-directory guess is a guess (T-31-10). Missing
+# either, the case that needs it is `not ok` with that reason, never a skip.
+# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>]
 # Exit: 0 pass, 1 fail, 77 every case skipped.
 # Env: IVS_TEST_NONCE, IVS_TEST_OUT_DIR, IVS_RUNNER_PROCESS_TIMEOUT.
 LC_ALL=C; export LC_ALL
-usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>]'
-[ "$#" -ge 4 ] && [ "$#" -le 11 ] || { printf '%s\n' "$usage" >&2; exit 1; }
+usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>]'
+[ "$#" -ge 4 ] && [ "$#" -le 13 ] || { printf '%s\n' "$usage" >&2; exit 1; }
 config=${5:-}
 flatwrap_arg=${6:-}
 shim_arg=${7:-}
@@ -158,6 +163,8 @@ harness_arg=${8:-}
 inspect_arg=${9:-}
 present_arg=${10:-}
 module_arg=${11:-}
+shape_arg=${12:-}
+frame_arg=${13:-}
 # Absolute paths: the cwd case runs from another directory.
 abs_dir() { (cd "$1" 2> /dev/null && pwd -P); }
 abs_file() { _d=$(abs_dir "$(dirname "$1")") && printf '%s/%s\n' "$_d" "$(basename "$1")"; }
@@ -196,6 +203,18 @@ fi
 module=
 if [ -n "$module_arg" ]; then
   module=$(abs_file "$module_arg") || { printf 'runner-process-tap: no %s\n' "$module_arg" >&2; exit 1; }
+fi
+# The two libretro probes (plan 31-02): executables, so the rule is the execute bit, the same one the ninth and
+# tenth arguments follow. Absent, the case that drives one reports a finding rather than a skip.
+shape_probe=
+if [ -n "$shape_arg" ]; then
+  shape_probe=$(abs_file "$shape_arg") || { printf 'runner-process-tap: no %s\n' "$shape_arg" >&2; exit 1; }
+  [ -x "$shape_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$shape_probe" >&2; exit 1; }
+fi
+frame_probe=
+if [ -n "$frame_arg" ]; then
+  frame_probe=$(abs_file "$frame_arg") || { printf 'runner-process-tap: no %s\n' "$frame_arg" >&2; exit 1; }
+  [ -x "$frame_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$frame_probe" >&2; exit 1; }
 fi
 inv="$root/data/expected/runner-scenarios.ids"
 outcomes="$root/data/expected/runner-outcomes.ids"
@@ -3147,6 +3166,171 @@ else
   [ "$ok" -eq 1 ] || cp "$tmp/judge-sym.why" "$tmp/why"
 fi
 result runner-process.judge.libretro-symbols
+
+# runner-process.libretro.shape (plan 31-02, FE-01, W24, I7, W19, W23, T-31-09): the OTHER half of W24, and the
+# half a names pin cannot be. The exported set cannot see a layout change, so a reordered field, a widened flag
+# or a moved constant would pass the export check; this case is what refuses it. The two readers are deliberately
+# different programs: tests/ivs_libretro_shape PRINTS the numbers of host/libretro/ivs_libretro.h and never reads
+# data/expected/libretro-abi-shape.ids, which tools/check/libretro-shape.sh compares against, so a run that
+# compared one of them to itself could not pass. The token prints the committed file's OWN data-row count on both
+# sides - <m>/<m> - so no figure here is typed and a file that shrank or grew moves the printed number.
+: > "$tmp/why"
+ok=1
+shape_token=
+if [ -z "$shape_probe" ]; then
+  ok=0; why libretro-shape 'the twelfth argument (ivs_libretro_shape) is missing: the shape case cannot be run'
+else
+  check_shape="$root/tools/check/libretro-shape.sh"
+  shape_ids="$root/data/expected/libretro-abi-shape.ids"
+  if [ ! -f "$check_shape" ]; then
+    ok=0; why libretro-shape "no $check_shape"
+  elif [ ! -f "$shape_ids" ]; then
+    ok=0; why libretro-shape "no $shape_ids"
+  else
+    m=$(awk '!/^#/ && NF' "$shape_ids" | grep -c .)
+    ROOT="$root" sh "$check_shape" "$shape_probe" "$shape_ids" > "$tmp/runs/libretro-shape.out" 2>&1
+    if ! grep -q -x -F -e "-- libretro-abi-shape $m/$m" "$tmp/runs/libretro-shape.out"; then
+      ok=0
+      _lf=$(grep -m 1 -e '^-- FAIL ' "$tmp/runs/libretro-shape.out")
+      [ -n "$_lf" ] || _lf='the checker printed no pass line and no FAIL line'
+      why libretro-shape "$_lf"
+    fi
+    shape_token="# -- libretro-abi-shape $m/$m"
+  fi
+fi
+result runner-process.libretro.shape
+[ -z "$shape_token" ] || printf '%s\n' "$shape_token" >> "$tmp/results"
+
+# shape_swap <in> <out> <first value> <second value>: a scratch copy of the committed shape file with the FIRST
+# TWO DATA ROWS' values swapped. Both values are read from the file by the caller, never typed, and the comment
+# lines are copied through untouched, so the copy differs from the contract in exactly the two cells. The two rows
+# differ because 31-01 committed the four struct sizes LARGEST FIRST: on a natural order the first two would both
+# be 32 and the swap would change nothing, which is precisely the defect a stand-in exists to prevent.
+shape_swap() {
+  awk -v a="$3" -v b="$4" '
+    /^#/ || !NF { print; next }
+    { n++; if (n == 1) sub(/[^ \t]+$/, a); else if (n == 2) sub(/[^ \t]+$/, b); print }' "$1" > "$2"
+}
+
+# check_libretro_shape <ids>: the shape pin as a JUDGE, through the same checker the accept limb used. 0 when the
+# checker accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` the checker printed.
+check_libretro_shape() {
+  _cs_out="$tmp/runs/libretro-shape-judge.out"
+  if ROOT="$root" sh "$root/tools/check/libretro-shape.sh" "$shape_probe" "$1" > "$_cs_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-abi-shape-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_cs_out"
+  return 1
+}
+
+# runner-process.judge.libretro-shape-stale (plan 31-02, FE-01, I7, W19, review WR-02): THE one genuinely new
+# stand-in this phase owes (v0.7.0-scoping-frontends.md section 4.2). The export set cannot see a layout change, so
+# without this limb a reordered or re-widened field would pass every other case in this phase. Two limbs, and both
+# are needed: limb 1 proves the token FIRES on a real value change, and limb 2 proves it is not STUCK at fail - the
+# same fixture with the two values swapped back must PASS - which is the predictions-differ-zero/-one shape.
+# The declared set for limb 1 carries TWO tokens and that is the honest complete set, not slack: ONE defect (two
+# swapped values) is judged by two limbs of the same checker, the cell comparison (libretro-abi-shape-stale) and
+# the whole-block SHA (libretro-abi-shape-file). Requiring the set EXACTLY is what refuses a rejection for a third,
+# unrelated reason (WR-02).
+: > "$tmp/why"
+ok=1
+if [ -z "$shape_probe" ]; then
+  ok=0; why libretro-shape-stale 'the twelfth argument (ivs_libretro_shape) is missing: the shape stand-in cannot be run'
+else
+  shape_ids="$root/data/expected/libretro-abi-shape.ids"
+  _v1=$(awk '!/^#/ && NF { n++; if (n == 1) { print $3; exit } }' "$shape_ids")
+  _v2=$(awk '!/^#/ && NF { n++; if (n == 2) { print $3; exit } }' "$shape_ids")
+  m=$(awk '!/^#/ && NF' "$shape_ids" | grep -c .)
+  if [ -z "$_v1" ] || [ -z "$_v2" ]; then
+    ok=0
+    why libretro-shape-stale 'the committed shape file carries fewer than two data rows, so the swap would change nothing'
+  elif [ "$_v1" = "$_v2" ]; then
+    ok=0
+    why libretro-shape-stale "the first two shape rows carry the same value ($_v1), so swapping them changes nothing and the stand-in could not fail"
+  else
+    shape_swap "$shape_ids" "$tmp/shape-swapped.ids" "$_v2" "$_v1"
+    shape_swap "$tmp/shape-swapped.ids" "$tmp/shape-restored.ids" "$_v1" "$_v2"
+    : > "$tmp/shape.why"
+    # Limb 1: two swapped values must be refused, by exactly the two tokens that one defect can move.
+    self_control_run libretro-shape-stale 'libretro-abi-shape-stale libretro-abi-shape-file' \
+      check_libretro_shape "$tmp/shape-swapped.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/shape.why"; }
+    # Limb 2: the same fixture with the values swapped BACK must pass, or the token is stuck at fail.
+    if ROOT="$root" sh "$root/tools/check/libretro-shape.sh" "$shape_probe" "$tmp/shape-restored.ids" \
+      > "$tmp/runs/libretro-shape-restored.out" 2>&1; then
+      if ! grep -q -x -F -e "-- libretro-abi-shape $m/$m" "$tmp/runs/libretro-shape-restored.out"; then
+        ok=0
+        why libretro-shape-stale 'the restored copy exited 0 but printed no pass line, so its acceptance proves nothing'
+      fi
+    else
+      ok=0
+      why libretro-shape-stale "the same fixture with the two values swapped BACK was still refused, so the token is stuck at fail: $(grep -m 1 -e '^-- FAIL ' "$tmp/runs/libretro-shape-restored.out")"
+    fi
+    [ "$ok" -eq 1 ] || cat "$tmp/shape.why" >> "$tmp/why"
+  fi
+fi
+result runner-process.judge.libretro-shape-stale
+
+# runner-process.libretro.frame (plan 31-02, FE-01, ROADMAP Phase 31 criterion 3, T-31-10, T-31-11): the module
+# dlopens and delivers ONE FRAME through its OWN entry points. The probe is not linked against ivs_core, so
+# everything it knows about the machine arrives through the module's 25 entries, and it counts the callbacks
+# itself: `frames` is its video-refresh count and `audio` its audio-frame count, so a module that loaded and
+# delivered nothing cannot pass on a comparison of nothing. `api == 1` and `frames >= 1` are required BEFORE
+# anything else is judged, in that order, and the absent grom.bin is the branch the fixture is built to take: the
+# scratch system directory holds exec.bin copied from the build tree's boot-stub-2.exec and NO grom.bin, so the
+# module's zero substitution (logged by name, checked by the probe) is what runs.
+# HAPPY PATH ONLY. The six named refusals of the system-directory reader, the per-case `intercepted` counts, the
+# .info firmware declarations and the full fake frontend are Phase 32's (31-CONTEXT.md's appended boundary
+# resolution, A13). A reader must not read this case as an envelope conformance check: it proves one frame is
+# delivered through one happy read, and nothing about what happens when a read is refused.
+# A missing probe or a missing module is `not ok` with that reason, never a skip.
+: > "$tmp/why"
+ok=1
+frame_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-frame 'the thirteenth argument (ivs_libretro_probe) is missing: the one-frame case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-frame 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/boot-stub-2.exec" ]; then
+  ok=0; why libretro-frame "no $images/boot-stub-2.exec: the scratch system directory cannot be prepared"
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-frame "no $images/lamp-tone.ivsc: the one-frame case has no content"
+else
+  _sys="$tmp/libretro-sys"
+  if ! mkdir -p "$_sys" || ! cp "$images/boot-stub-2.exec" "$_sys/exec.bin"; then
+    ok=0; why libretro-frame 'the scratch system directory could not be prepared'
+  elif [ -e "$_sys/grom.bin" ]; then
+    ok=0; why libretro-frame 'a grom.bin appeared in the scratch system directory, so the absent-firmware branch would not be the one exercised'
+  else
+    run_one "$tmp" libretro-frame "$frame_probe" "$module" "$_sys" "$images/lamp-tone.ivsc"
+    _fl="$tmp/runs/libretro-frame.out"
+    if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+      ok=0
+      why libretro-frame "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_fl" | head -n 1)"
+    else
+      _frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _audio=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=\([0-9][0-9]*\) api=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _api=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=\([0-9][0-9]*\)$/\1/p' "$_fl" | head -n 1)
+      if [ -z "$_api" ]; then
+        ok=0; why libretro-frame 'the probe printed no -- libretro-frame line, so nothing was counted'
+      elif [ "$_api" != "1" ]; then
+        ok=0; why libretro-frame "api=$_api: the module does not report the API version the declaration pins"
+      elif [ "$_frames" -lt 1 ]; then
+        ok=0; why libretro-frame "frames=$_frames: the module loaded and delivered no video frame, so no later comparison can mean anything"
+      elif [ "$_audio" -lt 1 ]; then
+        ok=0; why libretro-frame "audio=$_audio: not one audio frame reached the frontend"
+      else
+        frame_token="# -- libretro-frame frames=$_frames audio=$_audio api=$_api"
+      fi
+    fi
+  fi
+fi
+result runner-process.libretro.frame
+[ -z "$frame_token" ] || printf '%s\n' "$frame_token" >> "$tmp/results"
 self_control exit-mismatch exit-code \
   check_scenario "$fakes/exit-mismatch.sh" fake-exit guest-assert-mismatch 10 guest-fail -
 self_control no-report-end report-end \
