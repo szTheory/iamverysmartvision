@@ -99,6 +99,11 @@ and the matrix's own class count is the requirement's list.
 
 The strings a reader should carry away are quoted here exactly:
 
+- `the content path is absent: no such file, a dangling symlink, or an unreachable directory component` —
+  the file the frontend named is not there. It is a different sentence from the read-error one below
+  because a user with a typo'd filename can act on "absent" and cannot act on "could not be read". [nc]
+- `the content path could not be read after it was opened` — the path existed and was opened, and the
+  read failed. The two are never reported as one sentence, and the harness compares each of them whole.
 - `the content path is not a regular file` — a path is **stat'ed before it is opened**, always. A
   frontend hands this module a path and keeps no watchdog, and opening a FIFO with no writer blocks
   forever, so a path that is not a regular file is refused in under a second and is never opened. [nc]

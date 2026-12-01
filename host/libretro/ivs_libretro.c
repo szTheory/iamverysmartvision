@@ -957,12 +957,17 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
    * maximum, so a path that is not a regular file is refused by name before anything can block and an
    * oversized or streaming source cannot exhaust memory. Every arm names its own refusal: before plan 32-01
    * ABSENT and IO shared `the content path could not be read`, which is the defect the typed outcome removes.
-   * `the content path is not a regular file` is kept VERBATIM - the Phase 31 FIFO limb greps that exact text. */
+   * `the content path is not a regular file` is kept VERBATIM - the Phase 31 FIFO limb greps that exact text.
+   * The ABSENT arm names the CAUSE and not merely the symptom (Phase 32 review WR-01): it used to print the
+   * very sentence the typed outcome exists to retire, so the one case a frontend user meets with a typo'd
+   * filename said `could not be read` where its two siblings name what is missing. The three sentences are
+   * distinct and none is a prefix of another, which is what lets the matrix compare them whole. */
   switch (lr_read_file(game->path, cart, IVS_LIBRETRO_CART_MAX_BYTES, &cart_len)) {
     case LR_OK:
       break;
     case LR_ABSENT:
-      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path could not be read");
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused",
+             "the content path is absent: no such file, a dangling symlink, or an unreachable directory component");
       goto done;
     case LR_NOT_REGULAR:
       lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path is not a regular file");
