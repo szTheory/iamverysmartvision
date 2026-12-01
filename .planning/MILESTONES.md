@@ -240,3 +240,30 @@ The close therefore ran with `closeout_type=override_closeout`, and the override
 ### Release
 
 `v0.1.0` published as a **pre-release** on 2026-11-24T05:02:08Z, tagged on the artifact commit `3fe5373` (the Phase 8 merge commit, not a records commit). Three assets: the source archive, the install archive for linux x86_64, and `SHA256SUMS`; both archives verified against the checksum file before publication. Source-only: no EXEC, GROM, ROM, manual or overlay of any kind. Claims provisional; nothing measured; D10 and D11 not performed.
+
+### v0.7.0 "The Conforming Core" — SHIPPED 2026-12-01 (closing)
+
+Four phases, five plans: 30 (the applicability vocabulary and the measured sweep), 31 (the frontend
+surface — the adapter, the export set and the first case that presses a control), 32 (the harness, the
+page, the metadata file and the refusal matrix) and 33 (the bounded read, the decision, the handoff row
+and the close). Phase 33's read found a C source API rather than a frontend-facing module, so the
+milestone's exit token is `frontend-decision=second-adapter-deferred:D13` — a deferral on `D-13`'s own
+condition, with its reversal named, and not a claim.
+
+**What shipped**: the profile `intv-2609-ntsc-family-p1`'s headless core, its installed package, its
+build-only inspection instrument, its build-only presentation limb and its **build-only libretro-shaped
+module** with its metadata file and its pinned export set. Nothing downloadable executes a program, no
+frontend was run, and no hardware was measured.
+
+**The title is EARNED in the narrow sense it claimed**: `libretro-abi exported=25/25 extra=0 missing=0`,
+`libretro-cases=11/11 negative=2`, `libretro-info keys=17/17 unknown=0`,
+`libretro-refusals named=6/6 intercepted=20`, `libretro-state roundtrip=1 determinism=1
+cross-build=refused`. It is **not** a statement about any frontend, which is `H30-1`'s act and nobody's
+result.
+
+**Every artifact of this milestone is evidence tier `none`**, and the tier sentence did not move:
+`claims=29 provisional=28   # no phase of v0.7.0 can mint: no tag moves, no source is read into a tier, no
+handoff resolves`. The milestone closes over its ceiling at **10.62 of 5.6 hosted cpu-s (189.6 %, room
+−5.02)**, with Phase 33's own addition owed to the orchestrator's measurement; the checkpoint word is
+`reprice` and the re-pricing is the owner's one line (`D-58`). Release: `READY, NOT PUBLISHED: blocked by
+P8`.

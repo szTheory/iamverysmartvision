@@ -34,10 +34,10 @@ same line (W14′); every artifact is evidence tier `none`.
 ## Current Position
 
 Milestone: **v0.7.0 "Playable through Frontends"** — OPENED 2026-11-30, four phases 30-33 (33 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
-Phase: 33 (The Second Frontend, the Doc and the Close) — READY TO EXECUTE
+Phase: 33 (The Second Frontend, the Doc and the Close) — COMPLETE
 Total Plans in Phase: 1
-Plan: Not started
-Status: Ready to execute
+Plan: 1 of 1 complete
+Status: Milestone closed
 Notes: **Phases 30 and 31 are complete, verified and closed.** `TOOL-14` and `EV-11` (30) and `FE-01` (31) are all `Complete`; the gate is green under `sh`, `dash` and the Ubuntu 24.04 container at `steps=38/38 controls=420/420 faults=238/238 goldens=29 gates=171 lines=502 rights=22 rights-cleared=2 profile-selftest=68/68 prefix-files=11 handoffs=9 claims=29 provisional=28`; and the Phase 31 exit line prints from the gate's own TAP file: `libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=15 outside=0 libretro-abi-shape 61/61 libretro-input mapped=31/31 unmapped=0`.
 Notes: **Phase 31's code review mattered.** It found three Critical adapter defects that no automated case caught — a disc predicate that delivered a nearly-vertical stick as ENE, a log-level enum one above the interface's, and a second `retro_load_game` that killed the running game — plus eight warnings. All eleven are fixed in their own commits with the case or stand-in that proves each (`31-REVIEW-FIX.md`), and the phase gained the first case that actually presses a control (`libretro-input-bindings rows=31 probes=39 ok=39`).
 Notes: **The cost ceiling is breached by measurement, and that is a decision the owner now owes.** Phase 30 measured **4.62** against a frozen 1.05; Phase 31 measured **3.94** against 1.63. The milestone stands at **8.56 of the 5.6 hard ceiling (152.9 %, room -2.96)** with Phases 32 (frozen 1.19) and 33 (0.08) still to run — a projection of about **9.83, or 175 %**. Both phase checkpoints are worded `lever-required`. The levers taken so far are inside their phases, not against the ceiling: a shared palette `OBJECT` library (saving 1.60 local cpu-s per dev build) and `hygiene.sh`'s range-scoped history walks. The remaining lever with real weight is running in-step cases in-process instead of spawning a child per case (measured 0.158-0.219 local cpu-s per case); the alternative is re-pricing the ceiling, which is a standing constant (D-58) and an owner-level act. **Phase 32 is not droppable** (the roadmap says so explicitly), so the recommendation is to plan it, price it from its own start commit, and bring the owner one decision line at the milestone close rather than mid-phase.
@@ -1286,3 +1286,42 @@ commit. Phase 25 is the first phase; Phase 28 is dropped at the opening by arith
   same 129-row file: `cpu_s 432 build_s 36 gate_s 144 test_s 108 total_s 156`, recomputed at the phase's
   own start commit `d5e10a8f`, not quoted. **The ceiling decision is the owner's one line at the milestone
   close** (D-58): reprice 5.6, or record the milestone as over and say so.
+
+### Phase 33 boundary (appended 2026-12-01 at plan 33-01's close)
+
+**Phase 33 is complete and v0.7.0 is closed.** `FE-03` is `Complete`; the milestone record is
+`.planning/milestones/v0.7.0-MILESTONE-CLOSE.md`. The exit line, printed by the steps that own each
+figure and not counted here:
+
+- `frontend-decision=second-adapter-deferred:D13` — the bounded read returned `read-outcome:
+  not-libretro-shaped` (an experimental C source API, not a frontend-facing module), and `D-13`'s own
+  condition ("not before a real consumer exists") is what defers the adapter, not a preference. `D-79`
+  records it with its reversal on the same row.
+- `handoffs=10` — from `-- claims pass claims=29 provisional=28 handoffs=10`, counted from
+  `data/expected/handoffs.ids`. `H30-1` is `handed-off`, `evidence: none`, never a phase exit criterion.
+- `claims=29 provisional=28   # no phase of v0.7.0 can mint: no tag moves, no source is read into a tier, no handoff resolves`
+- `gates=173 lines=505` (recomputed from `data/expected/important-gates.ids`), `sources=18`,
+  `rights=23 rights-cleared=3`, `rights-pinned=5/5`, `docs=69`, `controls=420/420`, `steps=38/38`.
+
+**The checkpoint word is `reprice`, and the reason it changed.** Phases 31 and 32 both read
+`lever-required` because a lever existed and was taken inside the phase. The pre-committed set is now
+exhausted for a measured reason — the remaining lever (in-process case execution) is 0.158-0.219 local
+cpu-s **per case** and is a new mechanism, which `R17` refuses mid-milestone — so **no lever was taken and
+no saving is claimed**. The milestone closes at **10.62 of the 5.6 hard ceiling (189.6 %, room −5.02)**
+recomputed from its three measured terms (Phase 30 `4.62`, Phase 31 `3.94`, Phase 32 `2.06`), with Phase
+33's own addition **owed** to the orchestrator's alternated measurement (frozen `0.08`, predicted `0.02`;
+at the frozen figure the milestone closes at `10.70`, at the predicted one about `10.64`). Re-pricing the
+ceiling is a standing constant (`D-58`) and an owner-level act; the close prints that one line.
+
+**Release: `READY, NOT PUBLISHED: blocked by P8`** (the draft read and the publication act need `gh`; no
+tag exists).
+
+**The next owner of every open row** is in the close record's §3. In summary: the owner for `H30-1` and
+for the ceiling line; the orchestrator for this milestone's push row, the `<stage2>` placeholders, PR and
+issue triage, the ruleset read, the tag, the release publication and the alternated cost measurement; the
+next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition phase for the
+`trade-press-teardown` class (`K1`/`D-66`); the owner may veto the pinned history disposition for
+`7026f019dc`.
+
+**Resume with:** `/gsd-new-milestone` — the v0.8.0 re-triage runs the standing ritual in
+`.planning/ops/MILESTONE-RITUAL.md`.
