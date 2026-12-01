@@ -36,6 +36,8 @@ typedef struct probe_counts {
   int pixel_format;     /* the format the module asked for, 0 when it asked for none */
   int log_lines;        /* lines the module wrote on the log channel */
   int named_grom;       /* 1 when a log line named grom.bin */
+  int grom_level;       /* the level the grom.bin substitution arrived at, -1 when no such line */
+  int refuse_level;     /* the level of the first line that is not the grom line, -1 when none */
 } probe_counts;
 
 static probe_counts counts;
@@ -84,18 +86,40 @@ static void on_log(int level, const char *fmt, ...)
   char line[512];
   va_list ap;
 
-  (void)level;
   counts.log_lines++;
   if (fmt == NULL) {
     return;
   }
   /* The message is FORMATTED here, exactly as a frontend's log writer would, so "the substitution was
-   * logged BY NAME" is a fact about the text and not about the format string. */
+   * logged BY NAME" is a fact about the text and not about the format string, and the LEVEL is recorded
+   * because that is the one thing CR-02 got wrong: the number this callback receives is the number a
+   * level-filtering frontend acts on. */
   va_start(ap, fmt);
   (void)vsnprintf(line, sizeof line, fmt, ap);
   va_end(ap);
   if (strstr(line, "grom.bin") != NULL) {
     counts.named_grom = 1;
+    counts.grom_level = level;
+  } else if (counts.refuse_level < 0) {
+    counts.refuse_level = level;
+  }
+  /* Printed, never swallowed: a case that must see the NAMED refusal reads it from here, so the module's
+   * own text is the evidence and not the callback's return value. */
+  printf("LOG: %s\n", line);
+}
+
+/* The levels the module handed the frontend, printed as a line of their own because the two numbers are the
+ * whole of CR-02: `grom` is the level the substitution arrived at and `refuse` the level of the first line
+ * that is not the substitution, and `-` means no such line was written. The committed numbering they are
+ * compared against is data/expected/libretro-log-levels.ids, never a literal in this file. */
+static void print_levels(void)
+{
+  if (counts.grom_level < 0) {
+    printf("-- libretro-levels grom=- refuse=%d\n", counts.refuse_level);
+  } else if (counts.refuse_level < 0) {
+    printf("-- libretro-levels grom=%d refuse=-\n", counts.grom_level);
+  } else {
+    printf("-- libretro-levels grom=%d refuse=%d\n", counts.grom_level, counts.refuse_level);
   }
 }
 
@@ -195,6 +219,8 @@ int main(int argc, char **argv)
   system_dir = argv[2];
   cart = argv[3];
   memset(&counts, 0, sizeof counts);
+  counts.grom_level = -1;
+  counts.refuse_level = -1;
   memset(&api, 0, sizeof api);
   memset(&game, 0, sizeof game);
   counts.system_dir = system_dir;
@@ -242,6 +268,7 @@ int main(int argc, char **argv)
 
   game.path = cart;
   if (api.load_game(&game) != 1) {
+    print_levels();
     printf("-- FAIL libretro-probe-load: the module refused the content (log lines=%d)\n", counts.log_lines);
     api.deinit();
     (void)dlclose(handle);
@@ -253,6 +280,7 @@ int main(int argc, char **argv)
   (void)dlclose(handle);
 
   /* ONE line, printed from the counters, and the verdict is computed from the same numbers a reader sees. */
+  print_levels();
   printf("-- libretro-frame frames=%u audio=%u api=%u\n", counts.frames, counts.audio_frames, version);
   if (version != IVS_RETRO_API_VERSION || counts.frames < 1u) {
     printf("-- FAIL libretro-frame-empty: frames=%u api=%u (a run that delivered nothing cannot pass)\n",

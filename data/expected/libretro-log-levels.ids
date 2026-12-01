@@ -1,0 +1,21 @@
+# The interface's log-level numbering, COMMITTED (Phase 31 code review CR-02, W24, W19): the one statement in
+# this tree of the numbers a frontend's own header gives the `level` argument of its log callback. R17 forbids
+# vendoring that header, and host/libretro/ivs_libretro.h cannot prove its own constants - both sides of
+# data/expected/libretro-abi-shape.ids are that header - so this file is where the numbering is stated once and
+# compared against the module's BEHAVIOUR.
+#
+# READ BY tests/runner-process-tap.sh, twice, and the two readers are different programs:
+#   - runner-process.libretro.frame requires the level the module's grom.bin substitution ACTUALLY arrived at
+#     (counted by tests/ivs_libretro_probe.c's log callback) to equal the `warn` row;
+#   - runner-process.libretro.refusals requires the level its named refusal actually arrived at to equal the
+#     `error` row.
+# A module that writes a different number moves the observed value and is refused by name, which is exactly the
+# guard CR-02 found missing: with WARN = 3 and ERROR = 4 the substitution printed as an error and every refusal
+# (level 4) fell outside the enum, where a level-filtering frontend drops it.
+#
+# Format: <number> <level>. The four rows are the whole enum, so a value outside it is visible here rather than
+# implied; only `warn` and `error` are written by this module.
+0 debug
+1 info
+2 warn
+3 error

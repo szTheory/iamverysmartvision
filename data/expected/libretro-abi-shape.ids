@@ -81,5 +81,15 @@ enum IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE 27
 enum IVS_RETRO_DEVICE_ID_ANALOG_X 0
 enum IVS_RETRO_DEVICE_ID_ANALOG_Y 1
 enum IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT 0
-enum IVS_RETRO_LOG_WARN 3
-enum IVS_RETRO_LOG_ERROR 4
+enum IVS_RETRO_LOG_WARN 2
+enum IVS_RETRO_LOG_ERROR 3
+# APPENDED NOTE, 2026-12-01, Phase 31 code review CR-02: the two rows directly above moved from 3 and 4 to 2
+# and 3, and the frozen rule on this file is honoured by this note rather than by silence. The rows are not a
+# re-pin in place of a working statement: they were WRONG. The interface's log-level enum is DEBUG = 0,
+# INFO = 1, WARN = 2, ERROR = 3, so a module writing WARN at 3 printed its one substitution at ERROR severity
+# and a module writing ERROR at 4 wrote a value outside the enum, which every level-filtering frontend drops -
+# all 20 refusal call sites were mute. The pin could not catch it because both sides of this comparison are
+# host/libretro/ivs_libretro.h (R17 forbids a vendored interface header), which is why the numbering is now
+# also committed in data/expected/libretro-log-levels.ids and compared by runner-process against the level the
+# module actually hands the frontend. The earlier statement is preserved here, in this note, with its old
+# values; the row count is unchanged (61), and the block sha therefore moves with these two cells.
