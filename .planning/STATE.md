@@ -39,13 +39,16 @@ Phase: 31 (A Conforming Core and Its Metadata) — COMPLETE, 3 of 3, ready for v
 Total Plans in Phase: 3
 Plan: 3 of 3
 Status: Phase complete — ready for verification
+Notes: **The Phase 31 code review's fix iteration landed** (`.planning/phases/31-a-conforming-core-and-its-metadata/31-REVIEW-FIX.md`): three Critical and eight Warning findings, each fixed in its own commit with the case or stand-in that proves it — the disc predicate now reads the dominant axis (CR-01) with the first case in the phase that PRESSES a control (WR-01), the log levels are the interface's WARN=2/ERROR=3 (CR-02), a second `retro_load_game` refuses and leaves the loaded game alive (CR-03), every path is statted before it is opened (WR-02), the pixel-format refusal reaches the frontend (WR-03), the input table refuses an unreachable or duplicate row (WR-04, WR-05), the import allowlist has a deny set (WR-06), the probe reads the pixels (WR-07), and the two rights rows for the same strings name each other (WR-08). `allowed` 14 → 15 and `tests-expected` 5140 → 5144, both recomputed; `steps=38 faults=238 goldens=29 controls=420 prefix-files=11` unmoved; gate PASS under `sh`, `dash` and the Ubuntu 24.04 container (`cc=GNU`).
 Notes: **31-03 is complete at `c5d2772d` and PHASE 31 IS COMPLETE (3 of 3)** — the three `mutant`
 registry rows under two new gate names (`libretro-abi`, `libretro-input`), `FE-01` `Complete` in the same
 commit as its rows, the rights row `data/rights/libretro-core-info.json` landed BEFORE the `.info` it
 governs (Phase 32's, A13), the eleven toy mirrors and ten toy count files recomputed from their own trees,
 and the phase's exit line printed from the gate's own TAP file:
-`libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=14 outside=0
-libretro-abi-shape 61/61 libretro-input mapped=31/31 unmapped=0`. Gate PASS under `sh`, `dash` (logs
+`libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=15 outside=0
+libretro-abi-shape 61/61 libretro-input mapped=31/31 unmapped=0` (`allowed` 14 → 15 and `tests-expected`
+5140 → 5144 by the Phase 31 code review's fixes — WR-02's `stat` row and the two new `runner-process` ids
+— both recomputed from their own files at `31-REVIEW-FIX.md`'s commit, never incremented). Gate PASS under `sh`, `dash` (logs
 byte-identical after the three timing families) and the **Ubuntu 24.04 container** (`cc=GNU-13.3.0`,
 `steps=38/38 controls=420/420 gates=171 lines=502`); `gates` 169 → **171**, `lines` 499 → **502**,
 `rights` 21 → **22**, `rights-cleared` 1 → **2**, `steps=38 faults=238 goldens=29 prefix-files=11
