@@ -1,21 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.7.0
-milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30
+milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30</summary>
 current_phase: 31
 current_phase_name: A Conforming Core and Its Metadata
-status: ready-to-execute
+status: executing
 stopped_at: Phase 31 planned — 3 plans over 3 waves, committed at 5dd2b4bd; nothing executed
-last_updated: "2026-11-30T17:57:07.759Z"
+last_updated: "2026-12-01T02:01:39.014Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 31 discussed and planned; the autonomous run stopped at a clean execution boundary
-state_head: "0b6228e01c9d79c812b4164cc4254c5b605ecb6c"
+last_activity_desc: Phase 31 execution started
+state_head: a790b570060845ad06647f164e97278e65bb12f4
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 2
+  total_plans: 5
   completed_plans: 2
-  percent: 25
 current_plan: 2
 ---
 
@@ -26,7 +25,7 @@ current_plan: 2
 See: .planning/PROJECT.md (updated 2026-11-28)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 30 — The Owed First Phase
+**Current focus:** Phase 31 — A Conforming Core and Its Metadata
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` (the frozen 2026-11-28 scope) and the five
 `.planning/research/v0.6.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.6.md`.
 **The milestone mints no claim:** `claims=29` and `provisional=28`, printed with that condition on the
@@ -36,12 +35,11 @@ same line (W14′); every artifact is evidence tier `none`.
 
 Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four phases, 30–33; 33
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
-Phase: 31 — A Conforming Core and Its Metadata
+Phase: 31 (A Conforming Core and Its Metadata) — EXECUTING
 Total Plans in Phase: 3
-Plan: 0 of 3 complete (31-01 wave 1, 31-02 wave 2, 31-03 wave 3); **planned and not started**
-Status: Ready to execute — run `/gsd-execute-phase 31`, or `/gsd-autonomous` to drive it through the
-remaining phases. The plan set is committed at `5dd2b4bd`; 31-01 must re-measure the five figures at its
-own start commit before the first edit.
+Plan: 1 of 3
+Status: Executing Phase 31
+Notes: the plan set is committed at `5dd2b4bd` and 31-01 must re-measure the five figures at its own start commit before the first edit.
 Phase 30 (The Owed First Phase) is **COMPLETE and verified `passed` 19/19** at `0b6228e0`: `TOOL-14`
 and `EV-11` are both `Complete`, the history pin is a full-scan regeneration carrying
 `scanned-through=e7db6980…`, the boundary limb prints `history-scan=incremental
@@ -58,7 +56,7 @@ Phase 30's measurement: the opening's 3.95 replaced Phase 30's 1.05 price with i
 (`3.03` from 30-01 + `1.59` from 30-02). `lever-required` — the levers are named in
 `.planning/CI-EFFICIENCY.md`'s "2026-11-30 — Phase 30 close" entry.
 Resume with: `/gsd-autonomous` — discuss → plan → execute → verify for Phase 31, then 32, 33.
-Last activity: 2026-11-30 — Phase 30 complete and verified; the seed is
+Last activity: 2026-11-30 — Phase 31 execution started
 `.planning/seeds/frontend-adapters.md`, the owner's direction was "it shouldn't be hard for us to get
 this working with RetroArch".
 
