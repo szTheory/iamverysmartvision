@@ -3708,6 +3708,10 @@ refusal_sys="$tmp/libretro-refusal-matrix-sys"
 refusal_scratch="$tmp/libretro-refusal-matrix-scratch"
 refusal_pin="$root/data/expected/libretro-refusals.ids"
 refusal_check="$root/tools/check/libretro-refusals.sh"
+# The ONE reason table (CR-01): the pin names an `IVS_REASON_*` NAME and the comparator resolves the number a case
+# prints through this file. Declared here, before the matrix cases, because the comparator takes it as its third
+# argument and the state case below reads the same file - one path, never two copies of it.
+api_reasons="$root/data/expected/api-reasons.ids"
 refusals_ready=0
 refusals_prepare() {
   if [ "$refusals_ready" -eq 1 ]; then return 0; fi
@@ -3738,7 +3742,7 @@ check_refusals() {
     _cr_rc=1
   done < "$2"
   _cr_out="$tmp/runs/libretro-refusals-check.out"
-  if ! sh "$refusal_check" "$1" "$2" > "$_cr_out" 2>&1; then
+  if ! sh "$refusal_check" "$1" "$2" "$api_reasons" > "$_cr_out" 2>&1; then
     while IFS= read -r _l; do
       _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-refusals-[a-z-]*\):.*/\1/p')
       [ -n "$_t" ] || continue
@@ -3770,6 +3774,8 @@ elif [ ! -f "$refusal_pin" ]; then
   ok=0; why libretro-refusals "no $refusal_pin"
 elif [ ! -f "$refusal_check" ]; then
   ok=0; why libretro-refusals "no $refusal_check"
+elif [ ! -f "$api_reasons" ]; then
+  ok=0; why libretro-refusals "no $api_reasons: the reason column would be compared to nothing"
 elif ! refusals_prepare; then
   ok=0; why libretro-refusals 'the scratch system or scratch directory could not be prepared, or a grom.bin appeared in it'
 else
@@ -3799,14 +3805,20 @@ result runner-process.libretro.refusal-matrix
 #      live, not merely that a number is printed.
 #   3. a scratch pin whose first expected TEXT is swapped with another row's (`libretro-refusals-text`) - proves the
 #      NAME is compared and not merely printed.
-#   4. a scratch copy of the ACCEPT RUN in which the absent case echoes the READ-ERROR case's own log line
+#   4. a scratch pin in which the two expected REASON NAMES are swapped (`libretro-refusals-reason`) - Phase 32
+#      review CR-01. `truncated/short` and `wrong-signature/magic` share one expected TEXT on purpose, so the
+#      reason NAME is the only thing that tells them apart; swapping the names proves that comparison is live.
+#   5. a scratch copy of the ACCEPT RUN in which `wrong-signature/magic` reports the TRUNCATED number
+#      (`libretro-refusals-reason`) - CR-01's own near-miss: a run whose reason is TRUNCATED where the pin says
+#      MAGIC. The number is taken from this run's `truncated/short` line, never typed.
+#   6. a scratch copy of the ACCEPT RUN in which the absent case echoes the READ-ERROR case's own log line
 #      (`libretro-refusals-text`) - Phase 32 review CR-02. The absent sentence is a strict PREFIX of the read-error
 #      one, so the comparator's old substring check accepted this run; the two lines are the distinction the typed
 #      reader exists to make, and the replacement line is taken from this run's own bytes, never typed.
 # Each limb declares its COMPLETE finding-token set, so a rejection for a second, unrelated reason is
-# judge-wrong-reason (WR-02). Limbs 2, 3 and 4 each refuse themselves BY NAME when the fixture cannot support them
-# (fewer than two data rows, no two rows with different texts, or no two distinct log lines), because a stand-in
-# that changed nothing would be judged on a comparison of nothing.
+# judge-wrong-reason (WR-02). Every limb refuses itself BY NAME when the fixture cannot support it (fewer than two
+# data rows, no two rows with different texts or reason names, no two distinct log lines), because a stand-in that
+# changed nothing would be judged on a comparison of nothing.
 : > "$tmp/why"
 ok=1
 refusal_judge_token=
@@ -3814,12 +3826,15 @@ _rj_limbs=0
 _rj_nothing=0
 _rj_count=0
 _rj_text=0
+_rj_reason=0
 if [ -z "$refusals_probe" ]; then
   ok=0; why libretro-refusals-nothing 'the fifteenth argument (ivs_libretro_refusals) is missing: the matrix stand-in cannot be run'
 elif [ ! -f "$refusal_pin" ]; then
   ok=0; why libretro-refusals-nothing "no $refusal_pin"
 elif [ ! -f "$refusal_check" ]; then
   ok=0; why libretro-refusals-nothing "no $refusal_check"
+elif [ ! -f "$api_reasons" ]; then
+  ok=0; why libretro-refusals-nothing "no $api_reasons: the reason limb would compare nothing"
 elif [ ! -f "$images/boot-stub-2.exec" ] || ! refusals_prepare; then
   ok=0; why libretro-refusals-nothing 'the scratch trees for the matrix stand-in could not be prepared'
 elif [ ! -s "$tmp/runs/libretro-refusals.out" ]; then
@@ -3868,7 +3883,7 @@ else
   # Limb 3: the first expected TEXT swapped with another row's. Two rows whose texts DIFFER are required, because
   # swapping two rows that carry the same sentence would change nothing - the vacuity guard the plan names.
   _rj_swap=$(awk '!/^#/ && NF {
-                   text = $1; for (i = 4; i <= NF; i++) text = text " " $i
+                   text = $1; for (i = 5; i <= NF; i++) text = text " " $i
                    if (n == 0) { first = text; firstrow = $0; n = 1; next }
                    if (!done && text != first) { print firstrow; print $0; done = 1 }
                  }' "$refusal_pin")
@@ -3878,12 +3893,12 @@ else
   else
     _rj_a=$(printf '%s\n' "$_rj_swap" | sed -n 1p)
     _rj_b=$(printf '%s\n' "$_rj_swap" | sed -n 2p)
-    _rj_ta=$(printf '%s\n' "$_rj_a" | awk '{ for (i = 4; i <= NF; i++) printf "%s%s", (i > 4 ? " " : ""), $i }')
-    _rj_tb=$(printf '%s\n' "$_rj_b" | awk '{ for (i = 4; i <= NF; i++) printf "%s%s", (i > 4 ? " " : ""), $i }')
+    _rj_ta=$(printf '%s\n' "$_rj_a" | awk '{ for (i = 5; i <= NF; i++) printf "%s%s", (i > 5 ? " " : ""), $i }')
+    _rj_tb=$(printf '%s\n' "$_rj_b" | awk '{ for (i = 5; i <= NF; i++) printf "%s%s", (i > 5 ? " " : ""), $i }')
     awk -v ra="$_rj_a" -v rb="$_rj_b" -v ta="$_rj_ta" -v tb="$_rj_tb" '
       !NF || /^#/ { print; next }
-      $0 == ra { print $1 " " $2 " " $3 " " tb; next }
-      $0 == rb { print $1 " " $2 " " $3 " " ta; next }
+      $0 == ra { print $1 " " $2 " " $3 " " $4 " " tb; next }
+      $0 == rb { print $1 " " $2 " " $3 " " $4 " " ta; next }
       { print }' "$refusal_pin" > "$tmp/refusal-pin-text.ids"
     if cmp -s "$refusal_pin" "$tmp/refusal-pin-text.ids"; then
       ok=0
@@ -3899,7 +3914,73 @@ else
       fi
     fi
   fi
-  # Limb 4 (Phase 32 review CR-02): the absent case's `LOG:` line replaced by the read-error case's OWN line, both
+  # Limb 4 (Phase 32 review CR-01): the two expected REASON NAMES swapped. Two rows whose reason names DIFFER are
+  # required, because swapping two rows that carry the same name (or two `-` rows) would change nothing. Both the
+  # `-` rows and the named rows are compared, so the swap is taken between two NAMED rows - the pair the shared
+  # text makes indistinguishable. Declared set exactly libretro-refusals-reason.
+  _rj_rswap=$(awk '!/^#/ && NF && $4 != "-" {
+                    if (n == 0) { first = $4; firstrow = $0; n = 1; next }
+                    if (!done && $4 != first) { print firstrow; print $0; done = 1 }
+                  }' "$refusal_pin")
+  if [ -z "$_rj_rswap" ]; then
+    ok=0
+    why libretro-refusals-reason 'fewer than two pin rows carry different expected reason names, so swapping two would change nothing'
+  else
+    _rj_ra=$(printf '%s\n' "$_rj_rswap" | sed -n 1p)
+    _rj_rb=$(printf '%s\n' "$_rj_rswap" | sed -n 2p)
+    _rj_na=$(printf '%s\n' "$_rj_ra" | awk '{ print $4 }')
+    _rj_nb=$(printf '%s\n' "$_rj_rb" | awk '{ print $4 }')
+    awk -v ra="$_rj_ra" -v rb="$_rj_rb" -v na="$_rj_na" -v nb="$_rj_nb" '
+      !NF || /^#/ { print; next }
+      $0 == ra { $4 = nb; print; next }
+      $0 == rb { $4 = na; print; next }
+      { print }' "$refusal_pin" > "$tmp/refusal-pin-reason.ids"
+    if cmp -s "$refusal_pin" "$tmp/refusal-pin-reason.ids"; then
+      ok=0
+      why libretro-refusals-reason 'the swapped-reason pin is byte-identical to the committed one, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-reason libretro-refusals-reason \
+        check_refusals "$tmp/refusal-pin-reason.ids" "$tmp/runs/libretro-refusals.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_reason=$((_rj_reason + 1))
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  # Limb 5 (Phase 32 review CR-01): the `wrong-signature/magic` case line's `reason=` replaced by the number the
+  # `truncated/short` case printed, both read out of this run. This is the near-miss the review names - a run whose
+  # reason is TRUNCATED where the pin says MAGIC - and the old comparator printed `named=6/6 limbs=7 intercepted=20`
+  # on exactly this run. Declared set exactly libretro-refusals-reason.
+  _rj_trunc_reason=$(awk '$3 == "case=truncated/short" {
+                            for (i = 1; i <= NF; i++) if (index($i, "reason=") == 1) { print substr($i, 8); exit }
+                          }' "$tmp/runs/libretro-refusals.out")
+  _rj_magic_reason=$(awk '$3 == "case=wrong-signature/magic" {
+                            for (i = 1; i <= NF; i++) if (index($i, "reason=") == 1) { print substr($i, 8); exit }
+                          }' "$tmp/runs/libretro-refusals.out")
+  if [ -z "$_rj_trunc_reason" ] || [ "$_rj_trunc_reason" = "-" ] || [ "$_rj_trunc_reason" = "$_rj_magic_reason" ]; then
+    ok=0
+    why libretro-refusals-reason 'the run carries no truncated reason distinct from the wrong-signature one, so the near-miss limb would change nothing'
+  else
+    awk -v k="case=wrong-signature/magic" -v r="$_rj_trunc_reason" '
+      /^-- libretro-refusals case=/ && $3 == k && !done { sub(/reason=[^ ]*$/, "reason=" r); done = 1 }
+      { print }' "$tmp/runs/libretro-refusals.out" > "$tmp/refusal-run-magic-truncated.out"
+    if cmp -s "$tmp/runs/libretro-refusals.out" "$tmp/refusal-run-magic-truncated.out"; then
+      ok=0
+      why libretro-refusals-reason 'the wrong-signature-reports-TRUNCATED run is byte-identical to the accept run, so the limb would compare nothing'
+    else
+      self_control_run libretro-refusals-reason libretro-refusals-reason \
+        check_refusals "$refusal_pin" "$tmp/refusal-run-magic-truncated.out"
+      if [ "$_sc" = ok ]; then
+        _rj_limbs=$((_rj_limbs + 1))
+        _rj_reason=$((_rj_reason + 1))
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/refusal-judge.why"
+      fi
+    fi
+  fi
+  # Limb 6 (Phase 32 review CR-02): the absent case's `LOG:` line replaced by the read-error case's OWN line, both
   # taken from this run's own bytes. The absent expectation is a strict PREFIX of the read-error sentence, so the
   # comparator's old `grep -F` accepted this run; a WHOLE-LINE comparison refuses it. Declared set exactly
   # libretro-refusals-text.
@@ -3931,7 +4012,7 @@ else
   fi
   if [ "$ok" -ne 1 ]; then cat "$tmp/refusal-judge.why" >> "$tmp/why"; fi
   if [ "$ok" -eq 1 ]; then
-    refusal_judge_token="# -- libretro-refusals-judge limbs=$_rj_limbs nothing=$_rj_nothing count=$_rj_count text=$_rj_text"
+    refusal_judge_token="# -- libretro-refusals-judge limbs=$_rj_limbs nothing=$_rj_nothing count=$_rj_count text=$_rj_text reason=$_rj_reason"
   fi
 fi
 result runner-process.judge.libretro-refusal-matrix
@@ -3950,7 +4031,8 @@ result runner-process.judge.libretro-refusal-matrix
 # a number it already holds is a number that can disagree.
 ivsn_literals="$root/data/expected/ivsn-literals.ids"
 state_ids="$root/data/expected/libretro-state.ids"
-api_reasons="$root/data/expected/api-reasons.ids"
+# `api_reasons` is declared with the refusal-matrix paths above: the state case resolves its two printed reasons
+# through the same table the refusal comparator uses, and one declaration is one path.
 modes_sys="$tmp/libretro-modes-sys"
 modes_ready=0
 modes_prepare() {
