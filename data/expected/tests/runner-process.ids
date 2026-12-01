@@ -340,3 +340,21 @@ runner-process.present.d31-non-regression
 #   judge-wrong-reason and not a pass (review WR-02).
 runner-process.libretro.exports
 runner-process.judge.libretro-symbols
+# Plan 31-02 (FE-01, W24, I7, W19, I15): the shape pin, its stand-in, and the one-frame case. The shape pin is the
+# half of W24 a names pin cannot be - the export set cannot see a layout change - and its stand-in is the ONE
+# genuinely new stand-in this phase owes (v0.7.0-scoping-frontends.md section 4.2).
+# runner-process.libretro.shape: tools/check/libretro-shape.sh compares the rows tests/ivs_libretro_shape PRINTS
+#   from host/libretro/ivs_libretro.h against data/expected/libretro-abi-shape.ids, cell by cell in both directions
+#   and then the whole block by sha256 last. Prints `# -- libretro-abi-shape <m>/<m>` with <m> the committed file's
+#   own data-row count on both sides.
+# runner-process.judge.libretro-shape-stale: limb 1 swaps two rows' values (both read from the file) and requires
+#   the checker to be refused by exactly `libretro-abi-shape-stale` and `libretro-abi-shape-file` - one defect, two
+#   limbs of one checker, which is why the declared set carries two tokens; limb 2 swaps them BACK and requires the
+#   same fixture to PASS, so the token is neither stuck at fail nor stuck at pass (W19).
+# runner-process.libretro.frame: the module dlopens and delivers one frame through its own 25 entry points, with
+#   `api == 1` and `frames >= 1` required before anything else is judged and the absent grom.bin the branch taken.
+#   Prints `# -- libretro-frame frames=<n> audio=<n> api=1`. HAPPY PATH ONLY: the six named refusals of the
+#   system-directory read, the per-case `intercepted` counts and the full fake frontend are Phase 32's (A13).
+runner-process.libretro.shape
+runner-process.judge.libretro-shape-stale
+runner-process.libretro.frame
