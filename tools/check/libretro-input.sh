@@ -16,19 +16,20 @@
 #   `mapped` with `-` in the frontend-id column          -> libretro-input-noid: <name>
 #   `unmapped:<reason>` carrying a frontend id           -> libretro-input-unmapped-id: <name>
 #   any blank column                                     -> libretro-input-blank: <name>/<column>  (W23)
+#   a bit listed twice                                   -> libretro-input-duplicate: <name>  (WR-05)
 #   a `mapped` row the ARTIFACT can never act on          -> libretro-input-unreachable: <name>  (WR-04)
 #   a missing or empty input file                        -> libretro-input-inventory-missing: <path>
-# The last is the half a totality check can otherwise report as covered: `mapped=31/31` says every bit has a
-# row, not that the row reaches the artifact. A port outside 0..3 or an analog sign pair of 0:0 is a row
-# host/CMakeLists.txt generates a binding for that `lr_sample_input` skips or `lr_disc_word` can never match.
-# Both are refused here, and the same two ranges are a configure error in the generator, so a hand edit cannot
-# reach the artifact.
+# The last two are the halves a totality check can otherwise report as covered: `mapped=31/31` says every bit
+# has a row, not that the row reaches the artifact. A duplicate row makes `mapped + unmapped = total` false while
+# the script still exits 0, and a port outside 0..3 or an analog sign pair of 0:0 is a row host/CMakeLists.txt
+# generates a binding for that `lr_sample_input` skips or `lr_disc_word` can never match. Both are refused here,
+# and the same two ranges are a configure error in the generator, so a hand edit cannot reach the artifact.
 # The counts are read from the two committed files and never from the artifact: `total` is input-bits.ids's
 # own data-row count, `mapped` and `unmapped` are the table's own state counts. The pass line prints all
 # three, so `mapped + unmapped = total` is a printed arithmetic fact and not an assertion inside the script.
 # Stat before open (W21): a non-regular file at either path is refused by name and never opened.
 # Tokens: libretro-input-missing, libretro-input-extra, libretro-input-state, libretro-input-noid,
-#   libretro-input-unmapped-id, libretro-input-blank, libretro-input-unreachable,
+#   libretro-input-unmapped-id, libretro-input-blank, libretro-input-duplicate, libretro-input-unreachable,
 #   libretro-input-inventory-missing.
 # Pass: -- libretro-input mapped=<m>/<total> unmapped=<u> total=<t>
 # Exit: 0 pass, 1 a finding, 2 a usage error or a missing input.
@@ -102,6 +103,14 @@ awk '{
      }' "$tmp/table.rows" > "$tmp/rules.out"
 cat "$tmp/rules.out"
 [ ! -s "$tmp/rules.out" ] || rc=1
+
+# A bit listed twice: `mapped` and `unmapped` count ROWS while `total` counts distinct names, so a duplicate
+# makes the pass line's own arithmetic false (WR-05). Refused before any count is taken.
+awk '{ print $1 }' "$tmp/table.rows" | sort | uniq -d > "$tmp/dup.names"
+while IFS= read -r n; do
+  printf -- '-- FAIL libretro-input-duplicate: %s\n' "$n"
+done < "$tmp/dup.names"
+[ ! -s "$tmp/dup.names" ] || rc=1
 
 # A `mapped` row the artifact can never act on (WR-04). The grammar is the one the table's own header states,
 # and each refusal is a fact about the artifact: `host/CMakeLists.txt` transcribes the port TEXTUALLY, and

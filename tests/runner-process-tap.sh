@@ -3531,12 +3531,14 @@ check_libretro_input() {
 #            libretro-input-state, so a stand-in that produced only one of the two is judge-wrong-reason.
 #   limb 2 - the same fixture with the bad state restored, and the declared set is exactly
 #            libretro-input-missing. This is what tells the two limbs apart: neither token can hide the other.
-# Phase 31 code review WR-04 adds two more limbs on the same principle - a `mapped` row that reaches nothing is
-# exactly the way `mapped=31/31` can print while the table is not total:
+# Phase 31 code review WR-04 and WR-05 add three more limbs on the same principle - a `mapped` row that reaches
+# nothing and a bit listed twice are exactly the ways `mapped=31/31` can print while the table is not total:
 #   limb 3 - the first joypad row's port changed to 7, which is outside the four controller words the artifact
 #            reads; declared set exactly libretro-input-unreachable.
 #   limb 4 - the first analog row's sign pair changed to 0:0, which no class test can reach; declared set
 #            exactly libretro-input-unreachable.
+#   limb 5 - the first data row appended a second time; declared set exactly libretro-input-duplicate, which is
+#            the only token a duplicate can move because the check refuses it before any count is taken.
 : > "$tmp/why"
 ok=1
 if [ ! -f "$check_input" ]; then
@@ -3600,6 +3602,12 @@ else
     else
       ok=0; why libretro-input-unreachable-zero 'the committed table carries no analog row, so the sign limb would change nothing'
     fi
+    # limb 5: one data row listed twice.
+    awk '!NF || /^#/ { print; next } !seen++ { first = $0 } { print } END { if (first != "") print first }' \
+      "$input_table" > "$tmp/input-duplicate.ids"
+    self_control_run libretro-input-duplicate libretro-input-duplicate \
+      check_libretro_input "$tmp/input-duplicate.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
     [ "$ok" -eq 1 ] || cat "$tmp/input-gap.why" >> "$tmp/why"
   fi
 fi
