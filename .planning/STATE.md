@@ -4,18 +4,18 @@ milestone: v0.7.0
 milestone_name: Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30</summary>
 current_phase: 31
 current_phase_name: A Conforming Core and Its Metadata
-status: executing
-stopped_at: Phase 31 plan 02 complete at de1218d6 — gate PASS under sh and dash; plan 03 next
-last_updated: "2026-12-01T05:20:00.000Z"
+status: verifying
+stopped_at: Phase 31 plan 03 complete — Phase 31 3 of 3, gate PASS under sh, dash and the Ubuntu container; ready for verification
+last_updated: "2026-12-01T05:23:26.442Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 31 plan 02 executed and committed
-state_head: de1218d6016385b1f1be0cbc16ce40c64c320769
+last_activity_desc: Phase 31 plan 03 executed and committed; Phase 31 complete (3 of 3)
+state_head: c5d2772de9f2bcce7f0e53509b070bb797d5e0bb
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 3
-current_plan: 2
+  completed_plans: 5
+current_plan: 3
 ---
 
 # Project State
@@ -35,10 +35,25 @@ same line (W14′); every artifact is evidence tier `none`.
 
 Milestone: **v0.7.0 "Playable through Frontends" — OPENED 2026-11-30** (four phases, 30–33; 33
 droppable by C8). v0.6.0 is closed, audited (`tech_debt`, nine rows, none blocking) and archived.
-Phase: 31 (A Conforming Core and Its Metadata) — EXECUTING
+Phase: 31 (A Conforming Core and Its Metadata) — COMPLETE, 3 of 3, ready for verification
 Total Plans in Phase: 3
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
+Notes: **31-03 is complete at `c5d2772d` and PHASE 31 IS COMPLETE (3 of 3)** — the three `mutant`
+registry rows under two new gate names (`libretro-abi`, `libretro-input`), `FE-01` `Complete` in the same
+commit as its rows, the rights row `data/rights/libretro-core-info.json` landed BEFORE the `.info` it
+governs (Phase 32's, A13), the eleven toy mirrors and ten toy count files recomputed from their own trees,
+and the phase's exit line printed from the gate's own TAP file:
+`libretro-abi exported=25/25 extra=0 missing=0 libretro-imports allowed=14 outside=0
+libretro-abi-shape 61/61 libretro-input mapped=31/31 unmapped=0`. Gate PASS under `sh`, `dash` (logs
+byte-identical after the three timing families) and the **Ubuntu 24.04 container** (`cc=GNU-13.3.0`,
+`steps=38/38 controls=420/420 gates=171 lines=502`); `gates` 169 → **171**, `lines` 499 → **502**,
+`rights` 21 → **22**, `rights-cleared` 1 → **2**, `steps=38 faults=238 goldens=29 prefix-files=11
+handoffs=9 claims=29 provisional=28 binaries-listed=0` unmoved, `tests-expected=5140`. The container leg
+found the phase's one contract defect the host gate could not see: `__gmon_start__` was missing from
+`data/expected/libretro-imports.ids`, so `allowed` is **14**, not the 13 `31-02` measured — a Rule 1 fix
+at `1b994667`, and `31-02`'s sentence is left as written. Measured **0.02** hosted cpu-s against the
+plan's predicted 0.15 (see `.planning/phases/31-a-conforming-core-and-its-metadata/31-03-SUMMARY.md`).
 Notes: **31-02 is complete at `de1218d6`** — the four libretro pin cases and their three judge stand-ins
 inside the existing `runner-process` suite, seven new ids (173 → 180), `tests-expected` 5126 → **5140**
 (`7 × 2`, recomputed) with `steps=38 controls=420 faults=238 goldens=29 prefix-files=11 gates=169 lines=499
@@ -76,6 +91,15 @@ cpu-s = **135.0 percent** of the 5.6 hard ceiling, room **−1.96**. 31-01 predi
 the cause is measured (a duplicate compile of `runner/frame_export.c` at 1.60 local cpu-s per dev build,
 removed by one shared `OBJECT` library, which took the addition from 3.74 to 1.31). The phase checkpoint's
 word stays `lever-required` and 31-02's lever 1 is unchanged.
+
+**Appended 2026-12-01, at 31-03's completion (the phase's own measurement, recomputed).** The milestone's
+charge is `4.62` (Phase 30) `+ 1.31` (31-01) `+ 2.61` (31-02) `+ 0.02` (31-03) `= 8.56` hosted cpu-s of the
+5.6 hard ceiling = **152.9 percent**, room **−2.96**. **Phase 31's charge is 3.94 against a frozen 1.63
+(2.42 times the price) and 2.96 over the 0.98 the milestone had left at the phase's start**, so the
+phase checkpoint's word is **`lever-required`** and the phase did NOT land inside its price; the two
+measured causes are the duplicate `runner/frame_export.c` compile (31-01, 3.74 → 1.31 after one shared
+`OBJECT` library) and the twelve child spawns per preset where 31-02 priced eight (2.61 against 0.55).
+31-03 added no case, which is why it came in at 0.02 and also why it cannot pay for either overrun.
 Resume with: `/gsd-autonomous` — discuss → plan → execute → verify for Phase 31, then 32, 33.
 Last activity: 2026-11-30 — Phase 31 execution started
 `.planning/seeds/frontend-adapters.md`, the owner's direction was "it shouldn't be hard for us to get
@@ -620,6 +644,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 29 P02 | 25min | 2 tasks | 4 files |
 | Phase 30 P01 | 1h 34m | 3 tasks | 32 files |
 | Phase 31 P02 | 74 min | 3 tasks | 4 files |
+| Phase 31 P03 | 2h 41m | 3 tasks | 33 files |
 
 ## Accumulated Context
 
@@ -1182,10 +1207,12 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-01T05:20:00.000Z
-Stopped at: Phase 31 plan 02 complete at `de1218d6` (gate PASS under `sh` and `dash`, `core/` untouched,
-`steps=38 controls=420 faults=238 goldens=29 prefix-files=11` unmoved, `tests-expected` 5140, measured
-2.61 hosted cpu-s); plan 03 is next
+Last session: 2026-12-01T05:23:26.340Z
+Stopped at: Phase 31 plan 03 complete at `c5d2772d` — **Phase 31 is complete, 3 of 3**, gate PASS under
+`sh`, `dash` and the Ubuntu 24.04 container; `gates=171 lines=502`, `rights=22 rights-cleared=2`,
+`FE-01` `Complete`, the exit line printed from the gate's TAP file; measured 0.02 hosted cpu-s and the
+phase's charge is 3.94 against a frozen 1.63 (`lever-required`). Phase 31 is ready for
+`/gsd-verify-work`; Phases 32 and 33 follow.
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
