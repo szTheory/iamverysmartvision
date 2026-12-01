@@ -3002,13 +3002,28 @@ else
   check_sym="$root/tools/check/host-symbols.sh"
   sym_ids="$root/data/expected/libretro-symbols.ids"
   imp_ids="$root/data/expected/libretro-imports.ids"
+  # The DENY set (Phase 31 code review WR-06): subtraction alone bounded what the module may import and nothing
+  # bounded what could be ADDED to the allowlist, so `allowed=<n>` was a report of the file rather than a gate
+  # on it. Every row of data/expected/libretro-import-denies.ids is passed as --deny, so a name that is in both
+  # lists is refused by name and shows up in `outside` below. Read from the file, never typed here.
+  deny_ids="$root/data/expected/libretro-import-denies.ids"
+  deny_flags=
+  if [ -f "$deny_ids" ]; then
+    for _d in $(awk '!/^#/ && NF { print $1 }' "$deny_ids"); do
+      deny_flags="$deny_flags --deny $_d"
+    done
+  fi
   if [ ! -f "$check_sym" ]; then
     ok=0; why libretro-exports "no $check_sym"
   elif [ ! -f "$sym_ids" ] || [ ! -f "$imp_ids" ]; then
     ok=0; why libretro-exports 'data/expected/libretro-symbols.ids or data/expected/libretro-imports.ids is missing'
+  elif [ ! -f "$deny_ids" ]; then
+    ok=0; why libretro-exports "no $deny_ids: the import allowlist would be subtracted with no deny set, so a new row could admit a new capability silently"
+  elif [ -z "$deny_flags" ]; then
+    ok=0; why libretro-exports "$deny_ids carries no deny row, so the deny set would refuse nothing"
   else
     CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ --allow-prefix __ubsan_ \
-      --allow-prefix __sanitizer_ "$module" "$sym_ids" "$imp_ids" > "$tmp/runs/libretro-symbols.out" 2>&1
+      --allow-prefix __sanitizer_ $deny_flags "$module" "$sym_ids" "$imp_ids" > "$tmp/runs/libretro-symbols.out" 2>&1
     want=$(awk '!/^#/ && NF' "$sym_ids" | grep -c .)
     rows=$(awk '!/^#/ && NF' "$imp_ids" | grep -c .)
     have=$(libretro_defined "$module" | sort -u | grep -c .)
@@ -3017,7 +3032,10 @@ else
     outside=$(sed -n 's/^-- host-symbols pass exported=[0-9][0-9]* imports=\([0-9][0-9]*\)$/\1/p' \
       "$tmp/runs/libretro-symbols.out" | head -n 1)
     if [ -z "$outside" ]; then
-      outside=$(grep -c '^-- FAIL host-symbols-import: ' "$tmp/runs/libretro-symbols.out")
+      # A forbidden allowlist row is a disallowed import in effect: the checker refuses it, so it belongs in
+      # the figure that says how far outside the contract this object's allowlist is (WR-06).
+      outside=$(grep -c -e '^-- FAIL host-symbols-import: ' -e '^-- FAIL host-symbols-import-forbidden: ' \
+        "$tmp/runs/libretro-symbols.out")
     fi
     if ! grep -q -x -F -e "-- host-symbols pass exported=$want imports=0" "$tmp/runs/libretro-symbols.out"; then
       ok=0
@@ -3031,7 +3049,7 @@ else
     awk '!/^#/ && NF { print $1 }' "$sym_ids" > "$tmp/libretro-extra.ids"
     printf '%s\n' ivs_not_defined >> "$tmp/libretro-extra.ids"
     if CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ \
-      --allow-prefix __ubsan_ --allow-prefix __sanitizer_ "$module" "$tmp/libretro-extra.ids" "$imp_ids" \
+      --allow-prefix __ubsan_ --allow-prefix __sanitizer_ $deny_flags "$module" "$tmp/libretro-extra.ids" "$imp_ids" \
       > "$tmp/runs/libretro-symbols-extra.out" 2>&1; then
       ok=0
       why libretro-exports-live 'the checker accepted an ids list carrying a name the object does not export'
@@ -3047,7 +3065,7 @@ else
       ok=0
       why libretro-exports-live 'the shortened ids copy is empty, so the extra direction would compare nothing'
     elif CHECK_DIR="$root/tools/check" ROOT="$root" sh "$check_sym" --allow-prefix __asan_ \
-      --allow-prefix __ubsan_ --allow-prefix __sanitizer_ "$module" "$tmp/libretro-short.ids" "$imp_ids" \
+      --allow-prefix __ubsan_ --allow-prefix __sanitizer_ $deny_flags "$module" "$tmp/libretro-short.ids" "$imp_ids" \
       > "$tmp/runs/libretro-symbols-short.out" 2>&1; then
       ok=0
       why libretro-exports-live 'the checker accepted an ids list missing a name the object exports'
@@ -3138,7 +3156,7 @@ self_control() {
 check_libretro_symbols() {
   _ls_out="$tmp/runs/libretro-judge.out"
   if CHECK_DIR="$root/tools/check" ROOT="$root" sh "$root/tools/check/host-symbols.sh" \
-    --allow-prefix __asan_ --allow-prefix __ubsan_ --allow-prefix __sanitizer_ \
+    --allow-prefix __asan_ --allow-prefix __ubsan_ --allow-prefix __sanitizer_ $deny_flags \
     "$module" "$1" "$root/data/expected/libretro-imports.ids" > "$_ls_out" 2>&1; then
     return 0
   fi
@@ -3147,6 +3165,24 @@ check_libretro_symbols() {
     [ -n "$_t" ] || continue
     why "$_t" "${_l#-- FAIL }"
   done < "$_ls_out"
+  return 1
+}
+
+# check_libretro_imports <imports ids>: the import allowlist as a JUDGE, through the same checker and the same
+# --deny set the accept limb used, so a stand-in is driven through the real code path. 0 when the checker
+# accepts, otherwise one `why <token> <text>` line per `-- FAIL <token>: <text>` it printed.
+check_libretro_imports() {
+  _li_out="$tmp/runs/libretro-imports-judge.out"
+  if CHECK_DIR="$root/tools/check" ROOT="$root" sh "$root/tools/check/host-symbols.sh" \
+    --allow-prefix __asan_ --allow-prefix __ubsan_ --allow-prefix __sanitizer_ $deny_flags \
+    "$module" "$root/data/expected/libretro-symbols.ids" "$1" > "$_li_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(host-symbols-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_li_out"
   return 1
 }
 
@@ -3171,6 +3207,20 @@ else
   [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/judge-sym.why"; }
   self_control_run libretro-symbols-extra host-symbols-extra check_libretro_symbols "$tmp/judge-sym-short.ids"
   [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/judge-sym.why"; }
+  # Limb 3 (Phase 31 code review WR-06): the import allowlist's DENY set. The first deny row is appended to a
+  # scratch copy of the committed allowlist - exactly the "a new row admits a new capability" edit - and must
+  # be refused as host-symbols-import-forbidden. One defect, one token: the module does not import the name, so
+  # nothing else moves. Derived from the deny file, never typed.
+  _d1=$(awk '!/^#/ && NF { print $1; exit }' "$deny_ids")
+  if [ -z "$_d1" ]; then
+    ok=0; why libretro-symbols-import-forbidden "$deny_ids carries no deny row, so the limb would append nothing"
+  else
+    awk '!/^#/ && NF { print $1 }' "$imp_ids" > "$tmp/judge-imp-deny.ids"
+    printf '%s\n' "$_d1" >> "$tmp/judge-imp-deny.ids"
+    self_control_run libretro-symbols-import-forbidden host-symbols-import-forbidden \
+      check_libretro_imports "$tmp/judge-imp-deny.ids"
+    [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/judge-sym.why"; }
+  fi
   [ "$ok" -eq 1 ] || cp "$tmp/judge-sym.why" "$tmp/why"
 fi
 result runner-process.judge.libretro-symbols

@@ -335,9 +335,11 @@ runner-process.present.d31-non-regression
 #   inside the case. Prints `# -- libretro-abi exported=<have>/<want> extra=<k> missing=<k>` and
 #   `# -- libretro-imports allowed=<n> outside=<k>`, every figure counted from a named file or from the
 #   artifact in the same run.
-# runner-process.judge.libretro-symbols: two limbs, each declaring its COMPLETE finding-token set
-#   (host-symbols-missing, then host-symbols-extra), so a stand-in rejected for a second reason is
-#   judge-wrong-reason and not a pass (review WR-02).
+# runner-process.judge.libretro-symbols: THREE limbs, each declaring its COMPLETE finding-token set
+#   (host-symbols-missing, then host-symbols-extra, then host-symbols-import-forbidden), so a stand-in rejected
+#   for a second reason is judge-wrong-reason and not a pass (review WR-02). Limb 3 is the code review's WR-06:
+#   the first row of data/expected/libretro-import-denies.ids appended to a scratch copy of the allowlist - the
+#   exact "a new row admits a new capability" edit - must be refused.
 runner-process.libretro.exports
 runner-process.judge.libretro-symbols
 # Plan 31-02 (FE-01, W24, I7, W19, I15): the shape pin, its stand-in, and the one-frame case. The shape pin is the
