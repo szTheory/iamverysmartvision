@@ -1207,9 +1207,16 @@ of a licence is a reading, not a legal opinion, and the record must say so.
 
 ### Deliberately not consulted
 
-`~/projects/libfuturo` and every sibling project directory. The project's W12.1 rule puts a rights
-row and an `SRC-` id **before** the first page of a source, and that row does not exist yet. This research
-is the mechanics, from this repository only.
+The LibFuturo working copy and every sibling project directory. The project's W12.1 rule puts a rights row
+and an `SRC-` id **before** the first page of a source, and that row did not exist when this research was
+written. This research is the mechanics, from this repository only.
+
+*Corrected 2026-12-01 (plan 33-01, lesson 25).* The paragraph above named that working copy by its absolute
+path. A record certifying the absence of a path shape must not quote the shape, so the sentence now names
+the sibling project by title only and describes the location as a shape ("the LibFuturo working copy"),
+never as a path. Commit `7026f019dc` still carries the quoted form, because a rewrite of published history
+is an owner-only hard stop; that commit is pinned in `data/expected/hygiene-history-pinned.ids` rather than
+rewritten.
 
 ---
 

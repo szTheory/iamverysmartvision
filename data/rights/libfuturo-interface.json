@@ -1,0 +1,10 @@
+{
+  "id": "libfuturo-interface",
+  "item": "the second frontend's interface description and licence",
+  "disposition": "cleared",
+  "basis": "D-77",
+  "source": "SRC-libfuturo-interface",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "The bounded read D-77 buys reads the sibling project's interface description and its licence ONCE, and copies, vendors and commits nothing: no source file, no constant table, no build output, no digest. `taken` is therefore `nothing`, and a read that takes nothing and produces a named decision is `cleared` rather than `owner-local-only` - the row says the item may be NAMED, which is all the phase's decision line needs, and a `cleared` disposition is a decision about naming and shipping and NEVER a finding about behaviour. This row lands BEFORE the first page of the source is opened (GUARDRAILS W12.1), and it is committed with the SRC- id it names, so a read that happened before its rights row cannot be the shape of this phase. The empty token list is a RECORDED answer and not a missing one: this row refuses no spelling, so the naming limb gains no refused spelling from it and data/expected/rights-pinned.ids stays at five pins. The basis is D-77, the v0.7.0 decision that answers the owner's conditional with a bounded read rather than a second adapter; a `cleared` row with no resolvable basis is refused by name (rights-cleared-unexplained), and D-77 is a row of .planning/PROJECT.md's decision table. State the ledger's own limit here rather than leaving it to be inferred: it cannot decide whether the author of a licence statement had the authority to give it, so this row is a reading and not a legal opinion, and naming a licence is a naming fact that the read records without copying its text."
+}
