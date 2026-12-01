@@ -36,17 +36,19 @@
 # (` (IVS_REASON_<n>)`). Neither removal is a substring search: a detail that does not carry the prefix is
 # compared whole and simply fails, which is what a log line from somewhere else should do.
 #   a missing or empty pin file                                 -> libretro-refusals-inventory-missing / -inventory-empty
-# ORDERING (WR-02), and it is load-bearing: a limb whose printed `intercepted` is 0 is NOT count-compared. The
-# binary has already refused it as `libretro-refusals-nothing`, and a limb that intercepted nothing has no count to
-# compare, so `--misplant` yields exactly ONE token and not two. A judge limb that observed a second token would be
-# a finding: an extra token means the stand-in differed in a second place and the rejection says nothing about the
-# limb under test.
+# A LIMB THAT INTERCEPTED NOTHING IS REFUSED, NEVER SKIPPED (Phase 32 review WR-02). It used to be skipped - it
+# has no count to compare - and the comparator then printed `named=6/6 limbs=7 intercepted=0` and exited 0 on a run
+# where every case intercepted nothing. The binary refuses such a run too, but the comparator is a STANDALONE
+# artifact: the plan's own verify and any reader reproducing the phase's exit token run it directly, and `named=` is
+# the figure the requirement names. Both programs name the same token, so the `--misplant` stand-in still yields
+# exactly ONE token and not two - an extra token would mean the stand-in differed in a second place and the
+# rejection would say nothing about the limb under test.
 # The denominators are recomputed FROM THE PIN, never typed: `limbs` is the pin's own data-row count and the
 # denominator of `named` is the pin's own distinct class count, so a pin that lost a row or a class fails instead of
 # shrinking quietly (W11).
 # Stat before open (W21): a non-regular file at either path is refused by name and never opened.
-# Tokens: libretro-refusals-count, libretro-refusals-text, libretro-refusals-reason, libretro-refusals-missing,
-#   libretro-refusals-inventory-missing, libretro-refusals-inventory-empty.
+# Tokens: libretro-refusals-count, libretro-refusals-text, libretro-refusals-reason, libretro-refusals-nothing,
+#   libretro-refusals-missing, libretro-refusals-inventory-missing, libretro-refusals-inventory-empty.
 # Pass: -- libretro-refusals named=<judged>/<classes> limbs=<rows> intercepted=<sum>
 # Exit: 0 pass, 1 a finding, 2 a usage error or a missing input.
 LC_ALL=C; export LC_ALL
@@ -166,17 +168,19 @@ while read -r cls limb want_calls want_reason want_text; do
     continue
   fi
   sum=$((sum + got_calls))
-  # WR-02's ordering: a limb that intercepted nothing was already refused by the binary, and it has no count to
-  # compare. Comparing it here as well would print a second token for one defect.
-  if [ "$got_calls" -ne 0 ]; then
-    if [ "$got_calls" -ne "$want_calls" ]; then
-      bad libretro-refusals-count "$key intercepted=$got_calls expected=$want_calls"
-    fi
-    if ! case_detail "$key" | grep -q -F -x -e "$want_text"; then
-      bad libretro-refusals-text "$key"
-    fi
-    compare_reason "$key" "$want_reason"
+  # A limb that intercepted NOTHING did not exercise the refusal it claims, so it is refused here rather than
+  # skipped (see the header note): a run that read nothing must never print a pass line.
+  if [ "$got_calls" -eq 0 ]; then
+    bad libretro-refusals-nothing "$key intercepted=0"
+    continue
   fi
+  if [ "$got_calls" -ne "$want_calls" ]; then
+    bad libretro-refusals-count "$key intercepted=$got_calls expected=$want_calls"
+  fi
+  if ! case_detail "$key" | grep -q -F -x -e "$want_text"; then
+    bad libretro-refusals-text "$key"
+  fi
+  compare_reason "$key" "$want_reason"
   if [ "$(case_field "$key" named | head -n 1)" = "1" ]; then
     printf '%s\n' "$cls" >> "$tmp/judged.classes"
   fi
