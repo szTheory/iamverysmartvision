@@ -67,3 +67,4 @@ toy-libretro control toy-control FE-01
 # tree already carries, so this tree's `gates` figure is unmoved and its `lines` figure moves by one.
 # Appended at the END so the two controls whose EXPECT names a line number keep their line numbers.
 toy-libretro control toy-control FE-02
+toy-libretro control toy-control FE-03

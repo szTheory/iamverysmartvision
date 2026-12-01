@@ -164,4 +164,24 @@
 # file -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and
 # their DIFFERENCE stays 1: `lines (printed 63, expected 64)` becomes `lines (printed 64, expected 65)`.
 gates 173
-lines 504
+lines 505
+# Plan 33-01 (Phase 33, FE-03): one `claims` row moves `lines` 504 -> 505 and `gates` STAYS 173, because the
+# gate name it reuses (`claims`) is one this registry already carries twice. Both figures were recomputed from
+# this registry itself after the append with the command in the header above, never incremented by hand. The
+# row is `claims control claims-handoff-id-missing FE-03`: the mechanism id resolves in
+# data/expected/controls/claims.ids, and the defect it names is exactly the one that would let `handoffs=10` be
+# asserted with nine rows behind it -- so the row and the `FE-03` flip are ONE commit, because this step derives
+# its must-be-covered set from the traceability table's `Complete` rows and refuses both directions
+# (important-gates-unknown-id before the flip, important-gates-complete-uncovered after it without the row).
+# THE CASCADE, each figure recomputed from ITS OWN tree and never copied: the eleven toy registries under
+# tools/check/controls/ each gain one `toy-libretro control toy-control FE-03` row, which reuses a gate name
+# every toy tree already carries, so every toy `gates` figure is UNMOVED and every toy `lines` figure moves by
+# one -- good 60/65 -> 60/66, bad-req-phase5 60/66 -> 60/67, bad-req-phase6 60/66 -> 60/67,
+# req-uncovered-phase5 60/64 -> 60/65, req-uncovered-phase6 59/64 -> 59/65, req-uncovered-phase7 59/64 -> 59/65,
+# uncovered-gate 60/64 -> 60/65, unknown-id 60/66 -> 60/67, unknown-id-phase5 60/66 -> 60/67,
+# unknown-id-phase6 60/66 -> 60/67, and count-stale 60/64 -> 60/65. The ten toy count files were rewritten from
+# their own registry with the header's command. The `important-gates-count-stale` control carries NO count file
+# by design -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one
+# and their DIFFERENCE stays 1: `lines (printed 64, expected 65)` becomes `lines (printed 65, expected 66)`.
+# The two toy requirement records gain `| FE-03 | Phase 33 | Complete |`, because the toy accepted set is
+# derived the same way and a toy row naming an id the toy record does not accept is important-gates-unknown-id.
