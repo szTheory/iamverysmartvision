@@ -4264,13 +4264,15 @@ elif [ -z "$module" ]; then
   ok=0; why libretro-state 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
 elif [ ! -f "$images/lamp-tone.ivsc" ]; then
   ok=0; why libretro-state "no $images/lamp-tone.ivsc: the state case has no content"
-elif [ ! -f "$state_ids" ] || [ ! -f "$ivsn_literals" ] || [ ! -f "$api_reasons" ]; then
-  ok=0; why libretro-state 'libretro-state.ids, ivsn-literals.ids or api-reasons.ids is missing'
+elif [ ! -f "$state_ids" ] || [ ! -f "$ivsn_literals" ] || [ ! -f "$api_reasons" ] || [ ! -f "$input_table" ]; then
+  ok=0; why libretro-state 'libretro-state.ids, ivsn-literals.ids, api-reasons.ids or the input table is missing'
 elif ! modes_prepare; then
   ok=0; why libretro-state 'the scratch system directory could not be prepared'
 else
+  # The input table is a REQUIRED argument of --mode state (Phase 32 review WR-04): the restored-controller limb
+  # presses the first `joypad:` row of it, so the button it holds is read from the table and never typed here.
   run_one "$tmp" libretro-state "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-    --mode state --state-ids "$state_ids" --ivsn-literals "$ivsn_literals"
+    --mode state --state-ids "$state_ids" --ivsn-literals "$ivsn_literals" --input-table "$input_table"
   _stf="$tmp/runs/libretro-state.out"
   if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
     ok=0
@@ -4280,7 +4282,8 @@ else
     _st_bytes=$(sed -n 's/^-- libretro-state-detail frames=[0-9][0-9]* bytes=\([0-9][0-9]*\) reason=.*$/\1/p' "$_stf" | head -n 1)
     _st_reason=$(sed -n 's/^-- libretro-state-detail .* reason=IVS_REASON_\([0-9][0-9]*\) unsealed=.*$/\1/p' "$_stf" | head -n 1)
     _st_unsealed=$(sed -n 's/^-- libretro-state-detail .* unsealed=IVS_REASON_\([0-9][0-9]*\) liveness=.*$/\1/p' "$_stf" | head -n 1)
-    _st_live=$(sed -n 's/^-- libretro-state-detail .* liveness=\([0-9][0-9]*\)$/\1/p' "$_stf" | head -n 1)
+    _st_live=$(sed -n 's/^-- libretro-state-detail .* liveness=\([0-9][0-9]*\) input=.*$/\1/p' "$_stf" | head -n 1)
+    _st_input=$(sed -n 's/^-- libretro-state-detail .* input=\([0-9][0-9]*\)$/\1/p' "$_stf" | head -n 1)
     _st_total=$(awk '$1 == "total-bytes" { print $2; exit }' "$ivsn_literals")
     _st_sealed_name=
     _st_unsealed_name=
@@ -4294,6 +4297,9 @@ else
       ok=0; why libretro-state 'the probe printed no -- libretro-state-detail line, so nothing was proved'
     elif [ "$_st_live" != "1" ]; then
       ok=0; why libretro-state "liveness=$_st_live: a constant serializer would pass this case"
+    elif [ "$_st_input" != "1" ]; then
+      ok=0
+      why libretro-state "input=$_st_input: a button held across a state load was dropped, or the limb never pressed one (WR-04)"
     elif [ -z "$_st_total" ] || [ "$_st_bytes" -ne "$_st_total" ]; then
       ok=0; why libretro-state "the snapshot is $_st_bytes bytes and ivsn-literals.ids states total-bytes $_st_total"
     elif [ "$_st_sealed_name" != "IVS_REASON_SNAP_PROFILE_PARAMS" ]; then
@@ -4304,7 +4310,7 @@ else
       why libretro-state "the unresealed flip reported reason '$_st_unsealed' which api-reasons.ids names '${_st_unsealed_name:-nothing}' and not IVS_REASON_SNAP_TRAILER, so the reseal is not proved to be the mechanism"
     else
       state_token='# -- libretro-state roundtrip=1 determinism=1 cross-build=refused'
-      state_detail_token="# -- libretro-state-detail frames=$_st_frames bytes=$_st_bytes reason=IVS_REASON_$_st_reason unsealed=IVS_REASON_$_st_unsealed liveness=$_st_live"
+      state_detail_token="# -- libretro-state-detail frames=$_st_frames bytes=$_st_bytes reason=IVS_REASON_$_st_reason unsealed=IVS_REASON_$_st_unsealed liveness=$_st_live input=$_st_input"
     fi
   fi
 fi

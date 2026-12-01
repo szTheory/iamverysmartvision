@@ -155,6 +155,12 @@ snapshot whose parameters were changed is refused. It also proves that the compa
 self-referential — the two serialized buffers must differ before the round trip is counted, so a
 constant serializer cannot slip through. [nc]
 
+A restored snapshot re-reads the controller state on the next frame rather than replaying the input of
+the frame before it: the module's cached controller word and its pending event schedule belong to the
+timeline the load replaced, so both are cleared, and a button the frontend is still holding is delivered
+again instead of being dropped until it is released and pressed a second time. The harness holds one
+row of the input table across a load and requires the same input row on the next frame. [nc]
+
 What the harness does **not** prove is that a snapshot travels between builds, machines or versions of
 this module. It does not, and the refusal above is the design decision that says so rather than a gap to
 be closed later.

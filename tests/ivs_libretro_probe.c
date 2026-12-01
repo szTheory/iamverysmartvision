@@ -26,7 +26,8 @@
  *                  profile - two programs, no new pin. fps and rate have no second reader in this tree, so the
  *                  case requires them finite and strictly positive and docs/libretro.md's unmeasured list says so.
  *   --mode input   all 31 rows driven THROUGH the module, comparing obs.input.words and nothing else.
- *   --mode state   the savestate round-trip, its determinism, its liveness clause and the cross-build refusal.
+ *   --mode state   the savestate round-trip, its determinism, its liveness clause, the cross-build refusal and
+ *                  the restored controller: a held button must reach obs.input.words on the frame after a load.
  *
  * WHY --mode input COMPARES ONLY obs.input.words (the review round got this wrong once). The compared range is
  * 20 bytes at section-offset.input + 7: the array row is a u32 count of 4 followed by 4 x u32. The rest of the
@@ -49,7 +50,7 @@
  * Usage: ivs_libretro_probe <module> <system dir> <cart path> [options]
  *   --mode <frame|av|input|state>   default frame
  *   --refuse-format                 answer SET_PIXEL_FORMAT with 0
- *   --input-table <path>            data/expected/libretro-input.ids        (--mode input)
+ *   --input-table <path>            data/expected/libretro-input.ids        (--mode input, --mode state)
  *   --state-ids <path>              data/expected/libretro-state.ids        (--mode state)
  *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, --mode state)
  * Every path is an ARGUMENT, never a sibling-directory guess (T-31-10). An unknown option, a missing mode value
@@ -908,8 +909,9 @@ out:
   return ok == 1 ? 0 : 1;
 }
 
-/* --mode state: the round-trip, its determinism, its liveness clause and the cross-build refusal. */
-static int mode_state(const probe_api *api, const probe_ids *lit, const probe_ids *st)
+/* --mode state: the round-trip, its determinism, its liveness clause, the cross-build refusal and the restored
+ * controller (Phase 32 review WR-04). */
+static int mode_state(const probe_api *api, const probe_ids *lit, const probe_ids *st, const probe_table *table)
 {
   unsigned long frames = 0u;
   unsigned long pdo = 0u;
@@ -934,6 +936,7 @@ static int mode_state(const probe_api *api, const probe_ids *lit, const probe_id
   int unsealed = -1;
   int sealed = -1;
   int liveness = 0;
+  int input = 0;
   int ok = 1;
 
   if (!ids_uint(st, "frames", &frames) || !ids_uint(st, "params-digest-offset", &pdo) ||
@@ -1086,8 +1089,77 @@ static int mode_state(const probe_api *api, const probe_ids *lit, const probe_id
     ok = 0;
     goto out;
   }
-  printf("-- libretro-state-detail frames=%lu bytes=%u reason=IVS_REASON_%d unsealed=IVS_REASON_%d liveness=%d\n",
-         frames, (unsigned)len, sealed, unsealed, liveness);
+  /* 5. A RESTORED SNAPSHOT RE-READS THE CONTROLLER (Phase 32 review WR-04). The adapter caches the words it last
+   * sampled and queues events for future ticks; a restore that leaves either stale makes the next frame see no
+   * change where the frontend is still holding a button, and the button is dropped. The limb is two IDENTICAL
+   * sequences - restore S1, press one table row, run one frame - and they must produce the same obs.input.words
+   * row. The first proves the button reaches the row at all (a vacuity guard: a press that moved nothing would
+   * compare nothing), the second is the same press with the SAME button still held across the state load. A
+   * restore that left the cache stale delivers nothing the second time and the two rows differ. The row is the
+   * first `joypad:` row of the table, never typed, and the compared range is the same INPUT words row the input
+   * mode uses. */
+  {
+    size_t pressed = 0u;
+    int have_row = 0;
+    for (k = 0u; k < table->n; k++) {
+      if (strncmp(table->row[k].fid, "joypad:", 7u) == 0) {
+        pressed = k;
+        have_row = 1;
+        break;
+      }
+    }
+    if (!have_row) {
+      printf("-- FAIL libretro-state-input: the input table names no joypad row, so no held button could be pressed\n");
+      ok = 0;
+      goto out;
+    }
+    if (!api->unserialize(s1, len)) {
+      printf("-- FAIL libretro-state-input: the module refused S1 before the held-button limb\n");
+      ok = 0;
+      goto out;
+    }
+    if (!row_prepare(&table->row[pressed])) {
+      printf("-- FAIL libretro-state-input: the row '%s' names an input the callback cannot answer\n",
+             table->row[pressed].fid);
+      ok = 0;
+      goto out;
+    }
+    api->run();
+    if (!api->serialize(s3, len)) {
+      printf("-- FAIL libretro-state-input: the module refused the pressed snapshot\n");
+      drive_active = 0;
+      ok = 0;
+      goto out;
+    }
+    if (memcmp(s3 + row_off, s1 + row_off, row_bytes) == 0) {
+      printf("-- FAIL libretro-state-input: the held button never reached obs.input.words, so the limb would compare nothing\n");
+      drive_active = 0;
+      ok = 0;
+      goto out;
+    }
+    /* The frontend keeps holding the same button and loads the state. */
+    if (!api->unserialize(s1, len)) {
+      printf("-- FAIL libretro-state-input: the module refused S1 with a button held\n");
+      drive_active = 0;
+      ok = 0;
+      goto out;
+    }
+    api->run();
+    drive_active = 0;
+    if (!api->serialize(s4, len)) {
+      printf("-- FAIL libretro-state-input: the module refused the post-restore snapshot\n");
+      ok = 0;
+      goto out;
+    }
+    if (memcmp(s4 + row_off, s3 + row_off, row_bytes) != 0) {
+      printf("-- FAIL libretro-state-input: the state load dropped a button the frontend is still holding\n");
+      ok = 0;
+      goto out;
+    }
+    input = 1;
+  }
+  printf("-- libretro-state-detail frames=%lu bytes=%u reason=IVS_REASON_%d unsealed=IVS_REASON_%d liveness=%d input=%d\n",
+         frames, (unsigned)len, sealed, unsealed, liveness, input);
 out:
   free(s1);
   free(s2);
@@ -1177,8 +1249,8 @@ int main(int argc, char **argv)
     usage();
     return 1;
   }
-  if (strcmp(mode, "state") == 0 && (state_ids == NULL || ivsn_literals == NULL)) {
-    printf("-- FAIL libretro-probe-usage: --mode state needs --state-ids and --ivsn-literals\n");
+  if (strcmp(mode, "state") == 0 && (state_ids == NULL || ivsn_literals == NULL || input_table == NULL)) {
+    printf("-- FAIL libretro-probe-usage: --mode state needs --state-ids, --ivsn-literals and --input-table\n");
     usage();
     return 1;
   }
@@ -1271,13 +1343,14 @@ int main(int argc, char **argv)
     } else {
       probe_ids lit;
       probe_ids st;
-      if (!ids_load(ivsn_literals, &lit) || !ids_load(state_ids, &st)) {
+      probe_table table;
+      if (!ids_load(ivsn_literals, &lit) || !ids_load(state_ids, &st) || !table_load(input_table, &table)) {
         api.unload_game();
         api.deinit();
         (void)dlclose(handle);
         return 1;
       }
-      rc = mode_state(&api, &lit, &st);
+      rc = mode_state(&api, &lit, &st, &table);
     }
     api.unload_game();
     api.deinit();
