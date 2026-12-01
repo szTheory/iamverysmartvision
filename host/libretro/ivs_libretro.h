@@ -130,10 +130,17 @@ extern "C" {
 
 /* ---- Log levels --------------------------------------------------------------------- */
 
-/* The two log levels this module writes. WARN names the zero-GROM substitution and ERROR names a refused
- * call; the interface's other levels are never written, so they are not stated here. */
-#define IVS_RETRO_LOG_WARN 3  /* a substitution the frontend must show the user: grom.bin absent */
-#define IVS_RETRO_LOG_ERROR 4 /* a refused call, named once per occurrence */
+/* The two log levels this module writes, stated as positions in the interface's own four-value enum so a
+ * frontend that filters on the level behaves: DEBUG = 0, INFO = 1, WARN = 2, ERROR = 3. WARN names the
+ * zero-GROM substitution and ERROR names a refused call; DEBUG and INFO are never written and get no
+ * constant here, but they are stated because the two values below are only meaningful as positions in that
+ * enum. Phase 31's code review (CR-02) found them one above it (3 and 4), which printed the substitution at
+ * ERROR severity and put every refusal outside the enum, where a level-filtering frontend drops it. The
+ * numbering is committed a second time in data/expected/libretro-log-levels.ids, which runner-process
+ * compares against the level this module actually hands the frontend, so a wrong value here is refused by a
+ * case and not only by this comment. */
+#define IVS_RETRO_LOG_WARN 2  /* a substitution the frontend must show the user: grom.bin absent */
+#define IVS_RETRO_LOG_ERROR 3 /* a refused call, named once per occurrence */
 
 /* ---- The callbacks a frontend installs ---------------------------------------------- */
 

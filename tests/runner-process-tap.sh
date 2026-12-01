@@ -3323,6 +3323,10 @@ else
       _frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
       _audio=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=\([0-9][0-9]*\) api=[0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
       _api=$(sed -n 's/^-- libretro-frame frames=[0-9][0-9]* audio=[0-9][0-9]* api=\([0-9][0-9]*\)$/\1/p' "$_fl" | head -n 1)
+      # The level the substitution ACTUALLY arrived at, compared against the committed numbering (CR-02). Two
+      # readers: data/expected/libretro-log-levels.ids and the module's own callback in this process.
+      _grom=$(sed -n 's/^-- libretro-levels grom=\([-0-9][0-9]*\) refuse=[-0-9][0-9]*$/\1/p' "$_fl" | head -n 1)
+      _warn=$(awk '$2 == "warn" { print $1 }' "$root/data/expected/libretro-log-levels.ids")
       if [ -z "$_api" ]; then
         ok=0; why libretro-frame 'the probe printed no -- libretro-frame line, so nothing was counted'
       elif [ "$_api" != "1" ]; then
@@ -3331,6 +3335,10 @@ else
         ok=0; why libretro-frame "frames=$_frames: the module loaded and delivered no video frame, so no later comparison can mean anything"
       elif [ "$_audio" -lt 1 ]; then
         ok=0; why libretro-frame "audio=$_audio: not one audio frame reached the frontend"
+      elif [ -z "$_warn" ]; then
+        ok=0; why libretro-frame 'data/expected/libretro-log-levels.ids carries no warn row, so the substitution level would be compared to nothing'
+      elif [ "$_grom" != "$_warn" ]; then
+        ok=0; why libretro-frame "the grom.bin substitution arrived at level '$_grom' and the committed numbering puts warn at $_warn"
       else
         frame_token="# -- libretro-frame frames=$_frames audio=$_audio api=$_api"
       fi
