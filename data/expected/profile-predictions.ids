@@ -1,0 +1,57 @@
+# The prediction freeze (plan 26-03, TOOL-13, TOOL-11's Phase 26 half, W19/W19.1/W19.2, A9).
+# Columns: <path> <sha256>, one line per prediction file, recomputed with
+#   cmake -E sha256sum <path>        # the tool prints "<hex>  <path>", swapped to "<path> <hex>" here
+# The precedent is data/expected/source-ledger-freeze.ids (tools/check/sources-ledger.cmake's freeze
+# limb), and it is followed exactly: ONE token, `profile-predictions-stale`, with THREE shapes --
+# a pin line missing (`<path> (no pin line)`), a file missing (`<path> (missing)`) and a digest that
+# disagrees (`<path>`) -- because a reader of a log needs to know which of the three it is, and a
+# reader of the token set needs to know it is one mechanism.
+# THE DENOMINATOR IS THE LEDGER'S OWN MEASURABLE SET, never this file's line count: the required set
+# is handed in by tools/check/steps/profile.sh from the profile-dependents kind's own
+# `field=<id> class=measurable` lines. A deleted line therefore prints `n-1/n` and never `n-1/n-1`.
+# The reverse direction is `profile-predictions-extra: <path>` -- a pin line for a field the ledger
+# does not call measurable -- so this file cannot grow a row the derivation did not ask for.
+# `# freeze-commit=<sha>` is appended in a FOLLOW-UP commit (W19.1: a commit cannot name itself), and
+# appending a comment moves no pinned digest -- which is why this header can promise it.
+# One file per field, so editing one prediction moves one digest instead of re-pinning every field.
+data/profiles/predictions/bus.line_sample_lag_cpu_cycles.json be8d811110ab50586b68daf2cb92fbcf42408dc7a1cd86f98a0a39dbfba38328
+data/profiles/predictions/cpu.interrupt_accept_clears_intff.json 2bcafb78fb2162af8561c4155706af48f0317eeeb4f2de826d78f161f01c23d4
+data/profiles/predictions/memmap.cart_span.json b459b22ba878f4f566ad8eee46acbaacf252b86a34244f68a0e39da8f40f6370
+data/profiles/predictions/memmap.device.psg8.json a82dcd8d64d5a4c0bddf8108f79048dae33988b79fc8259241b0752b3e14366d
+data/profiles/predictions/memmap.device.ram8.json 56bd1223beb015614bae5b884820a1348c7fd6a71b60cdb99829a8703d2829cf
+data/profiles/predictions/memmap.device.stic14.json 17352abc03e3fbae3d7a60b19f0d1b89282047a9e5c5c0f440409af376f8da75
+data/profiles/predictions/memmap.device.stub.json 0ce8d5b0e0cb5c555b50ea68a4418bd463a12de3936d88d133c4dca1ebf02f38
+data/profiles/predictions/memmap.undriven_read.json e784809f7d2f95cfbef68e7a1d39c18e6aa3a11af0059558c8cd66eca8a5dec4
+data/profiles/predictions/psg.mixer.port_dir_bits.json c817560214d69e45a82f6e4d991876cb4e3495eb6ece1b2997b5ca636469d31a
+data/profiles/predictions/psg.noise.lfsr.json eddcc31a3c9f8eb97157f3b60c81ee04f26462b988c526dcab63de3e31c01e9f
+data/profiles/predictions/psg.period_zero.noise.json 715f9be14cc45f96cccef0a7150035eab430320ce01d3d77bf4b7bc1669057fc
+data/profiles/predictions/psg.write_strobe_ticks.json 87de74d3e7decec59a208a5e28d94bafa62aeae4cc00e186d03a55ab4e7bf962
+data/profiles/predictions/stic.access_strobe_ticks.json 12061503c99b28168292ff9c53d09eeb6cd100ff02d0d76fb2ebfe53e6f931ca
+data/profiles/predictions/stic.bus.count.json 576c5f2316381a6e620d2da2c4b2edd959b02ee9dfc0bf5fea075ec0c0572a3e
+data/profiles/predictions/stic.bus.fetch_offset_cpu_cycles.json 35a4f692d997100e3884526cf2c9d304a5c757799984a9aaafe57515a77e1cae
+data/profiles/predictions/stic.bus.first_start_cpu_cycles.json 1afac3c346d55944b0d69aaa537fb6488cf67c3cca4f5e6ce218a02151060fed
+data/profiles/predictions/stic.display_latch_cleared_each_frame.json 35bfe8e55caed291cf6202d8b90ed9ca1c611359101722d36577616b7e2d12e0
+data/profiles/predictions/stic.frame_phase_ticks.json eaed0dc8508e8cced26bc3a147262ee3f15b3f8c712d99734d1bf97f7617a8a1
+data/profiles/predictions/stic.power_on.json 6c9421f888f6103172378c98329bd01838957eb27a1038a182ba5bd34db83f2d
+data/profiles/predictions/video.border_ext_strip.json 08436b352639f70ffe7e5e41ae140c244e54952f4e20814bf8a94d251371c317
+data/profiles/predictions/video.border_follows_delay.json 22ff489aa4a6fdd3c86f86885b94e14b2cea64749fd7ee26e94ae68deec260b0
+data/profiles/predictions/video.collision_border_bit.json 44a3f944fbba569ad1c400deeee1cad2f2c997ffbf557b9b428d6ac68adf0c65
+data/profiles/predictions/video.collision_display_off.json 43fe58de17f32c5148b78d194167a9fc1bb64c5aa4d821763de17cdf020b33cd
+data/profiles/predictions/video.collision_offscreen.json e0bbb9519d2515b2b441aec71170ac4c0797411f87c86a397e06d31b7c4986b7
+data/profiles/predictions/video.collision_x0_interacts.json a858389830a6df7d88cff4edce29b080b11c470cee52e1ba00f1cde0e09d8ca6
+data/profiles/predictions/video.delay_exposed_fill.json fdc7f38bbc6af8b81c87c74c9393d0a89b243701781a6f1327a7c5b1c43462e0
+data/profiles/predictions/video.delay_mob_in_exposed.json 0471526d0408f6a468f45289cd6d0073d0e501a148c3073af10bde4557697171
+data/profiles/predictions/video.mob_line_sample.json 89c69cedc18bc9bb6032f7d24952011b297278fa14b80f806021f54f5f307bec
+data/profiles/predictions/video.mob_prio_hides.json 1ab4b7ddd013832eceb15e5f16adf87e6fac111ba0b883811622cd2e95aedab4
+# freeze-commit=12918557124f519e22a941d7b5bee79aadccc642
+# RE-POINTED by the Phase 26 review fix (26-REVIEW-FIX.md, H-1): the 19 `none-predicted` predictions
+# changed shape, so the frozen CONTENT moved from `acaf86c8` (the A9 commit) to the fix commit, and a
+# line naming the old sha would be an ancestry claim no longer true of the files above. VERIFIED, not
+# asserted: `git log -1 --format=%H -- data/profiles/predictions` prints exactly this sha, and all 29
+# digests above recompute at HEAD. The original A9 line named acaf86c87313329ad71f04e44a5cf9f9f5503308.
+# The A9 freeze commit, appended in a FOLLOW-UP commit because a commit cannot name itself (W19.1).
+# The pinned PREDICTION files are not touched by this line, so no digest above moves -- appending a
+# comment cannot invalidate a pin, which is why this header could promise it before the sha existed.
+# The line is the gate half of W19 ("was this prediction the one that was frozen?"); the review half
+# ("was it written before the run?") is the ancestry probe recorded in 26-03-SUMMARY.md, because the
+# gate is history-blind and CI clones at depth 1.

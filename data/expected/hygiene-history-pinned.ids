@@ -18,8 +18,138 @@ hygiene-message-home-path 955c13fa02
 # still carries it. Same disposition as the six above (accepted without a rewrite), same reason: the
 # matched text is the shape of a scratch path, not a private path with identifying content, and a
 # rewrite of published branch history is an owner-only hard stop.
-hygiene-history-home-path 6d11e4e27e
 # Appended (Phase 10 close): the Phase 10 security record quoted the home-path shapes it was
 # certifying the absence of. Corrected in the same commit that appends this pin; this names the
 # commit that still carries them. Same disposition as the rows above.
-hygiene-history-home-path 5a9d2ead73
+
+# Appended 2026-11-30 (the v0.6.0 close, orchestrator; a DEFECT recorded, not a baseline widened
+# quietly). This file was never exhaustive. `sh tools/hygiene.sh --history` finds 26 findings at the
+# closing tree, not the 8 pinned above: eighteen more home-path shapes and one more commit-message
+# shape, spanning phases 04, 09, 21, 24, 25 and 27, plus one `hygiene-identity` finding. The matched
+# text of every home-path row is the shape of a path (`/Users/<name>`, `~/<dir>`), never a credential,
+# a token or an owner-image byte; the git authors in history are `szTheory@users.noreply.github.com`,
+# `noreply@github.com`, `noreply@anthropic.com` and `gsd@local`, and no personal address exists. The
+# `hygiene-identity` row is a harness rule about the local identity, not a leak.
+# Disposition: the same as the rows above - accepted without a rewrite, because rewriting published
+# history is an owner-only hard stop (AUTONOMY section 1) and would not purge the pull-request refs.
+# Why this is a defect and not a tidy-up: P2's rule is "nothing new", so the release check has been
+# failing on findings the pin never named, and the finding was invisible because `--history` runs only
+# at a release. The lesson is recorded in the v0.6.0 close: the pin must be regenerated from a FULL
+# scan, and the check must run at every phase boundary, not only at a release.
+hygiene-history-home-path 005a46bd90
+hygiene-history-home-path 02abb267e6
+hygiene-history-home-path 0b61a62aed
+hygiene-history-home-path 24442e6c1b
+hygiene-history-home-path 2860d7c76f
+hygiene-history-home-path 4aaa305f58
+hygiene-history-home-path 5748eefce5
+hygiene-history-home-path 58f812233f
+hygiene-history-home-path 9657c142cb
+hygiene-history-home-path a6698342ee
+hygiene-history-home-path a868a9f5dc
+hygiene-history-home-path b3391d1263
+hygiene-history-home-path c46c0c5158
+hygiene-history-home-path d31d62ee97
+hygiene-history-home-path e1e9d1ab5d
+hygiene-history-home-path f0dcd460cc
+hygiene-history-home-path f3a6c67a53
+hygiene-history-home-path f8733a77b2
+hygiene-identity identity-not-noreply
+hygiene-message-home-path 9746bf2069
+# Appended 2026-11-30 (plan 30-02, W28, atomic shape A15): the pin's RANGE BASELINE.
+# `scanned-through=` is the commit whose tree the last FULL scan read, and it is the LEFT side of every
+# later scan's range: a scan covers only <scanned-through>..HEAD, so each commit is scanned exactly once
+# and the release check's "nothing new" is derivable rather than hoped for.
+# It is NOT tools/check/hygiene-baseline.txt. That file is the rule-STRICTNESS baseline (which published
+# commits keep the older, narrower rule set); it is never moved, never advanced and never derived from a
+# scan, and no scan may read one for the other. Both are baselines and they answer different questions.
+# The value is the output of `git rev-parse a1439934^`, captured at this plan's start: a1439934 is the
+# commit that recorded the v0.6.0 close's full-scan defect and pinned its findings, and the scan it
+# records ran on that commit's PARENT, before the block that records it existed.
+# ONE SPELLING, ONE PLACE: the line is `scanned-through=<40-hex>`, a single field, so it is NOT a
+# <token> <sha> pair and never enters the finding comparison (which pairs, or counts, two-field lines).
+# A later full scan REWRITES it to the commit that scan read; that rewrite is the A15 commit's job,
+# and it happened: this block set `scanned-through=5748eefce57d44f1547744e746a4fbe4cb920455` (the output of `git rev-parse
+# a1439934^`), and the A15 block appended below carries the line with the value that scan read.
+# ---- Appended 2026-11-30 (plan 30-02, atomic shape A15): the FULL-SCAN REGENERATION. ---------------
+# This is a regeneration from a full scan of the real history, NOT a baseline widened quietly (W28, the
+# v0.6.0 close section 8 defect). The command was run ONCE, in the foreground, by a plan executor, on the
+# tree of commit e7db698000b88545969e7f509ba2588fd7478534 (the parent of this commit):
+#   sh tools/hygiene.sh --history
+# It exited 1 (findings) after 796.47 s wall and 6,927.64 s cpu (user 6,615.00 + sys 312.64) over the
+# 1,063 commits of `git rev-list --all`. Its COMPLETE output is in 30-02-SUMMARY.md. The guardrail's
+# quoted 5,114 local cpu-s is the v0.6.0 close's measurement of a shorter history; the figure that holds
+# here is the one above, recomputed rather than quoted. The scan is never a gate step (steps=38 is an
+# invariant and the container is history-blind), and it is charged 0.00 to the milestone's cost ceiling.
+# Disposition (D-33), unchanged from every row above: accepted without a rewrite, because the matched text
+# is the SHAPE of a path (/Users/<name>, ~/<dir>), never a credential, a token or an owner-image byte, and
+# a rewrite of published history is an owner-only hard stop that would not purge the pull-request refs.
+#
+# THE SCAN FOUND NOTHING NEW: all 26 pairs it printed were already pinned above, so this block appends no
+# pair. TWO ROWS ARE RETIRED, and that is the one thing a reader must be able to check:
+#   hygiene-history-home-path 5a9d2ead73   (appended by the Phase 10 close)
+#   hygiene-history-home-path 6d11e4e27e   (appended by the Phase 10 entry)
+# Both named commits are NO LONGER IN THE OBJECT DATABASE: `git cat-file -e <sha>^{commit}` exits non-zero
+# for each and neither appears in `git rev-list --all`, so no scan of the real history can ever print them.
+# A pair in this file ASSERTS that a scan reports it, so a row no scan can print is not a pair; it is
+# recorded here as prose, with its value kept, because nothing is lost (I9). Retiring them is what makes
+# the pin EQUAL to the scan's finding set in BOTH directions, which is the invariant that matters
+# (T-30-09): a pair the scan does not produce and a pair it does are each a failure. The pin therefore
+# holds 26 pairs, down from 28, and the drop is exactly these two dead rows and nothing else.
+#
+# `scanned-through=` below is the RANGE baseline: the commit whose tree this scan read, rewritten from the
+# placeholder the block above set. It is NOT tools/check/hygiene-baseline.txt (the rule-strictness
+# baseline, never moved); it is the left side of every later `--since` scan, so the A15 commit itself is
+# the first commit the incremental limb covers, exactly once.
+scanned-through=e7db698000b88545969e7f509ba2588fd7478534
+# Appended 2026-12-01 (Phase 32 close, D-33's disposition, unchanged): ELEVEN findings, one cause, one
+# shape. The phase's verification report quoted a scratch worktree's absolute path in its forward-obligation
+# list. The `hygiene` gate step refused the file by name at the phase close, the path was removed from the
+# file in 347253d1, and `hygiene.sh --tree` has been green since. The eleven commits below still carry it,
+# because each of them carried the report as it stood before that edit. The matched text is the SHAPE of a
+# scratch path the project itself created, not a private path with identifying content, so the disposition
+# is the same one every row above records: accepted without a rewrite, because a rewrite of published
+# branch history is an owner-only hard stop (and would not purge the pull-request refs). The lesson is
+# booked where it belongs - a record that quotes a path is a record the gate will refuse, and the fix is to
+# describe the path, never to quote it - and it is why 32-VERIFICATION.md now says "a stray detached
+# worktree under the system temp directory" instead of naming it.
+hygiene-history-home-path 91728a18cf
+hygiene-history-home-path 4774924cf2
+hygiene-history-home-path 13e7d38f80
+hygiene-history-home-path ed99e9df54
+hygiene-history-home-path be6d4fac64
+hygiene-history-home-path d2b29cb17f
+hygiene-history-home-path c5c9fe0200
+hygiene-history-home-path 7752705160
+hygiene-history-home-path f7f20c0a30
+hygiene-history-home-path 93270c3017
+hygiene-history-home-path 4c2ed93929
+# Appended 2026-12-01 (Phase 33, plan 33-01, D-33's disposition unchanged): ONE finding, one shape, and it
+# was found at a phase boundary rather than at a release. The Phase 33 research record's "Deliberately not
+# consulted" paragraph named the sibling project's working copy by its absolute path. `sh tools/hygiene.sh
+# --tree` refused the file by name (`-- FAIL hygiene-home-path`, rc 1) at this plan's start commit, so the
+# tree was RED before this task touched it; the sentence was rewritten in this commit to name the project by
+# title only and the scan is green again. What was believed: the research record's own subject was the
+# ABSENCE of a read, so a path in it looked like a location rather than a finding. What changed: lesson 25
+# says a record certifying the absence of a path shape must not quote the shape, and that is exactly what
+# the paragraph did. What did not: the matched text is the SHAPE of a path the project's own records quote
+# routinely (/Users/<name>), never a credential, a token or an owner-image byte, so the disposition is the
+# same one every row above records - accepted without a rewrite, because a rewrite of published branch
+# history is an owner-only hard stop (AUTONOMY section 1) and would not purge the pull-request refs. The
+# commit below is the one that carries the quoted form; the correction is in a later commit, not in it. The
+# owner may veto this disposition and choose a rewrite.
+hygiene-history-home-path 7026f019dc
+# Appended 2026-12-01 (Phase 33, plan 33-01, the same correction, found by re-running the range scan after
+# the commit above). The plan measured ONE off-pin pair at its start commit and named only the research
+# commit. Re-measured at the close with `sh tools/hygiene.sh --history --since e7db6980`, the range holds
+# THREE: the research commit, the plan commit and the planning-state commit, because each of those commits'
+# TREES still carried the research file's quoted form -- the scan reads a tree per commit, so a file added
+# in one commit is a finding in every later commit whose tree still holds it, until the commit that
+# corrects it. The correction landed in b955da92, so no commit from there onward is a finding. This is the
+# v0.6.0 close's lesson restated at a smaller scale: the pin must be regenerated from a scan of the range,
+# not from the one commit a record happened to name. Same disposition as every row above -- accepted
+# without a rewrite, the matched text is the SHAPE of a path and never a credential, and a rewrite of
+# published branch history is an owner-only hard stop (AUTONOMY section 1). The owner may veto this
+# disposition and choose a rewrite.
+hygiene-history-home-path d940235ccc
+hygiene-history-home-path 36640efd72

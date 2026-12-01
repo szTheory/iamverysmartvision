@@ -324,3 +324,166 @@ runner-process.present.link-closure
 # frame-ppm-user-content guard's position before the ex_create(&x) CALL SITE (the last ex_create( line, never
 # the definition), so a guard moved after the call fails here with d31-order.
 runner-process.present.d31-non-regression
+# Plan 31-02 (FE-01, W24, I7, I15, W11): the conforming MODULE's export and import pins, and the stand-in that
+# proves the pin's two directions can fire on THIS contract rather than only on the shim's. Four ids in this
+# plan, three in the next block; the four pin cases and three judge stand-ins ride the EXISTING suite as new
+# ids, so steps=38, controls=420, faults=238 and goldens=29 are unmoved and only tests-expected moves, by
+# 7 x 2 presets, recomputed from this file and never incremented.
+# runner-process.libretro.exports: tools/check/host-symbols.sh compares the artifact's exported set against
+#   data/expected/libretro-symbols.ids in both directions and its undefined set against
+#   data/expected/libretro-imports.ids; the two live directions are re-run on scratch copies of the NEW ids file
+#   inside the case. Prints `# -- libretro-abi exported=<have>/<want> extra=<k> missing=<k>` and
+#   `# -- libretro-imports allowed=<n> outside=<k>`, every figure counted from a named file or from the
+#   artifact in the same run.
+# runner-process.judge.libretro-symbols: THREE limbs, each declaring its COMPLETE finding-token set
+#   (host-symbols-missing, then host-symbols-extra, then host-symbols-import-forbidden), so a stand-in rejected
+#   for a second reason is judge-wrong-reason and not a pass (review WR-02). Limb 3 is the code review's WR-06:
+#   the first row of data/expected/libretro-import-denies.ids appended to a scratch copy of the allowlist - the
+#   exact "a new row admits a new capability" edit - must be refused.
+runner-process.libretro.exports
+runner-process.judge.libretro-symbols
+# Plan 31-02 (FE-01, W24, I7, W19, I15): the shape pin, its stand-in, and the one-frame case. The shape pin is the
+# half of W24 a names pin cannot be - the export set cannot see a layout change - and its stand-in is the ONE
+# genuinely new stand-in this phase owes (v0.7.0-scoping-frontends.md section 4.2).
+# runner-process.libretro.shape: tools/check/libretro-shape.sh compares the rows tests/ivs_libretro_shape PRINTS
+#   from host/libretro/ivs_libretro.h against data/expected/libretro-abi-shape.ids, cell by cell in both directions
+#   and then the whole block by sha256 last. Prints `# -- libretro-abi-shape <m>/<m>` with <m> the committed file's
+#   own data-row count on both sides.
+# runner-process.judge.libretro-shape-stale: limb 1 swaps two rows' values (both read from the file) and requires
+#   the checker to be refused by exactly `libretro-abi-shape-stale` and `libretro-abi-shape-file` - one defect, two
+#   limbs of one checker, which is why the declared set carries two tokens; limb 2 swaps them BACK and requires the
+#   same fixture to PASS, so the token is neither stuck at fail nor stuck at pass (W19).
+# runner-process.libretro.frame: the module dlopens and delivers frames through its own 25 entry points, with
+#   `api == 1`, `frames >= 2`, `reload == 0` and `distinct >= 2` required before anything else is judged and the
+#   absent grom.bin the branch taken. `frames >= 2` is the code review's CR-03 (a refused second load must leave
+#   the first game alive, so two runs must deliver two frames) and `distinct >= 2` is its WR-07 (two different
+#   pixel words over the run, so a NULL pointer or a frame of one repeated word cannot pass on the call count).
+#   Prints `# -- libretro-frame frames=<n> audio=<n> api=1`. HAPPY PATH ONLY: the six named refusals of the
+#   system-directory read, the per-case `intercepted` counts and the full fake frontend are Phase 32's (A13).
+runner-process.libretro.shape
+runner-process.judge.libretro-shape-stale
+runner-process.libretro.frame
+# Plan 31-02 (FE-01, I17, W19, I15): the input table's totality, and the bit that is neither. Seven ids in this
+# plan and no eighth: the four pin cases and three judge stand-ins ride the existing suite, so steps=38,
+# controls=420, faults=238 and goldens=29 are unmoved (I15) and only tests-expected moves.
+# runner-process.libretro.input: tools/check/libretro-input.sh compares data/expected/libretro-input.ids against
+#   data/expected/input-bits.ids in both directions and prints `-- libretro-input mapped=<m>/<t> unmapped=<u>
+#   total=<t>`; the case asserts <t> is the inventory's own data-row count and prints
+#   `# -- libretro-input mapped=<m>/<t> unmapped=<u>`. One child per preset: the comparison is awk inside the
+#   script (lever 1).
+# runner-process.judge.libretro-input-gap: two limbs on scratch copies of the committed table. Limb 1 deletes one
+#   row AND gives another a state that is neither `mapped` nor `unmapped:<reason>`, and declares the complete pair
+#   libretro-input-missing + libretro-input-state; limb 2 restores the bad state and declares exactly
+#   libretro-input-missing, so neither token can hide the other and a stand-in rejected for a third reason is
+#   judge-wrong-reason (WR-02). Without it `mapped=31/31 unmapped=0` could print for the wrong reason (W19).
+runner-process.libretro.input
+runner-process.judge.libretro-input-gap
+# Phase 31 code review (CR-01, WR-01, I17, W19, I15): the case that PRESSES a control. `libretro-input` above
+# proves the input TABLE is total; it says nothing about whether the artifact reads it, and until this id existed
+# nothing in the phase set an input bit - which is how CR-01 shipped, with a nearly-vertical stick reporting N|E =
+# $06 = `disc_ene`. It rides the existing suite as one more id, so steps=38, controls=420, faults=238 and
+# goldens=29 are unmoved (I15) and tests-expected moves by 1 x 2 presets, recomputed from this file.
+# runner-process.libretro.input-bindings: tests/ivs_libretro_input INCLUDES host/libretro/ivs_libretro.c and probes
+#   every row of the generated table, requiring exactly that row's bit; the four AXIS rows are probed on the axis
+#   and again with a small orthogonal component on each side, which is the shape CR-01 got wrong. Prints
+#   `-- libretro-input-bindings rows=<n> probes=<n> ok=<n>` with `rows` the artifact's own table length, compared
+#   to the committed table's own `mapped` row count, and `ok == probes` required.
+# Phase 31 code review (WR-02, W21, W25, I15): the path that is not a regular file. A frontend hands the module a
+# path and has no watchdog; the recorded acceptance T-31-04 rested on this SUITE's watchdog, which says nothing about
+# the artifact. The limb hands the probe a real FIFO and requires a named refusal, in under 1000 ms as the probe's own
+# monotonic clock measured it, with no frame delivered. It rides the existing suite as one more id, so steps=38,
+# controls=420, faults=238 and goldens=29 are unmoved (I15).
+# runner-process.libretro.refusals: two limbs, one case, because both are a refusal a frontend must be able to
+#   SEE. Limb 1 gives `ivs_libretro_probe` a FIFO as the content path: the module must stat before it opens and
+#   refuse by name (`the content path is not a regular file`), never block. Limb 2 (WR-03) answers
+#   SET_PIXEL_FORMAT with 0 and requires BOTH named lines - `pixel format refused` and `the frontend did not
+#   accept XRGB8888` - at the committed `error` level; before the fix the first line was dead code, logged
+#   before retro_set_environment installed the writer.
+runner-process.libretro.input-bindings
+runner-process.libretro.refusals
+# Plan 32-01 (FE-02, W25, W19, W23, I7, I15): the named refusal matrix. Two ids in this plan's first task and no more,
+# because the matrix is ONE mechanism: a source-level case and its stand-in. It rides the existing suite, so steps=38,
+# controls=420, faults=238 and goldens=29 are unmoved (I15) and only tests-expected moves, recomputed from this file.
+# runner-process.libretro.refusal-matrix: tests/ivs_libretro_refusals INCLUDES host/libretro/ivs_libretro.c behind four
+#   function-like macros (fopen/fread/fclose/stat) and counts, per PLANTED PATH, the calls each of FE-02's six classes
+#   actually draws; the shipped MODULE gains no hook, no `#ifdef` and no test macro (W24). It is a separately linked
+#   binary and never a mode of the dlopen probe: a dlopened object binds fopen/stat to libc or libSystem, so counting
+#   through dlopen would print intercepted=0 for every case and every refusal would pass on a real read. The comparison
+#   lives in tools/check/libretro-refusals.sh, which reads data/expected/libretro-refusals.ids and the run's output and
+#   prints `# -- libretro-refusals named=<judged>/<pin classes> limbs=<pin rows> intercepted=<sum the run produced>`.
+#   The token is part of this case's contract and not decoration: 32-02's `libretro-cases` view requires an `ok` result
+#   followed by at least one `# -- libretro` line for every counted id, so removing it later turns that view red for a
+#   reason that is not a defect.
+# runner-process.judge.libretro-refusal-matrix: the stand-in that proves the matrix can fail, driven through the SAME
+#   comparator the accept limb ran. `--misplant` hands the adapter a sibling path the matrix never counts, so the
+#   per-path count is 0 and the binary refuses ITSELF as `libretro-refusals-nothing` - which is W19's falsifier in both
+#   directions: zero is PRODUCIBLE and zero is REFUSED, without which `intercepted=<n>` could only print a positive
+#   number. It declares its COMPLETE finding-token set, so a rejection for a second reason is judge-wrong-reason
+#   (WR-02). Prints `# -- libretro-refusals-judge limbs=<k> nothing=1`.
+runner-process.libretro.refusal-matrix
+runner-process.judge.libretro-refusal-matrix
+# Plan 32-01 Task 3 (FE-02, W25, W19, T-32-04, I15): the fake frontend's three modes, plus the token the two ids
+# Phase 31 left token-less now carry. Three ids and no fourth: the modes ride the existing probe and the existing
+# suite, so steps=38, controls=420, faults=238 and goldens=29 are unmoved (I15) and only tests-expected moves,
+# recomputed from this file.
+# runner-process.libretro.av-info: `-- libretro-av base=<w>x<h> max=<w>x<h> aspect=<a> fps=<f> rate=<r>` from the
+#   module's own retro_get_system_av_info, compared to the RUNNER's own video.geometry for the same profile
+#   (IVS_TEST_OUT_DIR/runner/demo-lamp-tone-pass.report) - two programs, no new pin, because a pin would be a second
+#   copy of a number and the report is an observation. fps and sample rate have no second reader in this tree, so the
+#   case requires them finite and strictly positive and docs/libretro.md names that gap. Its swapped-av-line limb
+#   moves the report's geometry by one and must be refused for exactly its own token, which is why the token prints
+#   `negative=1`: a case whose near-miss passed would print no token at all. Prints
+#   `# -- libretro-av base=<w>x<h> runner=<w>x<h> equal=1 fps=<f> rate=<r> negative=1`.
+# runner-process.libretro.input-drive: all 31 rows driven THROUGH the module, comparing obs.input.words and nothing
+#   else - 20 bytes at section-offset.input + 7. The section's other three rows and every other section move on EVERY
+#   frame, so a whole-section comparison could never print moved=0. A CONTROL row (two clearing frames, nothing
+#   pressed) must leave the bytes unchanged, and a scratch table whose first row presses the one joypad id NO row uses
+#   must be refused, so `moved=31` is a measurement and not a token that can only print its maximum. The record says
+#   only "the pressed bit reached obs.input.words" - an IVSN state row - and never a guest semantic. Prints
+#   `# -- libretro-input-drive rows=31 moved=31 bytes=4299 negative=2`.
+# runner-process.libretro.state: `roundtrip=1 determinism=1 cross-build=refused` with a LIVENESS clause (S1 != S2
+#   across two runs and S1 == S1, refused BEFORE any round-trip comparison, so a constant serializer cannot pass) and
+#   a refusal at the PARAMS DIGEST by resealing the trailer. The mode proves BOTH directions - the unresealed flip
+#   reports 70 (the trailer check) and the resealed one 74 - and the case resolves both numbers through
+#   api-reasons.ids, so neither is a typed number. Every offset is anchored against ivsn-literals.ids before it is
+#   used. Prints `# -- libretro-state roundtrip=1 determinism=1 cross-build=refused` EXACTLY as the roadmap spells it
+#   (the phase exit line greps it byte for byte) and the detail line
+#   `# -- libretro-state-detail frames=<k> bytes=4299 reason=IVS_REASON_74 unsealed=IVS_REASON_70 liveness=1` beside
+#   it, so both the verdict and the two reasons are visible.
+# The two ids given tokens here are runner-process.libretro.refusals (`# -- libretro-refusal-fifo ms=<n>`) and
+# runner-process.libretro.input-bindings (`# -- libretro-input-bindings rows=<n> probes=<n> ok=<n>`); 32-02's
+# `libretro-cases` view requires an `ok` result followed by at least one `# -- libretro` line for every counted id.
+runner-process.libretro.av-info
+runner-process.libretro.input-drive
+runner-process.libretro.state
+# runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7): the frontend-facing metadata file, judged
+#   key by key against data/expected/libretro-info.ids. The pin's data-row count is the pair count, so a pin that
+#   lost a row fails instead of shrinking quietly; the file's stem is compared to the MODULE's own built filename
+#   (C7), and display_version is compared across three readers - the header the build reads, the tracked file and
+#   the built artifact's own `-- libretro-system-info version=<v>` line, read out of the frame case's probe output
+#   in the same run, so no extra child is spawned and a run cannot agree with itself. The `.info` is TRACKED, NEVER
+#   INSTALLED and never a release asset (I16): this case adds no install rule, no pkg-install-files row and no
+#   release asset. Prints `# -- libretro-info keys=<n>/<m> unknown=0`.
+# runner-process.judge.libretro.info (plan 32-02, FE-02, I7, W19, T-32-08): the .info pin's stand-in, with FOUR
+#   limbs on scratch copies of the committed file - one pin key's row deleted, one boolean key's value blanked
+#   (`key = ""`), one key the pin does not carry appended, and one boolean key's value moved outside its row's
+#   closed set. Each limb declares its COMPLETE finding-token set and drives the SAME check_info the accept limb
+#   ran, and each refuses itself by name when its fixture would change nothing. Both keys are read from the pin,
+#   never typed. Prints
+#   `# -- libretro-info-judge limbs=4 missing=1 blank=1 unknown=1 value=1`.
+# runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, T-32-10): the phase's SECOND exit token, and a VIEW
+#   of two existing refusals rather than a third inventory. The inventory proves every listed id RAN; it cannot see
+#   an id that ran `ok` and printed no exit token, because its parser skips `^#`. The denominator is this file's own
+#   count of `^runner-process[.]libretro[.]` ids minus ONE - the printer, this id, excluded by a single literal -
+#   and judge ids are outside the pattern by the REGEX, not by a second exception. The numerator is the results
+#   file's own count of counted ids whose `ok` result line is IMMEDIATELY FOLLOWED BY a `# -- libretro` line, read by
+#   keeping the previous line and never by `getline` (which consumes the line it reads and would drop both the
+#   token-less id and its neighbour). Both id sets are built from the SAME population, so the comparison is a
+#   comparison. Its two negative limbs - one counted id's token lines dropped, one counted id removed entirely -
+#   must each be refused by exactly their own token before the case prints anything, so a vacuous view cannot pass.
+#   Prints `# -- libretro-cases=<n>/<d> negative=2`. The token is part of each counted case's CONTRACT: adding a
+#   token is what makes this view pass, and removing one later turns the phase red for a reason that is not a
+#   defect.
+runner-process.libretro.info
+runner-process.judge.libretro-info
+runner-process.libretro.cases

@@ -1,0 +1,87 @@
+# The frontend core information file's key pin (plan 32-02, FE-02, W26, W23, W19, T-32-08). One data row
+# per key of host/libretro/ivs_retro_libretro.info, three columns:
+#   <key> <expected-value> <allowed-vocabulary|->
+#
+# THE PIN IS THE ONLY PLACE A KEY NAME ENTERS. tools/check/libretro-info.sh iterates these rows and never
+# spells a key, so the judging source does not transcribe the data it judges: a key the file carries and
+# this pin does not is `libretro-info-unknown`, and a key this pin carries and the file does not is
+# `libretro-info-missing`. A pin that is missing or carries no data row is
+# `libretro-info-inventory-missing` / `-inventory-empty`.
+#
+# THE DATA-ROW COUNT IS THE PAIR COUNT. The pass line is `-- libretro-info keys=<n>/<m>` where <n> is the
+# rows that MATCHED and <m> is this file's own data-row count, so a vocabulary that lost a row FAILS
+# instead of shrinking quietly (W26's liveness clause). The count is read from this file by the checker
+# and never typed into it.
+#
+# THE THIRD COLUMN IS A CLOSED VOCABULARY: `-` for a free-text key, otherwise a `|`-separated set of the
+# words that key may carry. A value outside its row's set is `libretro-info-value` by name, which is where
+# W26's "no compatibility word, no percentage, no owner image name or digest" limb actually lives: the
+# claim tripwire in tools/check/steps/text.sh scans only README.md, CHANGELOG.md and docs/**/*.md, so the
+# `.info` is not claim-scanned at all. The tripwire protects the page; THIS PIN protects the file.
+#
+# `display_version`'s expected cell is the METAVARIABLE `@version` and it is the ONLY metavariable. The
+# checker substitutes it from the header the build reads (core/include/ivs/ivs.h's IVS_API_VERSION_*
+# macros, the same chain CMakeLists.txt's project() reads) and requires the substituted value to equal
+# BOTH the file's cell AND the fourth argument, which is the probe's own
+# `-- libretro-system-info version=<v>`. Three readers - an awk over a header, the tracked file, and the
+# built artifact - so a run cannot agree with itself. A LITERAL version here would drift on the next
+# bump while agreeing with itself, and a `@version` in the tracked file would not be a cell a frontend
+# can read.
+#
+# THE QUOTING RULE, stated once: the tracked file spells every value as a double-quoted string (the
+# spelling a frontend's own parser reads) and THIS FILE spells every expected value unquoted. The
+# checker strips exactly one leading and one trailing `"` from the file's cell before comparing, and a
+# cell quoted on only one side is `libretro-info-value`.
+#
+# `savestate` is an `owner-local-only` token of data/rights/save-state.json and this file's subject sits
+# inside the naming limb's `host/` code prefix, so ONE pair was appended to data/expected/rights-pinned.ids
+# with its own justification. `savestate_features` does NOT fire: the match there is character-bounded
+# and `_` is a member of the boundary class, so the token must stand alone to be seen.
+#
+# [ASSUMED] THE SEVENTEEN KEY SPELLINGS. Nothing in this tree commits the `.info` field names. The rights
+# row data/rights/libretro-core-info.json names `SRC-libretro-api-docs`
+# (https://docs.libretro.com/development/cores/developing-cores/) as the page where the field names are
+# described, but no spelling is committed anywhere and plan 32-02's session read no network page; the
+# spellings below are training knowledge. Read date: 2026-12-02. The consequences, stated so a later
+# reader can act: a WRONG SPELLING CANNOT FAIL THIS GATE, because this pin is the only place a spelling
+# enters and `libretro-info-unknown` only refuses a key the pin does not carry; the artifact is a
+# NON-MEMBER (never installed, never a release asset), so a wrong spelling is a recorded,
+# cheap-to-fix defect in this repository and not a shipped one; and the fix is one line here and one in
+# the file, in one commit. Cheap to reverse, expensive to detect - which is why the assumption is
+# recorded here rather than in a session note. Checking all seventeen in one place is this block's whole
+# purpose.
+#
+# APPENDED 2026-12-02 - THE FIRMWARE DECLARATIONS ARE OMITTED BY THE FROZEN SEVENTEEN-KEY DECISION.
+# .planning/research/v0.7.0-scoping-frontends.md section 3.4 recommends them as `[REC]`
+# (`firmware0_file`/`firmware0_opt`/`firmware1_file`/`firmware1_opt` and their companions), and
+# `32-CONTEXT.md` froze the key set at seventeen, which does not include them. The consequence is real
+# and is not absorbed: without a firmware declaration a frontend CANNOT TELL THE USER WHICH FILE IS
+# MISSING before the core refuses, so the refusal is named in the core's log and nowhere the frontend can
+# see it first. The reversal is named here so the decision can be reopened in one place: SEVEN MORE KEYS
+# and a NEW KEY COUNT, which moves this file's data-row count and therefore the `keys=<n>/<m>` pair
+# count and the `gates`/`lines` figures nothing in this pin controls. The owner of the reversal is the
+# phase that next touches the key set.
+#
+# The count is arithmetic, not a preference: the scoping table lists 17 data rows, two frozen deltas
+# apply (`valid_extensions` -> `supported_extensions`, the file's field name rather than the struct
+# member; `database` omitted, because nothing in this tree names a content database and W26 forbids a
+# claim the tree cannot print), and `display_version` is added: 17 - 1 + 1 = 17. The order below is the
+# file's own block order (identity, content, capability, version), so a reader can diff the two
+# side by side.
+display_name ivs -
+authors ivs -
+corename ivs -
+manufacturer Mattel -
+systemname Intellivision -
+supported_extensions ivsc ivsc
+need_fullpath true true|false
+block_extract false true|false
+savestate true true|false
+savestate_features deterministic deterministic
+libretro_saves false true|false
+memory_descriptors false true|false
+core_options false true|false
+disk_control false true|false
+supports_no_game false true|false
+is_experimental true true|false
+display_version @version -

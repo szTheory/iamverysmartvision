@@ -67,3 +67,16 @@ toy-source-corpus mutant ledger-corpus-stale ORACLE-01
 toy-verdict-record mutant ledger-verdict-contradicts VID-09
 toy-present control toy-control TOOL-10
 toy-hygiene mutant hygiene-special-path EV-09
+toy-vocab control toy-control TOOL-12
+toy-classify control toy-control TOOL-13
+toy-variant control toy-control TOOL-11
+toy-retarget control toy-control TOOL-13
+toy-sweep control toy-control TOOL-13
+# Plan 31-03 (FE-01): one toy line for the Phase 31 requirement. Appended at the END so the two
+# controls whose EXPECT names a line number keep their line numbers.
+toy-libretro control toy-control FE-01
+# Plan 32-02 (FE-02): one toy line for the Phase 32 requirement. `toy-libretro` is a gate name every toy
+# tree already carries, so this tree's `gates` figure is unmoved and its `lines` figure moves by one.
+# Appended at the END so the two controls whose EXPECT names a line number keep their line numbers.
+toy-libretro control toy-control FE-02
+toy-libretro control toy-control FE-03

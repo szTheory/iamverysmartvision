@@ -1,0 +1,12 @@
+{
+  "field": "memmap.cart_span",
+  "variant_value": {
+    "lo": "$4100"
+  },
+  "generated_member": [
+    "ivs_profiles.inc span_row.lo"
+  ],
+  "observable": "span_row.lo",
+  "observable_expected": "span_row.lo=$4100",
+  "dependents": "none-predicted"
+}

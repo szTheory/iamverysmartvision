@@ -256,6 +256,21 @@
       "authority_tier": "tier1-primary-doc",
       "local_path": null,
       "note": "Named by the Phase 21 plan 21-01 acquisition attempt on 2026-11-27 through the archive.org advanced-search endpoint (query: identifier:bitsavers_gi*); the item identifier and its title were returned and no file was opened. Not hashed because no copy was fetched: the item's file list was not requested and no page was read."
+    },
+    {
+      "id": "SRC-libfuturo-interface",
+      "title": "LibFuturo's interface description and licence (sibling project working copy)",
+      "url": "a local working copy of the LibFuturo project on the owner's machine; not fetched, not published, no URL checked",
+      "wayback": null,
+      "accessed": "2026-12-01",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier5-emulator-hint",
+      "local_path": null,
+      "note": "Named by the plan 33-01 authorisation commit on 2026-12-01, BEFORE the first page of the source was opened (GUARDRAILS W12.1): the row authorises the bounded read D-77 buys, and it asserts nothing about what the read will find. Not hashed because nothing is taken: the read is bounded to the interface description and the licence, no build was run, no file was copied, vendored, digested or committed, and the material is a moving directory tree rather than a single document. The registry's `rights` cell is pinned to unknown on purpose - a hash would identify a copy, it would not grant rights, and the rights question is answered by the ledger row libfuturo-interface in data/rights/ and not here. This entry is reference-only by construction, so it carries no local_path, no sha256 and no size_bytes, and it is deliberately on no candidate line: a reference-only registry entry and an admissible candidate are mutually exclusive, so no candidate row and no verdict row accompanies it."
     }
   ]
 }

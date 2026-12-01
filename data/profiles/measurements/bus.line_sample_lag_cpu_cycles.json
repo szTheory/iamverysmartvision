@@ -1,0 +1,9 @@
+{
+  "field": "bus.line_sample_lag_cpu_cycles",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "line_sample_lag_cycles=2"
+    }
+  ]
+}

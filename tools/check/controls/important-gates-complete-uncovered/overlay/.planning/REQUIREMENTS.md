@@ -65,3 +65,6 @@ is consistent by construction: the derived must-be-covered set equals the toy re
 | EV-97 | Phase 17 | Complete |
 | TOOL-98 | Phase 18 | Complete |
 | TOOL-99 | Phase 18 | Complete |
+| TOOL-12 | Phase 25 | Complete |
+| TOOL-13 | Phase 26 | Complete |
+| TOOL-11 | Phase 27 | Complete |

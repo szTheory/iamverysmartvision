@@ -192,6 +192,45 @@ Each wrap prints the digest of the container it wrote, and each run publishes th
 What a person judges is which of the two orders makes their image mean what they expect — a judgement of their own dump, not a measurement.
 The project makes no statement about any real dump's byte layout: it does not know whether a given flat file matches this container without conversion, and this page does not say that it does.
 
+## H30-1: a real libretro frontend loading the build-only module
+
+The module is build-only: it has no install rule, it is never installed and never shipped, and it is not one of the installed package's paths (`docs/packaging.md`, I16).
+The metadata file beside it is build-only in the same way and for the same reason.
+From the repository root, with the release preset:
+
+```
+cmake --preset release
+cmake --build --preset release --target ivs_retro_libretro
+```
+
+The target's output name is `ivs_retro_libretro` and its prefix is empty, so the artefact is the module that target writes in the preset's own build tree: `build/release/host/ivs_retro_libretro.dylib` on this host, `build/release/host/ivs_retro_libretro.so` on Linux.
+The metadata file is **tracked, not built**: it is `host/libretro/ivs_retro_libretro.info` in the source
+tree, and a person copies it beside the module before pointing a frontend at the pair. Its stem equals the
+module's output name, so a frontend matches the two by the stem: the pair goes into the frontend's own core
+directory together and is never split. (No build rule writes a copy into `build/`, and that is deliberate —
+`I16` keeps the module and the `.info` non-members, so there is no install rule and no release asset for
+either. The gate's `libretro-info keys=<n>/<n> unknown=0` case parses the **tracked** file, which is the
+file this procedure tells a person to copy.)
+The two file names the module asks a frontend's system directory for are `exec.bin` and `grom.bin`.
+They are file names, not images: the project states nothing about either, names no digest of either, and ships neither.
+
+- Compare before and after the frontend is pointed at it, because a rebuild is a different object and its identity says so:
+
+```
+cmake -E sha256sum build/release/host/ivs_retro_libretro.dylib
+ls -l build/release/host/ivs_retro_libretro.dylib
+```
+
+- The deterministic identity is that digest and that byte size, and nothing about the object is a statement about any frontend.
+- What a person judges is whether their frontend accepts the object and presents something from it.
+- The project states nothing about any frontend: it has no frontend of its own, it offers no compatibility toward any other project's frontend ABI, and a frontend that refuses the object is a fact about that frontend.
+
+### The precondition is gate-checked, and no second case is built
+
+Three cases already read the **built** artefact on every gate run and compare it to committed ids: `runner-process.libretro.info` (the metadata file parses and its values are the pinned ones), `runner-process.libretro.exports` (the module's exported entry set is exactly the pinned one) and `runner-process.judge.libretro-symbols` (the judgement surface is the pinned one).
+That is the precondition this procedure needs, and it is why the two commands above cannot rot into naming an artefact the build does not produce: a gate run fails first, at the names, at the export set and at the metadata parse.
+A second case would read the same artefact for a suffix and a directory literal and would add no evidence, so none is built (W27); this milestone is at 189.6 % of its cost ceiling with room −5.02, and a duplicate case is the one trade it cannot make.
+
 ## These rows are never a result
 
 A row is never a pass, never evidence and never a claim's support: an answer of yes or no is a handoff result, recorded as `evidence: none` either way, and these three change no exit criterion of any phase.
@@ -217,3 +256,11 @@ A reported result is a fact about one person's judgement on one day; the project
 **What changed.** The sentence above now says it of any host with no operator image, and the reason it gives — the item is named, the procedure exists, and no image exists on that host to read — is unchanged in substance. The `SKIPPED owner-run: no operator images (D11)` line above it is a verbatim quotation of `tools/owner-run.sh:45` and is left alone: it was true when it was written and it is true now.
 
 **What did not change.** `D11` stays `not-performed` with `evidence: none`, `handoffs` is still 9, and no claim cites the row.
+
+## Appended amendment A-33-01 (Phase 33, 2026-12-01): the opening's "newest ones" clause is corrected, and `H30-1` is added
+
+**What was believed.** The opening said Phase 16's three sections "are this page's newest ones". That was true when it was written and it is not true now: Phase 33 appended `H30-1`, whose section is the newest one, and a later milestone will append another.
+
+**What changed.** The clause above is corrected here rather than edited in place, because records are appended to and never rewritten. The section `## H30-1` follows `H16-1`'s five elements in `H16-1`'s order: membership, the build commands, the artefact path and the two system-directory file names, the deterministic identity, and what a person judges. It cites `runner-process.libretro.info`, `runner-process.libretro.exports` and `runner-process.judge.libretro-symbols` by id as its gate-checked precondition, and it builds no second case.
+
+**What did not change.** The page still states no count of rows anywhere, and this amendment writes none either: the ledger is the inventory, the `claims` step prints the figure as `handoffs=<n>` from that file on every run, and a number written here would be a second copy of a figure that goes stale. `H30-1` is `evidence: none`, it is never a pass and it is never a criterion of any phase. No row of this ledger changed its disposition, and no claim cites any of them.

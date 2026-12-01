@@ -677,6 +677,9 @@ ivs_fault_suite(runner
 # Named-fault control executables (D-18): dev tree only, never registered with ctest.
 if(IVS_FAULT_CONTROLS)
   include("${CMAKE_CURRENT_SOURCE_DIR}/faults.cmake")
+  # The variant-profile canary probe (TOOL-11, plan 27-01): dev tree only, never registered with ctest.
+  # It must come after faults.cmake, whose plain object copies and ivs_fault_tu_setup order it reuses.
+  include("${CMAKE_CURRENT_SOURCE_DIR}/profile/profile_variant.cmake")
 endif()
 
 # Suite core-symbols (API-05, D-21): the exact shipped ivs_core archive of this preset against
@@ -746,6 +749,12 @@ target_include_directories(ivs_host_harness PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}
   "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 target_link_libraries(ivs_host_harness PRIVATE ivs_warnings ivs_san ${CMAKE_DL_LIBS})
 
+# The one-frame probe (plan 31-01, FE-01, W24): dlopen the build-only MODULE ivs_retro_libretro, resolve
+# the 25 names data/expected/libretro-symbols.ids pins, and run one frame through the module's OWN entry
+# points. It links ivs_warnings, ivs_san and ${CMAKE_DL_LIBS} and NOT ivs_core, exactly as
+# ivs_host_harness does, so everything it knows about the machine arrives through the module. It is not a
+# ctest test of its own: the runner-process suite drives it, so the test inventory does not move here.
+
 # Suite runner-process (D-20, D-21, D-23, plan 04-20): the real ivs-run of this preset on every
 # scenario of data/expected/runner-scenarios.ids, judged by exit code and report text; the images
 # are this preset's build-tree outputs (IVS_IMAGES_DIR). Reports go to
@@ -756,10 +765,74 @@ target_link_libraries(ivs_host_harness PRIVATE ivs_warnings ivs_san ${CMAKE_DL_L
 # the fake frontend executable itself, which drives it. The ninth (plan 18-02, TOOL-02) is the build-only inspection
 # instrument: the inspection cases drive it as a script does and report a finding, never a skip, when it is missing. The
 # tenth (plan 23-02, TOOL-10) is the build-only presentation limb: the presentation cases drive it as an operator does and
-# report a finding, never a skip, when it is missing.
+# report a finding, never a skip, when it is missing. The eleventh (plan 31-02, FE-01, W24, I17) is the build-only MODULE
+# ivs_retro_libretro: the four libretro pin cases and their three judge stand-ins dlopen it through its own entry points and
+# report a finding, never a skip, when it is missing. It is a TARGET PATH, never an environment variable and never a
+# sibling-directory guess, so the suite cannot pass by finding a module some other run built (T-31-10). The twelfth and
+# thirteenth (plan 31-02) are the two probes 31-01 registered: ivs_libretro_shape prints the ABI shape rows from the
+# declaration, and ivs_libretro_probe dlopens the module and delivers one frame. Both are TARGET PATHS for the same reason:
+# a derived `dirname(module)` path is a guess, a target path is a contract. The fifteenth (plan 32-01, FE-02, W25) is
+# ivs_libretro_refusals, the source-level named-refusal matrix: a separately linked binary that INCLUDES the adapter and
+# counts the calls each fault case draws on its own planted path. It is a TARGET PATH for the same reason, and it must be
+# a separate binary rather than a mode of the dlopen probe: a dlopened object binds fopen/stat to libc, so counting through
+# dlopen would print intercepted=0 for every case and every refusal would pass on a real read (32-CONTEXT.md).
 add_test(NAME runner-process
   COMMAND sh "${CMAKE_SOURCE_DIR}/tests/runner-process-tap.sh" "${CMAKE_SOURCE_DIR}"
           "$<TARGET_FILE:ivs_run>" "$<TARGET_FILE:ivs_pack>" "${IVS_IMAGES_DIR}" "$<CONFIG>"
           "$<TARGET_FILE:ivs_flatwrap>" "$<TARGET_FILE:ivs_retro_shim>" "$<TARGET_FILE:ivs_host_harness>"
-          "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>")
+          "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>" "$<TARGET_FILE:ivs_retro_libretro>"
+          "$<TARGET_FILE:ivs_libretro_shape>" "$<TARGET_FILE:ivs_libretro_probe>"
+          "$<TARGET_FILE:ivs_libretro_input>" "$<TARGET_FILE:ivs_libretro_refusals>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
+
+# The fake frontend (plan 31-01; --mode frame|av|input|state since plan 32-01, FE-02, T-32-04). ONE recorded
+# deviation from "links no core": the state mode must reseal a snapshot trailer, and the tree has exactly one
+# SHA-256 - core/src/common/ivs_sha256.c - so this target COMPILES that one integer-only utility TU and includes
+# common/ivs_sha256.h. `target_link_libraries` is unmoved (still no ivs_core), the module is still dlopened, and
+# only host/libretro/ivs_libretro.h is included for the module's ABI, so every case remains a statement about the
+# ARTIFACT rather than about the runner. The alternative - a second, hand-written SHA-256 in a test - would be a
+# copied constant table and a second implementation of a security-relevant digest (R17), so it is refused.
+add_executable(ivs_libretro_probe ivs_libretro_probe.c "${PROJECT_SOURCE_DIR}/core/src/common/ivs_sha256.c")
+target_include_directories(ivs_libretro_probe PRIVATE
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro" "${PROJECT_SOURCE_DIR}/core/src")
+target_link_libraries(ivs_libretro_probe PRIVATE ivs_warnings ivs_san ${CMAKE_DL_LIBS})
+
+# The ABI shape probe (plan 31-01, FE-01, W24, T-31-02): prints the size, offset and value rows of
+# host/libretro/ivs_libretro.h, which is the ONLY source of those numbers. tools/check/libretro-shape.sh
+# compares its rows against data/expected/libretro-abi-shape.ids in both directions, so a reordered field
+# moves a number instead of passing silently. It links ivs_warnings and ivs_san and NOT ivs_core: a layout
+# is a property of the declaration.
+add_executable(ivs_libretro_shape ivs_libretro_shape.c)
+target_include_directories(ivs_libretro_shape PRIVATE
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro")
+target_link_libraries(ivs_libretro_shape PRIVATE ivs_warnings ivs_san)
+
+# The 31-binding input case (Phase 31 code review CR-01, WR-01): the one case that PRESSES a control. It
+# INCLUDES host/libretro/ivs_libretro.c rather than re-implementing it, so the predicate, the sampler and
+# the GENERATED ivs_bindings[] table it asserts on are the artifact's own bytes; the module itself stays a
+# build-only MODULE and this executable is never linked into it (I16). It needs the generated
+# ivs_libretro_bindings.inc from the host build directory, the palette OBJECT library the module uses (one
+# palette, never a second compilation) and the core the module drives. Like the two probes it is not a
+# ctest test of its own: runner-process drives it, so no suite is added.
+add_executable(ivs_libretro_input ivs_libretro_input.c $<TARGET_OBJECTS:ivs_host_frame_export>)
+target_include_directories(ivs_libretro_input PRIVATE
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro" "${PROJECT_BINARY_DIR}/host"
+  "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
+target_compile_definitions(ivs_libretro_input PRIVATE "IVS_RETRO_BUILD_VERSION=\"${PROJECT_VERSION}\"")
+target_link_libraries(ivs_libretro_input PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)
+
+# The named refusal matrix (plan 32-01, FE-02, W25, T-32-01, T-32-02): the source-level half of "each fault case
+# prints the number of calls it actually interposed". It INCLUDES host/libretro/ivs_libretro.c behind four
+# function-like macros (fopen/fread/fclose/stat), so the bytes under test are the module's own and the shipped MODULE
+# gains no hook, no `#ifdef` and no test macro (W24). It is a SEPARATELY LINKED binary and never a mode of the dlopen
+# probe: a dlopened object binds fopen/stat to libc or libSystem, so counting through dlopen would print
+# intercepted=0 for every case and every refusal would pass on a real read - the exact rot W25 exists to catch. It
+# needs the generated ivs_libretro_bindings.inc, the palette OBJECT library the module uses (one palette, never a
+# second compilation) and the core the module drives, exactly as ivs_libretro_input does. Like the probes it is not a
+# ctest test of its own: runner-process drives it, so no suite is added.
+add_executable(ivs_libretro_refusals ivs_libretro_refusals.c $<TARGET_OBJECTS:ivs_host_frame_export>)
+target_include_directories(ivs_libretro_refusals PRIVATE
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro" "${PROJECT_BINARY_DIR}/host"
+  "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
+target_compile_definitions(ivs_libretro_refusals PRIVATE "IVS_RETRO_BUILD_VERSION=\"${PROJECT_VERSION}\"")
+target_link_libraries(ivs_libretro_refusals PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)

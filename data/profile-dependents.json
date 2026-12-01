@@ -1,0 +1,467 @@
+{
+  "schema_version": "1",
+  "note": "A row is a CLASSIFICATION of this tree at this commit and never evidence (W14-prime.2). Every `applies` cell is the outcome of the mutation probe recorded in .planning/phases/26-classify-and-freeze/26-02-SUMMARY.md: one legal alternate value per field, the four cmake/Ivs*Table.cmake generators re-run against a one-profile scratch root, their outputs diffed against a base run. Measured split: 13 policy-refused, 5 inert-gated, 1 inert-adjudicated, 29 measurable, 0 deferred = 48.",
+  "dependents": [
+    {
+      "id": "input.port_output_read",
+      "field": "input.port_output_read",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsPsgTable.cmake:239 value=latch",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsPsgTable.cmake:239, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "power_on_fill.gram",
+      "field": "power_on_fill.gram",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsMemmapTable.cmake:287 value=zero",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsMemmapTable.cmake:287, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "power_on_fill.psg",
+      "field": "power_on_fill.psg",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsMemmapTable.cmake:287 value=zero",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsMemmapTable.cmake:287, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "power_on_fill.ram",
+      "field": "power_on_fill.ram",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsMemmapTable.cmake:287 value=zero",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsMemmapTable.cmake:287, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "power_on_fill.stic",
+      "field": "power_on_fill.stic",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsMemmapTable.cmake:287 value=zero",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsMemmapTable.cmake:287, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "psg.clock_phase_ticks",
+      "field": "psg.clock_phase_ticks",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsPsgTable.cmake:481 value=0",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsPsgTable.cmake:481, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "psg.counter_model",
+      "field": "psg.counter_model",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsPsgTable.cmake:294 value=down-reload",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsPsgTable.cmake:294, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "psg.mirrors",
+      "field": "psg.mirrors",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsPsgTable.cmake:221 value=none",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsPsgTable.cmake:221, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "psg.reset",
+      "field": "psg.reset",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsPsgTable.cmake:406 value=held-0",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsPsgTable.cmake:406 with the message the cited line performs; the mutated member is `envelope`: the other member lines the same generator compares are :390 (lfsr), :394 (envelope), :398/:402 (the registers and tone_output pair) and :406"
+    },
+    {
+      "id": "stic.access_gating_when_off",
+      "field": "stic.access_gating_when_off",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsSticTable.cmake:375 value=apply",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsSticTable.cmake:375, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "stic.late_grant",
+      "field": "stic.late_grant",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsSticTable.cmake:374 value=fetch-at-schedule",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsSticTable.cmake:374, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "video.display_off_fill",
+      "field": "video.display_off_fill",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsSticTable.cmake:384 value=border",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsSticTable.cmake:384, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "video.last_card_column_drop",
+      "field": "video.last_card_column_drop",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "policy-refused",
+      "evidence": "cmake/IvsSticTable.cmake:385 value=right",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsSticTable.cmake:385, the line whose call performs the refusal the row names"
+    },
+    {
+      "id": "aliases",
+      "field": "aliases",
+      "applies": "generator-unread",
+      "reason": "none",
+      "discharge": "review",
+      "evidence": "not-applicable: generator-unread",
+      "note": "inert-adjudicated, discharge review: the probe accepted an alternate and left all four generated includes byte-identical. The 14 hits at HEAD are enumerated in two families by two commands. stic-alias (12): `grep -rn 'stic\\.alias' data/expected/` -> 1 field id in profile-fields.ids (stic.alias_read_sensitive), 2 fault prefixes in faults/stic.ids (STIC_ALIAS_NOT_HOOKED and STIC_MODE_SWITCH_OUTSIDE_WINDOW), 8 test ids in tests/stic.ids plus the plan-06-06 comment line that names the family. cp1610-opcode-aliases (2): `grep -n 'aliases' tools/check/schema/cp1610-row.txt` -> the `keys` line and the `req aliases ARRAY` line. A single-pattern grep cannot produce 14: the stic ids are spelled `stic.alias...` and the schema keys are spelled `aliases`, so no one pattern matches both. The dated adjudication line is in 26-02-SUMMARY.md (Adjudication, 2026-11-29, Phase 26)."
+    },
+    {
+      "id": "board_revision",
+      "field": "board_revision",
+      "applies": "generator-unread",
+      "reason": "none",
+      "discharge": "gate",
+      "evidence": "not-applicable: generator-unread",
+      "note": "accepted; all four generated includes byte-identical to the base run"
+    },
+    {
+      "id": "cartridge.slots",
+      "field": "cartridge.slots",
+      "applies": "generator-unread",
+      "reason": "none",
+      "discharge": "gate",
+      "evidence": "not-applicable: generator-unread",
+      "note": "accepted; all four generated includes byte-identical to the base run"
+    },
+    {
+      "id": "cpu.ebci_default",
+      "field": "cpu.ebci_default",
+      "applies": "generator-unread",
+      "reason": "none",
+      "discharge": "gate",
+      "evidence": "not-applicable: generator-unread",
+      "note": "accepted; all four generated includes byte-identical to the base run"
+    },
+    {
+      "id": "reset.flags",
+      "field": "reset.flags",
+      "applies": "generator-unread",
+      "reason": "none",
+      "discharge": "gate",
+      "evidence": "not-applicable: generator-unread",
+      "note": "accepted; all four generated includes byte-identical to the base run"
+    },
+    {
+      "id": "reset.registers_other",
+      "field": "reset.registers_other",
+      "applies": "generator-unread",
+      "reason": "none",
+      "discharge": "gate",
+      "evidence": "not-applicable: generator-unread",
+      "note": "accepted; all four generated includes byte-identical to the base run"
+    },
+    {
+      "id": "bus.line_sample_lag_cpu_cycles",
+      "field": "bus.line_sample_lag_cpu_cycles",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".line_sample_lag_cycles and .line_sample_lag_ticks",
+      "evidence": "accepted; the alternate 2 moves .line_sample_lag_cycles and .line_sample_lag_ticks",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "cpu.interrupt_accept_clears_intff",
+      "field": "cpu.interrupt_accept_clears_intff",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the registry row's intff word",
+      "evidence": "accepted; the alternate 0 moves the registry row's intff word",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "memmap.cart_span",
+      "field": "memmap.cart_span",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the span row and the CART_WORDS static assert",
+      "evidence": "accepted; the alternate lo $4100 moves the span row and the CART_WORDS static assert",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "memmap.device.psg8",
+      "field": "memmap.device.psg8",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the psg8 device record",
+      "evidence": "accepted; the alternate fill $00FF moves the psg8 device record",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "memmap.device.ram8",
+      "field": "memmap.device.ram8",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the ram8 device record",
+      "evidence": "accepted; the alternate fill $00FF moves the ram8 device record",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "memmap.device.stic14",
+      "field": "memmap.device.stic14",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the stic14 device record",
+      "evidence": "accepted; the alternate fill $0000 moves the stic14 device record",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "memmap.device.stub",
+      "field": "memmap.device.stub",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the stub device record",
+      "evidence": "accepted; the alternate fill $0000 moves the stub device record",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "memmap.undriven_read",
+      "field": "memmap.undriven_read",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the device row and the granule tables",
+      "evidence": "accepted; the alternate $0000 moves the device row and the granule tables",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "psg.mixer.port_dir_bits",
+      "field": "psg.mixer.port_dir_bits",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the output word of the port-dir row",
+      "evidence": "accepted; the alternate output 0 moves the output word of the port-dir row",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "psg.noise.lfsr",
+      "field": "psg.noise.lfsr",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".noise_seed",
+      "evidence": "accepted; the alternate seed $00002 moves .noise_seed",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "psg.period_zero.noise",
+      "field": "psg.period_zero.noise",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".period_zero_noise",
+      "evidence": "accepted; the alternate 31 moves .period_zero_noise",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "psg.write_strobe_ticks",
+      "field": "psg.write_strobe_ticks",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".write_strobe_ticks",
+      "evidence": "accepted; the alternate 1 moves .write_strobe_ticks",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "stic.access_strobe_ticks",
+      "field": "stic.access_strobe_ticks",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".access_strobe_ticks",
+      "evidence": "accepted; the alternate 1 moves .access_strobe_ticks",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "stic.bus.count",
+      "field": "stic.bus.count",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".bus_count and .bus_rows",
+      "evidence": "accepted; the alternate 12 moves .bus_count and .bus_rows",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "stic.bus.fetch_offset_cpu_cycles",
+      "field": "stic.bus.fetch_offset_cpu_cycles",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".bus_fetch_offset_cycles and .bus_fetch_offset_ticks",
+      "evidence": "accepted; the alternate 58 moves .bus_fetch_offset_cycles and .bus_fetch_offset_ticks",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "stic.bus.first_start_cpu_cycles",
+      "field": "stic.bus.first_start_cpu_cycles",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".bus_first_start_cycles and .bus_first_start_ticks",
+      "evidence": "accepted; the alternate 3792 moves .bus_first_start_cycles and .bus_first_start_ticks",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "stic.display_latch_cleared_each_frame",
+      "field": "stic.display_latch_cleared_each_frame",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the latch-cleared-each-refresh word of the STIC state record",
+      "evidence": "accepted; the alternate 0 moves .display_latch_cleared_each_frame",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "stic.frame_phase_ticks",
+      "field": "stic.frame_phase_ticks",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": "the phase offset, in ticks, of the STIC timing record",
+      "evidence": "accepted; the alternate 1 moves .frame_phase_ticks",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "stic.power_on",
+      "field": "stic.power_on",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".power_on_display_latch",
+      "evidence": "accepted; the alternate display_latch 1 moves .power_on_display_latch",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.border_ext_strip",
+      "field": "video.border_ext_strip",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_border_ext_cols",
+      "evidence": "accepted; the alternate cols 9 moves .video_border_ext_cols",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.border_follows_delay",
+      "field": "video.border_follows_delay",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_border_follows_delay",
+      "evidence": "accepted; the alternate 1 moves .video_border_follows_delay",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.collision_border_bit",
+      "field": "video.collision_border_bit",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_collision_border_bit",
+      "evidence": "accepted; the alternate 0 moves .video_collision_border_bit",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.collision_display_off",
+      "field": "video.collision_display_off",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_collision_display_off",
+      "evidence": "accepted; the alternate 1 moves .video_collision_display_off",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.collision_offscreen",
+      "field": "video.collision_offscreen",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_collision_offscreen",
+      "evidence": "accepted; the alternate 0 moves .video_collision_offscreen",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.collision_x0_interacts",
+      "field": "video.collision_x0_interacts",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_collision_x0_interacts",
+      "evidence": "accepted; the alternate 1 moves .video_collision_x0_interacts",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.delay_exposed_fill",
+      "field": "video.delay_exposed_fill",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_delay_exposed_fill",
+      "evidence": "accepted; the alternate 1 moves .video_delay_exposed_fill",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.delay_mob_in_exposed",
+      "field": "video.delay_mob_in_exposed",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_delay_mob_in_exposed",
+      "evidence": "accepted; the alternate 1 moves .video_delay_mob_in_exposed",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.mob_line_sample",
+      "field": "video.mob_line_sample",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_mob_line_sample",
+      "evidence": "accepted; the alternate 1 moves .video_mob_line_sample",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    },
+    {
+      "id": "video.mob_prio_hides",
+      "field": "video.mob_prio_hides",
+      "applies": "generator-read",
+      "discharge": "gate",
+      "reason": "none",
+      "observable": ".video_mob_prio_hides",
+      "evidence": "accepted; the alternate 1 moves .video_mob_prio_hides",
+      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
+    }
+  ]
+}

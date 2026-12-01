@@ -144,6 +144,29 @@ typedef struct ivs_slot_desc {
   uint8_t required; /* 0 or 1 */
 } ivs_slot_desc;
 
+/* Generated record types (plan 27-01): cmake/IvsMemmapTable.cmake writes their initializers in
+ * this field order into ivs_profiles.inc. They live here, not in memsys.c, because the
+ * variant-profile probe (tests/profile/profile_variant_probe.c) includes the generated table in its
+ * own translation unit and reads a device row's `fill` slot, which has no public accessor. */
+typedef struct ivs_mm_region {
+  uint16_t lo;
+  uint16_t hi;
+  uint16_t size_words; /* backing size, a power of two */
+  uint8_t view;        /* 1 R, 2 W, 3 RW */
+  uint8_t device;      /* IVS_MEMSYS_DEVICE_* */
+  uint8_t gate;        /* IVS_MEMSYS_GATE_* */
+  uint8_t impl;        /* IVS_MEMSYS_IMPL_* */
+  uint8_t phys;        /* IVS_MEMSYS_PHYS_* */
+  uint8_t reserved;
+} ivs_mm_region;
+
+typedef struct ivs_mm_device {
+  uint16_t rmask;
+  uint16_t fill;
+  uint8_t keep; /* 1: a store keeps value & rmask; 0: dropped */
+  uint8_t reserved;
+} ivs_mm_device;
+
 /* One profile registry record (D-03), generated from data/profiles. */
 typedef struct ivs_profile_desc {
   char id[IVS_MEMSYS_PROFILE_ID_CAP];

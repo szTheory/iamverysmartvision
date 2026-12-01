@@ -1,0 +1,22 @@
+# The deviation count of the prediction falsifier (plan 27-02, TOOL-11, W19, A10).
+#
+# What it is: how many `differ=1` rows this phase has RECORDED. The figure is the falsifier's own
+# `differed` (tools/check/profile-predictions.cmake's value line), and the step compares the two in
+# BOTH directions, so:
+#   differed=1 with rows 0  -> `profile-deviations-stale` : a difference cannot ship unrecorded.
+#   differed=0 with rows 1  -> the same token, the other direction: a recorded deviation cannot be a
+#                              phantom.
+#
+# Why a difference is never a refusal (W19/A10): a prediction is committed and sha256-pinned BEFORE the
+# run it predicts. When a measurement differs, the honest record is an APPENDED deviation with its own
+# commit -- never an edit of the frozen prediction, and never a red gate for having measured. So
+# `differed` is legal both ways, and this pin is what keeps both directions printable: the
+# `predictions-differ-zero` / `predictions-differ-one` selftest pair keeps the falsifier's two halves
+# alive, and this pin keeps the recorded figure joined to the measured one.
+#
+# Plan 27-02 declares zero: no measurement exists yet, so no difference can have been recorded. Plan
+# 27-03 appends one row per `differ=1` it finds, in the same commit as the appended deviation.
+#
+# RECOMPUTE this figure from the file, never increment it by hand:
+#   awk '!/^#/ && NF && $1 == "rows" { print $2; exit }' data/expected/profile-deviations.ids
+rows 0

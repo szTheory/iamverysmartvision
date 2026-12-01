@@ -1,0 +1,9 @@
+{
+  "field": "psg.noise.lfsr",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "noise_seed=$00002"
+    }
+  ]
+}

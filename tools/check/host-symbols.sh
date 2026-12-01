@@ -3,7 +3,7 @@
 # Host shim export and import check (plan 15-02, TOOL-08, D-48, D-35). Not a gate step: called by the
 # runner-process case runner-process.host.exports, by tools/check/run-controls.sh when a control names
 # it, and by a plan's own verify.
-# Usage: sh host-symbols.sh [--allow-prefix P]... <object> [<ids>] [<imports>]
+# Usage: sh host-symbols.sh [--allow-prefix P]... [--deny N]... <object> [<ids>] [<imports>]
 #   (no object: usage, exit 2; the two lists are positional AFTER the object, the same argument order
 #   core-symbols.sh uses so the two scripts are read the same way)
 # Env: NM (default nm), CHECK_DIR (directory of the reviewed allowlist; default: this script's
@@ -36,9 +36,16 @@
 # Names are normalized exactly as core-symbols.sh's norm() does: skip lines with fewer than two fields,
 # skip archive-member headers ending in ':', take field 1, drop an `@version` suffix, strip one Darwin
 # leading underscore.
+# --deny N (repeatable, Phase 31 code review WR-06) is a name that may NEVER be allowed, refused even when the
+#   allowlist carries it as host-symbols-import-forbidden. Subtraction alone bounded what the object may import
+#   and nothing bounded what could be ADDED to the allowlist: a name appended there was admitted silently and
+#   the caller's `allowed=<n>` simply printed a larger number. The deny set is the mechanism that turns the
+#   allowlist's own rule ("a name added here is a new capability") into something a run can refuse. Validated
+#   exactly as --allow-prefix is, and it applies to the allowlists' UNION, so a denied name in the core's list
+#   is refused too. It is opt-in: a caller that passes no --deny gets the old contract unchanged.
 # Tokens: host-symbols-missing, host-symbols-extra, host-symbols-palette, host-symbols-import,
-#   host-symbols-missing-file, host-symbols-list-missing, host-symbols-list-empty, host-symbols-nm-failed,
-#   host-symbols-no-exports.
+#   host-symbols-import-forbidden, host-symbols-missing-file, host-symbols-list-missing,
+#   host-symbols-list-empty, host-symbols-nm-failed, host-symbols-no-exports.
 # Pass: -- host-symbols pass exported=<n> imports=<n>, where imports= is the count of DISALLOWED imports
 #   (what remains after both allowlists and every prefix), so it is 0 on a correct object and nonzero
 #   exactly when a forbidden name appeared. The count of allowed imports is not reported: it varies with
@@ -52,6 +59,7 @@ usage() {
   exit 2
 }
 prefixes=
+denies=
 while [ "$#" -gt 0 ]; do
   case $1 in
     --allow-prefix)
@@ -59,6 +67,13 @@ while [ "$#" -gt 0 ]; do
       [ "$#" -ge 2 ] || usage
       case $2 in '' | *[!A-Za-z0-9_.\$]*) usage ;; esac
       prefixes="$prefixes $2"
+      shift 2 ;;
+    --deny)
+      # A denied name is a whole name, never a prefix: an empty one would refuse nothing and a pattern would
+      # be a second, weaker allowlist. The same character class as --allow-prefix, for the same reason.
+      [ "$#" -ge 2 ] || usage
+      case $2 in '' | *[!A-Za-z0-9_.\$]*) usage ;; esac
+      denies="$denies $2"
       shift 2 ;;
     --) shift; break ;;
     -*) usage ;;
@@ -119,6 +134,17 @@ awk '/^#/ { next } NF { print $1 }' "$imports_list" | sort -u > "$tmp/host.allow
 awk '/^#/ { next } NF { print $1 }' "$listdir/core-symbols-allow.txt" | sort -u > "$tmp/core.allow"
 [ -s "$tmp/core.allow" ] || bad host-symbols-list-empty core-symbols-allow.txt
 sort -u "$tmp/host.allow" "$tmp/core.allow" > "$tmp/allowed"
+
+# A denied name, refused EVEN WHEN an allowlist carries it (WR-06): the allowlist's own rule is that a name
+# added to it is a new capability, and this is the mechanism that says so instead of the prose saying so.
+: > "$tmp/deny"
+if [ -n "$denies" ]; then
+  printf '%s\n' $denies | sort -u > "$tmp/deny"
+  comm -12 "$tmp/deny" "$tmp/allowed" | while IFS= read -r n; do
+    printf -- '-- FAIL host-symbols-import-forbidden: %s\n' "$n"
+  done
+  [ -z "$(comm -12 "$tmp/deny" "$tmp/allowed")" ] || rc=1
+fi
 
 # The exported set.
 if ! run_nm "$tmp/d.raw" -P -g --defined-only "$obj"; then

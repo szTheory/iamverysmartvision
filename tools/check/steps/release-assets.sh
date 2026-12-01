@@ -42,7 +42,12 @@
 #         changelog-section-pass   a CHANGELOG with a section headed ## [0.1.0] - draft passes
 #       A last case, readiness-selftest, is listed only in the real inventory (the toy tree has no
 #       readiness script): it runs tools/release-readiness.sh --selftest and requires its last line
-#       selftest 4/4; a missing script while the case is listed is release-selftest-missing.
+#       selftest 11/11; a missing script while the case is listed is release-selftest-missing. The count
+#       is a literal on BOTH sides (plan 30-02, W28): the script prints "selftest <ok>/11" and this step
+#       asserts the whole string, so a deleted case makes the tail 10/11 (the denominator is a literal,
+#       not a count) and the step refuses - that is the anti-deletion guard for the seven history-range
+#       cases, and no inventory line is added for them because readiness-selftest already covers every
+#       case inside the readiness script.
 #   (c) holds the claim table of the release notes to the claim ledger (plan 08-02, D-27): when
 #       CHANGELOG.md is in FILELIST, the lines strictly between the markers claims-table-begin and
 #       claims-table-end must equal, byte for byte, the output of tools/check/claims-table.cmake on ROOT
@@ -280,7 +285,8 @@ run_case() {
       rd_st=0
       sh "$rd" --selftest > "$tmp/$c/lib.out" 2>&1 < /dev/null || rd_st=$?
       [ "$rd_st" -eq 0 ] || { detail="readiness selftest exit $rd_st, want 0"; return 1; }
-      [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 4/4' ] || { detail="last line is not 'selftest 4/4'"; return 1; }
+      [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 11/11' ] \
+        || { detail="last line is not 'selftest 11/11'"; return 1; }
       ;;
     *) return 2 ;;
   esac

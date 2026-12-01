@@ -24,7 +24,31 @@ milestone in `.planning/REQUIREMENTS.md`. Archived milestone roadmaps live under
 
 ## Horizons
 
-### Near — v0.6.0 "Every Unknown Measured"
+### Shipped — v0.7.0 "Playable through Frontends" (closed and archived 2026-12-01)
+
+Opened 2026-11-30 on the owner's direction ("it shouldn't be hard for us to get this working with
+RetroArch"); four phases 30-33, **none dropped**. **Archived roadmap:**
+`.planning/milestones/v0.7.0-ROADMAP.md`. **Audit:** `tech_debt`, nine rows, none blocking.
+**Close:** `v0.7.0-MILESTONE-CLOSE.md`. **Integration:** `v0.7.0-INTEGRATION.md`.
+
+**What it shipped, in one line each:** a **conforming** libretro adapter over the unchanged static core
+(`libretro-abi exported=25/25 extra=0 missing=0`, `libretro-abi-shape 61/61`, `libretro-imports
+allowed=15 outside=0`); a content envelope that embeds no rights-bearing byte and refuses every absence by
+name (`libretro-refusals named=6/6 limbs=7 intercepted=20`); a fake frontend independent of the adapter's
+author (`libretro-cases=11/11`, `libretro-state roundtrip=1 determinism=1 cross-build=refused`); and a
+**decision** rather than a second adapter (`frontend-decision=second-adapter-deferred:D13`, because the
+bounded read found an experimental C source API, not a libretro-shaped frontend).
+
+**What it did not do, and said so:** it minted **no claim** (`claims=29 provisional=28`), it did not run a
+real frontend (`H30-1`, `evidence: none`), and it closed **over its cost ceiling** — 10.62-10.70 of the
+5.6 hard ceiling, checkpoint word `reprice`, no lever taken for a recorded reason. The one decision it
+hands the owner is that line.
+
+**The lesson it produced, made a rule at the next opening:** the container gate caught a gcc-only
+`-Wformat-truncation` defect and a scratch path in a record that the host gate could not see. Both are
+why W16 and the hygiene limbs are not optional.
+
+### Shipped — v0.6.0 "Every Unknown Measured" (closed and archived 2026-11-30)
 
 Selected 2026-11-28 by a four-lens fan-out and a **separate** five-point upstream scoping pass
 (`.planning/MILESTONE-CONTEXT.md`; the five scoping outputs are frozen in
@@ -131,13 +155,27 @@ files.
 ## Phases
 
 <details open>
-<summary>🚧 v0.6.0 Every Unknown Measured (Phases 25 to 29) — scoped 2026-11-28</summary>
+<summary>🚧 v0.7.0 Playable through Frontends (Phases 30 to 33) — scoped 2026-11-30</summary>
 
-- [ ] Phase 25: The Applicability Vocabulary (3 plans) — TOOL-12
-- [ ] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13
-- [ ] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point**
+- [x] Phase 30: The Owed First Phase — TOOL-14 (restored), EV-11 — complete 2026-11-30 (`TOOL-14` and
+  `EV-11` `Complete`; measured cost 4.62 hosted cpu-s against a frozen 1.05 — `lever-required`)
+- [x] Phase 31: A Conforming Core and Its Metadata — FE-01 — complete 2026-12-01 (3 of 3 summaries;
+  `gates=171 lines=502`, `rights=22 rights-cleared=2`, exit line printed from the gate's own TAP file;
+  measured cost 3.94 hosted cpu-s against a frozen 1.63 — `lever-required`, and the phase did not land
+  inside its price)
+- [x] Phase 32: The Content Envelope and the Fake Frontend — FE-02 — **complete 2026-12-01**, verified `passed` 21/21, then the code review's 2 Critical + 5 Warning findings closed in their own commits (`32-REVIEW-FIX.md`); measured 2.06-2.08 hosted cpu-s against a frozen 1.19 — `lever-required`, and the phase did not land inside its price
+- [x] Phase 33: The Second Frontend, the Doc and the Close — FE-03 — **complete 2026-12-01**, verified `passed` 10/10; the bounded read returned `not-libretro-shaped`, so `frontend-decision=second-adapter-deferred:D13` on D-13's own condition; `handoffs 9 → 10`
+
+</details>
+
+<details>
+<summary>✅ v0.6.0 Every Unknown Measured (Phases 25 to 29) — SHIPPED and archived 2026-11-30</summary>
+
+- [x] Phase 25: The Applicability Vocabulary (3 plans) — TOOL-12 — complete 2026-11-29, verified `passed` 7/7 at `2b3cb95a`
+- [x] Phase 26: Classify, and Freeze What Each Measurement Must Show (3 plans) — TOOL-13 — complete 2026-11-29, verified `passed` 7/7 at `8eb11aab`
+- [x] Phase 27: The Measured Set (4 plans) — TOOL-11 · **the milestone's point** — complete 2026-11-30, verified `passed` 48/48 at `2860d7c7`
 - [ ] Phase 28: The Per-Family Sweep — **DROPPED at the opening** (D-73); TOOL-14 `Deferred`
-- [ ] Phase 29: Count, Defer, and Make the Retarget Table a Lookup (3 plans) — EV-10
+- [x] Phase 29: Count, Defer, and Make the Retarget Table a Lookup (3 plans) — EV-10 — complete 2026-11-30 at `e13f734d` (3 of 3 summaries; the close record is `.planning/milestones/v0.6.0-MILESTONE-CLOSE.md`)
 
 </details>
 
@@ -262,146 +300,16 @@ gate is resolved by its named authority.
 
 ## Phase Details
 
-**Milestone v0.6.0 "Every Unknown Measured".** The phase shape, exit lines, decisions (D-67 to D-74),
-verification strategy, tier ceilings and risks are frozen in `.planning/MILESTONE-CONTEXT.md`; the
-retarget table and the definition of done are `.planning/ops/GUARDRAILS-v0.6.md`; the requirement-to-
-mechanism matrix is `.planning/research/v0.6.0-scoping-verification.md`. The frozen plan count is
-**thirteen**: 3 + 3 + 4 + 3, over nine waves.
+**Milestone v0.7.0 is closed and archived.** Its four phase blocks (30-33), their goals, exit lines,
+success criteria, tier ceilings and costs, and its coverage table are frozen in
+`.planning/milestones/v0.7.0-ROADMAP.md`; the milestone's requirement set is
+`.planning/milestones/v0.7.0-REQUIREMENTS.md`, its audit `v0.7.0-MILESTONE-AUDIT.md`, its integration
+check `v0.7.0-INTEGRATION.md` and its close `v0.7.0-MILESTONE-CLOSE.md`.
 
-Seven rules hold across every phase below. **Zero new gate steps, faults or goldens:** `steps=38`,
-`faults=238`, `goldens=29` stay, and every capability lands as an id inside an existing suite, a
-consolidated control, an in-step selftest or a registry row. **`prefix-files` stays 11**,
-`rights-pinned=4/4` and `handoffs=9` stay, and `data/profiles/` gains no profile file. **The
-milestone mints no claim:** `claims=29 provisional=28` is printed with its condition on the same
-line (W14′). **A prediction precedes its measurement** and a difference is an appended deviation
-(W19). **Liveness is measured, not assumed:** a variant's mutation must be found in the generated
-table, and a compared count of zero is a gate failure. **A blank is a refusal, never agreement**
-(W23). **Every count gate names the file it counts and every baseline names the plan's own start
-commit sha** (D-56, lesson 32).
-
-**Depends on:** `25 -> 26 -> 27 -> 29` is the critical path. **Droppable:** Phase 28, dropped at the
-opening by arithmetic (D-73). **Not droppable:** 25's vocabulary and 27's measurement. **Entry
-gate:** the eight conditions in `GUARDRAILS-v0.6` §5.1. **The milestone's single point of failure:**
-Phase 27 — if it fails, the milestone delivers a better-worded retarget table and the close must say
-so.
-
-**Cost:** the allowance is 21 hosted cpu-s carried forward as a standing constant (D-58), hard
-ceiling **5.6**, and the **ceiling** is the binding constraint. This milestone prices **5.07**
-(25 = 1.01, 26 = 1.18, 27 = 2.74, 29 = 0.14) — 24.1 % of the allowance and **90.5 % of the
-ceiling** — with Phase 28's 1.05 excluded by the drop. The naive mechanism (a per-variant
-regeneration under both presets) is 81.2 hosted cpu-s, 1,450 % of the ceiling. A phase is priced
-from an alternated local measurement times 1.675 and the hosted row is recorded to monitor, not to
-decide (D-55).
-
-### Phase 25: The Applicability Vocabulary
-
-**Goal**: Give the gate a closed vocabulary for *this rule does not apply in this tree's state, and
-here is why* and for *what discharges this rule*, and make the source ledger refuse a non-regular
-file before it reads it.
-**Requirement**: TOOL-12
-**Depends on**: Nothing (first phase of v0.6.0; continues from the shipped Phase 24)
-**Exit line**: `-- profile pass fields=155 unknown-fields=48 applicable-vocab=3 discharge-vocab=3 denotation=3/3`
-and `-- sources-ledger pass … fifo-refused=1`
-**Success criteria**:
-1. A row whose evidence is absent reads `not-applicable: <reason>` from a closed three-word
-   vocabulary, and a blank cell is refused by name.
-2. A fourth vocabulary word is refused by the denotation pin, and a `gate` row with no registered
-   mechanism, a `review` row whose pointer resolves to nothing, and a `none` row with no reversal
-   condition are each refused by their own token.
-3. The kind prints the number of rows it consulted, compared to the row count, so an empty
-   comparison cannot read as agreement.
-4. A FIFO planted in a scratch copy of `data/rights/` is refused by name in under a second while the
-   directory's legitimate rows are still read.
-5. `steps=38`, `fields=155` and `unknown-fields=48` are unmoved on the same pass line.
-**Tier ceiling**: none — the vocabularies are statements about this tree.
-**Cost**: 1.01 hosted cpu-s against the 5.6 ceiling.
-**Plans**: 3, two waves — `25-01` the two vocabularies, the kind and the two rights refusals (A7,
-an ancestor of the first ledger row); `25-02` the Q1/Q2 mechanisms with their stand-ins and liveness
-guards; `25-03` F-12's bounded reader (re-pointable to Phase 29, recorded, never silently dropped).
-
-### Phase 26: Classify, and Freeze What Each Measurement Must Show
-
-**Goal**: Put every one of the 48 fields in exactly one class with its evidence, and commit — before
-any variant is run — the dependents list each measurable field is predicted to move.
-**Requirement**: TOOL-13
-**Depends on**: Phase 25's vocabularies and kind
-**Exit line**: `-- profile pass … classified=48 inert-gated=8 inert-adjudicated=1 policy-refused=4 measurable=<n> deferred=<m> predicted=<n> partition=48/48`
-**Success criteria**:
-1. `8 + 1 + 4 + n + m = 48` is asserted arithmetically and printed as `partition=48/48`.
-2. Inertness is a measurement: a copied generator with one read of an inert key added makes that
-   row go red, and the committed generators hold no read of the nine inert keys.
-3. The one field a mechanism cannot decide (`aliases`) is `inert-adjudicated` with its 19 homonym
-   hits enumerated in the row's own evidence.
-4. Each `policy-refused` row names the exact value and the generator line that refuses it.
-5. One prediction row per measurable field is committed and sha256-pinned before any variant runs,
-   and the falsifier's registry row and stand-in pair exist.
-**Tier ceiling**: none — a classification and a pre-registration are not evidence.
-**Cost**: 1.18 hosted cpu-s.
-**Plans**: 3, two waves — `26-01` the classification and its four proofs (A8); `26-02` the
-adjudication row and the policy-refusal corpus; `26-03` the frozen predictions and the falsifier's
-registration (A9, an ancestor of the first measurement commit).
-
-### Phase 27: The Measured Set
-
-**Goal**: Build the variant-profile probe once, and run every frozen prediction against the machine,
-recording what moved and what did not.
-**Requirement**: TOOL-11 — **the milestone's point**
-**Depends on**: Phase 26's frozen predictions; Phase 25's row schema
-**Exit line**: `-- profile pass … covered=4/4 live=<n> measured=<n> differed=<k> unmeasured=<n>`
-**Success criteria**:
-1. `covered=4/4` is read from the four generated includes' own `*_PROFILE_COUNT` macros, never
-   asserted.
-2. `live=<n>` counts variants whose mutation was found in the generated table.
-3. One measurement row per field prints `field=<id> variant=<id> member=<name> predicted=<token>
-   observed=<token> differ=<0|1>`; a row with an empty `observed` is refused.
-4. A `differ=1` row is an appended deviation with its own commit; the frozen prediction is never
-   edited.
-5. The invariants print unmoved: `profile-fields.ids` 155, `claims=29`, `provisional=28`,
-   `steps=38`, `faults=238`, `goldens=29`, `prefix-files=11`.
-**Tier ceiling**: none — an observation of this tree against itself.
-**Cost**: 2.74 hosted cpu-s, of which the canary is 1.81.
-**Plans**: 4, three waves — `27-01` the variant generator and the cover check; `27-02` the probe
-executables and the four-family dry run on one field per family; `27-03` the scalar measurements;
-`27-04` the object-valued measurements and the appended deltas (A10).
-
-### Phase 28: The Per-Family Sweep — **DROPPED at the opening (D-73)**
-
-**Requirement**: TOOL-14 *(Deferred)*
-**Why dropped**: priced 1.05 hosted cpu-s, which puts the milestone at 6.12 = 109.3 % of the 5.6
-hard ceiling. The ceiling binds before the 21 allowance does.
-**What the drop costs**: the separability claim and nothing else. The lookup in Phase 29 is keyed on
-per-field measurements, so a later change to two fields in one family must re-measure both. No
-requirement coverage is lost and no other phase moves.
-**Reversal condition**: the measured charge at Phase 27's close is ≤ 4.55 hosted cpu-s, leaving
-≥ 1.05 of headroom under 5.6; the phase is then restored by an appended note here, never by editing
-the frozen record.
-
-### Phase 29: Count, Defer, and Make the Retarget Table a Lookup
-
-**Goal**: Count and name every field this tree cannot measure, replace the hand-written retarget
-table with a lookup generated from the ledger, and close the milestone in a state a stranger can
-check.
-**Requirement**: EV-10
-**Depends on**: Phases 25, 26 and 27, and Phase 28's recorded drop
-**Exit line**: `-- profile pass … deferred-named=<m> lookup-rows=48 release=READY|PUBLISHED|NOT-PUBLISHED`
-plus `-- gate: PASS … steps=38 faults=238 goldens=29 claims=29 provisional=28 prefix-files=11`
-**Success criteria**:
-1. `deferred-named=<m>` equals Phase 26's `deferred` count, and each row carries its missing
-   mechanism and its reversal condition.
-2. `lookup-rows=48` is printed from the file the lookup reads, and a row with no measured dependents
-   reads `none-measured`, never a blank.
-3. The Ubuntu 24.04 container gate ran with its log copied first, or a visible `not run: <reason>` —
-   never a pass.
-4. Both shells end byte-identical under `cmp`; the stale-text sweep covers every record this
-   milestone touched; the release decision is one recomputed line.
-5. The close prints `measured=<n> of 48` and says plainly if the title was not earned; `STATE.md`'s
-   Deferred Items table names the milestone and the reason for each of the 31 records rows this
-   milestone did not discharge.
-**Tier ceiling**: none.
-**Cost**: 0.14 hosted cpu-s.
-**Plans**: 3, two waves — `29-01` the lookup and its generation from the ledger; `29-02` the
-deferred list, the reversal conditions and the stale-text sweep; `29-03` the close and the release
-line (A11).
+**The next milestone's phase blocks go here**, minted by `/gsd-new-milestone` after the standing ritual
+in `.planning/ops/MILESTONE-RITUAL.md` (roadmap refresh → inspect → fan-out → upstream scoping → freeze →
+one command). Nothing is carried forward from v0.7.0 except its lessons, which live in
+`.planning/RETROSPECTIVE.md` and the guardrail rows they became.
 
 ## Coverage (v0.6.0)
 
@@ -568,11 +476,11 @@ rows as that table: all four phases `Complete` on 2026-11-28.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 25. The Applicability Vocabulary | 0/3 | Pending | — |
-| 26. Classify, and Freeze What Each Measurement Must Show | 0/3 | Pending | — |
-| 27. The Measured Set | 0/4 | Pending | — |
+| 25. The Applicability Vocabulary | 3/3 | Complete | — |
+| 26. Classify, and Freeze What Each Measurement Must Show | 3/3 | In progress | — |
+| 27. The Measured Set | 4/4 | Complete    | 2026-11-29 |
 | 28. The Per-Family Sweep | 0/0 | Dropped at the opening (D-73) | 2026-11-28 |
-| 29. Count, Defer, and Make the Retarget Table a Lookup | 0/3 | Pending | — |
+| 29. Count, Defer, and Make the Retarget Table a Lookup | 3/3 | Complete | 2026-11-30 |
 
 **v0.6.0 is scoped and not started.** Thirteen plans over four delivered phases, one phase dropped
 by arithmetic, zero new gate steps, faults or goldens, no claim, and 5.07 of the 21 hosted cpu-s
@@ -580,3 +488,52 @@ allowance — 90.5 percent of the 5.6 hard ceiling. The window is recomputed fro
 `.planning/ci-runs.tsv` at each plan's own start commit; after the v0.5.0 release run's row it reads
 `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows (the opening figure `428 / 36 / 140` was
 correct for the 128-row file before that row).
+
+**Appended 2026-11-30 (plan 29-02, EV-10):** the charge sentence above is **superseded by
+measurement**. It was written at the 2026-11-28 opening from the frozen per-phase prices
+(`1.01 + 1.18 + 2.74 + 0.14 = 5.07`), and it was correct for that arithmetic. Two measurements have
+since replaced two of its terms: Phase 25 shipped **1.425** and Phase 26 **1.165** (cumulative
+**2.590**, `.planning/STATE.md` §"Phase-boundary cost checkpoints"), and Phase 27 shipped **1.06**
+rather than 2.74 after D-75 took C6's debt row for the canary. The figure that holds is
+**`2.590 + 1.06 + 0.14 = 3.79` hosted cpu-s** — **67.7 percent** of the 5.6 hard ceiling, leaving
+**1.81** of room — and `5.07` / `90.5 percent` is the figure it supersedes. The window, recomputed
+from `.planning/ci-runs.tsv` at this plan's start commit `e685c4e4` over 129 data rows, is
+`cpu_s` 432 / `build_s` 36 / `gate_s` 144. R15 forbids pricing against either figure until the close
+re-prices from its own start commit; the close (29-03) does that.
+
+**Phase 28 restoration note, appended 2026-11-30 (plan 29-03, D-76; W9/I9: an appended note, never an
+edit of the frozen row above).** Phase 28's reversal condition is **met by measurement**, and the phase
+is restored **into the next milestone, not into this one**. The condition C5/D-73 names is the measured
+charge at Phase 27's close being ≤ 4.55 hosted cpu-s; that charge is measured at **1.06**
+(`0.93 + 0.13`, `.planning/STATE.md` §"Phase-boundary cost checkpoints", Phase 27) — **1.06 ≤ 4.55**,
+with 3.49 of headroom under the condition and 1.81 under the 5.6 hard ceiling after the milestone's
+`2.590 + 1.06 + 0.14 = 3.79`. Restoring a whole phase *inside* the frozen v0.6.0 scope would breach the
+milestone's frozen shape and its cost line, and D-73's own wording is that the phase is restored "by an
+appended roadmap note, never by editing the frozen record" — which is this note. **Phase 28 / TOOL-14 is
+therefore the first phase of the next milestone.** The Phase 28 row above keeps its
+`Dropped at the opening (D-73)` text word for word; `TOOL-14` in `.planning/REQUIREMENTS.md` stays
+**`Deferred`** until that phase runs and is **never** marked `Complete` at this close, and its reversal
+condition is kept verbatim with one appended line pointing at D-76. The decision is recorded in
+`.planning/PROJECT.md` as D-76, with its own reversal evidence.
+
+### v0.7.0 — scoped 2026-11-30
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 30. The Owed First Phase | 2/2 | Complete    | 2026-11-30 |
+| 31. A Conforming Core and Its Metadata | 3/3 | Complete    | 2026-12-01 |
+| 32. The Content Envelope and the Fake Frontend | 3/3 | Complete    | 2026-12-01 |
+| 33. The Second Frontend, the Doc and the Close | 1/1 | Complete    | 2026-12-01 |
+
+**Added 2026-11-30 at the start of the autonomous run (a records repair, not a scope change).** The
+opening commit wrote the horizon block, the `## Phases` checklist and the four `### Phase N:` detail
+sections, but no version-leading `### v0.7.0 …` heading under `## Progress`. The milestone reader
+resolves the active milestone from STATE.md's `milestone:` scalar and then wants a level 1–3 heading
+that *leads* with that version (`roadmap-parser.cjs`, `locateMilestoneHeadings` and its
+`MILESTONE_LEADING_PREFIX` rule; `### Near — v0.7.0 …` does not lead with the version and does not
+count); with none it falls back to the `<summary>`/`(Phase Details)` form this roadmap does not use,
+so `query init.manager` answered `phases: []` and `phase_count: 0` while `query roadmap.analyze`
+answered the correct four. Every earlier milestone carries this heading (`### v0.5.0 — scoped
+2026-11-27`, `### v0.6.0 — scoped 2026-11-28`), so this block restores the shape the reader expects.
+No phase, price, gate, requirement or checkbox moves, and the four `### Phase N:` detail sections
+above are unchanged.

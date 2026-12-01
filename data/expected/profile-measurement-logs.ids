@@ -1,0 +1,63 @@
+# The raw probe logs' identity pin (Phase 27's Nyquist audit gap V-1/V-2/V-3, W21, W11, I14).
+# Columns: <path> <sha256>, one line per committed probe log under
+# data/expected/profile-measurement-logs/, recomputed with
+#   cmake -E sha256sum data/expected/profile-measurement-logs/*.log \
+#     | awk '{ print $2, $1 }' | sort
+# (the tool prints "<hex>  <path>", swapped to "<path> <hex>" here). The precedent is
+# data/expected/profile-predictions.ids and data/expected/source-ledger-freeze.ids, followed exactly.
+#
+# WHY IT EXISTS. The 29 logs are the phase's ONLY substrate that distinguishes a measurement from a
+# transcription of its prediction: every committed measurement row's `observed` token equals its
+# prediction's `observable_expected` (29/29), so a tree of 29 hand-typed rows and no logs is
+# indistinguishable from the deliverable at gate time. The audit measured this directly: deleting all
+# 29 logs left the gate green with every exit token unchanged (`27-VALIDATION.md` T1, gap V-1). This
+# file is the pin the `profile` step's log limb reads on EVERY run, so a missing, edited, replaced or
+# extra log is a named refusal instead of a green line:
+#   profile-logs-inventory-missing: <path>          this file absent, or holding no row
+#   profile-logs: <path> (missing)                  a pinned log absent (W21: stat before open)
+#   profile-logs: <path> (not a regular file)       a FIFO/directory at a pinned path (W21)
+#   profile-logs-stale: <path> (printed <hex>, expected <hex>)   an edited or replaced log
+#   profile-logs-extra: <path>                      a log this file does not name (the reverse
+#                                                   direction, so the pin is an exact inventory and
+#                                                   not a subset)
+#
+# WHAT ELSE READS IT. The same limb joins the pin's columns 2-3, the manifest's variant id and each
+# measurement row's `observed` token to these logs (V-1's third limb, V-3's "one spelling in four
+# places"), and recomputes the `live` inventory from the logs' own `live=1` rows in BOTH directions
+# (V-2) -- so `live=29` has a second substrate and is no longer a self-consistent pair with
+# data/expected/profile-live-count.ids.
+#
+# A log is never edited to agree with a new reading: a re-measured field is a NEW census, appended as
+# a new log plus an appended deviation row (W19/A10), and this pin moves in that same commit. The
+# real tree carries 29 rows; the toy tree under tools/check/controls/ carries none (it runs no probe,
+# so it has no log to pin) and its `profile-live.ids` pins no row either -- the limb is armed by the
+# live pin, never by this file's existence, so deleting this file cannot silence it.
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-bus-line-sample-lag-cpu-cycles.log ed719faede48c1fca7f6bf0f8336b03592b568e421b258e3ce51398712da0d51
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-cpu-interrupt-accept-clears-in.log abdb7de794fe5848cdb445319acbed623aa74ac2da9ddf0714fd8a06191ffec5
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-memmap-cart-span.log 0bc5e7ce8ffb8e579e57e4546c8465a29aeed6cbd222fad61eea1f596110eb2e
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-memmap-device-psg8.log 6cd2149ab4b0ee21c0641280d3012691c52e41c1c80b2b0aed8604bd27d3c863
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-memmap-device-ram8.log 5d34dd160f07c4de2ec3a28231ec66559653f48248d43a0af145312f2eaa0a15
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-memmap-device-stic14.log 80237a74a6996d1438e5408db8ec7961d8c3a69a3401f97ae4c536d27785407f
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-memmap-device-stub.log b5f5b309b4e00ff47dfea8900309d9b2ce4bcf6f413d154da821843ee22b9905
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-memmap-undriven-read.log beff0a80412bbf760ba47a97c658a8f6c789cef4a1b934fae8aae138f6280ce3
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-psg-mixer-port-dir-bits.log 8b86e1312a4303e07a2ff30d00d534234daf7e65315df1a6c7c02ff1410ad337
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-psg-noise-lfsr.log f77e8db22f9120602b7dc69f3fa32540b9634db826293fd28e065bb68406fb18
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-psg-period-zero-noise.log a7af70a14817d5f372da5ecceb1264fa8240b5b303121a1643f1e2c5e70eee91
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-psg-write-strobe-ticks.log 78ec47249e6419858a4fadbccaa9f550b7349a10b52a3e0fea4699cbf022f4de
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-stic-access-strobe-ticks.log f2c80a3dd66c356b31a82cf7eac6d1cce7a0e68e7545f88dc796c5fd6f92e252
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-stic-bus-count.log 0de8a2adeace76d1e7062525544b56acdbedd5050d51e765ed126172e917d3a4
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-stic-bus-fetch-offset-cpu-cycl.log 2077ca011b9dc0a7385af5c8009d4162b5fc79f8211117e3ca176f087db629c4
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-stic-bus-first-start-cpu-cycle.log 4e23c89bfe32819cc50d2cf15cab9a84e0fbbdd4b9e140f6a6acce6224940aa8
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-stic-display-latch-cleared-eac.log 54bafb8cd09bdea3e033a64182332ff66d4c3a470ed0cb2e582ad5e6e1631d5d
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-stic-frame-phase-ticks.log 8de750a058f0dbe4325b5abcc1b5267a2b5975b4098eb12eedc1591e7e56566c
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-stic-power-on.log 41c57f4a71df1b072e7b6f6b8f7ec8fb18eb591a3e8ac10015f31a2399b4ac91
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-border-ext-strip.log abd5f8089ae1edcd3942cd9d96b4ea622fa407640d728afabad30c1b59370ad0
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-border-follows-delay.log 14e1b218191e92071809b852c40035f834db100a2e6db84c55fea14ddeac41d6
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-collision-border-bit.log bf9fba2dd298b15c2ef1a4d5ab8a98709c5656051f472fa2448bd5d8260dafdb
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-collision-display-off.log cc665c15449f399ca80aa96d69902be528b6e42514eecca6cba998c4e33e6cec
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-collision-offscreen.log ed2183cbe4ce75e81534fca5af617ed3d7c098dfa2cb0f610ac546f20b704560
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-collision-x0-interacts.log f839ecf45a76459a5984f81b24f2e39557240ec549a5b10176bc3a81112cec05
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-delay-exposed-fill.log 57f736fc85a5f59a56b5772f7674ab6dfb172a5321a36fb25dab8c0f8439a9a2
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-delay-mob-in-exposed.log 3c00f7944041bc328c98b5a8d52cc26a24b84e147d6991ba2417bd004c64f5f1
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-mob-line-sample.log 0b5300a7fe06b77c30b532614fd7f22071f758a1d17031aca22bba2a0b61775f
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-mob-prio-hides.log b143e788d46c3bea85a22ec253087cbc9ec5bce16593603ebb01cf958b395c57

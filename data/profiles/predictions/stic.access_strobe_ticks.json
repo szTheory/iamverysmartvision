@@ -1,0 +1,10 @@
+{
+  "field": "stic.access_strobe_ticks",
+  "variant_value": 1,
+  "generated_member": [
+    "ivs_stic_params.inc .access_strobe_ticks"
+  ],
+  "observable": ".access_strobe_ticks",
+  "observable_expected": "access_strobe_ticks=1",
+  "dependents": "none-predicted"
+}

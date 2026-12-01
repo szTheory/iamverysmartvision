@@ -205,3 +205,141 @@ unguarded by a case; the eight wrap tokens are undocumented under `docs/`; and
 the `reprice` verdict fired at every phase boundary because the frozen 361/34/118
 figures were stale from the start — the next milestone should recompute the
 window before it prices anything, not after.
+
+## Milestone: v0.6.0 — Every Unknown Measured (closed 2026-11-30)
+
+**What worked.** The upstream freeze did the heavy lifting. Every phase arrived at plan time with its
+vocabularies, its row shapes, its atomic commit shapes and its cost arithmetic already decided in
+`MILESTONE-CONTEXT.md` and `GUARDRAILS-v0.6.md`, so discuss was cheap and planning started from
+constraints rather than from a blank page. Four phases, thirteen plans, thirty-six tasks, no
+mid-phase redesign.
+
+The other thing that worked is **the plan checker earning its keep every single time**. Across phases
+25–29 it found, at plan time and before a single executor minute was spent: eleven `<automated>`
+predicates that a correct implementation could not satisfy (anchored `live=1$` on a row ending
+`table=…`; an `observed=` extraction that swallowed `base=`; `ivs_machine_create("<id>")` against a
+signature the tree does not have; `lines=461` where three appended rows give 462; a scratch tree that
+copied `data` but not `cmake/`; a `HEAD..HEAD` range that can only report agreement), one missing
+control artifact that would have made `controls=419/420`, and a plan whose Task 2 asserted a figure
+its own Task 3 produced. That class — *a gate the tree cannot satisfy* — is the single most expensive
+defect this project produces, and it is caught for the price of one subagent.
+
+**What was inefficient.** Planning, again, and specifically the revision loops: phase 27 took three
+revisions (7 blockers → 3 → 1) and phase 29 took one (5 blockers), and every blocker was a literal
+that had been *reasoned about* rather than *measured against the tree*. The fix is mechanical and
+should become habit: **a plan author should run the grep before writing the assertion.** The
+`[VALIDATED: …]` line the checker now asks for is the cheapest possible forcing function for that.
+
+Two operational costs are worth recording because they are not the code's fault. Long executor
+dispatches hit the 30-minute tool ceiling three times (27-02, 27-04, 29-01, 29-03); each time the
+work was complete and committed, and completion reconciliation by artifact + commit was correct, but
+the orchestrator lost the executor's narration. Short dispatches with a "commit each task as soon as
+it is green" instruction, and reconciliation as the default rather than the exception, are the
+mitigation.
+
+**The decision that mattered.** The canary measured 4.12 hosted cpu-s against 1.94 of room under a
+5.6 hard ceiling. The tempting move was to reprice the ceiling — the check is obviously worth 4
+cpu-s on a 432-cpu-s run. The records refused it: W20.1 says a second variant is "refused at review,
+not repriced" and C6 says a canary that cannot fit writes a debt row, "never a pass". So the debt row
+was taken (D-75), the mechanism kept, the gate prints `canary=not-run` with the reason, and I14's
+honest half got *stronger* — it now says plainly that the gate no longer re-reads a generated variant
+table. A pre-commitment is only worth writing down if it is honoured when it is inconvenient.
+
+**What the audits caught that the gate could not.** The Nyquist audit proved the phase's own headline
+could have been faked: deleting all 29 raw probe logs left the gate green with every token unchanged,
+and flipping one `live` cell plus its count pin also stayed green. Both were closed with one limb
+(the logs are now stat-ed, pinned and joined to their rows, and `live` is recomputed from the logs'
+own `live=1` rows) for about 0.03 hosted cpu-s. That is the shift-left rule paying for itself: the
+audit found a durability gap that no amount of re-running the gate would have found.
+
+**Carried into the next milestone.** Phase 28's per-family sweep, restored by appended note (D-76) —
+the separability claim depends on it. Two accepted-debt rows from phase 27's review: `live` is
+single-substrate for the seven `ivs_profiles.inc` rows (the memmap blocks encode a root-global region
+index, so the block-diff half cannot discriminate there), and the probe TU is compiled by no gate step
+under D-75. And the release posture: `READY, NOT PUBLISHED: blocked by P4`, cleared by a version bump
+across the five files that carry it, a tag on the artifact commit, and a verified draft.
+
+## Milestone: v0.7.0 — Playable through Frontends (closed 2026-12-01)
+
+> **Corrected 2026-12-01 at the close.** This heading read "The Conforming Core", which is the *title the
+> milestone earned*, not its name. `MILESTONE-CONTEXT.md`, the ROADMAP, `REQUIREMENTS.md` and
+> `MILESTONES.md` all name it **Playable through Frontends**; the integration check found the two spellings
+> and the name wins. The earned title is recorded in `MILESTONES.md` as "EARNED — a conforming frontend
+> surface whose every claim is refused".
+
+**What worked.** The upstream freeze again, and one thing on top of it that v0.6.0 did not have: **the
+ordering rule was made a commit boundary rather than a sentence.** `W12.1` says a rights row precedes the
+first page of a source, and Phase 33 turned that into two commits whose relationship is checked by
+`git merge-base --is-ancestor`, with the read note's own `<verify>` refusing while `PROJECT.md` carries a
+decision token. A rule that lives in prose is quoted; a rule that lives in an ancestry check is obeyed.
+
+The second thing that worked is **the plan executing itself against a scratch tree before it was
+committed**. Thirty-three mirror files had to move together and each had to be recomputed from its own
+tree, and the plan's `[VALIDATED]` lines were written from real runs against `git archive HEAD | tar -x`.
+The cost of that was one scratch copy; the saving was a cascade that landed on the first attempt.
+
+**What was inefficient.** Two things, and the first is the same one v0.6.0 named. **A plan literal that
+was reasoned about rather than measured against the tree**: plan 33-01's task 3 said the toy row reuses "a
+gate name every toy tree already carries" and named `toy-libretro`, which is true — but the first attempt
+appended the *real* gate name `claims`, which no toy tree carries, so every toy `gates` figure moved by
+one instead of staying put. The registry recompute caught it immediately (the plan's own per-tree figures
+did not match), and the fix was mechanical. The lesson is not new; it is lesson 34 applied one level
+deeper: **a figure that must not move needs its non-movement asserted, not assumed.**
+
+The second is the container gate. It was deferred to the orchestrator by the dispatch, so the plan's one
+container obligation is owed rather than discharged at the close. That is a correct trade under a
+time budget and a bad habit under none: the gate that found Phase 32's `snprintf` defect was the
+container, and a milestone that closes without one has closed on the host's compiler only.
+
+**The patterns established.**
+- **The decision token is a one-to-one map from a single closed line.** `read-outcome:` has three legal
+  values, `grep -cxE` must return exactly 1, and each value maps to exactly one `frontend-decision=`
+  spelling. A decision that cannot be re-derived from one line is a decision nobody can check.
+- **A handoff row's precondition is a citation, not a new case.** `H30-1` cites three existing cases that
+  read the built artifact; building a fourth would have cost `tests-expected +4`, a second toy cascade and
+  a new id, for no new evidence. `W27` was written for exactly this and it paid.
+- **A "half-landed" pair is a red gate, so the pair is one commit.** Six pairs in this milestone refuse in
+  both directions; the commit boundary is the enforcement, not a convention.
+
+**The decision that mattered.** The bounded read found a **C source API, not a frontend-facing module**,
+and the tempting move was to call that a near miss and reach for `served-by-the-conforming-core` on the
+strength of the word "interface". `D-13`'s condition settled it: an adapter is gated on a real consumer
+existing, and **a read is not a consumer**. So the token is `second-adapter-deferred:D13`, the reason is
+the gate's own condition and not a preference, and `D-79`'s reversal names the one thing that would change
+it. The milestone's exit token is therefore a deferral with a named owner rather than a claim with a
+suffix — which is the whole difference between a record and an advertisement.
+
+**Carried Into the Next Milestone.**
+
+| the row | its next owner |
+|---|---|
+| a LibFuturo adapter | the milestone that meets `D-13`'s condition (a named consumer) |
+| `H30-1` — a real frontend loading the module | the owner, from `docs/handoffs.md` |
+| re-pricing the 5.6 hosted cpu-s ceiling | the owner (`D-58`); the close prints the line |
+| `TOOL-14` (Phase 28, dropped) | the next roadmap re-triage (`D-76`) |
+| the `trade-press-teardown` class (`classes-covered=5/6`) | a source-acquisition phase (`K1`/`D-66`) |
+| the pinned history row `7026f019dc` | the owner, who may veto and choose a rewrite |
+| the alternated cost measurement of plan 33-01, the push row, the `<stage2>` placeholders, triage, the ruleset read, the tag | the orchestrator |
+
+**Appended 2026-12-01 at the milestone close — the audit's nine tech-debt rows, each with its owner.**
+The table above was written by the phase-33 close; this block adds the rows the *audit* raised, so the
+carry-forward list is the audit's and not a subset of it.
+
+| the row | its next owner |
+|---|---|
+| **the 5.6 ceiling is breached by measurement (≈190 %, room ≈ −5.0)** — reprice, or record the milestone as over | the owner (`D-58`), from the close's one line |
+| the 17 `.info` key spellings are `[ASSUMED]` — no in-tree file can prove a key name | the milestone that ships a host, or a real-RetroArch session |
+| eleven history findings pinned, not rewritten (a scratch path in a Phase 32 record) | the owner, who may veto and choose a rewrite |
+| `frontend-decision` is not a gate token — a decision, not a printed figure | recorded; adding a token would be a new gate row, which `I15` refuses |
+| two host adapters coexist and are not cross-compared | accepted: two different contracts by design; what matters *is* cross-compared |
+| the archived v0.6.0 ROADMAP block still says "four phases, five plans" | the next roadmap re-triage (append-only archive) |
+| the decision-coverage gate cannot parse a smart-discuss CONTEXT | the next milestone: a harness change with its own stand-in and cost accounting |
+| `TOOL-14`'s sweep found `differed=0` | a *result*, not a gap — printed with its falsifier |
+| `H30-1` unperformed | the owner, from `docs/handoffs.md` |
+
+**The lesson this milestone would make a rule, if the next opening writes one:** *a figure that must not
+move needs its non-movement asserted, not assumed.* Three times in this milestone a count that should have
+stayed put was reasoned about instead of measured — the toy `gates` figure, the `tests-expected=5140` in
+the ROADMAP, and the `eight handed-off` in the close — and each was caught by a mechanism that recomputed
+it from a file. The mechanisms worked; the lesson is that the *author* keeps reaching for arithmetic it has
+not run.

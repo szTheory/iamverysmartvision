@@ -1,0 +1,17 @@
+# The in-step selftest inventory's own count, pinned (plan 26-01's harness, pinned by the Phase 26
+# review fix). Columns: <token> <n>, one line per token the step prints.
+# Why it exists: `profile-selftest=<ok>/<total>`'s DENOMINATOR was pinned by nothing -- `total` was
+# whatever data/expected/profile-selftests.ids happened to hold, so deleting one case printed
+# `profile-selftest=24/24` at rc 0 (measured: `grep -v '^predictions-differ-zero$'` left the run green).
+# `predictions-differ-zero` is W19's liveness half ("one predicts X and measures X and must report
+# `differed=0`"), so its disappearance would have left the half that CAN fail looking like the whole
+# proof -- the F-05 defect class this phase names twice.
+# This is data/expected/important-gates-count.ids's shape on purpose: a tree that carries an inventory
+# carries the count that inventory holds, an ABSENT pin file is refused by name
+# (profile-selftest-count-inventory-missing), and a deleted or added case is `-stale`
+# (profile-selftest-count-stale: selftests (printed <p>, expected <e>)).
+# RECOMPUTE this figure from the inventory, never increment it by hand:
+#   awk '!/^#/ && NF' data/expected/profile-selftests.ids | wc -l
+# The toy trees under tools/check/controls/ carry their own copy for the same reason their registries
+# carry their own count file: their inventory is a different inventory.
+selftests 27

@@ -1,0 +1,72 @@
+# The conforming core's import allowlist (plan 31-01, FE-01, W24, T-31-03): the names
+# ivs_retro_libretro may import BEYOND tools/check/core-symbols-allow.txt. Read by
+# tools/check/host-symbols.sh, which subtracts this file, core-symbols-allow.txt and every --allow-prefix
+# from the object's undefined names; whatever is left is refused by name (host-symbols-import), so "the
+# adapter's whole filesystem surface is three calls" is a static fact and not a promise.
+#
+# THE RULE, stated in the opposite direction to data/expected/host-imports.ids: the three filesystem names
+# here are the module's WHOLE filesystem surface, so `open`, `openat`, `opendir`, `readdir`, `socket`,
+# `connect`, `getenv`, `clock_gettime`, `time`, `system` and `popen` are refused by name. `stat` is the ONE
+# permitted metadata call, because W21/W25 require a reader to stat before it opens: it reads no content, it
+# answers "is this a regular file" before anything can block (Phase 31 review WR-02). A name added here is a
+# new capability, never an adjustment.
+#
+# THE LIST IS A UNION ACROSS THE TWO GATE PLATFORMS and it is only ever SUBTRACTED: a name that is inert
+# on one platform is not a finding, and a missing one is. Each reason says which platform needs it where
+# that is not both.
+#
+# fopen: the content path the frontend names, and the two firmware names inside the system directory. One
+#   reader, three names, no directory walk (R9, T-31-03).
+fopen
+# fread: the bounded read behind every one of those three opens, capped one byte above the size the core
+#   accepts so an oversized or streaming source cannot exhaust memory.
+fread
+# fclose: every open above is closed on the success path, the refusal path and the too-long path.
+fclose
+# stat: the stat-before-open guard (W21/W25, Phase 31 review WR-02). It is called on each of the three paths
+#   BEFORE the fopen beside it and opens nothing, so a FIFO, a directory or a device is refused by name in
+#   under a second instead of blocking a frontend that has no watchdog. It is metadata, not content: the
+#   module still reads no byte outside the three opens above. A Darwin toolchain that spells it
+#   `stat$INODE64` needs its own row here, which is the union rule this file already states; the Apple
+#   clang measured at plan 31-04 emits plain `stat`.
+stat
+# ferror: a short read is told from an end of file by the stream's own error flag, so a read error is a
+#   named refusal and never a silently truncated image.
+ferror
+# malloc: the instance storage block (aligned by hand), the three image buffers and the frame staging.
+malloc
+# realloc: the run buffers grow to the documented per-call capacity formulas, never to a guess.
+realloc
+# free: every block above is released by retro_deinit and by a real retro_unload_game teardown.
+free
+# snprintf: the two firmware paths are joined from the system directory the frontend named; a path that
+#   does not fit is a named refusal, never a truncation.
+snprintf
+# __snprintf_chk: the glibc _FORTIFY_SOURCE form of snprintf, emitted when the destination size is known.
+#   Inert on Darwin; listed because this file is a union across the two gate platforms.
+__snprintf_chk
+# __chkstk_darwin: the Darwin compiler-rt stack-probe stub, called from the prologue of a function whose frame
+#   is large enough that the guard page must be touched first. Emitted by Apple clang at -O2 and NOT at the dev
+#   preset's -O1, so the RELEASE module imports it and the dev one does not - which is why plan 31-02 measured
+#   `outside=1` and a red release preset on its first gate run and added this row rather than narrowing the case.
+#   It is the same class as __stack_chk_fail and bzero above: pure stack/memory, no content route, clock,
+#   environment, thread, randomness source, assert, abort or libm name. Inert on GNU; a union row, never a
+#   capability.
+__chkstk_darwin
+# The GNU C runtime's own weak stubs, emitted by crtbeginS/crtendS into every ELF shared object and not by
+# the object's own code: the two Intel-Transactional-Memory clone hooks, the atexit finalizer the crt calls
+# back through, and the profiling startup hook. None is a content route, a clock, an environment, a
+# thread, a randomness source, an assert, an abort or a libm name, and each is `weak undefined`, so a
+# build without them still links. They are the same class data/expected/host-imports.ids lists for the
+# shim, and they are inert on Darwin.
+_ITM_deregisterTMCloneTable
+_ITM_registerTMCloneTable
+__cxa_finalize
+# __gmon_start__: the profiling startup hook the paragraph above already names, and the row it did not
+#   write. Corrected by plan 31-03 on the Ubuntu 24.04 container leg (W16), which measured
+#   `host-symbols-import: __gmon_start__` and `-- libretro-imports allowed=13 outside=1` on BOTH presets:
+#   crtbeginS/crtendS emit it `weak undefined` into every ELF shared object, so it is the runtime's
+#   artifact and not the adapter's import. Inert on Darwin (Mach-O has no such stub), which is why the
+#   host gate never saw it and the container gate exists. A union row, never a capability: no content
+#   route, clock, environment, thread, randomness source, assert, abort or libm name.
+__gmon_start__

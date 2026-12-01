@@ -6,6 +6,24 @@
 #   sh tools/hygiene.sh --tree      every tracked or untracked-not-ignored file (gate step)
 #   sh tools/hygiene.sh --history   every commit tree, message, identity and file name
 #                                   (publication and release step, not a gate step)
+#   sh tools/hygiene.sh --history --since <sha>
+#                                   the SAME rule implementation over the range <sha>..HEAD only, for
+#                                   the incremental phase-boundary check (W28, plan 30-02). <sha> is
+#                                   proved before anything is scanned: it must be a commit of this
+#                                   repository AND an ancestor of HEAD, or the scan is refused by name
+#                                   (`history-since-unresolvable` / `history-since-not-ancestor`) and
+#                                   nothing is scanned, so an unusable baseline can never print
+#                                   commits=0 and read as clean. `commits=0` is legal in range mode and
+#                                   is a fact about the range; turning it into a non-agreement state is
+#                                   the caller's job, never this script's. The strictness baseline
+#                                   (tools/check/hygiene-baseline.txt) is read exactly as in full mode.
+#                                   EVERY rule reads that one commit set, not just the three per-commit
+#                                   rules: the two set rules (identity and binary file name) read
+#                                   `<sha>..HEAD` through the same `$rng` argument, so no finding can
+#                                   come from a commit the reported `commits=` count excludes. Full mode
+#                                   is the same code with `$rng=--all`; a limb that scoped only the
+#                                   per-commit rules would report another ref's leak as the range's
+#                                   (CR-01, 30-REVIEW).
 #
 # Env for --tree: ROOT (repository root; default git toplevel) and FILELIST (newline list of
 # paths relative to ROOT; default git ls-files --cached --others --exclude-standard).
@@ -54,10 +72,26 @@ fi
 fail=0
 found() { printf -- '-- FAIL hygiene-%s: %s\n' "$1" "$2"; fail=1; }
 
-usage() { printf 'usage: sh tools/hygiene.sh --tree | --history\n' >&2; exit 2; }
-[ $# -eq 1 ] || usage
-mode=$1
-case $mode in --tree|--history) ;; *) usage ;; esac
+usage() { printf 'usage: sh tools/hygiene.sh --tree | --history [--since <sha>]\n' >&2; exit 2; }
+mode=
+since=
+have_since=0
+while [ "$#" -gt 0 ]; do
+  case $1 in
+    --tree|--history)
+      [ -z "$mode" ] || usage
+      mode=$1
+      shift ;;
+    --since)
+      [ "$#" -ge 2 ] || usage
+      since=$2
+      have_since=1
+      shift 2 ;;
+    *) usage ;;
+  esac
+done
+[ -n "$mode" ] || usage
+[ "$have_since" -eq 0 ] || [ "$mode" = --history ] || usage
 if [ -z "$BINARY_NAME" ]; then found unreadable "binary-ext.txt"; exit 1; fi
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/hygiene.XXXXXX") || exit 1
@@ -281,10 +315,38 @@ if [ "$mode" = --tree ]; then
   exit $?
 fi
 
-# --history: publication check over every commit reachable from any ref.
+# --history: publication check over every commit reachable from any ref, or over the range
+# <since>..HEAD when --since was given (W28's incremental half). `$rng` is the ONE commit set: every git
+# read below passes it, so the per-commit rules and the two set rules cannot disagree about the range.
 git() { command git -c core.quotePath=false "$@"; }
 cd "$(git rev-parse --show-toplevel)" || exit 1
-git rev-list --all > "$tmp/commits" || { found unreadable "git-rev-list"; exit 1; }
+if [ "$have_since" -eq 1 ]; then
+  # The range's LEFT SIDE is proved before a single commit is read, three ways, each with its own
+  # named finding, and the script exits 1 WITHOUT scanning. Reachability alone is not enough: a sha on
+  # an orphan branch resolves and is still not an ancestor, so <sha>..HEAD would not mean "everything
+  # after the baseline" - the near miss a bare `git cat-file -e` would pass.
+  since_short=$(printf '%s' "$since" | cut -c1-10)
+  if [ -z "$since" ]; then
+    found history-since-unresolvable "(blank)"
+    printf -- '-- hygiene: no scan run (a blank range baseline is not a range)\n'
+    exit 1
+  fi
+  if ! git cat-file -e "$since^{commit}" 2> /dev/null; then
+    found history-since-unresolvable "$since_short"
+    printf -- '-- hygiene: no scan run (the range baseline is no commit of this repository)\n'
+    exit 1
+  fi
+  if ! git merge-base --is-ancestor "$since" HEAD 2> /dev/null; then
+    found history-since-not-ancestor "$since_short"
+    printf -- '-- hygiene: no scan run (the range baseline is not an ancestor of HEAD)\n'
+    exit 1
+  fi
+  rng="$since..HEAD"
+  git rev-list "$since..HEAD" > "$tmp/commits" || { found unreadable "git-rev-list"; exit 1; }
+else
+  rng=--all
+  git rev-list --all > "$tmp/commits" || { found unreadable "git-rev-list"; exit 1; }
+fi
 n=$(grep -c . "$tmp/commits" || true)
 # History baseline: first non-comment line of tools/check/hygiene-baseline.txt, if it names a
 # commit of this repository. Without one (for example a fresh repository) every commit is strict.
@@ -330,13 +392,15 @@ while IFS= read -r c; do
   fi
   if file_leaks "$tmp/msg" "$EMAIL" "$EMAIL_OK" "" "message-$s"; then found message-email "$s"; fi
 done < "$tmp/commits"
-git log --all --format='%ae%n%ce' > "$tmp/idents.raw" || { found unreadable "git-log-identities"; exit 1; }
+# `$rng` is unquoted on purpose: both values are single words this script itself builds (`--all` or
+# `<40-hex>..HEAD`), and the range must reach the identity and binary-name rules too (CR-01).
+git log $rng --format='%ae%n%ce' > "$tmp/idents.raw" || { found unreadable "git-log-identities"; exit 1; }
 sort -u "$tmp/idents.raw" > "$tmp/idents"
 while IFS= read -r e; do
   [ -n "$e" ] || continue
   if ! printf '%s\n' "$e" | grep -q -E -e "$EMAIL_OK"; then found identity "identity-not-noreply"; fi
 done < "$tmp/idents"
-git log --all --name-only --format= > "$tmp/names.raw" || { found unreadable "git-log-names"; exit 1; }
+git log $rng --name-only --format= > "$tmp/names.raw" || { found unreadable "git-log-names"; exit 1; }
 sort -u "$tmp/names.raw" > "$tmp/names"
 # The binary-name rule runs once over the whole sorted list (D-45 lever, plan 04-LEVER-01; it was
 # one grep per name). Its matches keep the list's order, so the loop walks both lists in step and
@@ -363,5 +427,11 @@ while IFS= read -r p; do
   if [ "$hit" -eq 1 ]; then found history-binary "$p"; fi
 done < "$tmp/names"
 exec 3<&-
-if [ "$fail" -eq 0 ]; then printf -- '-- hygiene pass mode=history commits=%s\n' "$n"; fi
+if [ "$fail" -eq 0 ]; then
+  if [ "$have_since" -eq 1 ]; then
+    printf -- '-- hygiene pass mode=history commits=%s since=%s\n' "$n" "$since_short"
+  else
+    printf -- '-- hygiene pass mode=history commits=%s\n' "$n"
+  fi
+fi
 [ "$fail" -eq 0 ]

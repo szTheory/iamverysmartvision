@@ -958,3 +958,295 @@ present control rights-presented-owner-art TOOL-10
 # the limb exists to find. The row lands with the EV-09 flip in one commit because this step refuses a row
 # naming a Pending requirement AND a Complete requirement with no row.
 hygiene mutant hygiene-special-path EV-09
+# Phase 25 plan 25-01 (TOOL-12, A7): THREE rows under TWO new gate names, and the names are new for the same
+# reason `present` and `hygiene` were -- a row registers a contract, not a step, and `steps` is the pinned
+# invariant (38), not gate names. A row is registered per (gate name, proving mechanism), not per refusal
+# token: a registry row's third column is a mechanism id, and this phase's control cap is two, so three
+# discharge rows would be three byte-identical lines naming one control -- the registry could not tell them
+# apart and `lines` would count one proof three times (an overstated registry, F-08's defect class).
+# `profile-vocab-discharge` refuses a fourth vocabulary word and a stale count (and, from plan 25-02, the
+# three discharge values); `profile-dependents-rights` refuses a digest and an owner-observable, each clean
+# on the column the other dirties. Appended at the END so the two controls whose EXPECT names an absolute
+# line number keep their line numbers.
+profile-vocab control profile-vocab-discharge TOOL-12
+profile-dependents control profile-vocab-discharge TOOL-12
+profile-dependents control profile-dependents-rights TOOL-12
+profile-discharge control profile-vocab-discharge TOOL-12
+# Plan 25-03 (TOOL-12, W21/F-12): two `mutant` rows under the EXISTING `source-ledger-rights` gate name --
+# no new name, the same mechanism owner (C9: reuse, do not mint). Both ids are lines of
+# data/expected/sources-selftests.ids, so the registered must-fail id and the committed stand-in are the
+# SAME object: that is the strongest form of I7's three-artifact rule, and the two cannot drift apart.
+# Appended at the END so the controls whose EXPECT names an absolute line number keep their line numbers.
+source-ledger-rights mutant sources-ledger-fifo-refused TOOL-12
+source-ledger-rights mutant sources-ledger-fifo-regular-not-refused TOOL-12
+# Plan 25-04 (TOOL-12, the 25-REVIEW-FIX.md accepted-gap follow-up): ONE `mutant` row under the EXISTING
+# `profile-dependents` gate name -- no new name, the same mechanism owner. It registers the new inventory
+# data/expected/profile-selftests.ids, which is the in-step harness steps/profile.sh gained so the five
+# refusal branches the phase-25 code review recorded as accepted gaps (they did not fit the two control
+# directories' eight-token EXPECT cap, and a third directory is refused by the phase cap) have a committed
+# must-fail id. The row names the one case NO control directory could carry -- `dependents-open-stale`
+# fires on the `rows 0` branch, which suppresses the kind, so it cannot share a control with the kind's own
+# tokens -- and the inventory it resolves through holds the other four as well. `lines` moves, `gates` does
+# not, and no toy registry or toy count file moves: the toy row already covers TOOL-12 and no toy row names
+# a profile selftest case. Appended at the END so the controls whose EXPECT names an absolute line number
+# keep their line numbers.
+profile-dependents mutant dependents-open-stale TOOL-12
+# Plan 26-01 (TOOL-13): six `mutant` rows under the EXISTING `profile-dependents` gate name -- no new name,
+# because the mechanism owner is the same (C9's "reuse, do not mint"). Each id resolves as `mutant` because it
+# is a line of data/expected/profile-selftests.ids: the registered must-fail id and the committed stand-in are
+# the SAME object, the strongest form of I7's rule. The last three register the three LIMBS the first three do
+# not reach (the class count pin, the unknown-fields join and the inert limb), which is why there are six and
+# not four. The two remaining cases, classes-vocab-missing and classes-count-inventory-missing, ride the
+# existing profile-vocab/profile-dependents rows' inventories exactly as Phase 25's unregistered harness cases
+# ride dependents-open-stale's: a row registers a mechanism, not a token. Appended at the END so the two
+# controls whose EXPECT names an absolute line number keep their line numbers (P8).
+profile-dependents mutant classes-partition TOOL-13
+profile-dependents mutant classes-reason TOOL-13
+profile-dependents mutant classes-floor TOOL-13
+profile-dependents mutant classes-count-stale TOOL-13
+profile-dependents mutant classes-unjoined TOOL-13
+profile-dependents mutant classes-inert-zero TOOL-13
+profile-dependents mutant classes-policy TOOL-13
+profile-dependents mutant classes-inert-read TOOL-13
+profile-predictions mutant predictions-stale TOOL-13
+profile-predictions mutant predictions-differ-one TOOL-13
+profile-predictions mutant predictions-open-stale TOOL-13
+profile-predictions mutant predictions-content TOOL-13
+profile-predictions mutant predictions-measured-fifo TOOL-13
+# Plan 27-04 (TOOL-11, I14, C6/D-75, W20.1): three `mutant` rows under ONE NEW gate name
+# (`profile-variant`) -- the new name is the price of registering a mechanism that ships its own
+# tokens (`profile-variant-canary-state`, `-covered-include`, `-not-live`, `-member-absent`) and its
+# own printed measurement (`-- profile-measured`, `-- profile-variant`). Each id resolves as `mutant`
+# because it is a line of data/expected/profile-selftests.ids, so the registered must-fail id and the
+# committed stand-in are the SAME object (I7's strongest form).
+#   variant-not-live     the run path's liveness half: a probe row whose `live` disagrees with the pin
+#                        is not a measurement of that variant (`profile-variant-not-live`), and a probe
+#                        that is absent is refused by name rather than skipped.
+#   probe-member-absent  the pin row's member missing from the probe's output is a refusal, not an
+#                        empty comparison (`profile-variant-member-absent`).
+#   predictions-differ-one  THE DEVIATION PIN's LEGAL direction (W19/A10): a difference that is
+#                        RECORDED (`rows 1`) is legal, and the case writes that pin first precisely so
+#                        it passes. It proves ONE direction, not both: 27-REVIEW H-2 measured that the
+#                        refusing direction was exercised by nothing, and this block's claim that the
+#                        one case proved "BOTH directions" was false. The refusing direction is
+#                        registered by `variant-deviation-unrecorded` below (the same tree with the pin
+#                        left at `rows 0`). The falsifier's own mechanism is registered by the existing
+#                        `profile-predictions mutant predictions-differ-one TOOL-13` row above, so one
+#                        case is not registered twice for one mechanism -- only once per mechanism.
+# Appended at the END so the controls whose EXPECT names an absolute line number keep their line
+# numbers (P8). The eleven toy registries, their ten count files, the toy requirements table and the
+# `important-gates-count-stale` EXPECT literal move in the SAME commit: the rows, the TOOL-11 flip and
+# the mirrors cannot be split, because a row naming a requirement outside the derived accepted set is
+# refused (`important-gates-unknown-id`) and the gate would be red between the halves.
+profile-variant mutant predictions-differ-one TOOL-11
+profile-variant mutant probe-member-absent TOOL-11
+profile-variant mutant variant-not-live TOOL-11
+
+# 27-REVIEW-FIX H-3 (W23 on the run path, TOOL-11, I7): one `mutant` row under the EXISTING
+# `profile-variant` gate name moves `lines` 462 -> 463 and leaves `gates` at 167 -- no new name, so no
+# new gate. The row registers `variant-live-token-absent`, the stand-in for the refusal a probe row
+# with NO `live=` token used to SKIP: the comparison was guarded by `[ -n "$pv_probe_live" ]`, so a
+# blank verdict printed `-- profile pass ... canary=run live=29` at rc 0 with nothing compared
+# (measured, 27-REVIEW H-3). A blank is a refusal, never agreement (W23).
+profile-variant mutant variant-live-token-absent TOOL-11
+
+# 27-REVIEW-FIX H-2 (W19/A10, I14, W23, I7): four `mutant` rows under the EXISTING `profile-variant`
+# gate name move `lines` 463 -> 467 and leave `gates` at 167 -- no new name, so no new gate. They
+# register the four stand-ins the review found missing: the deviation pin's REFUSING direction (the
+# row above that claimed both directions from one case is corrected in this commit), limb (d)'s count
+# pin, its absent-inventory refusal, and W23 on the manifest's third column. The remaining tokens
+# without a stand-in are recorded as accepted gaps with a reason and a reversal in
+# `.planning/phases/27-the-measured-set/27-REVIEW-FIX.md`.
+profile-variant mutant variant-deviation-unrecorded TOOL-11
+profile-variant mutant live-count-stale TOOL-11
+profile-variant mutant live-inventory-missing TOOL-11
+profile-variant mutant canary-state-blank TOOL-11
+
+# 27-REVIEW-FIX H-2, continued: nine more `mutant` rows under the EXISTING `profile-variant` gate name
+# move `lines` 467 -> 476 and leave `gates` at 167. They register the nine remaining REACHABLE refusal
+# tokens of the variant and measured limbs (canary shape/path/state/reason, the covered include, the
+# deviation pin's absence, the absent probe and the dotted base id). What is left without a stand-in is
+# the measured limb's three unreachable-by-construction guards, recorded as accepted debt with its
+# reason and reversal in `.planning/phases/27-the-measured-set/27-REVIEW-FIX.md`.
+profile-variant mutant canary-missing TOOL-11
+profile-variant mutant canary-not-regular TOOL-11
+profile-variant mutant canary-fields-two TOOL-11
+profile-variant mutant canary-shape TOOL-11
+profile-variant mutant canary-reason-absent TOOL-11
+profile-variant mutant covered-include-missing TOOL-11
+profile-variant mutant deviations-no-pin TOOL-11
+profile-variant mutant probe-absent TOOL-11
+profile-variant mutant canary-base TOOL-11
+
+# 27-VALIDATION.md (the retroactive Nyquist audit, gaps V-1/V-2/V-3/V-4, 2026-11-30): five `mutant` rows
+# under the EXISTING `profile-variant` gate name move `lines` 476 -> 481 and leave `gates` at 167 -- no
+# new name, so no new gate. Both numbers were recomputed from the registry after the append with the
+# checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# Four register the LOG limb (the 29 raw probe logs the audit found read by NO gate step: deleting all
+# of them left every exit token unchanged) and one registers the generator limb, which was the one
+# gate-time limb with no anti-deletion guard at all (`grep -c profile-variant-generator` on this file
+# was 0). Each names a case in data/expected/profile-selftests.ids, so deleting the case is
+# `profile-selftest-count-stale` and deleting the limb it proves leaves the case red.
+# The log limb rides THIS name rather than a new `profile-logs` one on purpose: the logs are the variant
+# probe's OWN output, the limb is inside the same step, and a new name would move `gates` to 168 and
+# force a row into each of the eleven toy registries and the ten toy count files for a pointer to a
+# limb the toy tree cannot exercise (it runs no probe). So NO toy registry and NO toy count file moves:
+# the toy row `toy-variant control toy-control TOOL-11` already covers TOOL-11, and no toy row names a
+# profile selftest case. `important-gates-count-stale`'s EXPECT literal therefore stays at
+# `lines (printed 60, expected 61)` -- its DIFFERENCE is the control's defect and nothing here moves
+# either side of it.
+profile-variant mutant logs-missing TOOL-11
+profile-variant mutant logs-stale TOOL-11
+profile-variant mutant live-pin-log-disagree TOOL-11
+profile-variant mutant logs-inventory-missing TOOL-11
+profile-variant mutant variant-generator-refusals TOOL-11
+
+# Plan 29-01 (EV-10, W18, W19, W23, I13, T-29-01..T-29-05): nine `mutant` rows under ONE NEW gate name
+# (`profile-retarget`) move `gates` 167 -> 168 and `lines` 481 -> 490, recomputed from the registry after
+# the append with the checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The one new name is the price of a limb that ships NEW tokens (`-stale` in five shapes,
+# `-count-stale`, `-count-missing`, `-inventory-missing`, `-classes-missing`, `-deferred-stale`,
+# `-deferred-reversal`, `-deferred-count-stale`) and its own printed measurement
+# (`-- profile-retarget rows=48 named=19 none-measured=19 dependents=12 reversal-words=3`), exactly as
+# `profile-predictions` and `profile-variant` were priced.
+# The requirement column is TOOL-13 for all nine, and that is deliberate: the lookup and the deferred
+# list are READINGS of the 48-row ledger TOOL-13 froze (`data/profile-dependents.json`), so TOOL-13 is
+# the requirement whose substrate they pin. EV-10 is NOT `Complete` until plan 29-03 flips it, and this
+# step derives its accepted set from the traceability table and refuses a row naming a requirement
+# outside it (`important-gates-unknown-id`) -- so a row naming EV-10 today would be a red gate, not a
+# forward reference.
+# EIGHT rows register the refusal shapes and ONE registers the LIVENESS case:
+#   retarget-stale-missing     a ledger row with no lookup row (a SHORT lookup is reachable by name)
+#   retarget-extra             a lookup row naming a field the ledger does not hold (the other direction)
+#   retarget-blank             a blank fourth column (W23: `none-measured` is a token, not an absence)
+#   retarget-cell              one cell disagrees, with BOTH sides named (printed = regeneration)
+#   retarget-inventory-missing an absent pinned lookup, refused by name and never read as zero rows
+#   retarget-count-stale       the count pin disagrees with the file it counts
+#   retarget-live              the LIVENESS row -- a correct two-row ledger must PASS with figures read
+#                              from its own ledger. Without it the other eight could ALL be satisfied by
+#                              a limb that refused every input (lesson 20, W19).
+#   deferred-stale-missing     a non-measurable ledger field with no deferred row
+#   deferred-extra             a deferred row naming a field the ledger classes measurable
+# The TENTH case (`deferred-reversal`: a reversal key the vocabulary does not hold) is registered by plan
+# 29-03 under EV-10 in the same commit that flips EV-10, because this step refuses a row naming a
+# Pending requirement -- so a reader counting nine here is counting correctly and the tenth is named,
+# not lost.
+# The eleven toy registries and the ten toy count files move in the SAME commit, each recomputed from its
+# own tree: the toy row `toy-retarget control toy-control TOOL-13` adds one gate NAME and one line per
+# tree, so the good pin moves 57/61 -> 58/62. The `important-gates-count-stale` control carries NO count
+# file -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by
+# one and their DIFFERENCE stays 1: `lines (printed 60, expected 61)` becomes
+# `lines (printed 61, expected 62)`.
+profile-retarget mutant retarget-stale-missing TOOL-13
+profile-retarget mutant retarget-extra TOOL-13
+profile-retarget mutant retarget-blank TOOL-13
+profile-retarget mutant retarget-cell TOOL-13
+profile-retarget mutant retarget-inventory-missing TOOL-13
+profile-retarget mutant retarget-count-stale TOOL-13
+profile-retarget mutant retarget-live TOOL-13
+profile-retarget mutant deferred-stale-missing TOOL-13
+profile-retarget mutant deferred-extra TOOL-13
+
+# Plan 29-03 (EV-10, the v0.6.0 close, T-29-11, A11): ONE `mutant` row under the EXISTING
+# `profile-retarget` gate name moves `lines` 490 -> 491 and leaves `gates` at 168 -- no new name, so no
+# new gate and no toy mirror move. Both numbers were recomputed from the registry after the append with
+# the checklist walk's command recorded in the header block above, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The row is the TENTH case of this limb and it lands HERE, in the same commit as EV-10's traceability
+# flip, because tools/check/steps/important-gates.sh derives its must-be-covered set from the `Complete`
+# rows of .planning/REQUIREMENTS.md and refuses both directions: a row naming a requirement outside that
+# set is `important-gates-unknown-id`, and a `Complete` requirement with no row and no exclusion is
+# `important-gates-complete-uncovered`. Either half alone is a red gate, so neither can land alone.
+#   deferred-reversal          a deferred row whose reversal key data/expected/profile-reversals.ids
+#                              does not hold, refused by name as `profile-deferred-reversal: <field>/<key>`
+# The nine rows above name TOOL-13 on purpose -- the lookup and the deferred list are READINGS of the
+# 48-row ledger TOOL-13 froze -- and this tenth row names EV-10, the requirement whose exit the close
+# states. No toy registry and no toy count file moves: the toy row already covers TOOL-13 and the toy
+# trees' `.planning/REQUIREMENTS.md` carries no EV-10 row, so the toy accepted set does not change.
+profile-retarget mutant deferred-reversal EV-10
+
+# Plan 30-01 (TOOL-14, D-76, W19, W23): EIGHT `mutant` rows under ONE NEW gate name
+# (`profile-sweep`) move `gates` 168 -> 169 and `lines` 491 -> 499, recomputed from the registry
+# after the append with the checklist walk's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; if (NF==4 && $1 ~ /^[a-z0-9][a-z0-9-]*$/ && ($2=="fault"||$2=="control"||$2=="mutant")) g[$1]=1 }
+#        END { ng=0; for (x in g) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# The ONE new name is the price of a limb that ships seven new tokens and one printed measurement:
+# `profile-sweep` is not a reading of the retarget lookup (which is `profile-retarget`) and it is not a
+# second `profile-dependents` case, so registering it under an existing name would file a new mechanism
+# under a gate that does not run it (W22). The eight ids are the eight cases plan 30-01 appended to
+# data/expected/profile-selftests.ids, so every row resolves to an inventory case and no row is an
+# orphan (`important-gates-unknown-id`) and no case is unregistered.
+# `TOOL-14` flips to `Complete` in the SAME commit as these rows: tools/check/steps/important-gates.sh
+# derives its must-be-covered set from the `Complete` rows of .planning/REQUIREMENTS.md and refuses
+# both directions, so a row naming a Pending requirement is `important-gates-unknown-id` and a Complete
+# requirement with no row is `important-gates-complete-uncovered`. D-76's frozen text forbids the
+# v0.6.0 close marking `TOOL-14` Complete -- "it stays `Deferred` until that phase runs" -- and this is
+# that phase.
+# The eleven toy registries and the ten toy count files move in the SAME commit, each recomputed from
+# its own tree: the toy row `toy-sweep control toy-control TOOL-13` adds one gate NAME and one line per
+# tree, so the good pin moves 58/62 -> 59/63 and every other toy figure is recomputed from its own
+# registry rather than incremented. The `important-gates-count-stale` control carries NO count file --
+# its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and
+# their DIFFERENCE stays 1: `lines (printed 61, expected 62)` becomes
+# `lines (printed 62, expected 63)`.
+#   sweep-stale-missing       a measurable field with no committed sweep row
+#   sweep-extra               a committed row naming a field the derivation does not class measurable
+#   sweep-cell                one table cell disagreeing, with both sides printed
+#   sweep-blank               a blank table cell, refused by its own column (W23)
+#   sweep-inventory-missing   the committed table deleted
+#   sweep-count-stale         the count pin disagreeing with the table it counts
+#   sweep-differ              W19's reachability half: a moved measurement prints `differed=1`
+#   sweep-live                the LIVENESS half: a correct two-field fixture PASSES
+profile-sweep mutant sweep-stale-missing TOOL-14
+profile-sweep mutant sweep-extra TOOL-14
+profile-sweep mutant sweep-cell TOOL-14
+profile-sweep mutant sweep-blank TOOL-14
+profile-sweep mutant sweep-inventory-missing TOOL-14
+profile-sweep mutant sweep-count-stale TOOL-14
+profile-sweep mutant sweep-differ TOOL-14
+profile-sweep mutant sweep-live TOOL-14
+# Plan 31-03 (2026-12-01, FE-01, A12's third third, W22, I7): THREE `mutant` rows under TWO NEW gate
+# names move `gates` 169 -> 171 and `lines` 499 -> 502, recomputed from this registry after the append
+# with the command this project records, never incremented by hand:
+#   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print ng, n }' data/expected/important-gates.ids
+# The two names are the exit line's own tokens. `libretro-abi` covers the export/import pin and the
+# shape pin, `libretro-input` covers the 31-bit mapping table's totality; registering either under an
+# existing name would file a mechanism under a gate that does not run it (W22), and one name for both
+# would claim the shape pin is a symbol pin. The three ids are the `judge` stand-ins plan 31-02 landed
+# in data/expected/tests/runner-process.ids, so every row resolves to an inventory case (this step
+# resolves a `mutant` id out of data/expected/tests/*.ids) and no row is an orphan. Each row makes its
+# mechanism non-vacuous: the export comparison can see a missing and an extra name, the shape
+# comparison can see two swapped cells (which the export set cannot see at all), and the input table
+# can see a bit that is neither mapped nor declared unmapped (I17). The rows and FE-01's `Complete`
+# land in ONE commit, because this step derives its must-be-covered set from the traceability table's
+# `Complete` rows and refuses both directions: a row naming a Pending requirement is
+# important-gates-unknown-id, and a Complete requirement with no row is
+# important-gates-complete-uncovered.
+libretro-abi mutant runner-process.judge.libretro-symbols FE-01
+libretro-abi mutant runner-process.judge.libretro-shape-stale FE-01
+libretro-input mutant runner-process.judge.libretro-input-gap FE-01
+# Plan 32-02 (2026-12-02, FE-02, W22, I7, T-32-07, T-32-08): TWO `mutant` rows under TWO NEW gate names move
+# `gates` 171 -> 173 and `lines` 502 -> 504, recomputed from this registry after the append with the command
+# this project records, never incremented by hand:
+#   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print ng, n }' data/expected/important-gates.ids
+# The two names are the phase's own exit tokens. `libretro-refusals` covers the named refusal matrix plan
+# 32-01 landed (`libretro-refusals named=6/6 intercepted=<n>`), and `libretro-info` covers the metadata
+# file's pin and its four-limb judge (`libretro-info keys=<n>/<n> unknown=0`). ONE name for both would claim
+# the metadata pin is a refusal matrix, and registering either under an existing name would file a mechanism
+# under a gate that does not run it (W22) - a registry row under a name the exit line does not print would
+# be a mechanism no token points at. Both ids are `judge` stand-ins already in
+# data/expected/tests/runner-process.ids (this step resolves a `mutant` id out of data/expected/tests/*.ids),
+# so no row is an orphan. Each row makes its mechanism non-vacuous: the matrix can see a per-path count of
+# zero, a moved expected count and a swapped expected text, and the .info pin can see a deleted key, a blank
+# cell, an unknown key and a value outside its row's closed set. The rows and FE-02's `Complete` land in ONE
+# commit, because this step derives its must-be-covered set from the traceability table's `Complete` rows and
+# refuses both directions: a row naming a non-Complete requirement is important-gates-unknown-id, and a
+# Complete requirement with no row is important-gates-complete-uncovered.
+libretro-refusals mutant runner-process.judge.libretro-refusal-matrix FE-02
+libretro-info mutant runner-process.judge.libretro-info FE-02
+claims control claims-handoff-id-missing FE-03

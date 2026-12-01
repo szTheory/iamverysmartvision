@@ -1,0 +1,9 @@
+{
+  "field": "cpu.interrupt_accept_clears_intff",
+  "rows": [
+    {
+      "id": "-",
+      "observed": "registry_row.intff=0"
+    }
+  ]
+}

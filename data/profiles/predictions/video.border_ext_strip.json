@@ -1,0 +1,14 @@
+{
+  "field": "video.border_ext_strip",
+  "variant_value": {
+    "cols": 9
+  },
+  "generated_member": [
+    "ivs_stic_params.inc .video_border_ext_cols"
+  ],
+  "observable": ".video_border_ext_cols",
+  "observable_expected": "video_border_ext_cols=9",
+  "dependents": [
+    "video.border.default-pinned.top-strip-unit"
+  ]
+}

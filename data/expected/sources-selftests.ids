@@ -145,3 +145,18 @@ ledger-verdict-copy-duplicate
 # source-verdict-disposition-vocab: <id> is the only reason the limb refuses. The schema no longer
 # lists the words, so the row reaches the join: one vocabulary, refused by name.
 ledger-verdict-disposition-vocab
+# Plan 25-03 (TOOL-12, W21/F-12) appends two more, on the same inventory and at no new directory (A2:
+# the unit is the inventory the harness reads, not the case). Both are PASS-branch cases: the run they
+# judge exits 0, so the finding is a LINE and a COUNT, not a refusal -- the `verdict-prints-rule-stat`
+# precedent. sources-ledger-fifo-refused plants a FIFO at data/rights/planted.json (a slug that is
+# neither a rights row nor a candidate slug, A-25-07) and requires the named
+# `source-ledger-fifo-refused: data/rights/planted.json` line AND `fifo-refused=1` AND an UNMOVED
+# `rights-joined=2`, each with its own grep: a reader that refuses everything drives rights-joined to
+# 0, so the liveness limb is what makes the count mean something. sources-ledger-fifo-regular-not-refused
+# writes a REGULAR file with the same name and requires no named line at all (`fifo-refused:` count 0)
+# and `fifo-refused=0` -- specificity, because a name test would fire here and the classification is a
+# stat plus one `sh -c 'test -f'`. Both run under a committed POSIX bound (sources.sh's run_bounded:
+# sleep + kill -TERM with an `.armed` marker; timeout(1) is not macOS base and is refused), because a
+# regression in the bounded read would otherwise hang the gate. selftests=57.
+sources-ledger-fifo-refused
+sources-ledger-fifo-regular-not-refused

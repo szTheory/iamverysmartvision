@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 3
+open_count: 9
 waived_count: 10
 fixed_count: 0
-total_count: 13
-last_updated: 2026-11-26T11:17:05.787Z
+total_count: 19
+last_updated: 2026-11-29T22:10:19.293Z
 ---
 
 # Broken Windows Ledger
@@ -28,6 +28,12 @@ last_updated: 2026-11-26T11:17:05.787Z
 | 11 | 16 | deviation | .planning/phases/16-owner-route-claim-and-release-posture/16-04-PLAN.md |  | 16-04 plan defect: Task 1's <automated> opens with 'git status --porcelain is empty' and also asserts the appended note's contents, so the two halves cannot hold in one run - the note makes the tree dirty. The probe half was run on the clean tree first (pre-probe status empty, /tmp/g16-04-pre), the note was appended afterwards, and the probe was re-run on the dirty tree afterwards with the same single finding | waived | The probe half of Task 1's verify was run on the clean tree before the note existed (pre-probe status empty) and re-run unchanged after the note was appended, giving the same single finding; the note half's every assertion was then run and passed. The block's opening cleanliness assertion and its note-content assertions are mutually exclusive in one run, which is the defect. | 2026-11-26T10:34:46.959Z | 2026-11-26T10:34:55.989Z |
 | 12 | 16 | deviation | .planning/CI-EFFICIENCY.md |  | 16-01's closing sentence quoted the gate_s median from the total_s column (126 130 133 134 155, median 133) instead of gate_s (122 115 120 145 115, median 120); found by 16-05's recomputation at the phase close | waived | Named cause: a column-index error in that entry's last sentence. The cpu_s limb (column 13, median 366) is right; 126/130/133/134/155 are the last five total_s values (column 11), which is also why the '441/155 outlier' pairs a cpu_s with a total_s. Corrected by an inline pointer at the wrong sentence plus an appended amendment in CI-EFFICIENCY.md (GUARDRAILS 2.10: live record, pointer plus append, never a rewrite); no wall-time figure in that entry depends on it, and the phase16 checkpoint uses the corrected window. | 2026-11-26T11:16:45.170Z | 2026-11-26T11:17:00.334Z |
 | 13 | 16 | deviation | .planning/phases/16-owner-route-claim-and-release-posture/16-05-PLAN.md |  | 16-05 plan defect: Task 2's verify ends with 'cmp /tmp/g16-final-sh.tail /tmp/g16-close.tail', a byte-identical comparison of the closing line, and Task 2's own action creates 16-05-SUMMARY.md, which gate.sh counts as an untracked-not-ignored path, so tracked/files/hygiene-files read 2788 instead of 2787 and the two lines can never be identical once the SUMMARY exists | waived | Substitution: the fresh gate after the records were written was compared token by token against the closing line, and the diff is exactly three tokens - tracked, files and hygiene-files, 2787 to 2788 - which is this SUMMARY file and nothing else, the same +1 every earlier phase's metadata commit recorded (16-03-SUMMARY.md and 16-04-SUMMARY.md both state it). Every other token is byte-identical, and a second fresh gate at the metadata commit reproduced it. The comparison is therefore not weakened, only re-expressed as a token diff, which is the form that can hold with the file present. | 2026-11-26T11:17:03.039Z | 2026-11-26T11:17:05.787Z |
+| 14 | 27 | deviation | cmake/IvsProfileVariant.cmake |  | 27-03: the derived variant id overran the 63-byte IVSN profile-id cell for 4 of 29 fields; the slug is cut to 30 chars and 27-03-PLAN.md's two limbs were revised to match | open |  | 2026-11-29T18:00:16.251Z |  |
+| 15 | 27 | deviation | cmake/IvsProfileVariant.cmake |  | 27-03: string(JSON ... SET) needs a JSON-quoted value, so the 12 string-valued variant members and memmap.undriven_read's scalar string could not be written at all; both branches quote now | open |  | 2026-11-29T18:00:18.523Z |  |
+| 16 | 27 | deviation | tools/check/controls/important-gates-complete-uncovered/overlay/.planning/REQUIREMENTS.md |  | 27-04: the toy requirements table of the important-gates-complete-uncovered control was not in the plan's files_modified; without TOOL-11 in its own accepted set the good registry's toy-variant row raised important-gates-unknown-id and the control runner fell to 419/420, so the row is mirrored there in the same commit | open |  | 2026-11-29T18:26:33.292Z |  |
+| 17 | 29 | deviation | tools/check/profile-retarget.cmake |  | 29-01 plan deviation: the lookup's per-cell compare treats the three fixed cells (field, applies, discharge) one by one and the VARIABLE-LENGTH dependents column as ONE unit at column 4, instead of a positional walk to each row's last cell. A positional walk reported video.delay_exposed_fill/4 and /5 (printed -, expected extra cell) on a CORRECT file, because two of the 29 predictions declare two dependent ids -- measured, four false findings on a green tree. The token and the blank probe are unchanged; only the comparison's granularity is. | open |  | 2026-11-29T21:56:23.858Z |  |
+| 18 | 29 | deviation | .planning/phases/29-count-defer-and-lookup/29-01-PLAN.md |  | 29-01 plan defect (Task 3 verify): the count-stale limb greps with 'grep -qx -- lines (printed 61, expected 62)' against tools/check/controls/important-gates-count-stale/EXPECT, but that file's line is 'FAIL important-gates-count-stale: lines (printed 61, expected 62)', so -x anchors to a whole line that cannot exist and the predicate can never pass; the same chain then skips its later limbs. Verified with -F instead; the EXPECT literal does read the plan's own <fails_when> fragment and both sides moved by one, so the difference is still 1. Recorded so 29-03 does not copy the -x form. | open |  | 2026-11-29T21:56:26.774Z |  |
+| 19 | 29 | deviation | .planning/phases/29-count-defer-and-lookup/29-02-PLAN.md |  | 29-02 plan defect (Task 2 verify): the limb 'git status --porcelain -- .planning/STATE.md .planning/PROJECT.md .planning/ops/ data/ > /tmp/x && test "$(wc -l < /tmp/x)" = 0' anchors the comparison to the bare string 0, but on macOS wc -l reading from a stdin redirect right-pads its count, so the substitution yields '       0' and test fails on a CLEAN result. Verified with test -z "$(cat /tmp/x)" instead; the status output is empty, so the limb's intent holds. No tree change. Recorded so 29-03 does not copy the wc -l form. | open |  | 2026-11-29T22:10:19.293Z |  |
 
 ````json
 [
@@ -199,6 +205,84 @@ last_updated: 2026-11-26T11:17:05.787Z
     "recorded_at": "2026-11-26T11:17:03.039Z",
     "resolved_at": "2026-11-26T11:17:05.787Z",
     "milestone": "v0.3.0"
+  },
+  {
+    "id": 14,
+    "kind": "deviation",
+    "phase": "27",
+    "file": "cmake/IvsProfileVariant.cmake",
+    "line": null,
+    "description": "27-03: the derived variant id overran the 63-byte IVSN profile-id cell for 4 of 29 fields; the slug is cut to 30 chars and 27-03-PLAN.md's two limbs were revised to match",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-29T18:00:16.251Z",
+    "resolved_at": null,
+    "milestone": "v0.6.0"
+  },
+  {
+    "id": 15,
+    "kind": "deviation",
+    "phase": "27",
+    "file": "cmake/IvsProfileVariant.cmake",
+    "line": null,
+    "description": "27-03: string(JSON ... SET) needs a JSON-quoted value, so the 12 string-valued variant members and memmap.undriven_read's scalar string could not be written at all; both branches quote now",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-29T18:00:18.523Z",
+    "resolved_at": null,
+    "milestone": "v0.6.0"
+  },
+  {
+    "id": 16,
+    "kind": "deviation",
+    "phase": "27",
+    "file": "tools/check/controls/important-gates-complete-uncovered/overlay/.planning/REQUIREMENTS.md",
+    "line": null,
+    "description": "27-04: the toy requirements table of the important-gates-complete-uncovered control was not in the plan's files_modified; without TOOL-11 in its own accepted set the good registry's toy-variant row raised important-gates-unknown-id and the control runner fell to 419/420, so the row is mirrored there in the same commit",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-29T18:26:33.292Z",
+    "resolved_at": null,
+    "milestone": "v0.6.0"
+  },
+  {
+    "id": 17,
+    "kind": "deviation",
+    "phase": "29",
+    "file": "tools/check/profile-retarget.cmake",
+    "line": null,
+    "description": "29-01 plan deviation: the lookup's per-cell compare treats the three fixed cells (field, applies, discharge) one by one and the VARIABLE-LENGTH dependents column as ONE unit at column 4, instead of a positional walk to each row's last cell. A positional walk reported video.delay_exposed_fill/4 and /5 (printed -, expected extra cell) on a CORRECT file, because two of the 29 predictions declare two dependent ids -- measured, four false findings on a green tree. The token and the blank probe are unchanged; only the comparison's granularity is.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-29T21:56:23.858Z",
+    "resolved_at": null,
+    "milestone": "v0.6.0"
+  },
+  {
+    "id": 18,
+    "kind": "deviation",
+    "phase": "29",
+    "file": ".planning/phases/29-count-defer-and-lookup/29-01-PLAN.md",
+    "line": null,
+    "description": "29-01 plan defect (Task 3 verify): the count-stale limb greps with 'grep -qx -- lines (printed 61, expected 62)' against tools/check/controls/important-gates-count-stale/EXPECT, but that file's line is 'FAIL important-gates-count-stale: lines (printed 61, expected 62)', so -x anchors to a whole line that cannot exist and the predicate can never pass; the same chain then skips its later limbs. Verified with -F instead; the EXPECT literal does read the plan's own <fails_when> fragment and both sides moved by one, so the difference is still 1. Recorded so 29-03 does not copy the -x form.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-29T21:56:26.774Z",
+    "resolved_at": null,
+    "milestone": "v0.6.0"
+  },
+  {
+    "id": 19,
+    "kind": "deviation",
+    "phase": "29",
+    "file": ".planning/phases/29-count-defer-and-lookup/29-02-PLAN.md",
+    "line": null,
+    "description": "29-02 plan defect (Task 2 verify): the limb 'git status --porcelain -- .planning/STATE.md .planning/PROJECT.md .planning/ops/ data/ > /tmp/x && test \"$(wc -l < /tmp/x)\" = 0' anchors the comparison to the bare string 0, but on macOS wc -l reading from a stdin redirect right-pads its count, so the substitution yields '       0' and test fails on a CLEAN result. Verified with test -z \"$(cat /tmp/x)\" instead; the status output is empty, so the limb's intent holds. No tree change. Recorded so 29-03 does not copy the wc -l form.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-29T22:10:19.293Z",
+    "resolved_at": null,
+    "milestone": "v0.6.0"
   }
 ]
 ````

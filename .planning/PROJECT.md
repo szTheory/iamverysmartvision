@@ -17,54 +17,49 @@ A deterministic, observable machine core whose every compatibility claim is
 bound to an exactly named profile and independent evidence — never an
 unqualified "it runs Intellivision games" label.
 
-## Current Milestone: v0.6.0 Every Unknown Measured
+## Shipped: v0.7.0 Playable through Frontends (closed 2026-12-01)
 
-**Goal:** Turn the profile's 48 `unknown-default-chosen` fields from a hand-written
-retarget search into a classified, measured ledger — prove the inert ones inert,
-measure the ones this tree can measure against a prediction frozen before the run,
-and count and defer the rest by name — behind a bounded records phase that gives the
-gate an applicability vocabulary, so that a retarget reads a ledger row instead of a
-search and an empty comparison can never read as agreement.
+Four phases, nine plans, twenty-four tasks; **nothing dropped** (Phase 33 was droppable by C8 and ran).
+**Title EARNED — a conforming frontend surface whose every claim is refused.** Audit `tech_debt` (nine
+rows, none blocking); integration `integrated` after its one blocker was fixed.
 
-**Target features:**
-- The applicability vocabulary (`TOOL-12`): two closed three-word vocabularies
-  (applicability and discharge) with denotation pins, one `profile-dependents` kind
-  dispatched through the existing `profile` step, three named refusals per
-  vocabulary, a consulted-count limb so an empty comparison cannot pass as
-  agreement, the kind's two rights refusals committed as an ancestor of the first
-  ledger row, and a bounded directory read that refuses a planted FIFO by name.
-- The classification and the frozen predictions (`TOOL-13`): every one of the 48
-  fields in exactly one class with its evidence, its discharge and its pointer —
-  inertness proved by a generator read, the four policy refusals named by line, the
-  one undecidable field adjudicated in its own row — and one sha256-pinned
-  prediction row per measurable field, committed before any variant runs.
-- The measured set (`TOOL-11`, **the milestone's point**): one build-tree variant
-  profile probe (one canary variant, dev preset, inside `c-build`) and every frozen
-  prediction run against the machine, printing `covered=4/4 live=<n> measured=<n>
-  differed=<k> unmeasured=<n>`, with each difference an appended deviation.
-- Count, defer and lookup (`EV-10`): the deferred fields named with their missing
-  mechanism and reversal condition, a generated 48-row lookup replacing W1's
-  hand-search, and a close a stranger can check.
+A conforming libretro core as a **build-only `MODULE` over the unchanged static core** — the exported
+surface pinned twice (names by the linker in both directions, shape by a case), the import set bounded, the
+31 controller bits total — a content envelope that reads EXEC and GROM from the frontend's system directory
+and **embeds nothing**, every absence refused **by name** with each fault case printing the calls it
+actually interposed, a fake frontend that links no core and drives the real module end to end, and
+`docs/libretro.md`. The second frontend was **decided, not built**: the bounded read found an experimental
+C source API rather than a frontend-facing module, so `D-13`'s own condition defers the adapter
+(`D-79`, `frontend-decision=second-adapter-deferred:D13`), and the one procedure no tool can perform is
+`H30-1`, a ledger row with `evidence: none` whose precondition is gate-checked.
 
-**Scope record:** `.planning/MILESTONE-CONTEXT.md` (frozen upstream artifact); the five
-scoping outputs are `.planning/research/v0.6.0-scoping-{phases,cost,rights,verification,guardrails}.md`.
-**Guardrails:** `.planning/ops/GUARDRAILS-v0.6.md`.
-**Milestone label v0.6.0; software version 0.6.0 if released** (no API break, no format change, no new
-installed file; the package stays eleven files).
-**Phases:** 25, 26, 27, 29. **Phase 28 is dropped at the opening** by arithmetic (D-73); `TOOL-14` is
-`Deferred` with its reversal condition.
-**Claims:** the milestone mints none. `claims=29 provisional=28` is printed with its condition on the
-same line (`W14′`); every artifact is evidence tier `none`; `measured-hardware` stays unreachable and
-`CL-0002` remains the only `established` claim.
-**Cost:** 5.07 hosted cpu-s of the 21 allowance — **90.5 percent of the 5.6 hard ceiling**, which is
-the binding constraint. The window at the opening was recomputed from `.planning/ci-runs.tsv` (128
-data rows) to `cpu_s` 428 / `build_s` 36 / `gate_s` 140.
-**Decisions frozen at the opening:** D-67 (the variant lives in a scratch root; no params injection),
-D-68 (two closed vocabularies), D-69 (a prediction precedes its run), D-70 (no claim), D-71 (W1's
-search is retired only by the lookup), D-72 (no rights row, no page, no owner-image identity), D-73
-(Phase 28 dropped), D-74 (three debt rows owed now, the rest keep their owners).
-**What it deliberately does not do:** decide a single profile field, raise a claim, resolve D10 or
-D11, publish a capability, or claim the title unless the close can print the counts that earn it.
+**It mints no claim** (`claims=29 provisional=28`), **installs and ships nothing** (`prefix-files=11`,
+`binaries-listed=0`), and **closed over its cost ceiling** — 10.62-10.70 of the 5.6 hard ceiling,
+checkpoint word `reprice`, no lever taken for a recorded reason. The one decision it hands the owner is
+that line. Archived under `.planning/milestones/v0.7.0-*`.
+
+## Current Milestone: none — awaiting the v0.8.0 re-triage
+
+**There is no open milestone.** `MILESTONE-CONTEXT.md` is absent between milestones, as it is after every
+close; `REQUIREMENTS.md` holds v0.7.0's closed set until the next opening replaces it wholesale; and the
+ROADMAP's near horizon is empty by design. The next milestone is chosen by the standing ritual in
+`.planning/ops/MILESTONE-RITUAL.md`: refresh the rolling roadmap (near / mid / long, every row naming its
+gate) → inspect state and recompute every figure → fan the milestone choice out by lens and auto-select one
+recommendation → a separate upstream scoping pass → freeze the upstream artifacts → hand the owner one
+`/gsd-autonomous` command. Start it with `/gsd-new-milestone`.
+
+**What the next milestone inherits, and must not re-ask:** the audit's nine debt rows, each with an owner
+(`.planning/milestones/v0.7.0-MILESTONE-AUDIT.md` §6); the owner's one cost decision (`D-58`); `H30-1`
+unperformed; the `[ASSUMED]` `.info` key spellings; and the lesson this milestone would make a rule — *a
+figure that must not move needs its non-movement asserted, not assumed*.
+
+## Shipped: v0.6.0 Every Unknown Measured (closed 2026-11-30)
+
+Four phases, thirteen plans, thirty-six tasks; **title EARNED** — `measured=29 of 48`, `unmeasured=0`;
+audit `tech_debt` (nine rows, none blocking). The profile's 48 `unknown-default-chosen` fields became a
+partition (29 measured, 13 `policy-refused`, 6 `inert`), every measurement bound to a prediction frozen
+before the run, W1's hand-written search retired by a generated 48-row lookup, and the canary's cost
+decided against the ceiling rather than repriced (D-75). Archived under `.planning/milestones/v0.6.0-*`.
 
 ## Shipped Milestone: v0.5.0 The Source Verdict and the Way to Look (SHIPPED 2026-11-28)
 
@@ -432,6 +427,12 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-72 | **v0.6.0 writes no rights row, opens no source page, and records no owner-image identity** (v0.6.0, Delegated decision 2026-11-28). The milestone's artifacts are project-authored text and generated tables; no third-party-derived byte class exists in it, so `data/rights/` gains no row and reuses none. Every witness is a project-authored probe or a committed `redistributable: yes` fixture. **No owner-image byte, digest, name, size or frame** appears in any ledger, prediction, test, golden, record or commit message; the kind's two scoped refusals (`profile-dependents-digest`, `profile-dependents-owner-observable`) are committed as an ancestor of the first ledger row. This is W12 and D-51 applied to a measurement milestone, not a relaxation of either | Reversal evidence: a witness shown to need an owner image (then it is a D11 owner act with its own rights row, not a phase); or a legitimate 64-hex value the digest refusal cannot distinguish from an owner digest (then the refusal is scoped by column with a recorded reason) |
 | D-73 | **Phase 28 is dropped at the opening by arithmetic** (v0.6.0, Delegated decision 2026-11-28). The per-family sweep is priced at 1.05 hosted cpu-s, which puts the milestone at 6.12 — 109.3 percent of the 5.6 hard ceiling — while the milestone without it is 5.07 (90.5 percent). The ceiling binds before the 21 allowance does. Dropping it costs the separability claim and nothing else: the lookup is keyed on per-field measurements, so a later change to two fields in one family must re-measure both. `TOOL-14` is `Deferred` with its reversal condition, never `Complete` and never silently lost | Reversal evidence: the measured charge at Phase 27's close is ≤ 4.55 hosted cpu-s, leaving ≥ 1.05 of headroom under 5.6 — the phase is then restored by an appended roadmap note, never by editing the frozen record |
 | D-74 | **Three records-debt rows are owed now; the other 31 keep their owners** (v0.6.0, Delegated decision 2026-11-28). F-12 (the unbounded `data/rights/*.json` read) is a mechanism and lands in Phase 25; `M-04`'s restated skip reason and `STATE.md`'s stale cost window are records and land in the opening commit. The remaining mechanism and hygiene rows stay in `STATE.md`'s Deferred Items table with the milestone that will look at them and the reason this one does not. **A milestone is not the backlog** — evidence and record debt alone mints nothing and needs a question, not a list | Reversal evidence: a carried row is shown to make a v0.6.0 check pass vacuously (then it is a mechanism, not hygiene, and it moves into a phase); or a carried row's subject is touched by a v0.6.0 phase and would be left inconsistent |
+| D-75 | **The v0.6.0 canary is not run in the gate; the debt row is taken and the mechanism is kept** (v0.6.0, Delegated decision 2026-11-30, after plan 27-01's measurement). The canary measured **4.12 hosted cpu-s** end to end (2.46 local × 1.675, three alternated pairs at `f8393a20`, release delta zero) against the **1.94** of room the 5.6 hard ceiling leaves, so the milestone would stand at 7.78 — 139 percent of the ceiling. C6's pre-committed outcome is taken: `canary: not run: measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves, with no lever in L1-L6 remaining`, never a pass. The lever order is exhausted for a measured reason, not an assumed one: L1's literal "one generator" clause cannot be taken, because the probe creates the machine by variant id and the variant must therefore be present in the **memmap** registry, so `IvsMemmapTable` (0.45) and the mutated family's own table (1.04) are two generators before any compile — 2.50 hosted, already over the 1.94 of room. Repricing the ceiling to fit a check is what W20.1 ("refused at review, not repriced") and C6 forbid. The probe, `cmake/IvsProfileVariant.cmake`, the committed name→read mapping and the two in-step cases remain; the target moves out of the default dev build (`EXCLUDE_FROM_ALL`), the census builds and runs it on demand as a throwaway local act, and the gate prints the declared state with the reason. Measured arithmetic this leaves: Phase 27 = 0.93 + 0.13 = 1.06, milestone = 2.590 + 1.06 + 0.14 = **3.79** hosted against 5.6 (1.81 of room), which also meets C5's ≤ 4.55 condition for restoring Phase 28 — a separate close decision, not this row. I14's honest half gets stronger, not weaker: a later generator, value or range change can make a committed measurement row false and the gate will not notice | Reversal evidence: a measured canary whose build delta is ≤ 1.94 hosted (a cheaper registry path, a generator fast enough that two fit, or a canary that does not need the memmap registry), or an owner decision to raise the 5.6 ceiling; either re-opens this row by an appended note and never edits the frozen text |
+| D-76 | **Phase 28's restoration condition is met by measurement, and Phase 28 is restored into the NEXT milestone — not into this one** (v0.6.0, Delegated decision 2026-11-30, at the close, plan 29-03). C5/D-73 restore the phase when the measured charge at Phase 27's close is **≤ 4.55 hosted cpu-s**, and that charge is measured at **1.06** (`0.93 + 0.13`, `.planning/STATE.md` §"Phase-boundary cost checkpoints", Phase 27: the frozen non-canary part plus 27-02's declared-not-run limb, with 27-03's census a throwaway local act charged `0.00`), so **the condition holds** and the phase is not left dropped for want of a measurement. Restoring it *inside* the frozen v0.6.0 scope would breach the milestone's frozen shape and its cost line, and D-73's own wording is that the phase is "then restored by an appended roadmap note, never by editing the frozen record" — so the restoration is **an appended note in `.planning/ROADMAP.md`**, naming Phase 28 as the **first phase of the next milestone**, and the frozen Phase 28 row keeps its `Dropped at the opening (D-73)` text word for word. Consequence, stated so nothing is inferred: `TOOL-14` stays **`Deferred`** until that phase runs, it is **never** marked `Complete` at this close, and its reversal condition is kept verbatim with one appended line pointing here. The milestone's charge after the recompute is `2.590 + 1.06 + 0.14 = 3.79` hosted of the 5.6 ceiling (1.81 of room), so the restoration adds no cost to v0.6.0: the 1.05 Phase 28 was priced at is charged to the milestone that runs it | Reversal evidence: a later measurement that puts the charge at Phase 27's close **above 4.55** hosted cpu-s (which would un-meet C5's condition and return the phase to `Dropped`), or an owner decision to re-open v0.6.0's frozen scope and run the sweep inside it; either re-opens this row by an appended note and never edits the frozen text |
+
+| D-77 | **v0.7.0 is the conforming core, not a second adapter** (v0.7.0, Delegated decision 2026-11-30, opening). `D-13` already gates a LibFuturo adapter on "a real consumer exists" and none does, so the milestone builds the libretro-shaped surface once and answers the owner's conditional with a **bounded read** (Phase 33, droppable by C8) rather than a shrug. The read costs one `SRC-` id, one rights row and one decision line, and it happens **before** any use (W12.1) | Reversal evidence: the read finds a public interface that is **not** libretro-shaped and a consumer that exists (then the second adapter is a milestone of its own, priced separately); or the owner names a consumer |
+| D-78 | **The content envelope: the cartridge is the content, EXEC and GROM come from the frontend's system directory, nothing is embedded** (v0.7.0, Delegated decision 2026-11-30, opening). Every absence is refused by name. `supports_no_game = "false"`, because the core refuses a zero-length cartridge (`core/src/content/ivsc.c:84`) and embedding one is D-72's shape; the distributable path is a **project-authored content triple**, not a no-content path. The module and the `.info` stay build-only and non-members (D-35/D-48/D-49; `prefix-files=11` unmoved) | Reversal evidence: a project-authored cartridge that loads with no embedded third-party byte (then `supports_no_game` flips with its own commit and stand-in, C9); or the owner supplies a distributable system image (a rights decision, not a phase) |
+| D-79 | **The frontend decision: the second adapter is deferred on `D-13`'s own condition, because the read found a C source API and not a frontend-facing module** (v0.7.0, Delegated decision 2026-12-01, Phase 33, from plan 33-01's bounded read). `frontend-decision=second-adapter-deferred:D13`. The bounded read `D-77` buys was performed under the rights row `libfuturo-interface` and the registry id `SRC-libfuturo-interface`, both committed before the first page of the source was opened (W12.1), and it returned `read-outcome: not-libretro-shaped`: the published interface is an experimental C source API whose description states in terms that no stable binary or plugin ABI is promised, whereas a frontend-facing module is a single object loaded at run time by a third-party frontend, its stem matching a metadata file beside it and its exports being that frontend's fixed entry set. **The reason this is a deferral and not a preference is `D-13`'s own condition** — an adapter is gated on a real consumer existing, and **a read is not a consumer** — so no adapter is built, no adapter is priced, and no second frontend lane is opened in this milestone (`R17`). Nothing else follows from the read: it is a fact about an interface's shape, read from its description, and it is not a statement about any frontend's behaviour, about any machine, or about this project's own module, which is unchanged and remains Phase 32's. The licence was named in the read note (Apache License, Version 2.0) and no licence text, source excerpt, constant table or vendored byte crossed from that project into this one, which is what the rights row's `taken: nothing` records. The milestone's exit token and this row are the same token with one spelling | Reversal evidence: a consumer exists and is named by the owner, which is `D-13`'s condition and the only thing that re-opens the second adapter; or a public description of a run-time-loadable frontend module appearing in that project, which would make `served-by-the-conforming-core` the available answer; or a real frontend that accepts and refuses this project's own module in a way this project can observe. Any of the three re-opens this row by an appended note and never edits the frozen text |
 
 D4, D6 and D12 were decided by the fan-out protocol on 2026-11-11; D7 on 2026-11-12 (Phase 5), D8 on 2026-11-12 (Phase 6) (Delegated decision, owner authorization 2026-11-09).
 

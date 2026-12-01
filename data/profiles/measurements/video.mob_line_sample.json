@@ -1,0 +1,13 @@
+{
+  "field": "video.mob_line_sample",
+  "rows": [
+    {
+      "id": "video.mob.default-pinned.sampling-y1x",
+      "observed": "video_mob_line_sample=1"
+    },
+    {
+      "id": "video.mob.default-pinned.sampling-8x16",
+      "observed": "video_mob_line_sample=1"
+    }
+  ]
+}

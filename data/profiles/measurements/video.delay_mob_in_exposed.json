@@ -1,0 +1,9 @@
+{
+  "field": "video.delay_mob_in_exposed",
+  "rows": [
+    {
+      "id": "video.vdelay.default-pinned.mob-in-exposed",
+      "observed": "video_delay_mob_in_exposed=1"
+    }
+  ]
+}

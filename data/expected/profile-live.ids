@@ -1,0 +1,101 @@
+# The pinned `live` inventory of the variant-profile probe (plan 27-02, TOOL-11, W20.1, I14).
+#
+# What it is: one row per MEASURABLE FIELD whose variant the probe has been run against, holding the
+# `live` verdict that run produced. It is the pin the gate compares a probe read to, so a mutation that
+# was dropped -- or a generator that silently accepted a value equal to the shipped one -- is a named
+# refusal (`profile-variant-not-live`) instead of a green line. The `profile-selftests.ids` precedent is
+# copied exactly: a `#`-prefixed argument block, then one row per line, then a trailing recompute note.
+#
+# Columns: <field> <variant-id> <member> <live 0|1>
+#   field      the measurable field id, verbatim from the prediction's own `field` key
+#   variant-id the EXECUTED variant id spelling: <base>-variant-<field> with every character of the
+#              field id that is not in [a-z0-9] written as '-' (plan 27-01's measured deviation; the
+#              memmap generator accepts a profile id only as ^[a-z0-9][a-z0-9-]*$, so the plan's older
+#              '<base>-variant.<field>' spelling appears in no committed row). NOTHING joins on this
+#              column -- the field id is column 1 -- so its spelling is free of consequence.
+#   member     the prediction's own `observable` label VERBATIM, leading dot included. It is a LABEL,
+#              not a join key: the eight symbolic rows name a positional slot (`registry_row.intff`,
+#              `span_row.lo`, `*_record.fill`, `port_dir_row.output`) that no table spells, and the
+#              compiled read for each is recorded in tests/profile/profile_variant_members.h.
+#   live       0 or 1, and WHAT IT IS AN AND OF DEPENDS ON THE ROW'S INCLUDE FAMILY (27-REVIEW H-1,
+#              corrected here with the measured reason). 1 only when BOTH of these moved:
+#                (a) the named member's compiled value against the base profile's value read from the
+#                    same table -- this substrate exists for ALL 29 rows; and
+#                (b) for the TWENTY-TWO rows whose include is one of the three PARAMETER tables
+#                    (`ivs_stic_params.inc` 18, `ivs_psg_params.inc` 4), the variant's generated
+#                    profile piece against the base profile's piece in the SAME include.
+#              For the SEVEN rows carried by `ivs_profiles.inc` (the six `memmap.*` fields and
+#              `cpu.interrupt_accept_clears_intff`), substrate (b) is a CONSTANT 1 and not a substrate
+#              at all: that include's `ivs_mm_rd_region` / `ivs_mm_wr_region` / `ivs_mm_hook_rd` /
+#              `ivs_mm_hook_wr` blocks encode a ROOT-GLOBAL region index per granule (14 x the profile
+#              index, cmake/IvsMemmapTable.cmake), so any two profiles in one root necessarily differ
+#              there, mutation or not -- measured: two variants that touch no memory-map field differ
+#              from each other and from the base by exactly +14 region indices per block. Those seven
+#              rows are therefore SINGLE-substrate and `live` reduces to the member's compiled value.
+#              The verdict is still sound -- a dropped mutation makes the member's value equal the
+#              base's and `live` becomes 0 -- but W20's independent liveness witness does not exist
+#              for them, and the same-include rule (see pv_collect_pieces) removes only the CROSS-file
+#              counter artefact, never the in-file one. A correction, not a re-measurement: no row's
+#              verdict changed, so the two counts below are unmoved.
+#
+# Resolution of 27-RESEARCH.md's open question O4 (recorded there and here, so the departure is not
+# left implicit): the research recommended one row per NAMED MEMBER (36 rows -- the seven two-member
+# predictions each gaining a second row); this file takes ONE ROW PER FIELD (29 rows). Reason: `live` is
+# already judged on the generated profile piece, which covers the whole profile (both members where a
+# prediction names two), plus the prediction's own named member -- the conservative direction -- and
+# the pass line's `live=` is a FIELD figure that
+# must stay comparable to `measurable=29`, so a 36-row file would make the pinned file and the exit
+# token count different things. Nothing joins on the member column, so per-member attribution can be
+# added later by appending seven rows and recomputing the count pin from the file, and no consumer moves.
+#
+# APPEND-ONLY (W9). Plan 27-02 pins the canary's one row; plan 27-03 appends the remaining 28 in its own
+# commit. A row is never edited to agree with a new reading: a difference is an appended deviation in
+# data/expected/profile-deviations.ids, with its own commit (W19/A10).
+#
+# RECOMPUTE the two figures from THIS file, never increment them by hand:
+#   awk '!/^#/ && NF' data/expected/profile-live.ids | wc -l                          # rows
+#   awk '!/^#/ && NF && $4 == 1' data/expected/profile-live.ids | wc -l                # live
+video.mob_line_sample intv-2609-ntsc-family-p1-variant-video-mob-line-sample .video_mob_line_sample 1
+
+# ---- the 28 rows plan 27-03 appended (A10 measurement commit) ---------------------------------
+# One row per measurable field the canary row does not cover, in the census run order (root A then
+# root B, both sorted by field id). Each row was read from the committed log named by column 2
+# (data/expected/profile-measurement-logs/<variant-id>.log), whose own `variant=` token and its
+# single `live=1` line carry the same id and the same verdict; the member column is the prediction
+# `observable` label VERBATIM, leading dot included. Nothing was retyped by hand: the rows were
+# written from the logs, and 27-CENSUS.md records the commands that produced them.
+#
+# Column 2 for FOUR fields is a TRUNCATED slug (30 characters): the profile-id cell is 63 bytes
+# (docs/formats/ivsn-v1.md:52) and `<base>-variant-<slug>` overruns it for
+# stic.display_latch_cleared_each_frame, cpu.interrupt_accept_clears_intff,
+# stic.bus.fetch_offset_cpu_cycles and stic.bus.first_start_cpu_cycles. The rule is `cut -c1-30` on
+# the slug and it is applied by cmake/IvsProfileVariant.cmake itself; see 27-CENSUS.md. Nothing
+# joins on this column, so the truncation is free of consequence.
+bus.line_sample_lag_cpu_cycles intv-2609-ntsc-family-p1-variant-bus-line-sample-lag-cpu-cycles .line_sample_lag_cycles 1
+cpu.interrupt_accept_clears_intff intv-2609-ntsc-family-p1-variant-cpu-interrupt-accept-clears-in registry_row.intff 1
+memmap.cart_span intv-2609-ntsc-family-p1-variant-memmap-cart-span span_row.lo 1
+memmap.device.psg8 intv-2609-ntsc-family-p1-variant-memmap-device-psg8 psg8_record.fill 1
+memmap.device.ram8 intv-2609-ntsc-family-p1-variant-memmap-device-ram8 ram8_record.fill 1
+memmap.device.stic14 intv-2609-ntsc-family-p1-variant-memmap-device-stic14 stic14_record.fill 1
+memmap.device.stub intv-2609-ntsc-family-p1-variant-memmap-device-stub stub_record.fill 1
+memmap.undriven_read intv-2609-ntsc-family-p1-variant-memmap-undriven-read device_row.fill 1
+psg.mixer.port_dir_bits intv-2609-ntsc-family-p1-variant-psg-mixer-port-dir-bits port_dir_row.output 1
+psg.noise.lfsr intv-2609-ntsc-family-p1-variant-psg-noise-lfsr .noise_seed 1
+psg.period_zero.noise intv-2609-ntsc-family-p1-variant-psg-period-zero-noise .period_zero_noise 1
+psg.write_strobe_ticks intv-2609-ntsc-family-p1-variant-psg-write-strobe-ticks .write_strobe_ticks 1
+stic.access_strobe_ticks intv-2609-ntsc-family-p1-variant-stic-access-strobe-ticks .access_strobe_ticks 1
+stic.bus.count intv-2609-ntsc-family-p1-variant-stic-bus-count .bus_count 1
+stic.bus.fetch_offset_cpu_cycles intv-2609-ntsc-family-p1-variant-stic-bus-fetch-offset-cpu-cycl .bus_fetch_offset_cycles 1
+stic.bus.first_start_cpu_cycles intv-2609-ntsc-family-p1-variant-stic-bus-first-start-cpu-cycle .bus_first_start_cycles 1
+stic.display_latch_cleared_each_frame intv-2609-ntsc-family-p1-variant-stic-display-latch-cleared-eac .display_latch_cleared_each_frame 1
+stic.frame_phase_ticks intv-2609-ntsc-family-p1-variant-stic-frame-phase-ticks .frame_phase_ticks 1
+stic.power_on intv-2609-ntsc-family-p1-variant-stic-power-on .power_on_display_latch 1
+video.border_ext_strip intv-2609-ntsc-family-p1-variant-video-border-ext-strip .video_border_ext_cols 1
+video.border_follows_delay intv-2609-ntsc-family-p1-variant-video-border-follows-delay .video_border_follows_delay 1
+video.collision_border_bit intv-2609-ntsc-family-p1-variant-video-collision-border-bit .video_collision_border_bit 1
+video.collision_display_off intv-2609-ntsc-family-p1-variant-video-collision-display-off .video_collision_display_off 1
+video.collision_offscreen intv-2609-ntsc-family-p1-variant-video-collision-offscreen .video_collision_offscreen 1
+video.collision_x0_interacts intv-2609-ntsc-family-p1-variant-video-collision-x0-interacts .video_collision_x0_interacts 1
+video.delay_exposed_fill intv-2609-ntsc-family-p1-variant-video-delay-exposed-fill .video_delay_exposed_fill 1
+video.delay_mob_in_exposed intv-2609-ntsc-family-p1-variant-video-delay-mob-in-exposed .video_delay_mob_in_exposed 1
+video.mob_prio_hides intv-2609-ntsc-family-p1-variant-video-mob-prio-hides .video_mob_prio_hides 1

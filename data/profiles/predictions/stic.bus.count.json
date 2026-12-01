@@ -1,0 +1,10 @@
+{
+  "field": "stic.bus.count",
+  "variant_value": 12,
+  "generated_member": [
+    "ivs_stic_params.inc .bus_count"
+  ],
+  "observable": ".bus_count",
+  "observable_expected": "bus_count=12",
+  "dependents": "none-predicted"
+}

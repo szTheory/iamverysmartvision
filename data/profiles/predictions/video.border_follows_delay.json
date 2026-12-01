@@ -1,0 +1,13 @@
+{
+  "field": "video.border_follows_delay",
+  "variant_value": 1,
+  "generated_member": [
+    "ivs_stic_params.inc .video_border_follows_delay",
+    "ivs_stic_params.inc .video_delay_exposed_fill"
+  ],
+  "observable": ".video_border_follows_delay",
+  "observable_expected": "video_border_follows_delay=1",
+  "dependents": [
+    "video.border.default-pinned.follows-delay"
+  ]
+}

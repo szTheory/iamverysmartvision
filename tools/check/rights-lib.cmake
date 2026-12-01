@@ -389,7 +389,7 @@ endfunction()
 # `refused` rows would make every pin stale on the first run. A `cleared` row's tokens are never
 # refused -- that is what clearing means.
 #
-# The scope is four path prefixes plus eleven exact operator pages, never a directory glob: a glob would
+# The scope is four path prefixes plus twelve exact operator pages, never a directory glob: a glob would
 # sweep in the reference notes under docs/ that legitimately quote their sources, and every new page
 # would widen the rule silently. The controls prefix is excluded because control overlays are tracked
 # files under tools/, so without that exclusion the real tree would refuse its own test data and no
@@ -431,9 +431,22 @@ function(rights_scan_naming paths)
   # widening moves no finding. The `rights-naming-ledger-pages` control plants a refused spelling in
   # it, so the new scope is shown live rather than assumed. This comment does not spell either of the
   # two new tokens, for the reason the paragraph above gives: this file is itself inside the scope.
+  # Twelve pages since Phase 32 (FE-02, plan 32-03): docs/libretro.md is the page the phase's own
+  # requirement names -- the frontend-facing page a person reads to find the controls, the content story
+  # and the unmeasured list -- and it was outside this scan for the only honest reason a page can be:
+  # it did not exist. It is clean today: 0 hits for every refused and owner-local token of
+  # data/rights/*.json (the set is recomputed from the ledger and never quoted here), measured with
+  # this function's own bounded match over the gate's own FILELIST
+  # (tracked plus untracked-not-ignored) BEFORE the widening, so the widening moves no finding and
+  # closes the surface the phase itself opened, which is Phase 21's F-08 shape one phase family later.
+  # The `rights-naming-ledger-pages` control plants a refused spelling in it, so the new scope is shown
+  # live rather than assumed -- and that overlay page, not a copy in the good tree, is the proof: a page
+  # that does not exist is skipped below, so a good-tree copy would demonstrate nothing. This comment
+  # does not spell any refused token, for the reason the paragraphs above give: this file is itself
+  # inside the scope.
   set(pages "README.md" "docs/running.md" "docs/owner-images.md" "docs/packaging.md"
             "docs/diagnostics.md" "docs/RIGHTS.md" "docs/handoffs.md"
-            "docs/presenting.md"
+            "docs/presenting.md" "docs/libretro.md"
             "docs/stic/source-ledger.md" "docs/stic/source-forms.md"
             "docs/stic/second-reader-protocol.md")
   rights_rows(rows)
