@@ -201,3 +201,24 @@ is a statement about this tree, not about the machine; `installed-host-behavior`
 `claims=29 provisional=28` did not move, and it is printed with that condition on the same line (W14′):
 `claims=29 provisional=28   # no phase of v0.7.0 can mint: no tag moves, no source is read into a tier,
 no handoff resolves`.
+
+## Appended 2026-12-02: the code-review iteration moved three things this summary quotes
+
+The phase's code review (`32-REVIEW.md`) found two Criticals in the *comparison* this plan built, and
+the fixes (`32-REVIEW-FIX.md`, commits `13e7d38f`…`f7f20c0a`) change three statements above. They are
+recorded here rather than rewritten, so a reader of this summary is not left with a stale command:
+
+- **The comparator takes a THIRD argument.** `tools/check/libretro-refusals.sh <pin> <run output>` is
+  now `tools/check/libretro-refusals.sh <pin> <run output> <api reasons>`; the third is
+  `data/expected/api-reasons.ids`, and the reason column of every row is resolved through it (CR-01).
+  A two-argument invocation is a usage error (exit 2), never a quieter comparison.
+- **The pin is FIVE columns.** `<class> <limb> <expected-calls> <expected-reason-name|-> <expected-text>`,
+  with the text still running to the end of the row (CR-01).
+- **The judge's limb count moved from three to six.** The token above reads
+  `# -- libretro-refusals-judge limbs=3 nothing=1 count=1 text=1`; it now reads
+  `limbs=6 nothing=1 count=1 text=2 reason=2` — a swapped reason name and a run whose
+  `wrong-signature` reports the TRUNCATED number (CR-01), and a run whose absent case echoes the
+  read-error sentence (CR-02). `--mode state` also gained a required `--input-table` argument and a
+  sixth field on `-- libretro-state-detail` (`input=<0|1>`, WR-04).
+
+`libretro-refusals named=6/6 limbs=7 intercepted=20` is unmoved: no row, class or per-path count changed.
