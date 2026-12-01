@@ -3531,6 +3531,12 @@ check_libretro_input() {
 #            libretro-input-state, so a stand-in that produced only one of the two is judge-wrong-reason.
 #   limb 2 - the same fixture with the bad state restored, and the declared set is exactly
 #            libretro-input-missing. This is what tells the two limbs apart: neither token can hide the other.
+# Phase 31 code review WR-04 adds two more limbs on the same principle - a `mapped` row that reaches nothing is
+# exactly the way `mapped=31/31` can print while the table is not total:
+#   limb 3 - the first joypad row's port changed to 7, which is outside the four controller words the artifact
+#            reads; declared set exactly libretro-input-unreachable.
+#   limb 4 - the first analog row's sign pair changed to 0:0, which no class test can reach; declared set
+#            exactly libretro-input-unreachable.
 : > "$tmp/why"
 ok=1
 if [ ! -f "$check_input" ]; then
@@ -3554,6 +3560,46 @@ else
     self_control_run libretro-input-gap-restored libretro-input-missing \
       check_libretro_input "$tmp/input-gap-restored.ids"
     [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+    # limb 3: the first joypad row's port becomes 7. 7 is chosen only because it is outside the four words the
+    # artifact reads (IVS_INPUT_CONTROLLER_WORDS); every value outside 0..3 behaves identically and the refusal
+    # names the port it found. Derived from the committed row, never retyped.
+    _jp=$(awk '!/^#/ && NF && $2 ~ /^joypad:/ { print $2; exit }' "$input_table")
+    _jrow=$(awk '!/^#/ && NF && $2 ~ /^joypad:/ { print $1; exit }' "$input_table")
+    if [ -n "$_jp" ] && [ -n "$_jrow" ]; then
+      _jp_bad=$(printf '%s\n' "$_jp" | sed 's/^joypad:[0-3]:/joypad:7:/')
+      awk -v row="$_jrow" -v bad="$_jp_bad" '
+        !NF || /^#/ { print; next }
+        $1 == row && !done { $2 = bad; done = 1 }
+        { print }' "$input_table" > "$tmp/input-unreachable-port.ids"
+      if [ "$_jp_bad" = "$_jp" ]; then
+        ok=0; why libretro-input-unreachable-port "the first joypad row's port could not be moved off 0..3 ($_jp)"
+      else
+        self_control_run libretro-input-unreachable-port libretro-input-unreachable \
+          check_libretro_input "$tmp/input-unreachable-port.ids"
+        [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+      fi
+    else
+      ok=0; why libretro-input-unreachable-port 'the committed table carries no joypad row, so the port limb would change nothing'
+    fi
+    # limb 4: the first analog row's sign pair becomes 0:0, the pair no class test can reach.
+    _arow=$(awk '!/^#/ && NF && $2 ~ /^analog:/ { print $1; exit }' "$input_table")
+    _ap=$(awk '!/^#/ && NF && $2 ~ /^analog:/ { print $2; exit }' "$input_table")
+    if [ -n "$_arow" ] && [ -n "$_ap" ]; then
+      _ap_bad=$(printf '%s\n' "$_ap" | awk -F: 'BEGIN { OFS = ":" } { $4 = "0"; $5 = "0"; print }')
+      awk -v row="$_arow" -v bad="$_ap_bad" '
+        !NF || /^#/ { print; next }
+        $1 == row && !done { $2 = bad; done = 1 }
+        { print }' "$input_table" > "$tmp/input-unreachable-zero.ids"
+      if [ "$_ap_bad" = "$_ap" ]; then
+        ok=0; why libretro-input-unreachable-zero "the first analog row already has both signs 0 ($_ap)"
+      else
+        self_control_run libretro-input-unreachable-zero libretro-input-unreachable \
+          check_libretro_input "$tmp/input-unreachable-zero.ids"
+        [ "$_sc" = ok ] || { ok=0; cat "$tmp/why" >> "$tmp/input-gap.why"; }
+      fi
+    else
+      ok=0; why libretro-input-unreachable-zero 'the committed table carries no analog row, so the sign limb would change nothing'
+    fi
     [ "$ok" -eq 1 ] || cat "$tmp/input-gap.why" >> "$tmp/why"
   fi
 fi
