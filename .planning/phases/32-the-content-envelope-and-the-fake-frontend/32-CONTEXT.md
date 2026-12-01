@@ -324,3 +324,24 @@ the milestone's Out of Scope refuses every host-layer window. **No `UI-SPEC.md` 
 design contract for this phase would assert a design surface the phase does not have. This is a recorded
 answer, not a skipped check: if a later phase genuinely has a UI, the gate's `hasFrontendEvidence` limb is
 the one to read, and this note is what a reader finds when they ask why Phase 32 has no design contract.
+
+---
+
+## Appended 2026-12-01, at the plan-checker's second revision (a boundary resolution, recorded so the records agree)
+
+**`cross-build=refused` needs a resealed trailer, and the probe compiles one utility TU.** The
+`libretro-state` case must be refused at `IVS_REASON_SNAP_PROFILE_PARAMS` (74), not at the trailer check
+(70). A raw byte flip inside the params block trips the trailer first, because the trailer is the SHA-256
+over every earlier byte (`docs/formats/ivsn-v1.md:127,218`). Reaching 74 therefore requires flipping the
+params byte **and recomputing the trailer**, which needs a SHA-256. Three routes were weighed: (a) compile
+`core/src/common/ivs_sha256.c` into the probe — a pure integer utility, no machine, state or runner
+symbol, still `dlopen`ing the module and still including only the declaration; (b) a second SHA-256
+implementation in the test — refused, "don't hand-roll" and a second copy of a pinned algorithm; (c) a
+hand-written digest — refused as a copied constant table (R17). **Route (a) is taken**, and the
+"links no core" clause of this file's domain section is read with that qualification: the probe links no
+**machine**, which is what C4's independence argument needs, and the one utility TU is named in the plan's
+must-haves, prohibitions and header note rather than absorbed. **The same case adds the adapter's third
+edit:** `retro_unserialize` now passes a report and prints `IVS_REASON_<n>`, because it printed no reason
+at all — which is what makes 74 an observation instead of an assertion, and is W25's rule applied to the
+snapshot path. The mode additionally requires the **unresealed** flip to report 70, so a reseal that
+changed nothing is refused by name rather than passing on the sealed run alone.
