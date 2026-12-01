@@ -102,3 +102,25 @@ hygiene-message-home-path 9746bf2069
 # baseline, never moved); it is the left side of every later `--since` scan, so the A15 commit itself is
 # the first commit the incremental limb covers, exactly once.
 scanned-through=e7db698000b88545969e7f509ba2588fd7478534
+# Appended 2026-12-01 (Phase 32 close, D-33's disposition, unchanged): ELEVEN findings, one cause, one
+# shape. The phase's verification report quoted a scratch worktree's absolute path in its forward-obligation
+# list. The `hygiene` gate step refused the file by name at the phase close, the path was removed from the
+# file in 347253d1, and `hygiene.sh --tree` has been green since. The eleven commits below still carry it,
+# because each of them carried the report as it stood before that edit. The matched text is the SHAPE of a
+# scratch path the project itself created, not a private path with identifying content, so the disposition
+# is the same one every row above records: accepted without a rewrite, because a rewrite of published
+# branch history is an owner-only hard stop (and would not purge the pull-request refs). The lesson is
+# booked where it belongs - a record that quotes a path is a record the gate will refuse, and the fix is to
+# describe the path, never to quote it - and it is why 32-VERIFICATION.md now says "a stray detached
+# worktree under the system temp directory" instead of naming it.
+hygiene-history-home-path 91728a18cf
+hygiene-history-home-path 4774924cf2
+hygiene-history-home-path 13e7d38f80
+hygiene-history-home-path ed99e9df54
+hygiene-history-home-path be6d4fac64
+hygiene-history-home-path d2b29cb17f
+hygiene-history-home-path c5c9fe0200
+hygiene-history-home-path 7752705160
+hygiene-history-home-path f7f20c0a30
+hygiene-history-home-path 93270c3017
+hygiene-history-home-path 4c2ed93929
