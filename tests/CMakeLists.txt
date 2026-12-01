@@ -777,3 +777,13 @@ add_executable(ivs_libretro_probe ivs_libretro_probe.c)
 target_include_directories(ivs_libretro_probe PRIVATE
   "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro")
 target_link_libraries(ivs_libretro_probe PRIVATE ivs_warnings ivs_san ${CMAKE_DL_LIBS})
+
+# The ABI shape probe (plan 31-01, FE-01, W24, T-31-02): prints the size, offset and value rows of
+# host/libretro/ivs_libretro.h, which is the ONLY source of those numbers. tools/check/libretro-shape.sh
+# compares its rows against data/expected/libretro-abi-shape.ids in both directions, so a reordered field
+# moves a number instead of passing silently. It links ivs_warnings and ivs_san and NOT ivs_core: a layout
+# is a property of the declaration.
+add_executable(ivs_libretro_shape ivs_libretro_shape.c)
+target_include_directories(ivs_libretro_shape PRIVATE
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro")
+target_link_libraries(ivs_libretro_shape PRIVATE ivs_warnings ivs_san)
