@@ -851,6 +851,15 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
     lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "retro_init has not created an instance");
     return 0;
   }
+  /* A second load is refused BEFORE anything is read or touched, so the machine is left exactly as it was
+   * (Phase 31 review CR-03). Without this the three ivs_machine_load calls below refuse BAD_STATE on a
+   * POWERED machine, control reaches `refuse:`, and `loaded` is cleared while the first game is still loaded
+   * and powered - every later entry point then refuses and the frontend has lost a game it was never told it
+   * lost. The refusal is a refusal: nothing is torn down, nothing is cleared. */
+  if (libretro.loaded) {
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "a game is already loaded; unload it first");
+    return 0;
+  }
   if (!libretro.have_pixel_format) {
     lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the frontend did not accept XRGB8888");
     return 0;
