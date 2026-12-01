@@ -27,6 +27,17 @@
  *     the same bytes (I17). This file has one reader of it and no second copy.
  * The four environment commands it issues are the only four: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
  * GET_LOG_INTERFACE and GET_CAN_DUPE. Everything else on that channel is left alone.
+ *
+ * Three statements this file owes a reader since plan 32-01 (FE-02, W25):
+ *   - the whole-file reader returns a TYPED outcome (lr_read) and every call site is a switch on it, because an
+ *     `int` plus two out-parameters let an ABSENT content path and a READ ERROR print the same string, and a
+ *     frontend user cannot act on "could not be read" when the file was simply not there.
+ *   - the two places this adapter REFUSES after the core has judged something - the load path and
+ *     retro_unserialize - print the core's OWN number (`IVS_REASON_<n>`) from its report. A frontend user cannot
+ *     act on "refused" either, and a caller that cannot see which reason the core produced cannot tell an
+ *     exact-build mismatch from a corrupt snapshot.
+ *   - no `#ifdef`, hook, function pointer, linker wrap or test macro was added for the refusal matrix: the shipped
+ *     bytes ARE the pin surface (W24), so the matrix in tests/ivs_libretro_refusals.c includes this file instead.
  */
 #include "libretro/ivs_libretro.h"
 
@@ -268,43 +279,50 @@ static int lr_stat_kind(const char *path, int *is_regular)
   return 1;
 }
 
-/* Reads a whole file into a buffer capped at cap bytes plus one, so the caller can tell "at most cap"
- * from "longer than cap". Returns 1 and sets *len on success; 0 on a non-regular path, an open or read
- * error or an allocation failure, and *too_long is set when the file is longer than cap. *not_regular is
- * set when the path exists but is not a regular file, so the caller can name that refusal instead of
- * reporting the file as absent. */
-static int lr_read_file(const char *path, uint8_t *buf, size_t cap, size_t *len, int *too_long,
-                        int *not_regular)
+/* The typed outcome of one whole-file read (plan 32-01, FE-02, W25, T-32-01). Six outcomes, one per way a
+ * frontend can name a path this module cannot use, because the previous `int` plus two out-parameters let
+ * ABSENT and READ ERROR share one string. Every call site below is a switch on this, so an outcome that is
+ * added or dropped is a compiler-visible edit at all three sites rather than a silently shared branch. */
+typedef enum lr_read {
+  LR_OK,        /* the whole file is in the buffer and *len is its length */
+  LR_ABSENT,    /* stat failed: no such path, a dangling symlink or an unreachable component */
+  LR_NOT_REGULAR, /* stat succeeded and the path is not a regular file (a FIFO, device, socket or directory) */
+  LR_OPEN,      /* stat succeeded, the path is regular, and fopen refused it */
+  LR_IO,        /* the stream was opened and the read reported an error */
+  LR_TOO_LONG   /* the file is longer than cap; *len is cap + 1, never a truncation */
+} lr_read;
+
+/* Reads a whole file into a buffer capped at cap bytes plus one, so the caller can tell "at most cap" from
+ * "longer than cap". Returns LR_OK and sets *len on success, and one named outcome per failure. The stat
+ * comes before the open and the read is bounded: those are the two guards, and they refuse different things. */
+static lr_read lr_read_file(const char *path, uint8_t *buf, size_t cap, size_t *len)
 {
   FILE *f;
   size_t n;
   int is_regular = 0;
   *len = 0u;
-  *too_long = 0;
-  *not_regular = 0;
   if (!lr_stat_kind(path, &is_regular)) {
-    return 0; /* absent or unreachable: the caller names that, and an absent grom.bin is a substitution */
+    return LR_ABSENT;
   }
   if (!is_regular) {
-    *not_regular = 1;
-    return 0;
+    return LR_NOT_REGULAR;
   }
   f = fopen(path, "rb");
   if (f == NULL) {
-    return 0;
+    return LR_OPEN;
   }
   n = fread(buf, 1u, cap + 1u, f);
   if (ferror(f) != 0) {
     (void)fclose(f);
-    return 0;
-  }
-  if (n > cap) {
-    *too_long = 1;
-    n = cap + 1u;
+    return LR_IO;
   }
   (void)fclose(f);
+  if (n > cap) {
+    *len = cap + 1u;
+    return LR_TOO_LONG;
+  }
   *len = n;
-  return 1;
+  return LR_OK;
 }
 
 /* The 16-direction disc predicate: which IVS_CTRL_DISC_* bits the frontend's left axis pair names. The
@@ -810,11 +828,23 @@ IVS_API int retro_serialize(void *data, size_t size)
 
 IVS_API int retro_unserialize(const void *data, size_t size)
 {
+  ivs_snapshot_report srep;
+
   if (libretro.machine == NULL || !libretro.loaded || data == NULL) {
     return 0;
   }
-  if (ivs_machine_snapshot_restore(libretro.machine, (const uint8_t *)data, (uint64_t)size, NULL) != IVS_OK) {
-    lr_log(IVS_RETRO_LOG_ERROR, "retro_unserialize refused", "the core refused the snapshot");
+  /* The core's OWN reason, from a report this call now passes. It printed no reason at all before plan 32-01,
+   * so `--mode state` could observe THAT a cross-build snapshot was refused and never WHICH reason it produced
+   * - and pinning the reason would have been an assertion instead of an observation (W25 on the snapshot path).
+   * The report is zeroed and its struct_size set first, exactly as lr_read_info does, because the core refuses
+   * an unusable report struct by writing nothing. */
+  memset(&srep, 0, sizeof srep);
+  srep.struct_size = (uint32_t)sizeof srep;
+  if (ivs_machine_snapshot_restore(libretro.machine, (const uint8_t *)data, (uint64_t)size, &srep) != IVS_OK) {
+    char detail[96];
+    (void)snprintf(detail, sizeof detail, "the core refused the snapshot (IVS_REASON_%u)",
+                   (unsigned)srep.reason);
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_unserialize refused", detail);
     return 0;
   }
   (void)lr_read_info();
@@ -873,8 +903,6 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
   size_t cart_len = 0u;
   size_t exec_len = 0u;
   size_t grom_len = 0u;
-  int too_long = 0;
-  int not_regular = 0;
   const char *sysdir = NULL;
   char exec_path[IVS_LIBRETRO_PATH_MAX];
   char grom_path[IVS_LIBRETRO_PATH_MAX];
@@ -927,46 +955,72 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
   }
   /* The content path: statted before it is opened, then ONE bounded read capped one byte above the container
    * maximum, so a path that is not a regular file is refused by name before anything can block and an
-   * oversized or streaming source cannot exhaust memory. */
-  if (!lr_read_file(game->path, cart, IVS_LIBRETRO_CART_MAX_BYTES, &cart_len, &too_long, &not_regular)) {
-    if (not_regular) {
-      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path is not a regular file");
-    } else {
+   * oversized or streaming source cannot exhaust memory. Every arm names its own refusal: before plan 32-01
+   * ABSENT and IO shared `the content path could not be read`, which is the defect the typed outcome removes.
+   * `the content path is not a regular file` is kept VERBATIM - the Phase 31 FIFO limb greps that exact text. */
+  switch (lr_read_file(game->path, cart, IVS_LIBRETRO_CART_MAX_BYTES, &cart_len)) {
+    case LR_OK:
+      break;
+    case LR_ABSENT:
       lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path could not be read");
-    }
-    goto done;
+      goto done;
+    case LR_NOT_REGULAR:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path is not a regular file");
+      goto done;
+    case LR_OPEN:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content path could not be opened");
+      goto done;
+    case LR_IO:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused",
+             "the content path could not be read after it was opened");
+      goto done;
+    case LR_TOO_LONG:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content is larger than the container maximum");
+      goto done;
   }
-  if (too_long) {
-    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the content is larger than the container maximum");
-    goto done;
-  }
-  if (!lr_read_file(exec_path, exec, IVS_LIBRETRO_EXEC_BYTES, &exec_len, &too_long, &not_regular)) {
-    if (not_regular) {
-      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is not a regular file");
-    } else {
+  switch (lr_read_file(exec_path, exec, IVS_LIBRETRO_EXEC_BYTES, &exec_len)) {
+    case LR_OK:
+      break;
+    case LR_ABSENT:
       lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is absent from the system directory");
-    }
-    goto done;
+      goto done;
+    case LR_NOT_REGULAR:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is not a regular file");
+      goto done;
+    case LR_OPEN:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin could not be opened");
+      goto done;
+    case LR_IO:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin could not be read after it was opened");
+      goto done;
+    case LR_TOO_LONG:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is longer than 8192 bytes");
+      goto done;
   }
-  if (too_long) {
-    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "exec.bin is longer than 8192 bytes");
-    goto done;
-  }
-  /* grom.bin is OPTIONAL: an ABSENT one is a 2048-byte zero GROM made here, logged by name. A path that
-   * exists and is not a regular file is NOT absent and is never substituted: it is refused by name. */
-  if (lr_read_file(grom_path, grom, IVS_LIBRETRO_GROM_BYTES, &grom_len, &too_long, &not_regular)) {
-    if (too_long) {
+  /* grom.bin is OPTIONAL: an ABSENT one ALONE is a 2048-byte zero GROM made here, logged by name. Every other
+   * outcome is a REFUSAL - a path that exists and is not a regular file is not absent, and an open or read
+   * error is not absent either: a substitution nobody can see must never become a default. */
+  switch (lr_read_file(grom_path, grom, IVS_LIBRETRO_GROM_BYTES, &grom_len)) {
+    case LR_OK:
+      break;
+    case LR_ABSENT:
+      memset(grom, 0, IVS_LIBRETRO_GROM_BYTES);
+      grom_len = IVS_LIBRETRO_GROM_BYTES;
+      lr_log(IVS_RETRO_LOG_WARN, "grom.bin absent",
+             "substituted a 2048-byte zero GROM made in memory, exactly as the zero-grom scenario role does");
+      break;
+    case LR_NOT_REGULAR:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "grom.bin is not a regular file");
+      goto done;
+    case LR_OPEN:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "grom.bin could not be opened");
+      goto done;
+    case LR_IO:
+      lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "grom.bin could not be read after it was opened");
+      goto done;
+    case LR_TOO_LONG:
       lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "grom.bin is longer than 2048 bytes");
       goto done;
-    }
-  } else if (not_regular) {
-    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "grom.bin is not a regular file");
-    goto done;
-  } else {
-    memset(grom, 0, IVS_LIBRETRO_GROM_BYTES);
-    grom_len = IVS_LIBRETRO_GROM_BYTES;
-    lr_log(IVS_RETRO_LOG_WARN, "grom.bin absent",
-           "substituted a 2048-byte zero GROM made in memory, exactly as the zero-grom scenario role does");
   }
 
   memset(&rep, 0, sizeof rep);
@@ -1023,7 +1077,14 @@ refuse:
   libretro.consumed = 0u;
   libretro.rp_ready = 0;
   (void)lr_read_info();
-  lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the core refused one of the three images");
+  /* The core's OWN number, never a name this adapter invents (T-32-03): the frontend resolves the number
+   * through data/expected/api-reasons.ids, and a reason this adapter cannot produce is never printed. */
+  {
+    char detail[96];
+    (void)snprintf(detail, sizeof detail, "the core refused one of the three images (IVS_REASON_%u)",
+                   (unsigned)rep.reason);
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", detail);
+  }
   goto done;
 
 refuse_powered:

@@ -1,0 +1,35 @@
+# The conforming core's named refusal matrix (plan 32-01, FE-02, W25, W19, W23, T-32-02): one row per LIMB of the
+# content envelope, four columns
+#   <class> <limb> <expected-calls> <expected-text>
+# <class> is one of FE-02's six (absent, non-regular, read-error, truncated, oversized, wrong-signature); <limb>
+# names the sub-case, because a class may have more than one and `open error` is a SECOND LIMB of the read-error
+# case and not a seventh class (32-CONTEXT.md's decision). <expected-calls> is the number of `fopen`/`fread`/
+# `fclose`/`stat` calls the case's OWN PLANTED PATH must draw. <expected-text> is the exact refusal text the
+# module must name on its log channel, and it runs to the end of the line: it is the rest of the row, never one
+# field, because a refusal is a sentence.
+#
+# THE COUNT IS CALLS ON THE PLANTED PATH, NEVER A TOTAL. `tests/ivs_libretro_refusals.c` prints both figures
+# (`intercepted` and `total`) and only `intercepted` is compared here. A whole-run total would move the day the
+# firmware read changed; a per-path count is a property of one case's own control flow. Recomputed from the
+# adapter's own reader (host/libretro/ivs_libretro.c), the per-path counts are:
+#   ABSENT / NOT_REGULAR   stat once and return before `fopen`                    -> 1
+#   OPEN                   stat once, `fopen` once, no `fread`                    -> 2
+#   IO                     stat, `fopen`, `fread`, `fclose`                       -> 4
+#   OK (truncated, oversized, wrong-signature)  stat, `fopen`, `fread`, `fclose`  -> 4
+# so the column's own sum is 1 + 1 + 2 + 4 + 4 + 4 + 4 = 20 once all seven limbs are present.
+#
+# TWO REASONS ARE DELIBERATELY UNREACHABLE THROUGH THIS ADAPTER AND NO ROW NAMES THEM: IVS_REASON_TOO_LARGE (2)
+# and IVS_REASON_IMAGE_LONG (22). The adapter's cartridge cap equals IVS_IVSC_MAX_BYTES and its exec cap is
+# 8192 + 1, so `lr_read_file`'s too-long arm fires before the core ever sees an over-length image. The oversized
+# limb therefore expects the ADAPTER's own string, and the core's over-length arms stay pinned by the core's own
+# api-reasons and faults evidence. An expectation naming an unreachable reason is a case that can never fire.
+#
+# The two core-refusal limbs (`truncated`, `wrong-signature`) print `reason=IVS_REASON_<n>` and the CASE resolves
+# the number through data/expected/api-reasons.ids; this file names no number, because a second copy of a reason
+# number is a number that can disagree with the reason table.
+#
+# Plan 32-01 Task 1 lands ONE row: the whole slice (typed reader, interposing TU, matrix binary, this pin row,
+# the case, the judge limb and the phase token) is provable before the rest is built. The other six rows land in
+# Task 2, and `named=6/6 limbs=7` is printed from THIS file's own class and row counts, so a pin that lost a row
+# or a class fails instead of shrinking quietly.
+absent absent 1 the content path could not be read
