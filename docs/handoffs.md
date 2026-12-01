@@ -204,7 +204,13 @@ cmake --build --preset release --target ivs_retro_libretro
 ```
 
 The target's output name is `ivs_retro_libretro` and its prefix is empty, so the artefact is the module that target writes in the preset's own build tree: `build/release/host/ivs_retro_libretro.dylib` on this host, `build/release/host/ivs_retro_libretro.so` on Linux.
-The metadata file is `build/release/host/ivs_retro_libretro.info`, whose stem equals that output name, so a frontend matches the two by the stem: the pair goes into the frontend's own core directory together and is never split.
+The metadata file is **tracked, not built**: it is `host/libretro/ivs_retro_libretro.info` in the source
+tree, and a person copies it beside the module before pointing a frontend at the pair. Its stem equals the
+module's output name, so a frontend matches the two by the stem: the pair goes into the frontend's own core
+directory together and is never split. (No build rule writes a copy into `build/`, and that is deliberate —
+`I16` keeps the module and the `.info` non-members, so there is no install rule and no release asset for
+either. The gate's `libretro-info keys=<n>/<n> unknown=0` case parses the **tracked** file, which is the
+file this procedure tells a person to copy.)
 The two file names the module asks a frontend's system directory for are `exec.bin` and `grom.bin`.
 They are file names, not images: the project states nothing about either, names no digest of either, and ships neither.
 
