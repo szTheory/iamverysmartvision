@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.8.0
-milestone_name: The Real Executive
-status: Awaiting next milestone
-stopped_at: v0.8.0 complete and archived
-last_updated: "2026-12-02T10:40:54.969Z"
+milestone: v0.9.0
+milestone_name: The Playability Feedback Loop
+status: planning
+last_updated: "2026-12-02T19:30:23.996Z"
 last_activity: 2026-12-02
-last_activity_desc: Milestone v0.8.0 completed and archived
-state_head: 49301e7634eff2d4f0485226fe7cda917908f815
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 5
-  completed_plans: 5
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -1343,8 +1340,7 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 
 ## Current Position
 
-
-Phase: Milestone v0.8.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-02 — Milestone v0.8.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-02 — Milestone v0.9.0 started
