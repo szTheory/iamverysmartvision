@@ -1,9 +1,9 @@
 ---
 phase: 35
 slug: the-operator-s-cartridge
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: complete
+nyquist_compliant: true
+wave_0_complete: true
 ---
 
 # Phase 35 validation
