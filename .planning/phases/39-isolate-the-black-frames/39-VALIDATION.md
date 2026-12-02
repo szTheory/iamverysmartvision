@@ -36,6 +36,10 @@ created: "2026-12-02"
 | 39-01-02 | 39-01 | 1 | PLAY-01 same-judge failure controls | T-39-01, T-39-02 | Detect missing, empty and truncated raw slots, blank active frame, display flag, frozen progress, missing and altered callback, invalid pitch | Negative controls | `sh "${IVS_PHASE39_TMP:?}/probe.sh" controls` | Created in task scratch | Pending |
 | 39-01-03 | 39-01 | 1 | PLAY-01 bounded outcome and conditional W29 | T-39-02, T-39-03 | Recheck live evidence, narrow attribution and protect invariants. Require intended vector results and ancestry for a CPU fix | Outcome verification | `sh "${IVS_PHASE39_TMP:?}/probe.sh" verify-result` | Created in task scratch | Pending |
 
+For planning validation, `observe` is `[UNVALIDATABLE: Task 39-01-01 creates probe.sh]`, `controls` is `[UNVALIDATABLE: Task 39-01-02 adds that mode]`, and `verify-result` is `[UNVALIDATABLE: Task 39-01-03 adds that mode]`. All three commands run during execution.
+
+The runner captures raw slots and guest checkpoints together. The equivalent adapter run supplies callbacks. Both counts must equal 13 before comparing by ordinal, and any disagreement remains unlocalized until isolated. A rights-cleared same-occurrence callback and frontend result would distinguish a later presentation symptom.
+
 Conditional commands inside the last task use the existing suite. Build with `cmake --build "$IVS_PHASE39_TMP/build" --target ivs_tests_cpu_vectors`, require one named listing from `"$IVS_PHASE39_TMP/build/tests/ivs_tests_cpu_vectors" --list --only "$vector_id"`, and check `"$IVS_PHASE39_TMP/build/tests/ivs_tests_cpu_vectors" --only "$vector_id"` before and after the fix. Record `git merge-base --is-ancestor "$red" "$fix"` and the bare scratch ancestry control. The non-reproduction branch retains zero product diffs and reports unrun suites explicitly.
 
 ## Wave 0 Requirements
