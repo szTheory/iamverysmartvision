@@ -1357,7 +1357,8 @@ rec_refuse() {
 : > "$tmp/why"
 ok=1
 # Record.
-run_one "$tmp" rec-record "$ivs_run" --content-dir "$content" --record-input "$tmp/rec/pass.ivsl" "$scen/demo-lamp-tone-pass.ivss"
+run_one "$tmp" rec-record "$ivs_run" --content-dir "$content" --record-input "$tmp/rec/pass.ivsl" \
+  --video-raw "$tmp/rec/pass.vraw" --frame-ppm "$tmp/rec/pass.ppm" "$scen/demo-lamp-tone-pass.ivss"
 judge rec-record 0 pass - "" || ok=0
 rec_log="$tmp/rec/pass.ivsl"
 [ "$(wc -c < "$rec_log" | tr -d ' ')" -eq 319 ] || { ok=0; why record-log "the log is $(wc -c < "$rec_log" | tr -d ' ') bytes, expected 319"; }
@@ -1863,6 +1864,61 @@ psz=$(wc -c < "$opo/v.ppm" 2> /dev/null | tr -d ' ')
   || { ok=0; why operator-video "the ppm header is not P6, 159 96, 255"; }
 [ "$(mode_of "$opo/v.ppm")" = "-rw-------" ] || { ok=0; why operator-video "--frame-ppm mode '$(mode_of "$opo/v.ppm")', expected -rw-------"; }
 result runner-process.operator.video-raw
+
+# BOOT-04: use the existing Lamp Tone and unstrobed runs. Both PPMs must be complete before the colour test.
+picture_colours() {
+  [ -f "$1" ] && [ "$(wc -c < "$1" | tr -d ' ')" = 45806 ] &&
+    [ "$(od -An -tx1 -N14 "$1" | tr -d ' \n')" = 50360a3135392039360a3235350a ] || {
+    printf '%s\n' ppm-shape
+    return 2
+  }
+  _picture_colours=$(od -An -v -tu1 -j14 "$1" | awk '
+    {
+      for (i = 1; i <= NF; i++) {
+        byte++
+        if (byte % 3 == 1) red = $i
+        if (byte % 3 == 2) green = $i
+        if (byte % 3 == 0) seen[red SUBSEP green SUBSEP $i] = 1
+      }
+    }
+    END {
+      if (byte != 45792) exit 2
+      for (rgb in seen) count++
+      print count
+    }') || return 2
+  if [ "$_picture_colours" = 1 ]; then
+    printf '%s\n' one-colour
+    return 1
+  fi
+  printf '%s\n' "$_picture_colours"
+}
+
+: > "$tmp/why"
+ok=1
+judge rec-record 0 pass - "" || ok=0
+_picture_raw="$tmp/rec/pass.vraw"
+_picture_bytes=$(wc -c < "$_picture_raw" | tr -d ' ')
+[ "$_picture_bytes" = 198848 ] && [ "$_picture_bytes" = "$(op_value rec-record output.video.bytes)" ] &&
+  [ "$(op_value rec-record output.video.frames)" = 13 ] && [ "$(op_value rec-record video.chain.check)" = pass ] || {
+  ok=0; why picture-liveness "Lamp Tone did not produce 13 whole, checked slots"
+}
+# Last header: frame 12, 159 by 96, with the display-enabled flag set.
+[ "$(od -An -tx1 -j183560 -N20 "$_picture_raw" | tr -d ' \n')" = 000000000000000c0000009f0000006000000001 ] || {
+  ok=0; why picture-last-slot "Lamp Tone did not export the expected last frame"
+}
+if _picture_count=$(picture_colours "$tmp/rec/pass.ppm"); then
+  printf '# frame=12 distinct-colours=%s\n' "$_picture_count" >> "$tmp/results"
+else
+  ok=0; why picture-colours "Lamp Tone: $_picture_count"
+fi
+_picture_blank_rc=0
+_picture_blank=$(picture_colours "$opo/v.ppm") || _picture_blank_rc=$?
+if [ "$_picture_blank_rc" = 1 ] && [ "$_picture_blank" = one-colour ]; then
+  printf '# picture-blank-stand-in=one-colour\n' >> "$tmp/results"
+else
+  ok=0; why picture-colours "unstrobed frame: expected one-colour refusal, got $_picture_blank_rc $_picture_blank"
+fi
+result runner-process.judge.picture-nonblank
 # A scenario that delivers no frame (tick 3000) leaves an empty file, still mode 0600, and nothing else is created.
 : > "$tmp/why"
 ok=1
