@@ -44,7 +44,7 @@ The exported include directory is `${_IMPORT_PREFIX}/include`, computed from whe
 ```
 cmake_minimum_required(VERSION 3.25)
 project(my_host LANGUAGES C)
-find_package(ivs 0.2 CONFIG REQUIRED)
+find_package(ivs 0.6 CONFIG REQUIRED)
 add_executable(my_host main.c)
 target_link_libraries(my_host PRIVATE ivs::core)
 ```
@@ -76,11 +76,11 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.5.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.6.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
-The config version file uses `SameMinorVersion`: `find_package(ivs 0.2)` accepts any 0.2.x and refuses 0.1, 0.3 and 1.
+The config version file uses `SameMinorVersion`: `find_package(ivs 0.6)` accepts any 0.6.x and refuses 0.5, 0.7 and 1.
 Before 1.0 a minor step may change the API; struct sizes and the append-only status and reason numbers let additions land without a break.
 
 Three values must agree, and the consumer prints all three on its `version` line:
@@ -175,3 +175,36 @@ rule, or that it is never an archive member. That is recorded as debt at the v0.
 here: a documentation page for the limb is a capability, and the closing phase's out-of-scope list refuses new
 capabilities. What is true today is stated in `.planning/ops/RELEASE-OPS.md` section (i.4) with the check that
 holds each clause.
+
+## Appended amendment A-26-01 (the v0.6.0 release, 2026-12-01): the version figure, and why it is `0.6.0`
+
+**What moved.** `IVS_API_VERSION_MINOR` moves from `5u` to `6u`, so the software version is `0.6.0` and the
+`## Version rule` section's figure says so. The rule did not move: the macros are still the one place the
+software version is written, and the root `CMakeLists.txt` still derives the project and the package
+version from them.
+
+**Why `0.6.0` and not `0.7.0`, which is the milestone that shipped it.** D-30 says the GSD milestone
+label and the software version are two numbers and are never conflated, and this is the first release where
+the two would have been easy to conflate: two milestones (v0.6.0 "Every Unknown Measured" and v0.7.0, the frontend one)
+accumulated behind a published `0.5.0` and neither was released on its own.
+The last **published** version is `0.5.0`, so the next one is `0.6.0`; naming it `0.7.0` would make the
+software series a function of the planning label, which is exactly what D-30 forbids, and it would leave a
+permanent hole where a `0.6.0` artifact should be. **A consumer upgrading from `0.5.0` gets `0.6.0`, and
+that release carries both milestones.** `0.6.0` is not the milestone v0.6.0 and nothing in this project
+should read it that way.
+
+**What the bump touches, measured — six files, not the three A-24-04 named.** A-24-04 said three; that was
+true of the 0.5.0 bump and it is not true of this one, because two more readers of the version now exist
+and both refuse a skew by name. Measured set, each moved in the same commit:
+`core/include/ivs/ivs.h` (the macro); `tests/machine/machine_create.c:800` (the assertion that pins it,
+which otherwise turns the `machine` suite red); `data/expected/pkg-consumer.golden` (the consumer's own
+`version package=0.6.0 header=0.6.0 api=0x000600 library=0x000600 tie=yes` line, compared byte for byte by
+the `pkg-install` step); `host/libretro/ivs_retro_libretro.info:55` (`display_version`, whose pin is the
+metavariable `@version` and which the `libretro.info` case compares across three readers - the header the
+build reads, this tracked file and the built module, failing with `libretro-info-version: display_version
+(printed 0.5.0, the built artifact answers 0.6.0)`); `tests/installed-consumer/CMakeLists.txt:14`
+(`find_package(ivs 0.6)`, because the version file is `SameMinorVersion` and refuses 0.6.0 to a 0.5
+request - the same class of failure the v0.5.0 close recorded); and this page's own figure. `CMakeLists.txt`
+is untouched because it derives the version rather than stating it, and the `0.2` illustrations at `:47`
+and `:83` - stale since the 0.3.0 bump and carried as debt - are corrected here because this bump touched
+the page that owns them.
