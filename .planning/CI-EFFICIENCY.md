@@ -2597,3 +2597,18 @@ alarm:** a run whose `total_s` exceeds **300 s** gets a single look at what chan
 
 **What is gone:** the budget, the ceiling, the allowance, the checkpoint vocabulary, the lever order, the
 per-phase cost line and every owner decision about re-pricing. No future phase or close prints a cost line.
+
+## 2026-12-02 — The Real Executive release
+
+- Artifact PR gate [run 46860722638](https://github.com/szTheory/iamverysmartvision/actions/runs/46860722638) completed in 176 seconds. The gate measured 161 seconds and the leading grouped steps were c-faults 65s, c-tests 65s, c-build 36s, controls 35s.
+- Artifact main push [run 46861452359](https://github.com/szTheory/iamverysmartvision/actions/runs/46861452359) completed in 170 seconds. The gate measured 157 seconds and the leading grouped steps were c-faults 66s, c-tests 66s, c-build 37s, controls 30s.
+- Release tag job [run 46862121890](https://github.com/szTheory/iamverysmartvision/actions/runs/46862121890) completed in 185 seconds. The gate measured 163 seconds and the leading grouped steps were c-faults 65s, c-tests 65s, c-build 36s, controls 36s.
+
+The picture judge piggybacks on an existing runner invocation. The
+controls and fault cases keep their existing coverage and overlap.
+The three runs give no signal for a change to hosted scheduling.
+The history comparison checked 162 commits from the old baseline.
+The saved baseline now points to the verified artifact commit, so the
+next incremental pass starts there. The final records PR and its own
+main push are carried at the next boundary under the standing
+self-recording convention.

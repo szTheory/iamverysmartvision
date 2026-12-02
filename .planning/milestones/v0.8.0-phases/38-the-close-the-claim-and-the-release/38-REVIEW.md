@@ -5,10 +5,10 @@ depth: standard
 files_reviewed: 12
 files_reviewed_list:
   - .planning/ops/SMOKE-2026-12-02-retroarch.md
-  - .planning/phases/34-the-control-transfer/34-VERIFICATION.md
-  - .planning/phases/38-the-close-the-claim-and-the-release/38-01-PLAN.md
-  - .planning/phases/38-the-close-the-claim-and-the-release/38-CONTEXT.md
-  - .planning/phases/38-the-close-the-claim-and-the-release/38-DISCUSSION-LOG.md
+  - .planning/milestones/v0.8.0-phases/34-the-control-transfer/34-VERIFICATION.md
+  - .planning/milestones/v0.8.0-phases/38-the-close-the-claim-and-the-release/38-01-PLAN.md
+  - .planning/milestones/v0.8.0-phases/38-the-close-the-claim-and-the-release/38-CONTEXT.md
+  - .planning/milestones/v0.8.0-phases/38-the-close-the-claim-and-the-release/38-DISCUSSION-LOG.md
   - CHANGELOG.md
   - core/include/ivs/ivs.h
   - data/expected/pkg-consumer.golden
