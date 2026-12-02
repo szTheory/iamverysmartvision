@@ -117,9 +117,9 @@ milestone starts from: `.planning/ops/SMOKE-2026-12-02-retroarch.md`.
 | **38** | The Close, the Claim and the Release | at most one `provisional` claim with its condition, the rights record, the archive, one release line | **D-85**, **C10**, `MILESTONE-RITUAL.md` §7 |
 
 **What this milestone explicitly does not do:** claim playability, measure input or audio, add a gate step, ship
-anything, or commit a byte of the operator's images. **The cost line:** stated budget **3.0 hosted cpu-s**
-against a 5.6 ceiling the series has already breached at 10.62-10.70; the close prints the measured line and
-hands the owner the reprice decision (`D-58`).
+anything, or commit a byte of the operator's images. **Cost:** no budget and no checkpoint words (`D-86`
+retired them on the owner's instruction); hosted runs keep one row each in `.planning/ci-runs.tsv` and a run
+over 300 s gets one look.
 
 ### Mid — the next two or three milestones `[REC]` (re-triaged 2026-12-02, at the v0.8.0 opening)
 

@@ -54,7 +54,7 @@ own measurements).
 | **technical / architecture** | the fault is one control transfer in the CPU's execution of the EXEC, already localized to `$1F78-$1F7C` with the registers on record. It is bounded, it needs no new mechanism, and it is exactly the kind of defect a vector test exists for | **chosen** — this is what makes the milestone small enough to be honest about |
 | **QA / evidence** | the fix is provable **without** the owner's images: a `cp1610` vector for the sequence, plus a committed synthetic program that reproduces the boot contract. The operator run is a handoff row whose precondition is a printed figure (W27) | **chosen** — the milestone is gate-able |
 | **rights / security / devops** | the images stay in the ignored `refs/` tree; no byte, no digest and no path of them enters a tracked file. A raw-cartridge reader (if taken) needs its own rights row before it exists (W12.1) | **constrains** the phase shape |
-| **cost** | the 5.6 hosted cpu-s ceiling was breached at v0.7.0 (10.62-10.70, ≈190 %). A new milestone cannot pretend otherwise: it states a budget, prints its own line, and hands the owner the reprice decision it already owes | **constrains** the phase count and forbids new gate steps |
+| **cost** | the hosted CI figures are recorded automatically and cost nothing to keep, but the *budget/ceiling/checkpoint-word* apparatus built on top of them has been over its line for three milestones and produced no decision the owner wanted. **The owner retired it on 2026-12-02 (D-86).** | **constrains** nothing; the only surviving rule is that a run which gets slow gets one look |
 
 **Recommendation, auto-selected: v0.8.0 "The Real Executive".** Named for what is missing — the Executive ROM
 is the thing the machine has never actually run.
@@ -150,7 +150,7 @@ not evidence.
 - **W31** — a boot is measured by **state** (the display-enable bit is set), never by the absence of a fault.
   This core reports `fault_reason none` while executing `FFFF` for ever, and the smoke record proves it.
 - **I18** — no new gate step, fault, golden or control without a named retirement.
-- **C10** — the milestone's stated cost budget, and the `reprice`/`over` line it must print.
+- **C10** — **retired 2026-12-02 (D-86).** There is no per-milestone cost budget, no checkpoint word and no per-phase cost line. `tools/ci-record.sh` keeps appending a row per hosted run because it is free and it is the only record of how long the gate takes; a run whose `total_s` exceeds 300 s gets one review, and that is the whole rule.
 - **R19** — an operator-supplied format reader gets its rights row first, is build-only, and is never an
   archive member.
 
@@ -170,22 +170,27 @@ The close follows `MILESTONE-RITUAL.md` §7 unchanged, including the clean-state
 
 ---
 
-## 5. Cost arithmetic, stated before the work
+## 5. Cost: measured, not budgeted (D-86, owner decision 2026-12-02)
 
-The v0.7.0 close measured **10.62-10.70 hosted cpu-s against the 5.6 hard ceiling** (≈190 %, room ≈ −5.0),
-with checkpoint word `reprice` and **no lever taken**. That breach is the milestone's starting condition, not
-its fault, and this milestone does not get to ignore it.
+**The owner retired this apparatus, and the reason is worth keeping in the record:** it was ceremony. The
+number is hosted CI CPU-seconds — how much compute GitHub burns running this project's gate for a milestone.
+It is not the owner's machine and it was never a decision they wanted to make. For three milestones the records
+carried a `5.6 hard ceiling`, a `21 hosted cpu-s allowance`, three checkpoint words and a standing
+`reprice` decision, and the only effect was a paragraph in every close that changed nothing.
 
-- **Stated budget: 3.0 hosted cpu-s** for five phases, of which Phase 35 is droppable, on the reasoning that
-  four of the five phases are CPU-vector and runner work with no new build surface.
-- **The line this milestone must print at its close:** either `cost: 3.0/5.6 within` (if the series is
-  repriced to something at or above the cumulative total) or `cost: over` with the arithmetic. It may not
-  print a number it did not measure.
-- **The one owner decision this milestone hands over** is the same one v0.7.0 handed over and no phase can
-  make: **reprice the 5.6 ceiling (`D-58`), or record the series as over.** The milestone's close prints the
-  line; it does not decide it.
+**What survives, and why:** `tools/ci-record.sh` keeps appending one row per hosted run to
+`.planning/ci-runs.tsv`, because the row is free, it is written by a tool rather than by an agent, and it is
+the only record of how long the gate takes and whether it is getting slower. **One alarm:** a run whose
+`total_s` exceeds **300 s** gets a single look at what changed. That is the whole cost rule.
 
----
+**What is gone:** the ceiling, the allowance, the checkpoint words (`discharged-within-allowance` /
+`reprice` / `lever-required`), the pre-committed lever order, the per-phase cost line, and any owner decision
+about re-pricing. No phase prints a cost line. No close prints one. `D-58`'s ceiling is retired by `D-86`, and
+the historical entries that cite it stay exactly as written, because archives are append-only.
+
+**What this does not license:** unbounded gate growth. `steps=38`, `faults=238`, `goldens=29`, `controls=420`
+stay stated invariants for their own reasons (I18: a new mechanism has to retire one), and the gate's wall time
+is still visible in the rows if it ever regresses.
 
 ## 6. Risks, each with its mitigation
 
@@ -195,7 +200,7 @@ its fault, and this milestone does not get to ignore it.
 | **the boot needs many causes, not one** | Phase 36 is explicitly a *loop*: each cause becomes a named test or a recorded gap. The phase exits on one state figure, not on "it looks right" |
 | **a picture needs the GROM's gated window, which has never been exercised** | the spike established that `$3000-$37FF` is `gate=gmem` and reads undriven while the display is off. Phase 36's display-enable figure is the precondition for the GROM window; if the picture needs more, it is a named cause in Phase 37 |
 | **the operator images make the milestone unrepeatable for a stranger** | D-83 and W30: the gate's oracle is committed and synthetic; a stranger can run the whole gate and every phase exit except the two operator figures, and those two are printed as figures, not as prose |
-| **the cost line is already breached** | §5: a stated budget, a printed line, and the owner's one decision carried rather than re-asked |
+| ~~the cost line is already breached~~ | retired: §5, D-86. There is no cost line to breach |
 | **scope creep into "make it playable"** | D-81 and D-85: the milestone's words are "boots and draws", the claim is one `provisional` row with its condition, and every host-layer feature is on the refusal list |
 
 ---
