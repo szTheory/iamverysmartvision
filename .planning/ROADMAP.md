@@ -351,6 +351,10 @@ check `v0.7.0-INTEGRATION.md` and its close `v0.7.0-MILESTONE-CLOSE.md`.
 
 **Goal**: Isolate the cause of the Executive's failed transfer to the cartridge and verify the corrected CPU path with synthetic code.
 **Requirements**: BOOT-01
+**Plans**: 1 plan
+
+- [ ] 34-01-PLAN.md — Verify the isolated call and the synthetic RAM transfer
+
 **Success Criteria**:
 1. The isolated jump agrees with the primary instruction encoding. If the measured defect is outside the jump, record the event and the earlier producer under D-82 and A18.
 2. Any production fix in this phase has an isolated regression committed before the fix.
@@ -625,7 +629,7 @@ above are unchanged.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 34. The Control Transfer | 0/0 | Pending | — |
+| 34. The Control Transfer | 0/1 | Planned | — |
 | 35. The Operator's Cartridge | 0/0 | Pending | — |
 | 36. The Boot Contract | 0/0 | Pending | — |
 | 37. The Picture | 0/0 | Pending | — |
