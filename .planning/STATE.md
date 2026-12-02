@@ -1,14 +1,14 @@
 ---
 gsd_state_version: "1.0"
-milestone: null
-milestone_name: none — v0.7.0 closed 2026-12-01
+milestone: v0.8.0
+milestone_name: The Real Executive (Phases 34 to 38) — scoped 2026-12-02
 current_phase: null
-current_phase_name: none — v0.7.0 is closed and archived
-status: milestone-closed
-stopped_at: v0.7.0 closed and archived 2026-12-01 (audit `tech_debt`, nine rows, none blocking); the next milestone awaits the v0.8.0 re-triage
+current_phase_name: none yet — the roadmapper assigns the phase shape
+status: milestone-scoped
+stopped_at: v0.8.0 scoped 2026-12-02 by the standing ritual; the upstream set is frozen and `/gsd-autonomous` runs the milestone
 last_updated: "2026-12-01T22:50:10.516Z"
 last_activity: 2026-12-01
-last_activity_desc: v0.7.0 closed and archived; the next milestone awaits the v0.8.0 re-triage
+last_activity_desc: v0.8.0 "The Real Executive" scoped and frozen — a commercial cartridge must boot and draw, proved by a red vector first
 state_head: fa4098dea011ea233470941131870740dd548d06
 progress:
   total_phases: 4
@@ -34,39 +34,50 @@ same line (W14′); every artifact is evidence tier `none`.
 
 ## Current Position
 
-**No open milestone.** v0.7.0 "Playable through Frontends" is closed and archived 2026-12-01: four phases
-(30-33), nine plans, twenty-four tasks, **nothing dropped**; audit `tech_debt` with nine rows and none
-blocking; integration `integrated` after its one blocker was fixed; every phase verified `passed`
-(31: 14/14, 32: 21/21, 33: 10/10) and every `VALIDATION.md` `COMPLIANT`.
+**v0.8.0 "The Real Executive" — scoped 2026-12-02, not yet planned.** The upstream set is frozen in
+`.planning/MILESTONE-CONTEXT.md`; the guardrails are `.planning/ops/GUARDRAILS-v0.8.md`; the requirements are
+`BOOT-01` to `BOOT-05` in `.planning/REQUIREMENTS.md`.
 
-**The closing tree:** `steps=38/38 controls=420/420 faults=238/238 goldens=29 prefix-files=11
-binaries-listed=0 claims=29 provisional=28 handoffs=10 gates=173 lines=505 tests-expected=5160
-tests-executed=5154 tests-missing=0 docs=69 rights=23 rights-cleared=3 rights-pinned=5/5 sources=18`,
-green under `sh`, `dash` **and** the Ubuntu 24.04 container (`gate-linux: exit 0`).
+**Why this milestone.** A real RetroArch loads this project's module, reads its A/V info, runs frames, renders
+the project's own content and writes a savestate — and **three commercial cartridges load, execute 2,000,020
+ticks with `cpu.fault_reason none`, and draw nothing**. The diagnostic spike localized it to one control
+transfer: the Executive ROM computes the cartridge entry `$5054` into `R3`, holds a return address `$1F7C` in
+`R5`, and transfers to **`$02D3`** — system RAM, and the value of the word at `$1F7B` in its own instruction
+stream. From there the CPU executes `FFFF` for ever, and the STIC's display-enable register `$0020` is never
+written, which is why the frame is black while frames still advance. Record:
+`.planning/ops/SMOKE-2026-12-02-retroarch.md`.
 
-**The exit lines:** `libretro-abi exported=25/25 extra=0 missing=0`, `libretro-imports allowed=15
-outside=0`, `libretro-abi-shape 61/61`, `libretro-input mapped=31/31 unmapped=0`;
-`libretro-refusals named=6/6 limbs=7 intercepted=20`, `libretro-cases=11/11 negative=2`,
-`libretro-info keys=17/17 unknown=0`, `libretro-state roundtrip=1 determinism=1 cross-build=refused`;
-`frontend-decision=second-adapter-deferred:D13`, `handoffs=10`.
+**The phase shape (frozen, D-81 to D-85):**
 
-**Archived:** `.planning/milestones/v0.7.0-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT,MILESTONE-CLOSE,INTEGRATION,CONTEXT}.md`
-and `v0.7.0-phases/`. **`MILESTONE-CONTEXT.md` is absent**, as it is between milestones.
+| # | Phase | Exits with | Droppable |
+|---|---|---|---|
+| 34 | The Control Transfer | a `cp1610` vector **committed red** on `$1F78-$1F7C`, green after the fix, plus the measured answer *decode or corruption* | no |
+| 35 | The Operator's Cartridge | a build-only reader for the operator's raw cartridge file, rights row first | **yes — C11** |
+| 36 | The Boot Contract | `stic.regs20-display=1` on the operator run, every cause named | no |
+| 37 | The Picture | `frame=<n> distinct-colours=<m>`, `m>1`, plus `H31-1` | no |
+| 38 | The Close, the Claim and the Release | at most one `provisional` claim, the rights record, the archive, one release line | no |
 
-**Published:** PR #51 merged as `b55b4853` after the `gate` check passed, so `origin/main` carries the
-milestone. Two hosted rows are recorded in `.planning/ci-runs.tsv` (`46769156010` pull_request, `46769885482`
-push) and the window is **131 rows**; both runs rebuilt from nothing because local `main` was 230 commits
-ahead, so their `cpu_s` 730/558 are a backlog artefact and not a gate regression
-(`.planning/CI-EFFICIENCY.md`'s close entry says so). **Release:** **`PUBLISHED v0.6.0 (prerelease)`** on
-`4525884d`, 2026-12-02T02:12:04Z — the software version is the next one after the last *published* `0.5.0`,
-not the milestone label (D-80), and the one release carries this milestone and v0.6.0. The close's
-`READY, NOT PUBLISHED: blocked by P8` was right about the tag and wrong about the version: P4 was the real
-blocker, because the five files that carry the version still read `0.5.0`. See §Releases.
+**The starting tree**, recomputed at `a106feb6` and unmoved by the scoping documents:
 
-**What the owner owes:** one line on the cost ceiling (10.62-10.70 of the 5.6 hard ceiling, checkpoint word
-`reprice`, no lever taken — `D-58` makes re-pricing an owner act), and `H30-1` (a real frontend loading the
-module) from `docs/handoffs.md`. **Resume with** `/gsd-new-milestone`: the v0.8.0 re-triage runs the
-standing ritual in `.planning/ops/MILESTONE-RITUAL.md`.
+```
+gate: PASS steps=38/38 controls=420/420 gates=173 lines=505 goldens=29 faults=238/238
+      controls=420/420 prefix-files=11 binaries-listed=0 claims=29 provisional=28
+      handoffs=10 rights=23 rights-cleared=3 rights-pinned=5/5 sources=18
+      tests-expected=5160 tests-executed=5154 tests-missing=0 docs=69 ci-runs=138
+```
+
+**Cost.** Stated budget **3.0 hosted cpu-s** against a 5.6 ceiling the series has already breached at
+10.62-10.70 (v0.7.0's close, checkpoint word `reprice`, no lever taken). The close prints the measured line.
+
+**What the owner owes, and it is one line:** reprice the 5.6 ceiling (`D-58`) or record the series as over. No
+phase can decide it and no milestone may silently ignore it.
+
+**What it inherits and must not re-ask:** the v0.7.0 audit's nine debt rows with their owners; `H30-1` (a real
+frontend loading the module — now *performed* by the smoke test, with the row left to the owner); the
+`[ASSUMED]` `.info` key spellings; and the lesson *a figure that must not move needs its non-movement asserted,
+not assumed* — made a rule as `W32`.
+
+**Resume with** `/gsd-autonomous`: the ritual's step 6 hands the owner one command, and this is it.
 
 ### Phase-boundary cost checkpoints (`GUARDRAILS-v0.6` §6, formerly `GUARDRAILS-v0.5` §2)
 
