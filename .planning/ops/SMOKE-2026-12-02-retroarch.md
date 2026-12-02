@@ -75,3 +75,61 @@ path at all, and it is one observation, not a diagnosis.
 module is rebuilt by `cmake --build build/release --target ivs_retro_libretro` and copied in by hand; the
 container is made by `./mkivsc.py "<cart>.int" 5000 content/<name>.ivsc`. RetroArch's command interface is
 **UDP** on 55355 - a TCP probe connects to nothing, which is what cost this run its first hour.
+
+## The diagnostic spike: where the real EXEC stops
+
+Run after the smoke test, with a throwaway program that links the release static core and samples
+`ivs_machine_cpu_state`, `ivs_machine_stic_state` and `ivs_machine_peek` between `ivs_machine_run` calls
+(source kept out of the tree; `refs/ra/diag/`). It answers the question the smoke test raised and stops there:
+**it localizes the fault, it does not explain it.**
+
+**What the machine does.** With the operator's `exec.bin`, `grom.bin` and an Astrosmash `.ivsc`:
+
+| ticks | PC | what it means |
+|---|---|---|
+| 0 - 142,752 | `$1000`-`$1F79` | the EXEC boots and runs its own code; the words it executes are the EXEC's own |
+| ~142,972 | **`$02D3`** | **system RAM** (`$0200-$035F`), not code |
+| ~142,996 | `$05A8` | undriven (`$0360-$0FFF`), reads `FFFF` |
+| ~143,028 and for ever after | `$FA55` | the cart window `$4000-$FFFF`, but outside the one installed segment, so it reads `FFFF` |
+
+From `$143,028` the CPU bounces between `$05A8` and `$FA55`, executing `FFFF` as instructions, for the rest of
+the run. `cpu.run_state` stays `running` and `cpu.fault_reason` stays `none` throughout, which is why the
+runner reports a clean pass: **executing garbage is not a fault in this core.**
+
+**The state at the transfer.** Registers at `$142,972`, when the PC is already in RAM:
+
+```
+pc=02D3  sp=02FF  intr=0  r0=000A r1=0000 r2=0010 r3=5054 r4=02E8 r5=1F7C
+```
+
+`r3 = $5054` is the cartridge's entry point, computed correctly. `r5 = $1F7C` is a return address in the EXEC.
+So the EXEC reached the last step of its boot - it knows where the cartridge starts - and then transferred
+control to **`$02D3` instead of `$5054`**.
+
+**The instruction stream at that point** (`exec.bin` at `$1F78`, read at the correct byte offset):
+
+```
+1F78: 0200 0004 0100 02D3
+```
+
+and `$02D3` is exactly the *value* of the word at `$1F7B`. The transfer therefore lands on a word of the EXEC's
+own instruction stream treated as an address, which is the signature of an **indirect jump through a register
+that holds a data word rather than a pointer** - or of a jump-family decode that builds its target from the
+wrong pair of decle bits. Which of the two is not established here.
+
+**Why the screen is black, mechanically.** `ivs_stic_state` reports `regs[0x20] = 0` for every sample of every
+run, while `frame_index` advances normally. `$0020` is the STIC's display-enable register
+(`data/stic/intv-2609-ntsc-family-p1.regmap.literal.txt:60`), and the EXEC never writes it, because it never
+gets past the transfer above. The STIC is producing frames with the display off, which is a black frame that is
+not an error. This also explains the silent audio: nothing the machine does reaches the PSG.
+
+**What this rules out.** Not the adapter, not the video conversion, not the `.ivsc` container (the cart's own
+first words read back correctly at `$5000`), not the EXEC image (all 4096 words compare equal to the file), not
+the GROM (installed; `digest.images` moves with it), and not the system directory. The failure is inside the
+CPU's execution of the EXEC's boot, at one control transfer.
+
+**The next step this hands over.** A CPU-level vector test for the exact sequence at `$1F78-$1F7C` with
+`R3 = $5054` and `R5 = $1F7C`: the core must transfer to `$5054`. If it transfers to `$02D3`, the bug is in the
+jump's decode or in the indirect form; if it transfers correctly in isolation, the register was corrupted
+earlier and the search moves back up the boot. Either way it is a test the project's existing `cp1610` vector
+machinery can hold, and it needs no rights-bearing byte in the tree.
