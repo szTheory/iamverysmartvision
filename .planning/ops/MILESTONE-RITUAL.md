@@ -91,6 +91,12 @@ switch, REQUIREMENTS.md with REQ-IDs, roadmap by `gsd-roadmapper`.
 
 Only after that is the milestone ready to execute.
 
+Before handing off, run the installed GSD CLI's `query init.manager` and
+`query roadmap.analyze`. Compare the active phase numbers and next phase
+with the frozen scope. Keep the active version heading, phase checklist
+and phase detail headings in the same roadmap section. A horizon table
+alone does not populate the autonomous queue.
+
 ## 6. Hand the owner one command
 
 When the milestone is fully scoped and committed, print the single command that

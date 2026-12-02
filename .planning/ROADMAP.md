@@ -339,10 +339,60 @@ success criteria, tier ceilings and costs, and its coverage table are frozen in
 `.planning/milestones/v0.7.0-REQUIREMENTS.md`, its audit `v0.7.0-MILESTONE-AUDIT.md`, its integration
 check `v0.7.0-INTEGRATION.md` and its close `v0.7.0-MILESTONE-CLOSE.md`.
 
-**The next milestone's phase blocks go here**, minted by `/gsd-new-milestone` after the standing ritual
-in `.planning/ops/MILESTONE-RITUAL.md` (roadmap refresh → inspect → fan-out → upstream scoping → freeze →
-one command). Nothing is carried forward from v0.7.0 except its lessons, which live in
-`.planning/RETROSPECTIVE.md` and the guardrail rows they became.
+## v0.8.0 — The Real Executive
+
+- [ ] Phase 34: The Control Transfer
+- [ ] Phase 35: The Operator's Cartridge
+- [ ] Phase 36: The Boot Contract
+- [ ] Phase 37: The Picture
+- [ ] Phase 38: The Close, the Claim and the Release
+
+### Phase 34: The Control Transfer
+
+**Goal**: Isolate the cause of the Executive's failed transfer to the cartridge and verify the corrected CPU path with synthetic code.
+**Requirements**: BOOT-01
+**Success Criteria**:
+1. The isolated jump agrees with the primary instruction encoding. If the measured defect is outside the jump, record the event and the earlier producer under D-82 and A18.
+2. Any production fix in this phase has an isolated regression committed before the fix.
+3. An original synthetic program reaches `boot-transfer target=5054` through a RAM instruction. Its unprepared counterpart misses the target.
+
+### Phase 35: The Operator's Cartridge
+
+**Goal**: Give the operator a build-only path from a raw cartridge to the existing core input.
+**Requirements**: BOOT-03
+**Depends on**: Phase 34
+**Success Criteria**:
+1. The rights row precedes the reader's implementation.
+2. The operator route accepts the supported raw format and test inputs use synthetic data.
+3. The release archive excludes the reader and the installed file count stays fixed.
+
+### Phase 36: The Boot Contract
+
+**Goal**: Measure the Executive reaching the display-enable write on the local operator route.
+**Requirements**: BOOT-02
+**Depends on**: Phase 35
+**Success Criteria**:
+1. The operator run reports `stic.regs20-display=1`.
+2. Every intervening cause has a named regression or a gap with an owner and reversal condition.
+
+### Phase 37: The Picture
+
+**Goal**: Measure a frame drawn by operator content and record the visual handoff.
+**Requirements**: BOOT-04
+**Depends on**: Phase 36
+**Success Criteria**:
+1. The runner reports a named frame and more than one distinct colour in its PPM.
+2. Handoff H31-1 records the printed precondition and `evidence: none`.
+
+### Phase 38: The Close, the Claim and the Release
+
+**Goal**: Reconcile the milestone evidence, record the rights disposition, and close with a release decision.
+**Requirements**: BOOT-05
+**Depends on**: Phase 37
+**Success Criteria**:
+1. Any new provisional claim meets D-85 and includes its condition.
+2. The rights record, milestone archive, and clean-state checks are complete.
+3. The close records one release decision under the existing publication gates.
 
 ## Coverage (v0.6.0)
 
@@ -570,3 +620,13 @@ answered the correct four. Every earlier milestone carries this heading (`### v0
 2026-11-27`, `### v0.6.0 — scoped 2026-11-28`), so this block restores the shape the reader expects.
 No phase, price, gate, requirement or checkbox moves, and the four `### Phase N:` detail sections
 above are unchanged.
+
+### v0.8.0 — active
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 34. The Control Transfer | 0/0 | Pending | — |
+| 35. The Operator's Cartridge | 0/0 | Pending | — |
+| 36. The Boot Contract | 0/0 | Pending | — |
+| 37. The Picture | 0/0 | Pending | — |
+| 38. The Close, the Claim and the Release | 0/0 | Pending | — |
