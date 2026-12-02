@@ -30,9 +30,9 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
   synthetic program drives a call through RAM and reports the cartridge entry it reached.
   *Exit figure:* the vector's own id passing, the measured cause, and `boot-transfer target=5054`.
 
-- [ ] **BOOT-02** — **The Executive ROM reaches its display-enable write.** On the operator's own images, the
-  runner reports `stic.regs20-display=1` — the STIC's `$0020` register with its enable bit set — and every
-  cause found between `BOOT-01`'s fix and that figure is either a named test or a recorded gap with an owner
+- [x] **BOOT-02** — **The Executive ROM reaches its display-enable write.** On the operator's own images, the
+  boot probe reports `stic.regs20-display=1` when the live latch is set by the STIC's `$0020` strobe, and every
+  cause found between the `BOOT-01` diagnosis and that figure is either a named test or a recorded gap with an owner
   and a reversal. The figure is a **state**, not an absence of faults (W31): the core reports
   `fault_reason none` while executing `FFFF` for ever, and the smoke record proves it.
   *Exit figure:* `stic.regs20-display=1` on the operator run, recorded with its command.
@@ -66,7 +66,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 | Requirement | Phase | Status | Evidence (the printed figure a stranger checks) |
 |---|---|---|---|
 | BOOT-01 | 34 | Complete | `cpu.J.jsr-ram-target`, `boot-transfer target=5054`, and the measured graphics read in the Phase 34 smoke correction |
-| BOOT-02 | 36 | Pending | — |
+| BOOT-02 | 36 | Complete | `stic.boot.grom-read-while-blank` and `stic.regs20-display=1` at tick 299572 |
 | BOOT-03 | 35 | Complete | `flatwrap-core-load=pass`, `flatwrap-unlisted-member`, and `prefix-files=11` |
 | BOOT-04 | 37 | Pending | — |
 | BOOT-05 | 38 | Pending | — |

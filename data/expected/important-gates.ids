@@ -1253,3 +1253,4 @@ claims control claims-handoff-id-missing FE-03
 cpu-opcode-expectations fault JSR_RETURN_ADDR BOOT-01
 runner-process mutant runner-process.judge.boot-transfer-missed BOOT-01
 cart-role mutant runner-process.judge.flatwrap-roundtrip BOOT-03
+stic-windows fault STIC_WINDOW_OFF_BY_ONE BOOT-02

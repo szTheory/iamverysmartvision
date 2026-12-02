@@ -305,10 +305,10 @@
       ],
       "tests": [
         "stic.window.",
-        "stic.boot.grom-read-while-blank"
+        "stic.boot."
       ],
       "conflict": "C94",
-      "note": "D-88 selects this boot policy. Resolver: an owner power-on access probe (D10-VID-09). Trigger: a STIC register description or a capture of gated accesses while blank."
+      "note": "D-88 selects this boot policy. resolver: an owner power-on access probe (D10-VID-09). trigger: a STIC register description or a capture of gated accesses while blank."
     },
     {
       "id": "STIC-R21",
