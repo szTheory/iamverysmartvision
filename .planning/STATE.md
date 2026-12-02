@@ -6,11 +6,11 @@ current_phase: 40
 current_phase_name: Play One Objective
 current_plan: Not started
 status: planning
-stopped_at: Phase 39 complete, ready to plan Phase 40
-last_updated: "2026-12-02T23:14:31.501Z"
+stopped_at: Phase 40 context gathered
+last_updated: "2026-12-02T23:27:06.109Z"
 last_activity: 2026-12-02
 last_activity_desc: Phase 39 complete, transitioned to Phase 40
-state_head: 3ebf027be22ad81185b2ec6121fdbffda6a9bc43
+state_head: 2eba2082e9e21df75a9a0734fe2d94a2e058a651
 progress:
   total_phases: 3
   completed_phases: 1
@@ -1195,9 +1195,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-02T22:20:00.585Z
-Stopped at: Phase 39 complete, ready to plan Phase 40
-Resume file: None
+Last session: 2026-12-02T23:27:06.070Z
+Stopped at: Phase 40 context gathered
+Resume file: .planning/phases/40-play-one-objective/40-CONTEXT.md
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
