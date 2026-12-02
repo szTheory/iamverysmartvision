@@ -111,7 +111,7 @@ milestone starts from: `.planning/ops/SMOKE-2026-12-02-retroarch.md`.
 
 | # | Phase | Exits with | Gate |
 |---|---|---|---|
-| **34** | The Control Transfer | a `cp1610` vector that **fails first** on `$1F78-$1F7C` (`R3=$5054` → must reach `$5054`) and passes after the fix, plus the recorded answer to *decode or corruption* | **W29** (the red commit is an ancestor of the fix) and **D-82** (fixed as a CPU defect, never shimmed) |
+| **34** | The Control Transfer | an isolated `cp1610` result and the measured source of the bad RAM instruction, plus a synthetic transfer to `$5054` | **D-82**, **A18**, and **W29** for any production fix |
 | **35** | The Operator's Cartridge | the required build-only reader removes the throwaway wrapper from the operator route (D-87); rights row **before** its first line | **W12.1**, **R19**, `prefix-files=11` unmoved, an absence case in `release-assets` |
 | **36** | The Boot Contract | the Executive ROM reaches its display-enable write: `stic.regs20-display=1` on the operator run, every cause named as a test or a recorded gap | **W31** (a boot is measured by state, not by the absence of a fault) |
 | **37** | The Picture | `frame=<n> distinct-colours=<m>` with `m>1` from the runner's own PPM, plus `H31-1` (a person sees it) with its precondition | **W27/W30** (the GUI check is a handoff row; the operator image is never a gate input) |
@@ -119,7 +119,7 @@ milestone starts from: `.planning/ops/SMOKE-2026-12-02-retroarch.md`.
 
 **Success criteria** (each is checked against the phase's own output):
 
-- **34:** the vector fails before the fix and passes after it; the measured cause is recorded as decode or earlier register corruption; the synthetic program reports that it reached `$5054`.
+- **34:** the jump vector agrees with the instruction encoding, the measured upstream cause is recorded under A18, and the synthetic program reports that it reached `$5054`.
 - **35:** the raw-file rights row predates the reader's first line; the reader reports its pass line after handing the operator bytes to the core; packaging checks show `prefix-files=11`, `binaries-listed=0`, and the reader absent from the archive.
 - **36:** the operator run reports `stic.regs20-display=1`; every cause between the control-transfer fix and that state is a named test or a gap with an owner and reversal.
 - **37:** the runner prints a named frame index with `distinct-colours>1`; `H31-1` records `evidence: none` and that printed figure as its precondition.

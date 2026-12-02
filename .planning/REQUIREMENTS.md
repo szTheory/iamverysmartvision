@@ -23,13 +23,12 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 
 ### The boot
 
-- [ ] **BOOT-01** — **The control transfer is fixed as a CPU defect, proved by a vector that fails first.**
-  A `cp1610` vector reproduces the exact sequence the Executive ROM executes at `$1F78-$1F7C`
-  (`0200 0004 0100 02D3`, `R3=$5054`, `R5=$1F7C`) and **transfers to `$5054`**. The vector is committed
-  **red, in its own commit, before the fix** (W29), and the phase records whether the defect was the jump's
-  decode or an earlier register corruption — the answer is measured, not inferred (D-82). A committed
-  synthetic program then drives the same path end to end and reports the address it reached.
-  *Exit figure:* the vector's own id passing, plus `boot-transfer target=5054`.
+- [ ] **BOOT-01** — **The cause of the failed cartridge transfer is measured.**
+  The isolated CP-1610 call must reach the target encoded by its instruction and save the return
+  address. If the call is correct, D-82 and A18 require the upstream location and producer to be
+  recorded. Every production fix follows the failing regression committed under W29. An original
+  synthetic program drives a call through RAM and reports the cartridge entry it reached.
+  *Exit figure:* the vector's own id passing, the measured cause, and `boot-transfer target=5054`.
 
 - [ ] **BOOT-02** — **The Executive ROM reaches its display-enable write.** On the operator's own images, the
   runner reports `stic.regs20-display=1` — the STIC's `$0020` register with its enable bit set — and every
