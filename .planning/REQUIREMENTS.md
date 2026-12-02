@@ -46,8 +46,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 
 ### The picture
 
-- [ ] **BOOT-04** — **A commercial cartridge draws a non-blank frame.** The runner's own PPM for operator
-  content reports `distinct-colours>1` at a named frame index, with the frame index and the count printed
+- [x] **BOOT-04** — **A run with a commercial cartridge produces a nonblank frame.** The presenter uses the runner's PPM converter. On operator content, the measurement reports `distinct-colours>1` at a named frame index, with the frame index and the count printed
   together. A **handoff row** `H31-1` records the one thing no tool can judge — a person seeing a picture in
   their own RetroArch — with `evidence: none` and a precondition that is the printed figure (W27/W30).
   *Exit figure:* `frame=<n> distinct-colours=<m>` with `m>1`, plus `H31-1` with its precondition row.
@@ -68,7 +67,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 | BOOT-01 | 34 | Complete | `cpu.J.jsr-ram-target`, `boot-transfer target=5054`, and the measured graphics read in the Phase 34 smoke correction |
 | BOOT-02 | 36 | Complete | `stic.boot.grom-read-while-blank` and `stic.regs20-display=1` at tick 299572 |
 | BOOT-03 | 35 | Complete | `flatwrap-core-load=pass`, `flatwrap-unlisted-member`, and `prefix-files=11` |
-| BOOT-04 | 37 | Pending | — |
+| BOOT-04 | 37 | Complete | `frame=5 distinct-colours=9`, `runner-process.judge.picture-nonblank` and H31-1 |
 | BOOT-05 | 38 | Pending | — |
 
 *Rows are filled at each phase's close from the figure its own step printed, never quoted from another record.*

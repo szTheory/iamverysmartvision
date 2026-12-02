@@ -3,4 +3,4 @@
 # replacement holds; a tree that replaced the registry without its count would refuse
 # every row it kept, which is the finding this limb exists for.
 gates 60
-lines 68
+lines 69

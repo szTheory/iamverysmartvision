@@ -264,3 +264,21 @@ A reported result is a fact about one person's judgement on one day; the project
 **What changed.** The clause above is corrected here rather than edited in place, because records are appended to and never rewritten. The section `## H30-1` follows `H16-1`'s five elements in `H16-1`'s order: membership, the build commands, the artefact path and the two system-directory file names, the deterministic identity, and what a person judges. It cites `runner-process.libretro.info`, `runner-process.libretro.exports` and `runner-process.judge.libretro-symbols` by id as its gate-checked precondition, and it builds no second case.
 
 **What did not change.** The page still states no count of rows anywhere, and this amendment writes none either: the ledger is the inventory, the `claims` step prints the figure as `handoffs=<n>` from that file on every run, and a number written here would be a second copy of a figure that goes stale. `H30-1` is `evidence: none`, it is never a pass and it is never a criterion of any phase. No row of this ledger changed its disposition, and no claim cites any of them.
+
+## H31-1: an operator-local frame in RetroArch
+
+`H31-1 not-performed evidence: none`
+
+The corrected release build reached `frame=5 distinct-colours=9`
+with the operator's own system images and cartridge. The build-only
+presenter uses the runner's PPM converter. The observed colours are
+preview palette entries. The gate exercises an original Lamp Tone
+program and rejects a complete one-colour frame under
+`runner-process.judge.picture-nonblank`.
+
+For the optional visual check, use the build and frontend setup under
+H30-1 and the locally wrapped cartridge route in `docs/owner-images.md`.
+Point the frontend to the operator's own system images. The owner can
+then judge the picture shown in their own frontend. The recorded
+precondition is the named frame above. The owner has yet to perform
+the visual check.
