@@ -12,7 +12,7 @@ project had never been able to answer: **can a person put real content in and
 drive it?** — a rights-clean content path, a build-only host surface, and the
 owner's own files as a handoff row rather than a promise. It shipped that, and it
 left the picture black. v0.4.0 built the instrument that tells the four rival
-rules apart and correctly refused to prefer a setting. v0.5.0 asked the one question left that neither a fit nor the owner's hardware could answer: does a document the engine did not produce print the rule? It answered no — the document class is closed, `prints-rule=0`, and the hardware packet is the only recorded resolver. v0.6.0 turns to what that leaves: the profile's 48 `unknown-default-chosen` fields are still assumptions nothing in the tree can test, and the retarget table is a hand-written search. It measures them against predictions frozen before the run, prints what moved — including when nothing did — and makes a retarget read a ledger row instead of a search. v0.7.0 made the core **conforming** — a libretro-shaped module a real frontend loads, with every absence refused by name — and then a smoke test with a real RetroArch showed the whole host chain working while **three commercial cartridges drew nothing**. v0.8.0 is the answer to that: the Executive ROM has never actually run, the fault is localized to one control transfer in its boot, and this milestone makes a commercial cartridge draw a picture without a rights-bearing byte entering the tree.
+rules apart and correctly refused to prefer a setting. v0.5.0 asked the one question left that neither a fit nor the owner's hardware could answer: does a document the engine did not produce print the rule? It answered no — the document class is closed, `prints-rule=0`, and the hardware packet is the only recorded resolver. v0.6.0 turns to what that leaves: the profile's 48 `unknown-default-chosen` fields are still assumptions nothing in the tree can test, and the retarget table is a hand-written search. It measures them against predictions frozen before the run, prints what moved — including when nothing did — and makes a retarget read a ledger row instead of a search. v0.7.0 delivered the build-only libretro surface. v0.8.0 corrected the upstream boot read and measured the Executive display-enable and a named preview frame. Its release is software v0.7.0.
 
 This file is a **rolling roadmap**: a recommendation register, labelled `[REC]`,
 re-triaged at every milestone opening per `.planning/ops/MILESTONE-RITUAL.md`.
@@ -101,34 +101,13 @@ the 48 fields**, one 16-cell matrix of which was already confirmed before the ru
 by W19's count falsifier, which is legal in both directions. `D-52`'s trigger is therefore retired
 **as a milestone gate**; it remains a valid reversal condition for the inspection surface it was
 written about.
-### Near — v0.8.0 "The Real Executive" (scoped 2026-12-02) `[REC]`
+### Shipped — v0.8.0 The Real Executive (2026-12-02)
 
-**The one sentence:** a commercial cartridge boots this machine and draws a picture, and that statement is
-checkable without a rights-bearing byte in the tree. Frozen upstream set:
-`.planning/milestones/v0.8.0-CONTEXT.md` (D-81 to D-85), amended by
-`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87). Guardrails: `.planning/ops/GUARDRAILS-v0.8.md`. Evidence the
-milestone starts from: `.planning/ops/SMOKE-2026-12-02-retroarch.md`.
+Phases 34 through 38 are verified and archived. The software release
+is v0.7.0. The next near-term scope is set by the standing milestone
+ritual.
 
-| # | Phase | Exits with | Gate |
-|---|---|---|---|
-| **34** | The Control Transfer | an isolated `cp1610` result and the measured source of the bad RAM instruction, plus a synthetic transfer to `$5054` | **D-82**, **A18**, and **W29** for any production fix |
-| **35** | The Operator's Cartridge | the required build-only reader removes the throwaway wrapper from the operator route (D-87); rights row **before** its first line | **W12.1**, **R19**, `prefix-files=11` unmoved, an absence case in `release-assets` |
-| **36** | The Boot Contract | the Executive ROM reaches its display-enable write: `stic.regs20-display=1` on the operator run, every cause named as a test or a recorded gap | **W31** (a boot is measured by state, not by the absence of a fault) |
-| **37** | The Picture | `frame=<n> distinct-colours=<m>` with `m>1` from the runner's own PPM, plus `H31-1` (a person sees it) with its precondition | **W27/W30** (the GUI check is a handoff row; the operator image is never a gate input) |
-| **38** | The Close, the Claim and the Release | at most one `provisional` claim with its condition, the rights record, the archive, one release line | **D-85**, **C10**, `MILESTONE-RITUAL.md` §7 |
-
-**Success criteria** (each is checked against the phase's own output):
-
-- **34:** the jump vector agrees with the instruction encoding, the measured upstream cause is recorded under A18, and the synthetic program reports that it reached `$5054`.
-- **35:** the raw-file rights row predates the reader's first line; the reader reports its pass line after handing the operator bytes to the core; packaging checks show `prefix-files=11`, `binaries-listed=0`, and the reader absent from the archive.
-- **36:** the operator run reports `stic.regs20-display=1`; every cause between the control-transfer fix and that state is a named test or a gap with an owner and reversal.
-- **37:** the runner prints a named frame index with `distinct-colours>1`; `H31-1` records `evidence: none` and that printed figure as its precondition.
-- **38:** no more than one allowed `provisional` claim appears and its condition is on the same line; the rights record states no operator image was committed, digested, or shipped; the archive and clean-state reconciliation are complete; one allowed release-decision line is recorded.
-
-**What this milestone explicitly does not do:** claim playability, measure input or audio, add a gate step, ship
-anything, or commit a byte of the operator's images. **Cost:** no budget and no checkpoint words (`D-86`
-retired them on the owner's instruction); hosted runs keep one row each in `.planning/ci-runs.tsv` and a run
-over 300 s gets one look.
+[Archive](milestones/v0.8.0-ROADMAP.md) · [Close](milestones/v0.8.0-MILESTONE-CLOSE.md)
 
 ### Mid — the next two or three milestones `[REC]` (re-triaged 2026-12-02, at the v0.8.0 opening)
 
@@ -339,68 +318,10 @@ success criteria, tier ceilings and costs, and its coverage table are frozen in
 `.planning/milestones/v0.7.0-REQUIREMENTS.md`, its audit `v0.7.0-MILESTONE-AUDIT.md`, its integration
 check `v0.7.0-INTEGRATION.md` and its close `v0.7.0-MILESTONE-CLOSE.md`.
 
-## v0.8.0 — The Real Executive
+## Archived Executive milestone
 
-- [x] Phase 34: The Control Transfer (completed 2026-12-02)
-- [x] Phase 35: The Operator's Cartridge (completed 2026-12-02)
-- [x] Phase 36: The Boot Contract (completed 2026-12-02)
-- [x] Phase 37: The Picture (completed 2026-12-02)
-- [x] Phase 38: The Close, the Claim and the Release (completed 2026-12-02)
-
-### Phase 34: The Control Transfer
-
-**Goal**: Isolate the cause of the Executive's failed transfer to the cartridge and verify the corrected CPU path with synthetic code.
-**Requirements**: BOOT-01
-**Plans**: 1/1 plans complete
-
-- [x] 34-01-PLAN.md — Verify the isolated call and the synthetic RAM transfer
-
-**Success Criteria**:
-1. The isolated jump agrees with the primary instruction encoding. If the measured defect is outside the jump, record the event and the earlier producer under D-82 and A18.
-2. Any production fix in this phase has an isolated regression committed before the fix.
-3. An original synthetic program reaches `boot-transfer target=5054` through a RAM instruction. Its unprepared counterpart misses the target.
-
-### Phase 35: The Operator's Cartridge
-
-**Goal**: Give the operator a build-only path from a raw cartridge to the existing core input.
-**Requirements**: BOOT-03
-**Depends on**: Phase 34
-**Plans**: 1/1 plans complete
-
-- [x] 35-01-PLAN.md — Verify the build-only cartridge route and archive absence
-
-**Success Criteria**:
-1. The rights row precedes the reader's implementation.
-2. The operator route accepts the supported raw format and test inputs use synthetic data.
-3. The release archive excludes the reader and the installed file count stays fixed.
-
-### Phase 36: The Boot Contract
-
-**Goal**: Measure the Executive reaching the display-enable write on the local operator route.
-**Requirements**: BOOT-02
-**Depends on**: Phase 35
-**Success Criteria**:
-1. The operator run reports `stic.regs20-display=1`.
-2. Every intervening cause has a named regression or a gap with an owner and reversal condition.
-
-### Phase 37: The Picture
-
-**Goal**: Measure a frame drawn by operator content and record the visual handoff.
-**Requirements**: BOOT-04
-**Depends on**: Phase 36
-**Success Criteria**:
-1. The runner reports a named frame and more than one distinct colour in its PPM.
-2. Handoff H31-1 records the printed precondition and `evidence: none`.
-
-### Phase 38: The Close, the Claim and the Release
-
-**Goal**: Reconcile the milestone evidence, record the rights disposition, and close with a release decision.
-**Requirements**: BOOT-05
-**Depends on**: Phase 37
-**Success Criteria**:
-1. Any new provisional claim meets D-85 and includes its condition.
-2. The rights record, milestone archive, and clean-state checks are complete.
-3. The close records one release decision under the existing publication gates.
+The full phase details are in the
+[v0.8.0 roadmap archive](milestones/v0.8.0-ROADMAP.md).
 
 ## Coverage (v0.6.0)
 
@@ -629,12 +550,6 @@ answered the correct four. Every earlier milestone carries this heading (`### v0
 No phase, price, gate, requirement or checkbox moves, and the four `### Phase N:` detail sections
 above are unchanged.
 
-### v0.8.0 — active
+### The Real Executive closed
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 34. The Control Transfer | 1/1 | Complete | 2026-12-02 |
-| 35. The Operator's Cartridge | 1/1 | Complete | 2026-12-02 |
-| 36. The Boot Contract | 0/0 | Pending | — |
-| 37. The Picture | 0/0 | Pending | — |
-| 38. The Close, the Claim and the Release | 0/0 | Pending | — |
+[Completed phase progress](milestones/v0.8.0-ROADMAP.md).

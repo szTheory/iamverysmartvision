@@ -1,11 +1,11 @@
 ---
 phase: 37-the-picture
-verified: 2026-12-02T10:39:48Z
+verified: 2026-12-02T10:43:09Z
 status: passed
 score: 4/4
 requirements: [BOOT-04]
-covered_files: [".planning/phases/37-the-picture/37-01-PLAN.md", ".planning/phases/37-the-picture/37-01-SUMMARY.md", ".planning/phases/37-the-picture/37-SECURITY.md", "data/expected/handoffs.ids", "data/expected/important-gates.ids", "data/expected/tests/runner-process.ids", "docs/handoffs.md", "tests/runner-process-tap.sh", "tools/check/steps/claims.sh"]
-covered_digest: "v4:sha256:172b459fc1b3036e8bbbd6fd45b4eb42e0f4b7c8b45f173adad924531d856967"
+covered_files: [".planning/milestones/v0.8.0-phases/37-the-picture/37-01-PLAN.md", ".planning/milestones/v0.8.0-phases/37-the-picture/37-01-SUMMARY.md", ".planning/milestones/v0.8.0-phases/37-the-picture/37-SECURITY.md", "data/expected/handoffs.ids", "data/expected/important-gates.ids", "data/expected/tests/runner-process.ids", "docs/handoffs.md", "tests/runner-process-tap.sh", "tools/check/steps/claims.sh"]
+covered_digest: "v4:sha256:09954a79822c6060ca7d7439c7d4b9e0c74ebe464798ec3cab41eecd2236121d"
 ---
 
 # Phase 37 verification

@@ -1,11 +1,11 @@
 ---
 phase: 36-the-boot-contract
-verified: 2026-12-02T07:13:43Z
+verified: 2026-12-02T10:43:09Z
 status: passed
 score: 4/4
 requirements: [BOOT-02]
-covered_files: [".planning/phases/36-the-boot-contract/36-01-PLAN.md", ".planning/phases/36-the-boot-contract/36-01-SUMMARY.md", ".planning/phases/36-the-boot-contract/36-SECURITY.md", "cmake/IvsSticTable.cmake", "core/src/machine/machine_bus.c", "core/src/machine/machine_inspect.c", "core/src/memmap/memsys.c", "data/expected/ivsn-literals.ids", "data/profiles/intv-2609-ntsc-family-p1.json", "tests/run/run_observe.c", "tests/stic/stic_access.c"]
-covered_digest: "v4:sha256:46a6bd854cf3c88cdb383a125db0d514eb56f1a7728152deeb5ea1d9cc96a587"
+covered_files: [".planning/milestones/v0.8.0-phases/36-the-boot-contract/36-01-PLAN.md", ".planning/milestones/v0.8.0-phases/36-the-boot-contract/36-01-SUMMARY.md", ".planning/milestones/v0.8.0-phases/36-the-boot-contract/36-SECURITY.md", "cmake/IvsSticTable.cmake", "core/src/machine/machine_bus.c", "core/src/machine/machine_inspect.c", "core/src/memmap/memsys.c", "data/expected/ivsn-literals.ids", "data/profiles/intv-2609-ntsc-family-p1.json", "tests/run/run_observe.c", "tests/stic/stic_access.c"]
+covered_digest: "v4:sha256:7ad7799925dc5b6b04ce1055f310f7fc0dbbc140db9f0700c98e326893bb6ae2"
 ---
 
 # Phase 36 verification
