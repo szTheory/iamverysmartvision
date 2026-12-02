@@ -3,7 +3,7 @@
  * ivs_machine_peek through the public header ivs/ivs_run.h. Both take a const instance and read
  * only const state: they advance no machine time and write nothing in the instance, so the
  * instance storage and every state digest are equal before and after them; both are valid OFF
- * and POWERED. peek reads through ivs_memsys_read over the const memory system, the read view a
+ * and POWERED. peek reads through the const memory system, the read view a
  * CPU READ uses (decode, width mask, gates, undriven fill), with no access log and no device
  * side effect.
  *
@@ -152,6 +152,7 @@ ivs_status ivs_machine_peek(const ivs_machine *m, uint16_t addr, uint32_t count,
 {
   const struct ivs_machine *im;
   uint32_t i;
+  int blank_grom;
   if (out == NULL || count == 0u) {
     return IVS_E_BAD_ARG;
   }
@@ -165,9 +166,14 @@ ivs_status ivs_machine_peek(const ivs_machine *m, uint16_t addr, uint32_t count,
   if (ivs_machine_span_overlaps(out, (size_t)count * sizeof *out, im, sizeof *im) != 0u) {
     return IVS_E_BAD_ARG;
   }
+  blank_grom = im->stic.display_latch == 0u && im->mem.gate_open[IVS_MEMSYS_GATE_GMEM] == 0u &&
+               ivs_stic_params_get(im->profile)->access_gating_when_off == IVS_STIC_BLANK_GROM_READ;
   for (i = 0u; i < count; i++) {
     uint16_t a = IVS_U16((uint32_t)addr + i);
-    uint16_t v = ivs_memsys_read(&im->mem, a);
+    uint16_t v;
+    if (!blank_grom || !ivs_memsys_read_blank_grom(&im->mem, a, &v)) {
+      v = ivs_memsys_read(&im->mem, a);
+    }
 #ifdef IVS_FAULT_STIC_MODE_SWITCH_ON_PEEK
     {
       /* Named fault STIC_MODE_SWITCH_ON_PEEK: a peek of a mode-select address applies the Color Stack

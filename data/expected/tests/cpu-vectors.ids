@@ -204,6 +204,7 @@ cpu.J.je-then-intrm-immediate
 cpu.J.jsr-r4-return
 cpu.J.jsr-r5-return
 cpu.J.jsr-r6-return
+cpu.J.jsr-ram-target
 cpu.J.jsr-return-wraps
 cpu.J.jsrd-r4
 cpu.J.jsre-r5

@@ -74,3 +74,7 @@ is consistent by construction: the derived must-be-covered set equals the toy re
 | FE-01 | Phase 31 | Complete |
 | FE-02 | Phase 32 | Complete |
 | FE-03 | Phase 33 | Complete |
+| BOOT-01 | Phase 34 | Complete |
+| BOOT-03 | Phase 35 | Complete |
+| BOOT-02 | Phase 36 | Complete |
+| BOOT-04 | Phase 37 | Complete |

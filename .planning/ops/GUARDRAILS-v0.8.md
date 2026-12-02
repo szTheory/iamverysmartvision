@@ -2,8 +2,9 @@
 
 **Status:** current, 2026-12-02. Supersedes `GUARDRAILS-v0.7.md`; **its rows still bind wherever this file
 cites them**, and its text is kept as recorded.
-**Scope:** every phase of v0.8.0 (34, 35, 36, 37, 38 — **35 droppable by C11**) and every agent working on it.
-**Companion records:** `.planning/MILESTONE-CONTEXT.md` (frozen scope, D-81 to D-85),
+**Scope:** every phase of v0.8.0 (34, 35, 36, 37, 38 — all required under D-87) and every agent working on it.
+**Companion records:** `.planning/milestones/v0.8.0-CONTEXT.md` (frozen scope, D-81 to D-85),
+`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87),
 `.planning/ops/SMOKE-2026-12-02-retroarch.md` (the smoke test and the spike that localized the fault). This
 file is the **obeyable** set.
 
@@ -72,6 +73,10 @@ same commit and a row in the phase's `SUMMARY.md` saying which mechanism left.
 
 ### 1.4 Refusals
 
+[D-88](../milestones/v0.8.0-SCOPE-AMENDMENT.md#d-88--phase-36-compatibility-exception)
+limits the R12 exception to Phase 36's verified graphics-memory correction
+and affected compatibility checks.
+
 | id | refuses |
 |---|---|
 | **I18** | a new gate step, fault, golden or control without a named retirement. New checks are **ids** inside existing steps |
@@ -113,5 +118,5 @@ RETROSPECTIVE, ACCEPTED-DEBT, every handoff row dispositioned); a stale-text swe
 decision line.
 
 **No cost decision is handed over.** The per-milestone cost budget and its checkpoint words were retired by
-the owner on 2026-12-02 (`D-86`); see `MILESTONE-CONTEXT.md` §5 for what survives (a row per hosted run and one
+the owner on 2026-12-02 (`D-86`); see `.planning/milestones/v0.8.0-CONTEXT.md` §5 for what survives (a row per hosted run and one
 alarm at 300 s) and why.

@@ -3,7 +3,8 @@
 **Milestone:** v0.8.0 The Real Executive
 **Defined:** 2026-12-02
 **Core Value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Scope record:** `.planning/MILESTONE-CONTEXT.md`. **Guardrails:** `.planning/ops/GUARDRAILS-v0.8.md`.
+**Scope record:** `.planning/milestones/v0.8.0-CONTEXT.md`, amended by
+`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87). **Guardrails:** `.planning/ops/GUARDRAILS-v0.8.md`.
 **Prior art this milestone builds on:** `.planning/ops/SMOKE-2026-12-02-retroarch.md` (the smoke test and the
 diagnostic spike that localized the fault).
 
@@ -22,23 +23,22 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 
 ### The boot
 
-- [ ] **BOOT-01** — **The control transfer is fixed as a CPU defect, proved by a vector that fails first.**
-  A `cp1610` vector reproduces the exact sequence the Executive ROM executes at `$1F78-$1F7C`
-  (`0200 0004 0100 02D3`, `R3=$5054`, `R5=$1F7C`) and **transfers to `$5054`**. The vector is committed
-  **red, in its own commit, before the fix** (W29), and the phase records whether the defect was the jump's
-  decode or an earlier register corruption — the answer is measured, not inferred (D-82). A committed
-  synthetic program then drives the same path end to end and reports the address it reached.
-  *Exit figure:* the vector's own id passing, plus `boot-transfer target=5054`.
+- [x] **BOOT-01** — **The cause of the failed cartridge transfer is measured.**
+  The isolated CP-1610 call must reach the target encoded by its instruction and save the return
+  address. If the call is correct, D-82 and A18 require the upstream location and producer to be
+  recorded. Every production fix follows the failing regression committed under W29. An original
+  synthetic program drives a call through RAM and reports the cartridge entry it reached.
+  *Exit figure:* the vector's own id passing, the measured cause, and `boot-transfer target=5054`.
 
-- [ ] **BOOT-02** — **The Executive ROM reaches its display-enable write.** On the operator's own images, the
-  runner reports `stic.regs20-display=1` — the STIC's `$0020` register with its enable bit set — and every
-  cause found between `BOOT-01`'s fix and that figure is either a named test or a recorded gap with an owner
+- [x] **BOOT-02** — **The Executive ROM reaches its display-enable write.** On the operator's own images, the
+  boot probe reports `stic.regs20-display=1` when the live latch is set by the STIC's `$0020` strobe, and every
+  cause found between the `BOOT-01` diagnosis and that figure is either a named test or a recorded gap with an owner
   and a reversal. The figure is a **state**, not an absence of faults (W31): the core reports
   `fault_reason none` while executing `FFFF` for ever, and the smoke record proves it.
   *Exit figure:* `stic.regs20-display=1` on the operator run, recorded with its command.
 
-- [ ] **BOOT-03** — **The operator's own cartridge file is usable without a throwaway script** *(droppable by
-  `C11`)*. A build-only reader takes the operator's raw cartridge file and hands the core the bytes it needs,
+- [x] **BOOT-03** — **The operator's own cartridge file is usable without a throwaway script.** A build-only
+  reader takes the operator's raw cartridge file and hands the core the bytes it needs,
   with its rights row landed **before** its first line (W12.1), no `.cfg`, no bank switching, no persistence,
   and nothing installed or shipped: `prefix-files=11` unmoved, `binaries-listed=0`, and an absence case in
   `release-assets` proving it is not an archive member.
@@ -46,8 +46,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 
 ### The picture
 
-- [ ] **BOOT-04** — **A commercial cartridge draws a non-blank frame.** The runner's own PPM for operator
-  content reports `distinct-colours>1` at a named frame index, with the frame index and the count printed
+- [x] **BOOT-04** — **A run with a commercial cartridge produces a nonblank frame.** The presenter uses the runner's PPM converter. On operator content, the measurement reports `distinct-colours>1` at a named frame index, with the frame index and the count printed
   together. A **handoff row** `H31-1` records the one thing no tool can judge — a person seeing a picture in
   their own RetroArch — with `evidence: none` and a precondition that is the printed figure (W27/W30).
   *Exit figure:* `frame=<n> distinct-colours=<m>` with `m>1`, plus `H31-1` with its precondition row.
@@ -65,10 +64,10 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 
 | Requirement | Phase | Status | Evidence (the printed figure a stranger checks) |
 |---|---|---|---|
-| BOOT-01 | 34 | Pending | — |
-| BOOT-02 | 36 | Pending | — |
-| BOOT-03 | 35 | Pending *(droppable by C11)* | — |
-| BOOT-04 | 37 | Pending | — |
+| BOOT-01 | 34 | Complete | `cpu.J.jsr-ram-target`, `boot-transfer target=5054`, and the measured graphics read in the Phase 34 smoke correction |
+| BOOT-02 | 36 | Complete | `stic.boot.grom-read-while-blank` and `stic.regs20-display=1` at tick 299572 |
+| BOOT-03 | 35 | Complete | `flatwrap-core-load=pass`, `flatwrap-unlisted-member`, and `prefix-files=11` |
+| BOOT-04 | 37 | Complete | `frame=5 distinct-colours=9`, `runner-process.judge.picture-nonblank` and H31-1 |
 | BOOT-05 | 38 | Pending | — |
 
 *Rows are filled at each phase's close from the figure its own step printed, never quoted from another record.*

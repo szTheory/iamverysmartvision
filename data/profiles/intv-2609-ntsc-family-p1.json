@@ -1412,14 +1412,14 @@
       "note": "Master ticks added to the start of an access to give the stamp that is tested against the windows."
     },
     "stic.access_gating_when_off": {
-      "value": "apply",
+      "value": "grom-read-while-blank",
       "tag": "unknown-default-chosen",
       "cite": "none-found: no source says whether the windows apply while the display latch is clear",
       "conflict": "C94",
-      "resolving_evidence": "test: stic.window.* (plan 06-06) pin the default; measurement: D10-VID-08",
+      "resolving_evidence": "test: stic.boot.grom-read-while-blank and stic.window.*; measurement: D10-VID-08",
       "revisit_trigger": "a D10 access probe with the display not enabled",
-      "decision": null,
-      "note": "Policy selector: the windows apply whatever the display latch is. The generator accepts only apply, the one policy the engine implements."
+      "decision": "D-88",
+      "note": "A clear display latch allows CPU reads of loaded GROM outside the graphics-memory window. All other gated accesses follow the windows."
     },
     "stic.display_latch_cleared_each_frame": {
       "value": 1,

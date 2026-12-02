@@ -1250,3 +1250,8 @@ libretro-input mutant runner-process.judge.libretro-input-gap FE-01
 libretro-refusals mutant runner-process.judge.libretro-refusal-matrix FE-02
 libretro-info mutant runner-process.judge.libretro-info FE-02
 claims control claims-handoff-id-missing FE-03
+cpu-opcode-expectations fault JSR_RETURN_ADDR BOOT-01
+runner-process mutant runner-process.judge.boot-transfer-missed BOOT-01
+cart-role mutant runner-process.judge.flatwrap-roundtrip BOOT-03
+stic-windows fault STIC_WINDOW_OFF_BY_ONE BOOT-02
+runner-process mutant runner-process.judge.picture-nonblank BOOT-04
