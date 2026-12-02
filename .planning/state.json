@@ -26,13 +26,13 @@
     {
       "number": "38",
       "name": "The Close, the Claim and the Release",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
     "command": "$gsd-autonomous",
-    "label": "Discuss and plan Phase 38",
-    "reason": "Phase 37 passed verification"
+    "label": "Audit milestone",
+    "reason": "Phase 38 passed verification"
   },
-  "updated_at": "2026-12-02T07:44:33Z"
+  "updated_at": "2026-12-02T10:39:49Z"
 }
