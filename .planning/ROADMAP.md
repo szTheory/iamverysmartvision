@@ -422,6 +422,10 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 2. The phase reports a smallest reproducible cause and pre-fix failure, or a bounded non-reproduction finding with the tested boundary and reversal evidence.
 3. If a CP-1610 instruction-sequence defect reproduces, its vector is committed red by itself before the fix under W29.
 
+**Plans:** 1 plan
+
+- [ ] `39-01-PLAN.md` — Capture and judge the authored idle stream, then record the bounded outcome and apply W29 if a CPU instruction defect reproduces.
+
 - [ ] Phase 39: Isolate the Black Frames — PLAY-01 — bounded reproduction or non-reproduction; raw machine video, guest progress and host presentation separated; W29 ordering if a CP-1610 instruction fault is fixed.
 
 ### Phase 40: Play One Objective
