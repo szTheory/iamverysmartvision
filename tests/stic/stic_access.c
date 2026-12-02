@@ -335,6 +335,45 @@ static int sa_blocked_grom_read(void)
   return sa_blocked_gmem(2u);
 }
 
+static int sa_boot_grom_read(uint32_t display_latch, uint16_t expected, uint32_t expected_blocked)
+{
+  uint16_t w[SC_PROG_MAX];
+  size_t n = 0u;
+  ivs_ms_inst x;
+  ivs_stic_report report = {.struct_size = IVS_STIC_REPORT_V1_SIZE};
+  ss_snap before = {0};
+  uint16_t copy = 0u;
+  uint16_t grom = 0u;
+  int ok;
+  if (display_latch != 0u) {
+    n = sc_w_mvii(w, n, 0u, 0u);
+    n = sc_w_mvo(w, n, 0u, 0x0020u);
+  }
+  n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
+  n = sc_w_mvi(w, n, 0x3000u, 2u);
+  n = sc_w_mvo(w, n, 2u, 0x0200u);
+  n = sc_w_loop(w, n);
+  SC_CHECK(n <= SC_PROG_MAX);
+  SC_CHECK(sa_run(&x, w, n, 0u, 55000u));
+  ok = ivs_machine_stic_state(x.m, &report) == IVS_OK && report.frame_index == 0u &&
+       report.display_latch == display_latch && report.regs_window_open == 0u && report.gmem_window_open == 0u &&
+       ss_snap_take(&before, &x) && ivs_machine_peek(x.m, 0x0200u, 1u, &copy) == IVS_OK &&
+       ivs_machine_peek(x.m, 0x3000u, 1u, &grom) == IVS_OK && ss_snap_same(&before, &x);
+  ivs_test_diag("display=%u copy=%04X peek=%04X blocked=%u", (unsigned)report.display_latch, (unsigned)copy,
+                (unsigned)grom, (unsigned)report.blocked_reads);
+  ok = ok && copy == expected && grom == expected && report.blocked_reads == expected_blocked;
+  ss_snap_free(&before);
+  ivs_ms_free(&x);
+  return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
+}
+
+static int sa_boot_grom_read_while_blank(void)
+{
+  int blank = sa_boot_grom_read(0u, 0x0003u, 0u);
+  int active = sa_boot_grom_read(1u, SA_FILL, 1u);
+  return blank == IVS_TEST_PASS && active == IVS_TEST_PASS ? IVS_TEST_PASS : IVS_TEST_FAIL;
+}
+
 /* The counters count each refused access of their kind and saturate at 0xFFFFFFFF; GROM and GRAM count with the registers. */
 static int sa_blocked_counters(void)
 {
@@ -528,6 +567,7 @@ const ivs_test_case ivs_stic_access_cases[] = {
     {"stic.blocked.gram-write", sa_blocked_gram_write, NULL},
     {"stic.blocked.grom-read", sa_blocked_grom_read, NULL},
     {"stic.blocked.counters", sa_blocked_counters, NULL},
+    {"stic.boot.grom-read-while-blank", sa_boot_grom_read_while_blank, NULL},
     {"stic.enable.seq.strobe-in-window", sa_enable_in_window, NULL},
     {"stic.enable.seq.strobe-outside-window-dropped", sa_enable_outside, NULL},
     {"stic.enable.seq.second-strobe", sa_enable_second, NULL},
