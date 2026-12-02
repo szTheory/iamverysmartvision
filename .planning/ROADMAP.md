@@ -365,6 +365,10 @@ check `v0.7.0-INTEGRATION.md` and its close `v0.7.0-MILESTONE-CLOSE.md`.
 **Goal**: Give the operator a build-only path from a raw cartridge to the existing core input.
 **Requirements**: BOOT-03
 **Depends on**: Phase 34
+**Plans**: 1 plan
+
+- [ ] 35-01-PLAN.md — Verify the build-only cartridge route and archive absence
+
 **Success Criteria**:
 1. The rights row precedes the reader's implementation.
 2. The operator route accepts the supported raw format and test inputs use synthetic data.
@@ -630,7 +634,7 @@ above are unchanged.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 34. The Control Transfer | 1/1 | Complete | 2026-12-02 |
-| 35. The Operator's Cartridge | 0/0 | Pending | — |
+| 35. The Operator's Cartridge | 0/1 | Planned | — |
 | 36. The Boot Contract | 0/0 | Pending | — |
 | 37. The Picture | 0/0 | Pending | — |
 | 38. The Close, the Claim and the Release | 0/0 | Pending | — |
