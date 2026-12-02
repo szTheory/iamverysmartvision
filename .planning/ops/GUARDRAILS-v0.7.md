@@ -3,7 +3,7 @@
 **Status:** current, 2026-11-30. Supersedes `GUARDRAILS-v0.6.md`; **its rows still bind wherever this
 file cites them**, and its text is kept as recorded.
 **Scope:** every phase of v0.7.0 (30, 31, 32, 33 — 33 droppable by C8) and every agent working on it.
-**Companion records:** `.planning/MILESTONE-CONTEXT.md` (frozen scope, D-77/D-78),
+**Companion records:** `.planning/milestones/v0.7.0-CONTEXT.md` (frozen scope, D-77/D-78),
 `.planning/research/v0.7.0-scoping-frontends.md` (the argument and the measurements),
 `.planning/seeds/frontend-adapters.md` (the owner's direction and the precedent). This file is the
 **obeyable** set.

@@ -210,7 +210,7 @@ window before it prices anything, not after.
 
 **What worked.** The upstream freeze did the heavy lifting. Every phase arrived at plan time with its
 vocabularies, its row shapes, its atomic commit shapes and its cost arithmetic already decided in
-`MILESTONE-CONTEXT.md` and `GUARDRAILS-v0.6.md`, so discuss was cheap and planning started from
+`.planning/milestones/v0.6.0-CONTEXT.md` and `GUARDRAILS-v0.6.md`, so discuss was cheap and planning started from
 constraints rather than from a blank page. Four phases, thirteen plans, thirty-six tasks, no
 mid-phase redesign.
 
@@ -262,7 +262,7 @@ across the five files that carry it, a tag on the artifact commit, and a verifie
 ## Milestone: v0.7.0 — Playable through Frontends (closed 2026-12-01)
 
 > **Corrected 2026-12-01 at the close.** This heading read "The Conforming Core", which is the *title the
-> milestone earned*, not its name. `MILESTONE-CONTEXT.md`, the ROADMAP, `REQUIREMENTS.md` and
+> milestone earned*, not its name. `.planning/milestones/v0.7.0-CONTEXT.md`, the ROADMAP, `REQUIREMENTS.md` and
 > `MILESTONES.md` all name it **Playable through Frontends**; the integration check found the two spellings
 > and the name wins. The earned title is recorded in `MILESTONES.md` as "EARNED — a conforming frontend
 > surface whose every claim is refused".

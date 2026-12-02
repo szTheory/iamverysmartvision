@@ -3,7 +3,8 @@
 **Milestone:** v0.8.0 The Real Executive
 **Defined:** 2026-12-02
 **Core Value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Scope record:** `.planning/MILESTONE-CONTEXT.md`. **Guardrails:** `.planning/ops/GUARDRAILS-v0.8.md`.
+**Scope record:** `.planning/milestones/v0.8.0-CONTEXT.md`, amended by
+`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87). **Guardrails:** `.planning/ops/GUARDRAILS-v0.8.md`.
 **Prior art this milestone builds on:** `.planning/ops/SMOKE-2026-12-02-retroarch.md` (the smoke test and the
 diagnostic spike that localized the fault).
 
@@ -37,8 +38,8 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
   `fault_reason none` while executing `FFFF` for ever, and the smoke record proves it.
   *Exit figure:* `stic.regs20-display=1` on the operator run, recorded with its command.
 
-- [ ] **BOOT-03** — **The operator's own cartridge file is usable without a throwaway script** *(droppable by
-  `C11`)*. A build-only reader takes the operator's raw cartridge file and hands the core the bytes it needs,
+- [ ] **BOOT-03** — **The operator's own cartridge file is usable without a throwaway script.** A build-only
+  reader takes the operator's raw cartridge file and hands the core the bytes it needs,
   with its rights row landed **before** its first line (W12.1), no `.cfg`, no bank switching, no persistence,
   and nothing installed or shipped: `prefix-files=11` unmoved, `binaries-listed=0`, and an absence case in
   `release-assets` proving it is not an archive member.
@@ -67,7 +68,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 |---|---|---|---|
 | BOOT-01 | 34 | Pending | — |
 | BOOT-02 | 36 | Pending | — |
-| BOOT-03 | 35 | Pending *(droppable by C11)* | — |
+| BOOT-03 | 35 | Pending | — |
 | BOOT-04 | 37 | Pending | — |
 | BOOT-05 | 38 | Pending | — |
 
