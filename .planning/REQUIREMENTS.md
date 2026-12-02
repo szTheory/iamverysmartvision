@@ -11,7 +11,7 @@ The v0.8.0 set is archived at `.planning/milestones/v0.8.0-REQUIREMENTS.md` (5/5
 
 ### Black-frame investigation
 
-- [ ] **PLAY-01** — **A recurring black-frame symptom is localized without confusing machine output with host presentation.** Use a bounded, project-authored probe to identify whether the failure is present in raw core video, guest progress, or only in host presentation. If the symptom cannot be reproduced in isolation, record the tested path, evidence and the next discriminating observation instead of widening the fix. If a CP-1610 instruction-sequence defect is reproduced, commit a failing vector by itself before the fix under W29. No owner image or commercial cartridge is a gate input.
+- [x] **PLAY-01** — **A recurring black-frame symptom is localized without confusing machine output with host presentation.** Use a bounded, project-authored probe to identify whether the failure is present in raw core video, guest progress, or only in host presentation. If the symptom cannot be reproduced in isolation, record the tested path, evidence and the next discriminating observation instead of widening the fix. If a CP-1610 instruction-sequence defect is reproduced, commit a failing vector by itself before the fix under W29. No owner image or commercial cartridge is a gate input.
   *Exit evidence:* a reproducible smallest cause plus its pre-fix failure, or a bounded non-reproduction finding with the observed raw/host boundary and reversal evidence.
 
 ### Authored objective
@@ -31,7 +31,7 @@ The v0.8.0 set is archived at `.planning/milestones/v0.8.0-REQUIREMENTS.md` (5/5
 
 | Requirement | Phase | Status | Evidence |
 |---|---:|---|---|
-| PLAY-01 | 39 | Active | Bounded black-frame reproduction or non-reproduction report, with raw-versus-host observations and W29 ordering if a CPU instruction fault is fixed |
+| PLAY-01 | 39 | Complete | 39-01-SUMMARY.md records bounded non-reproduction across guest progress, raw slots, and adapter callback, plus the same-occurrence frontend observation needed to reverse the finding |
 | PLAY-02 | 40 | Active | Project-authored IVSS runner case reaches its objective and asserts input, guest state, moving object, raw video and digital audio with live negative controls |
 | ORACLE-02 | 41 | Active | Pinned semantic comparison or a reproducible candidate no-go and reversal condition |
 | EV-12 | 41 | Active | Requirement/claim/handoff reconciliation and ritual close record |

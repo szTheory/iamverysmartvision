@@ -2,14 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.9.0
 milestone_name: The Playability Feedback Loop
-status: planning
-last_updated: "2026-12-02T19:30:23.996Z"
+current_phase: 39
+current_phase_name: Isolate the Black Frames
+current_plan: 1
+status: verifying
+stopped_at: Completed 39-01-PLAN.md
+last_updated: "2026-12-02T22:20:00.615Z"
 last_activity: 2026-12-02
+last_activity_desc: Completed 39-01-PLAN.md
+state_head: f926c50d659d1cc6cd6f1c3ca78735a630778807
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 1
+  completed_plans: 1
   percent: 0
 ---
 
@@ -20,9 +26,8 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-02)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.8.0 “The Real Executive” is complete and archived.
-**Milestone scope:** `.planning/milestones/v0.8.0-CONTEXT.md`, amended by
-`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87 and D-88), and `.planning/ops/GUARDRAILS-v0.8.md`.
+**Current focus:** v0.9.0 “The Playability Feedback Loop”, beginning with Phase 39.
+**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.9.md`.
 **Claim ledger:** `claims=29 provisional=28`. D-85 remained optional and this milestone added no claim.
 
 ## Pre-start State Snapshot
@@ -625,6 +630,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 30 P01 | 1h 34m | 3 tasks | 32 files |
 | Phase 31 P02 | 74 min | 3 tasks | 4 files |
 | Phase 31 P03 | 2h 41m | 3 tasks | 33 files |
+| Phase 39 P01 | 42min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -1045,6 +1051,7 @@ recommendations / GSD defaults / open questions are kept separate).
   rule and lands with it in Phase 32 (T-31-04 accepted with its residual recorded). The bounded read is
   what replaces it here.
 - [Phase 31]: 31-02: the four libretro pin cases and their three judge stand-ins ride the existing runner-process suite as seven new ids (173 to 180) and print each exit token as a '# --' TAP comment, which tests-inventory skips by its first rule; the shape stand-in's limb 1 declares TWO tokens (libretro-abi-shape-stale and -file) because one swapped pair is judged by two limbs of one checker; the release preset's module imports __chkstk_darwin, so the union allowlist gained that row (Rule 2, allowed=12 to 13); measured 2.61 hosted cpu-s against the plan's 0.55
+- [Phase 39]: The first authored 13-frame Lamp Tone path did not reproduce a guest/raw/callback mismatch after calibrating frame 0 as undisplayed startup; keep product code unchanged and require a same-occurrence callback plus frontend presentation result to investigate downstream black frames.
 
 ### Pending Todos
 
@@ -1187,9 +1194,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-02T10:39:49Z
-Stopped at: v0.8.0 complete and archived
-Published v0.7.0 from the exact tested artifact and reconciled the five BOOT requirements.
+Last session: 2026-12-02T22:20:00.585Z
+Stopped at: Completed 39-01-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1340,7 +1346,10 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-02 — Milestone v0.9.0 started
+Phase: 39 (Isolate the Black Frames)
+Current Plan: 1
+Total Plans in Phase: 1
+Status: Phase complete — ready for verification
+Last activity: 2026-12-02 — Completed 39-01-PLAN.md
+
+Progress: [░░░░░░░░░░] 0%
