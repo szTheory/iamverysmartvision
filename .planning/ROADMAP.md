@@ -30,6 +30,8 @@ Opened 2026-11-30 on the owner's direction ("it shouldn't be hard for us to get 
 RetroArch"); four phases 30-33, **none dropped**. **Archived roadmap:**
 `.planning/milestones/v0.7.0-ROADMAP.md`. **Audit:** `tech_debt`, nine rows, none blocking.
 **Close:** `v0.7.0-MILESTONE-CLOSE.md`. **Integration:** `v0.7.0-INTEGRATION.md`.
+**Released:** `v0.6.0` (prerelease, 2026-12-02, on `4525884d`) — the software version, not the milestone
+label (D-80); one release carries this milestone and v0.6.0 because neither was published on its own.
 
 **What it shipped, in one line each:** a **conforming** libretro adapter over the unchanged static core
 (`libretro-abi exported=25/25 extra=0 missing=0`, `libretro-abi-shape 61/61`, `libretro-imports
