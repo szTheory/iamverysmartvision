@@ -408,7 +408,7 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 
 | Phase | Plans Complete | Status | Completed |
 |---|---:|---|---|
-| 39. Isolate the Black Frames | 1/1 | In Progress | — |
+| 39. Isolate the Black Frames | 1/1 | Complete    | 2026-12-02 |
 | 40. Play One Objective | 0/0 | Not started | — |
 | 41. Compare and Close the Loop | 0/0 | Not started | — |
 
@@ -416,18 +416,18 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 
 **Goal:** Determine whether one bounded intermittent black-frame symptom occurs in raw machine output or only in host presentation, and record the smallest supported cause without widening the fix.
 **Depends on:** none.
-**Requirements:** PLAY-01.
+**Requirements:** PLAY-01
 **Success criteria:**
 1. A bounded project-authored probe records guest progress, frame index, display state, raw pixels and host output at the same checkpoints.
 2. The phase reports a smallest reproducible cause and pre-fix failure, or a bounded non-reproduction finding with the tested boundary and reversal evidence.
 3. If a CP-1610 instruction-sequence defect reproduces, its vector is committed red by itself before the fix under W29.
 
-**Plans:** 1/1 plans executed
+**Plans:** 1/1 plans complete
 - [x] 39-01-PLAN.md
 
 - [x] `39-01-PLAN.md` — Capture and judge the authored idle stream, then record the bounded outcome and apply W29 if a CPU instruction defect reproduces.
 
-- [ ] Phase 39: Isolate the Black Frames — PLAY-01 — bounded reproduction or non-reproduction; raw machine video, guest progress and host presentation separated; W29 ordering if a CP-1610 instruction fault is fixed.
+- [x] Phase 39: Isolate the Black Frames — PLAY-01 — bounded reproduction or non-reproduction; raw machine video, guest progress and host presentation separated; W29 ordering if a CP-1610 instruction fault is fixed. (completed 2026-12-02)
 
 ### Phase 40: Play One Objective
 

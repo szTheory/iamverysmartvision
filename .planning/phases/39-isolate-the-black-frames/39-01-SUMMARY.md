@@ -60,7 +60,7 @@ status: complete
 
 # Phase 39 Plan 01: Isolate the Black Frames Summary
 
-**Three bounded captures matched across guest progress, raw slots, and copied adapter callbacks; the authored path did not reproduce a black-frame mismatch.**
+**Four bounded captures matched across guest progress, raw slots, and copied adapter callbacks; the authored path did not reproduce a black-frame mismatch.**
 
 ## Performance
 
@@ -128,11 +128,21 @@ No task-level repository commits were needed: the capture, judge, controls, gene
 - **Verification:** The checkbox and row both read complete; the GSD update-plan-progress command reports one plan and one summary.
 - **Tracked product change:** None.
 
-**Total deviations:** 2, both limited to task-local measurement/workflow metadata. No product scope was added.
+**Total deviations:** 3, limited to task-local measurement, workflow metadata, and a verifier-requested liveness control. No product scope was added.
 
 ## Issues Encountered
 
 The first judge verdict reflected its startup expectation rather than a guest/raw/callback mismatch. Source derivation and repeated measurements resolved that discrepancy without changing product code.
+
+## Verification Follow-up 2026-12-02
+
+The phase verifier found that the adapter recorder had no watchdog around its 13 `retro_run` calls, despite the plan requiring a task-local watchdog and project policy requiring a stand-in that confirms the liveness guard expires when a call stalls. The scratch-only recorder now arms a 10-second SIGALRM around that loop. A task-local hang stand-in waits in the same loop with a 1-second deadline; it exited 124 with the watchdog marker before an independent 5-second KILL timeout. No task process remained.
+
+A new bounded observation (`run.el7oym`) passed with the watchdog-enabled recorder. A third live control set passed all nine existing negative controls, and the watchdog stand-in passed. The final result check reports four complete observation runs, three same-judge control sets, one watchdog stand-in, and accepted final evidence. Each run/control manifest validates; the raw and callback hashes match the earlier captures.
+
+The original evidence baseline predates two allowed planning records: this summary and 39-SECURITY.md. The follow-up result check confirms exactly those two tracked paths were added, none were removed, and all other invariant counts and content hashes match the original baseline. The run ledger still contains two malformed/orphan rows, but each actual capture and control has its own intact terminal record and validated directory manifest.
+
+No product source, fixture, dependency, or release artifact changed. The updated evidence remains in task-owned scratch for the verifier's refreshed report; cleanup follows after process inventory.
 
 ## User Setup Required
 
@@ -140,7 +150,7 @@ None.
 
 ## Next Phase Readiness
 
-The bounded result and its retained evidence are ready for the phase verifier. Keep the scratch evidence until that review; after it inspects the captures and controls, remove the task-owned scratch tree and verify no task process remains. A later report of a frontend-specific black frame needs a same-occurrence callback receipt and frontend presentation result before it can be localized past the adapter.
+The refreshed 6/6 phase report is passed. Remove task-owned scratch only after the report and process inventory are confirmed; a later frontend-specific black-frame report needs a same-occurrence callback receipt and frontend presentation result before it can be localized past the adapter.
 
 ## Phase Exit Line
 
@@ -157,10 +167,10 @@ operator-only observations=not-performed: no real frontend or physical-console r
 
 ## Self-Check: PASSED
 
-- Summary file exists and records the three observation runs, both control sets, the corrected first-run recheck, and unchanged invariants.
-- The task-local verify-result command passed; all five evidence manifests validate.
+- Summary file exists and records four observation runs, three control sets, the watchdog hang control, the corrected first-run recheck, and invariant arithmetic.
+- The task-local verify-result command passed; all eight run/control manifests validate.
 - No task-level repository commits were expected; the plan base remained f926c50d659d1cc6cd6f1c3ca78735a630778807 before the planning metadata commit.
-- The phase verifier still needs to inspect the retained scratch evidence before it is removed.
+- The refreshed phase verifier report passed all six must-haves; scratch cleanup follows process inventory.
 
 ---
 *Phase: 39-isolate-the-black-frames*
