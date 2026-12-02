@@ -12,7 +12,7 @@ project had never been able to answer: **can a person put real content in and
 drive it?** — a rights-clean content path, a build-only host surface, and the
 owner's own files as a handoff row rather than a promise. It shipped that, and it
 left the picture black. v0.4.0 built the instrument that tells the four rival
-rules apart and correctly refused to prefer a setting. v0.5.0 asked the one question left that neither a fit nor the owner's hardware could answer: does a document the engine did not produce print the rule? It answered no — the document class is closed, `prints-rule=0`, and the hardware packet is the only recorded resolver. v0.6.0 turns to what that leaves: the profile's 48 `unknown-default-chosen` fields are still assumptions nothing in the tree can test, and the retarget table is a hand-written search. It measures them against predictions frozen before the run, prints what moved — including when nothing did — and makes a retarget read a ledger row instead of a search.
+rules apart and correctly refused to prefer a setting. v0.5.0 asked the one question left that neither a fit nor the owner's hardware could answer: does a document the engine did not produce print the rule? It answered no — the document class is closed, `prints-rule=0`, and the hardware packet is the only recorded resolver. v0.6.0 turns to what that leaves: the profile's 48 `unknown-default-chosen` fields are still assumptions nothing in the tree can test, and the retarget table is a hand-written search. It measures them against predictions frozen before the run, prints what moved — including when nothing did — and makes a retarget read a ledger row instead of a search. v0.7.0 made the core **conforming** — a libretro-shaped module a real frontend loads, with every absence refused by name — and then a smoke test with a real RetroArch showed the whole host chain working while **three commercial cartridges drew nothing**. v0.8.0 is the answer to that: the Executive ROM has never actually run, the fault is localized to one control transfer in its boot, and this milestone makes a commercial cartridge draw a picture without a rights-bearing byte entering the tree.
 
 This file is a **rolling roadmap**: a recommendation register, labelled `[REC]`,
 re-triaged at every milestone opening per `.planning/ops/MILESTONE-RITUAL.md`.
@@ -101,14 +101,36 @@ the 48 fields**, one 16-cell matrix of which was already confirmed before the ru
 by W19's count falsifier, which is legal in both directions. `D-52`'s trigger is therefore retired
 **as a milestone gate**; it remains a valid reversal condition for the inspection surface it was
 written about.
-### Mid — the next two or three milestones `[REC]` (re-triaged 2026-11-28, at the v0.6.0 opening)
+### Near — v0.8.0 "The Real Executive" (scoped 2026-12-02) `[REC]`
 
-Re-triaged, not appended. Rows are ordered by what the project can actually finish, and every gate
-below is the gate the tree supports today, not the gate a prior entry wished for.
+**The one sentence:** a commercial cartridge boots this machine and draws a picture, and that statement is
+checkable without a rights-bearing byte in the tree. Frozen upstream set:
+`.planning/MILESTONE-CONTEXT.md` (D-81 to D-85). Guardrails: `.planning/ops/GUARDRAILS-v0.8.md`. Evidence the
+milestone starts from: `.planning/ops/SMOKE-2026-12-02-retroarch.md`.
+
+| # | Phase | Exits with | Gate |
+|---|---|---|---|
+| **34** | The Control Transfer | a `cp1610` vector that **fails first** on `$1F78-$1F7C` (`R3=$5054` → must reach `$5054`) and passes after the fix, plus the recorded answer to *decode or corruption* | **W29** (the red commit is an ancestor of the fix) and **D-82** (fixed as a CPU defect, never shimmed) |
+| **35** | The Operator's Cartridge *(droppable, `C11`)* | a build-only reader for the operator's own raw cartridge file, replacing the throwaway wrapper; rights row **before** the first line | **W12.1**, **R19**, `prefix-files=11` unmoved, an absence case in `release-assets` |
+| **36** | The Boot Contract | the Executive ROM reaches its display-enable write: `stic.regs20-display=1` on the operator run, every cause named as a test or a recorded gap | **W31** (a boot is measured by state, not by the absence of a fault) |
+| **37** | The Picture | `frame=<n> distinct-colours=<m>` with `m>1` from the runner's own PPM, plus `H31-1` (a person sees it) with its precondition | **W27/W30** (the GUI check is a handoff row; the operator image is never a gate input) |
+| **38** | The Close, the Claim and the Release | at most one `provisional` claim with its condition, the rights record, the archive, one release line | **D-85**, **C10**, `MILESTONE-RITUAL.md` §7 |
+
+**What this milestone explicitly does not do:** claim playability, measure input or audio, add a gate step, ship
+anything, or commit a byte of the operator's images. **The cost line:** stated budget **3.0 hosted cpu-s**
+against a 5.6 ceiling the series has already breached at 10.62-10.70; the close prints the measured line and
+hands the owner the reprice decision (`D-58`).
+
+### Mid — the next two or three milestones `[REC]` (re-triaged 2026-12-02, at the v0.8.0 opening)
+
+Re-triaged, not appended. **Two rows moved because v0.8.0 is taking their work**, and one row is new because
+the smoke test created it. Every gate below is the gate the tree supports today, not the gate a prior entry
+wished for.
 
 | Candidate milestone | Delivers | Gate |
 |---|---|---|
-| **The next real-content cause** (TOOL-04 remainder) | Whatever the owner-local D11 route names as the next black-screen cause after `$0020`, pinned and retargeted | **Owner-local images present in the ignored `refs/` and D11 authorised** — an owner act, not delegated (`AUTONOMY.md` §1). Such a run mints no claim; D10 remains the resolver for the display rules |
+| **The next real-content cause, after the boot** (TOOL-04 remainder, successor to v0.8.0) | Whatever the operator route names as the next cause **after** the display is enabled and a frame has colour: input reaching the machine, audio reaching the PSG, progression past a title screen | **v0.8.0's `BOOT-04` passing first** — a milestone cannot chase the second cause while the first is open. Owner-local images and D11 remain the gate; such a run mints no claim, and D10 remains the resolver for the display rules |
+| **The picture a person can drive** (new, from the smoke test) | The host layer's missing half: a committed input-mapping story for a real pad, and a save/load round trip that survives a frontend restart | **v0.8.0's `BOOT-04`** plus a named consumer's report; the claim ceiling is `playable-guest-progress`, provisional, for this profile only. The `libretro` input table already maps all 31 bits, so this is a *host* question, not a core one |
 | **A playable original program, end to end** | One project-authored program, text only, built in-tree, driven by a committed logical-input log through the build-only shim, exercising CPU, STIC, PSG and both controllers | **D-49** (no prebuilt host ships) and the claim ceiling — `playable-guest-progress`, provisional, "for this original program only" (CL-0023). Two gate renegotiations first: it needs a new golden (`goldens=29` is a standing invariant) and a **committed** `.ivsl`, which `docs/formats/ivsl-v1.md` currently forbids by policy |
 | **The reader cartridge** — a project-authored D10 measurement kit, **raised at the v0.6.0 opening and not taken** | The owner could perform D10 on their own console, starting with `D10-VID-08`, the only recorded resolver for the display path; 20 pending resolvers become performable | **An owner act that has never been performed**, and an instrument that cannot be validated without the hardware it measures (chicken-and-egg between the cartridge and the rules it exists to discriminate). Reversal: an owner statement that D10 will be performed, plus a prototype whose self-check can fail in-tree against a committed stand-in |
 | **Every Unknown Measured, part two** — the fields v0.6.0 defers | The deferred fields bound to a named witness or shown inert, if v0.6.0's ledger leaves a meaningful measurable remainder | **`partition=48/48`'s `deferred=<m>`** and the missing mechanism each row names. If v0.6.0 defers few, this is a phase; if it defers many, the missing mechanism (a params-injection seam, R9) is the real milestone and needs its own decision |
