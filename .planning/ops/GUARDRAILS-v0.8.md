@@ -75,7 +75,7 @@ same commit and a row in the phase's `SUMMARY.md` saying which mechanism left.
 | id | refuses |
 |---|---|
 | **I18** | a new gate step, fault, golden or control without a named retirement. New checks are **ids** inside existing steps |
-| **C10** | any phase that cannot print its own cost line. The milestone's stated budget is **3.0 hosted cpu-s**; the close prints `cost: <measured>/5.6` and the checkpoint word, and may not print a number it did not measure |
+| **C10** | **retired 2026-12-02 (D-86): no per-milestone cost budget, no checkpoint word, no per-phase cost line.** `tools/ci-record.sh` keeps appending one row per hosted run because it is free and it is the only record of gate duration; a run whose `total_s` exceeds **300 s** gets one look. Nothing else |
 | **R19** | an operator-supplied format reader without its rights row **first** (W12.1), without being build-only, or as an archive member. No `.cfg`, no bank switching, no persistence, no content database |
 
 ### 1.5 Atomic shapes
@@ -97,7 +97,6 @@ steps=38/38 controls=420/420 faults=238/238 goldens=29 prefix-files=11 binaries-
 gates=<n> lines=<n> claims=<n> provisional=<n> handoffs=<n> rights=<n> rights-cleared=<n>
 tests-expected=<n> tests-executed=<n> tests-missing=0 docs=<n>
 invariants-unchanged=yes|<list>
-cost: <measured> hosted cpu-s of 3.0 (checkpoint word: within|lever-required|reprice)
 operator-run: <the printed figure this phase reached, or "none this phase">
 ```
 
@@ -113,6 +112,6 @@ records reconciled (REQUIREMENTS traceability, STATE, ROADMAP archive, one CI-EF
 RETROSPECTIVE, ACCEPTED-DEBT, every handoff row dispositioned); a stale-text sweep; and **one** release
 decision line.
 
-**The one owner decision this milestone hands over** is the one v0.7.0 already handed over and no phase can
-make: **reprice the 5.6 hosted cpu-s ceiling (`D-58`), or record the series as over.** The close prints the
-line; it does not decide it.
+**No cost decision is handed over.** The per-milestone cost budget and its checkpoint words were retired by
+the owner on 2026-12-02 (`D-86`); see `MILESTONE-CONTEXT.md` §5 for what survives (a row per hosted run and one
+alarm at 300 s) and why.

@@ -2577,3 +2577,23 @@ milestone's opening act, from `gh run list` on the merge commit, and the gate's 
 format rather than a run count, so the debt is completeness and never a red gate. The rows appended above
 (`46794009131` pull_request `cpu_s=453`, `46794452453` push `cpu_s=458`) are the records PR's predecessors; the
 window is **138 rows** and both of the last two came in well under the 519-558 class the backlog produced.
+
+### Retired 2026-12-02 by the owner (D-86): the budget, the ceiling and the checkpoint words
+
+**The owner's words, kept because they are the reason:** "i dont know what u mean bu these cost is this like CPU
+or something i dont get it dont want to be pestere by something that is not providing value ceremony i dont care
+about."
+
+They are right about what it had become. The figure is hosted CI CPU-seconds — how much compute GitHub burns
+running the gate for a milestone — and the apparatus built on top of it (a 5.6 hard ceiling, a 21 cpu-s
+allowance, three checkpoint words, a pre-committed lever order and a standing `reprice` decision) had been over
+its line for three milestones and had produced no decision the owner wanted. **Every entry above this note
+stands as written** — archives are append-only, and the measurements were real even where the framing was not
+worth the owner's attention.
+
+**What survives:** `tools/ci-record.sh` appends one row per hosted run to `.planning/ci-runs.tsv`. It is free,
+it is written by a tool rather than by an agent, and it is the only record of how long the gate takes. **One
+alarm:** a run whose `total_s` exceeds **300 s** gets a single look at what changed. That is the entire rule.
+
+**What is gone:** the budget, the ceiling, the allowance, the checkpoint vocabulary, the lever order, the
+per-phase cost line and every owner decision about re-pricing. No future phase or close prints a cost line.

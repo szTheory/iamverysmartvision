@@ -66,11 +66,12 @@ gate: PASS steps=38/38 controls=420/420 gates=173 lines=505 goldens=29 faults=23
       tests-expected=5160 tests-executed=5154 tests-missing=0 docs=69 ci-runs=138
 ```
 
-**Cost.** Stated budget **3.0 hosted cpu-s** against a 5.6 ceiling the series has already breached at
-10.62-10.70 (v0.7.0's close, checkpoint word `reprice`, no lever taken). The close prints the measured line.
+**Cost.** No budget, no ceiling, no checkpoint words — retired by the owner on 2026-12-02 (`D-86`). Hosted runs
+still get one row each in `.planning/ci-runs.tsv` (free, tool-written); a run whose `total_s` exceeds 300 s gets
+one look.
 
-**What the owner owes, and it is one line:** reprice the 5.6 ceiling (`D-58`) or record the series as over. No
-phase can decide it and no milestone may silently ignore it.
+**What the owner owes: nothing to start this milestone.** The only open owner item in the project is `H30-1`
+(your own eyes on a real frontend), and v0.8.0's Phase 37 is where it becomes reachable.
 
 **What it inherits and must not re-ask:** the v0.7.0 audit's nine debt rows with their owners; `H30-1` (a real
 frontend loading the module — now *performed* by the smoke test, with the row left to the owner); the
