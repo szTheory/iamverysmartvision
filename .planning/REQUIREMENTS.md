@@ -23,7 +23,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 
 ### The boot
 
-- [ ] **BOOT-01** — **The cause of the failed cartridge transfer is measured.**
+- [x] **BOOT-01** — **The cause of the failed cartridge transfer is measured.**
   The isolated CP-1610 call must reach the target encoded by its instruction and save the return
   address. If the call is correct, D-82 and A18 require the upstream location and producer to be
   recorded. Every production fix follows the failing regression committed under W29. An original
@@ -65,7 +65,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 
 | Requirement | Phase | Status | Evidence (the printed figure a stranger checks) |
 |---|---|---|---|
-| BOOT-01 | 34 | Pending | — |
+| BOOT-01 | 34 | Complete | `cpu.J.jsr-ram-target`, `boot-transfer target=5054`, and the measured graphics read in the Phase 34 smoke correction |
 | BOOT-02 | 36 | Pending | — |
 | BOOT-03 | 35 | Pending | — |
 | BOOT-04 | 37 | Pending | — |
