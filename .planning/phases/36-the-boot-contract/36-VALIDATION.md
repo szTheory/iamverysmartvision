@@ -1,9 +1,9 @@
 ---
 phase: 36
 slug: the-boot-contract
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 ---
 
 # Phase 36 validation
