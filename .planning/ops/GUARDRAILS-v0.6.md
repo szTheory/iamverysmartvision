@@ -3,7 +3,7 @@
 **Status:** current, 2026-11-28. Supersedes `GUARDRAILS-v0.5.md`; **its rows still bind wherever this
 file cites them**, and its text is kept as recorded.
 **Scope:** every phase of v0.6.0 (25, 26, 27, 29; 28 dropped) and every agent working on it.
-**Companion records:** `.planning/MILESTONE-CONTEXT.md` (frozen scope, D-67..D-74),
+**Companion records:** `.planning/milestones/v0.6.0-CONTEXT.md` (frozen scope, D-67..D-74),
 `.planning/research/v0.6.0-scoping-{phases,cost,rights,verification,guardrails}.md` (the reasoning
 and the measurements). This file is the **obeyable** set; the scoping files are the **argument**.
 
@@ -300,7 +300,7 @@ executors.
 |---|---|---|
 | **Act 0 — the two owed rows and the window** | orchestrator | **done at this opening**: `sh tools/ci-record.sh 46201040321` and `46201320513` appended; window recomputed to `cpu_s 428 / build_s 36 / gate_s 140` over 128 data rows; one checkpoint line written in `.planning/CI-EFFICIENCY.md` |
 | **Act 1 — the v0.5.0 release decision** | orchestrator | P1 is discharged (run `46201320513`, push, `2e0e472e`, success). Remaining blocker **P4**: no `v0.5*` tag exists. Order: tag `v0.5.0` on `2e0e472e` → the workflow creates the draft pre-release → `gh release view --json` → check P1–P8 → publish, or write `READY, NOT PUBLISHED: blocked by P<n>` with the evidence that clears it. **The decision is one line and it is recorded before v0.6.0's first phase starts** |
-| **Act 2 — the opening commit** | orchestrator | this guardrail file + `MILESTONE-CONTEXT.md` + `REQUIREMENTS.md` + the roadmap near horizon and the appended falsifier correction + the `STATE.md` switch and the stale-window correction + `PROJECT.md` (current milestone and D-67..D-74) + the `INDEX.md` pointer + `M-04`'s restated skip reason and its Deferred Items row. Green before pushed: both shells compared, the container gate with its log copied first, hygiene, clean tree |
+| **Act 2 — the opening commit** | orchestrator | this guardrail file + `.planning/milestones/v0.6.0-CONTEXT.md` + `REQUIREMENTS.md` + the roadmap near horizon and the appended falsifier correction + the `STATE.md` switch and the stale-window correction + `PROJECT.md` (current milestone and D-67..D-74) + the `INDEX.md` pointer + `M-04`'s restated skip reason and its Deferred Items row. Green before pushed: both shells compared, the container gate with its log copied first, hygiene, clean tree |
 | **Act 3 — Phase 25's first plan** | `/gsd-autonomous` | A7 is a **phase deliverable, not a record**: it changes gate code, needs a committed stand-in and a liveness guard, and must be an ancestor of the first ledger row |
 
 **What must be true before Phase 25 starts:** the two owed rows are in the ledger and the window is

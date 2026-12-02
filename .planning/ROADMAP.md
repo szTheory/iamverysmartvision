@@ -53,7 +53,7 @@ why W16 and the hygiene limbs are not optional.
 ### Shipped — v0.6.0 "Every Unknown Measured" (closed and archived 2026-11-30)
 
 Selected 2026-11-28 by a four-lens fan-out and a **separate** five-point upstream scoping pass
-(`.planning/MILESTONE-CONTEXT.md`; the five scoping outputs are frozen in
+(`.planning/milestones/v0.6.0-CONTEXT.md`; the five scoping outputs are frozen in
 `.planning/research/v0.6.0-scoping-*.md`). Phases continue the numbering at **25**.
 
 **Why this one, in one line:** v0.5.0 closed the document class instead of finding a rule
@@ -105,16 +105,25 @@ written about.
 
 **The one sentence:** a commercial cartridge boots this machine and draws a picture, and that statement is
 checkable without a rights-bearing byte in the tree. Frozen upstream set:
-`.planning/MILESTONE-CONTEXT.md` (D-81 to D-85). Guardrails: `.planning/ops/GUARDRAILS-v0.8.md`. Evidence the
+`.planning/milestones/v0.8.0-CONTEXT.md` (D-81 to D-85), amended by
+`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87). Guardrails: `.planning/ops/GUARDRAILS-v0.8.md`. Evidence the
 milestone starts from: `.planning/ops/SMOKE-2026-12-02-retroarch.md`.
 
 | # | Phase | Exits with | Gate |
 |---|---|---|---|
 | **34** | The Control Transfer | a `cp1610` vector that **fails first** on `$1F78-$1F7C` (`R3=$5054` → must reach `$5054`) and passes after the fix, plus the recorded answer to *decode or corruption* | **W29** (the red commit is an ancestor of the fix) and **D-82** (fixed as a CPU defect, never shimmed) |
-| **35** | The Operator's Cartridge *(droppable, `C11`)* | a build-only reader for the operator's own raw cartridge file, replacing the throwaway wrapper; rights row **before** the first line | **W12.1**, **R19**, `prefix-files=11` unmoved, an absence case in `release-assets` |
+| **35** | The Operator's Cartridge | the required build-only reader removes the throwaway wrapper from the operator route (D-87); rights row **before** its first line | **W12.1**, **R19**, `prefix-files=11` unmoved, an absence case in `release-assets` |
 | **36** | The Boot Contract | the Executive ROM reaches its display-enable write: `stic.regs20-display=1` on the operator run, every cause named as a test or a recorded gap | **W31** (a boot is measured by state, not by the absence of a fault) |
 | **37** | The Picture | `frame=<n> distinct-colours=<m>` with `m>1` from the runner's own PPM, plus `H31-1` (a person sees it) with its precondition | **W27/W30** (the GUI check is a handoff row; the operator image is never a gate input) |
 | **38** | The Close, the Claim and the Release | at most one `provisional` claim with its condition, the rights record, the archive, one release line | **D-85**, **C10**, `MILESTONE-RITUAL.md` §7 |
+
+**Success criteria** (each is checked against the phase's own output):
+
+- **34:** the vector fails before the fix and passes after it; the measured cause is recorded as decode or earlier register corruption; the synthetic program reports that it reached `$5054`.
+- **35:** the raw-file rights row predates the reader's first line; the reader reports its pass line after handing the operator bytes to the core; packaging checks show `prefix-files=11`, `binaries-listed=0`, and the reader absent from the archive.
+- **36:** the operator run reports `stic.regs20-display=1`; every cause between the control-transfer fix and that state is a named test or a gap with an owner and reversal.
+- **37:** the runner prints a named frame index with `distinct-colours>1`; `H31-1` records `evidence: none` and that printed figure as its precondition.
+- **38:** no more than one allowed `provisional` claim appears and its condition is on the same line; the rights record states no operator image was committed, digested, or shipped; the archive and clean-state reconciliation are complete; one allowed release-decision line is recorded.
 
 **What this milestone explicitly does not do:** claim playability, measure input or audio, add a gate step, ship
 anything, or commit a byte of the operator's images. **Cost:** no budget and no checkpoint words (`D-86`
@@ -288,10 +297,10 @@ gate is resolved by its named authority.
 | D11 Owner-local real EXEC/GROM runs | Owner gate | **Open, not performed** | Before any real-EXEC result is recorded |
 | D12 CI shape | Architecture | Delegated decision 2026-11-11 (one ubuntu-24.04 job) | Done |
 | D13 LibFuturo adapter | Owner gate | Deferred | Not before a real consumer exists |
-| D14 The runner is not installed in 0.2.x; the person route is the documented build | Architecture + rights | Delegated decision 2026-11-24 (`.planning/MILESTONE-CONTEXT.md` §3) | Phase 10 |
+| D14 The runner is not installed in 0.2.x; the person route is the documented build | Architecture + rights | Delegated decision 2026-11-24 (`.planning/milestones/v0.2.0-CONTEXT.md` §3) | Phase 10 |
 | D15 The replay log is an input artifact (text, no content-digest field) | Architecture + rights | Delegated decision 2026-11-24 | Phase 11 |
 | D16 The `.bin`/`.cfg` importer lives outside the core; its refusals are tool tokens | Architecture + rights | Delegated decision 2026-11-24; **narrowed by D-47** — a flat image at an operator-stated address is accepted, `.cfg` stays refused by name | Phase 14 |
-| D-46 The rights ledger is a second, question-shaped ledger | Rights + architecture | Delegated decision 2026-11-26 (`.planning/MILESTONE-CONTEXT.md` §3) | Phase 13 |
+| D-46 The rights ledger is a second, question-shaped ledger | Rights + architecture | Delegated decision 2026-11-26 (`.planning/milestones/v0.3.0-CONTEXT.md` §3) | Phase 13 |
 | D-47 The flat wrap states bytes, never a format | Rights + architecture | Delegated decision 2026-11-26 | Phase 14 |
 | D-48 The host is build-only with a project-authored ABI subset | Rights + architecture | Delegated decision 2026-11-26 | Phase 15 |
 | D-49 The package stays static and eleven files; shared objects refused by name | Architecture + rights | Delegated decision 2026-11-26 | Phase 16 |
