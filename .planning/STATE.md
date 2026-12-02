@@ -2,13 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v0.8.0
 milestone_name: The Real Executive
-current_phase: 38
-status: completed
-stopped_at: Phase 38 complete, ready for milestone audit
-last_updated: "2026-12-02T10:39:49.471Z"
+status: Awaiting next milestone
+stopped_at: v0.8.0 complete and archived
+last_updated: "2026-12-02T10:40:54.969Z"
 last_activity: 2026-12-02
-last_activity_desc: Phase 38 complete
-state_head: d519c27bce073d9175da62d42f3fe83e511a6128
+last_activity_desc: Milestone v0.8.0 completed and archived
+state_head: 49301e7634eff2d4f0485226fe7cda917908f815
 progress:
   total_phases: 5
   completed_phases: 5
@@ -24,11 +23,10 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-02)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.8.0 “The Real Executive”; All phases verified.
+**Current focus:** v0.8.0 “The Real Executive” is complete and archived.
 **Milestone scope:** `.planning/milestones/v0.8.0-CONTEXT.md`, amended by
-`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87), and `.planning/ops/GUARDRAILS-v0.8.md`.
-**Claim ceiling:** `claims=29 provisional=28`; v0.8.0 may add at most one provisional claim, and only if
-`BOOT-04` passes (D-85; W14′).
+`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87 and D-88), and `.planning/ops/GUARDRAILS-v0.8.md`.
+**Claim ledger:** `claims=29 provisional=28`. D-85 remained optional and this milestone added no claim.
 
 ## Pre-start State Snapshot
 
@@ -1193,7 +1191,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-12-02T10:39:49Z
-Stopped at: Phase 38 complete, ready for milestone audit
+Stopped at: v0.8.0 complete and archived
 Published v0.7.0 from the exact tested artifact and reconciled the five BOOT requirements.
 Resume file: None
 
@@ -1282,16 +1280,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-v0.6.0 is scoped and **not started**; nothing is in flight. After `/clear`, run one command:
-
-```
-/gsd-autonomous
-```
-
-It drives discuss → plan → execute → verify per phase, keeps `main` green, triages PRs, records CI
-rows and runs the release flow. The orchestrator's opening acts come first (`GUARDRAILS-v0.6` §5):
-the v0.5.0 release decision (P1 is discharged; the remaining blocker is P4 — no tag) and the opening
-commit. Phase 25 is the first phase; Phase 28 is dropped at the opening by arithmetic (D-73).
+- Start the next milestone with $gsd-new-milestone
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1349,10 +1338,13 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 `trade-press-teardown` class (`K1`/`D-66`); the owner may veto the pinned history disposition for
 `7026f019dc`.
 
-**Resume with:** `/gsd-new-milestone` — the v0.8.0 re-triage runs the standing ritual in
+**Resume with:** `/gsd-new-milestone` — the next scope follows the standing ritual in
 `.planning/ops/MILESTONE-RITUAL.md`.
 
 ## Current Position
 
-Status: Ready for milestone audit
-Last activity: 2026-12-02 — Published v0.7.0 from the exact tested artifact and reconciled the five BOOT requirements.
+
+Phase: Milestone v0.8.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-02 — Milestone v0.8.0 completed and archived

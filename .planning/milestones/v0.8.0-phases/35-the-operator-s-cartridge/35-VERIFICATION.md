@@ -1,11 +1,11 @@
 ---
 phase: 35-the-operator-s-cartridge
-verified: 2026-12-02T06:29:36Z
+verified: 2026-12-02T10:43:09Z
 status: passed
 score: 4/4
 requirements: [BOOT-03]
-covered_files: [".planning/phases/35-the-operator-s-cartridge/35-01-PLAN.md", ".planning/phases/35-the-operator-s-cartridge/35-01-SUMMARY.md", "data/expected/release-assets-selftests.ids", "data/rights/raw-cartridge-reader.json", "docs/owner-images.md", "tools/check/steps/release-assets.sh", "tools/flatwrap/flatwrap.c", "tools/owner-run.sh"]
-covered_digest: "v4:sha256:5b42bcc6b9c21f2fcb3e90b93afc3b5ad66d3f8d9f08438729aa90dbe0aa5245"
+covered_files: [".planning/milestones/v0.8.0-phases/35-the-operator-s-cartridge/35-01-PLAN.md", ".planning/milestones/v0.8.0-phases/35-the-operator-s-cartridge/35-01-SUMMARY.md", "data/expected/release-assets-selftests.ids", "data/rights/raw-cartridge-reader.json", "docs/owner-images.md", "tools/check/steps/release-assets.sh", "tools/flatwrap/flatwrap.c", "tools/owner-run.sh"]
+covered_digest: "v4:sha256:8af80caf28726b2883eae35f18870a17791f52cbdbffc0923958bf084a2c17d9"
 ---
 
 # Phase 35 verification

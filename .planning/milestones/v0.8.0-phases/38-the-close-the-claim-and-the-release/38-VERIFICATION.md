@@ -1,11 +1,11 @@
 ---
 phase: 38-the-close-the-claim-and-the-release
-verified: 2026-12-02T10:39:48Z
+verified: 2026-12-02T10:43:09Z
 status: passed
 score: 5/5
 requirements: [BOOT-05]
-covered_files: [".planning/milestones/v0.8.0-MILESTONE-CLOSE.md", ".planning/ops/SMOKE-2026-12-02-retroarch.md", ".planning/phases/38-the-close-the-claim-and-the-release/38-01-PLAN.md", ".planning/phases/38-the-close-the-claim-and-the-release/38-01-SUMMARY.md", "CHANGELOG.md", "core/include/ivs/ivs.h", "data/claims.json", "data/expected/handoffs.ids", "data/expected/hygiene-history-pinned.ids", "data/expected/important-gates.ids", "docs/packaging.md"]
-covered_digest: "v4:sha256:e7b2d89e6537b712d45f61ccc659335e6a6a20c181fff87574dc4dbf68b04589"
+covered_files: [".planning/milestones/v0.8.0-MILESTONE-CLOSE.md", ".planning/milestones/v0.8.0-phases/38-the-close-the-claim-and-the-release/38-01-PLAN.md", ".planning/milestones/v0.8.0-phases/38-the-close-the-claim-and-the-release/38-01-SUMMARY.md", ".planning/ops/SMOKE-2026-12-02-retroarch.md", "CHANGELOG.md", "core/include/ivs/ivs.h", "data/claims.json", "data/expected/handoffs.ids", "data/expected/hygiene-history-pinned.ids", "data/expected/important-gates.ids", "docs/packaging.md"]
+covered_digest: "v4:sha256:dafd39f7ddbe8a7755464b50c76c43177bda39e8a06cc018ad121afec07e0030"
 ---
 
 # Phase 38 verification
