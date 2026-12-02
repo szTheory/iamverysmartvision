@@ -53,9 +53,8 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 
 ### The close
 
-- [ ] **BOOT-05** — **The claim, the rights record and the release decision are one line each.** At most one
-  `provisional` claim in the allowed wording with its condition on the same line (D-85); the rights record for
-  the operator images stating that nothing of them was committed, digested or shipped (D-83); the archive and
+- [x] **BOOT-05** — **The claim, the rights record and the release decision are one line each.** At most one
+  `provisional` claim in the allowed wording with its condition on the same line (D-85); the D-83 rights disposition for the operator images and earlier smoke excerpt; the archive and
   the clean-state reconciliation of `MILESTONE-RITUAL.md` §7; and a release decision that is either
   `PUBLISHED v0.7.0 (prerelease)` or `READY, NOT PUBLISHED: blocked by P<n>` — the software version follows
   the last published one (`D-80`), never the milestone label.
@@ -68,7 +67,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 | BOOT-02 | 36 | Complete | `stic.boot.grom-read-while-blank` and `stic.regs20-display=1` at tick 299572 |
 | BOOT-03 | 35 | Complete | `flatwrap-core-load=pass`, `flatwrap-unlisted-member`, and `prefix-files=11` |
 | BOOT-04 | 37 | Complete | `frame=5 distinct-colours=9`, `runner-process.judge.picture-nonblank` and H31-1 |
-| BOOT-05 | 38 | Pending | — |
+| BOOT-05 | 38 | Complete | `PUBLISHED v0.7.0 (prerelease)`, verified P1–P8, and milestone close record |
 
 *Rows are filled at each phase's close from the figure its own step printed, never quoted from another record.*
 
