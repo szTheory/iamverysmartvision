@@ -7,22 +7,25 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
-## [0.5.0]
+## [0.6.0]
 
-Pre-release of a deterministic, headless machine core, its installed package, its build-only inspection instrument and its build-only presentation limb for the profile `intv-2609-ntsc-family-p1`; nothing downloadable executes a program, and a person builds the emulator from the source archive.
-This section is the pre-release of the exact commit tagged v0.5.0; the release's own date is on the releases page.
+Pre-release of a deterministic, headless machine core, its installed package, its build-only inspection instrument, its build-only presentation limb and a build-only libretro-shaped frontend module for the profile `intv-2609-ntsc-family-p1`; nothing downloadable executes a program, and a person builds the emulator from the source archive.
+This section is the pre-release of the exact commit tagged v0.6.0; the release's own date is on the releases page.
+
+**This one release carries two milestones.** The software version is `0.6.0` because `0.5.0` is the last published one; the two milestones whose work it contains are v0.6.0 "Every Unknown Measured" and v0.7.0 (the frontend milestone), and neither was released on its own. The milestone labels are planning records and are not versions (D-30), so `0.6.0` here is the software version and nothing else.
 
 ### What this release adds
 
-- **The closed source ledger, with one disposition per candidate.** Every candidate the source list carried now has a recorded reading disposition in `data/sources/verdict.json`, and the closed list prints its own size: `sources-candidates=9`, `admissible=2`, `classes-covered=5/6`. The sixth class, `trade-press-teardown`, holds no candidate - the negative is bounded to the five populated classes and says so instead of inventing a row to reach six.
-- **A bounded final negative that retires six resolvers and closes no discrepancy.** Six source resolvers are retired with one appended dated sentence each and keep their `open` status, so `discrepancies=110`, `pending-resolvers=20` and `open=101` are where they were: a count going down is not evidence, and the gate now refuses a row whose status moved or whose sentence was retracted in place. The exit is `exit B — the list is closed, nothing was decided`, and the milestone mints no claim.
-- **A build-only presentation limb, and it is never installed or shipped.** `ivs-present` writes at most two files the operator names, outside the work tree or under the ignored `refs/`; it has no install rule, it is not an archive member, and both absences are gate cases rather than prose (`present-absent` in `pkg-install`, `present-unlisted-member` in `release-assets`). It presents nothing by itself: a picture or a sound written through it is judged by the person who reads those files.
-- **A clean-state limb that names its paths instead of walking the tree.** The `hygiene` step counts three named root paths from an inventory file, fires by name on a planted FIFO, and prints its own selftest count; a directory walk over the root would hang on the very defect the limb exists to find. The three inherited root paths this milestone found are removed, and their before-state is on the close record.
-- **The container gate restored as a phase exit, with its evidence kept.** The Ubuntu 24.04 container gate ran under one `ivs-` name for its container, image and volume, its log was copied before any other command ran, and the four `-Werror=format-truncation` sites its first run found were bounded by construction rather than silenced by a flag. No `ivs-` container, image or volume remains.
+- **The last unknown field became a partition, and every measurement has a prediction older than its run.** 48 `unknown-default-chosen` fields each sit in exactly one class - 29 measurable, 13 policy-refused, 6 inert, 0 deferred - and the 29 that were measured were frozen and sha256-pinned before any variant ran, with a falsifier that reports both directions. The milestone's own line is `measured=29 unmeasured=0 differed=0`.
+- **A conforming frontend surface, build-only, over an unchanged core.** The libretro-shaped module is a `MODULE` target over the same objects the runner links; its exported names are pinned by the linker in both directions (`exported=25/25 extra=0 missing=0`), its import set is bounded (`allowed=15 outside=0`), its call shape is a case (`61/61`), and all 31 controller bits are mapped (`mapped=31/31`). Nothing under `core/` changed to make room for it.
+- **The content envelope embeds no rights-bearing byte and refuses every absence by name.** The cartridge is the content; EXEC and GROM come from the frontend's system directory; six absences are refused by name and each fault case prints the calls it actually interposed (`named=6/6 limbs=7 intercepted=20`), counted per path rather than reported as a total.
+- **A fake frontend that links no core.** A dlopen probe drives the real module end to end in three modes - a plain run, a state round trip and a refusal (`libretro-cases=11/11`, `roundtrip=1 determinism=1 cross-build=refused`) - and the metadata file beside the module is parsed and compared against a pin (`keys=17/17 unknown=0`). `docs/libretro.md` says how to build it, copy the metadata beside it and load it.
+- **The second frontend was decided, not built.** A bounded read of another project's interface, authorised by a rights row and a source id that are ancestors of the read, found an experimental C source API and no stable binary or plugin ABI, so the adapter is deferred on this project's own stated condition (`frontend-decision=second-adapter-deferred:D13`). No licence text, source excerpt or vendored byte crossed from that project into this one.
+- **One procedure is handed over instead of faked.** A real frontend loading the module is recorded as a handoff row with no evidence (`handoffs=10`), and its precondition is a gate check rather than a promise.
 
 ### What this release does not claim
 
-It contains no EXEC, GROM or commercial cartridge, and it asserts nothing about what any of them would do on this core. The display-path field stays `unknown-default-chosen`: the milestone closed the candidate list and decided nothing, so no claim reaches the `measured-hardware` tier, which needs a physical measurement this project has not made. [nc]
+No claim is minted: `claims=29 provisional=28`, and none reaches `measured-hardware`, which needs a physical measurement this project has not made. The module is **build-only**: it is not installed, it is not an archive member, and no `.so`, `.dylib` or `.dll` is shipped, so nothing in this archive is a plugin a frontend can be pointed at without building it first. The profile's `unknown-default-chosen` fields are classified and, where measurable, measured - not decided. It contains no EXEC, GROM or commercial cartridge, and it asserts nothing about what any of them would do on this core. [nc]
 
 ### Rights
 
@@ -65,6 +68,29 @@ iamverysmartvision is not affiliated with or endorsed by Mattel, Intellivision E
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.5.0]
+
+Pre-release of a deterministic, headless machine core, its installed package, its build-only inspection instrument and its build-only presentation limb for the profile `intv-2609-ntsc-family-p1`; nothing downloadable executes a program, and a person builds the emulator from the source archive.
+This section is the pre-release of the exact commit tagged v0.5.0; the release's own date is on the releases page.
+
+### What this release adds
+
+- **The closed source ledger, with one disposition per candidate.** Every candidate the source list carried now has a recorded reading disposition in `data/sources/verdict.json`, and the closed list prints its own size: `sources-candidates=9`, `admissible=2`, `classes-covered=5/6`. The sixth class, `trade-press-teardown`, holds no candidate - the negative is bounded to the five populated classes and says so instead of inventing a row to reach six.
+- **A bounded final negative that retires six resolvers and closes no discrepancy.** Six source resolvers are retired with one appended dated sentence each and keep their `open` status, so `discrepancies=110`, `pending-resolvers=20` and `open=101` are where they were: a count going down is not evidence, and the gate now refuses a row whose status moved or whose sentence was retracted in place. The exit is `exit B — the list is closed, nothing was decided`, and the milestone mints no claim.
+- **A build-only presentation limb, and it is never installed or shipped.** `ivs-present` writes at most two files the operator names, outside the work tree or under the ignored `refs/`; it has no install rule, it is not an archive member, and both absences are gate cases rather than prose (`present-absent` in `pkg-install`, `present-unlisted-member` in `release-assets`). It presents nothing by itself: a picture or a sound written through it is judged by the person who reads those files.
+- **A clean-state limb that names its paths instead of walking the tree.** The `hygiene` step counts three named root paths from an inventory file, fires by name on a planted FIFO, and prints its own selftest count; a directory walk over the root would hang on the very defect the limb exists to find. The three inherited root paths this milestone found are removed, and their before-state is on the close record.
+- **The container gate restored as a phase exit, with its evidence kept.** The Ubuntu 24.04 container gate ran under one `ivs-` name for its container, image and volume, its log was copied before any other command ran, and the four `-Werror=format-truncation` sites its first run found were bounded by construction rather than silenced by a flag. No `ivs-` container, image or volume remains.
+
+### What this release does not claim
+
+It contains no EXEC, GROM or commercial cartridge, and it asserts nothing about what any of them would do on this core. The display-path field stays `unknown-default-chosen`: the milestone closed the candidate list and decided nothing, so no claim reaches the `measured-hardware` tier, which needs a physical measurement this project has not made. [nc]
+
+### Rights
+
+No EXEC, GROM, MTE-201 image, commercial ROM, manual or overlay is included, redistributed or required by any check. The operator's own files stay on the operator's machine, and the instrument's and the limb's outputs are never committed.
+iamverysmartvision is not affiliated with or endorsed by Mattel, Intellivision Entertainment, Atari or any other rights holder.
+"Intellivision" and related names are trademarks of their respective owners.
 
 ## [0.4.0]
 
