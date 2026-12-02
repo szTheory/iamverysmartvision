@@ -782,7 +782,8 @@ add_test(NAME runner-process
           "$<TARGET_FILE:ivs_flatwrap>" "$<TARGET_FILE:ivs_retro_shim>" "$<TARGET_FILE:ivs_host_harness>"
           "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>" "$<TARGET_FILE:ivs_retro_libretro>"
           "$<TARGET_FILE:ivs_libretro_shape>" "$<TARGET_FILE:ivs_libretro_probe>"
-          "$<TARGET_FILE:ivs_libretro_input>" "$<TARGET_FILE:ivs_libretro_refusals>")
+          "$<TARGET_FILE:ivs_libretro_input>" "$<TARGET_FILE:ivs_libretro_refusals>"
+          "$<TARGET_FILE:ivs_asm>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
 
 # The fake frontend (plan 31-01; --mode frame|av|input|state since plan 32-01, FE-02, T-32-04). ONE recorded

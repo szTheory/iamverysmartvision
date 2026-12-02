@@ -487,3 +487,5 @@ runner-process.libretro.state
 runner-process.libretro.info
 runner-process.judge.libretro-info
 runner-process.libretro.cases
+runner-process.boot-transfer
+runner-process.judge.boot-transfer-missed

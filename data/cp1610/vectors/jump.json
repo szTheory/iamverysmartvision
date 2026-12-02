@@ -5,6 +5,85 @@
   "note": "Jump rows (pdf 52, 56): J, JE, JD, JSR, JSRE and JSRD share the first word 0000 000 100 and are followed by BB AAAAAA DE and AAAAAAAAAA. Every expect value is read from the cited page images and derived by hand; none comes from this core, an assembler or another implementation. The target takes bits 7-2 of the second word as bits 15-10 and bits 9-0 of the third word as bits 9-0 (pdf 52); JSR forms save PC+3 in register 1BB (C58); DE = 01 sets and DE = 10 clears INTFF (POL-INT-03). No jump timing figure exists, so the bus list is an inference (C36).",
   "vectors": [
     {
+      "id": "cpu.J.jsr-ram-target",
+      "row": "J",
+      "kind": "source",
+      "tier": "source-expectation",
+      "cite": "S3.3.5 and Fig 3.3.5, pdf 52; jump table, pdf 56",
+      "sources": [
+        "SRC-gi-cp1600-um-1975"
+      ],
+      "asm": "JSR R5, $02D0",
+      "program": [
+        "0004 0000 000 100",
+        "0100 01 000000 00",
+        "02D0 1011010000"
+      ],
+      "derivation": "The manual's Fig. 3.3.5 and jump table (pdf 52 and 56) specify the three-word JSR encoding, a 12-cycle total, return PC+3 in R5 and the destination assembled from the six high address bits in the second word and ten low bits in the third. For target $02D0 the high six bits are 000000 and the low ten bits are $2D0, so the words at $1000 are $0004, $0100 and $02D0. R3 starts at $4567 to distinguish the encoded target from an unrelated register value. JSR saves $1003 in R5, loads R7 with $02D0, and preserves R3, all four flags and the initially set interrupt-enable state. The manual gives the 12-cycle total but no bus phase offsets; fetch at cycle 0 and reads at cycles 4 and 8 are inferred as three consecutive 4-cycle word transfers.",
+      "init": {
+        "r": [
+          "0000",
+          "0101",
+          "0202",
+          "4567",
+          "0404",
+          "0505",
+          "02F0",
+          "1000"
+        ],
+        "status": {
+          "S": 1,
+          "Z": 0,
+          "OV": 1,
+          "C": 0
+        },
+        "intff": 1,
+        "prev_interruptible": 0
+      },
+      "expect": {
+        "r": {
+          "3": "4567",
+          "5": "1003",
+          "7": "02D0"
+        },
+        "prev_interruptible": 1,
+        "cycles": 12,
+        "units": [
+          "INSTR"
+        ],
+        "intff": 1
+      },
+      "bus": [
+        [
+          0,
+          "FETCH",
+          "1000",
+          "0004"
+        ],
+        [
+          4,
+          "READ",
+          "1001",
+          "0100"
+        ],
+        [
+          8,
+          "READ",
+          "1002",
+          "02D0"
+        ]
+      ],
+      "bus_basis": "inference",
+      "covers": [
+        "flag-preserved:S",
+        "flag-preserved:Z",
+        "flag-preserved:OV",
+        "flag-preserved:C",
+        "intff:stays-set",
+        "read:bus"
+      ]
+    },
+    {
       "id": "cpu.J.plain",
       "row": "J",
       "kind": "source",
