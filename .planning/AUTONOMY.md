@@ -58,6 +58,14 @@ call `gh` and never change settings. It blocks nothing in Phase 4: record
 commits go through phase branches (or a `gsd/records-*` PR once it applies),
 never straight to `main`.
 
+**Applied 2026-11-26; this heading's "not applied by agents" is superseded by the read-back table below
+("Applied 2026-11-26 (owner instruction)") and was re-measured on 2026-12-02.** Both rulesets are active and a
+direct push to `main` is refused with `GH013` naming them, so the delegated flow is **branch → PR → wait for
+`gate` → merge**. The v0.7.0 close learned it the direct way (`git push origin main` declined, a
+`gsd/v0.7.0-close` branch pushed instead, merged after the check passed). A tag is a one-way act under the tag
+ruleset: `tools/release-rehearse.sh` and `tools/check/release-assets.sh version` run **before** the tag is
+pushed, never after, and the records commit that follows a release never carries the tag.
+
 Exact commands for the owner or orchestrator (run once from the repository
 checkout; `{owner}/{repo}` is filled in by `gh` from the current remote):
 

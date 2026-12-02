@@ -28,7 +28,7 @@
 
 **Audit:** `.planning/milestones/v0.7.0-MILESTONE-AUDIT.md` (`tech_debt`, nine rows, none blocking).
 **Integration:** `.planning/milestones/v0.7.0-INTEGRATION.md` (one blocker and six warnings, all dispositioned).
-**Close:** `.planning/milestones/v0.7.0-MILESTONE-CLOSE.md`. **Release:** `READY, NOT PUBLISHED: blocked by P8` — no tag exists.
+**Close:** `.planning/milestones/v0.7.0-MILESTONE-CLOSE.md`. **Release:** **`PUBLISHED v0.6.0 (prerelease)`** on `4525884d`, 2026-12-02T02:12:04Z. The close recorded `READY, NOT PUBLISHED: blocked by P8`, which was right about the tag and wrong about the version: the five files that carry the software version still read `0.5.0`, so the next release is **`0.6.0`** and not `0.7.0` (D-80, and D-30 before it). One release carries this milestone and v0.6.0, because neither was published on its own.
 
 ---
 
@@ -55,7 +55,7 @@
 **What it deliberately did not do:** mint a claim (`claims=29 provisional=28`, every artifact tier `none`), decide a profile field, resolve D10 or D11, publish a capability, or claim the title on anything but the printed counts. Phase 28's per-family sweep is restored, not delivered.
 
 **Audit:** `.planning/milestones/v0.6.0-MILESTONE-AUDIT.md`.
-**Release:** `READY, NOT PUBLISHED: blocked by P4` — the version bump, tag, draft and publication are the orchestrator's next act, and the five files that carry the version still read `0.5.0`.
+**Release:** `READY, NOT PUBLISHED: blocked by P4` at the close — cleared on 2026-12-02 by the `0.6.0` bump, which ships this milestone's work in the same release as v0.7.0's. See v0.7.0's release line (D-80).
 
 ## v0.5.0 The Source Verdict and the Way to Look (Shipped: 2026-11-28)
 
