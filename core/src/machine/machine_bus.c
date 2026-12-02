@@ -27,7 +27,8 @@
  * access_strobe_ticks), the STIC is caught up to the stamp (an event at the stamp is applied first: step first, then
  * act), and then the gate decides: a closed gate means the access is BLOCKED (the memory system's own closed-gate path
  * drops a write and returns the undriven fill for a read; here the saturating blocked counter of the access kind counts
- * it and no effect is applied); an open gate applies the effects of stic.access_effects (the display-enable strobe sets
+ * it and no effect is applied). D-88 also serves a read of loaded GROM with the display latch clear, even at a closed
+ * graphics-memory gate. An open gate applies the effects of stic.access_effects (the display-enable strobe sets
  * the latch, a mode-select write sets Foreground/Background) before the memory system serves the access. A READ or FETCH
  * whose ADDRESS is a member of stic.mode_select_addrs is a mode-select read, decided on the address before any decode: with
  * the register gate open the mode becomes Color Stack, with it closed the access counts as a blocked read (policy C84, the
