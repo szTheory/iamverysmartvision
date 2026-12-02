@@ -57,8 +57,11 @@ and `v0.7.0-phases/`. **`MILESTONE-CONTEXT.md` is absent**, as it is between mil
 milestone. Two hosted rows are recorded in `.planning/ci-runs.tsv` (`46769156010` pull_request, `46769885482`
 push) and the window is **131 rows**; both runs rebuilt from nothing because local `main` was 230 commits
 ahead, so their `cpu_s` 730/558 are a backlog artefact and not a gate regression
-(`.planning/CI-EFFICIENCY.md`'s close entry says so). **Release:** `READY, NOT PUBLISHED: blocked by P8` —
-no tag exists, and the `tags: release tags are immutable` ruleset means a tag is a one-way act.
+(`.planning/CI-EFFICIENCY.md`'s close entry says so). **Release:** **`PUBLISHED v0.6.0 (prerelease)`** on
+`4525884d`, 2026-12-02T02:12:04Z — the software version is the next one after the last *published* `0.5.0`,
+not the milestone label (D-80), and the one release carries this milestone and v0.6.0. The close's
+`READY, NOT PUBLISHED: blocked by P8` was right about the tag and wrong about the version: P4 was the real
+blocker, because the five files that carry the version still read `0.5.0`. See §Releases.
 
 **What the owner owes:** one line on the cost ceiling (10.62-10.70 of the 5.6 hard ceiling, checkpoint word
 `reprice`, no lever taken — `D-58` makes re-pricing an owner act), and `H30-1` (a real frontend loading the
@@ -1315,6 +1318,13 @@ ceiling is a standing constant (`D-58`) and an owner-level act; the close prints
 
 **Release: `READY, NOT PUBLISHED: blocked by P8`** (the draft read and the publication act need `gh`; no
 tag exists).
+
+> **Superseded 2026-12-02 — released as `v0.6.0`, not `v0.7.0`.** The line above was written by the phase-33
+> close and is kept as recorded. The release that cleared it carries the software version `0.6.0` (the next one
+> after the last published `0.5.0`, D-80) and ships this milestone's work together with v0.6.0's; the tag is on
+> the release-prep merge commit `4525884d` and the draft was read and published under P1–P8. The paragraph
+> below is the close's own list of who owns each row: every row in it is now discharged except `H30-1`, the
+> ceiling line (`D-58`) and the two hosted rows the next opening appends (lesson 30).
 
 **The next owner of every open row** is in the close record's §3. In summary: the owner for `H30-1` and
 for the ceiling line; the orchestrator for this milestone's push row, the `<stage2>` placeholders, PR and
