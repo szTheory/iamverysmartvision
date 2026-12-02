@@ -58,6 +58,25 @@ mismatch. The claims ledger retained its existing scope. The
 [milestone close](milestones/v0.8.0-MILESTONE-CLOSE.md) records the
 release, rights and verification evidence.
 
+## Current Milestone: v0.9.0 The Playability Feedback Loop
+
+**Goal:** Isolate one recurring black-frame symptom, make one small original
+input-driven objective measurable across guest state, raw video and raw audio,
+and test a pinned independent comparison path where rights-clean and repeatable.
+The milestone mints no compatibility claim and does not perform D10/D11.
+
+**Frozen scope:** `.planning/MILESTONE-CONTEXT.md`,
+`.planning/MILESTONE-DISCUSSION-LOG.md`, `.planning/REQUIREMENTS.md`,
+`.planning/ops/GUARDRAILS-v0.9.md`, and the five
+`.planning/research/v0.9.0-scoping-*.md` records. Phases 39–41 are required.
+IVSS carries the one committed logical-input schedule; IVSL remains
+operator-produced. The reference comparison begins as local feasibility work.
+
+**Starting evidence:** `claims=29` (`provisional=28`, `established=1`),
+`steps=38`, `controls=420`, `faults=238`, `goldens=29`, and
+`prefix-files=11`, recomputed from their source files. The current opening
+figures and their scope are recorded in the frozen context.
+
 ## Shipped: v0.6.0 Every Unknown Measured (closed 2026-11-30)
 
 Four phases, thirteen plans, thirty-six tasks; **title EARNED** — `measured=29 of 48`, `unmeasured=0`;
@@ -195,9 +214,10 @@ Phase 12 dropped at a written entry gate.
 
 ### Active
 
-All Active items are hypotheses until delivered and verified. Detailed,
-ID-tagged requirements live in `.planning/REQUIREMENTS.md`; the v0.1.0 and
-v0.2.0 sets are archived under `.planning/milestones/`.
+The current active requirements are `PLAY-01`, `PLAY-02`, `ORACLE-02` and
+`EV-12` in `.planning/REQUIREMENTS.md` for v0.9.0. The legacy checklists below
+are retained as historical opening snapshots; final milestone status is in the
+corresponding archive under `.planning/milestones/`.
 
 - [x] A rights ledger records one row per third-party-content question the
       milestone touches, with a disposition, a resolvable source when cleared,
@@ -236,8 +256,9 @@ accepted under D-66), `VID-09` (Exit B — the list is closed, nothing decided),
 clean-state limb, `closed_with_two_unmet_literal_clauses`). `claims=29 provisional=28`
 and no default chosen.
 
-**v0.6.0 Active (Phases 25, 26, 27, 29; Phase 28 dropped, `TOOL-14` Deferred). The
-milestone mints no claim: `claims=29 provisional=28`, every artifact tier `none`.**
+**Historical v0.6.0 opening snapshot (superseded by
+`.planning/milestones/v0.6.0-REQUIREMENTS.md`).** Its unchecked rows below record
+the opening state; they do not remain active in v0.9.0.
 
 - [ ] The gate can say *this rule does not apply in this tree's state* and *this is what
       discharges this rule*: two closed three-word vocabularies with denotation pins, a
@@ -449,6 +470,11 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-87 | **Phase 35 is required, not droppable** (v0.8.0, delegated and auto-selected 2026-12-02). D-86 retired the cost line that D-84 named as the only drop condition; C11 is a discrepancy identifier, not a droppable-phase rule. The build-only reader removes the throwaway conversion step used by the operator route for BOOT-02 and BOOT-04, so keeping it makes those runs repeatable without widening format or packaging scope. This supersedes only D-84's droppable clause; the rights-first row, build-only boundary, and non-member status remain. See `.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` | Reversal evidence: the rights-first review refuses the operator format, or evidence shows the reader no longer removes setup friction from the operator route; any refusal is recorded before implementation and does not relax W12.1/R19 |
 | D-88 | The owner approved the narrow Phase 36 graphics-memory compatibility update on 2026-12-02. The authority and verification bounds are recorded in `.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md`. | Revisit on a contradictory controlled reproduction or primary hardware evidence. |
 
+| D-89 | **v0.9.0 is “The Playability Feedback Loop”: one bounded black-frame isolation, one original objective fixture, and an independent-comparison feasibility/reconciliation.** No compatibility claim or hardware qualification is minted. This scope follows the open playability seed and the milestone ritual; delegated under owner authorization 2026-11-09. | A controlled result shows the symptom lies outside the observed machine/host path, or evidence demonstrates this scope cannot produce its stated evidence; record a scoped amendment and its evidence before widening. |
+| D-90 | **The required sequence is Phase 39 isolate, Phase 40 objective fixture, Phase 41 compare and close.** All phases are required; an infeasible comparator is a named outcome and does not permit skipping reconciliation. | Evidence before planning proves a phase unnecessary or unable to produce its stated evidence; amend the frozen scope before affected work. |
+| D-91 | **IVSS is the sole committed logical-input schedule; IVSL remains operator-produced.** No duplicate schedule or committed `.ivsl` is added. Delegated selection under owner authorization 2026-11-09. | IVSS cannot express a needed event and no build-only translator preserves its meaning; an amendment must replace the IVSL rule explicitly and include a must-fail control. |
+| D-92 | **MAME is the first independent-emulator feasibility candidate; comparison remains local and exploratory.** Pin version, model, firmware role, cartridge mapping, input timing, observation points and tolerances before use. If no rights-clean repeatable setup exists, record the failed boundary without a gate or claim. | A bounded probe shows another candidate is more independent/reproducible, or the MAME path requires restricted firmware or unstable host behavior; revise candidate choice before Phase 41 planning. |
+
 D4, D6 and D12 were decided by the fan-out protocol on 2026-11-11; D7 on 2026-11-12 (Phase 5), D8 on 2026-11-12 (Phase 6) (Delegated decision, owner authorization 2026-11-09).
 
 Phase 5 notes on the register above (plan 05-12, 2026-11-12; Delegated decision, owner authorization 2026-11-09; nothing here is a new owner decision and each row is reversible by the evidence in its last column):
@@ -553,4 +579,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-02 after the v0.8.0 close and v0.7.0 prerelease.*
+*Last updated: 2026-12-02 at the v0.9.0 milestone opening.*
