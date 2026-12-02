@@ -340,3 +340,35 @@ The three things a reader must not have to infer:
 
 After the run, the rehearsal's workspace (one `mktemp` directory, removed by its `EXIT` trap) was gone and
 `git status --porcelain` was empty, so the route wrote nothing into the repository.
+
+## (k) Which version a release is (D-80, appended 2026-12-02 at the v0.6.0 release)
+
+**The release version is the next one after the last *published* version, and the milestone label is never
+an input.** D-30 said the planning label and the software version are two numbers; this is the item that says
+how the second one is chosen, because at the v0.7.0 close the tempting answer was `0.7.0` (to match the
+milestone that shipped it) and the right answer was `0.6.0`.
+
+The rule, in the order the work happens:
+
+1. **Read the last published version** from `.planning/STATE.md` §Releases (or `gh release list`), not from
+   the newest milestone in `.planning/MILESTONES.md`. If two milestones have shipped without a release, both
+   are carried by the one release that follows, and the release notes say so in one sentence.
+2. **Choose the bump from the artifact, not the calendar.** A new public header, target or installed member
+   is a minor bump; a fix that changes no installed member is a patch. Nothing about the milestone's size
+   moves the number.
+3. **Move every file that carries it, in one commit.** Six at the `0.6.0` bump, and two of them are newer
+   than the 0.5.0 bump: `core/include/ivs/ivs.h` (the macro), `tests/machine/machine_create.c` (the
+   assertion), `data/expected/pkg-consumer.golden` (the byte-compared line),
+   `host/libretro/ivs_retro_libretro.info` (`display_version`), `tests/installed-consumer/CMakeLists.txt`
+   (the `SameMinorVersion` request) and `docs/packaging.md` (its figure). **The gate refuses two of these by
+   name** — `libretro-info-version` and `pkg-consumer-configure` — so a missed file is a red gate rather
+   than a skew nobody notices.
+4. **Write the `## [<version>]` section and move the claims-table block into it**, because the release body
+   is the matching section verbatim and the marker block must appear exactly once.
+5. **Clear P4 before tagging.** `sh tools/check/release-assets.sh version v<X.Y.Z> core/include/ivs/ivs.h
+   <installed ivsConfigVersion.cmake>` must print `release-assets version ok <X.Y.Z>`, and
+   `… changelog <X.Y.Z> CHANGELOG.md` must pass. **The tag is immutable once pushed** (ruleset `28169381`),
+   so this check is a pre-tag step and not a post-tag one.
+6. **Tag the artifact commit** — the release-prep PR's merge commit on `main`, whose tree equals the tested
+   tree (`git rev-parse <prep>^{tree}` = `git rev-parse <merge>^{tree}`) — and never the records commit
+   that follows it.
