@@ -239,16 +239,14 @@ No library or package upgrade is needed. [VERIFIED: .planning/phases/39-isolate-
 
 These are implementation recommendations; no probe or negative control has been run. [ASSUMED]
 
-## Open Questions
+## Resolved Research Questions
 
-1. **Can raw slot bytes and adapter callback be observed from one adapter-driven run without changing tracked source?**
-   - What we know: callback lacks frame id/tick; standalone runner writes raw slots; retro_run delivers callbacks after core execution. [VERIFIED: host/libretro/ivs_libretro.h:151-153; runner/main.c:111-120; host/libretro/ivs_libretro.c:728-793]
-   - What is unclear: whether an in-process task-local harness can inspect the adapter's raw slot buffer without adding a seam.
-   - Recommendation: use paired runs of the same authored scenario and ordinal alignment unless a throwaway, non-invasive single-run seam exists. Label this ordinal alignment, not timestamp synchronization. [ASSUMED]
-2. **If the authored path does not reproduce the reported symptom, what observation would discriminate the next layer?**
-   - What we know: callback is the measured boundary; downstream frontend presentation is deferred. [VERIFIED: .planning/phases/39-isolate-the-black-frames/39-CONTEXT.md:83-86]
-   - What is unclear: no callback-to-display observation is supplied.
-   - Recommendation: report that missing observation and exact tested software path; do not widen or claim presentation behavior. [VERIFIED: .planning/REQUIREMENTS.md:14-15; .planning/ops/GUARDRAILS-v0.9.md:27-30]
+1. **Can raw slot bytes and adapter callbacks be read through one existing supported, non-invasive adapter seam?**
+   - **Answer:** No existing supported seam is available. The runner exposes raw slot bytes through its operator-only `--video-raw` output (`runner/main.c:111-117, 986`); the project adapter owns its raw `video_buf` in private module state and converts it before invoking the public callback, whose signature has no slot bytes, frame index, or tick (`host/libretro/ivs_libretro.c:121-140, 158, 435-477, 748-793`; `host/libretro/ivs_libretro.h:151-153`). Combining both observations inside one run would require adding instrumentation or reaching into private adapter implementation state, neither of which is an existing supported seam.
+   - **Planning resolution:** Use two equivalent runs of the same deterministic authored scenario: runner raw slots and per-checkpoint guest progress in one, adapter callbacks in the other. Join by ordinal only after both counts are exactly 13. Describe this as paired-run ordinal alignment, never timestamp synchronization. A mismatch between runs remains an observation boundary until reproduced and isolated; it does not alone prove which component caused it. [VERIFIED]
+2. **What next observation could distinguish a non-reproducing authored path from a later frontend/display symptom?**
+   - **Answer:** No same-occurrence callback-to-frontend presentation observation has been supplied, and the project callback exposes pixels/layout only. This phase ends at that callback boundary. [VERIFIED: `host/libretro/ivs_libretro.h:151-153`; `.planning/phases/39-isolate-the-black-frames/39-CONTEXT.md:83-86`]
+   - **Planning resolution:** If the authored path does not reproduce, report the precise scenario/build/profile and observations. The next discriminating observation is a rights-cleared reproducible occurrence with both callback receipt and the corresponding frontend presentation result captured for that same occurrence. Do not infer title, frontend, monitor, or physical-console behavior from the authored callback result. [VERIFIED: `.planning/REQUIREMENTS.md:14-15`; `.planning/ops/GUARDRAILS-v0.9.md:27-30`]
 
 ## Environment Availability
 
