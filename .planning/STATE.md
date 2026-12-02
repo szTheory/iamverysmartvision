@@ -1350,4 +1350,4 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 Phase: 34 of 38 — The Control Transfer
 Plan: —
 Status: Ready to discuss
-Last activity: 2026-12-02 — Milestone v0.8.0 roadmap defined
+Last activity: 2026-12-01 — Milestone v0.8.0 roadmap defined
