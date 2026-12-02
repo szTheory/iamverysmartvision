@@ -1,9 +1,9 @@
 ---
 phase: 34
 slug: the-control-transfer
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: complete
+nyquist_compliant: true
+wave_0_complete: true
 ---
 
 # Phase 34 validation
