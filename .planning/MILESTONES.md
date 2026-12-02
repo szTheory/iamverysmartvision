@@ -1,5 +1,20 @@
 # Milestones
 
+## v0.8.0 The Real Executive (Shipped: 2026-12-02)
+
+**Phases completed:** 5 phases, 5 plans, 13 tasks
+
+**Key accomplishments:**
+- Traced the boot failure to a blocked graphics-ROM read feeding a RAM routine.
+- Verified the build-only raw cartridge path and its archive exclusion.
+- Reached the Executive display-enable strobe and measured nine preview colours in frame 5.
+- Published software v0.7.0 with the earlier-profile restore refusal documented.
+
+Records: [roadmap](milestones/v0.8.0-ROADMAP.md), [requirements](milestones/v0.8.0-REQUIREMENTS.md),
+[audit](milestones/v0.8.0-MILESTONE-AUDIT.md), and [close](milestones/v0.8.0-MILESTONE-CLOSE.md).
+
+---
+
 ## v0.7.0 Playable through Frontends (Closed: 2026-12-01)
 
 **Phases completed:** 4 phases (30, 31, 32, 33), **9 plans**, 24 tasks. **Nothing dropped:** Phase 33 was droppable by C8 if LibFuturo's interface had no public description; it had one, so the phase ran and produced a decision rather than a shrug.

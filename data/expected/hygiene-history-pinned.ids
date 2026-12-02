@@ -101,7 +101,7 @@ hygiene-message-home-path 9746bf2069
 # placeholder the block above set. It is NOT tools/check/hygiene-baseline.txt (the rule-strictness
 # baseline, never moved); it is the left side of every later `--since` scan, so the A15 commit itself is
 # the first commit the incremental limb covers, exactly once.
-scanned-through=e7db698000b88545969e7f509ba2588fd7478534
+scanned-through=d519c27bce073d9175da62d42f3fe83e511a6128
 # Appended 2026-12-01 (Phase 32 close, D-33's disposition, unchanged): ELEVEN findings, one cause, one
 # shape. The phase's verification report quoted a scratch worktree's absolute path in its forward-obligation
 # list. The `hygiene` gate step refused the file by name at the phase close, the path was removed from the

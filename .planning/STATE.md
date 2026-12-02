@@ -2,20 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v0.8.0
 milestone_name: The Real Executive
-current_phase: 38
-current_phase_name: The Close, the Claim and the Release
-status: planning
-stopped_at: Phase 37 complete, ready to discuss Phase 38
-last_updated: "2026-12-02T07:44:33.624Z"
+status: Awaiting next milestone
+stopped_at: v0.8.0 complete and archived
+last_updated: "2026-12-02T10:40:54.969Z"
 last_activity: 2026-12-02
-last_activity_desc: Phase 37 complete, transitioned to Phase 38
-state_head: 276ab1958e15827e3fbb47e738b6375dcf90dfe0
+last_activity_desc: Milestone v0.8.0 completed and archived
+state_head: 49301e7634eff2d4f0485226fe7cda917908f815
 progress:
   total_phases: 5
-  completed_phases: 4
-  total_plans: 4
-  completed_plans: 4
-  percent: 80
+  completed_phases: 5
+  total_plans: 5
+  completed_plans: 5
+  percent: 100
 ---
 
 # Project State
@@ -25,11 +23,10 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-02)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.8.0 “The Real Executive”; Phase 38 — The Close, the Claim and the Release is next.
+**Current focus:** v0.8.0 “The Real Executive” is complete and archived.
 **Milestone scope:** `.planning/milestones/v0.8.0-CONTEXT.md`, amended by
-`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87), and `.planning/ops/GUARDRAILS-v0.8.md`.
-**Claim ceiling:** `claims=29 provisional=28`; v0.8.0 may add at most one provisional claim, and only if
-`BOOT-04` passes (D-85; W14′).
+`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87 and D-88), and `.planning/ops/GUARDRAILS-v0.8.md`.
+**Claim ledger:** `claims=29 provisional=28`. D-85 remained optional and this milestone added no claim.
 
 ## Pre-start State Snapshot
 
@@ -389,6 +386,7 @@ milestone close").
 ## Releases
 
 | Version | Date | Commit | Assets | Notes |
+| `v0.7.0` (prerelease) | 2026-12-02T10:36:43Z | `d519c27b` | `ivs-v0.7.0-install-linux-x86_64.tar.gz` (83,872 B), `ivs-v0.7.0-source.tar.gz` (10,180,258 B), `SHA256SUMS` (196 B) | Published and verified against the exact tested commit. See `v0.8.0-MILESTONE-CLOSE.md`. |
 | `v0.6.0` (pre-release) | 2026-12-02T02:12:04Z | `4525884d` (the release-prep merge commit, the artifact commit) | `ivs-v0.6.0-source.tar.gz` (10,111,867 B), `ivs-v0.6.0-install-linux-x86_64.tar.gz` (83,562 B), `SHA256SUMS` (196 B) | **`PUBLISHED v0.6.0 (prerelease)`.** The first release since `v0.5.0`, and the first whose **software version is not the milestone label**: `0.6.0` is the next version after the last *published* one, and it carries two milestones (v0.6.0 "Every Unknown Measured" and v0.7.0, the frontend one) because neither was released on its own (D-80, D-30). Source-only; **no claim minted** (`claims=29`, `provisional=28`), so the release carries the same 29-claim table and nothing at `measured-hardware`. Created as a draft by the tag-triggered workflow (run `46792726841`, `success`, `cpu_s=547`), read with `gh release view --json` (3 assets, notes body equal to the `## [0.6.0]` section minus its heading, 29 `CL-` rows), both archives verified against `SHA256SUMS` (`shasum -a 256 -c`, both OK), the install archive confirmed at **11 files** (20 members with directory entries) and no `.so`/`.dylib`/`.dll`/`.bundle`/`.rom`/`.bin`/`.cfg`/`.ivsc`/`.ivsn`/`.ivst` in either archive, then published. **P1** by run `46790092167` on the same commit plus the local `sh`, `dash` and container gates on the same tree (`gate-linux: exit 0`, `cc=GNU`); **P2** `history-scan=full scanned=1177 new=0` (40 findings, all accepted by recorded disposition); **P3** `binaries-listed=0`, install list 11, name check 0; **P4** `release-assets version ok 0.6.0` (tag = macros = package); **P5** the rendered table is byte-identical to `data/claims.json`; **P6** D-33's disposition, owner may veto; **P7** `ci-parity` and `release-assets` green, tag ruleset `28169381` applied; **P8** this read. The tag is immutable under that ruleset, so it was verified before it was pushed. |
  | 2026-11-29T04:43:08Z | `2e0e472e` (the v0.5.0 archive merge commit, the artifact commit) | `ivs-v0.5.0-source.tar.gz` (8,408,521 B), `ivs-v0.5.0-install-linux-x86_64.tar.gz` (83,557 B), `SHA256SUMS` (196 B) | **`PUBLISHED v0.5.0 (prerelease)`.** Source-only; **no claim minted** (`claims=29`, `provisional=28`), so the release carries the same 29-claim table as v0.4.0 and nothing at `measured-hardware`; the display-path field stays `unknown-default-chosen` because Phase 22 took Exit B. Created as a draft by the tag-triggered workflow (run `46225765697`, `success`, `gate-time total=159`), read with `gh release view --json` (3 assets, 29 `CL-` rows in the notes), both archives verified against `SHA256SUMS` (`shasum -a 256 -c`, both OK), the install archive confirmed at **11 files** with no `.so`/`.dylib`/`.dll`/`.bundle`/`.rom`/`.bin`/`.cfg`/`.ivsc`/`.ivsn`/`.ivst` in either archive, then published. P1 is discharged by run `46201320513` on the same commit; P4 cleared by the tag equalling the `0.5.0` macros and the installed package version. |
 | `v0.4.0` (pre-release) | 2026-11-27T15:35:33Z | `c11fc30` (the release-prep merge commit, the artifact commit) | `ivs-v0.4.0-source.tar.gz` (7,472,508 B), `ivs-v0.4.0-install-linux-x86_64.tar.gz` (83,556 B), `SHA256SUMS` (196 B) | Source-only; **no claim minted** (`claims=29`, `provisional=28`), so the release carries the same 29-claim table as v0.3.0 and nothing at `measured-hardware`; the display-path field stays `unknown-default-chosen` because Phase 19 took Exit B. Created as a draft by the tag-triggered workflow (run `46025721444`, `success`), read with `gh release view --json` (3 assets, notes carrying 29 claim rows), both archives verified against `SHA256SUMS` (`shasum -a 256 -c`, both OK), the install archive confirmed at **11 members** with no `.so`/`.dylib`/`.dll`/`.bundle`/`.rom`/`.bin`/`.cfg`/`.ivsc`/`.ivsn`/`.ivst` in either archive, then published. The release-prep PR (#46) ran green at `46025270573`. |
@@ -404,7 +402,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 175
+- Total plans completed: 176
 - Average duration: -
 - Total execution time: -
 
@@ -443,6 +441,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 35 | 1 | - | - |
 | 36 | 1 | - | - |
 | 37 | 1 | - | - |
+| 38 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -1191,9 +1190,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-02T07:44:33Z
-Stopped at: Phase 37 complete, ready to discuss Phase 38
-Measured frame 5 at nine preview colours and recorded the optional visual check.
+Last session: 2026-12-02T10:39:49Z
+Stopped at: v0.8.0 complete and archived
+Published v0.7.0 from the exact tested artifact and reconciled the five BOOT requirements.
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1281,16 +1280,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-v0.6.0 is scoped and **not started**; nothing is in flight. After `/clear`, run one command:
-
-```
-/gsd-autonomous
-```
-
-It drives discuss → plan → execute → verify per phase, keeps `main` green, triages PRs, records CI
-rows and runs the release flow. The orchestrator's opening acts come first (`GUARDRAILS-v0.6` §5):
-the v0.5.0 release decision (P1 is discharged; the remaining blocker is P4 — no tag) and the opening
-commit. Phase 25 is the first phase; Phase 28 is dropped at the opening by arithmetic (D-73).
+- Start the next milestone with $gsd-new-milestone
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1348,12 +1338,13 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 `trade-press-teardown` class (`K1`/`D-66`); the owner may veto the pinned history disposition for
 `7026f019dc`.
 
-**Resume with:** `/gsd-new-milestone` — the v0.8.0 re-triage runs the standing ritual in
+**Resume with:** `/gsd-new-milestone` — the next scope follows the standing ritual in
 `.planning/ops/MILESTONE-RITUAL.md`.
 
 ## Current Position
 
-Phase: 38 of 38 — The Close, the Claim and the Release
-Plan: Not started
-Status: Ready to discuss
-Last activity: 2026-12-02 — Measured frame 5 at nine preview colours and recorded the optional visual check.
+
+Phase: Milestone v0.8.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-02 — Milestone v0.8.0 completed and archived

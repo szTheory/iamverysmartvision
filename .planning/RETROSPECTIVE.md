@@ -343,3 +343,21 @@ stayed put was reasoned about instead of measured — the toy `gates` figure, th
 the ROADMAP, and the `eight handed-off` in the close — and each was caught by a mechanism that recomputed
 it from a file. The mechanisms worked; the lesson is that the *author* keeps reaching for arithmetic it has
 not run.
+
+## v0.8.0 — The Real Executive
+
+The transfer trace separated a correct CPU jump from an earlier
+graphics-memory read. Future boot checks should pair the observed
+state transition with the first producer that could change it. A
+live latch and a frame index give better witnesses than an
+unfaulted run or a stored strobe register.
+
+The save-state change used a cut from the older build. This verified
+the refusal path and the absence of destination mutation without
+treating a changed digest as a restore test.
+
+The gate reads project-authored frames. Owner-local inspection uses
+the same converter in a private route and returns a scalar. The
+source release review keeps excerpts and private setup details out
+of the archive. Keep the physical C94 trace and the optional visual
+observation in the ledger until their owners supply evidence.
