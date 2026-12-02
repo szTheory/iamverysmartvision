@@ -31,3 +31,6 @@ inspect-unlisted-member
 # extension-only binary rule cannot see a name with no dot, so this is the phase's one release-assets case and
 # it adds no new rule, control or step.
 present-unlisted-member
+# Plan 35-01 (BOOT-03): an extensionless bin/ivs_flatwrap in a synthetic install archive, omitted from its list,
+# is refused by the existing extra-member diagnostic alone; the wrapper stays build-only and out of releases.
+flatwrap-unlisted-member

@@ -66,12 +66,12 @@ cmake --preset release
 cmake --build --preset release
 ```
 
-2. Wrap the owner's flat cartridge image at the address the owner states, with the archive's own build-only wrap tool (`docs/packaging.md` names it and states its contract).
-The base is four hex digits without a prefix, `$4000` to `$FFFF`; `--word-order hi-first` is the default and `lo-first` swaps the two bytes of each word.
-The tool prints the digest of the container it wrote:
+2. Wrap the owner's flat cartridge image at the address the owner states, with the archive's own build-only wrap tool (`docs/packaging.md` names it and states its contract). The source archive contains the tool's source; the release preset builds it at `build/release/tools/flatwrap/ivs_flatwrap`.
+The flat file is one contiguous segment of 16-bit big-endian pairs, each holding a 10-bit word in the range `0000`–`03FF`. Give the tool a four-digit hexadecimal base from `4000` through `FFFF`, without a prefix. The segment must end at or before `FFFF`; this route reads one segment and uses no `.cfg`, bank switching or persistence.
+Use `--word-order hi-first` to state that each pair's first byte is the high byte. `lo-first` is a separate format choice that swaps the two bytes of each pair. The tool prints the digest of the container it wrote:
 
 ```sh
-build/release/tools/flatwrap/ivs_flatwrap refs/FX-owner-flat.bin 4000 refs/FX-owner-cart.ivsc
+build/release/tools/flatwrap/ivs_flatwrap refs/FX-owner-flat.bin 4000 refs/FX-owner-cart.ivsc --word-order hi-first
 ```
 
 3. Load the two images and the container through the helper of the next section, with its `--cart` option:
@@ -80,8 +80,8 @@ build/release/tools/flatwrap/ivs_flatwrap refs/FX-owner-flat.bin 4000 refs/FX-ow
 sh tools/owner-run.sh --record --cart refs/FX-owner-cart.ivsc refs/FX-owner-exec.bin refs/FX-owner-grom.bin
 ```
 
-The three files live in `refs/` (the section "Where the files live" below), and the container the second command writes is the wrap tool's output: derived material of content the owner holds, in the same class as the flat file it came from, and never a tracked path.
-`--record` writes the owner digest lock from the two images and goes on with the run; it refuses to replace an existing lock, so a later run of the same files is the `--cart`-only form of the same command.
+The flat file, container and two system images live in `refs/` (the section "Where the files live" below). The container the second command writes is derived material of content the owner holds, in the same class as the flat file it came from, and never a tracked path.
+`--record` writes the owner digest lock from the two system images and goes on with the run; it refuses to replace an existing lock, so a later run of the same files uses the same `--cart` command without `--record`.
 
 The picture and the sound of such a run are not this route's to present: for a scenario with a `content <role> user` line the runner refuses the frame, video, golden, audio and psg-log output options, so the route writes no file of what the images caused (the section "The template scenario and the gate" below). The exception since plan 23-02 is the build-only presentation limb of `docs/presenting.md`, which writes at most two files the operator names, outside the work tree or under the ignored `refs/`, and never into a tracked path; the limb presents nothing by itself, so a picture or a sound written through it is judged by the person who reads those files, and a picture met on a screen is judged through a frontend, which is `H16-1`'s act.
 What a run shows is the owner's private observation and nothing else, and the project states no result about it.

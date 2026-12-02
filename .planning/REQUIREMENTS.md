@@ -37,7 +37,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
   `fault_reason none` while executing `FFFF` for ever, and the smoke record proves it.
   *Exit figure:* `stic.regs20-display=1` on the operator run, recorded with its command.
 
-- [ ] **BOOT-03** — **The operator's own cartridge file is usable without a throwaway script.** A build-only
+- [x] **BOOT-03** — **The operator's own cartridge file is usable without a throwaway script.** A build-only
   reader takes the operator's raw cartridge file and hands the core the bytes it needs,
   with its rights row landed **before** its first line (W12.1), no `.cfg`, no bank switching, no persistence,
   and nothing installed or shipped: `prefix-files=11` unmoved, `binaries-listed=0`, and an absence case in
@@ -67,7 +67,7 @@ not a cartridge that is playable**, and no requirement below may be read as sayi
 |---|---|---|---|
 | BOOT-01 | 34 | Complete | `cpu.J.jsr-ram-target`, `boot-transfer target=5054`, and the measured graphics read in the Phase 34 smoke correction |
 | BOOT-02 | 36 | Pending | — |
-| BOOT-03 | 35 | Pending | — |
+| BOOT-03 | 35 | Complete | `flatwrap-core-load=pass`, `flatwrap-unlisted-member`, and `prefix-files=11` |
 | BOOT-04 | 37 | Pending | — |
 | BOOT-05 | 38 | Pending | — |
 
