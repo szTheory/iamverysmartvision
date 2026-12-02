@@ -73,6 +73,10 @@ same commit and a row in the phase's `SUMMARY.md` saying which mechanism left.
 
 ### 1.4 Refusals
 
+[D-88](../milestones/v0.8.0-SCOPE-AMENDMENT.md#d-88--phase-36-compatibility-exception)
+limits the R12 exception to Phase 36's verified graphics-memory correction
+and affected compatibility checks.
+
 | id | refuses |
 |---|---|
 | **I18** | a new gate step, fault, golden or control without a named retirement. New checks are **ids** inside existing steps |
