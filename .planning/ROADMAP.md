@@ -344,7 +344,7 @@ check `v0.7.0-INTEGRATION.md` and its close `v0.7.0-MILESTONE-CLOSE.md`.
 - [x] Phase 34: The Control Transfer (completed 2026-12-02)
 - [x] Phase 35: The Operator's Cartridge (completed 2026-12-02)
 - [x] Phase 36: The Boot Contract (completed 2026-12-02)
-- [ ] Phase 37: The Picture
+- [x] Phase 37: The Picture (completed 2026-12-02)
 - [ ] Phase 38: The Close, the Claim and the Release
 
 ### Phase 34: The Control Transfer
