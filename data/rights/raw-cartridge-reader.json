@@ -1,0 +1,10 @@
+{
+  "id": "raw-cartridge-reader",
+  "item": "the raw cartridge reader format",
+  "disposition": "owner-local-only",
+  "source": null,
+  "taken": "nothing",
+  "tokens": [],
+  "basis": "D-84",
+  "note": "The Phase 35 format is an operator-owned 16-bit big-endian decle dump read at runtime at an explicit address. D-84 and D-87 cover the local route. No image, digest, path or derived container is tracked or shipped."
+}

@@ -36,6 +36,7 @@ A disposition is a decision about naming and shipping, not a finding about behav
 |------|-------------|-----------------|
 | the frontend ABI subset | `cleared` | may be named; nothing is vendored, and the project writes its own entry points. The basis is `D-48`, the recorded decision that no header is vendored |
 | a flat cartridge image | `owner-local-only` | may be read only from the owner's own files and never committed; the derived `IVSC v1` container the project's own wrap tool writes is written outside the work tree, and it is never committed, never a fixture and never a golden |
+| the raw cartridge reader format | `owner-local-only` | the operator supplies big-endian decle bytes and a base address. D-84 and D-87 cover the local conversion. The compiled tool and resulting container stay out of the package |
 | the configuration container | `refused` | may not be named as a shipped artifact; the project does not parse or describe it |
 | a bank-switched cartridge mode | `refused` | may not be named as a shipped capability; no such mode is implemented or described |
 | the executive image | `owner-local-only` | may be read only from the owner's own files and never committed |
