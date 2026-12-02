@@ -196,7 +196,7 @@ static uint8_t ivs_mm_present(const ivs_memsys *m, uint8_t phys)
 }
 
 /* Read of a region index (IVS_MM_UNDRIVEN or any index past the array: undriven). */
-static uint16_t ivs_mm_region_read(const ivs_memsys *m, uint8_t idx, uint16_t addr)
+static uint16_t ivs_mm_region_read(const ivs_memsys *m, uint8_t idx, uint16_t addr, uint8_t blank_grom)
 {
   uint16_t stored = 0u;
   uint16_t rmask = 0u;
@@ -204,7 +204,7 @@ static uint16_t ivs_mm_region_read(const ivs_memsys *m, uint8_t idx, uint16_t ad
   if (idx < IVS_MM_REGION_COUNT) {
     const ivs_mm_region *r = &ivs_mm_regions[idx];
     const ivs_mm_device *d = &ivs_mm_devices[m->profile][r->device];
-    uint8_t open = m->gate_open[r->gate];
+    uint8_t open = m->gate_open[r->gate] | blank_grom;
 #ifdef IVS_FAULT_MEM_GATE_IGNORED
     open = 1u;
 #endif
@@ -255,7 +255,7 @@ static uint16_t ivs_mm_cart_read(const ivs_memsys *m, uint16_t addr)
   }
   v = ivs_mm_width(stored, rmask, fill);
 #ifdef IVS_FAULT_MEM_WO_READS_DEVICE
-  v = (found != 0u) ? v : ivs_mm_region_read(m, ivs_mm_wr_region[m->profile][addr >> 4u], addr);
+  v = (found != 0u) ? v : ivs_mm_region_read(m, ivs_mm_wr_region[m->profile][addr >> 4u], addr, 0u);
 #endif
   return v;
 }
@@ -266,7 +266,17 @@ uint16_t ivs_memsys_read(const ivs_memsys *m, uint16_t addr)
   if (idx == IVS_MM_CART) {
     return ivs_mm_cart_read(m, addr);
   }
-  return ivs_mm_region_read(m, idx, addr);
+  return ivs_mm_region_read(m, idx, addr, 0u);
+}
+
+int ivs_memsys_read_blank_grom(const ivs_memsys *m, uint16_t addr, uint16_t *value)
+{
+  uint8_t idx = ivs_mm_rd_region[m->profile][addr >> 4u];
+  if (idx >= IVS_MM_REGION_COUNT || ivs_mm_regions[idx].phys != IVS_MEMSYS_PHYS_GROM || m->grom_loaded == 0u) {
+    return 0;
+  }
+  *value = ivs_mm_region_read(m, idx, addr, 1u);
+  return 1;
 }
 
 void ivs_memsys_write(ivs_memsys *m, uint16_t addr, uint16_t value)
