@@ -223,6 +223,8 @@ int ivs_memsys_init(ivs_memsys *m, uint32_t profile);
 
 /* Reads and writes through the read and write views. m must have been initialized. */
 uint16_t ivs_memsys_read(const ivs_memsys *m, uint16_t addr);
+/* For a display-blank read, return 1 and fill value iff the read view selects loaded GROM. */
+int ivs_memsys_read_blank_grom(const ivs_memsys *m, uint16_t addr, uint16_t *value);
 void ivs_memsys_write(ivs_memsys *m, uint16_t addr, uint16_t value);
 
 /* The CPU port (D-20), signature of ivs_bus_fn; ctx is an ivs_memsys. FETCH, READ and ADAR

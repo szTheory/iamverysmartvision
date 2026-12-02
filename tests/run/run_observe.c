@@ -534,8 +534,8 @@ done:
   return rc;
 }
 
-/* A closed gate: GROM ($3000) and GRAM ($3800) behind gate gmem read the undriven value, as a CPU
- * read does, although their backing words hold data; reopened, they read the data again. */
+/* With the display latch set, closed-gate GROM and GRAM read as undriven even with data in
+ * their backing words. Opening the gate exposes both words. */
 static int ro_peek_gated(void)
 {
   static const uint16_t open_w[2] = {0x0003u, 0x0042u};
@@ -546,6 +546,7 @@ static int ro_peek_gated(void)
   IVS_CHECK(ivs_ms_powered(&x, IVS_MS_CONTENT_A, RO_POISON));
   im = ro_inst(&x);
   ivs_memsys_poke_raw_internal(&im->mem, 0x3800u, 0x0042u);
+  im->stic.display_latch = 1u;
   RO_CHECK(ro_peek_is(&x, 0x3000u, 1u, &open_w[0]));
   RO_CHECK(ro_peek_is(&x, 0x3800u, 1u, &open_w[1]));
   ivs_memsys_set_gate_internal(&im->mem, IVS_MEMSYS_GATE_GMEM, 0u);

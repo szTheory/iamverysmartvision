@@ -240,6 +240,19 @@ run_case() {
         return 1
       fi
       ;;
+    flatwrap-unlisted-member)
+      # The build-only flat wrapper is not a release member (plan 35-01, BOOT-03): plant an
+      # extensionless bin/ivs_flatwrap beside the usual synthetic install members, but omit it from
+      # the list. Compare the full report so this passes only for the one named extra-member finding.
+      mkdir -p "$tmp/$c" && mkarch "$c" a.tar.gz ivs-x include/ivs/ivs.h lib/libivs_core.a bin/ivs_flatwrap \
+        || { detail="cannot build the archive"; return 1; }
+      runlib "$c" install a.tar.gz ivs-x include/ivs/ivs.h lib/libivs_core.a
+      [ "$lib_st" -eq 1 ] || { detail="library exit $lib_st, want 1"; return 1; }
+      printf '%s\n' 'release-assets-extra-member: bin/ivs_flatwrap' > "$tmp/$c/expected" \
+        || { detail="cannot write expected report"; return 1; }
+      cmp -s "$tmp/$c/expected" "$tmp/$c/lib.out" \
+        || { detail="report differs from the single expected extra-member finding"; return 1; }
+      ;;
     outer-name-pass)
       mkdir -p "$tmp/$c" && mkarch "$c" ivs-test.tar.gz ivs-test include/ivs/ivs.h lib/libivs_core.a \
         || { detail="cannot build the archive"; return 1; }

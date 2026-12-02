@@ -1,41 +1,43 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.8.0
-milestone_name: The Real Executive (Phases 34 to 38) — scoped 2026-12-02
-current_phase: null
-current_phase_name: none yet — the roadmapper assigns the phase shape
-status: milestone-scoped
-stopped_at: v0.8.0 scoped 2026-12-02 by the standing ritual; the upstream set is frozen and `/gsd-autonomous` runs the milestone
-last_updated: "2026-12-01T22:50:10.516Z"
-last_activity: 2026-12-01
-last_activity_desc: v0.8.0 "The Real Executive" scoped and frozen — a commercial cartridge must boot and draw, proved by a red vector first
-state_head: fa4098dea011ea233470941131870740dd548d06
+milestone_name: The Real Executive
+current_phase: 38
+current_phase_name: The Close, the Claim and the Release
+status: planning
+stopped_at: Phase 37 complete, ready to discuss Phase 38
+last_updated: "2026-12-02T07:44:33.624Z"
+last_activity: 2026-12-02
+last_activity_desc: Phase 37 complete, transitioned to Phase 38
+state_head: 276ab1958e15827e3fbb47e738b6375dcf90dfe0
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 4
-  total_plans: 9
-  completed_plans: 9
-  percent: 100
-current_plan: 3
+  total_plans: 4
+  completed_plans: 4
+  percent: 80
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-28)
+See: .planning/PROJECT.md (updated 2026-12-02)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 32 — The Content Envelope and the Fake Frontend
-**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` (the frozen 2026-11-28 scope) and the five
-`.planning/research/v0.6.0-scoping-*.md` records. **Guardrails:** `.planning/ops/GUARDRAILS-v0.6.md`.
-**The milestone mints no claim:** `claims=29` and `provisional=28`, printed with that condition on the
-same line (W14′); every artifact is evidence tier `none`.
+**Current focus:** v0.8.0 “The Real Executive”; Phase 38 — The Close, the Claim and the Release is next.
+**Milestone scope:** `.planning/milestones/v0.8.0-CONTEXT.md`, amended by
+`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87), and `.planning/ops/GUARDRAILS-v0.8.md`.
+**Claim ceiling:** `claims=29 provisional=28`; v0.8.0 may add at most one provisional claim, and only if
+`BOOT-04` passes (D-85; W14′).
 
-## Current Position
+## Pre-start State Snapshot
+
+The following is the pre-start state snapshot retained across the milestone reset. The `Current Position`
+section appended below is authoritative for the active phase and progress.
 
 **v0.8.0 "The Real Executive" — scoped 2026-12-02, not yet planned.** The upstream set is frozen in
-`.planning/MILESTONE-CONTEXT.md`; the guardrails are `.planning/ops/GUARDRAILS-v0.8.md`; the requirements are
+`.planning/milestones/v0.8.0-CONTEXT.md`; the guardrails are `.planning/ops/GUARDRAILS-v0.8.md`; the requirements are
 `BOOT-01` to `BOOT-05` in `.planning/REQUIREMENTS.md`.
 
 **Why this milestone.** A real RetroArch loads this project's module, reads its A/V info, runs frames, renders
@@ -402,7 +404,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 171
+- Total plans completed: 175
 - Average duration: -
 - Total execution time: -
 
@@ -437,6 +439,10 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 31 | 3 | - | - |
 | 32 | 3 | - | - |
 | 33 | 1 | - | - |
+| 34 | 1 | - | - |
+| 35 | 1 | - | - |
+| 36 | 1 | - | - |
+| 37 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -1022,7 +1028,7 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 29]: 29-03: the close's debt figure is a DEFINED PREDICATE, never a presence test — `debt-rows` is the number of `STATE.md` Deferred Items table rows whose Milestone cell reads `the next milestone's records pass` (`grep -c "^|.*the next milestone's records pass" .planning/STATE.md`), which is exactly the 16 rows this milestone re-booked and did not discharge; the same command over the start commit's copy (`git show <start>:.planning/STATE.md | grep -c "^|.*v0.6.0's records pass"`) gives the same 16, so a row dropped or invented by the re-booking is a failure and not a figure. The **31** the three records carry is a DIFFERENT quantity with no derivable predicate in this tree: it is printed beside it as `recorded 31` and is never the checked one
 - [Phase 29]: 29-03: two of the plan's own verify literals were unsatisfiable by a correct tree and were corrected at execution (both recorded in `29-03-SUMMARY.md`): the two-shell `cmp` normalisation removed only `gate-time`/`gate-cpu` while the gate also emits one `step-time <step> <n>` line per step (38 of them differ between the two shells), so the tree's established three-family normalisation is used; and the record-side id extraction ran over the whole of `29-DEFERRED.md`, which pastes a SECOND id-shaped table (Command B's output) in its section 3, so it returned 38 against the plan's asserted 19 — the 19-row assertion fired exactly as designed (loudly, not by quietly widening the set) and the extraction is scoped to the section-2 table, where it yields 19 and the set equals the generated 19 in both directions
 - [Phase 29]: 29-03: the milestone charge is `2.590 + 1.06 + 0.14 = 3.79` hosted (67.7 percent of 5.6, room 1.81) with each term naming its file, and Phase 29's 0.14 is labelled a FROZEN PRICE rather than a measurement because no hosted row exists for this phase yet (the push row is the orchestrator's, `tools/ci-record.sh` is executor-forbidden); `5.07` and 27-04's `3.79` are superseded as pricing INPUTS by the close's recomputation (R15), while the figure that holds after it is 3.79 re-derived from its four terms
-- [Phase 29]: 29-02: the stale-text sweep (29-SWEEP.md) quotes each sentence AS RENDERED — a literal joined from two wrapped lines matches nothing, so the three that wrap are grepped by a line-local fragment — and the four appended notes are additions only: each superseded phrase keeps its grep -c against the start commit, both files only grew, and the requirements diff has zero removed lines. MILESTONE-CONTEXT.md's 8/4 projection and 3-registry-rows figure are frozen and left alone with their reasons; the v0.6.0 charge is recomputed to 2.590 + 1.06 + 0.14 = 3.79 (67.7 percent of 5.6, room 1.81), superseding 5.07 / 90.5 percent.
+- [Phase 29]: 29-02: the stale-text sweep (29-SWEEP.md) quotes each sentence AS RENDERED — a literal joined from two wrapped lines matches nothing, so the three that wrap are grepped by a line-local fragment — and the four appended notes are additions only: each superseded phrase keeps its grep -c against the start commit, both files only grew, and the requirements diff has zero removed lines. `.planning/milestones/v0.6.0-CONTEXT.md`'s 8/4 projection and 3-registry-rows figure are frozen and left alone with their reasons; the v0.6.0 charge is recomputed to 2.590 + 1.06 + 0.14 = 3.79 (67.7 percent of 5.6, room 1.81), superseding 5.07 / 90.5 percent.
 - [Phase 30]: 30-01: the sweep reads the committed census by FAMILY (3 families: 18+7+4=29) and corrects the records' four-family prose; sweep=29 is appended after denotation= so the frozen suffix does not move
 - [Phase 30]: 30-01: measured cost is 3.03 hosted cpu-s against the frozen 1.05 (limb 0.019, eight cases 3.01 because each spawns a full child step; eight pre-existing cases cost the same 1.75 local). The case count was held because the plan's own verify pins eight registry rows; the overrun is recorded for 30-02 to charge
 
@@ -1185,12 +1191,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-01T05:23:26.340Z
-Stopped at: Phase 33 complete, ready to verify Phase 32
-`sh`, `dash` and the Ubuntu 24.04 container; `gates=171 lines=502`, `rights=22 rights-cleared=2`,
-`FE-01` `Complete`, the exit line printed from the gate's TAP file; measured 0.02 hosted cpu-s and the
-phase's charge is 3.94 against a frozen 1.63 (`lever-required`). Phase 31 is ready for
-`/gsd-verify-work`; Phases 32 and 33 follow.
+Last session: 2026-12-02T07:44:33Z
+Stopped at: Phase 37 complete, ready to discuss Phase 38
+Measured frame 5 at nine preview colours and recorded the optional visual check.
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1223,7 +1226,7 @@ read it would re-ask a question a record already answers.
 
 These are binding on v0.6.0, not suggestions. Each came from a recorded decision, a
 recomputed figure or an owner hard stop. The set is archived with the milestone in
-`.planning/ops/GUARDRAILS-v0.6.md` and `.planning/MILESTONE-CONTEXT.md`; v0.7.0's own
+`.planning/ops/GUARDRAILS-v0.6.md` and `.planning/milestones/v0.6.0-CONTEXT.md`; v0.7.0's own
 ritual writes the set that binds it.
 
 1. **Cost is `cpu_s`, and the allowance is a standing constant (D-58).** 21 hosted
@@ -1347,3 +1350,10 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 
 **Resume with:** `/gsd-new-milestone` — the v0.8.0 re-triage runs the standing ritual in
 `.planning/ops/MILESTONE-RITUAL.md`.
+
+## Current Position
+
+Phase: 38 of 38 — The Close, the Claim and the Release
+Plan: Not started
+Status: Ready to discuss
+Last activity: 2026-12-02 — Measured frame 5 at nine preview colours and recorded the optional visual check.

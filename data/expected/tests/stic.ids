@@ -26,6 +26,7 @@ stic.blocked.gram-read
 stic.blocked.gram-write
 stic.blocked.grom-read
 stic.blocked.counters
+stic.boot.grom-read-while-blank
 stic.enable.seq.strobe-in-window
 stic.enable.seq.strobe-outside-window-dropped
 stic.enable.seq.second-strobe

@@ -76,11 +76,11 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.6.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
-The config version file uses `SameMinorVersion`: `find_package(ivs 0.6)` accepts any 0.6.x and refuses 0.5, 0.7 and 1.
+The config version file uses `SameMinorVersion`: `find_package(ivs 0.7)` accepts the 0.7.x line and refuses other minor lines.
 Before 1.0 a minor step may change the API; struct sizes and the append-only status and reason numbers let additions land without a break.
 
 Three values must agree, and the consumer prints all three on its `version` line:
@@ -208,3 +208,13 @@ request - the same class of failure the v0.5.0 close recorded); and this page's 
 is untouched because it derives the version rather than stating it, and the `0.2` illustrations at `:47`
 and `:83` - stale since the 0.3.0 bump and carried as debt - are corrected here because this bump touched
 the page that owns them.
+
+## Appended amendment A-38-01
+
+The software version is 0.7.0. The last published version was 0.6.0,
+and the graphics-ROM policy changes the profile parameter digest
+used to restore saved states. Earlier-profile saves return a parameter
+mismatch. Create new snapshots with the corrected build. The release uses the 0.x minor bump
+under D-30 and D-80. The header, installed package metadata,
+consumer expectation and build-only frontend metadata carry this
+version.

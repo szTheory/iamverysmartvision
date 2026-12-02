@@ -937,10 +937,10 @@
       "topic": "Access-stamp instant and whether the windows apply while the display is off",
       "sources": "The community window figures are stated relative to the vertical blank, not to the display state; the same community text says access is unrestricted while the display is blank.",
       "status": "open",
-      "default_policy": "unknown-default-chosen: stic.access_strobe_ticks = 0 and stic.access_gating_when_off = apply: the windows apply whatever the display latch is; events at or below the stamp apply before the access.",
-      "resolver": "test: stic.window.* and stic.profile.window-* pin the default and its one-field reversal",
-      "evidence": "Phase 6 final (plan 06-14): carried by profile fields stic.access_strobe_ticks = 0 and stic.access_gating_when_off = apply, read by the catch-up in core/src/stic/stic_events.c; exercised by stic.window.applies-when-display-off, stic.window.gmem-edges, stic.profile.window-close, stic.profile.window-open.",
-      "note": "Raised by plan 06-01 (D-22, A-11). Extends C78 to the STIC. Source note ids: timing note C85. Observation, 2026-11-27 (Phase 19 sweep, stic.disc.sweep-diagonal): the gating alternate (the windows open while the display is off) moves G2's blocked-write counter from 1 to 0 and moves no other guest's registered observable, so the two settings are separable and neither is preferred; the row stays open, its resolver is unchanged and this observation mints no claim."
+      "default_policy": "unknown-default-chosen: stic.access_strobe_ticks = 0 and stic.access_gating_when_off = grom-read-while-blank. With the latch clear, CPU reads of loaded GROM are served outside the graphics-memory window. Events at or below the stamp apply before the access.",
+      "resolver": "test: stic.boot.grom-read-while-blank, stic.window.* and stic.profile.window-* pin the selected software policy. A physical display-off access and window-edge probe is pending.",
+      "evidence": "Phase 34 traced a closed-window GROM read while blank to the Executive boot failure. Phase 36 implements the narrow D-88 exception and checks the result with an original guest and the operator route.",
+      "note": "Raised by plan 06-01 (D-22, A-11). Extends C78 to the STIC. The Phase 19 G2 experiment bypasses accounting and register effects while blank and remains test-only. The physical discrepancy remains open."
     },
     {
       "id": "C95",

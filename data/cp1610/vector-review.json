@@ -201,6 +201,21 @@
       "agree": 22,
       "disagreements": [],
       "resolutions": []
+    },
+    {
+      "id": "boot-transfer",
+      "file": "data/cp1610/vectors/boot-transfer.json",
+      "file_sha256": "5a1c32fceb9fb4b54b641f5b3b8dbcc080361917b42bb56834834a5342d5178d",
+      "derived_sha256": "7119f996f6f5fbd750bdd07a44233d0ca1fce765a0f9f46948095c0cab32e23a",
+      "reviewer": "isolated-subagent-blind-v1",
+      "vectors": 1,
+      "agree": 0,
+      "disagreements": [
+        "cpu.J.jsr-ram-target r5"
+      ],
+      "resolutions": [
+        "cpu.J.jsr-ram-target: r5 committed (pdf 52, Fig 3.3.5, and pdf 56: BB=01 in operand 0100 designates R5. The direct J form requires BB=11. The JSR writes PC+3=1003 to R5, which the reader omitted after identifying the form as J.)"
+      ]
     }
   ]
 }

@@ -297,17 +297,18 @@
     {
       "id": "STIC-R20",
       "family": "stic",
-      "statement": "The windows apply whether or not the display latch is set.",
+      "statement": "A clear display latch allows CPU reads of loaded GROM outside the graphics-memory window. All other gated accesses follow the windows.",
       "basis": "default-unknown",
       "cite": "none",
       "fields": [
         "stic.access_gating_when_off"
       ],
       "tests": [
-        "stic.window."
+        "stic.window.",
+        "stic.boot."
       ],
       "conflict": "C94",
-      "note": "resolver: an owner power-on access probe (D10-VID-09). trigger: a STIC register description or a capture that shows unrestricted access while blank."
+      "note": "D-88 selects this boot policy. resolver: an owner power-on access probe (D10-VID-09). trigger: a STIC register description or a capture of gated accesses while blank."
     },
     {
       "id": "STIC-R21",

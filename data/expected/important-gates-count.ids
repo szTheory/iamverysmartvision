@@ -164,7 +164,7 @@
 # file -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and
 # their DIFFERENCE stays 1: `lines (printed 63, expected 64)` becomes `lines (printed 64, expected 65)`.
 gates 173
-lines 505
+lines 510
 # Plan 33-01 (Phase 33, FE-03): one `claims` row moves `lines` 504 -> 505 and `gates` STAYS 173, because the
 # gate name it reuses (`claims`) is one this registry already carries twice. Both figures were recomputed from
 # this registry itself after the append with the command in the header above, never incremented by hand. The

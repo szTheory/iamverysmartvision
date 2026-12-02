@@ -150,12 +150,14 @@
 # ivs_libretro_probe (dlopen plus one frame). They are arguments and not paths derived from the module's
 # directory, because a target path is a contract and a sibling-directory guess is a guess (T-31-10). Missing
 # either, the case that needs it is `not ok` with that reason, never a skip.
-# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>]
+# The sixteenth argument is the build-only assembler ivs_asm. The transfer witness builds two original cartridges
+# from the same source with one stored JR instruction changed; a missing assembler is a finding in those cases.
+# Usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>] [<ivs_libretro_refusals>] [<ivs_asm>]
 # Exit: 0 pass, 1 fail, 77 every case skipped.
 # Env: IVS_TEST_NONCE, IVS_TEST_OUT_DIR, IVS_RUNNER_PROCESS_TIMEOUT.
 LC_ALL=C; export LC_ALL
-usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>] [<ivs_libretro_refusals>]'
-[ "$#" -ge 4 ] && [ "$#" -le 15 ] || { printf '%s\n' "$usage" >&2; exit 1; }
+usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>] [<ivs_libretro_refusals>] [<ivs_asm>]'
+[ "$#" -ge 4 ] && [ "$#" -le 16 ] || { printf '%s\n' "$usage" >&2; exit 1; }
 config=${5:-}
 flatwrap_arg=${6:-}
 shim_arg=${7:-}
@@ -167,6 +169,7 @@ shape_arg=${12:-}
 frame_arg=${13:-}
 bind_arg=${14:-}
 refusals_arg=${15:-}
+asm_arg=${16:-}
 # Absolute paths: the cwd case runs from another directory.
 abs_dir() { (cd "$1" 2> /dev/null && pwd -P); }
 abs_file() { _d=$(abs_dir "$(dirname "$1")") && printf '%s/%s\n' "$_d" "$(basename "$1")"; }
@@ -233,6 +236,12 @@ refusals_probe=
 if [ -n "$refusals_arg" ]; then
   refusals_probe=$(abs_file "$refusals_arg") || { printf 'runner-process-tap: no %s\n' "$refusals_arg" >&2; exit 1; }
   [ -x "$refusals_probe" ] || { printf 'runner-process-tap: %s is not executable\n' "$refusals_probe" >&2; exit 1; }
+fi
+# The build-only assembler (plan 34-01): it is a target path from CMake, never a PATH search or sibling guess.
+# Leave an absent path for the new cases to report as a visible finding instead of skipping the transfer proof.
+asm=
+if [ -n "$asm_arg" ]; then
+  asm=$(abs_file "$asm_arg") || asm=
 fi
 inv="$root/data/expected/runner-scenarios.ids"
 outcomes="$root/data/expected/runner-outcomes.ids"
@@ -1348,7 +1357,8 @@ rec_refuse() {
 : > "$tmp/why"
 ok=1
 # Record.
-run_one "$tmp" rec-record "$ivs_run" --content-dir "$content" --record-input "$tmp/rec/pass.ivsl" "$scen/demo-lamp-tone-pass.ivss"
+run_one "$tmp" rec-record "$ivs_run" --content-dir "$content" --record-input "$tmp/rec/pass.ivsl" \
+  --video-raw "$tmp/rec/pass.vraw" --frame-ppm "$tmp/rec/pass.ppm" "$scen/demo-lamp-tone-pass.ivss"
 judge rec-record 0 pass - "" || ok=0
 rec_log="$tmp/rec/pass.ivsl"
 [ "$(wc -c < "$rec_log" | tr -d ' ')" -eq 319 ] || { ok=0; why record-log "the log is $(wc -c < "$rec_log" | tr -d ' ') bytes, expected 319"; }
@@ -1538,6 +1548,173 @@ done < "$pairs"
 opc="$tmp/opcontent"
 opo="$tmp/opout"
 mkdir "$opc" "$opo" || exit 1
+# runner-process.boot-transfer and its live negative control (plan 34-01, BOOT-01). The cartridge is original
+# test data: the build-only assembler encodes JR R3 in ROM, the cartridge reads that word and stores it in RAM,
+# then calls the RAM address. The sibling changes only that stored instruction to JR R5, which returns to the
+# caller's HLT. Both runs use boot-stub-2 and a fixed guest tick budget; inspect records must show the fetched
+# RAM instruction and its immediate next fetch (the target for the positive, the caller return PC for the sibling).
+# The negative assertion pins the untouched destination marker, so a run that never starts or never executes RAM
+# cannot satisfy the control. The trace judge stops at that next-fetch boundary because inspect continues sampling
+# through padding after HLT.
+bt_ready=1
+bt_build_reason=
+bt_source="$tmp/boot-transfer-pass.asm"
+bt_sibling_source="$tmp/boot-transfer-missed.asm"
+bt_write_scenario() {
+  _path=$1; _id=$2; _cart=$3; _entry_assert=$4; _return_pc=$5
+  {
+    printf 'ivss 1\nid %s\nprofile intv-2609-ntsc-family-p1\n' "$_id"
+    printf 'content exec boot-stub-2\ncontent grom zero-grom\ncontent cart %s\n' "$_cart"
+    printf 'run-to 120000 ticks stop halted\nassert halted == yes\nassert mem 02F2 == 03C5\n'
+    [ "$_entry_assert" = yes ] && printf 'assert mem 02F3 == 03C6\n'
+    printf 'assert reg R5 == %s\n' "$_return_pc"
+  } > "$_path"
+}
+bt_next_fetch() {
+  awk -v ram=02D0 '$2 == "kind=fetch" { addr = $3; sub(/^addr=/, "", addr); if (seen_ram) { print addr; exit } if (addr == ram) seen_ram = 1 }' "$1"
+}
+cat > "$bt_source" <<'ASM'
+# id: boot-transfer
+# kind: cart
+# profile: intv-2609-ntsc-family-p1
+# window: 5000-5059
+# label: build-time synthetic RAM transfer witness
+# entry: 5004
+# stack: 0340
+START_MARK EQU $02F2
+TARGET_MARK EQU $02F3
+RAM_CODE EQU $02D0
+        ORG $5000
+        EIS
+wait:   B wait
+        ORG $5004
+        MVII #$03C5, R0
+        MVO R0, START_MARK
+        SDBD
+        MVII #$5054, R3
+        SDBD
+        MVII #TRANSFER, R2
+        MVI@ R2, R0
+        MVO R0, RAM_CODE
+        JSR R5, RAM_CODE
+after_call:
+        HLT
+        ORG $5054
+        MVII #$03C6, R0
+        MVO R0, TARGET_MARK
+        HLT
+TRANSFER:
+        JR R3
+ASM
+if [ -z "$asm" ] || [ ! -x "$asm" ]; then
+  bt_ready=0
+  bt_build_reason='the sixteenth argument (ivs_asm) is missing or not executable'
+else
+  sed 's/^        JR R3$/        JR R5/' "$bt_source" > "$bt_sibling_source" \
+    || { bt_ready=0; bt_build_reason='could not create the JR R5 sibling source'; }
+  if [ "$bt_ready" -eq 1 ]; then
+    if ! (cd "$tmp" && "$asm" boot-transfer-pass.asm boot-transfer-pass.listing) \
+        2> "$tmp/boot-transfer-pass.asm.err"; then
+      bt_ready=0
+      bt_build_reason="ivs_asm failed on the positive source: $(sed -n '1p' "$tmp/boot-transfer-pass.asm.err")"
+    elif ! (cd "$tmp" && "$asm" boot-transfer-missed.asm boot-transfer-missed.listing) \
+        2> "$tmp/boot-transfer-missed.asm.err"; then
+      bt_ready=0
+      bt_build_reason="ivs_asm failed on the sibling source: $(sed -n '1p' "$tmp/boot-transfer-missed.asm.err")"
+    elif ! "$pack" --ivsc "$tmp/boot-transfer-pass.listing" "$content/boot-transfer-pass.ivsc" \
+        2> "$tmp/boot-transfer-pass.pack.err"; then
+      bt_ready=0
+      bt_build_reason="ivs_pack failed on the positive source: $(sed -n '1p' "$tmp/boot-transfer-pass.pack.err")"
+    elif ! "$pack" --ivsc "$tmp/boot-transfer-missed.listing" "$content/boot-transfer-missed.ivsc" \
+        2> "$tmp/boot-transfer-missed.pack.err"; then
+      bt_ready=0
+      bt_build_reason="ivs_pack failed on the sibling source: $(sed -n '1p' "$tmp/boot-transfer-missed.pack.err")"
+    elif ! "$pack" --dump-words "$tmp/boot-transfer-pass.listing" > "$tmp/boot-transfer-pass.words" \
+        2> "$tmp/boot-transfer-pass.dump.err"; then
+      bt_ready=0
+      bt_build_reason='ivs_pack --dump-words failed on the positive source'
+    elif ! "$pack" --dump-words "$tmp/boot-transfer-missed.listing" > "$tmp/boot-transfer-missed.words" \
+        2> "$tmp/boot-transfer-missed.dump.err"; then
+      bt_ready=0
+      bt_build_reason='ivs_pack --dump-words failed on the sibling source'
+    elif ! awk 'FNR == NR { words[$1] = $2; next }
+        { seen[$1] = 1; if (!($1 in words) || ($1 == "5059" ? $2 == words[$1] : $2 != words[$1])) bad = 1 }
+        END { for (addr in words) if (!(addr in seen)) bad = 1; if (!seen["5059"] || words["5059"] == "") bad = 1; exit bad }' \
+        "$tmp/boot-transfer-pass.words" "$tmp/boot-transfer-missed.words"; then
+      bt_ready=0
+      bt_build_reason='the source word lists differ outside the single stored JR instruction at 5059'
+    fi
+  fi
+fi
+mkdir -p "$tmp/ix" || exit 1
+bt_return_pc=$(sed -n 's/^# sym: after_call \([0-9A-F][0-9A-F][0-9A-F][0-9A-F]\)$/\1/p' "$tmp/boot-transfer-pass.listing")
+if [ -z "$bt_return_pc" ]; then
+  bt_ready=0
+  bt_build_reason='the assembled source has no after_call address for the JSR return assertion'
+fi
+bt_write_scenario "$tmp/boot-transfer-pass.ivss" boot-transfer-pass boot-transfer-pass.ivsc yes "$bt_return_pc"
+bt_write_scenario "$tmp/boot-transfer-missed.ivss" boot-transfer-missed boot-transfer-missed.ivsc yes "$bt_return_pc"
+bt_write_scenario "$tmp/boot-transfer-missed-observe.ivss" boot-transfer-missed-observe boot-transfer-missed.ivsc no "$bt_return_pc"
+
+: > "$tmp/why"
+ok=1
+if [ "$bt_ready" -ne 1 ]; then
+  ok=0; why assembler "$bt_build_reason"
+elif [ -z "$inspect" ]; then
+  ok=0; why inspect-missing 'the ninth argument (ivs_inspect) is missing: transfer execution cannot be observed'
+else
+  run_one "$tmp" bt-pass "$ivs_run" --content-dir "$content" "$tmp/boot-transfer-pass.ivss"
+  [ "$hung" -eq 0 ] || { ok=0; why watchdog 'the positive transfer run was stopped by the watchdog'; }
+  [ "$rc" -eq 0 ] || { ok=0; why guest-start "the positive transfer run exited $rc: $(sed -n '1p' "$tmp/runs/bt-pass.err")"; }
+  judge bt-pass 0 pass '*' '' || ok=0
+  grep -q -E '^step[.]1[.]assert[.]2 pass mem 02F2 == 03C5 got 03C5$' "$tmp/runs/bt-pass.out" \
+    || { ok=0; why start-marker 'the passing run did not report the exact start-marker assertion'; }
+  grep -q -E '^step[.]1[.]assert[.]3 pass mem 02F3 == 03C6 got 03C6$' "$tmp/runs/bt-pass.out" \
+    || { ok=0; why entry-marker 'the passing run did not report the exact destination-marker assertion'; }
+  run_one "$tmp" bt-pass-trace "$inspect" trace "$tmp/boot-transfer-pass.ivss" --content-dir "$content" --out "$tmp/ix/boot-transfer-pass.ivst"
+  [ "$hung" -eq 0 ] || { ok=0; why trace-watchdog 'the positive inspect trace was stopped by the watchdog'; }
+  [ "$rc" -eq 0 ] || { ok=0; why trace-exit "the positive inspect trace exited $rc: $(sed -n '1p' "$tmp/runs/bt-pass-trace.err")"; }
+  grep -q -E '^tick=[0-9]+ kind=fetch addr=02D0 value=[0-9A-F]{4} ' "$tmp/ix/boot-transfer-pass.ivst" \
+    || { ok=0; why ram-fetch 'the positive trace has no fetch at the RAM instruction address 02D0'; }
+  _bt_next=$(bt_next_fetch "$tmp/ix/boot-transfer-pass.ivst")
+  [ "$_bt_next" = 5054 ] || { ok=0; why entry-fetch "the first fetch after the RAM instruction is $_bt_next, expected target 5054"; }
+  grep -q '^end tick=.*records=[1-9][0-9]* ' "$tmp/ix/boot-transfer-pass.ivst" \
+    || { ok=0; why trace-empty 'the positive inspect trace has no bounded, non-empty end record'; }
+fi
+result runner-process.boot-transfer
+if [ "$ok" -eq 1 ]; then
+  printf '# -- boot-transfer target=5054\n' >> "$tmp/results"
+fi
+
+: > "$tmp/why"
+ok=1
+if [ "$bt_ready" -ne 1 ]; then
+  ok=0; why assembler "$bt_build_reason"
+elif [ -z "$inspect" ]; then
+  ok=0; why inspect-missing 'the ninth argument (ivs_inspect) is missing: the missed-target control cannot be observed'
+else
+  run_one "$tmp" bt-missed "$ivs_run" --content-dir "$content" "$tmp/boot-transfer-missed.ivss"
+  [ "$hung" -eq 0 ] || { ok=0; why watchdog 'the missed-target guest was stopped by the watchdog'; }
+  [ "$rc" -eq 10 ] || { ok=0; why guest-fail "the missed-target guest exited $rc, expected assertion failure 10"; }
+  judge bt-missed 10 guest-fail 'assert=3 line=* mem 02F3 == 03C6 got 0000' '' || ok=0
+  [ "$(grep -c -E '^step[.]1[.]assert[.][0-9]+ fail ' "$tmp/runs/bt-missed.out" || true)" -eq 1 ] \
+    || { ok=0; why fail-count 'the sibling did not fail exactly one assertion'; }
+  grep -q -E '^step[.]1[.]assert[.]3 fail mem 02F3 == 03C6 got 0000$' "$tmp/runs/bt-missed.out" \
+    || { ok=0; why marker-untouched 'the sibling did not report the exact untouched destination marker value 0000'; }
+  run_one "$tmp" bt-missed-trace "$inspect" trace "$tmp/boot-transfer-missed-observe.ivss" \
+    --content-dir "$content" --out "$tmp/ix/boot-transfer-missed.ivst"
+  [ "$hung" -eq 0 ] || { ok=0; why trace-watchdog 'the sibling inspect trace was stopped by the watchdog'; }
+  [ "$rc" -eq 0 ] || { ok=0; why trace-exit "the sibling inspect trace exited $rc: $(sed -n '1p' "$tmp/runs/bt-missed-trace.err")"; }
+  grep -q -E '^tick=[0-9]+ kind=fetch addr=02D0 value=[0-9A-F]{4} ' "$tmp/ix/boot-transfer-missed.ivst" \
+    || { ok=0; why ram-fetch 'the sibling trace has no fetch at the RAM instruction address 02D0'; }
+  _bt_next=$(bt_next_fetch "$tmp/ix/boot-transfer-missed.ivst")
+  [ "$_bt_next" = "$bt_return_pc" ] \
+    || { ok=0; why return-fetch "the first fetch after the RAM instruction is $_bt_next, expected caller return PC $bt_return_pc"; }
+  grep -q '^end tick=.*records=[1-9][0-9]* ' "$tmp/ix/boot-transfer-missed.ivst" \
+    || { ok=0; why trace-empty 'the sibling inspect trace has no bounded, non-empty end record'; }
+fi
+result runner-process.judge.boot-transfer-missed
+
 {
   printf '\002\270\000\077\002\100\001\370\002\270\000\017\002\100\001\373'
   printf '\002\270\000\000\002\100\001\373\002\270\000\007\002\100\001\373\002\040\000\001'
@@ -1687,6 +1864,61 @@ psz=$(wc -c < "$opo/v.ppm" 2> /dev/null | tr -d ' ')
   || { ok=0; why operator-video "the ppm header is not P6, 159 96, 255"; }
 [ "$(mode_of "$opo/v.ppm")" = "-rw-------" ] || { ok=0; why operator-video "--frame-ppm mode '$(mode_of "$opo/v.ppm")', expected -rw-------"; }
 result runner-process.operator.video-raw
+
+# BOOT-04: use the existing Lamp Tone and unstrobed runs. Both PPMs must be complete before the colour test.
+picture_colours() {
+  [ -f "$1" ] && [ "$(wc -c < "$1" | tr -d ' ')" = 45806 ] &&
+    [ "$(od -An -tx1 -N14 "$1" | tr -d ' \n')" = 50360a3135392039360a3235350a ] || {
+    printf '%s\n' ppm-shape
+    return 2
+  }
+  _picture_colours=$(od -An -v -tu1 -j14 "$1" | awk '
+    {
+      for (i = 1; i <= NF; i++) {
+        byte++
+        if (byte % 3 == 1) red = $i
+        if (byte % 3 == 2) green = $i
+        if (byte % 3 == 0) seen[red SUBSEP green SUBSEP $i] = 1
+      }
+    }
+    END {
+      if (byte != 45792) exit 2
+      for (rgb in seen) count++
+      print count
+    }') || return 2
+  if [ "$_picture_colours" = 1 ]; then
+    printf '%s\n' one-colour
+    return 1
+  fi
+  printf '%s\n' "$_picture_colours"
+}
+
+: > "$tmp/why"
+ok=1
+judge rec-record 0 pass - "" || ok=0
+_picture_raw="$tmp/rec/pass.vraw"
+_picture_bytes=$(wc -c < "$_picture_raw" | tr -d ' ')
+[ "$_picture_bytes" = 198848 ] && [ "$_picture_bytes" = "$(op_value rec-record output.video.bytes)" ] &&
+  [ "$(op_value rec-record output.video.frames)" = 13 ] && [ "$(op_value rec-record video.chain.check)" = pass ] || {
+  ok=0; why picture-liveness "Lamp Tone did not produce 13 whole, checked slots"
+}
+# Last header: frame 12, 159 by 96, with the display-enabled flag set.
+[ "$(od -An -tx1 -j183560 -N20 "$_picture_raw" | tr -d ' \n')" = 000000000000000c0000009f0000006000000001 ] || {
+  ok=0; why picture-last-slot "Lamp Tone did not export the expected last frame"
+}
+if _picture_count=$(picture_colours "$tmp/rec/pass.ppm"); then
+  printf '# frame=12 distinct-colours=%s\n' "$_picture_count" >> "$tmp/results"
+else
+  ok=0; why picture-colours "Lamp Tone: $_picture_count"
+fi
+_picture_blank_rc=0
+_picture_blank=$(picture_colours "$opo/v.ppm") || _picture_blank_rc=$?
+if [ "$_picture_blank_rc" = 1 ] && [ "$_picture_blank" = one-colour ]; then
+  printf '# picture-blank-stand-in=one-colour\n' >> "$tmp/results"
+else
+  ok=0; why picture-colours "unstrobed frame: expected one-colour refusal, got $_picture_blank_rc $_picture_blank"
+fi
+result runner-process.judge.picture-nonblank
 # A scenario that delivers no frame (tick 3000) leaves an empty file, still mode 0600, and nothing else is created.
 : > "$tmp/why"
 ok=1
