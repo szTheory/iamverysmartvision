@@ -2550,3 +2550,22 @@ protection was "recommended, not applied by agents". It **is** applied: ruleset 
 delegated flow therefore is branch → PR → wait for `gate` → merge, which is what this close did
 (PR #51, `gate` SUCCESS, merged as `b55b4853`). The AUTONOMY entry's wording is superseded by this
 paragraph; its *intent* (apply the rulesets) was satisfied on 2026-11-26.
+
+### The v0.6.0 release's three rows (appended 2026-12-02)
+
+The release cost three hosted runs: `46788668281` (`pull_request`, sha `82879ae5`, cpu_s **549**),
+`46790092167` (`push` on the artifact commit `4525884d`, cpu_s **558**) and `46792726841` (`push`, the tag's
+release job, cpu_s **547**). The window is now **136 data rows** and the last five are `46769156010`,
+`46769885482`, `46770530777`, `46771093442`, `46788668281`, `46790092167`, `46792726841` — recomputed medians
+across the last five: `cpu_s 558  build_s 40  gate_s 186  test_s 144  total_s 200`.
+
+**What the rows say, and what they do not.** The three are within 11 cpu-s of each other, which is what the
+rule wants to see from a release: the tag job is not more expensive than the gate it repeats. The figure that
+moved is `build_s` 40 (from 36 in the v0.5.0 window), and the cause is measured rather than guessed — the
+version bump touches six files, two of them (`core/include/ivs/ivs.h`, `tests/installed-consumer/CMakeLists.txt`)
+invalidate the whole object set and the installed-consumer configure, so a bump run is a full rebuild by
+construction. **No lever is taken**: a release is three runs at ~1.6 cpu-s each against a 5.6 ceiling, and
+shaving a rebuild out of a version bump would mean not rebuilding after a header change.
+
+**The release job's own cost is now recorded for the first time since v0.5.0** (`46792726841`), so the next
+efficiency review has the release workflow in its window instead of inheriting a stale estimate.
