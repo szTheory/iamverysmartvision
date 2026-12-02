@@ -23,7 +23,7 @@
 #                  stic.mode_select_addrs (1..8 distinct $XXXX addresses, each inside a memmap.region.stic_*
 #                  range), stic.alias_read_sensitive (0 or 1), stic.power_on {registers "zero", mode "fgbg" or
 #                  "color-stack", display_latch 0 or 1}, stic.backtab {lo, words} and stic.bus_bits (14).
-#   policy         stic.irq_line "INTRM", stic.late_grant "fetch-at-schedule", stic.access_gating_when_off "apply",
+#   policy         stic.irq_line "INTRM", stic.late_grant "fetch-at-schedule", stic.access_gating_when_off "grom-read-while-blank",
 #                  video.display_off_fill "border", video.last_card_column_drop "right": the only values the
 #                  engine implements; any other value is refused and names the missing implementation.
 #   video          video.card_columns, video.card_rows, video.card_size_px {w, h}, video.object_grid {w, h},
@@ -372,12 +372,12 @@ foreach(rel IN LISTS st_profiles)
   # ---- policy selectors (only the implemented value)
   st_policy(irq_line stic.irq_line "INTRM" "no other interrupt line is implemented")
   st_policy(late_grant stic.late_grant "fetch-at-schedule" "no waiting-for-grant policy is implemented")
-  st_policy(gating_off stic.access_gating_when_off "apply" "no policy that opens the windows while the display is off is implemented")
-  # Plan 19-01 (C94): the accepted policy is emitted as the member the engine reads, so the profile stays the single
-  # source and the member's value is a consequence of the row rather than a literal beside it. `apply` is value 1 (the
-  # windows apply whatever the display latch is); the alternate, 0, is only ever a stack copy in a test.
-  if(gating_off STREQUAL "apply")
-    set(gating_apply 1)
+  st_policy(gating_off stic.access_gating_when_off "grom-read-while-blank" "only the D-88 blank-display GROM read policy is implemented")
+  # C94: D-88 serves loaded GROM reads with the latch clear (2). The former apply selector (1) is superseded.
+  # The broad accounting and effects alternate (0) is only ever a stack copy in a Phase 19 test.
+  # Emit the numeric selector in the parameter body so the compatibility digest includes the policy.
+  if(gating_off STREQUAL "grom-read-while-blank")
+    set(gating_selector 2)
   else()
     st_fail("no other access-gating policy is implemented")
   endif()
@@ -764,7 +764,7 @@ foreach(rel IN LISTS st_profiles)
     "    .effect_access = {${ek_c}},\n"
     "    .effect_code = {${ec_c}},\n"
     "    .alias_read_sensitive = ${alias_sens}u,\n"
-    "    .access_gating_when_off = ${gating_apply}u, .display_latch_cleared_each_frame = ${latch_clear}u,\n"
+    "    .access_gating_when_off = ${gating_selector}u, .display_latch_cleared_each_frame = ${latch_clear}u,\n"
     "    .backtab_lo = ${backtab_lo}u, .backtab_words = ${backtab_words}u,\n"
     "    .power_on_mode = ${pmode_c}, .power_on_display_latch = ${pl}u,\n"
     "    .video_card_columns = ${cards_x}u, .video_card_rows = ${cards_y}u,\n"

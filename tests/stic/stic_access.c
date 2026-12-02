@@ -9,8 +9,9 @@
  *   stic.alias.*   the write aliases at $4000, $8000 and $C000 reach the register file; the read alias at $0040 mirrors it;
  *                  a read of $4021 (decoded to the cartridge in the read view) selects Color Stack when the register window
  *                  is open, counts as a blocked read when it is closed, and returns exactly what the read view returns
- *   stic.window.*  windows apply whether or not the display latch is set; the graphics-memory edge at the table tick
- *   stic.blocked.* a closed window drops a write and returns the undriven fill for a read, and counts each
+ *   stic.window.*  the register window applies while blank; the graphics-memory edge at the table tick
+ *   stic.blocked.* a closed window drops a write or returns undriven fill and counts the refusal
+ *   stic.boot.*    a loaded GROM read is served while blank, including after the graphics-memory edge (D-88)
  *   stic.enable.*  the display-enable strobe and its latch
  *   stic.mode.*    the Foreground/Background write and the Color Stack read */
 #include <stdint.h>
@@ -204,8 +205,7 @@ static int sa_alias_read_neighbour(void)
 
 /* ---- windows and the blocked policy ---- */
 
-/* The windows apply whether or not the display latch is set (D-05, stic.access_gating_when_off apply): the display is off
- * (no strobe) and a read after the register window is still blocked. */
+/* With the display latch clear, a read after the register window is still blocked. */
 static int sa_window_applies_when_off(void)
 {
   uint16_t w[SC_PROG_MAX];
@@ -243,11 +243,16 @@ static int sa_window_gmem_edges(void)
     uint16_t got;
     SC_CHECK(ivs_machine_reset(x.m, IVS_RESET_POWER_ON) == IVS_OK);
     (void)sa_bus(&x, start, IVS_ACC_WRITE, 0x3801u, 0x00ABu);
+    SC_CHECK(im->mem.gram[1] == (k == 0u ? 0x00ABu : 0u));
+    SC_CHECK(im->stic.blocked_writes == k);
+    SC_CHECK(ivs_machine_reset(x.m, IVS_RESET_POWER_ON) == IVS_OK);
+    (void)sa_bus(&x, 0u, IVS_ACC_WRITE, 0x0020u, 0u);
+    SC_CHECK(im->stic.display_latch == 1u);
     got = sa_bus(&x, start, IVS_ACC_READ, 0x3000u, 0u).data;
     if (k == 0u) {
-      SC_CHECK(im->mem.gram[1] == 0x00ABu && got == want_grom && im->stic.blocked_writes == 0u && im->stic.blocked_reads == 0u);
+      SC_CHECK(got == want_grom && im->stic.blocked_reads == 0u);
     } else {
-      SC_CHECK(im->mem.gram[1] == 0u && got == SA_FILL && im->stic.blocked_writes == 1u && im->stic.blocked_reads == 1u);
+      SC_CHECK(got == SA_FILL && im->stic.blocked_reads == 1u);
     }
   }
   ivs_ms_free(&x);
@@ -291,7 +296,7 @@ static int sa_blocked_reg_write(void)
   return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
-/* One guest, three closed graphics-memory accesses after both windows: a GRAM read, a GRAM write and a GROM read. */
+/* A guest attempts a closed-window GRAM read, GRAM write or active-display GROM read. */
 static int sa_blocked_gmem(uint32_t which)
 {
   uint16_t w[SC_PROG_MAX];
@@ -299,6 +304,9 @@ static int sa_blocked_gmem(uint32_t which)
   ivs_ms_inst x;
   int ok = 0;
   n = sc_w_mvii(w, n, 0u, 0x0055u);
+  if (which == 2u) {
+    n = sc_w_mvo(w, n, 0u, 0x0020u);
+  }
   n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
   if (which == 0u) {
     n = sc_w_mvi(w, n, 0x3800u, 1u); /* GRAM read */
