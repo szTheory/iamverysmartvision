@@ -1,11 +1,11 @@
 ---
 phase: 34-the-control-transfer
-verified: 2026-12-02T07:53:49Z
+verified: 2026-12-02T10:01:28Z
 status: passed
 score: 4/4
 requirements: [BOOT-01]
 covered_files: [".planning/ops/SMOKE-2026-12-02-retroarch.md", ".planning/phases/34-the-control-transfer/34-01-PLAN.md", ".planning/phases/34-the-control-transfer/34-01-SUMMARY.md", "data/cp1610/vector-review.json", "data/cp1610/vectors/boot-transfer.json", "tests/CMakeLists.txt", "tests/runner-process-tap.sh"]
-covered_digest: "v4:sha256:38bbdb985be40742897e3d48d39f8b28a2be55949e6e391d708e44a2986e51f7"
+covered_digest: "v4:sha256:80b1acaa3d09785c6399a3d300aa8ea9045ee5130ccc9d9d9b812f249b0c65d2"
 ---
 
 # Phase 34 verification
