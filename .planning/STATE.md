@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.8.0
 milestone_name: The Real Executive
-current_phase: 36
-current_phase_name: The Boot Contract
+current_phase: 37
+current_phase_name: The Picture
 status: planning
-stopped_at: Phase 35 complete, ready to discuss Phase 36
-last_updated: "2026-12-02T06:29:36.787Z"
+stopped_at: Phase 36 complete, ready to discuss Phase 37
+last_updated: "2026-12-02T07:13:43.386Z"
 last_activity: 2026-12-02
-last_activity_desc: Phase 35 complete, transitioned to Phase 36
-state_head: 97188e4363dfcfb0bb5ab8959656c3643058a364
+last_activity_desc: Phase 36 complete, transitioned to Phase 37
+state_head: eb5eb413f7e5f348d82212c6f45cc45be342200a
 progress:
   total_phases: 5
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 40
+  completed_phases: 3
+  total_plans: 3
+  completed_plans: 3
+  percent: 60
 ---
 
 # Project State
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-02)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.8.0 “The Real Executive”; Phase 36 — The Boot Contract is next.
+**Current focus:** v0.8.0 “The Real Executive”; Phase 37 — The Picture is next.
 **Milestone scope:** `.planning/milestones/v0.8.0-CONTEXT.md`, amended by
 `.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87), and `.planning/ops/GUARDRAILS-v0.8.md`.
 **Claim ceiling:** `claims=29 provisional=28`; v0.8.0 may add at most one provisional claim, and only if
@@ -404,7 +404,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 173
+- Total plans completed: 174
 - Average duration: -
 - Total execution time: -
 
@@ -441,6 +441,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 33 | 1 | - | - |
 | 34 | 1 | - | - |
 | 35 | 1 | - | - |
+| 36 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -1189,9 +1190,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-02T06:29:37Z
-Stopped at: Phase 35 complete, ready to discuss Phase 36
-The operator raw cartridge route and actual package absence passed verification. Phase 36 starts the approved graphics-memory correction.
+Last session: 2026-12-02T07:14:07Z
+Stopped at: Phase 36 complete, ready to discuss Phase 37
+Reached the operator display latch and verified the approved snapshot compatibility change.
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1351,7 +1352,7 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 
 ## Current Position
 
-Phase: 36 of 38 — The Boot Contract
+Phase: 37 of 38 — The Picture
 Plan: Not started
 Status: Ready to discuss
-Last activity: 2026-12-02 — The operator raw cartridge route and actual package absence passed verification. Phase 36 starts the approved graphics-memory correction.
+Last activity: 2026-12-02 — Reached the operator display latch and verified the approved snapshot compatibility change.
