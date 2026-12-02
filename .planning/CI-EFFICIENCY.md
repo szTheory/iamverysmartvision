@@ -2569,3 +2569,11 @@ shaving a rebuild out of a version bump would mean not rebuilding after a header
 
 **The release job's own cost is now recorded for the first time since v0.5.0** (`46792726841`), so the next
 efficiency review has the release workflow in its window instead of inheriting a stale estimate.
+
+**The two rows this entry's own pull request produces are owed, and that is the recorded practice rather than
+an oversight.** A records commit cannot contain the hosted rows of the run that tests it, so every close has one
+pair it cannot append without appending again — the termination rule (lesson 30). They are appended as the next
+milestone's opening act, from `gh run list` on the merge commit, and the gate's `ci-log` step checks the file's
+format rather than a run count, so the debt is completeness and never a red gate. The rows appended above
+(`46794009131` pull_request `cpu_s=453`, `46794452453` push `cpu_s=458`) are the records PR's predecessors; the
+window is **138 rows** and both of the last two came in well under the 519-558 class the backlog produced.
