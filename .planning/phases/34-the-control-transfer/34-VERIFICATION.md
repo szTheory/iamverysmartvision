@@ -1,11 +1,11 @@
 ---
 phase: 34-the-control-transfer
-verified: 2026-12-02T07:42:00Z
+verified: 2026-12-02T07:53:49Z
 status: passed
 score: 4/4
 requirements: [BOOT-01]
 covered_files: [".planning/ops/SMOKE-2026-12-02-retroarch.md", ".planning/phases/34-the-control-transfer/34-01-PLAN.md", ".planning/phases/34-the-control-transfer/34-01-SUMMARY.md", "data/cp1610/vector-review.json", "data/cp1610/vectors/boot-transfer.json", "tests/CMakeLists.txt", "tests/runner-process-tap.sh"]
-covered_digest: "v4:sha256:717554d92c2c855e10e9320d64c9ab91125c3940c4b81809784476527985db68"
+covered_digest: "v4:sha256:38bbdb985be40742897e3d48d39f8b28a2be55949e6e391d708e44a2986e51f7"
 ---
 
 # Phase 34 verification
@@ -23,3 +23,7 @@ Phase 36 owns the approved production change and its compatibility checks.
 Phase 37 extended the runner-process script. Both retained native
 preset reports pass the original transfer witness and its missed-jump
 judge, as well as the new picture case.
+
+The Phase 38 rights review removed private material from the smoke
+note. The recorded producer diagnosis and its project-authored
+regression remain intact.
