@@ -70,3 +70,24 @@ All in-scope software-path observations are machine-checkable. Later frontend, m
 | Gaps found | 0 |
 | Resolved | 0 |
 | Escalated | 0 |
+
+## Verification Follow-up 2026-12-02
+
+The phase verifier found that the planned adapter watchdog was absent. The task-local recorder now bounds the 13-call retro_run loop to 10 seconds, and its deliberate hang stand-in exits through the watchdog at 1 second. A separate 5-second KILL timeout bounds the control process if the internal watchdog fails.
+
+| Check | Command | Result |
+|---|---|---|
+| Fresh watchdog-enabled capture | sh "$IVS_PHASE39_TMP/probe.sh" observe | Accepted; 13 guest checkpoints, raw slots, and copied callbacks |
+| Existing negative controls | sh "$IVS_PHASE39_TMP/probe.sh" controls | Pass; nine intended negative predicates and live positives before/after |
+| Adapter liveness stand-in | sh "$IVS_PHASE39_TMP/probe.sh" watchdog | Pass; internal exit 124 and watchdog marker before the independent outer timeout |
+| Final evidence and invariants | sh "$IVS_PHASE39_TMP/probe.sh" verify-result | Pass; four runs, three control sets, one watchdog; only the summary and security record were added to the tracked pathset after the original baseline |
+
+All in-scope machine behavior remains automated. Frontend presentation and physical-console behavior remain outside this phase's evidence boundary.
+
+## Validation Audit 2026-12-02
+
+| Metric | Count |
+|---|---|
+| Gaps found | 1 |
+| Resolved | 1 |
+| Escalated | 0 |

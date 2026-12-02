@@ -24,8 +24,8 @@ created: "2026-12-02"
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-39-01 | Tampering / denial of service | Slot decoder and callback memory | high | mitigate | The observer checks bounded dimensions, exact pitch, size arithmetic, counts and structure before access, and copies callback bytes during delivery. Missing/truncated streams and invalid pitch with an absent pointer failed their intended controls; evidence is in `/private/tmp/ivs-v0.9.0-autonomous.zWLyTp/phase39/`. | closed |
-| T-39-02 | Tampering / repudiation | Paired runs, evidence and decision | medium | mitigate | Three complete runs and two control sets retained build/input identities, exact counts and hashes; ordinal pairing occurred only after both streams had 13 records. Nine negative controls per set failed their intended predicates, and the final `verify-result` passed. | closed |
+| T-39-01 | Tampering / denial of service | Slot decoder and callback memory | high | mitigate | The observer checks bounded dimensions, exact pitch, size arithmetic, counts and structure before access, and copies callback bytes during delivery. A 10-second SIGALRM watchdog bounds adapter retro_run calls; an intentional hang in that loop exited 124 at the 1-second stand-in deadline before the independent 5-second KILL limit. Missing/truncated streams and invalid pitch with an absent pointer failed their intended controls; evidence is in `/private/tmp/ivs-v0.9.0-autonomous.zWLyTp/phase39/`. | closed |
+| T-39-02 | Tampering / repudiation | Paired runs, evidence and decision | medium | mitigate | Four complete runs and three control sets retained build/input identities, exact counts and hashes; ordinal pairing occurred only after both streams had 13 records. Nine negative controls per set failed their intended predicates, the watchdog stand-in was bounded and recorded, and the final `verify-result` passed. | closed |
 | T-39-03 | Information disclosure | Firmware, local capture and scratch files | medium | mitigate | The probe used the project-authored Lamp Tone idle scenario and generated project-authored images. Captures and probe output stayed in task-owned scratch outside tracked and release paths; rights and before/after manifests were checked. | closed |
 | T-39-SC | Tampering | Package supply chain | high | mitigate | The phase used existing C17/CMake source and build targets. No package install, new dependency, or release artifact was produced. | closed |
 
@@ -47,3 +47,11 @@ No accepted risks.
 - [x] `status: verified` set in frontmatter
 
 **Approval:** verified 2026-12-02
+
+## Security Audit 2026-12-02
+
+| Metric | Count |
+|---|---|
+| Threats found | 4 |
+| Closed | 4 |
+| Open | 0 |
