@@ -133,3 +133,31 @@ CPU's execution of the EXEC's boot, at one control transfer.
 jump's decode or in the indirect form; if it transfers correctly in isolation, the register was corrupted
 earlier and the search moves back up the boot. Either way it is a test the project's existing `cp1610` vector
 machinery can hold, and it needs no rights-bearing byte in the tree.
+
+### Phase 34 correction
+
+The executed call begins at `$1F79`. The isolated CP-1610 step took 12 CPU
+cycles, reached the encoded target `$02D3`, saved `$1F7C` in `R5`, and
+preserved `R3=$5054`. The same state appeared in the operator trace.
+General Instrument's jump encoding makes the immediate RAM target and saved
+return address the expected result (CP-1600 User's Manual, Fig. 3.3.5 and
+the jump table).
+
+At tick 134872 the instruction at `$1F44` attempted a graphics-memory read
+with the display latch clear and the graphics-memory gate closed. The
+blocked-read counter increased and the operand was undriven. The store at
+`$1F4B` wrote the resulting instruction word to `$02D3` at tick 135092.
+At tick 142972 the jump arrived there. Executing the RAM word then took
+the PC to `$05A8`.
+
+In a temporary comparison, serving a CPU graphics-ROM read during the
+display-off interval cleared that read's blocked and undriven observations.
+The run then set the display latch at tick 299572, frame 5. The baseline
+reached neither the sampled cartridge entry nor a set display latch within
+2,000,000 ticks. The comparison stopped at the first set latch, before
+proving a cartridge entry or a picture. Phase 36 owns the permanent
+behavior and its regression.
+
+`$0020` is a strobe. The stored register view `regs[0x20]` reads zero
+even after a successful strobe. The observable for BOOT-02 is
+`ivs_stic_report.display_latch`.
