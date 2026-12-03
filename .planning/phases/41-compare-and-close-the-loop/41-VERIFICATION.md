@@ -1,6 +1,6 @@
 ---
 phase: 41-compare-and-close-the-loop
-verified: 2026-12-03T05:51:01Z
+verified: 2026-12-03T06:01:52Z
 status: passed
 score: 3/3 must-haves verified
 covered_files:
@@ -17,7 +17,7 @@ covered_files:
   - .planning/phases/41-compare-and-close-the-loop/41-SECURITY.md
   - .planning/phases/41-compare-and-close-the-loop/41-VALIDATION.md
   - data/expected/important-gates-excluded.ids
-covered_digest: "v4:sha256:57464b22fbf32977350814e25cdbf05fffba7ff3c9585bd02f600b42bac38c2c"
+covered_digest: "v4:sha256:2e3418499d25618aee5a493c473a71d322e849dc7d6cc6e377ceea8ff5931b24"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -30,9 +30,9 @@ decision_coverage:
 
 **Phase Goal:** Check the authored objective against a separately implemented emulator under a pinned, rights-clean setup, or record exactly why no candidate can provide a reproducible comparison.
 
-- **Verified:** 2026-12-03T05:51:01Z
+- **Verified:** 2026-12-03T06:01:52Z
 - **Status:** passed
-- **Re-verification:** No — initial verification
+- **Verification refresh:** Regenerated after final summary/review wording updates; the prior report was passed with no gaps.
 
 ## Goal Achievement
 
@@ -69,9 +69,10 @@ The phase goal is achieved through the documented local no-go branch. The indepe
 
 | Check | Result |
 |---|---|
-| `sh tools/check/steps/files.sh` | Pass — `tracked=3488`, `binaries-listed=0`, rights `5/5` |
+| `sh tools/check/steps/files.sh` | Pass — `tracked=3489`, `binaries-listed=0`, rights `5/5` |
 | `sh tools/check/steps/claims.sh` | Pass — `claims=29`, `provisional=28`, `handoffs=11` |
 | `sh tools/check/steps/important-gates.sh` | Pass — `gates=173`, `lines=511` |
+| Standard-depth code review | Pass — clean, 0 critical/warning/info findings across the reviewed 10-file scope |
 | Protected-path comparison against `5dcd566b7b4aa02cf33c34e176d786e18e4541b4` | Pass — no changes to protected product, evidence inventories, checker, or CI paths |
 | `git diff --check` against the pinned base | Pass |
 | EV-12 pending-state mutation guard | Pass — Active accepted; a temporary Complete-row copy was rejected |
@@ -85,7 +86,7 @@ The record checks leave the claim ledger, handoff rows, package surface, active 
 | dev | `asm`, `runner-process` | 2/2 CTest cases passed |
 | release | `asm`, `runner-process` | 2/2 CTest cases passed |
 
-The successful rerun set `IVS_TEST_OUT_DIR` to a task-owned temporary output directory for each preset and removed the temporary tree afterward. An initial direct invocation without that variable failed the `runner-process` harness precondition for its `libretro.av-info` report comparison; the correctly configured rerun passed in both presets. This is prior-phase project regression evidence only. It is not a run of MAME/jzIntv and is not independent comparison evidence.
+After the final summary/review wording update, the orchestrator reran these suites with `IVS_TEST_OUT_DIR` set to a task-owned temporary output directory for each preset and removed the temporary tree afterward. An earlier direct invocation without that variable failed the `runner-process` harness precondition for its `libretro.av-info` report comparison; the correctly configured rerun passed in both presets. This is prior-phase project regression evidence only. It is not a run of MAME/jzIntv and is not independent comparison evidence.
 
 ### Test Quality Audit
 
@@ -138,6 +139,6 @@ No Phase 41 goal gap remains. The approved candidate-specific no-go branch is do
 
 ---
 
-_Verified: 2026-12-03T05:51:01Z_
+_Verified: 2026-12-03T06:01:52Z_
 
 _Verifier: the agent (gsd-verifier)_
