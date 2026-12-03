@@ -409,7 +409,7 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 | Phase | Plans Complete | Status | Completed |
 |---|---:|---|---|
 | 39. Isolate the Black Frames | 1/1 | Complete    | 2026-12-02 |
-| 40. Play One Objective | 2/2 | In Progress | — |
+| 40. Play One Objective | 2/2 | Complete    | 2026-12-02 |
 | 41. Compare and Close the Loop | 0/0 | Not started | — |
 
 ### Phase 39: Isolate the Black Frames
@@ -433,14 +433,14 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 
 **Goal:** Build one original objective-driven program and prove that bounded logical input causes guest progress, a visible moving object, raw video and digital audio through the existing runner seam.
 **Depends on:** Phase 39.
-**Requirements:** PLAY-02.
+**Requirements:** PLAY-02
 **Success criteria:**
 1. The committed source, recipe, fixture manifest and IVSS schedule build a project-authored title, controllable object, second moving object, scored objective and sound.
 2. A bounded `runner-process` scenario reports consumed input plus guest-side state change and reaches its declared objective within tick/wall limits.
 3. Named raw-frame checkpoints prove a moving object remains visible and each captured frame has its expected marker; the frame count is at most 16.
 4. PSG activity and delivered raw audio samples are both present, and every claimed predicate rejects its same-judge must-fail stand-in.
 
-- [ ] Phase 40: Play One Objective — PLAY-02 — original source-built program and canonical IVSS schedule; bounded input-sensitive objective; guest state, moving object, raw video and digital audio asserted in existing runner-process tests.
+- [x] Phase 40: Play One Objective — PLAY-02 — original source-built program and canonical IVSS schedule; bounded input-sensitive objective; guest state, moving object, raw video and digital audio asserted in existing runner-process tests. (completed 2026-12-02)
 
 ### Phase 41: Compare and Close the Loop
 

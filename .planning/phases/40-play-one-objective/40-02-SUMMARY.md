@@ -134,7 +134,7 @@ Every real variant exited as `guest-fail` with exit 10, the named assertion deta
 
 ## Gate and W32 Reconciliation
 
-Cheap preflight checks passed before the full gate: manifests `13` (`10` effective yes, `3` effective no; `24` rights rows, `3` cleared), listings `8` / `1,786` words, and files `3,474` / `0` listed binaries. After CR-01 was fixed, `sh tools/gate.sh` completed in 172 seconds (CTest 54 seconds) and `dash tools/gate.sh` completed in 276 seconds (CTest 77 seconds); both reported `gate: PASS steps=38/38`. The gates report each preset passed; they do not retain individual per-preset CTest wall times.
+Cheap preflight checks passed before the full gate: manifests `13` (`10` effective yes, `3` effective no; `24` rights rows, `3` cleared), listings `8` / `1,786` words, and files `3,474` / `0` listed binaries. After CR-01 was fixed, the sh-invoked gate completed in 172 seconds (CTest 54 seconds) and the dash-invoked gate completed in 276 seconds (CTest 77 seconds); both reported `gate: PASS steps=38/38`. The gates report each preset passed; they do not retain individual per-preset CTest wall times.
 
 ```text
 steps=38/38 controls=420/420 faults=238/238 goldens=29 prefix-files=11 binaries-listed=0
@@ -207,5 +207,5 @@ The gate's dev/release report-body comparison completed before cleanup. Task-own
 
 - This summary exists at the planned phase path.
 - Task commits `f75a92ec` and `984494eb` are ancestors of the current branch head.
-- `sh -n tests/runner-process-tap.sh` and `git diff --check` passed; no placeholder/TODO stub markers were found in the changed scenario files.
+- The shell syntax check for tests/runner-process-tap.sh and `git diff --check` passed; no placeholder/TODO stub markers were found in the changed scenario files.
 - The pre-existing `.planning/state.json` remains unstaged.
