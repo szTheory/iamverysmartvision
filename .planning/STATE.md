@@ -5,17 +5,17 @@ milestone_name: The Playability Feedback Loop
 current_phase: 40
 current_phase_name: Play One Objective
 current_plan: 2
-status: executing
-stopped_at: Completed 40-01-PLAN.md
-last_updated: "2026-12-03T01:38:58.443Z"
+status: verifying
+stopped_at: Completed 40-02-PLAN.md; ready for phase verification
+last_updated: "2026-12-03T02:46:32.108Z"
 last_activity: 2026-12-02
 last_activity_desc: Phase 39 complete, transitioned to Phase 40
-state_head: 847bc79e4a1bd24aeebb3384c693c3f7f3d635d3
+state_head: 984494eb3736c54283d7f1d4db388573fd7ef479
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
   percent: 33
 ---
 
@@ -633,6 +633,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 31 P03 | 2h 41m | 3 tasks | 33 files |
 | Phase 39 P01 | 42min | 3 tasks | 4 files |
 | Phase 40 P01 | 19m | 2 tasks | 9 files |
+| Phase 40 P02 | 46m | 2 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -1056,6 +1057,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 39]: The first authored 13-frame Lamp Tone path did not reproduce a guest/raw/callback mismatch after calibrating frame 0 as undisplayed startup; keep product code unchanged and require a same-occurrence callback plus frontend presentation result to investigate downstream black frames.
 - [Phase 40]: Keep the authored program and IVSS schedule in separate manifest records; the directly authored schedule has recipe: null.
 - [Phase 40]: Keep generated images under the preset build tree and judge guest state, scheduled input, raw video, PSG writes, and raw audio through separate predicates.
+- [Phase 40]: Keep the objective in the existing runner-process path and preserve its 60-second process watchdog.
+- [Phase 40]: Add two unique preset-neutral pack IDs for the build-only Beacon Catch image; each runs once in dev and once in release.
+- [Phase 40]: Keep PLAY-02 Active and Phase 40 In Progress until the execute-phase verifier and required post-phase gates pass.
 
 ### Pending Todos
 
@@ -1198,8 +1202,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-03T01:38:58.406Z
-Stopped at: Completed 40-01-PLAN.md
+Last session: 2026-12-03T02:46:32.055Z
+Stopped at: Completed 40-02-PLAN.md; ready for phase verification
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1353,7 +1357,7 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 Phase: 40 (Play One Objective) — READY TO EXECUTE
 Current Plan: 2
 Total Plans in Phase: 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-02 — Phase 39 complete, transitioned to Phase 40
 
 Progress: [███░░░░░░░] 33%
