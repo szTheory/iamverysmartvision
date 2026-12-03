@@ -32,7 +32,7 @@ created: "2026-12-03"
 | T-41-03 | Information disclosure | Feasibility report and captures | medium | mitigate | The report uses repo-relative fixture paths and public source links; no captures or emulator payloads were created; the files check reports no listed binaries. | closed |
 | T-41-SC | Tampering | Emulator or firmware supply | high | mitigate | The check used availability lookups only. No emulator or firmware was installed, downloaded, built, vendored, or run; reopening requires separately verified executable provenance. | closed |
 
-*Status: open · closed · open — below high threshold (non-blocking)*  
+*Status values used in this register: open · closed*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*  
 *Disposition: mitigate (implementation required) · accept (documented risk) · transfer (third-party)*
 
