@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
 status: planning
-stopped_at: v0.10.0 roadmap defined. Phase 43 entry probe pending.
-last_updated: "2026-12-03T19:57:22.610Z"
+stopped_at: Phase 42 context gathered
+last_updated: "2026-12-03T20:36:19.001Z"
 last_activity: 2026-12-03
-state_head: 00cc6dc2594fd9c8eef1fb06a28a78bad6cbaac9
+state_head: 76e839e59b5e3d8d7e56fa4460562c504bfd0327
 progress:
   total_phases: 2
   completed_phases: 0
@@ -1202,9 +1202,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-03T04:07:55Z
-Stopped at: v0.10.0 roadmap defined. Phase 43 entry probe pending.
-Resume file: None
+Last session: 2026-12-03T20:36:18.972Z
+Stopped at: Phase 42 context gathered
+Resume file: .planning/phases/42-resolve-fixture-release-use/42-CONTEXT.md
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
