@@ -410,7 +410,7 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 |---|---:|---|---|
 | 39. Isolate the Black Frames | 1/1 | Complete    | 2026-12-02 |
 | 40. Play One Objective | 2/2 | Complete    | 2026-12-02 |
-| 41. Compare and Close the Loop | 0/0 | Not started | — |
+| 41. Compare and Close the Loop | 1/1 | Complete    | 2026-12-03 |
 
 ### Phase 39: Isolate the Black Frames
 
@@ -452,7 +452,7 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 2. The report records each semantic observation and disagreement, and rejects missing observations or changed expectations; or it records a candidate-specific no-go and reversal condition.
 3. Requirements, handoffs, claim status and milestone records reconcile without a hardware-accuracy claim, a new gate lane or unretired gate mechanism.
 
-- [ ] Phase 41: Compare and Close the Loop — ORACLE-02, EV-12 — pinned independent semantic comparison or candidate-specific no-go; requirements and evidence reconciled.
+- [x] Phase 41: Compare and Close the Loop — ORACLE-02, EV-12 — pinned independent semantic comparison or candidate-specific no-go; requirements and evidence reconciled. (completed 2026-12-03)
 
 **v0.1.0 is shipped.** Phases 1 to 8 are complete, archived under
 `.planning/milestones/v0.1.0-phases/`, and the release `v0.1.0` is published as a
