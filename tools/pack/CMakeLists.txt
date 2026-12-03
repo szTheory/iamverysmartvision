@@ -97,6 +97,16 @@ add_custom_command(
   DEPENDS ivs_pack "${IVS_LAMP_TONE_LISTING}"
   COMMENT "Packing the lamp-tone listing into the build tree"
   VERBATIM)
+# Plan 40-01: the source-built Beacon Catch image stays in the preset build tree.
+set(IVS_BEACON_CATCH_LISTING "${PROJECT_SOURCE_DIR}/fixtures/FX-beacon-catch-1/beacon-catch.listing.txt")
+set(IVS_BEACON_CATCH_IVSC "${IVS_IMAGES_DIR}/beacon-catch.ivsc")
+add_custom_command(
+  OUTPUT "${IVS_BEACON_CATCH_IVSC}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${IVS_IMAGES_DIR}"
+  COMMAND ivs_pack --ivsc "${IVS_BEACON_CATCH_LISTING}" "${IVS_BEACON_CATCH_IVSC}"
+  DEPENDS ivs_pack "${IVS_BEACON_CATCH_LISTING}"
+  COMMENT "Packing the Beacon Catch listing into the build tree"
+  VERBATIM)
 set(IVS_DIAG_STIC_2_LISTING "${PROJECT_SOURCE_DIR}/fixtures/FX-diag-stic-2/diag-stic-2.listing.txt")
 set(IVS_DIAG_STIC_2_IVSC "${IVS_IMAGES_DIR}/diag-stic-2.ivsc")
 set(IVS_DIAG_STIC_2_IVSC "${IVS_DIAG_STIC_2_IVSC}" PARENT_SCOPE)
@@ -109,7 +119,7 @@ add_custom_command(
   COMMENT "Packing the diag-stic-2 listing into the build tree"
   VERBATIM)
 add_custom_target(ivs_images ALL DEPENDS "${IVS_BOOT_STUB_EXEC}" "${IVS_BOOT_STUB_2_EXEC}" "${IVS_DIAG_CPU_1_IVSC}"
-  "${IVS_DIAG_CTRL_PSG_1_IVSC}" "${IVS_DIAG_STIC_1_IVSC}" "${IVS_LAMP_TONE_IVSC}" "${IVS_DIAG_STIC_2_IVSC}")
+  "${IVS_DIAG_CTRL_PSG_1_IVSC}" "${IVS_DIAG_STIC_1_IVSC}" "${IVS_LAMP_TONE_IVSC}" "${IVS_BEACON_CATCH_IVSC}" "${IVS_DIAG_STIC_2_IVSC}")
 
 set(listed "")
 foreach(src IN LISTS IVS_PACK_SOURCES)
