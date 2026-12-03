@@ -1,23 +1,10 @@
 ---
 phase: 40-play-one-objective
-reviewed: 2026-12-03T03:40:38Z
+reviewed: 2026-12-03T08:52:57Z
 depth: standard
-files_reviewed: 14
+files_reviewed: 1
 files_reviewed_list:
-  - data/expected/fixtures.ids
   - data/expected/important-gates-excluded.ids
-  - data/expected/listings.ids
-  - data/expected/runner-scenarios.ids
-  - data/expected/tests/asm.ids
-  - data/expected/tests/pack.ids
-  - data/expected/tests/runner-process.ids
-  - data/scenarios/beacon-catch-objective.ivss
-  - fixtures/FX-beacon-catch-1/beacon-catch.asm
-  - fixtures/FX-beacon-catch-1/beacon-catch.listing.txt
-  - fixtures/FX-beacon-catch-1/manifest.json
-  - fixtures/FX-beacon-catch-scenario-1/manifest.json
-  - tests/runner-process-tap.sh
-  - tools/pack/CMakeLists.txt
 findings:
   critical: 0
   warning: 0
@@ -29,25 +16,21 @@ status: clean
 
 # Phase 40: Code Review Report
 
-**Reviewed:** 2026-12-03T03:40:38Z
-**Depth:** standard
-**Files Reviewed:** 14
+**Reviewed:** 2026-12-03T08:52:57Z  
+**Depth:** standard  
+**Files Reviewed:** 1  
 **Status:** clean
 
 ## Summary
 
-Re-reviewed the Phase 40 source changes from `60ac58b6d52d0125a5103892a871b191e44aedbe` through `f21dea85`, including the updated assembly/listing/scenario, runner-process harness, fixture manifests, build registration, and inventory reconciliation. The earlier tone finding is resolved: channel C's tone generator is enabled and programmed, and a same-judge tone-disabled variant fails only the new transition assertion. No current findings remain.
-
-Post-fix verification evidence from the completed task session: focused `runner-process` CTest passed with 191 executed, 3 expected skips, and 0 failures; `asm` passed 1/1; `sh tools/gate.sh` and `dash tools/gate.sh` each passed 38/38 with 5,178 expected, 5,172 executed, 6 skipped, and 0 missing. The tone-disabled source variant, paired with its scratch mixer expectation, failed only `assert=60` (`failures=5.60`).
-
-All reviewed files meet quality standards. No issues found.
+The evaluation-scope resolver was degraded because it found no Phase 40 task commits after the prior review at `4e5e4e28`; its fallback scope contains only `data/expected/important-gates-excluded.ids`. The earlier standard review covered the other 13 Phase 40 source files. This incremental pass confirms the added `PLAY-02` and `ORACLE-02` rows match current Complete traceability records and use the documented evidence categories. `PLAY-02` is supported by the authored runner scenario and its live stand-ins, while that scenario ID is not a fault, control, or mutant mechanism accepted by this registry. `ORACLE-02` is discharged by the candidate-specific no-go record and has no comparison mechanism to register. The file has 17 data rows, matching its corrected count comment; both added rows satisfy the parser's two-field and underscore-reason constraints. No current findings remain.
 
 ## Narrative Findings (AI reviewer)
 
-No current findings. The first-pass CR-01 was resolved in `f21dea85`: mixer `$0038` enables channel C tone while leaving its noise generator disabled, tone C is programmed with period 16, and the IVSS now samples the waveform at ticks 320000 and 320256. The paired tone-disabled variant updates only the mixer-log expectation and is confirmed to fail only the new transition assertion.
+No findings.
 
 ---
 
-_Reviewed: 2026-12-03T03:40:38Z_
-_Reviewer: the agent (gsd-code-reviewer)_
+_Reviewed: 2026-12-03T08:52:57Z_  
+_Reviewer: the agent (gsd-code-reviewer)_  
 _Depth: standard_
