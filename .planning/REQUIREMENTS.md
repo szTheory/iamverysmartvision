@@ -33,8 +33,8 @@ The v0.8.0 set is archived at `.planning/milestones/v0.8.0-REQUIREMENTS.md` (5/5
 |---|---:|---|---|
 | PLAY-01 | 39 | Complete | 39-01-SUMMARY.md records bounded non-reproduction across guest progress, raw slots, and adapter callback, plus the same-occurrence frontend observation needed to reverse the finding |
 | PLAY-02 | 40 | Complete | `40-02-SUMMARY.md` records the project-authored IVSS runner case reaching its objective and asserting input, guest state, moving object, raw video and digital audio with live negative controls |
-| ORACLE-02 | 41 | Complete | `41-REFERENCE.md` records the MAME-specific local no-go, jzIntv not evaluated, no comparison run, unresolved runtime boundaries and the reversal condition |
-| EV-12 | 41 | Active | `41-01-SUMMARY.md` records phase reconciliation; milestone-close evidence remains pending |
+| ORACLE-02 | 41 | Complete | [.planning/phases/41-compare-and-close-the-loop/41-REFERENCE.md](phases/41-compare-and-close-the-loop/41-REFERENCE.md) records the MAME-specific local no-go, jzIntv not evaluated, no comparison run, unresolved runtime boundaries and the reversal condition |
+| EV-12 | 41 | Active | [.planning/phases/41-compare-and-close-the-loop/41-01-SUMMARY.md](phases/41-compare-and-close-the-loop/41-01-SUMMARY.md) records phase reconciliation; milestone-close evidence remains pending |
 
 ## Out of scope for v0.9.0
 
