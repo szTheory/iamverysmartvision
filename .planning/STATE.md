@@ -2,31 +2,31 @@
 gsd_state_version: "1.0"
 milestone: v0.9.0
 milestone_name: The Playability Feedback Loop
-current_phase: 41
-current_plan: Not started
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 41 complete — all phases complete
-last_updated: "2026-12-03T09:29:33.131Z"
+last_updated: "2026-12-03T17:02:40.763Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 41 complete
-state_head: 1c75b688574ad5563e526fbfacea8350ea64cbd6
+last_activity_desc: Milestone v0.9.0 completed and archived
+state_head: 617340e3ca198aa187914d18e60bb56cdedf3dee
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 4
   completed_plans: 4
   percent: 100
+current_phase: 41
+current_plan: Not started
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-02)
+See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 41 — Compare and Close the Loop.
-**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.9.md`.
+**Current focus:** No active milestone. The v0.9.0 close is archived; the next opening follows the milestone ritual.
+**Milestone scope:** `.planning/milestones/v0.9.0-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.9.md`.
 **Claim ledger:** `claims=29 provisional=28`. D-85 remained optional and this milestone added no claim.
 
 ## Pre-start State Snapshot
@@ -36,7 +36,7 @@ section appended below is authoritative for the active phase and progress.
 
 **v0.8.0 "The Real Executive" — scoped 2026-12-02, not yet planned.** The upstream set is frozen in
 `.planning/milestones/v0.8.0-CONTEXT.md`; the guardrails are `.planning/ops/GUARDRAILS-v0.8.md`; the requirements are
-`BOOT-01` to `BOOT-05` in `.planning/REQUIREMENTS.md`.
+`BOOT-01` to `BOOT-05` in `.planning/milestones/v0.8.0-REQUIREMENTS.md`.
 
 **Why this milestone.** A real RetroArch loads this project's module, reads its A/V info, runs frames, renders
 the project's own content and writes a savestate — and **three commercial cartridges load, execute 2,000,020
@@ -1351,18 +1351,20 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 `trade-press-teardown` class (`K1`/`D-66`); the owner may veto the pinned history disposition for
 `7026f019dc`.
 
-**Resume with:** `/gsd-new-milestone` — the next scope follows the standing ritual in
-`.planning/ops/MILESTONE-RITUAL.md`.
+**Next opening:** `/gsd-new-milestone` — re-triage the roadmap and use the
+acknowledged playability seed as an input before freezing upstream scope.
+
+**Acknowledged at the v0.9.0 close (2026-12-03).** This dormant seed remains a
+next-milestone input; the acknowledgment records the close choice without
+changing the seed's status.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| seeds | SEED-261202-0ih — Make playability measurable with lightweight tests | dormant | 2026-12-03 | v0.9.0 |
 
 ## Current Position
 
-Milestone: v0.9.0 — The Playability Feedback Loop
-Phase: 41 complete; all 3 phases complete
-Close status: Blocked — EV-12 remains Active
-Release: PUBLISHED v0.7.1 (prerelease) on verified main commit 3a5b9d5
-Blocker: the preserved local GSD update in .planning/state.json prevents the
-required clean-state close. Reconcile that diff before archiving the milestone
-or starting the next one.
-
-Audit: .planning/v0.9.0-MILESTONE-AUDIT.md
-Close record: .planning/v0.9.0-CLOSE-STATUS.md
+Phase: Milestone v0.9.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-03 — Milestone v0.9.0 completed and archived

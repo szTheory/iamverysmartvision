@@ -2620,3 +2620,10 @@ self-recording convention.
 - Release job [run 47140427867](https://github.com/szTheory/iamverysmartvision/actions/runs/47140427867) completed in 213 seconds. The gate measured 195 seconds; leading grouped steps were c-faults 81s, c-tests 81s, c-build 43s and controls 37s.
 
 All three totals are below the standing 300-second review trigger. The profiles show no distinct recurring failure or useful cost reduction, so no gate or scheduling change is indicated. The records PR's own run and main push follow the existing self-recording convention at the next boundary.
+
+- PR #65 gate [run 47147666942](https://github.com/szTheory/iamverysmartvision/actions/runs/47147666942) completed in 257 seconds. The gate measured 244 seconds; leading grouped steps were c-faults 106s, c-tests 106s, c-build 54s and controls 43s.
+- Main push [run 47148736949](https://github.com/szTheory/iamverysmartvision/actions/runs/47148736949) completed in 256 seconds. The gate measured 242 seconds; leading grouped steps were c-faults 107s, c-tests 107s, c-build 54s and controls 39s.
+
+Both additional totals are below the 300-second review trigger. Across the five reviewed v0.9.0 runs, no distinct recurring failure or useful cost reduction was identified, so no gate or scheduling change is indicated. These rows close the prior records PR's self-recording obligation; this close PR and its main push follow the same convention at the next records boundary.
+
+The five-row window now has medians `cpu_s=570`, `build_s=43`, `gate_s=195`, and `total_s=213`, recomputed from runs `47137798710`, `47138820446`, `47140427867`, `47147666942`, and `47148736949`. D-86 continues to use the total-time review trigger only.

@@ -109,7 +109,7 @@ Callback receipt is not evidence that the frontend later drew the frame. [VERIFI
 | Component | Purpose | When to use |
 |-----------|---------|-------------|
 | Existing build-tree runner and module | Project-owned executable/module artifacts and generated content | Reuse if built; otherwise build existing targets using the configured CMake preset. Add no install/dependency surface. [VERIFIED: CMakeLists.txt:3-4; docs/libretro.md:3-7,19-27] |
-| Task-owned temporary directory | Derived scenario, probe, captures, report, and mutations | Use for this throwaway investigation and clean up before handoff. [VERIFIED: .planning/phases/39-isolate-the-black-frames/39-CONTEXT.md:30-34; .planning/research/v0.9.0-scoping-5-guardrails-autonomy.md:13-18] |
+| Task-owned temporary directory | Derived scenario, probe, captures, report, and mutations | Use for this throwaway investigation and clean up before handoff. [VERIFIED: .planning/phases/39-isolate-the-black-frames/39-CONTEXT.md:30-34; .planning/milestones/v0.9.0-scoping-5-guardrails-autonomy.md:13-18] |
 
 ### Alternatives Considered
 
@@ -166,7 +166,7 @@ Accept the expected authored stream, then reject one mutation at a time: remove 
 
 | Problem | Don't Build | Use Instead | Why |
 |---------|-------------|-------------|-----|
-| Authored guest input and idle picture | New fixture or duplicate schedule | Existing scenario and project content | Frozen scope reuses it; IVSS is the sole committed logical schedule. [VERIFIED: .planning/phases/39-isolate-the-black-frames/39-CONTEXT.md:18-22; .planning/MILESTONE-CONTEXT.md:66-74] |
+| Authored guest input and idle picture | New fixture or duplicate schedule | Existing scenario and project content | Frozen scope reuses it; IVSS is the sole committed logical schedule. [VERIFIED: .planning/phases/39-isolate-the-black-frames/39-CONTEXT.md:18-22; .planning/milestones/v0.9.0-CONTEXT.md:66-74] |
 | Slot structure and baseline checks | New capture format or permanent golden | Existing raw slot format, runner chain checks, and scenario assertions | Runner checks structure; local probe adds per-frame semantic observations. [VERIFIED: runner/runner_vchain.h:2-14; runner/ivs_runner.h:84-94] |
 | Hardware color or frontend appearance | Hardware interpretation from adapter palette | Keep raw indices and converted callback values separate; stop at callback | Palette is preview policy and no downstream display boundary is supplied. [VERIFIED: runner/frame_export.c:2-3,11-15; .planning/phases/39-isolate-the-black-frames/39-CONTEXT.md:9-11,83-86] |
 
@@ -256,7 +256,7 @@ These are implementation recommendations; no probe or negative control has been 
 | CMake | Existing project build | Yes | 4.4.3 (local probe) | — |
 | Ninja | Existing dev preset | Yes | 1.13.2 (local probe) | Configured generator only |
 
-These are environment observations; no build was run to verify target artifacts. Keep scratch/captures in a task-specific temp directory and clean them before handoff. [VERIFIED: local version probes, 2026-12-02; .planning/research/v0.9.0-scoping-5-guardrails-autonomy.md:13-18]
+These are environment observations; no build was run to verify target artifacts. Keep scratch/captures in a task-specific temp directory and clean them before handoff. [VERIFIED: local version probes, 2026-12-02; .planning/milestones/v0.9.0-scoping-5-guardrails-autonomy.md:13-18]
 
 ## Validation Architecture
 
@@ -318,7 +318,7 @@ OWASP's official ASVS page and Developer Guide provide current version and categ
 ### Primary (HIGH confidence)
 - .planning/phases/39-isolate-the-black-frames/39-CONTEXT.md — fixture, bounds, observations, pairing, stand-ins, and limits.
 - .planning/REQUIREMENTS.md and .planning/ROADMAP.md — PLAY-01 wording and exit.
-- .planning/ops/INDEX.md, .planning/MILESTONE-CONTEXT.md, .planning/ops/GUARDRAILS-v0.9.md, and frozen scoping docs 1–5 — milestone rules, W29/W33/W34, local-probe, and rights constraints.
+- .planning/ops/INDEX.md, .planning/milestones/v0.9.0-CONTEXT.md, .planning/ops/GUARDRAILS-v0.9.md, and frozen scoping docs 1–5 — milestone rules, W29/W33/W34, local-probe, and rights constraints.
 - AGENTS.md — engineering, evidence, rights, and cleanup constraints.
 - data/scenarios/demo-lamp-tone-idle.ivss, docs/video/demo-lamp-tone-1-derivation.md, data/video/frames/F-S1.frame — fixture and derived idle-frame expectations.
 - core/include/ivs/ivs_run.h, core/src/stic/stic_frame.c, runner/ivs_runner.h, runner/runner_vchain.h, runner/main.c — state, grammar, slot format, checks, and raw capture behavior.
