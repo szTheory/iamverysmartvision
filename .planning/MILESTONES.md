@@ -1,5 +1,24 @@
 # Milestones
 
+## v0.9.0 The Playability Feedback Loop (Phase work complete; close pending)
+
+**Phases completed:** 3 of 3 (39–41). **Requirements:** 3 of 4 complete;
+EV-12 remains Active. **Release:** software v0.7.1 published as a prerelease
+from verified main commit 3a5b9d5.
+
+Phase 39 records a bounded black-frame non-reproduction. Phase 40 verifies the
+original Beacon Catch objective across logical input, guest state, raw video,
+PSG and raw audio. Phase 41 records the MAME-specific local no-go; jzIntv was
+not evaluated and no independent comparison ran. The audit is gaps_found
+because the preserved local GSD update in .planning/state.json prevents the
+required clean-state close. The milestone remains active and is not archived.
+
+Records: [audit](v0.9.0-MILESTONE-AUDIT.md),
+[integration](v0.9.0-INTEGRATION.md),
+[close status](v0.9.0-CLOSE-STATUS.md).
+
+---
+
 ## v0.8.0 The Real Executive (Shipped: 2026-12-02)
 
 **Phases completed:** 5 phases, 5 plans, 13 tasks

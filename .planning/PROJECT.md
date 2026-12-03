@@ -212,20 +212,24 @@ Phase 12 dropped at a written entry gate.
 - Every claim stays `provisional` except `CL-0002` (source-expectation, tier 1
   primary doc); D10 and D11 remain unperformed.
 
-**v0.9.0 through Phase 40:** PLAY-01 and PLAY-02 are complete on their bounded
-software terms. Phase 39 records the bounded black-frame non-reproduction and
-raw/host boundary; Phase 40 verifies the project-authored Beacon Catch objective
-through separate input, guest-state, raw-video, PSG and raw-audio observations,
-including a tone-transition negative control. These results add no compatibility
-claim or hardware qualification; see the phase verification reports.
+**v0.9.0 phase work through Phase 41:** PLAY-01, PLAY-02 and ORACLE-02 are
+complete on their bounded terms. Phase 39 records the bounded black-frame
+non-reproduction and raw/host boundary; Phase 40 verifies the project-authored
+Beacon Catch objective through separate input, guest-state, raw-video, PSG and
+raw-audio observations, including a tone-transition negative control. Phase 41
+records the MAME-specific local no-go; jzIntv was not evaluated and no
+independent comparison ran. These results add no compatibility claim or
+hardware qualification; see the phase verification reports and integration
+audit.
 
 ### Active
 
-The remaining active requirements are `ORACLE-02` and `EV-12` in
-`.planning/REQUIREMENTS.md` for v0.9.0; Phases 39 and 40 validated PLAY-01 and
-PLAY-02. The legacy checklists below
-are retained as historical opening snapshots; final milestone status is in the
-corresponding archive under `.planning/milestones/`.
+EV-12 is the only active v0.9.0 requirement. The close is blocked because the
+preserved local GSD update in `.planning/state.json` leaves the required clean
+state unmet. Do not archive the milestone or mark EV-12 Complete until that
+state is reconciled. The legacy checklists below are retained as historical
+opening snapshots; final milestone status will be recorded under
+`.planning/milestones/` when the close gate is met.
 
 - [x] A rights ledger records one row per third-party-content question the
       milestone touches, with a disposition, a resolvable source when cleared,

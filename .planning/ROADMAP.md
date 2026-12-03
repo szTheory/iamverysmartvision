@@ -12,7 +12,7 @@ project had never been able to answer: **can a person put real content in and
 drive it?** — a rights-clean content path, a build-only host surface, and the
 owner's own files as a handoff row rather than a promise. It shipped that, and it
 left the picture black. v0.4.0 built the instrument that tells the four rival
-rules apart and correctly refused to prefer a setting. v0.5.0 asked the one question left that neither a fit nor the owner's hardware could answer: does a document the engine did not produce print the rule? It answered no — the document class is closed, `prints-rule=0`, and the hardware packet is the only recorded resolver. v0.6.0 measured the profile's `unknown-default-chosen` fields against predictions frozen before the run and made retargeting a ledger lookup. v0.7.0 delivered the build-only libretro surface. v0.8.0 corrected the upstream boot read and measured the Executive display-enable and a named preview frame. Its release is software v0.7.0. v0.9.0 takes the next narrow slice: isolate one recurring black-frame symptom, make one original objective measurable, and test an independent comparison path without changing the claim ceiling.
+rules apart and correctly refused to prefer a setting. v0.5.0 asked the one question left that neither a fit nor the owner's hardware could answer: does a document the engine did not produce print the rule? It answered no — the document class is closed, `prints-rule=0`, and the hardware packet is the only recorded resolver. v0.6.0 measured the profile's `unknown-default-chosen` fields against predictions frozen before the run and made retargeting a ledger lookup. v0.7.0 delivered the build-only libretro surface. v0.8.0 corrected the upstream boot read and measured the Executive display-enable and a named preview frame. Its release is software v0.7.0. v0.9.0 completed its three phase goals and published software v0.7.1 as a prerelease. The independent comparison remains unresolved after the documented MAME-specific no-go. EV-12 is still active because the preserved local state update prevents the required clean-state close.
 
 This file is a **rolling roadmap**: a recommendation register, labelled `[REC]`,
 re-triaged at every milestone opening per `.planning/ops/MILESTONE-RITUAL.md`.
@@ -452,7 +452,15 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 2. The report records each semantic observation and disagreement, and rejects missing observations or changed expectations; or it records a candidate-specific no-go and reversal condition.
 3. Requirements, handoffs, claim status and milestone records reconcile without a hardware-accuracy claim, a new gate lane or unretired gate mechanism.
 
-- [x] Phase 41: Compare and Close the Loop — ORACLE-02, EV-12 — pinned independent semantic comparison or candidate-specific no-go; requirements and evidence reconciled. (completed 2026-12-03)
+- [x] Phase 41: Compare and Close the Loop — ORACLE-02, EV-12 — candidate-specific no-go recorded; phase evidence reconciled, milestone close pending. (completed 2026-12-03)
+
+**Close status (2026-12-03): blocked.** Phase work is complete and software
+v0.7.1 is published as a prerelease on the verified artifact commit. The
+milestone audit is gaps_found because EV-12's clean-state condition remains
+unmet: the primary checkout preserves a local GSD update in
+`.planning/state.json`. Keep this milestone active and do not archive it or
+start the next milestone until the state is reconciled. See
+`.planning/v0.9.0-CLOSE-STATUS.md`.
 
 **v0.1.0 is shipped.** Phases 1 to 8 are complete, archived under
 `.planning/milestones/v0.1.0-phases/`, and the release `v0.1.0` is published as a
