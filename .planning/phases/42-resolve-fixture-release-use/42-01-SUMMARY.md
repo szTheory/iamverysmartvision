@@ -140,7 +140,7 @@ Plan 42-02 must review the existing authorship evidence for all nine output path
 
 ## Scratch Cleanup
 
-The Plan 42-01 scratch trees and logs under `/private/tmp/g42-v010-phase.sBLszf/` were removed after their results were recorded here.
+The Plan 42-01 task-scoped scratch trees and logs were removed after their results were recorded here.
 
 ## Self-Check: PASSED
 
