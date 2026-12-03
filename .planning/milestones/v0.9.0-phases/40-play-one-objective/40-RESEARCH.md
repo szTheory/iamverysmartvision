@@ -372,7 +372,7 @@ No external packages, emulator binaries, firmware, graphics ROM or commercial im
 - `.planning/phases/40-play-one-objective/40-CONTEXT.md` — locked game loop, phase boundary, test/evidence rules and implementation discretion.
 - `.planning/REQUIREMENTS.md:19,35` and `.planning/ROADMAP.md:432-443` — canonical PLAY-02 requirement and phase goal/criteria.
 - `.planning/ops/GUARDRAILS-v0.9.md:20-49,63-66` — W33, A19, invariant counts and Phase 40 acceptance boundary.
-- `.planning/research/v0.9.0-scoping-2-gate-cost.md` through `-5-guardrails-autonomy.md` — runner seam, rights/format boundary, verification design, and downstream execution guardrails.
+- `.planning/milestones/v0.9.0-scoping-2-gate-cost.md` through `-5-guardrails-autonomy.md` — runner seam, rights/format boundary, verification design, and downstream execution guardrails.
 - `docs/runner.md:49-90,99-109,218-232` — IVSS syntax, timing/capture limits, and real-process runner test behavior.
 - `fixtures/FX-demo-lamp-tone-1/lamp-tone.asm` and `manifest.json` — existing source-of-truth and rights/recipe precedent.
 - `data/scenarios/demo-lamp-tone-idle.ivss` — state/frame/PSG/audio assertion example, read as syntax precedent only.
@@ -384,7 +384,7 @@ No external packages, emulator binaries, firmware, graphics ROM or commercial im
 
 ### Secondary (MEDIUM confidence)
 
-- `.planning/MILESTONE-CONTEXT.md` and `.planning/MILESTONE-DISCUSSION-LOG.md` — frozen D-89 to D-92 context and advisor-selected gameplay loop.
+- `.planning/milestones/v0.9.0-CONTEXT.md` and `.planning/milestones/v0.9.0-DISCUSSION-LOG.md` — frozen D-89 to D-92 context and advisor-selected gameplay loop.
 
 ### Tertiary (LOW confidence)
 

@@ -30,7 +30,7 @@ this index first.**
 | File | Holds |
 |---|---|
 | `.planning/PROJECT.md` | What this is, Core Value, requirements by state, constraints, the Decision Register (owner decisions, delegated decisions, recommendations, open questions) |
-| `.planning/REQUIREMENTS.md` | The current milestone's REQ-IDs and traceability (archived per milestone under `.planning/milestones/`) |
+| `.planning/REQUIREMENTS.md` | The current milestone's REQ-IDs and traceability (archived per milestone under `.planning/milestones/`); absent between milestones |
 | `.planning/ROADMAP.md` | The rolling roadmap: near / mid / long horizons, plus the archived milestone detail |
 | `.planning/STATE.md` | Frontmatter state, current position, releases, accumulated context |
 | `.planning/MILESTONES.md` | What shipped, per milestone, with the key accomplishments |
@@ -41,9 +41,9 @@ this index first.**
 | `.planning/ops/SMOKE-2026-12-02-retroarch.md` | **The evidence v0.8.0 starts from.** A real RetroArch loading the module (what held), three commercial cartridges drawing nothing (what did not), and the diagnostic spike that localized the fault to one control transfer at `$1F78-$1F7C` with the registers on record |
 | [Playability feedback seed](../seeds/SEED-261202-0ih-playability-feedback-loop.md) | **Next milestone input and standing owner direction.** Post-boot smoke observations, playable CI fixtures, independent emulator comparison, and a lightweight automated feedback loop |
 | `.planning/milestones/<version>-*/` | Archived phases, requirements, roadmap, context and close record for a shipped milestone |
-| `.planning/MILESTONE-CONTEXT.md` | **Current milestone only.** The frozen upstream artifact: why this milestone, the phase shape, the decisions, verification, opening counts, risks and refusals. Replaced at each opening and archived as `<version>-CONTEXT.md`; absent between milestones. |
-| `.planning/MILESTONE-DISCUSSION-LOG.md` | Current milestone-choice fan-out, alternatives, adversarial lens findings and auto-selected recommendation; archived with its milestone at close |
-| `.planning/research/v<version>-scoping-*.md` | The five frozen upstream scoping outputs of the current milestone (phase decomposition, gate cost, rights/format/packaging, verification, guardrails/autonomy) |
+| `.planning/MILESTONE-CONTEXT.md` | **Current milestone only.** The frozen upstream artifact: why the milestone, phase shape, decisions, verification, opening counts, risks and refusals. Replaced at each opening and archived as `.planning/milestones/<version>-CONTEXT.md`; absent between milestones. |
+| `.planning/MILESTONE-DISCUSSION-LOG.md` | Current milestone-choice fan-out, alternatives, adversarial lens findings and auto-selected recommendation; archived as `.planning/milestones/<version>-DISCUSSION-LOG.md` at close |
+| `.planning/research/v<version>-scoping-*.md` | The five frozen upstream scoping outputs of the current milestone (phase decomposition, gate cost, rights/format/packaging, verification, guardrails/autonomy); archived as `.planning/milestones/<version>-scoping-*.md` at close |
 | `data/claims.json` | The claim ledger: every claim with its profile, evidence tier, artifact and standing |
 | `data/discrepancies.json` | Conflicts and pinned defaults with their resolvers |
 | `data/expected/important-gates.ids` | The registry that ties each requirement to a mechanism that cannot pass vacuously |

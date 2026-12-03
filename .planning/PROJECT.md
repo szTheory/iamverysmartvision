@@ -17,6 +17,21 @@ A deterministic, observable machine core whose every compatibility claim is
 bound to an exactly named profile and independent evidence — never an
 unqualified "it runs Intellivision games" label.
 
+## Current State
+
+Milestone v0.9.0, **The Playability Feedback Loop**, is closed and archived.
+Software v0.7.1 is published as a prerelease from the verified artifact commit
+`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`. The milestone adds no compatibility
+claim or hardware qualification. D10 physical measurement and D11 owner-local
+real EXEC/GROM runs remain hard stops.
+
+## Next Milestone Goals
+
+No next milestone has been selected or started. The dormant seed
+`SEED-261202-0ih` is acknowledged as an input to the next opening. Re-triage the
+rolling roadmap and complete the upstream scoping pass before phase planning,
+following `.planning/ops/MILESTONE-RITUAL.md`.
+
 ## Shipped: v0.7.0 Playable through Frontends (closed 2026-12-01)
 
 Four phases, nine plans, twenty-four tasks; **nothing dropped** (Phase 33 was droppable by C8 and ran).
@@ -58,24 +73,21 @@ mismatch. The claims ledger retained its existing scope. The
 [milestone close](milestones/v0.8.0-MILESTONE-CLOSE.md) records the
 release, rights and verification evidence.
 
-## Current Milestone: v0.9.0 The Playability Feedback Loop
+## Shipped: v0.9.0 The Playability Feedback Loop (closed 2026-12-03)
 
-**Goal:** Isolate one recurring black-frame symptom, make one small original
-input-driven objective measurable across guest state, raw video and raw audio,
-and test a pinned independent comparison path where rights-clean and repeatable.
-The milestone mints no compatibility claim and does not perform D10/D11.
+Three phases, four plans and seven tasks. Phase 39 records bounded
+non-reproduction across guest progress, raw video and host presentation. Phase
+40 verifies the project-authored Beacon Catch objective through separate input,
+guest-state, raw-video, PSG and raw-audio observations. Phase 41 records a
+candidate-specific MAME no-go; jzIntv was not evaluated and no independent
+comparison ran. The close audit passed with 4/4 requirements and 3/3 expected
+product seams. See the [archived milestone close](milestones/v0.9.0-MILESTONE-CLOSE.md).
 
-**Frozen scope:** `.planning/MILESTONE-CONTEXT.md`,
-`.planning/MILESTONE-DISCUSSION-LOG.md`, `.planning/REQUIREMENTS.md`,
-`.planning/ops/GUARDRAILS-v0.9.md`, and the five
-`.planning/research/v0.9.0-scoping-*.md` records. Phases 39–41 are required.
-IVSS carries the one committed logical-input schedule; IVSL remains
-operator-produced. The reference comparison begins as local feasibility work.
-
-**Starting evidence:** `claims=29` (`provisional=28`, `established=1`),
-`steps=38`, `controls=420`, `faults=238`, `goldens=29`, and
-`prefix-files=11`, recomputed from their source files. The current opening
-figures and their scope are recorded in the frozen context.
+It published software v0.7.1 as a prerelease from verified main commit
+`3a5b9d5d`. Claims remain 29 (28 provisional, 1 established), the package
+inventory remains 11 files, and all 11 handoffs retain `evidence: none` where
+no tool can perform the action. No new gate step or compatibility claim was
+introduced. The acknowledged seed remains a next-milestone input.
 
 ## Shipped: v0.6.0 Every Unknown Measured (closed 2026-11-30)
 
@@ -212,24 +224,21 @@ Phase 12 dropped at a written entry gate.
 - Every claim stays `provisional` except `CL-0002` (source-expectation, tier 1
   primary doc); D10 and D11 remain unperformed.
 
-**v0.9.0 phase work through Phase 41:** PLAY-01, PLAY-02 and ORACLE-02 are
-complete on their bounded terms. Phase 39 records the bounded black-frame
-non-reproduction and raw/host boundary; Phase 40 verifies the project-authored
-Beacon Catch objective through separate input, guest-state, raw-video, PSG and
-raw-audio observations, including a tone-transition negative control. Phase 41
-records the MAME-specific local no-go; jzIntv was not evaluated and no
-independent comparison ran. These results add no compatibility claim or
-hardware qualification; see the phase verification reports and integration
-audit.
+**v0.9.0:** PLAY-01, PLAY-02, ORACLE-02 and EV-12 are Complete on their
+bounded terms. Phase 39 records the bounded black-frame non-reproduction and
+raw/host boundary; Phase 40 verifies the project-authored Beacon Catch
+objective through separate input, guest-state, raw-video, PSG and raw-audio
+observations, including a tone-transition negative control. Phase 41 records
+the MAME-specific local no-go; jzIntv was not evaluated and no independent
+comparison ran. These results add no compatibility claim or hardware
+qualification; see the [milestone audit](milestones/v0.9.0-MILESTONE-AUDIT.md)
+and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
-### Active
+### Historical requirement records
 
-EV-12 is the only active v0.9.0 requirement. The close is blocked because the
-preserved local GSD update in `.planning/state.json` leaves the required clean
-state unmet. Do not archive the milestone or mark EV-12 Complete until that
-state is reconciled. The legacy checklists below are retained as historical
-opening snapshots; final milestone status will be recorded under
-`.planning/milestones/` when the close gate is met.
+The legacy checklists below retain earlier opening snapshots. The v0.9.0
+requirements, including EV-12, are archived with final traceability under
+`.planning/milestones/v0.9.0-REQUIREMENTS.md`.
 
 - [x] A rights ledger records one row per third-party-content question the
       milestone touches, with a disposition, a resolvable source when cleared,
@@ -591,4 +600,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-02 after Phase 40.*
+*Last updated: 2026-12-03 after v0.9.0 close.*

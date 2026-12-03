@@ -140,12 +140,13 @@ as a decision input.
 
 ## Cross-Milestone Trends
 
-### Process Evolution
+### Selected process reference points
 
-| Milestone | Phases | Plans | Gate steps | Controls | Faults | Tests expected | Median `r` |
-|-----------|--------|-------|-----------|----------|--------|----------------|------------|
+| Milestone | Phases | Plans | Gate steps | Controls | Faults | Tests expected | Cost note |
+|-----------|--------|-------|-----------|----------|--------|----------------|-----------|
 | v0.1.0 | 8 | 130 | 38 | 380 | 235 | 4,958 | 7.86 at the close; 8.34 across the close-out window (stop line fired) |
 | v0.2.0 | 4 (3 delivered, 1 dropped) | 20 | 38 | 395 | 238 | 4,990 | `r` retired as a decision input; `cpu_s` 361 median at the close, `build_s` 34 |
+| v0.9.0 | 3 | 4 | 38 | 420 | 238 | 5,178 | D-86: no budget; five reviewed hosted runs were all below 300 seconds |
 
 ### Recurring Failure Classes
 
@@ -361,3 +362,31 @@ the same converter in a private route and returns a scalar. The
 source release review keeps excerpts and private setup details out
 of the archive. Keep the physical C94 trace and the optional visual
 observation in the ledger until their owners supply evidence.
+
+## v0.9.0 — The Playability Feedback Loop
+
+The phase work kept observations separate: guest progress, raw video,
+presentation callbacks, PSG records and delivered audio remained distinct. The
+authored objective reused the existing runner-process seam and carried its own
+live negative controls. The comparison phase preserved a candidate-specific
+MAME no-go and its reversal condition instead of extending it to candidates it
+did not check.
+
+The final close was delayed by an uncommitted generated GSD state update even
+though every phase had passed and software v0.7.1 was published. The update was
+preserved and committed separately, then the close proceeded through the
+records PR and hygiene sequence. Check generated manager state during the
+first clean-state audit so the archive does not reach its final step with
+unreconciled local state.
+
+The milestone added no gate step, fault, golden or compatibility claim. Five
+hosted runs were reviewed under D-86's 300-second trigger; none required a gate
+change. The one acknowledged item is the dormant playability seed, carried into
+the next opening as an input under the milestone ritual.
+
+### Carried Into the Next Milestone
+
+| Item | Owner / next action |
+|---|---|
+| `SEED-261202-0ih` — Make playability measurable with lightweight tests | Use as an input at the next milestone opening; re-triage the roadmap and scope before phase planning. The seed remains dormant. |
+| D10 physical measurement and D11 owner-local real EXEC/GROM runs | Remain owner hard stops; no v0.9.0 evidence changes their status. |
