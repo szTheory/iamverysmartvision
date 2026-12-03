@@ -409,7 +409,7 @@ Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.pla
 | Phase | Plans Complete | Status | Completed |
 |---|---:|---|---|
 | 39. Isolate the Black Frames | 1/1 | Complete    | 2026-12-02 |
-| 40. Play One Objective | 0/2 | Planned     | — |
+| 40. Play One Objective | 1/2 | In Progress | — |
 | 41. Compare and Close the Loop | 0/0 | Not started | — |
 
 ### Phase 39: Isolate the Black Frames
