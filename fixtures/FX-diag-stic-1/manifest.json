@@ -34,7 +34,8 @@
   "allowed_use": [
     "local-test",
     "ci",
-    "repo"
+    "repo",
+    "release"
   ],
   "rights_review": {
     "status": "author-attested",

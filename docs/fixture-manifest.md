@@ -62,6 +62,14 @@ A record that says `yes` but fails the computed rule is reported as `manifest-ye
 - Flipping `redistributable` to `yes` needs licence evidence, a rights review that is not `unreviewed`, and an explicit reviewer.
 - The `files` gate step additionally refuses any tracked file under `refs/`, any tracked `.env` file, any tracked ROM, PDF or image-like file that is not a committed output of an effective `yes` manifest, and any file inside a fixture directory that its manifest does not list.
 
+## Source archive release use
+
+The normal gate manifest inventory comes from `FILELIST`, which includes tracked and untracked paths in the tree under review. Release selection is checked separately from `SOURCE_FILELIST`: the source archive uses the tracked Git index list, while a synthetic control tree supplies its own list. The release check selects committed fixture outputs from that list (except paths listed only as notices or recipe sources) and committed primary/output paths outside fixture directories.
+
+The selected output set must not be empty. Every selected path must join by exact path to exactly one tracked, committed manifest. That manifest must be effectively redistributable and explicitly include `release` in `allowed_use`. Empty selections, paths without an owner, ambiguous owners, ineffective rights, or missing release use fail closed.
+
+Recorded provenance and rights evidence determine whether an output is authorized. A matching digest only identifies the bytes; it does not grant permission. This source-archive rule applies prospectively and does not alter the published v0.7.1 artifacts.
+
 ## Sample entry
 
 `fixtures/FX-sample-rights-unknown/manifest.json` is an illustrative entry with `redistributable: unknown`, `committed: false` and `allowed_use: ["local-test"]`.
