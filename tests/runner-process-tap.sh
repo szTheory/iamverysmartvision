@@ -258,17 +258,14 @@ done
 limit=${IVS_RUNNER_PROCESS_TIMEOUT:-60}
 case $limit in '' | *[!0-9]* | 0) printf 'runner-process-tap: IVS_RUNNER_PROCESS_TIMEOUT=%s\n' "$limit" >&2; exit 1 ;; esac
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/runner-process-tap.XXXXXX") || exit 1
-# The EXIT trap also covers the two probe paths the output-policy case writes INSIDE the work tree (one
-# under build/, refused, and one under the accepted refs/): a rights-bearing `.ivst` must not survive an
-# interrupted run, and naming both paths here means no limb has to remember them. The HUP/INT/TERM trap
-# below exits, and the exit runs this one, so every trappable signal is covered; a SIGKILL cannot be
-# trapped, which is why the limb also clears both paths before it writes them.
-# Plan 23-02 adds the four presentation probe paths, for the same reason and with the same force: a
-# presented `.ppm` or `.wav` left in `build/` or `refs/` survives both `git ls-files` and `hygiene --tree`,
-# because both extensions are ignored, so nothing but this trap would remove it.
-# The two `runner/` probe paths are the mid-run parent-swap limb's (F-01): that limb requires the tree to
-# hold no presented file, so if its guard ever fails the file it proves must not survive the case.
-trap 'rm -rf "$tmp"; rm -f "$root/build/inspect-probe.ivst" "$root/refs/inspect-probe.ivst" "$root/build/present-probe.ppm" "$root/build/present-probe.wav" "$root/refs/present-probe.ppm" "$root/refs/present-probe.wav" "$root/runner/present-probe.ppm" "$root/runner/present-probe.wav"' EXIT
+# Dev and release CTest run at the same time against one source tree. Give ignored work-tree probes a
+# process-unique basename so the suites cannot clear or mistake each other's files.
+inspect_probe="inspect-probe-$$"
+present_probe="present-probe-$$"
+# The EXIT trap covers every rights-bearing or ignored probe this suite may leave in the work tree. The
+# HUP/INT/TERM trap below exits, and the exit runs this one, so every trappable signal is covered; a
+# SIGKILL cannot be trapped, which is why each limb also clears its probe before it writes it.
+trap 'rm -rf "$tmp" "$root/build/$present_probe-nodir"; rm -f "$root/build/$inspect_probe.ivst" "$root/refs/$inspect_probe.ivst" "$root/build/$present_probe.ppm" "$root/build/$present_probe.wav" "$root/refs/$present_probe.ppm" "$root/refs/$present_probe.wav" "$root/runner/$present_probe.ppm" "$root/runner/$present_probe.wav"' EXIT
 trap 'exit 1' HUP INT TERM
 
 ifs0=$IFS
@@ -5583,10 +5580,10 @@ else
   mkdir -p "$root/build" "$root/refs" "$tmp/ix/linkdir" || exit 1
   ln -sfn "$root/build" "$tmp/ix/linkdir/inside" || exit 1
   _i=0
-  for _p in "$root/build/inspect-probe.ivst" "$root/tools/../build/inspect-probe.ivst" \
+  for _p in "$root/build/$inspect_probe.ivst" "$root/tools/../build/$inspect_probe.ivst" \
             "$tmp/ix/linkdir/inside/inspect-probe.ivst"; do
     _i=$((_i + 1))
-    rm -f "$root/build/inspect-probe.ivst" "$root/tools/../build/inspect-probe.ivst"
+    rm -f "$root/build/$inspect_probe.ivst" "$root/tools/../build/$inspect_probe.ivst"
     run_one "$tmp" "ix-tree-$_i" "$inspect" trace "$scen/diag-boot-pass.ivss" --content-dir "$content" --out "$_p"
     [ "$rc" -eq 1 ] || { ok=0; why output-tree "spelling $_i ($_p) exited $rc, expected 1"; }
     [ ! -s "$tmp/runs/ix-tree-$_i.out" ] || { ok=0; why output-tree "spelling $_i ($_p) printed on stdout"; }
@@ -5594,15 +5591,15 @@ else
       || { ok=0; why output-tree "spelling $_i ($_p) did not refuse with the tree token: $(sed -n '1p' "$tmp/runs/ix-tree-$_i.err")"; }
     [ "$(grep -c . "$tmp/runs/ix-tree-$_i.err")" -eq 1 ] \
       || { ok=0; why output-tree "spelling $_i ($_p) printed more than one stderr line"; }
-    [ ! -e "$root/build/inspect-probe.ivst" ] || { ok=0; why output-tree "spelling $_i ($_p) left a file behind"; }
+    [ ! -e "$root/build/$inspect_probe.ivst" ] || { ok=0; why output-tree "spelling $_i ($_p) left a file behind"; }
   done
-  rm -f "$root/refs/inspect-probe.ivst"
+  rm -f "$root/refs/$inspect_probe.ivst"
   run_one "$tmp" ix-refs "$inspect" trace "$scen/diag-boot-pass.ivss" --content-dir "$content" \
-    --out "$root/refs/inspect-probe.ivst"
+    --out "$root/refs/$inspect_probe.ivst"
   [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] \
     || { ok=0; why output-tree "the write under refs/ exited $rc (hung $hung): $(sed -n '1p' "$tmp/runs/ix-refs.err")"; }
-  [ -s "$root/refs/inspect-probe.ivst" ] || { ok=0; why output-tree "the write under refs/ created no trace"; }
-  rm -f "$root/refs/inspect-probe.ivst"
+  [ -s "$root/refs/$inspect_probe.ivst" ] || { ok=0; why output-tree "the write under refs/ created no trace"; }
+  rm -f "$root/refs/$inspect_probe.ivst"
 fi
 result runner-process.inspect.neg.inspect-output-tree
 
@@ -5938,8 +5935,9 @@ else
     run_one "$tmp" "pr-$_pn" env "CI=$_pc" "GITHUB_ACTIONS=$_pg" "TMPDIR=$tmp/pr" "$present" "$@"
   }
   pr_clear() {
-    rm -f "$root/build/present-probe.ppm" "$root/build/present-probe.wav" "$root/refs/present-probe.ppm" \
-      "$root/refs/present-probe.wav" "$tmp/pr/a.ppm" "$tmp/pr/a.wav" "$tmp/pr/removal.ppm"
+    rm -rf "$root/build/$present_probe-nodir"
+    rm -f "$root/build/$present_probe.ppm" "$root/build/$present_probe.wav" "$root/refs/$present_probe.ppm" \
+      "$root/refs/$present_probe.wav" "$tmp/pr/a.ppm" "$tmp/pr/a.wav" "$tmp/pr/removal.ppm"
   }
   # pr_quiet <name> <reason>: the run printed nothing on stdout and exactly one stderr line.
   pr_quiet() {
@@ -5955,38 +5953,38 @@ else
   # (a) the CI refusal, in both variables, and no file either way.
   pr_clear
   pr_run ci 1 '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
-    --frame-out "$root/refs/present-probe.ppm" --audio-out "$root/refs/present-probe.wav"
+    --frame-out "$root/refs/$present_probe.ppm" --audio-out "$root/refs/$present_probe.wav"
   [ "$hung" -eq 0 ] && [ "$rc" -eq 2 ] || { ok=0; why ci-refusal "CI=1 exited $rc (hung $hung), expected 2"; }
   pr_quiet ci ci-refusal
   pr_no_token ci ci-refusal
   grep -q -F -e 'ivs-present: refusing to run in CI' "$tmp/runs/pr-ci.err" \
     || { ok=0; why ci-refusal "CI=1 did not refuse with the CI line: $(sed -n '1p' "$tmp/runs/pr-ci.err")"; }
-  [ ! -e "$root/refs/present-probe.ppm" ] && [ ! -e "$root/refs/present-probe.wav" ] \
+  [ ! -e "$root/refs/$present_probe.ppm" ] && [ ! -e "$root/refs/$present_probe.wav" ] \
     || { ok=0; why ci-refusal 'CI=1 created an output file'; }
   pr_clear
   pr_run gha '' 1 --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
-    --frame-out "$root/refs/present-probe.ppm" --audio-out "$root/refs/present-probe.wav"
+    --frame-out "$root/refs/$present_probe.ppm" --audio-out "$root/refs/$present_probe.wav"
   [ "$hung" -eq 0 ] && [ "$rc" -eq 2 ] || { ok=0; why ci-refusal "GITHUB_ACTIONS=1 exited $rc (hung $hung), expected 2"; }
   pr_quiet gha ci-refusal
   pr_no_token gha ci-refusal
   grep -q -F -e 'ivs-present: refusing to run in CI' "$tmp/runs/pr-gha.err" \
     || { ok=0; why ci-refusal "GITHUB_ACTIONS=1 did not refuse with the CI line: $(sed -n '1p' "$tmp/runs/pr-gha.err")"; }
-  [ ! -e "$root/refs/present-probe.ppm" ] && [ ! -e "$root/refs/present-probe.wav" ] \
+  [ ! -e "$root/refs/$present_probe.ppm" ] && [ ! -e "$root/refs/$present_probe.wav" ] \
     || { ok=0; why ci-refusal 'GITHUB_ACTIONS=1 created an output file'; }
   # (b) the three spellings of an in-tree output, each refused with the tree token and no file left.
   _i=0
-  for _p in "$root/build/present-probe.ppm" "$root/tools/../build/present-probe.ppm" \
+  for _p in "$root/build/$present_probe.ppm" "$root/tools/../build/$present_probe.ppm" \
             "$tmp/pr/linkdir/inside/present-probe.ppm"; do
     _i=$((_i + 1))
     pr_clear
     pr_run "tree$_i" '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
-      --frame-out "$_p" --audio-out "$root/refs/present-probe.wav"
+      --frame-out "$_p" --audio-out "$root/refs/$present_probe.wav"
     [ "$rc" -eq 1 ] || { ok=0; why output-tree "spelling $_i ($_p) exited $rc, expected 1"; }
     pr_quiet "tree$_i" output-tree
     grep -q -F -e 'ivs-present: present-output-tree: ' "$tmp/runs/pr-tree$_i.err" \
       || { ok=0; why output-tree "spelling $_i ($_p) did not refuse with the tree token: $(sed -n '1p' "$tmp/runs/pr-tree$_i.err")"; }
-    [ ! -e "$root/build/present-probe.ppm" ] || { ok=0; why output-tree "spelling $_i ($_p) left a file behind"; }
-    [ ! -e "$root/refs/present-probe.wav" ] \
+    [ ! -e "$root/build/$present_probe.ppm" ] || { ok=0; why output-tree "spelling $_i ($_p) left a file behind"; }
+    [ ! -e "$root/refs/$present_probe.wav" ] \
       || { ok=0; why output-tree "spelling $_i ($_p) created the accepted output before refusing"; }
   done
   # (b2) the case the page states in words rather than as a path spelling: "A parent that cannot be resolved
@@ -5997,14 +5995,14 @@ else
   # as well as the token: both outputs are still decided before either is opened.
   pr_clear
   pr_run nodir '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
-    --frame-out "$root/build/nodir/present-probe.ppm" --audio-out "$root/refs/present-probe.wav"
+    --frame-out "$root/build/$present_probe-nodir/$present_probe.ppm" --audio-out "$root/refs/$present_probe.wav"
   [ "$hung" -eq 0 ] && [ "$rc" -eq 1 ] \
     || { ok=0; why output-tree "an unresolvable output parent exited $rc (hung $hung), expected 1: $(sed -n '1p' "$tmp/runs/pr-nodir.err")"; }
   pr_quiet nodir output-tree
   grep -q -F -e 'ivs-present: present-output-tree: ' "$tmp/runs/pr-nodir.err" \
     || { ok=0; why output-tree "an unresolvable output parent did not refuse with the tree token: $(sed -n '1p' "$tmp/runs/pr-nodir.err")"; }
-  [ ! -e "$root/build/nodir" ] || { ok=0; why output-tree 'an unresolvable output parent was created'; }
-  [ ! -e "$root/refs/present-probe.wav" ] \
+  [ ! -e "$root/build/$present_probe-nodir" ] || { ok=0; why output-tree 'an unresolvable output parent was created'; }
+  [ ! -e "$root/refs/$present_probe.wav" ] \
     || { ok=0; why output-tree 'an unresolvable output parent created the accepted output before refusing'; }
   # (b3) F-01's limb: the output's parent directory is REPLACED while the run is in progress. The approved
   # directory is made, the run is started with the 2596-frame count (3.43 s measured), and 0.4 s in the
@@ -6026,7 +6024,7 @@ else
   # a false pass as a failure and never the other way round.
   pr_clear
   rm -rf "$tmp/pr/race"
-  rm -f "$root/runner/present-probe.ppm" "$root/runner/present-probe.wav"
+  rm -f "$root/runner/$present_probe.ppm" "$root/runner/$present_probe.wav"
   mkdir -p "$tmp/pr/race" || exit 1
   ( sleep 0.4; rm -rf "$tmp/pr/race"; ln -s "$root/runner" "$tmp/pr/race" ) > /dev/null 2>&1 &
   _swapper=$!
@@ -6041,26 +6039,26 @@ else
   pr_quiet race output-tree
   grep -q -F -e 'ivs-present: present-output-tree: ' "$tmp/runs/pr-race.err" \
     || { ok=0; why output-tree "the mid-run parent swap did not refuse with the tree token: $(sed -n '1p' "$tmp/runs/pr-race.err")"; }
-  [ ! -e "$root/runner/present-probe.ppm" ] && [ ! -e "$root/runner/present-probe.wav" ] \
+  [ ! -e "$root/runner/$present_probe.ppm" ] && [ ! -e "$root/runner/$present_probe.wav" ] \
     || { ok=0; why output-tree 'the mid-run parent swap put a presented file inside runner/, which is a tracked path'; }
   rm -rf "$tmp/pr/race"
   # (c) the positive beside them: the ignored refs/ write, which must be accepted, and the four permitted
   # readings of what it wrote.
   pr_clear
   pr_run refs '' '' --exec "$tmp/pr/e.bin" --grom "$tmp/pr/g.bin" --frames 2 \
-    --frame-out "$root/refs/present-probe.ppm" --audio-out "$root/refs/present-probe.wav"
+    --frame-out "$root/refs/$present_probe.ppm" --audio-out "$root/refs/$present_probe.wav"
   [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] \
     || { ok=0; why output-tree "the write under refs/ exited $rc (hung $hung): $(sed -n '1p' "$tmp/runs/pr-refs.err")"; }
-  [ -s "$root/refs/present-probe.ppm" ] || { ok=0; why output-tree 'the write under refs/ created no picture'; }
-  [ -s "$root/refs/present-probe.wav" ] || { ok=0; why output-tree 'the write under refs/ created no sound'; }
-  [ "$(head -c 2 "$root/refs/present-probe.ppm")" = 'P6' ] || { ok=0; why output-tree 'the picture does not begin with P6'; }
-  _ppm_size=$(wc -c < "$root/refs/present-probe.ppm" | tr -d ' ')
+  [ -s "$root/refs/$present_probe.ppm" ] || { ok=0; why output-tree 'the write under refs/ created no picture'; }
+  [ -s "$root/refs/$present_probe.wav" ] || { ok=0; why output-tree 'the write under refs/ created no sound'; }
+  [ "$(head -c 2 "$root/refs/$present_probe.ppm")" = 'P6' ] || { ok=0; why output-tree 'the picture does not begin with P6'; }
+  _ppm_size=$(wc -c < "$root/refs/$present_probe.ppm" | tr -d ' ')
   [ "$_ppm_size" = 45806 ] \
     || { ok=0; why output-tree "the picture is $_ppm_size bytes, not ivs_frameppm_bound(159, 96) = 45806"; }
-  [ "$(head -c 4 "$root/refs/present-probe.wav")" = 'RIFF' ] || { ok=0; why output-tree 'the sound does not begin with RIFF'; }
-  _rate=$(od -An -tu4 -j24 -N4 "$root/refs/present-probe.wav" | tr -d ' ')
+  [ "$(head -c 4 "$root/refs/$present_probe.wav")" = 'RIFF' ] || { ok=0; why output-tree 'the sound does not begin with RIFF'; }
+  _rate=$(od -An -tu4 -j24 -N4 "$root/refs/$present_probe.wav" | tr -d ' ')
   [ "$_rate" = 48000 ] || { ok=0; why output-tree "the sound declares rate $_rate, not 48000"; }
-  _wav_size=$(wc -c < "$root/refs/present-probe.wav" | tr -d ' ')
+  _wav_size=$(wc -c < "$root/refs/$present_probe.wav" | tr -d ' ')
   [ "$_wav_size" -ge 44 ] && [ $(((_wav_size - 44) % 2)) -eq 0 ] \
     || { ok=0; why output-tree "the sound is $_wav_size bytes, not 44 + 2n"; }
   # (d1) the frame cap: two usage errors, and the legal count beside them that must be accepted.
