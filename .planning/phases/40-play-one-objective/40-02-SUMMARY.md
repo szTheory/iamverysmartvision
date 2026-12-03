@@ -95,7 +95,7 @@ status: complete
 
 ## Canonical Fixture and Positive Observations
 
-The tracked scenario is `data/scenarios/beacon-catch-objective.ivss` (SHA-256 `1fd9df4ed2990e991f447e2a0347289ed353560e407b80bab9c2ca92c7cf56f1`). It is paired with `fixtures/FX-beacon-catch-1/beacon-catch.asm` (SHA-256 `75d709f8a5768e8c0d7135e940bee682d5b208f2c97cc64630d13b57bd9bd901`), its exact generated listing (`85965808410293a644a9fa6e818abaf00669ff8fca8fae83526d47af7b75fab4`), and the separate program and scenario provenance manifests. The scenario manifest records `recipe: null`; generated IVSC output remains build-only.
+The tracked scenario is `data/scenarios/beacon-catch-objective.ivss` (SHA-256 `632fb4103c0a26838aa652867bb1405d52b1240ad2f23510d13b9d8fc4b06dfd`). It is paired with `fixtures/FX-beacon-catch-1/beacon-catch.asm` (SHA-256 `3e4ea43f4310a9db541d9be4a69e0ed47c4c5ba1fdf8de7c5eb955f244b9f4dc`), its exact generated listing (SHA-256 `8645a43a940305f3bab6ce26ca2168e85ba03a0b03d5bf2feeb9a786c41580ca`), and the separate program and scenario provenance manifests. The scenario manifest records `recipe: null`; generated IVSC output remains build-only.
 
 | Observation domain | Executed result |
 |---|---|
@@ -103,37 +103,38 @@ The tracked scenario is `data/scenarios/beacon-catch-objective.ivss` (SHA-256 `1
 | Logical input | Four scheduled events at 100,000, 160,000, 220,000, and 280,000 ticks; `input.events=4`, `input.consumed=4`. |
 | Guest state | The guest reached progress 8 and score 1; the score remained stable after release. The catcher/beacon state and score write were asserted independently. |
 | Raw video | Eight delivered slots: startup slot 0 plus captured frames 1–7, within the 16-frame runner limit. Moving beacon markers, catcher marker, late title pixel `(120,8)=3`, and score pixel `(123,24)=6` passed separately. |
-| PSG writes | Eight PSG log records. The catch wrote address 13/value `000F` from `cpu-write`; the shutoff wrote address 13/value `0000`. |
-| Delivered raw audio | 32,501 samples. At tick 320,000 channel C was 15; at tick 480,000 all channels were silent. |
+| PSG writes | Ten PSG log records. The catch wrote address 13/value `000F` from `cpu-write`; the shutoff wrote address 13/value `0000`. |
+| Delivered raw audio | 32,501 samples. At tick 320,000 channel C was 15; at tick 320,256 channel C was 0; at tick 480,000 all channels were silent. |
 | Host presentation | Not observed by this runner check. |
 | Operator-only observations | None this phase. |
 
-The IVSS expected values were frozen before the successful direct scenario in Plan 40-01. This plan consumed those comments and did not update expectations from fresh output.
+The original IVSS expectations were frozen before the successful direct scenario in Plan 40-01. Code review later found that the source disabled channel C's tone generator, so the nonzero sample at tick 320,000 represented a DC level rather than a tone. Commit `f21dea85` enables and programs channel C and adds the tick-320,256 transition assertion. Its expected value was derived from the PSG divider cadence before rerunning the positive case; the same-judge control changes the mixer back to tone-disabled and fails only this new assertion.
 
 ## Same-Judge Stand-In Results
 
-The positive `runner-process.scenario.beacon-catch-objective` result passed in dev and release. Both TAP outputs recorded the positive counts and the intended stand-in failure sets below. Program variants ran with isolated content/report paths and the existing watchdog; report variants were framed and checked by the same field predicates.
+The positive `runner-process.scenario.beacon-catch-objective` result passed in dev and release. Both TAP outputs recorded the positive counts and the intended stand-in failure sets below. Program variants ran with isolated content/report paths and the existing watchdog; report variants were framed and checked by the same field predicates. Post-fix focused `runner-process` CTest passed with 191 executed, 3 expected skips, and 0 failures. The assembler regeneration check passed 1/1 in 5.19 seconds.
 
 | Stand-in | Exact intended finding or failed assertions |
 |---|---|
 | Missing `input.events` field | `input-events-missing` |
 | `input.consumed=3` with four scheduled events | `input-consumed-mismatch` |
 | Zero delivered audio samples | `audio-samples-not-positive` |
-| Input ignored | `2.11` |
-| Progress frozen | `2.9` |
-| Beacon frozen | `4.24, 4.25, 4.27, 4.28, 4.29, 4.30, 4.32` |
-| Wrong title glyph color | `5.55`; score assertion `5.56` passed |
-| Wrong visible score-marker color | `5.56`; title assertion `5.55` passed |
-| Display strobe suppressed | `5.51, 5.52` |
-| Mistimed action | `4.27, 4.28, 4.29, 4.30`; the action was polled and held through the later catch window |
-| PSG write suppressed | `4.28, 4.29, 4.30` |
-| Silent tone | `4.29, 4.30`, with guest progress still successful |
+| Input ignored | `2.14` |
+| Progress frozen | `2.12` |
+| Beacon frozen | `4.27, 4.28, 4.30, 4.31, 4.32, 4.33, 4.35` |
+| Wrong title glyph color | `5.58`; score assertion `5.59` passed |
+| Wrong visible score-marker color | `5.59`; title assertion `5.58` passed |
+| Display strobe suppressed | `5.54, 5.55` |
+| Mistimed action | `4.30, 4.31, 4.32, 4.33`; the action was polled and held through the later catch window |
+| PSG write suppressed | `4.31, 4.32, 4.33` |
+| Silent tone | `4.32, 4.33`, with guest progress still successful |
+| Tone generator disabled while amplitude is nonzero | `5.60` only; scratch IVSS updates the mixer-log expectation to `$003C`, and the canonical tone transition assertion still detects the DC output (`failures=5.60`) |
 
 Every real variant exited as `guest-fail` with exit 10, the named assertion detail, and its exact planned failure set. The title/score counterpart assertions and other assertions reached in their checkpoint passed. The full gate reported the same TAP case in both presets; each runner-process suite had 191 executed, 3 expected operator-content skips, and zero failures.
 
 ## Gate and W32 Reconciliation
 
-Cheap preflight checks passed before the full gate: manifests `13` (`10` effective yes, `3` effective no; `24` rights rows, `3` cleared), listings `8` / `1,779` words, and files `3,472` / `0` listed binaries. The final `sh tools/gate.sh` completed in 137 seconds with `gate: PASS steps=38/38`; its CTest step ran both presets in parallel in 45 seconds. The gate reports each preset passed; it does not retain individual per-preset CTest wall times. The focused dev runner-process CTest passed in 43.26 seconds.
+Cheap preflight checks passed before the full gate: manifests `13` (`10` effective yes, `3` effective no; `24` rights rows, `3` cleared), listings `8` / `1,786` words, and files `3,474` / `0` listed binaries. After CR-01 was fixed, `sh tools/gate.sh` completed in 172 seconds (CTest 54 seconds) and `dash tools/gate.sh` completed in 276 seconds (CTest 77 seconds); both reported `gate: PASS steps=38/38`. The gates report each preset passed; they do not retain individual per-preset CTest wall times.
 
 ```text
 steps=38/38 controls=420/420 faults=238/238 goldens=29 prefix-files=11 binaries-listed=0
@@ -141,7 +142,7 @@ gates=173 lines=511 claims=29 provisional=28 established=1 handoffs=11
 tests-expected=5178 tests-executed=5172 tests-skipped=6 tests-missing=0
 invariants-before=38/420/238;29/11/0;173/511;29(28/1)/11 invariants-after=38/420/238;29/11/0;173/511;29(28/1)/11 invariants-unchanged=yes
 black-frame=not-this-phase
-objective=beacon-catch-objective pass in dev and release; input=4/4; progress=8; score=1; video-slots=8; psg-records=8; raw-audio-samples=32501
+objective=beacon-catch-objective pass in dev and release; input=4/4; progress=8; score=1; video-slots=8; psg-records=10; raw-audio-samples=32501; channel-C=15@320000,0@320256,0@480000
 reference=not-this-phase
 operator-only observations=none this phase
 ```
@@ -188,12 +189,17 @@ The only differences in the protected counts are the two Phase 40 fixture manife
 
 1. **Task 1: Run the canonical case and its intended failures in runner-process** — `f75a92ec` (`feat`).
 2. **Task 2: Verify both presets and reconcile Phase 40 evidence** — `984494eb` (`fix`; includes the inventory and gate-hygiene reconciliations).
+3. **Review correction CR-01** — `f21dea85` (`fix`; synthesize a channel C tone and discriminate it from DC output).
 
 The GSD summary/STATE/ROADMAP metadata commit is separate from these task commits.
 
 ## Verification Boundary and Cleanup
 
-The plan's targeted process test and full dev/release gate passed. The final plan bookkeeping records the position as ready for phase verification; it does not close PLAY-02 or mark Phase 40 verified. The execute-phase verifier and required post-phase gates remain the next workflow step.
+The post-fix targeted process test, assembler regeneration check, and both full dev/release gate shells passed. Both full gates reported 38/38 steps, 420 controls, 5,178 expected tests, 5,172 executed, 6 skipped, and 0 missing. The final plan bookkeeping records the position as ready for phase verification; it does not close PLAY-02 or mark Phase 40 verified. The execute-phase verifier and required post-phase gates remain the next workflow step.
+
+## Post-Review Correction
+
+The first code review found CR-01: channel C had a nonzero amplitude but its tone generator was disabled, so one nonzero raw sample did not establish a synthesized tone. The correction in `f21dea85` enables the channel C tone generator, sets its period, adds a second waveform sample, and adds the tone-disabled same-judge negative control. The corrected canonical run reports C=15 at tick 320,000 and C=0 at tick 320,256; the negative control fails only assertion 5.60. The post-fix code review is clean, and the security audit reports all seven threats closed. See `40-REVIEW.md`, `40-REVIEW-DISPOSITION.md`, and `40-SECURITY.md` for the durable review and security records.
 
 The gate's dev/release report-body comparison completed before cleanup. Task-owned process sessions exited; task scratch variants, reports, and logs were removed after retaining the observed values and failure matrix above. No generated image or binary was added to Git.
 
