@@ -98,9 +98,9 @@ The test figure is expected inventory across two presets, not execution. Runtime
 
 ## Verification
 
-- At plan start, `sh tools/check/steps/files.sh` passed: `tracked=3482 binaries-listed=0 rights-pinned=5/5`. After writing this summary, the refreshed files check passed with `tracked=3483 binaries-listed=0 rights-pinned=5/5`.
-- The post-summary `sh tools/check/steps/claims.sh` passed with `claims=29 provisional=28 handoffs=11`.
-- The post-summary `sh tools/check/steps/important-gates.sh` passed with `gates=173 lines=511`. This confirms the two documentary exclusions reconcile with the existing verifier. No new gate was created.
+- At plan start, the files inventory check passed with `tracked=3482 binaries-listed=0 rights-pinned=5/5`. After writing this summary, the refreshed check passed with `tracked=3483 binaries-listed=0 rights-pinned=5/5`.
+- The post-summary claims inventory check passed with `claims=29 provisional=28 handoffs=11`.
+- The post-summary important-gates inventory check passed with `gates=173 lines=511`. This confirms the two documentary exclusions reconcile with the existing verifier. No new gate was created.
 - The pinned protected-path comparison exited 0 and `git diff --check 5dcd566b7b4aa02cf33c34e176d786e18e4541b4` passed. The EV-12 guard accepted the Active row and rejected a temporary Complete-row stand-in.
 - Temporary check contents were trapped in task-owned directories under `/private/tmp` and removed on shell exit. No emulator, build, full gate, or hosted check ran.
 
