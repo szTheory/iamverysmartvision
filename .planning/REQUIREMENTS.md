@@ -24,7 +24,7 @@ The v0.9.0 set is archived at `.planning/milestones/v0.9.0-REQUIREMENTS.md`. Ear
 
 | Requirement | Phase | Status | Evidence |
 |---|---|---|---|
-| PKG-07 | Phase 42 | Complete | Archive membership, authorized positive and missing-release refusal defined in the [guardrails](ops/GUARDRAILS-v0.10.md) and [roadmap](ROADMAP.md#phase-42-resolve-fixture-release-use). |
+| PKG-07 | Phase 42 | Complete | `release-posture` → `manifests-unknown-committed` in [`important-gates.ids`](../data/expected/important-gates.ids), checked by [`important-gates.sh`](../tools/check/steps/important-gates.sh); final committed-tree evidence is recorded in [Phase 42 plan 42-05](phases/42-resolve-fixture-release-use/42-05-SUMMARY.md). |
 | PLAY-03 | Phase 43 | Pending | Conditional on the [entry differential](research/v0.10.0-scoping-4-verification.md). The probe is pending. |
 
 ## Out of scope for v0.10.0

@@ -595,7 +595,7 @@ host mutant runner-process.judge.host-load-refused TOOL-08
 # refused as judge-wrong-reason. Without this row the two digest limbs above would be guarded by a control
 # that cannot tell a one-limb stand-in from a two-limb one.
 host mutant runner-process.judge.host-two-limb TOOL-08
-# release-posture (plan 16-04, PKG-06): the three mechanisms that hold the release-decision line
+# PKG-06 release-posture (plan 16-04): the three mechanisms that hold the release-decision line
 # ("the release ships the static package and the source archive; no shared object, no host shim, no
 # content"). Every row below names a mechanism the phase *registered* rather than created: the two
 # controls were built in plan 15-02 and the selftest in plan 15-02, so faults, steps and controls do
@@ -618,6 +618,10 @@ release-posture control files-unlisted-binary-dylib PKG-06
 # selftest inventories or a `<suite>.judge.<slug>`/`<suite>.mutant.<slug>` test id, and a name outside
 # those inventories would make this row important-gates-unknown-id.
 release-posture mutant host-so-absent PKG-06
+# PKG-07 release-posture (plan 42-03): the selected source-archive output must join one effective
+# manifest that explicitly permits release. This existing control retains the effective-yes owner
+# while removing only release use, so the checker must name the exact missing-release finding.
+release-posture control manifests-unknown-committed PKG-07
 # cart-role (plan 17-02, EV-08, criterion 3): the flatwrap-to-shim join. The harness's digest.images for the
 # container the wrap tool wrote equals the runner's digest.images for it, and the runner's slot.cart.sha256
 # equals the digest the tool printed; one flipped input byte must move both, and the committed stand-in that
