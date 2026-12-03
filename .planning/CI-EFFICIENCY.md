@@ -2627,3 +2627,10 @@ All three totals are below the standing 300-second review trigger. The profiles 
 Both additional totals are below the 300-second review trigger. Across the five reviewed v0.9.0 runs, no distinct recurring failure or useful cost reduction was identified, so no gate or scheduling change is indicated. These rows close the prior records PR's self-recording obligation; this close PR and its main push follow the same convention at the next records boundary.
 
 The five-row window now has medians `cpu_s=570`, `build_s=43`, `gate_s=195`, and `total_s=213`, recomputed from runs `47137798710`, `47138820446`, `47140427867`, `47147666942`, and `47148736949`. D-86 continues to use the total-time review trigger only.
+
+### The v0.9.0 close PR and main push (appended 2026-12-03)
+
+- Close PR #66 gate [run 47169587927](https://github.com/szTheory/iamverysmartvision/actions/runs/47169587927) completed in 186 seconds. The gate measured 167 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 36s and controls 37s.
+- Main push [run 47170401360](https://github.com/szTheory/iamverysmartvision/actions/runs/47170401360) completed in 178 seconds. The gate measured 161 seconds; leading grouped steps were c-faults 67s, c-tests 67s, c-build 37s and controls 31s.
+
+Both totals are below the 300-second review trigger. The five-row window is runs `47140427867`, `47147666942`, `47148736949`, `47169587927`, and `47170401360`; recomputed medians remain `cpu_s=570`, `build_s=43`, `gate_s=195`, and `total_s=213`. The Ubuntu gate initially exposed a race in runner-process probes that shared fixed output paths when development and release tests ran concurrently. PR #66 gives those probes unique paths; the full Ubuntu gate then passed. This is a test-harness correctness fix, not a reason to change hosted scheduling. No distinct recurring CI failure or useful cost reduction was identified. The records PR's own run and main push follow the existing self-recording convention at the next boundary.
