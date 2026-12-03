@@ -1,6 +1,6 @@
 ---
 phase: 39-isolate-the-black-frames
-verified: 2026-12-02T23:12:41Z
+verified: 2026-12-03T08:46:44Z
 status: passed
 score: "6/6 must-haves verified"
 covered_files:
@@ -17,16 +17,16 @@ covered_files:
   - runner/exec.c
   - runner/frame_export.c
   - runner/main.c
-covered_digest: "v4:sha256:864d56aa6457119c7ffe6aac5dafefaf65f68d9e9a513aa3bf4ea01584550e27"
+covered_digest: "v4:sha256:16025d76534129eb3168c1dc6559817a7c2942b30412204f283034ca51317733"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
-  previous_score: "5/5 must-haves verified"
-  gaps_closed:
-    - "The adapter recorder now bounds its exact 13-call retro_run loop with SIGALRM; the same-loop hang stand-in exited 124 with the watchdog marker before the outer five-second KILL timeout."
+  previous_score: "6/6 must-haves verified"
+  gaps_closed: []
   gaps_remaining: []
   regressions: []
+advisory: []
 decision_coverage:
   honored: 0
   total: 0
@@ -37,119 +37,115 @@ decision_coverage:
 
 **Phase Goal:** Determine whether one bounded intermittent black-frame symptom occurs in raw machine output or only in host presentation, and record the smallest supported cause without widening the fix.
 
-**Verified:** 2026-12-02T23:12:41Z  
+**Verified:** 2026-12-03T08:46:44Z  
 **Status:** passed  
-**Re-verification:** Yes — after the watchdog follow-up
+**Re-verification:** Yes — refreshed the stale fingerprint and checked the current source tree. Prior task-local run evidence was not re-executed during this refresh.
 
 ## Goal Achievement
 
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | A bounded 13-frame authored run records guest progress, raw frame metadata/pixels, and adapter callback observations at matching frame ordinals. | ✓ VERIFIED | Four retained `run.*` directories each contain 13 guest checkpoints, 13 raw slots, and 13 callbacks. The fresh watchdog-enabled `run.el7oym/observations.tsv` records target/sample ticks, raw event tick/index/display, raw markers, callback ordinal/drive call/layout, and converted markers. The raw slots are 198,848 bytes and callbacks are 794,056 bytes. Runner and callback streams come from equivalent deterministic executions and are joined by ordinal after each stream has exactly 13 records; they are not a simultaneous capture from one execution. |
-| 2 | Callback pixels are copied during callback delivery, and ordinal comparison waits until the progress, raw-slot, and callback counts each equal 13. | ✓ VERIFIED | `capture.c` validates pointer, dimensions, and byte pitch, then copies rows inside `on_video`; `judge.c` rejects mismatched raw, progress, or callback counts before ordinal comparison. The fresh live callback output contains 13 copied records. This establishes the authored adapter boundary only. |
-| 3 | One judge accepts the live stream and rejects missing, blank, frozen, or altered observations for the intended predicates. | ✓ VERIFIED | Three same-judge control sets each use a live accepted stream for positive-before/after rows. All nine negative cases per set fail with the intended predicate: missing/all-missing/truncated raw slots, blank active raw plane, flipped display flag, frozen guest counter, missing callback, altered callback marker, and invalid pitch with an absent pointer. |
-| 4 | The outcome records either a reproduced cause with pre-fix evidence or bounded non-reproduction with the tested boundary and a concrete reversal observation. | ✓ VERIFIED | The retained report identifies the project-authored idle scenario, profile, runner/raw and adapter callback boundaries, and records no mismatch across the 13-frame path. It names a rights-cleared repeatable occurrence with the callback receipt and same-occurrence frontend presentation result as the next discriminating observation. It does not claim a real frontend displayed the callback. |
-| 5 | If a CP-1610 instruction-sequence fault reproduces, its independently derived red vector is committed alone before the fix and is an ancestor of the fix. | ✓ VERIFIED — condition not triggered | No CP-1610 instruction-sequence fault reproduced in the bounded authored path, so no vector or fix was required. The phase delta from the recorded source baseline contains planning records only; no CPU or adapter implementation change was made. |
-| 6 | The recorder’s 13-call adapter loop has a liveness guard, and a stand-in proves that the internal guard fires before the outer process timeout. | ✓ VERIFIED | `capture.c` arms a 10-second SIGALRM around the exact 13-call loop; the stand-in blocks in that same loop under a one-second alarm. `controls.watchdog.txehf8/result.txt` records exit 124, and `stderr.txt` contains `capture-watchdog-expired`; `probe.sh` supplied an independent `timeout --signal=KILL 5s` outer bound. The terminal watchdog ledger row is `pass`, exit 124. |
+| 1 | The authored idle run records guest progress, raw frame index/display/pixels, and adapter callback output across startup frame 0 and active frames 1–12, or shows exactly where an observation fails. | ✓ VERIFIED | The prior verifier directly inspected four retained observation runs: each had 13 guest checkpoints, 13 raw slots, and 13 copied callbacks. The current source still wires the authored IVSS through runner scenario parsing, raw-slot output, and the adapter callback path. The task-local run directories were removed after verification as planned; this refresh did not rerun the probe. |
+| 2 | Callback pixels are copied during callback delivery, and raw/callback streams are paired by ordinal only after both exact counts equal 13. | ✓ VERIFIED | The prior verifier inspected the temporary recorder and judge, including callback-time row copies and exact-count checks before ordinal pairing. Current adapter code converts each delivered slot synchronously before invoking the registered video callback. The recorder source was task-local and is no longer present after cleanup. |
+| 3 | The same judge accepts a live stream and rejects missing, blank, frozen, and altered observations for the intended predicates. | ✓ VERIFIED | The prior verifier inspected three same-judge control sets, each with a live positive before and after its negative cases; all nine intended negative predicates failed with the expected diagnostic. This refresh did not recreate or rerun those controls. |
+| 4 | The outcome records either a reproduced cause with pre-fix evidence or bounded non-reproduction with its tested boundary and a concrete observation that could reverse the finding. | ✓ VERIFIED | The current summary records bounded non-reproduction on the project-authored Lamp Tone idle path and names a rights-cleared same-occurrence callback receipt plus frontend presentation result as the next discriminating observation. The report does not claim that a real frontend displayed the callback. |
+| 5 | If a CP-1610 instruction-sequence defect reproduces, its independently derived red vector is committed alone before the fix and is an ancestor of the fix. | ✓ VERIFIED — condition not triggered | The recorded probe outcome had no reproduced CPU instruction-sequence fault. The Phase 39 execution commit contains planning records, not CPU or adapter implementation changes, so no vector or fix branch was required. |
+| 6 | The recorder's 13-call adapter loop has an internal liveness guard, and a same-loop stand-in proves it fires before the outer process timeout. | ✓ VERIFIED | The prior verifier inspected the watchdog-enabled recorder and stand-in result: the stand-in exited 124 with the internal marker before the independent five-second KILL bound. The probe and result files were task-local and were removed after cleanup; this refresh did not rerun them. |
 
 **Score:** 6/6 truths verified (0 present, behavior-unverified).
 
 ## Evidence Reviewed
 
-The task-local evidence was inspected before scratch cleanup. I inspected the updated `probe.sh`, `capture.c`, and `judge.c`, all four `run.*` directories, all three `controls.*` directories, the watchdog control, manifests, ledger, and final verification records. I did not execute a new probe or test, per the explicit verification instruction.
+I read the phase plan, summary, requirements, prior verification, security record, and current validation record. I also inspected the current scenario, its derivation, STIC frame delivery, runner raw-video wiring, and Libretro adapter conversion. These source paths remain substantive and connected:
 
-- All eight run/control/watchdog `manifest.sha256` files passed `shasum -a 256 -c` during this review.
-- All four raw-slot captures have SHA-256 `59292f6e66ea44325f19379a00c3de37270964501bf2d66c4302beed1a577a94`; all four callback captures have SHA-256 `f8c3ed75c5aa7c6cacc3b75dd62829ae0dffbbc1cc594012a085b9b6cca3b5b5`. The source IVSS digest in each run is `d5c5c4f90aafb577ddbe0f5475d391c0c1dcf60d8e22c2be653f9a262bc99462`.
-- In the accepted run, guest samples at `10,000 + 59,736k` targeted ticks were observed at ticks 10,024 through 726,860. Raw frame slots have indices 0–12 and event ticks 59,736 through 776,568. Frame 0 is undisplayed with zero-valued marker probes; frames 1–12 are displayed, show progress counter 1–12, and contain the expected two nonzero raw marker pixels and converted adapter pixels at every row.
-- The run report records `outcome pass`, `exit.code 0`, 13 video frames, and the expected 159×96 geometry. The fake frontend selected XRGB8888, declined duplicate frames, and the module log records the absent on-disk GROM and in-memory zero-GROM substitution.
-- The raw marker expectations are supported by the pre-existing authored idle scenario and F-S1 derivation. They are suitable to detect an active blank frame in this scoped test; agreement between this project core and its adapter is not independent hardware-accuracy evidence.
+- The scenario parser in runner/main.c reads the supplied IVSS, and the runner's --video-raw output is connected to the core's video-slot writer in runner/exec.c.
+- core/src/stic/stic_frame.c writes the frame header (tick, index, geometry, display flag) and indexed pixel rows.
+- host/libretro/ivs_libretro.c consumes those slots in retro_run, converts palette indices to XRGB8888, and synchronously calls the registered video callback.
+- The authored scenario asserts frame 0 is undisplayed and frames 1 and 12 are displayed. Its derivation documents the startup timing and marker expectations. These project-authored expectations are not an independent hardware oracle.
 
-### First-run calibration and record caveats
-
-The first run's original `observations.tsv` predates the judge calibration: it lacks the separate target-tick column, and its original verdict compared sample tick 10,024 directly to target tick 10,000. The retained `judge-rechecks.tsv` records that immutable run as accepted with the calibrated judge. Its raw slots, runner report, and callback bytes hash-match the later accepted runs, so the initial false deviation does not change the bounded finding. The original TSV remains in its original format and is not treated as calibrated output.
-
-`evidence/runs.tsv` still contains two malformed/orphan rows (a timestamp-only started row and a hash-only terminal row). The four named observation runs, three control sets, and watchdog stand-in have valid terminal records; every run/control directory has a validating manifest. The ledger remains imperfect, but these rows do not erase or alter the underlying evidence.
-
-The final invariant comparison has an empty normalized diff. The only post-baseline tracked additions recorded by the task evidence are `39-01-SUMMARY.md` and `39-SECURITY.md`; no paths were removed. The original and follow-up invariant-content hashes match (`4f73494b6de66bdb3827e8aa189c69aa9d18533cdb20ee4b952d96f0ae8c63ad`). The saved final judge output accepts `run.el7oym`; the final result record and ledger show four observations, three passing control sets, and one passing watchdog stand-in.
+The prior verification records direct inspection of the four run directories, three control sets, watchdog control, manifests, and final result before task-owned scratch cleanup. The current workspace no longer contains that temporary recorder or its capture directories. I treat the run/control results below as historical execution evidence from that prior inspection, not as a new run or a fresh test result. No rights-bearing image, owner image, or commercial cartridge was used; this phase makes no hardware-accuracy claim and performs no comparison against another emulator.
 
 ## Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
-| `.planning/phases/39-isolate-the-black-frames/39-01-SUMMARY.md` | Bounded PLAY-01 finding and evidence limits | ✓ VERIFIED | Substantive summary; its claims were checked against the retained captures, manifests, controls, task-local C sources, and project source. |
-| Task-local probe, `capture.c`, `judge.c` | Task-local capture, decoder, and same-judge controls | ✓ VERIFIED | Non-stub source implements bounded runner capture, callback snapshotting, exact count gates, per-frame assertions, and negative controls. It remained outside tracked project paths and was removed during cleanup. |
-| `evidence/run.*`, `evidence/controls.*`, and watchdog control | Captures, reports, hashes, negative controls, and liveness result | ✓ VERIFIED | Four run manifests, three control manifests, and one watchdog manifest validate; raw and callback files have the expected complete sizes and repeatable hashes. |
+| .planning/phases/39-isolate-the-black-frames/39-01-SUMMARY.md | Bounded PLAY-01 finding and evidence limits | ✓ VERIFIED | Present and substantive. Its reported outcome is cross-checked against current scenario/source wiring and the prior verification's recorded inspection of the task-local outputs. |
+| data/scenarios/demo-lamp-tone-idle.ivss and docs/video/demo-lamp-tone-1-derivation.md | Project-authored bounded path and expected startup/display behavior | ✓ VERIFIED | Current files identify the idle scenario, 13-frame capture, 806568-tick bound, frame display assertions, and derivation. |
+| core/src/stic/stic_frame.c, runner/exec.c, runner/main.c | Raw machine video slot creation and bounded raw output | ✓ VERIFIED | Current code writes frame metadata/pixels, passes completed slots to the runner host callback, and connects --video-raw to a bounded private output file. |
+| host/libretro/ivs_libretro.c and host/libretro/ivs_libretro.h | Adapter conversion and host callback boundary | ✓ VERIFIED | Current code converts indexed slot pixels to XRGB8888 and invokes the registered callback with dimensions and byte pitch. |
+| Task-local recorder, judge, captures, controls, and watchdog output | Temporary verification material | Not retained after cleanup | The prior verifier inspected these before cleanup. They are not current-tree artifacts and were not recreated for this refresh; the plan calls for task-owned temporary material to be removed after use. |
 
 ## Key Link Verification
 
+The generic key-link query found no literal source references for either target and returned 0/2. I traced both links manually through current code.
+
 | From | To | Via | Status | Details |
 |---|---|---|---|---|
-| `data/scenarios/demo-lamp-tone-idle.ivss` | `runner/main.c` | IVSS checkpoint derivative and bounded `--video-raw` | WIRED | The task script derives the temporary scenario from the tracked IVSS and invokes the built `ivs-run` with it. `runner/main.c` loads/parses the supplied scenario and writes raw slots through `--video-raw`; the retained IVSR identifies `demo-lamp-tone-idle` and reports 13 frames. The generic key-link query did not find a literal source reference, so this link was verified by direct source and execution trace. |
-| `core/src/stic/stic_frame.c` | `host/libretro/ivs_libretro.c` | Indexed frame slot and XRGB8888 conversion to callback | WIRED | STIC delivery writes the tick/index/geometry/display header and raw plane. The adapter consumes each slot, converts palette indices to XRGB8888, and calls `video_refresh`; the fake frontend captured each callback's dimensions, pitch, ordinal, and pixels. The callback exposes no frame tick/index, so the report uses ordinal pairing only after exact counts. |
+| data/scenarios/demo-lamp-tone-idle.ivss | runner/main.c | IVSS parsing and bounded --video-raw | WIRED | runner/main.c reads and parses the supplied scenario, attaches the --video-raw host writer, and runner/exec.c writes completed core slots through that callback. The scenario's capture and frame assertions are the inputs for the bounded run. |
+| core/src/stic/stic_frame.c | host/libretro/ivs_libretro.c | Indexed slot delivery and XRGB8888 callback conversion | WIRED | STIC delivery writes each indexed frame slot; retro_run receives the completed bytes, lr_deliver_video converts each palette index, and the registered video callback receives the converted frame. Callback metadata has no slot index or tick, so the phase pairs streams by ordinal only after exact count checks. |
 
 ## Data-Flow Trace (Level 4)
 
 | Artifact | Data variable | Source | Produces real data | Status |
 |---|---|---|---|---|
-| `raw.ivsr` | Guest memory and sample tick | Live runner execution of the derived authored IVSS | Yes — per-step values and `got` fields are emitted by the run | ✓ FLOWING |
-| `raw-slots.bin` | Slot tick/index/display and indexed pixels | Core STIC delivery through runner `--video-raw` | Yes — 13 complete, bounded slots from the runner | ✓ FLOWING |
-| `callbacks.bin` | Copied XRGB8888 pixels and callback layout | Live project Libretro-shaped module callbacks | Yes — 13 callbacks captured during `retro_run` calls | ✓ FLOWING |
+| Raw runner report | Guest progress and sample ticks | Bounded execution of the authored IVSS | Yes, in the inspected historical run records | ✓ FLOWING |
+| Raw frame slots | Tick, index, display state, indexed pixels | STIC frame delivery through runner --video-raw | Yes, current source produces slots; historical runs recorded 13 | ✓ FLOWING |
+| Adapter callbacks | XRGB8888 pixels, geometry, pitch, callback ordinal | Current Libretro slot conversion and synchronous callback; historical capture copied rows during delivery | Yes, historical runs recorded 13 copied callbacks | ✓ FLOWING |
 
 ## Behavioral Spot-Checks
 
-No new behavioral command was run during this review, as instructed. These rows describe the retained execution evidence, not a fresh verifier run.
+No new behavioral command was run during this fingerprint refresh. The commands and outcomes below are historical execution evidence that the prior verifier inspected; they are not fresh results.
 
 | Behavior | Retained command | Result | Status |
 |---|---|---|---|
-| Capture the authored stream | `probe.sh observe` (four run directories) | Each run has 13 checkpoints, 13 raw slots, and 13 copied callbacks; the final run with the watchdog-enabled recorder is accepted by the calibrated judge. | Retained PASS; not re-run |
-| Exercise same-judge failure controls | `probe.sh controls` (three control directories) | Each set has a live positive before/after and nine negative predicates that fail with the expected first diagnostic. | Retained PASS; not re-run |
-| Prove adapter-loop liveness | `probe.sh watchdog` | Same-loop hang stand-in exits 124 with the internal marker before the independent five-second KILL timeout. | Retained PASS; not re-run |
-| Check final bounded outcome and invariants | `probe.sh verify-result` | The final record accepts the latest run and reports four observations, three control sets, one watchdog stand-in, and unchanged normalized invariants. | Retained PASS; not re-run |
+| Capture the authored stream | Task-local probe observe mode, four run directories | Each inspected run had 13 checkpoints, raw slots, and callbacks; the watchdog-enabled result was accepted by the calibrated judge. | Historical PASS; not rerun |
+| Exercise same-judge failure controls | Task-local probe controls mode, three control directories | Each inspected set had live positives and nine negative predicates with the expected first diagnostic. | Historical PASS; not rerun |
+| Prove adapter-loop liveness | Task-local probe watchdog mode | Same-loop stand-in exited 124 with the internal watchdog marker before the independent outer timeout. | Historical PASS; not rerun |
+| Check bounded result and invariants | Task-local probe verify-result mode | The inspected result accepted the latest observation, reported four observations, three control sets, one watchdog stand-in, and unchanged normalized invariants. | Historical PASS; not rerun |
 
 ## Probe Execution
 
 | Probe | Command | Result | Status |
 |---|---|---|---|
-| Phase 39 task-local observation, controls, watchdog, and result check | `probe.sh observe`, `probe.sh controls`, `probe.sh watchdog`, `probe.sh verify-result` | Retained outputs and direct capture/control files reviewed; all eight manifests independently checked in this review. No probe was re-executed under the explicit no-new-probes instruction. | Historical evidence reviewed; not re-run |
+| Phase 39 task-local observation, controls, watchdog, and result check | Task-local probe observe, controls, watchdog, and verify-result modes | Prior verification inspected the retained outputs and manifests. The task-local files were later removed during cleanup. This refresh did not execute the probe. | Historical evidence reviewed; not rerun |
 
 ## Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |---|---|---|---|---|
-| PLAY-01 | `39-01-PLAN.md` | Localize a recurring black-frame symptom without confusing machine output and host presentation; if absent, preserve tested boundary and reversal evidence. | ✓ SATISFIED | Four authored-path runs, per-frame raw/progress/callback records, three same-judge control sets with nine negative cases each, a verified callback-loop watchdog, and a concrete same-occurrence callback/frontend reversal observation. No owner or commercial image was used. |
+| PLAY-01 | 39-01-PLAN.md | Localize a recurring black-frame symptom without confusing machine output and host presentation; when it is absent in isolation, record the tested boundary and reversal observation. | ✓ SATISFIED | Bounded authored-path observations and same-judge controls were inspected during the prior verification. Current sources still expose the raw-slot and adapter callback boundaries. The next discriminating observation requires a rights-cleared repeatable occurrence with both callback and frontend presentation results. |
 
-**Orphaned requirements:** None. PLAY-01 is the only requirement mapped to Phase 39.
+**Orphaned requirements:** None. PLAY-01 is the only requirement declared by the Phase 39 plan and the only requirement mapped to Phase 39 in REQUIREMENTS.md.
 
 ### Decision Coverage
 
-The decision-coverage query found no trackable decisions in `39-CONTEXT.md`; it returned `honored: 0`, `total: 0`, `not_honored: []`. This check does not affect the phase status.
+The decision-coverage query found no trackable decisions in 39-CONTEXT.md. It returned honored 0, total 0, and no unhonored decisions. This does not affect phase status.
 
 ## Test Quality Audit
 
 | Test/evidence source | Linked requirement | Active / skipped | Circular | Assertion level | Verdict |
 |---|---|---:|---|---|---|
-| Task-local C capture and judge | PLAY-01 | 9 negative controls in each of 3 sets; 0 skipped | No — live captures are judged against the prior scenario/derivation markers; synthetic expected rows are not used by the retained control sets, which name live runs as their source. | Per-frame value and failure-predicate assertions | PASS on retained outputs; not re-run |
-| Task-local SIGALRM watchdog stand-in | PLAY-01 liveness guard | 1 same-loop hang control; 0 skipped | No — the stand-in enters the same loop as the measured adapter calls, and the task harness checks its internal exit marker and status. | Exit 124 and watchdog marker before outer KILL timeout | PASS on retained output; not re-run |
+| Task-local recorder and judge | PLAY-01 | Nine negative predicates in each of three control sets; zero skipped | No — prior verification records that controls used live accepted observations and did not substitute synthetic expected rows for execution evidence | Per-frame values, exact stream counts, and intended failure predicates | Historical PASS; not rerun |
+| Task-local SIGALRM watchdog stand-in | PLAY-01 liveness guard | One same-loop hang control; zero skipped | No — prior verification records the stand-in blocking in the measured loop and checking its own timeout marker and status | Exit 124 and marker before outer timeout | Historical PASS; not rerun |
 
-The marker oracle is a project-authored derivation, not an independent console or emulator oracle. That is adequate for detecting blank frames in this authored software path, but it cannot establish hardware accuracy or downstream display behavior. No registered test was disabled or added by this phase.
+The project-authored marker derivation is suitable for detecting blank frames in this bounded software path. It is not independent console or emulator evidence. No registered test was disabled or added by this phase.
 
 ## Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |---|---:|---|---|---|
-| `evidence/runs.tsv` | 3, 5 | Malformed/orphan audit rows | Warning | The four observation runs, three control sets, watchdog record, and all eight directory manifests remain intact; the append-only ledger is less clean than the individual evidence directories. |
-
-No unreferenced `TBD`, `FIXME`, or `XXX` debt markers, empty implementations, or placeholder implementations were found in the phase summary or task-local probe/judge sources. The temporary C files are not tracked implementation files.
+| None | — | No blocker debt marker or user-visible stub found in the current source paths | — | The grep hits for return-null are validation/error and lookup paths; they do not represent empty implementations. |
 
 ## Human Verification Required
 
-None for this phase's bounded software-path acceptance. The evidence stops at the project adapter callback by design; it does not establish what a real frontend, monitor, or physical console presented. A later frontend-specific report needs a rights-cleared, repeatable occurrence with both the callback receipt and the corresponding presentation result for that same occurrence.
+None for the bounded software-path acceptance. A real frontend, monitor, or physical-console presentation is outside this phase's tested boundary and is not inferred from callback evidence.
 
 ## Gaps Summary
 
-No must-have failed. The bounded result is non-reproduction for the project-authored Lamp Tone idle stream across guest progress, raw STIC slots, and the project's Libretro-shaped callback. The watchdog warning from the first review is resolved by the 10-second recorder alarm and same-loop stand-in; the malformed/orphan ledger rows remain a nonblocking evidence-hygiene warning. The evidence ends at the authored adapter callback and makes no claim about real frontend presentation or physical hardware behavior.
+No must-have failed. The bounded historical result is non-reproduction for the project-authored Lamp Tone idle stream across guest progress, raw STIC slots, and the project's Libretro-shaped callback. Current source inspection confirms the raw and adapter paths remain connected. The temporary probe outputs are not retained after planned cleanup, so this refresh does not present them as freshly executed. The evidence ends at the adapter callback and makes no claim about a real frontend presentation, physical hardware behavior, hardware accuracy, or agreement with another emulator.
 
 ---
 
-_Verified: 2026-12-02T23:12:41Z_  
+_Verified: 2026-12-03T08:46:44Z_  
 _Verifier: the agent (gsd-verifier)_
+
