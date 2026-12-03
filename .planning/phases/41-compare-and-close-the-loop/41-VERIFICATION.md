@@ -1,6 +1,6 @@
 ---
 phase: 41-compare-and-close-the-loop
-verified: 2026-12-03T06:01:52Z
+verified: 2026-12-03T08:24:07Z
 status: passed
 score: 3/3 must-haves verified
 covered_files:
@@ -17,7 +17,7 @@ covered_files:
   - .planning/phases/41-compare-and-close-the-loop/41-SECURITY.md
   - .planning/phases/41-compare-and-close-the-loop/41-VALIDATION.md
   - data/expected/important-gates-excluded.ids
-covered_digest: "v4:sha256:2e3418499d25618aee5a493c473a71d322e849dc7d6cc6e377ceea8ff5931b24"
+covered_digest: "v4:sha256:58ad66e80b6ae32fa42f592278be8e2c1bb663eeec4a2eeca628f310bfb3f675"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -30,9 +30,9 @@ decision_coverage:
 
 **Phase Goal:** Check the authored objective against a separately implemented emulator under a pinned, rights-clean setup, or record exactly why no candidate can provide a reproducible comparison.
 
-- **Verified:** 2026-12-03T06:01:52Z
+- **Verified:** 2026-12-03T08:24:07Z
 - **Status:** passed
-- **Verification refresh:** Regenerated after final summary/review wording updates; the prior report was passed with no gaps.
+- **Verification refresh:** Regenerated after the portable `TMPDIR` path correction in `41-01-PLAN.md` and the final review wording update. The prior report was passed with no gaps. The path correction affects temporary-directory setup in validation commands only; no product behavior changed.
 
 ## Goal Achievement
 
@@ -88,6 +88,19 @@ The record checks leave the claim ledger, handoff rows, package surface, active 
 
 After the final summary/review wording update, the orchestrator reran these suites with `IVS_TEST_OUT_DIR` set to a task-owned temporary output directory for each preset and removed the temporary tree afterward. An earlier direct invocation without that variable failed the `runner-process` harness precondition for its `libretro.av-info` report comparison; the correctly configured rerun passed in both presets. This is prior-phase project regression evidence only. It is not a run of MAME/jzIntv and is not independent comparison evidence.
 
+### Final Pre-Push Local CI Rehearsal
+
+These are the orchestrator's local replays, recorded on 2026-12-03. They establish local gate substance and workflow shape; no hosted GitHub Actions run for this commit is included.
+
+| Check | Result |
+|---|---|
+| `sh tools/gate.sh` and `dash tools/gate.sh` | Both pass 38/38 with byte-identical summaries: `controls=420/420`, `tests-expected=5178`, `tests-executed=5172`, `tests-skipped=6`, `tests-missing=0`. |
+| Ubuntu 24.04 local gate (`tools/gate-linux.sh`, GCC 13.3, CMake 3.28) | Pass 38/38; `gate-time total=611`; same control and test totals as above. |
+| `sh tools/hygiene.sh --tree` | Pass. |
+| `act --dryrun` for `push` and `pull_request` with platform mapping `ubuntu-24.04=ubuntu:24.04` | Both workflow-shape dry runs pass. |
+
+The first local attempt exposed hard-coded `/private/tmp` paths in the plan's temporary validation commands. They were changed to use `${TMPDIR:-/tmp}`. This was a plan-command portability correction; no emulator or product source behavior changed.
+
 ### Test Quality Audit
 
 | Test File | Linked Requirement | Active | Skipped | Circular | Assertion Level | Verdict |
@@ -139,6 +152,6 @@ No Phase 41 goal gap remains. The approved candidate-specific no-go branch is do
 
 ---
 
-_Verified: 2026-12-03T06:01:52Z_
+_Verified: 2026-12-03T08:24:07Z_
 
 _Verifier: the agent (gsd-verifier)_
