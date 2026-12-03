@@ -41,5 +41,5 @@ Verification ran in the main checkout on `gsd/phase-41-compare-and-close-the-loo
 ---
 
 _Fixed: 2026-12-03T05:30:54Z_
-_Fixer: the agent (gsd-code-fixer)_  
+_Fixer: the agent (gsd-code-fixer)_
 _Iteration: 2_
