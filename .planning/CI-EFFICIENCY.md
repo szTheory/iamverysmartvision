@@ -2612,3 +2612,11 @@ The saved baseline now points to the verified artifact commit, so the
 next incremental pass starts there. The final records PR and its own
 main push are carried at the next boundary under the standing
 self-recording convention.
+
+## 2026-12-03 — v0.9.0 release and close runs
+
+- PR gate [run 47137798710](https://github.com/szTheory/iamverysmartvision/actions/runs/47137798710) completed in 186 seconds. The gate measured 167 seconds; leading grouped steps were c-faults 67s, c-tests 67s, c-build 36s and controls 36s.
+- Main push [run 47138820446](https://github.com/szTheory/iamverysmartvision/actions/runs/47138820446) completed in 146 seconds. The gate measured 136 seconds; leading grouped steps were c-faults 55s, c-tests 55s, c-build 30s and controls 26s.
+- Release job [run 47140427867](https://github.com/szTheory/iamverysmartvision/actions/runs/47140427867) completed in 213 seconds. The gate measured 195 seconds; leading grouped steps were c-faults 81s, c-tests 81s, c-build 43s and controls 37s.
+
+All three totals are below the standing 300-second review trigger. The profiles show no distinct recurring failure or useful cost reduction, so no gate or scheduling change is indicated. The records PR's own run and main push follow the existing self-recording convention at the next boundary.

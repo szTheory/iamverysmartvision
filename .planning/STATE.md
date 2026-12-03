@@ -1356,10 +1356,13 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 
 ## Current Position
 
-Phase: 41
-Current Plan: Not started
-Total Plans in Phase: 0
-Status: All phases complete
-Last activity: 2026-12-03 — Phase 41 complete
+Milestone: v0.9.0 — The Playability Feedback Loop
+Phase: 41 complete; all 3 phases complete
+Close status: Blocked — EV-12 remains Active
+Release: PUBLISHED v0.7.1 (prerelease) on verified main commit 3a5b9d5
+Blocker: the preserved local GSD update in .planning/state.json prevents the
+required clean-state close. Reconcile that diff before archiving the milestone
+or starting the next one.
 
-Progress: [██████████] 100%
+Audit: .planning/v0.9.0-MILESTONE-AUDIT.md
+Close record: .planning/v0.9.0-CLOSE-STATUS.md
