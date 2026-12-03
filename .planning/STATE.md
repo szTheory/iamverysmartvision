@@ -6,11 +6,11 @@ current_phase: 42
 current_phase_name: Resolve Fixture Release Use
 current_plan: 5
 status: verifying
-stopped_at: Completed 42-05-PLAN.md; combined verification pending
-last_updated: "2026-12-03T22:53:17.110Z"
+stopped_at: Phase 42 combined validation passed at cc27e0e0; GSD verifier/review pending
+last_updated: "2026-12-03T23:31:13Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 42 plans complete; combined verification pending
-state_head: 7de03550a5d72e096951e23163ee991ccdb52526
+last_activity_desc: Phase 42 plans and combined validation complete; GSD verifier/review pending
+state_head: cc27e0e01b86e0d6efe6e3cdef2c12ee0e85782b
 progress:
   total_phases: 2
   completed_phases: 0
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 42 is next. After it, run the Phase 43 entry probe before planning Phase 43. Phase 42 is required before another release.
+**Current focus:** Phase 42 implementation and combined validation passed at `cc27e0e0`; GSD verifier/review remains. Run the Phase 43 entry probe before planning Phase 43. Phase 42 is required before another release.
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.10.md`.
 **Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
 
@@ -1218,8 +1218,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-03T22:53:17.080Z
-Stopped at: Completed 42-05-PLAN.md; combined verification pending
+Last session: 2026-12-03T23:31:13Z
+Stopped at: Phase 42 combined validation passed at cc27e0e0; GSD verifier/review pending
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1378,9 +1378,9 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: 42 (Resolve Fixture Release Use) — READY TO EXECUTE
+Phase: 42 (Resolve Fixture Release Use) — READY FOR VERIFICATION
 Current Plan: 5
 Total Plans in Phase: 5
-Progress: [░░░░░░░░░░] 0%
-Status: Phase complete — ready for verification
-Last activity: 2026-12-03 — Phase 42 plans complete; combined verification pending
+Progress: 5/5 plans complete; combined validation passed at cc27e0e0
+Status: Awaiting GSD verifier/review; Phase 43 entry probe follows before any Phase 43 plan.
+Last activity: 2026-12-03 — Phase 42 combined validation passed; GSD verifier/review pending

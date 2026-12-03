@@ -78,9 +78,19 @@ Each before/after count was recomputed from its own overlay registry. The existi
 
 None. Each control retained its existing negative mechanism and declared difference.
 
-No new gate, control ID, fault, golden, package, binary, or CI lane was added. The phase's combined committed-tree verification remains the final validation step after all five plans.
+No new gate, control ID, fault, golden, package, binary, or CI lane was added. Combined Wave 1 verification passed on implementation commit `cc27e0e01b86e0d6efe6e3cdef2c12ee0e85782b`; detailed results and cleanup evidence are in `42-VALIDATION.md`.
+
+## Combined phase verification
+
+- `sh` and `dash` gates passed 38/38 steps and 420/420 controls on the same committed tree; their final pass lines were byte-identical.
+- The Ubuntu gate, both Act dry runs, explicit tree hygiene, and the cold committed source-route rehearsal all passed. Source archive membership was complete and the extracted runner matched the existing golden.
+- The exact timings, workflow shape, per-tree counts, and cleanup record are in `42-VALIDATION.md`.
 
 ## Self-Check: PASSED
 
 - All four assigned overlays list PKG-07 with their existing `toy-libretro` mechanism.
 - Both task commits are ancestors of current `HEAD`: `58807461` and `7de03550`.
+
+## Phase-level verification correction
+
+The first combined gate found machine-specific home and scratch paths in the Phase 42 planning artifacts. Replaced them with environment-neutral execution guidance and a generic cleanup note in documentation-only commit `cc27e0e0`; focused hygiene checks and the full combined validation passed afterward.

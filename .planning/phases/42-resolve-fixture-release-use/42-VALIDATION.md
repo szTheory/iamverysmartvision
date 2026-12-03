@@ -1,9 +1,11 @@
 ---
 phase: "42"
 slug: "resolve-fixture-release-use"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: complete
+nyquist_compliant: true
+wave_0_complete: true
+wave_1_complete: true
+tested_implementation_commit: cc27e0e01b86e0d6efe6e3cdef2c12ee0e85782b
 created: "2026-12-03"
 ---
 
@@ -21,7 +23,7 @@ created: "2026-12-03"
 | **Config file** | `CMakePresets.json` |
 | **Quick run command** | Run the targeted step or a focused subset through `sh tools/check/run-controls.sh` with the scratch directories defined by the plan. |
 | **Full suite command** | `sh tools/gate.sh`; final parity also requires `dash tools/gate.sh`, `sh tools/hygiene.sh --tree`, and `sh tools/gate-linux.sh` |
-| **Estimated runtime** | About 140 seconds for the host gate on the last measured tree; cold source-route rehearsal runs after the final implementation commit |
+| **Observed runtime** | Host gates: 133 seconds (`sh`) and 126 seconds (`dash`); local Ubuntu 24.04 x86_64 emulation: 628 seconds gate time, 676 seconds total |
 
 ---
 
@@ -38,13 +40,13 @@ created: "2026-12-03"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 42-01-01 | 01 | 1 | PKG-07 | T-42-01 | The authorized positive passes. Empty, unmapped and ambiguous selections refuse, and untracked manifest evidence cannot authorize release. | integration | `sh tools/check/steps/manifests.sh` with named scratch inputs | Existing | Pending |
-| 42-01-02–03 | 01 | 1 | PKG-07 | T-42-01 | The existing overlay findings and unknown-rights refusal survive. The distinct effective-yes negative fails specifically for missing release use. | focused controls | `sh tools/check/run-controls.sh` with manifest control subset | Existing | Pending |
-| 42-02-01–02 | 02 | 1 | PKG-07 | T-42-03 | Recorded authorship attestation covers each output before any permission edit, with identity and schema verified separately. | evidence review and manifest validation | Targeted `git diff --check` and `cmake -P tools/check/manifests.cmake` with the plan's path lists | Existing | Pending |
-| 42-03-01–03 | 03 | 1 | PKG-07 | T-42-04 | The main and good toy records and counts agree. The existing stale count still fails by one row. | targeted step and focused control | `sh tools/check/steps/important-gates.sh` and focused `sh tools/check/run-controls.sh` | Existing | Pending |
-| 42-04-01–03 | 04 | 1 | PKG-07 | T-42-05 | Bad-requirement and uncovered-requirement overlays keep their exact findings and relative registry differences. | focused controls | `sh tools/check/run-controls.sh` with the plan's subset | Existing | Pending |
-| 42-05-01–02 | 05 | 1 | PKG-07 | T-42-06 | Uncovered-gate and unknown-ID overlays keep their exact findings and relative registry differences. | focused controls | `sh tools/check/run-controls.sh` with the plan's subset | Existing | Pending |
-| Wave exit | Combined | 1 | PKG-07 | T-42-02 | The exact committed source archive retains tracked member coverage, extracts, builds, and reaches the existing observed source route. | cold source build | `sh tools/release-rehearse.sh --no-gate --source-route` after both full local gates | Existing | Pending |
+| 42-01-01 | 01 | 1 | PKG-07 | T-42-01 | The authorized positive passes. Empty, unmapped and ambiguous selections refuse, and untracked manifest evidence cannot authorize release. | integration | `sh tools/check/steps/manifests.sh` with named scratch inputs | Existing | ✅ Green |
+| 42-01-02–03 | 01 | 1 | PKG-07 | T-42-01 | The existing overlay findings and unknown-rights refusal survive. The distinct effective-yes negative fails specifically for missing release use. | focused controls | `sh tools/check/run-controls.sh` with manifest control subset | Existing | ✅ Green |
+| 42-02-01–02 | 02 | 1 | PKG-07 | T-42-03 | Recorded authorship attestation covers each output before any permission edit, with identity and schema verified separately. | evidence review and manifest validation | Targeted `git diff --check` and `cmake -P tools/check/manifests.cmake` with the plan's path lists | Existing | ✅ Green |
+| 42-03-01–03 | 03 | 1 | PKG-07 | T-42-04 | The main and good toy records and counts agree. The existing stale count still fails by one row. | targeted step and focused control | `sh tools/check/steps/important-gates.sh` and focused `sh tools/check/run-controls.sh` | Existing | ✅ Green |
+| 42-04-01–03 | 04 | 1 | PKG-07 | T-42-05 | Bad-requirement and uncovered-requirement overlays keep their exact findings and relative registry differences. | focused controls | `sh tools/check/run-controls.sh` with the plan's subset | Existing | ✅ Green |
+| 42-05-01–02 | 05 | 1 | PKG-07 | T-42-06 | Uncovered-gate and unknown-ID overlays keep their exact findings and relative registry differences. | focused controls | `sh tools/check/run-controls.sh` with the plan's subset | Existing | ✅ Green |
+| Wave exit | Combined | 1 | PKG-07 | T-42-02 | The exact committed source archive retains tracked member coverage, extracts, builds, and reaches the existing observed source route. | cold source build | `sh tools/release-rehearse.sh --no-gate --source-route` after both full local gates | Existing | ✅ Green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -63,6 +65,44 @@ Existing CMake/CTest, gate, manifest-control, and source-rehearsal infrastructur
 5. Verify the existing workflow shape, running `act push --dryrun -W .github/workflows/gate.yml -j gate -P ubuntu-24.04=ubuntu:24.04` and `act pull_request --dryrun -W .github/workflows/gate.yml -j gate -P ubuntu-24.04=ubuntu:24.04`. Require both dry runs to succeed. Record the observed workflow and job shape including the gate run step, timeout and read-only permissions. This is separate from the Ubuntu substance in step 4.
 6. Run `sh tools/release-rehearse.sh --no-gate --source-route` in that exact clean checkout after both full local gates have built and verified it. The no-gate rehearsal reuses the verified release build and invokes no GitHub publication. The release tool archives HEAD and checks against `git ls-files`. Require equal source archives across the two dry runs, complete membership, a fresh extraction with independent release configure and build, and the live runner observation and golden-match line, followed by `rehearse: ok`. Retain the tested commit and conclusive lines as phase evidence. If a combined check leads to an implementation change, rebuild and reverify the new committed candidate before authorizing release.
 7. Record results and task-owned cleanup in the phase evidence. Remove the clone, temporary lists, reports, logs and task-owned container resources after retaining evidence. Check that no task-owned process, scratch directory or Docker resource remains and verify the original checkout's build artifacts and worktree are preserved. Phase 42 does not require hosted release work, real EXEC/GROM, third-party firmware, or physical qualification. The existing D10 and D11 handoff evidence remains `none`.
+
+## Combined Wave 1 Validation Evidence
+
+**Tested implementation commit:** `cc27e0e01b86e0d6efe6e3cdef2c12ee0e85782b` (detached local clone). The planning baseline for inventory comparison is `d15af6ebf0008d7da91f4eb19c0a20166913bab1`; the phase plans executed in order from the committed Phase 42 plan set.
+
+| Check | Observed result |
+|---|---|
+| `git diff --check` and cheap consistency checks | Passed. Manifests: 13 records, 10 effective-yes, 3 effective-no, 24 rights entries, 3 cleared. Important-gates: 173 gates / 512 rows. |
+| Tracked archive rights selection | 15 selected outputs across 10 unique owning records; every path had exactly one committed effective-yes owner with `allowed_use.release`. The per-output dispositions are in `42-02-SUMMARY.md`. |
+| Registry inventory delta | Main registry: 173 / 511 → 173 / 512 (one row, same unique gates). The added row is `release-posture control manifests-unknown-committed PKG-07`. Control-ID, gate-step, and excluded-requirement inventories are unchanged. No dependency, fault, golden, package, binary, or CI lane was added. |
+| Main and toy registry counts | See the per-tree table below; all pins match except the preserved `important-gates-count-stale` one-row mismatch. |
+| `sh tools/gate.sh` | Exit 0; 38/38 steps, 420/420 controls; gate-time 133 s, wall 132.82 s. |
+| `dash tools/gate.sh` | Exit 0; 38/38 steps, 420/420 controls; gate-time 126 s, wall 125.95 s. Final `gate: PASS` lines compared byte-for-byte equal. |
+| `sh tools/hygiene.sh --tree` | Exit 0; 3,521 files; hygiene selftest 3/3. Synthetic `hygiene-history` step passed with one commit. |
+| Ubuntu 24.04 gate | Exit 0; 38/38 steps, 420/420 controls; gate-time 628 s, total wall 676.10 s. Ran x86_64 under local emulation. Named container and volume were removed by the helper. |
+| Act push and pull-request dry runs | Both exit 0; 0.53 s and 0.50 s. Existing job has `contents: read`, a 5-minute timeout, pinned checkout, `cmake --version`, and one `sh tools/gate.sh` run. These were workflow dry runs, not hosted CI runs. |
+| Cold committed source-route rehearsal | Exit 0; source archives were byte-equal (10,416,319 bytes), archive members matched tracked paths, fresh extraction/configure/build succeeded, and the runner matched 124/124 golden lines from a 131-line report. `rehearse: ok`. Darwin install archives differed only in the documented `ranlib` timestamp field. |
+
+The measured Ubuntu critical path was dominated by `controls` (195 s), `runner-selftest` (126 s), the overlapped `c-faults` and `c-tests` steps (135 s each), `profile` (102 s), and `sources` (77 s). The high Ubuntu wall time reflects the local x86_64 emulation environment; Act did not execute the hosted job body.
+
+| Tree | Recomputed gates / rows | Pin | Result |
+|---|---:|---:|---|
+| Main registry | 173 / 512 | 173 / 512 | Pass |
+| `_good` | 60 / 72 | 60 / 72 | Pass |
+| `important-gates-bad-req-phase5` | 60 / 73 | 60 / 73 | Pass |
+| `important-gates-bad-req-phase6` | 60 / 73 | 60 / 73 | Pass |
+| `important-gates-count-stale` | 60 / 71 | inherited 60 / 72 | Expected one-row mismatch |
+| `important-gates-req-uncovered-phase5` | 60 / 71 | 60 / 71 | Pass |
+| `important-gates-req-uncovered-phase6` | 59 / 71 | 59 / 71 | Pass |
+| `important-gates-req-uncovered-phase7` | 59 / 71 | 59 / 71 | Pass |
+| `important-gates-uncovered-gate` | 60 / 71 | 60 / 71 | Pass |
+| `important-gates-unknown-id` | 60 / 73 | 60 / 73 | Pass |
+| `important-gates-unknown-id-phase5` | 60 / 73 | 60 / 73 | Pass |
+| `important-gates-unknown-id-phase6` | 60 / 73 | 60 / 73 | Pass |
+
+The first full `sh` run on the pre-fix candidate failed only the `hygiene` and synthetic `hygiene-history` steps because phase planning artifacts contained machine-specific home and scratch paths. Those references were generalized in the documentation-only commit `cc27e0e0`; the focused hygiene checks and all combined gates passed on the tested candidate afterward.
+
+The rehearsal's owner-route stand-in used only locally generated zero-filled files. No physical system, third-party ROM, or owner-provided ROM was used, and no app-specific UAT applied. The original checkout's `build/` and ignored files were preserved by running the full checks in a disposable detached clone. The task clone, logs, temporary lists, task processes, Docker container, and Docker volume were removed after retaining these results. The only remaining dirty path in the main worktree is the pre-existing `.planning/state.json`, which was not staged.
 
 ## Multi-Source Coverage Audit
 
@@ -83,21 +123,21 @@ Existing CMake/CTest, gate, manifest-control, and source-rehearsal infrastructur
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Test Instructions |
+| Behavior | Requirement | Why Manual | Result |
 |----------|-------------|------------|-------------------|
-| Confirm each listed fixture output is covered by its existing project-authorship record before adding release permission. | PKG-07 | The checker can validate fields and hashes but cannot decide whether an attestation is sound or covers a particular output. | For the seven locked manifests, compare every `outputs[].path` with its source, recipe, note, rights-review record, and originating project-authored record. Record the disposition before editing `allowed_use`; stop only an output whose evidence does not cover it. Do not infer legal rights from a hash or checker pass. |
+| Confirm each listed fixture output is covered by its existing project-authorship record before adding release permission. | PKG-07 | The checker can validate fields and hashes but cannot decide whether an attestation is sound or covers a particular output. | Completed before permission edits. The nine path-specific dispositions across the seven locked manifests are in `42-02-SUMMARY.md`; the final archive selection audit confirms one release-authorized effective-yes owner for each of 15 selected paths. |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency is recorded from the previous measured gate, not used as a stop budget
-- [ ] `nyquist_compliant: true` set in frontmatter after final validation
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency is recorded from the measured host and Ubuntu gates, not used as a stop budget
+- [x] `nyquist_compliant: true` set in frontmatter after final validation
 
-**D-94 evidence precondition:** The release rule is settled; the factual output-by-output attestation coverage is not. Record each selected path's disposition during Plan 42-02 before changing its permission. An unsupported selected output keeps release permission absent and blocks the complete source release.
+**D-94 evidence precondition — resolved:** Plan 42-02 recorded all nine output-path dispositions across the seven locked manifests before permissions changed. Final committed-archive selection found 15 selected outputs across 10 owning records, each with one effective-yes owner and explicit release use. No unsupported selected output remains.
 
-**Approval:** Autonomous phase execution is authorized; final validation sign-off remains pending evidence.
+**Approval:** Autonomous Phase 42 implementation and local verification are authorized and complete. The separate GSD verifier/review and the milestone-defined Phase 43 entry probe remain next; do not plan or execute Phase 43 before that probe.
