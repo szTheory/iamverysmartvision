@@ -25,6 +25,9 @@
 # Close-record requirements (the evidence is a close record or a release action):
 REL-01 close_record_and_release_action_only
 PKG-05 close_record_only_release_rehearsal_transcript_and_moved_prefix_run
+# PLAY-01 was a one-time bounded diagnostic by Phase 39 CONTEXT; its evidence lives in the phase
+# close record, while a new recurring gate/control was explicitly out of scope.
+PLAY-01 bounded_investigation_report_is_close_record_only
 # Gate-machinery self-evidence (the evidence is the machinery itself, not a registerable mechanism):
 API-01 instance_isolation_proved_by_suite_test_ids
 API-05 core_purity_controls_registered_under_INP-03

@@ -56,7 +56,7 @@ decision_coverage:
 
 ## Evidence Reviewed
 
-The retained task evidence is under `/private/tmp/ivs-v0.9.0-autonomous.zWLyTp/phase39/`. I inspected the updated `probe.sh`, `capture.c`, and `judge.c`, all four `run.*` directories, all three `controls.*` directories, the watchdog control, manifests, ledger, and final verification records. I did not execute a new probe or test, per the explicit verification instruction.
+The task-local evidence was inspected before scratch cleanup. I inspected the updated `probe.sh`, `capture.c`, and `judge.c`, all four `run.*` directories, all three `controls.*` directories, the watchdog control, manifests, ledger, and final verification records. I did not execute a new probe or test, per the explicit verification instruction.
 
 - All eight run/control/watchdog `manifest.sha256` files passed `shasum -a 256 -c` during this review.
 - All four raw-slot captures have SHA-256 `59292f6e66ea44325f19379a00c3de37270964501bf2d66c4302beed1a577a94`; all four callback captures have SHA-256 `f8c3ed75c5aa7c6cacc3b75dd62829ae0dffbbc1cc594012a085b9b6cca3b5b5`. The source IVSS digest in each run is `d5c5c4f90aafb577ddbe0f5475d391c0c1dcf60d8e22c2be653f9a262bc99462`.
@@ -77,7 +77,7 @@ The final invariant comparison has an empty normalized diff. The only post-basel
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
 | `.planning/phases/39-isolate-the-black-frames/39-01-SUMMARY.md` | Bounded PLAY-01 finding and evidence limits | ✓ VERIFIED | Substantive summary; its claims were checked against the retained captures, manifests, controls, task-local C sources, and project source. |
-| `/private/tmp/ivs-v0.9.0-autonomous.zWLyTp/phase39/probe.sh`, `capture.c`, `judge.c` | Task-local capture, decoder, and same-judge controls | ✓ VERIFIED | Non-stub source implements bounded runner capture, callback snapshotting, exact count gates, per-frame assertions, and negative controls. It remains outside tracked project paths. |
+| Task-local probe, `capture.c`, `judge.c` | Task-local capture, decoder, and same-judge controls | ✓ VERIFIED | Non-stub source implements bounded runner capture, callback snapshotting, exact count gates, per-frame assertions, and negative controls. It remained outside tracked project paths and was removed during cleanup. |
 | `evidence/run.*`, `evidence/controls.*`, and watchdog control | Captures, reports, hashes, negative controls, and liveness result | ✓ VERIFIED | Four run manifests, three control manifests, and one watchdog manifest validate; raw and callback files have the expected complete sizes and repeatable hashes. |
 
 ## Key Link Verification

@@ -345,7 +345,7 @@ No external packages, emulator binaries, firmware, graphics ROM or commercial im
 
 ## Requirement-ID Extraction Issue
 
-[OBS] `node .../gsd-tools.cjs query init.plan-phase 40` currently returns `phase_req_ids: "PLAY-02."`; the canonical requirement is `PLAY-02` in `.planning/REQUIREMENTS.md:19,35`. `ROADMAP.md:436` contains the punctuation in the Markdown line `**Requirements:** PLAY-02.`. The installed GSD parser at `~/.codex/gsd-core/bin/lib/init.cjs:962-971` extracts that field, strips brackets, splits commas and trims whitespace, but does not strip a final sentence period. [OBS] [VERIFIED: `init.cjs:962-971`] The relevant code is: “`reqLine.replace(/[\[\]]/g, '').split(',').map((s) => s.trim()).filter(Boolean).join(', ')`”.
+[OBS] `node .../gsd-tools.cjs query init.plan-phase 40` currently returns `phase_req_ids: "PLAY-02."`; the canonical requirement is `PLAY-02` in `.planning/REQUIREMENTS.md:19,35`. `ROADMAP.md:436` contains the punctuation in the Markdown line `**Requirements:** PLAY-02.`. The installed GSD parser's `init.cjs:962-971` extracts that field, strips brackets, splits commas and trims whitespace, but does not strip a final sentence period. [OBS] [VERIFIED: `init.cjs:962-971`] The relevant code is: “`reqLine.replace(/[\[\]]/g, '').split(',').map((s) => s.trim()).filter(Boolean).join(', ')`”.
 
 [INF] This is a planning/coverage hazard, not a missing requirement: planner instructions use `phase_req_ids` as the source-audit requirement list, and canonical plan metadata must reference `PLAY-02`. If the trailing dot is copied into the requirement ID, it will not match the canonical requirement row and can create a false missing-coverage result or invalid plan metadata.
 
@@ -380,7 +380,7 @@ No external packages, emulator binaries, firmware, graphics ROM or commercial im
 - `tests/runner-process-tap.sh`, `data/expected/tests/runner-process.ids`, `data/expected/runner-scenarios.ids`, `data/expected/scenario-pairs.ids` — existing process judge and source inventories.
 - `tools/pack/CMakeLists.txt`, `tests/CMakeLists.txt`, `tests/asm-tap.sh`, `docs/fixture-manifest.md`, `tools/check/manifests.cmake` — build, regeneration, fixture and rights seams.
 - `AGENTS.md` and `.agents/skills/ops-hygiene/SKILL.md` — project evidence, rights and clean-up constraints.
-- Installed GSD source `~/.codex/gsd-core/bin/lib/init.cjs:962-971` and read-only `init.plan-phase 40` output — requirement-token extraction issue.
+- Installed GSD source `init.cjs:962-971` and read-only `init.plan-phase 40` output — requirement-token extraction issue.
 
 ### Secondary (MEDIUM confidence)
 
