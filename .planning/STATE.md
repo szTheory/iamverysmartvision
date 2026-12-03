@@ -1,18 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.8.0
-milestone_name: The Real Executive
-status: Awaiting next milestone
-stopped_at: v0.8.0 complete and archived
-last_updated: "2026-12-02T10:40:54.969Z"
-last_activity: 2026-12-02
-last_activity_desc: Milestone v0.8.0 completed and archived
-state_head: 49301e7634eff2d4f0485226fe7cda917908f815
+milestone: v0.9.0
+milestone_name: The Playability Feedback Loop
+current_phase: 41
+current_plan: Not started
+status: completed
+stopped_at: Phase 41 complete — all phases complete
+last_updated: "2026-12-03T09:29:33.131Z"
+last_activity: 2026-12-03
+last_activity_desc: Phase 41 complete
+state_head: 1c75b688574ad5563e526fbfacea8350ea64cbd6
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 5
-  completed_plans: 5
+  total_phases: 3
+  completed_phases: 3
+  total_plans: 4
+  completed_plans: 4
   percent: 100
 ---
 
@@ -23,9 +25,8 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-02)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.8.0 “The Real Executive” is complete and archived.
-**Milestone scope:** `.planning/milestones/v0.8.0-CONTEXT.md`, amended by
-`.planning/milestones/v0.8.0-SCOPE-AMENDMENT.md` (D-87 and D-88), and `.planning/ops/GUARDRAILS-v0.8.md`.
+**Current focus:** Phase 41 — Compare and Close the Loop.
+**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.9.md`.
 **Claim ledger:** `claims=29 provisional=28`. D-85 remained optional and this milestone added no claim.
 
 ## Pre-start State Snapshot
@@ -402,7 +403,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 176
+- Total plans completed: 180
 - Average duration: -
 - Total execution time: -
 
@@ -442,6 +443,9 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 36 | 1 | - | - |
 | 37 | 1 | - | - |
 | 38 | 1 | - | - |
+| 39 | 1 | - | - |
+| 40 | 2 | - | - |
+| 41 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -628,6 +632,9 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 30 P01 | 1h 34m | 3 tasks | 32 files |
 | Phase 31 P02 | 74 min | 3 tasks | 4 files |
 | Phase 31 P03 | 2h 41m | 3 tasks | 33 files |
+| Phase 39 P01 | 42min | 3 tasks | 4 files |
+| Phase 40 P01 | 19m | 2 tasks | 9 files |
+| Phase 40 P02 | 46m | 2 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -1048,6 +1055,13 @@ recommendations / GSD defaults / open questions are kept separate).
   rule and lands with it in Phase 32 (T-31-04 accepted with its residual recorded). The bounded read is
   what replaces it here.
 - [Phase 31]: 31-02: the four libretro pin cases and their three judge stand-ins ride the existing runner-process suite as seven new ids (173 to 180) and print each exit token as a '# --' TAP comment, which tests-inventory skips by its first rule; the shape stand-in's limb 1 declares TWO tokens (libretro-abi-shape-stale and -file) because one swapped pair is judged by two limbs of one checker; the release preset's module imports __chkstk_darwin, so the union allowlist gained that row (Rule 2, allowed=12 to 13); measured 2.61 hosted cpu-s against the plan's 0.55
+- [Phase 39]: The first authored 13-frame Lamp Tone path did not reproduce a guest/raw/callback mismatch after calibrating frame 0 as undisplayed startup; keep product code unchanged and require a same-occurrence callback plus frontend presentation result to investigate downstream black frames.
+- [Phase 40]: Keep the authored program and IVSS schedule in separate manifest records; the directly authored schedule has recipe: null.
+- [Phase 40]: Keep generated images under the preset build tree and judge guest state, scheduled input, raw video, PSG writes, and raw audio through separate predicates.
+- [Phase 40]: Keep the objective in the existing runner-process path and preserve its 60-second process watchdog.
+- [Phase 40]: Add two unique preset-neutral pack IDs for the build-only Beacon Catch image; each runs once in dev and once in release.
+- [Phase 40]: CR-01 fixed the amplitude-only DC false positive with a channel-C waveform transition assertion and tone-disabled same-judge control.
+- [Phase 40]: PLAY-02 passed verification and is complete; no compatibility claim or hardware qualification was added.
 
 ### Pending Todos
 
@@ -1190,9 +1204,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-02T10:39:49Z
-Stopped at: v0.8.0 complete and archived
-Published v0.7.0 from the exact tested artifact and reconciled the five BOOT requirements.
+Last session: 2026-12-03T04:07:55Z
+Stopped at: Phase 41 complete — all phases complete
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1343,8 +1356,10 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 
 ## Current Position
 
+Phase: 41
+Current Plan: Not started
+Total Plans in Phase: 0
+Status: All phases complete
+Last activity: 2026-12-03 — Phase 41 complete
 
-Phase: Milestone v0.8.0 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-02 — Milestone v0.8.0 completed and archived
+Progress: [██████████] 100%

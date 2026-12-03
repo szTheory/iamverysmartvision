@@ -12,7 +12,7 @@ project had never been able to answer: **can a person put real content in and
 drive it?** — a rights-clean content path, a build-only host surface, and the
 owner's own files as a handoff row rather than a promise. It shipped that, and it
 left the picture black. v0.4.0 built the instrument that tells the four rival
-rules apart and correctly refused to prefer a setting. v0.5.0 asked the one question left that neither a fit nor the owner's hardware could answer: does a document the engine did not produce print the rule? It answered no — the document class is closed, `prints-rule=0`, and the hardware packet is the only recorded resolver. v0.6.0 turns to what that leaves: the profile's 48 `unknown-default-chosen` fields are still assumptions nothing in the tree can test, and the retarget table is a hand-written search. It measures them against predictions frozen before the run, prints what moved — including when nothing did — and makes a retarget read a ledger row instead of a search. v0.7.0 delivered the build-only libretro surface. v0.8.0 corrected the upstream boot read and measured the Executive display-enable and a named preview frame. Its release is software v0.7.0.
+rules apart and correctly refused to prefer a setting. v0.5.0 asked the one question left that neither a fit nor the owner's hardware could answer: does a document the engine did not produce print the rule? It answered no — the document class is closed, `prints-rule=0`, and the hardware packet is the only recorded resolver. v0.6.0 measured the profile's `unknown-default-chosen` fields against predictions frozen before the run and made retargeting a ledger lookup. v0.7.0 delivered the build-only libretro surface. v0.8.0 corrected the upstream boot read and measured the Executive display-enable and a named preview frame. Its release is software v0.7.0. v0.9.0 takes the next narrow slice: isolate one recurring black-frame symptom, make one original objective measurable, and test an independent comparison path without changing the claim ceiling.
 
 This file is a **rolling roadmap**: a recommendation register, labelled `[REC]`,
 re-triaged at every milestone opening per `.planning/ops/MILESTONE-RITUAL.md`.
@@ -104,36 +104,22 @@ written about.
 ### Shipped — v0.8.0 The Real Executive (2026-12-02)
 
 Phases 34 through 38 are verified and archived. The software release
-is v0.7.0. The next near-term scope is set by the standing milestone
-ritual.
+is v0.7.0. The next near-term scope selected at the v0.9.0 opening is the
+playability feedback loop described below.
 
 [Archive](milestones/v0.8.0-ROADMAP.md) · [Close](milestones/v0.8.0-MILESTONE-CLOSE.md)
 
-### Mid — the next two or three milestones `[REC]` (re-triaged 2026-12-02, at the v0.8.0 opening)
+### Mid — the next two or three milestones `[REC]` (re-triaged 2026-12-02, at the v0.9.0 opening)
 
-Re-triaged, not appended. **Two rows moved because v0.8.0 is taking their work**, and one row is new because
-the smoke test created it. Every gate below is the gate the tree supports today, not the gate a prior entry
-wished for.
+Re-triaged, not appended. v0.9.0 takes the first small authored playability slice; the remaining rows name the new gate that would admit them.
 
 | Candidate milestone | Delivers | Gate |
 |---|---|---|
-| **The next real-content cause, after the boot** (TOOL-04 remainder, successor to v0.8.0) | Whatever the operator route names as the next cause **after** the display is enabled and a frame has colour: input reaching the machine, audio reaching the PSG, progression past a title screen | **v0.8.0's `BOOT-04` passing first** — a milestone cannot chase the second cause while the first is open. Owner-local images and D11 remain the gate; such a run mints no claim, and D10 remains the resolver for the display rules |
-| **The picture a person can drive** (new, from the smoke test) | The host layer's missing half: a committed input-mapping story for a real pad, and a save/load round trip that survives a frontend restart | **v0.8.0's `BOOT-04`** plus a named consumer's report; the claim ceiling is `playable-guest-progress`, provisional, for this profile only. The `libretro` input table already maps all 31 bits, so this is a *host* question, not a core one |
-| **A playable original program, end to end** | One project-authored program, text only, built in-tree, driven by a committed logical-input log through the build-only shim, exercising CPU, STIC, PSG and both controllers | **D-49** (no prebuilt host ships) and the claim ceiling — `playable-guest-progress`, provisional, "for this original program only" (CL-0023). Two gate renegotiations first: it needs a new golden (`goldens=29` is a standing invariant) and a **committed** `.ivsl`, which `docs/formats/ivsl-v1.md` currently forbids by policy |
-| **The reader cartridge** — a project-authored D10 measurement kit, **raised at the v0.6.0 opening and not taken** | The owner could perform D10 on their own console, starting with `D10-VID-08`, the only recorded resolver for the display path; 20 pending resolvers become performable | **An owner act that has never been performed**, and an instrument that cannot be validated without the hardware it measures (chicken-and-egg between the cartridge and the rules it exists to discriminate). Reversal: an owner statement that D10 will be performed, plus a prototype whose self-check can fail in-tree against a committed stand-in |
-| **Every Unknown Measured, part two** — the fields v0.6.0 defers | The deferred fields bound to a named witness or shown inert, if v0.6.0's ledger leaves a meaningful measurable remainder | **`partition=48/48`'s `deferred=<m>`** and the missing mechanism each row names. If v0.6.0 defers few, this is a phase; if it defers many, the missing mechanism (a params-injection seam, R9) is the real milestone and needs its own decision |
-| **Variant profiles** (VAR-01..04) | Alias vs distinct profile decided by image comparison; the first profiles beyond the family-level 2609 NTSC | User-supplied system images plus a per-image rights review and a `cleared` row with a `basis` decision id; **PAL has no evidence at all** and stays `[UNK]`, not a plan. v0.6.0's variant-profile table is the instrument VAR-01 needs, which is why this row moves up |
-| **Content formats with persistence** (FMT-02, FMT-03) | Intellicart/CC3/JLP/LTO Flash shapes and their persistence; a hash-keyed content database | A rights review per format, and a persistence story that reverses OQ8. Larger than one milestone and still rights-gated |
-| **Bank modes as profile data** (FMT-01, narrowed) — **mis-gated, and now parked** | A typed refusal for every bank mode the profile does not name, one generated original fixture per accepted mode | **`data/rights/bank-modes.json` reads `disposition: refused`.** The row is inadmissible as written: the first gate is an **owner rights reversal of that ledger row**. Parked rather than listed as schedulable, because a mid-horizon slot invites a plan written against a `refused` row |
-| **Scheduled fuzzing and extended sanitizers** (TOOL-05) | A recurring robustness class the one headless job does not catch | A named failure class that no current gate step catches; the out-of-gate libFuzzer target exists, so the trigger is a failing case found on demand |
-| **A shipped host** (D-49 reversal) | The libretro-shaped shim installed, a prebuilt binary obtainable, core-info strings | Reverses D-49: it moves the eleven-file prefix, needs a rights row for core-info strings, and puts the trademark in a binary. Not taken without an owner instruction. Moved to the long horizon |
+| **Playability on more than one authored fixture** | A second rights-cleared program or broader objective suite showing distinct input/video/audio failure classes | v0.9.0 establishes the first fixture and a useful regression seam; a second fixture must have a distinct failure class and its own source/recipe/rights manifest. No new gate step or golden without named retirement (I18). |
+| **Real-title input and progression** | Resolve a specific title's stop, missing object, or audio issue | Owner-local source/images and D11 are a hard stop; each item needs rights review and a controlled reproducer. Synthetic results do not qualify commercial claims. |
+| **Physical display/input qualification** | Resolve selected STIC/controller questions on named hardware | D10 physical measurement and a validated instrument remain required; no owner commitment exists. |
 
-**Rows that left the mid horizon, and why:** "Evidence and record debt alone" is **deleted as a
-candidate**, not because the debt is unreal but because it is now *assigned* — v0.5.0's close booked
-the mechanism rows into v0.6.0's records pass by name and v0.6.0's opening dispositions the rest in
-`STATE.md`, so keeping it as a horizon row would let the same work be "chosen" twice. "A shipped
-host" moved to long for the reason in its row. The second frontend / LibFuturo adapter (TOOL-03)
-remains gated on D13 and on a consumer that does not exist.
+Rows that left the horizon: the generic frontend input-mapping/savestate item is deferred because no named consumer report justifies it; a project-authored D10 measurement kit remains gated by owner hardware; broad content-format/persistence work remains rights- and OQ8-gated; the second frontend remains gated by D13 and a named consumer. These are not active milestone requirements.
 
 ### Long — standing intent and explicit non-goals
 
@@ -201,14 +187,11 @@ files.
 
 </details>
 
-**The open milestone is v0.6.0 “Every Unknown Measured”**, scoped by this roadmap on
-2026-11-28 and not started. v0.5.0 was **archived** on 2026-11-28: the milestone record is
-`.planning/milestones/v0.5.0-ROADMAP.md`, its requirements `v0.5.0-REQUIREMENTS.md`, its frozen
-scope `v0.5.0-CONTEXT.md`, its four phase directories under `v0.5.0-phases/`, and the close record
-`v0.5.0-MILESTONE-CLOSE.md`. Eleven plans over four phases, `claims=29 provisional=28`, and 3.435
-of the 21 hosted cpu-s allowance priced. v0.6.0 continues the numbering at 25, **drops Phase 28 at
-the opening** (D-73), mints no claim, adds zero new gate steps, faults or goldens, and prices
-**5.07** of the allowance — 90.5 percent of the 5.6 hard ceiling.
+**The open milestone is v0.9.0 “The Playability Feedback Loop”**, scoped by this roadmap on
+2026-12-02. Phases 39–41 are required and none is droppable. v0.8.0 is archived at
+`.planning/milestones/v0.8.0-ROADMAP.md`; v0.9.0's current requirements and context live at the paths above.
+Older milestone decisions, phase outcomes and their opening figures remain in their append-only
+archives; the active requirements and phase queue are the v0.9.0 records above.
 
 <details>
 <summary>✅ v0.1.0 Machine Core Foundations (Phases 1 to 8) — SHIPPED 2026-11-24</summary>
@@ -418,6 +401,58 @@ entry gate and are `Deferred` with their reversal conditions.
 Mapped: 50/50 v0.1.0 requirements, all Complete. No orphans, no duplicates.
 
 ## Progress
+
+### v0.9.0 — The Playability Feedback Loop
+
+Scoped 2026-12-02. Three required phases, no drops. The frozen sources are `.planning/MILESTONE-CONTEXT.md`, `.planning/REQUIREMENTS.md`, and `.planning/ops/GUARDRAILS-v0.9.md`.
+
+| Phase | Plans Complete | Status | Completed |
+|---|---:|---|---|
+| 39. Isolate the Black Frames | 1/1 | Complete    | 2026-12-02 |
+| 40. Play One Objective | 2/2 | Complete    | 2026-12-02 |
+| 41. Compare and Close the Loop | 1/1 | Complete    | 2026-12-03 |
+
+### Phase 39: Isolate the Black Frames
+
+**Goal:** Determine whether one bounded intermittent black-frame symptom occurs in raw machine output or only in host presentation, and record the smallest supported cause without widening the fix.
+**Depends on:** none.
+**Requirements:** PLAY-01
+**Success criteria:**
+1. A bounded project-authored probe records guest progress, frame index, display state, raw pixels and host output at the same checkpoints.
+2. The phase reports a smallest reproducible cause and pre-fix failure, or a bounded non-reproduction finding with the tested boundary and reversal evidence.
+3. If a CP-1610 instruction-sequence defect reproduces, its vector is committed red by itself before the fix under W29.
+
+**Plans:** 1/1 plans complete
+- [x] 39-01-PLAN.md
+
+- [x] `39-01-PLAN.md` — Capture and judge the authored idle stream, then record the bounded outcome and apply W29 if a CPU instruction defect reproduces.
+
+- [x] Phase 39: Isolate the Black Frames — PLAY-01 — bounded reproduction or non-reproduction; raw machine video, guest progress and host presentation separated; W29 ordering if a CP-1610 instruction fault is fixed. (completed 2026-12-02)
+
+### Phase 40: Play One Objective
+
+**Goal:** Build one original objective-driven program and prove that bounded logical input causes guest progress, a visible moving object, raw video and digital audio through the existing runner seam.
+**Depends on:** Phase 39.
+**Requirements:** PLAY-02
+**Success criteria:**
+1. The committed source, recipe, fixture manifest and IVSS schedule build a project-authored title, controllable object, second moving object, scored objective and sound.
+2. A bounded `runner-process` scenario reports consumed input plus guest-side state change and reaches its declared objective within tick/wall limits.
+3. Named raw-frame checkpoints prove a moving object remains visible and each captured frame has its expected marker; the frame count is at most 16.
+4. PSG activity and delivered raw audio samples are both present, and every claimed predicate rejects its same-judge must-fail stand-in.
+
+- [x] Phase 40: Play One Objective — PLAY-02 — original source-built program and canonical IVSS schedule; bounded input-sensitive objective; guest state, moving object, raw video and digital audio asserted in existing runner-process tests. (completed 2026-12-02)
+
+### Phase 41: Compare and Close the Loop
+
+**Goal:** Check the authored objective against a separately implemented emulator under a pinned, rights-clean setup, or record exactly why no candidate can provide a reproducible comparison.
+**Depends on:** Phase 40.
+**Requirements:** ORACLE-02, EV-12.
+**Success criteria:**
+1. Before any reference run, the report pins emulator/version, model, firmware role, cartridge mapping, input timing, observation points and tolerances.
+2. The report records each semantic observation and disagreement, and rejects missing observations or changed expectations; or it records a candidate-specific no-go and reversal condition.
+3. Requirements, handoffs, claim status and milestone records reconcile without a hardware-accuracy claim, a new gate lane or unretired gate mechanism.
+
+- [x] Phase 41: Compare and Close the Loop — ORACLE-02, EV-12 — pinned independent semantic comparison or candidate-specific no-go; requirements and evidence reconciled. (completed 2026-12-03)
 
 **v0.1.0 is shipped.** Phases 1 to 8 are complete, archived under
 `.planning/milestones/v0.1.0-phases/`, and the release `v0.1.0` is published as a

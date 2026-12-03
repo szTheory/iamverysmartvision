@@ -288,7 +288,7 @@ fi
 listing="$root/fixtures/FX-diag-cpu-1/diag-cpu-1.listing.txt"
 content="$tmp/content"
 mkdir "$content" "$tmp/runs" "$tmp/build" || exit 1
-for f in boot-stub.exec boot-stub-2.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc lamp-tone.ivsc diag-stic-2.ivsc; do
+for f in boot-stub.exec boot-stub-2.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc lamp-tone.ivsc diag-stic-2.ivsc beacon-catch.ivsc; do
   cp "$images/$f" "$content/$f" || { printf 'runner-process-tap: no image %s/%s\n' "$images" "$f" >&2; exit 1; }
 done
 "$pack" --ivsc "$listing" "$tmp/build/full.ivsc" 2> "$tmp/build/pack.err" \
@@ -732,6 +732,351 @@ result() {
   fi
 }
 
+# check_fails <name> <list> (plan 07-08, D-25): the asserts that run <name> reported `fail`, as the comma-joined <step>.<assert> of
+# the lines `step.<k>.assert.<j> fail ...` of its report in report order, equal <list> exactly. Appends a fails-set finding and returns
+# 1 otherwise (also for a report that is missing or has no failing assert).
+check_fails() {
+  _fg=$(awk '$1 ~ /^step[.][0-9]+[.]assert[.][0-9]+$/ && $2 == "fail" { split($1, P, "."); printf "%s%s.%s", (n++ ? "," : ""), P[2], P[4] }' "$tmp/runs/$1.out" 2> /dev/null)
+  if [ "$_fg" != "$2" ]; then
+    why fails-set "the failing asserts are '$_fg', expected '$2'"
+    return 1
+  fi
+  return 0
+}
+
+# The Beacon Catch acceptance and all same-judge stand-ins stay inside the one inventory row below.
+# Every real variant runs under run_one's existing 60-second watchdog, is judged by judge, and lives
+# under this suite's EXIT-cleaned scratch directory.
+beacon_issue() { why "$1" "$2"; _beacon_case_ok=0; }
+
+beacon_input_fields() {
+  _bi_report=$1; _bi_expected=$2; found=0
+  _bi_n=$(awk '$1 == "input.events" { n++ } END { print n + 0 }' "$_bi_report")
+  if [ "$_bi_n" -ne 1 ]; then
+    why input-events-missing "input.events occurs $_bi_n times in $_bi_report"
+    return 1
+  fi
+  _bi_events=$(rkey "$_bi_report" input.events)
+  case $_bi_events in '' | *[!0-9]*) why input-events-invalid "input.events is '$_bi_events'"; return 1 ;; esac
+  [ "$_bi_events" -gt 0 ] || { why input-events-not-positive 'input.events is zero'; return 1; }
+  [ "$_bi_events" -eq "$_bi_expected" ] || { why input-events-count "input.events is $_bi_events, expected $_bi_expected"; return 1; }
+  _bi_n=$(awk '$1 == "input.consumed" { n++ } END { print n + 0 }' "$_bi_report")
+  if [ "$_bi_n" -ne 1 ]; then
+    why input-consumed-mismatch "input.consumed occurs $_bi_n times in $_bi_report"
+    return 1
+  fi
+  _bi_consumed=$(rkey "$_bi_report" input.consumed)
+  case $_bi_consumed in '' | *[!0-9]*) why input-consumed-mismatch "input.consumed is '$_bi_consumed'"; return 1 ;; esac
+  [ "$_bi_consumed" -eq "$_bi_events" ] || { why input-consumed-mismatch "input.consumed $_bi_consumed, input.events $_bi_events"; return 1; }
+  return 0
+}
+
+beacon_audio_samples() {
+  _ba_report=$1; found=0
+  _ba_n=$(awk '$1 == "output.audio.samples" { n++ } END { print n + 0 }' "$_ba_report")
+  _ba_samples=$(rkey "$_ba_report" output.audio.samples)
+  case $_ba_samples in '' | *[!0-9]*) why audio-samples-not-positive "output.audio.samples is '$_ba_samples'"; return 1 ;; esac
+  [ "$_ba_n" -eq 1 ] && [ "$_ba_samples" -gt 0 ] || { why audio-samples-not-positive "output.audio.samples occurs $_ba_n times and has value $_ba_samples"; return 1; }
+  return 0
+}
+
+beacon_report_pass() {
+  _bp_name=$1; _bp_fn=$2; _bp_report=$3; shift 3
+  _bp_why="$tmp/beacon-$_bp_name.why"
+  if ( whytarget="$_bp_why"; : > "$whytarget"; found=0; "$_bp_fn" "$_bp_report" "$@" ); then
+    [ ! -s "$_bp_why" ] || { cat "$_bp_why" >> "$tmp/why"; _beacon_case_ok=0; }
+  else
+    if [ -s "$_bp_why" ]; then cat "$_bp_why" >> "$tmp/why"; else why beacon-report-predicate "$_bp_name rejected without a finding"; fi
+    _beacon_case_ok=0
+  fi
+}
+
+beacon_report_reject() {
+  _br_name=$1; _br_token=$2; _br_fn=$3; _br_report=$4; shift 4
+  _br_why="$tmp/beacon-$_br_name.why"
+  if ( whytarget="$_br_why"; : > "$whytarget"; found=0; "$_br_fn" "$_br_report" "$@" ); then
+    why judge-vacuous "$_br_name: the report predicate accepted its stand-in"
+    _beacon_case_ok=0
+  else
+    _br_n=$(wc -l < "$_br_why" | tr -d ' ')
+    _br_got=$(sed -n '1s/:.*//p' "$_br_why")
+    if [ "$_br_n" -ne 1 ] || [ "$_br_got" != "$_br_token" ]; then
+      why judge-wrong-reason "$_br_name: expected only $_br_token, got $(tr '\n' ' ' < "$_br_why")"
+      _beacon_case_ok=0
+    fi
+  fi
+  printf '# -- beacon-stand-in %s: expected=%s observed=%s\n' "$_br_name" "$_br_token" "$(sed -n '1p' "$_br_why")" >> "$tmp/beacon-comments"
+}
+
+beacon_reframe_report() {
+  [ "$(grep -c '^report\.end ' "$1")" -eq 1 ] || return 1
+  awk '$1 == "report.end" { next } { print; n++ } END { print "report.end " n }' "$1" > "$2" || return 1
+  [ "$(sed -n '1p' "$2")" = 'ivsr 3' ] || return 1
+  _bf_lines=$(wc -l < "$2" | tr -d ' ')
+  [ "$(sed -n '$p' "$2")" = "report.end $((_bf_lines - 1))" ]
+}
+
+beacon_seed_variant() {
+  _bs_name=$1; _bs_dir="$tmp/beacon-$_bs_name"
+  mkdir -p "$_bs_dir/content" || return 1
+  cp -R "$content/." "$_bs_dir/content/" || return 1
+  printf '%s\n' "$_bs_dir"
+}
+
+beacon_edit_after_label() {
+  _el_file=$1; _el_label=$2; _el_old=$3; _el_new=$4
+  _el_labels=$(grep -Fxc "$_el_label" "$_el_file" || true)
+  [ "$_el_labels" -eq 1 ] || return 1
+  awk -v label="$_el_label" -v old="$_el_old" -v repl="$_el_new" '
+    pending && !handled { pending = 0; handled = 1; if ($0 == old) { changed++; print repl; next } bad = 1 }
+    $0 == label { labels++; pending = 1; handled = 0; print; next }
+    { print }
+    END { if (labels != 1 || changed != 1 || bad || pending) exit 1 }
+  ' "$_el_file" > "$_el_file.new" || { rm -f "$_el_file.new"; return 1; }
+  mv "$_el_file.new" "$_el_file" || return 1
+  awk -v label="$_el_label" -v repl="$_el_new" '$0 == label { if (getline following > 0 && following == repl) found++ } END { exit found != 1 }' "$_el_file"
+}
+
+beacon_edit_after_line() {
+  _al_file=$1; _al_anchor=$2; _al_old=$3; _al_new=$4
+  [ "$(grep -Fxc "$_al_anchor" "$_al_file" || true)" -eq 1 ] || return 1
+  awk -v anchor="$_al_anchor" -v old="$_al_old" -v repl="$_al_new" '
+    pending && !handled { pending = 0; handled = 1; if ($0 == old) { changed++; print repl; next } bad = 1 }
+    $0 == anchor { anchors++; pending = 1; handled = 0; print; next }
+    { print }
+    END { if (anchors != 1 || changed != 1 || bad || pending) exit 1 }
+  ' "$_al_file" > "$_al_file.new" || { rm -f "$_al_file.new"; return 1; }
+  mv "$_al_file.new" "$_al_file" || return 1
+  awk -v anchor="$_al_anchor" -v repl="$_al_new" '$0 == anchor { if (getline following > 0 && following == repl) found++ } END { exit found != 1 }' "$_al_file"
+}
+
+beacon_edit_exact_line() {
+  _ee_file=$1; _ee_old=$2; _ee_new=$3
+  [ "$(grep -Fxc "$_ee_old" "$_ee_file" || true)" -eq 1 ] || return 1
+  awk -v old="$_ee_old" -v repl="$_ee_new" '$0 == old { n++; print repl; next } { print } END { if (n != 1) exit 1 }' \
+    "$_ee_file" > "$_ee_file.new" || { rm -f "$_ee_file.new"; return 1; }
+  mv "$_ee_file.new" "$_ee_file" || return 1
+  [ "$(grep -Fxc "$_ee_new" "$_ee_file" || true)" -eq 1 ]
+}
+
+beacon_edit_strobe() {
+  _es_file=$1; _es_old='display_strobe: MVO   R0, STROBE'
+  [ "$(grep -Fxc "$_es_old" "$_es_file" || true)" -eq 1 ] || return 1
+  awk -v old="$_es_old" '$0 == old { n++; print "display_strobe: MVI   V_PROGRESS, R0"; print "        CMPI  #5, R0"; print "        BZE   beacon_skip_strobe"; print "        MVO   R0, STROBE"; print "beacon_skip_strobe:"; next } { print } END { if (n != 1) exit 1 }' \
+    "$_es_file" > "$_es_file.new" || { rm -f "$_es_file.new"; return 1; }
+  mv "$_es_file.new" "$_es_file" || return 1
+  [ "$(grep -Fxc '        CMPI  #5, R0' "$_es_file" || true)" -eq 1 ] &&
+    [ "$(grep -Fxc '        BZE   beacon_skip_strobe' "$_es_file" || true)" -eq 1 ] &&
+    [ "$(grep -Fxc 'beacon_skip_strobe:' "$_es_file" || true)" -eq 1 ]
+}
+
+beacon_build_source_variant() {
+  _bv_name=$1; _bv_dir="$tmp/beacon-$_bv_name"
+  if [ -z "$asm" ] || [ ! -x "$asm" ]; then
+    beacon_issue beacon-assembler-missing 'the existing ivs_asm target path is unavailable'
+    return 1
+  fi
+  if ! (cd "$_bv_dir" && "$asm" beacon-catch.asm beacon-catch.listing) 2> "$_bv_dir/asm.err"; then
+    beacon_issue beacon-variant-assembly "$_bv_name: $(sed -n '1p' "$_bv_dir/asm.err")"
+    return 1
+  fi
+  if ! "$pack" --ivsc "$_bv_dir/beacon-catch.listing" "$_bv_dir/content/beacon-catch.ivsc" 2> "$_bv_dir/pack.err"; then
+    beacon_issue beacon-variant-pack "$_bv_name: $(sed -n '1p' "$_bv_dir/pack.err")"
+    return 1
+  fi
+  if cmp -s "$_bv_dir/content/beacon-catch.ivsc" "$content/beacon-catch.ivsc"; then
+    beacon_issue beacon-variant-unchanged "$_bv_name: the packed image bytes match the canonical image"
+    return 1
+  fi
+  return 0
+}
+
+beacon_make_source_variant() {
+  _bm_name=$1; _bm_kind=$2
+  _bm_dir=$(beacon_seed_variant "$_bm_name") || { beacon_issue beacon-variant-content "$_bm_name: could not seed isolated content"; return 1; }
+  cp "$root/fixtures/FX-beacon-catch-1/beacon-catch.asm" "$_bm_dir/beacon-catch.asm" || { beacon_issue beacon-variant-source "$_bm_name: could not copy the authored source"; return 1; }
+  case $_bm_kind in
+    input-ignore)
+      beacon_edit_after_label "$_bm_dir/beacon-catch.asm" 'set_lane1:' '        MVII  #1, R2' '        CLRR  R2' || { beacon_issue beacon-variant-edit "$_bm_name: set_lane1 selector was not unique or did not change"; return 1; } ;;
+    progress-freeze)
+      beacon_edit_exact_line "$_bm_dir/beacon-catch.asm" 'progress_step: INCR  R0' 'progress_step: TSTR  R0' || { beacon_issue beacon-variant-edit "$_bm_name: progress_step selector was not unique or did not change"; return 1; } ;;
+    beacon-freeze)
+      beacon_edit_after_label "$_bm_dir/beacon-catch.asm" 'beacon_to_bottom:' '        MVII  #1, R2' '        CLRR  R2' || { beacon_issue beacon-variant-edit "$_bm_name: beacon_to_bottom selector was not unique or did not change"; return 1; } ;;
+    strobe)
+      beacon_edit_strobe "$_bm_dir/beacon-catch.asm" || { beacon_issue beacon-variant-edit "$_bm_name: display_strobe selector was not unique or did not change"; return 1; } ;;
+    psg-missing)
+      beacon_edit_exact_line "$_bm_dir/beacon-catch.asm" '        MVO   R2, PSG_AMP_C' '        B     input_saved' || { beacon_issue beacon-variant-edit "$_bm_name: score PSG write selector was not unique or did not change"; return 1; } ;;
+    audio-silent)
+      beacon_edit_after_label "$_bm_dir/beacon-catch.asm" 'score_tone_on:' '        MVII  #15, R2' '        CLRR  R2' || { beacon_issue beacon-variant-edit "$_bm_name: score_tone_on selector was not unique or did not change"; return 1; } ;;
+    tone-disabled)
+      beacon_edit_exact_line "$_bm_dir/beacon-catch.asm" '        MVII  #$0038, R0' '        MVII  #$003C, R0' || { beacon_issue beacon-variant-edit "$_bm_name: mixer selector was not unique or did not change"; return 1; } ;;
+    *) beacon_issue beacon-variant-kind "unknown source variant $_bm_kind"; return 1 ;;
+  esac
+  beacon_build_source_variant "$_bm_name"
+}
+
+beacon_scenario_edit() {
+  _be_name=$1; _be_old=$2; _be_new=$3; _be_dir="$tmp/beacon-$_be_name"
+  [ "$(grep -Fxc "$_be_old" "$_be_dir/beacon-catch-objective.ivss" || true)" -eq 1 ] || return 1
+  awk -v old="$_be_old" -v repl="$_be_new" '$0 == old { n++; print repl; next } { print } END { if (n != 1) exit 1 }' \
+    "$_be_dir/beacon-catch-objective.ivss" > "$_be_dir/scenario.new" || return 1
+  mv "$_be_dir/scenario.new" "$_be_dir/beacon-catch-objective.ivss" || return 1
+  [ "$(grep -Fxc "$_be_new" "$_be_dir/beacon-catch-objective.ivss" || true)" -eq 1 ]
+}
+
+beacon_scenario_seed() {
+  _bss_name=$1; _bss_dir=$(beacon_seed_variant "$_bss_name") || return 1
+  cp "$scen/beacon-catch-objective.ivss" "$_bss_dir/beacon-catch-objective.ivss" || return 1
+  printf '%s\n' "$_bss_dir"
+}
+
+beacon_assert_detail() {
+  awk -v want="$2" '$1 == "assert" { n++; if (n == want) { body = $0; sub(/^assert /, "", body); printf "%d|%s\n", FNR, body; exit } }' "$1"
+}
+
+beacon_check_assertions() {
+  _bc_name=$1; _bc_scenario=$2; _bc_target=$3; _bc_failids=$4
+  _bc_expected="$tmp/beacon-$_bc_name.assertions"
+  awk -v target="$_bc_target" -v fails="$_bc_failids" '
+    BEGIN { nfail = split(fails, F, ","); for (i = 1; i <= nfail; i++) bad[F[i]] = 1 }
+    $1 == "run-to" { step++; next }
+    $1 == "assert" { n++; if (step <= target) print "step." step ".assert." n, (n in bad ? "fail" : "pass") }
+  ' "$_bc_scenario" > "$_bc_expected"
+  while read -r _bc_id _bc_want; do
+    [ -n "$_bc_id" ] || continue
+    _bc_key=$_bc_id
+    _bc_count=$(awk -v k="$_bc_key" '$1 == k { n++ } END { print n + 0 }' "$tmp/runs/$_bc_name.out")
+    _bc_got=$(awk -v k="$_bc_key" '$1 == k { print $2; exit }' "$tmp/runs/$_bc_name.out")
+    if [ "$_bc_count" -ne 1 ] || [ "$_bc_got" != "$_bc_want" ]; then
+      why assertion-reach "$_bc_name: $_bc_key occurs $_bc_count times with status '${_bc_got:-missing}', expected $_bc_want"
+      return 1
+    fi
+  done < "$_bc_expected"
+  return 0
+}
+
+beacon_run_variant() {
+  _brv_name=$1; _brv_scenario=$2; _brv_content=$3; _brv_step=$4; _brv_failids=$5; _brv_detailid=$6
+  _brv_spec=$(beacon_assert_detail "$_brv_scenario" "$_brv_detailid")
+  _brv_line=${_brv_spec%%|*}; _brv_body=${_brv_spec#*|}
+  if [ -z "$_brv_spec" ] || [ "$_brv_line" = "$_brv_spec" ]; then
+    beacon_issue beacon-variant-assertion "$_brv_name: assertion $_brv_detailid is absent from its scenario"
+    return 1
+  fi
+  _brv_pattern="assert=$_brv_detailid line=$_brv_line $_brv_body got *"
+  run_one "$tmp" "beacon-$_brv_name" "$ivs_run" --content-dir "$_brv_content" "$_brv_scenario"
+  _brv_result=0
+  judge "beacon-$_brv_name" 10 guest-fail "$_brv_pattern" "" || _brv_result=1
+  _brv_fullfails=
+  _brv_oldifs=$IFS; IFS=,; set -f; set -- $_brv_failids; IFS=$_brv_oldifs; set +f
+  for _brv_id do
+    [ -n "$_brv_fullfails" ] && _brv_fullfails="$_brv_fullfails,"
+    _brv_fullfails="$_brv_fullfails$_brv_step.$_brv_id"
+  done
+  check_fails "beacon-$_brv_name" "$_brv_fullfails" || _brv_result=1
+  beacon_check_assertions "beacon-$_brv_name" "$_brv_scenario" "$_brv_step" "$_brv_failids" || _brv_result=1
+  _brv_actual=$(awk '$1 ~ /^step[.][0-9]+[.]assert[.][0-9]+$/ && $2 == "fail" { split($1, P, "."); printf "%s%s.%s", (n++ ? "," : ""), P[2], P[4] }' "$tmp/runs/beacon-$_brv_name.out")
+  printf '# -- beacon-stand-in %s: exit=%s outcome=%s detail=%s failures=%s\n' \
+    "$_brv_name" "$rc" "$(rkey "$tmp/runs/beacon-$_brv_name.out" outcome)" \
+    "$(rkey "$tmp/runs/beacon-$_brv_name.out" outcome.detail)" "${_brv_actual:-none}" >> "$tmp/beacon-comments"
+  [ "$_brv_result" -eq 0 ]
+}
+
+beacon_case() {
+  _beacon_case_ok=1
+  : > "$tmp/beacon-comments"
+  _bc_report="$tmp/runs/scen-beacon-catch-objective.out"
+  _bc_events=$(awk '$1 == "input" { n++ } END { print n + 0 }' "$scen/beacon-catch-objective.ivss")
+  [ "$_bc_events" -eq 4 ] || beacon_issue input-schedule-count "the frozen scenario has $_bc_events input rows, expected 4"
+  beacon_report_pass positive-input beacon_input_fields "$_bc_report" "$_bc_events"
+  beacon_report_pass positive-audio beacon_audio_samples "$_bc_report"
+  printf '# -- beacon-observed input.events=%s input.consumed=%s output.audio.samples=%s\n' \
+    "$(rkey "$_bc_report" input.events)" "$(rkey "$_bc_report" input.consumed)" "$(rkey "$_bc_report" output.audio.samples)" >> "$tmp/beacon-comments"
+
+  _bc_dir=$(beacon_scenario_seed report-no-events) || { beacon_issue beacon-report-variant 'could not seed the missing-events report variant'; _beacon_case_ok=0; }
+  if [ -n "$_bc_dir" ]; then
+    awk '$1 != "input.events" { print }' "$_bc_report" > "$_bc_dir/report.raw"
+    if beacon_reframe_report "$_bc_dir/report.raw" "$_bc_dir/report" && [ "$(grep -c '^input\.events ' "$_bc_dir/report" || true)" -eq 0 ]; then
+      beacon_report_reject report-no-events input-events-missing beacon_input_fields "$_bc_dir/report" "$_bc_events"
+    else
+      beacon_issue beacon-report-variant 'the missing-input.events report edit was not uniquely applied and reframed'
+    fi
+  fi
+  _bc_dir=$(beacon_scenario_seed report-consumed-three) || { beacon_issue beacon-report-variant 'could not seed the reduced-consumption report variant'; _beacon_case_ok=0; }
+  if [ -n "$_bc_dir" ]; then
+    awk '$1 == "input.consumed" { n++; print "input.consumed 3"; next } { print } END { if (n != 1) exit 1 }' \
+      "$_bc_report" > "$_bc_dir/report.raw"
+    if beacon_reframe_report "$_bc_dir/report.raw" "$_bc_dir/report" && [ "$(grep -c '^input\.consumed 3$' "$_bc_dir/report")" -eq 1 ]; then
+      beacon_report_reject report-consumed-three input-consumed-mismatch beacon_input_fields "$_bc_dir/report" "$_bc_events"
+    else
+      beacon_issue beacon-report-variant 'the input.consumed=3 report edit was not uniquely applied and reframed'
+    fi
+  fi
+  _bc_dir=$(beacon_scenario_seed report-zero-samples) || { beacon_issue beacon-report-variant 'could not seed the zero-samples report variant'; _beacon_case_ok=0; }
+  if [ -n "$_bc_dir" ]; then
+    awk '$1 == "output.audio.samples" { n++; print "output.audio.samples 0"; next } { print } END { if (n != 1) exit 1 }' \
+      "$_bc_report" > "$_bc_dir/report.raw"
+    if beacon_reframe_report "$_bc_dir/report.raw" "$_bc_dir/report" && [ "$(grep -c '^output\.audio\.samples 0$' "$_bc_dir/report")" -eq 1 ]; then
+      beacon_report_reject report-zero-samples audio-samples-not-positive beacon_audio_samples "$_bc_dir/report"
+    else
+      beacon_issue beacon-report-variant 'the output.audio.samples=0 report edit was not uniquely applied and reframed'
+    fi
+  fi
+
+  if beacon_make_source_variant input-ignored input-ignore; then
+    beacon_run_variant input-ignored "$scen/beacon-catch-objective.ivss" "$tmp/beacon-input-ignored/content" 2 14 14 || beacon_issue beacon-variant "input-ignored did not fail only assertion 14 for the frozen lane-response reason"
+  fi
+  if beacon_make_source_variant progress-frozen progress-freeze; then
+    beacon_run_variant progress-frozen "$scen/beacon-catch-objective.ivss" "$tmp/beacon-progress-frozen/content" 2 12 12 || beacon_issue beacon-variant "progress-frozen did not fail only assertion 12 at the first progress checkpoint"
+  fi
+  if beacon_make_source_variant beacon-frozen beacon-freeze; then
+    beacon_run_variant beacon-frozen "$scen/beacon-catch-objective.ivss" "$tmp/beacon-beacon-frozen/content" 4 '27,28,30,31,32,33,35' 27 || beacon_issue beacon-variant 'beacon-frozen failure set differed from the frozen beacon/state/pixel/audio assertions'
+  fi
+
+  _bc_dir=$(beacon_scenario_seed title-wrong-color) || { beacon_issue beacon-scenario-variant 'could not seed the title IVSS variant'; _beacon_case_ok=0; }
+  if [ -n "$_bc_dir" ]; then
+    if beacon_scenario_edit title-wrong-color 'assert frame 7 pixel 120 8 == 3' 'assert frame 7 pixel 120 8 == 0'; then
+      beacon_run_variant title-wrong-color "$tmp/beacon-title-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-title-wrong-color/content" 5 58 58 || beacon_issue beacon-variant 'title variant did not fail assertion 58 alone while score assertion 59 passed'
+    else beacon_issue beacon-scenario-edit 'title assertion edit was not unique'; fi
+  fi
+  _bc_dir=$(beacon_scenario_seed score-wrong-color) || { beacon_issue beacon-scenario-variant 'could not seed the visible-score IVSS variant'; _beacon_case_ok=0; }
+  if [ -n "$_bc_dir" ]; then
+    if beacon_scenario_edit score-wrong-color 'assert frame 7 pixel 123 24 == 6' 'assert frame 7 pixel 123 24 == 0'; then
+      beacon_run_variant score-wrong-color "$tmp/beacon-score-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-score-wrong-color/content" 5 59 59 || beacon_issue beacon-variant 'score variant did not fail assertion 59 alone while title assertion 58 passed'
+    else beacon_issue beacon-scenario-edit 'score assertion edit was not unique'; fi
+  fi
+
+  if beacon_make_source_variant strobe-suppressed strobe; then
+    beacon_run_variant strobe-suppressed "$scen/beacon-catch-objective.ivss" "$tmp/beacon-strobe-suppressed/content" 5 '54,55' 54 || beacon_issue beacon-variant 'strobe variant did not reject frame 6 display and marker while frame count passed'
+  fi
+
+  _bc_dir=$(beacon_scenario_seed mistimed-action) || { beacon_issue beacon-scenario-variant 'could not seed the mistimed-action IVSS variant'; _beacon_case_ok=0; }
+  if [ -n "$_bc_dir" ]; then
+    if beacon_scenario_edit mistimed-action 'input at_tick=160000 c0=0x0 c1=0x0' 'input at_tick=160000 c0=KEY_3+KEY_9 c1=0x0' &&
+      beacon_edit_after_line "$_bc_dir/beacon-catch-objective.ivss" 'assert mem 02F1 == 0003' 'assert mem 02F2 == 00FF' 'assert mem 02F2 == 00DA' &&
+      beacon_edit_after_line "$_bc_dir/beacon-catch-objective.ivss" 'assert mem 02F2 == 00DA' 'assert mem 02F9 == 0000' 'assert mem 02F9 == 0001'; then
+      # Scratch state expectations track the derived combined key and guest-polled action count at S3.
+      beacon_run_variant mistimed-action "$tmp/beacon-mistimed-action/beacon-catch-objective.ivss" "$tmp/beacon-mistimed-action/content" 4 '30,31,32,33' 30 || beacon_issue beacon-variant 'mistimed action did not preserve input consumption and fail only the score/audio assertions'
+    else beacon_issue beacon-scenario-edit 'mistimed input event was not unique'; fi
+  fi
+
+  if beacon_make_source_variant psg-write-suppressed psg-missing; then
+    beacon_run_variant psg-write-suppressed "$scen/beacon-catch-objective.ivss" "$tmp/beacon-psg-write-suppressed/content" 4 '31,32,33' 31 || beacon_issue beacon-variant 'PSG-write variant failed outside the frozen record/count/audio assertions'
+  fi
+  if beacon_make_source_variant silent-tone audio-silent; then
+    beacon_run_variant silent-tone "$scen/beacon-catch-objective.ivss" "$tmp/beacon-silent-tone/content" 4 '32,33' 32 || beacon_issue beacon-variant 'silent-tone variant failed outside the frozen raw-level assertions'
+  fi
+  if beacon_make_source_variant tone-disabled tone-disabled; then
+    _bc_dir=$(beacon_scenario_seed tone-disabled-expected-mixer) || { beacon_issue beacon-scenario-variant 'could not seed the tone-disabled IVSS expectation'; _beacon_case_ok=0; }
+    if [ -n "$_bc_dir" ]; then
+      if beacon_scenario_edit tone-disabled-expected-mixer 'assert psglog 0 addr=8 value=0038 source=cpu-write' 'assert psglog 0 addr=8 value=003C source=cpu-write'; then
+        beacon_run_variant tone-disabled "$tmp/beacon-tone-disabled-expected-mixer/beacon-catch-objective.ivss" "$tmp/beacon-tone-disabled/content" 5 60 60 || beacon_issue beacon-variant 'tone-disabled variant did not fail only the final transition sample while preserving the amplitude pulse'
+      else beacon_issue beacon-scenario-edit 'tone-disabled mixer-log expectation was not unique'; fi
+    fi
+  fi
+  [ "$_beacon_case_ok" -eq 1 ]
+}
+
 # Scenario cases.
 while read -r id x oc class skip args rest; do
   case $id in '' | '#'*) continue ;; esac
@@ -761,6 +1106,7 @@ while read -r id x oc class skip args rest; do
       static_scenario "$id" || ok=0
     else
       check_scenario "$ivs_run" "scen-$id" "$id" "$x" "$oc" "$args" || ok=0
+      if [ "$id" = beacon-catch-objective ]; then beacon_case || ok=0; fi
       case $id in
         demo-lamp-tone-*) derivation_equal "$id" "$scen/$id.ivss" || ok=0 ;;
       esac
@@ -774,6 +1120,7 @@ while read -r id x oc class skip args rest; do
   else
     result "runner-process.scenario.$id"
   fi
+  if [ "$id" = beacon-catch-objective ]; then cat "$tmp/beacon-comments" >> "$tmp/results"; fi
 done < "$inv"
 
 # patch_args <addr list> <word list>: one `--patch ADDR=HEX` per element of the two comma-joined lists (a single word is a list of
@@ -809,18 +1156,6 @@ run_mutant() {
     ran=1
     judge "mut-$_mid" "$_mx" "$_mo" "$_mp" "" || ok=0
   fi
-}
-
-# check_fails <name> <list> (plan 07-08, D-25): the asserts that run <name> reported `fail`, as the comma-joined `<step>.<assert>` of
-# the lines `step.<k>.assert.<j> fail ...` of its report in report order, equal <list> exactly. Appends a fails-set finding and returns
-# 1 otherwise (also for a report that is missing or has no failing assert).
-check_fails() {
-  _fg=$(awk '$1 ~ /^step[.][0-9]+[.]assert[.][0-9]+$/ && $2 == "fail" { split($1, P, "."); printf "%s%s.%s", (n++ ? "," : ""), P[2], P[4] }' "$tmp/runs/$1.out" 2> /dev/null)
-  if [ "$_fg" != "$2" ]; then
-    why fails-set "the failing asserts are '$_fg', expected '$2'"
-    return 1
-  fi
-  return 0
 }
 
 # patch_changes_image <id> <listing> <image file name> <addr list> <word list> [stub]: the static half of run_mutant (plan 08-07, moved here

@@ -55,3 +55,4 @@ owner-exec-title 13 missing-fixture deterministic skip-ok -
 # passing judgement as a skip, and the probe's absence is the expected state rather than a gap. The scenario names no cartridge on purpose
 # (data/scenarios/disc-sweep-probe.ivss says why): a loadable program would destroy the declared outcome.
 disc-sweep-probe 13 missing-fixture deterministic skip-ok -
+beacon-catch-objective 0 pass deterministic run -
