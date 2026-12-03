@@ -64,7 +64,7 @@ A record that says `yes` but fails the computed rule is reported as `manifest-ye
 
 ## Source archive release use
 
-The normal gate manifest inventory comes from `FILELIST`, which includes tracked and untracked paths in the tree under review. Release selection is checked separately from `SOURCE_FILELIST`: the source archive uses the tracked Git index list, while a synthetic control tree supplies its own list. The release check selects committed fixture outputs from that list (except paths listed only as notices or recipe sources) and committed primary/output paths outside fixture directories.
+The normal gate manifest inventory comes from `FILELIST`, which includes tracked and untracked paths in the tree under review. Release selection is checked separately from `SOURCE_FILELIST`: the gate supplies the tracked Git index list, including for the staged, no-HEAD Linux helper run. `tools/release.sh` archives `HEAD` and checks archive members against `git ls-files`; those tracked lists match on a clean release checkout. A synthetic control tree supplies its own list. The release check selects committed fixture outputs from its source list (except paths listed only as notices or recipe sources) and committed primary/output paths outside fixture directories.
 
 The selected output set must not be empty. Every selected path must join by exact path to exactly one tracked, committed manifest. That manifest must be effectively redistributable and explicitly include `release` in `allowed_use`. Empty selections, paths without an owner, ambiguous owners, ineffective rights, or missing release use fail closed.
 
