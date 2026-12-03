@@ -36,7 +36,7 @@ key-decisions:
   - "Keep EV-12 Active until milestone-close evidence is reconciled."
 requirements-completed: [ORACLE-02]
 requirements-pending: [EV-12]
-duration: 16min
+duration: 21min
 completed: 2026-12-02
 status: complete
 ---
