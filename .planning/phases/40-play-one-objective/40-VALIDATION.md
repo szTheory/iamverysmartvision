@@ -38,9 +38,10 @@ created: "2026-12-02"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 40-01-01 | 01 | 1 | PLAY-02 | — | No third-party or generated cartridge bytes enter tracked/release paths | source/build seam | `ctest --preset dev -R '^asm$'` | Existing suite; new source/listing registration required | ⬜ pending |
-| 40-01-02 | 01 | 1 | PLAY-02 | — | Same-judge controls reject ignored input, frozen/blank frames, missing objective progress, and absent PSG/audio output | process integration | `ctest --preset dev -R '^runner-process$'` | Existing suite; new scenario/test registration required | ⬜ pending |
-| 40-01-03 | 01 | 2 | PLAY-02 | — | Fixture, listing, file and test inventories reconcile without adding gate mechanisms or package files | full gate | `sh tools/gate.sh` | Existing gate | ⬜ pending |
+| 40-01-01 | 01 | 1 | PLAY-02 | T-40-01, T-40-02 | Guest execution stays within declared tick/wall bounds; input, state, video, PSG and raw samples are observed independently | bounded scenario trace | `build/dev/runner/ivs-run --content-dir build/dev/images data/scenarios/beacon-catch-objective.ivss` | Built by task 1; scenario is new | ⬜ pending |
+| 40-01-02 | 01 | 1 | PLAY-02 | T-40-03, T-40-SC | Only project-authored fixture bytes and existing build tools are recorded and used | provenance and source regeneration | `ctest --preset dev -R '^asm$'` | Existing suite; new source/listing registration required | ⬜ pending |
+| 40-02-01 | 02 | 2 | PLAY-02 | T-40-04, T-40-05, T-40-06 | Isolated same-judge stand-ins fail for their intended observation while the positive report remains intact | runner-process integration | `ctest --preset dev -R '^runner-process$'` | Existing suite; new scenario/test registration required | ⬜ pending |
+| 40-02-02 | 02 | 2 | PLAY-02 | T-40-06 | Both presets and frozen inventories reconcile without changing protected surfaces | full gate | `sh tools/gate.sh` | Existing gate | ⬜ pending |
 
 ---
 
