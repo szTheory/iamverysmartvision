@@ -53,7 +53,7 @@ Create one original, rights-clean objective program and its canonical IVSS sched
 <specifics>
 ## Specific Ideas
 
-- Frozen phase and milestone requirements: `.planning/ROADMAP.md`, `.planning/REQUIREMENTS.md`, `.planning/MILESTONE-CONTEXT.md`, `.planning/ops/GUARDRAILS-v0.9.md`, and `.planning/research/v0.9.0-scoping-2-gate-cost.md` through `-5-guardrails-autonomy.md`.
+- Frozen phase and milestone requirements: `.planning/ROADMAP.md`, `.planning/REQUIREMENTS.md`, `.planning/milestones/v0.9.0-CONTEXT.md`, `.planning/ops/GUARDRAILS-v0.9.md`, and `.planning/milestones/v0.9.0-scoping-2-gate-cost.md` through `-5-guardrails-autonomy.md`.
 - The independent comparison in Phase 41 uses MAME first only if a pinned, rights-clean and repeatable path can run the authored fixture. This mechanic is intended to expose compact semantic observations; it does not establish that MAME can run the fixture.
 - The advisor compared a moving-beacon catch, bounce-and-return, and shooting a moving target. Catching the beacon was selected because it needs fewer state transitions and yields separate player position, beacon position, score, pixel and sound observations. An adversarial check requires a mistimed or removed-action stand-in so a canned animation cannot satisfy the objective.
 

@@ -5,6 +5,10 @@ planted: 2026-12-02
 planted_during: "After v0.8.0 The Real Executive (software v0.7.0)"
 trigger_when: "At the next milestone opening, and when later milestones touch playability, input, video, audio, tests, or CI"
 scope: "One playable fixture, an independent comparison path, and a small set of repeatable regression checks"
+audit_acknowledged:
+  milestone: v0.9.0
+  at: 2026-12-03
+  status: dormant
 ---
 
 # Make playability measurable with lightweight tests
