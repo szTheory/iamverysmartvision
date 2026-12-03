@@ -37,6 +37,7 @@ is consistent by construction: the derived must-be-covered set equals the toy re
 | PKG-01 | Phase 4 | Complete |
 | PKG-03 | Phase 4 | Complete |
 | PKG-04 | Phase 4 | Complete |
+| PKG-07 | Phase 42 | Complete |
 | AUD-01 | Phase 5 | Complete |
 | AUD-02 | Phase 5 | Complete |
 | INP-01 | Phase 5 | Complete |
