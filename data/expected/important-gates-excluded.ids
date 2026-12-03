@@ -50,3 +50,9 @@ VID-08 gate_machinery_self_evidence_packet_row_is_a_handoff_and_the_refusal_is_r
 # the machinery's own evidence, not a registerable <gate> <mechanism> <id> row,
 # and no new row could be honest here: an id with no inventory case is refused by the step itself.
 EV-11 review_discharged_history_scan_is_not_a_gate_step
+# PLAY-02's live false cases are judged inside the durable Beacon Catch suite scenario; the
+# suite scenario itself is not one of the registry's fault/control/mutant ID classes.
+PLAY-02 gate_machinery_self_evidence_beacon_catch_suite_scenario_embeds_live_negative_controls
+# ORACLE-02 is discharged by the candidate-specific feasibility report; no comparison mechanism
+# exists to register because no reference emulator ran.
+ORACLE-02 close_record_only_candidate_specific_no_go_report_and_reversal

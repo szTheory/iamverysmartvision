@@ -21,8 +21,8 @@ The v0.8.0 set is archived at `.planning/milestones/v0.8.0-REQUIREMENTS.md` (5/5
 
 ### Independent comparison and close
 
-- [ ] **ORACLE-02** — **An independent emulator comparison is either made reproducible or its infeasibility is recorded precisely.** First test MAME as a local candidate, then consider another candidate only on evidence. Before comparison, freeze emulator/version, model, firmware role, cartridge mapping, input timing, semantic observation points and tolerances. Use only project-authored fixture bytes; keep captures and emulator-specific payloads outside tracked/release paths. If a candidate cannot run the fixture with a rights-clean, bounded, repeatable setup, record the failed boundary and reversal condition. Comparison agreement is independent evidence, not proof of physical hardware behavior or a new claim.
-  *Exit evidence:* a pinned comparison report naming each observation and disagreement, or a specific no-go with reproduction details and reversal evidence; no unsupported statement that a comparison occurred.
+- [x] **ORACLE-02** — **An independent emulator comparison is either made reproducible or its infeasibility is recorded precisely.** First test MAME as a local candidate, then consider another candidate only on evidence. Before comparison, freeze emulator/version, model, firmware role, cartridge mapping, input timing, semantic observation points and tolerances. Use only project-authored fixture bytes; keep captures and emulator-specific payloads outside tracked/release paths. If a candidate cannot run the fixture with a rights-clean, bounded, repeatable setup, record the failed boundary and reversal condition. Comparison agreement is independent evidence, not proof of physical hardware behavior or a new claim.
+  *Exit evidence:* `41-REFERENCE.md` records that MAME and jzIntv executables were unavailable on this machine's `PATH`, no comparison ran, the unresolved boot/input/observation questions, and the reversal condition for a pre-existing pinned candidate. This is a candidate-specific no-go, not a universal infeasibility claim.
 
 - [ ] **EV-12** — **The milestone closes with recomputed traceability and reconciled evidence.** Complete requirements from phase-produced evidence, keep the claim ledger unchanged unless a separately authorized evidence tier applies (none is in this scope), disposition every handoff accurately, preserve the invariant package surface, and meet the clean-state conditions in `.planning/ops/MILESTONE-RITUAL.md` §7. No hosted CPU budget or phase cost line is introduced.
   *Exit evidence:* traceability rows agree with phase summaries; current state and archived roadmap are reconciled; the release decision is one recomputed line.
@@ -32,8 +32,8 @@ The v0.8.0 set is archived at `.planning/milestones/v0.8.0-REQUIREMENTS.md` (5/5
 | Requirement | Phase | Status | Evidence |
 |---|---:|---|---|
 | PLAY-01 | 39 | Complete | 39-01-SUMMARY.md records bounded non-reproduction across guest progress, raw slots, and adapter callback, plus the same-occurrence frontend observation needed to reverse the finding |
-| PLAY-02 | 40 | Complete | Project-authored IVSS runner case reaches its objective and asserts input, guest state, moving object, raw video and digital audio with live negative controls |
-| ORACLE-02 | 41 | Active | Pinned semantic comparison or a reproducible candidate no-go and reversal condition |
+| PLAY-02 | 40 | Complete | `40-02-SUMMARY.md` records the project-authored IVSS runner case reaching its objective and asserting input, guest state, moving object, raw video and digital audio with live negative controls |
+| ORACLE-02 | 41 | Complete | `41-REFERENCE.md` records the MAME-specific local no-go, jzIntv not evaluated, no comparison run, unresolved runtime boundaries and the reversal condition |
 | EV-12 | 41 | Active | Requirement/claim/handoff reconciliation and ritual close record |
 
 ## Out of scope for v0.9.0
