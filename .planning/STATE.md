@@ -4,18 +4,18 @@ milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
 current_phase: 42
 current_phase_name: Resolve Fixture Release Use
-current_plan: 2
+current_plan: 3
 status: executing
-stopped_at: Completed 42-01-PLAN.md
-last_updated: "2026-12-03T22:13:14.824Z"
+stopped_at: Completed 42-02-PLAN.md
+last_updated: "2026-12-03T22:30:33.476Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 42 planning complete
-state_head: 19022d206436fb0b5ac95c0a45fc4bf28b5c04b9
+last_activity_desc: Phase 42 plan 42-02 complete
+state_head: f2d369f591789420b76d0887cf99aa058f0abe65
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -637,6 +637,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 40 P01 | 19m | 2 tasks | 9 files |
 | Phase 40 P02 | 46m | 2 tasks | 15 files |
 | Phase 42 P01 | 21m | 3 tasks | 13 files |
+| Phase 42 P02 | 15m 37s | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -1064,6 +1065,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 40]: Add two unique preset-neutral pack IDs for the build-only Beacon Catch image; each runs once in dev and once in release.
 - [Phase 40]: CR-01 fixed the amplitude-only DC false positive with a channel-C waveform transition assertion and tone-disabled same-judge control.
 - [Phase 40]: PLAY-02 passed verification and is complete; no compatibility claim or hardware qualification was added.
+- [Phase 42]: Authorize source archive use only after exact per-output authorship scope review against manifests and historical records.
+- [Phase 42]: Apply release use prospectively; preserve published v0.7.1 artifacts.
 
 ### Pending Todos
 
@@ -1206,8 +1209,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-03T22:12:42.608Z
-Stopped at: Completed 42-01-PLAN.md
+Last session: 2026-12-03T22:30:33.447Z
+Stopped at: Completed 42-02-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1367,8 +1370,8 @@ changing the seed's status.
 ## Current Position
 
 Phase: 42 (Resolve Fixture Release Use) — READY TO EXECUTE
-Current Plan: 2
+Current Plan: 3
 Total Plans in Phase: 5
 Progress: [░░░░░░░░░░] 0%
 Status: Ready to execute
-Last activity: 2026-12-03 — Phase 42 plan 42-01 complete
+Last activity: 2026-12-03 — Phase 42 plan 42-02 complete

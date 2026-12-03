@@ -11,7 +11,7 @@ The v0.9.0 set is archived at `.planning/milestones/v0.9.0-REQUIREMENTS.md`. Ear
 
 ### Fixture release authorization
 
-- [ ] **PKG-07** — Every committed fixture output included in the complete tracked-file source archive has effective redistributability and explicit `allowed_use.release` permission in its joined manifest. Preserve the full source archive and the cold source-build route. The existing `manifests` checker must assert a nonempty selected output set, a positive authorized output, and refuse an effective-yes committed fixture whose included output lacks `release`. Correct the seven author-attested MIT records before another release; stop any specific record whose authorship evidence does not cover its output.
+- [x] **PKG-07** — Every committed fixture output included in the complete tracked-file source archive has effective redistributability and explicit `allowed_use.release` permission in its joined manifest. Preserve the full source archive and the cold source-build route. The existing `manifests` checker must assert a nonempty selected output set, a positive authorized output, and refuse an effective-yes committed fixture whose included output lacks `release`. Correct the seven author-attested MIT records before another release; stop any specific record whose authorship evidence does not cover its output.
   *Exit evidence* — All selected committed fixture outputs join to valid effective-yes release-authorized manifests. The same checker accepts an authorized positive and reports the specific missing-release stand-in, while the original unknown-committed and other existing manifest controls preserve their intended findings. A `release-posture` registry row names the extended control and reconciles with the existing registry count checks. The correction applies to future releases.
 
 ### Conditional authored moving-object objective
@@ -24,7 +24,7 @@ The v0.9.0 set is archived at `.planning/milestones/v0.9.0-REQUIREMENTS.md`. Ear
 
 | Requirement | Phase | Status | Evidence |
 |---|---|---|---|
-| PKG-07 | Phase 42 | Pending | Archive membership, authorized positive and missing-release refusal defined in the [guardrails](ops/GUARDRAILS-v0.10.md) and [roadmap](ROADMAP.md#phase-42-resolve-fixture-release-use). |
+| PKG-07 | Phase 42 | Complete | Archive membership, authorized positive and missing-release refusal defined in the [guardrails](ops/GUARDRAILS-v0.10.md) and [roadmap](ROADMAP.md#phase-42-resolve-fixture-release-use). |
 | PLAY-03 | Phase 43 | Pending | Conditional on the [entry differential](research/v0.10.0-scoping-4-verification.md). The probe is pending. |
 
 ## Out of scope for v0.10.0
