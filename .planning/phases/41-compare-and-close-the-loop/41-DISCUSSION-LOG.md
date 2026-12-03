@@ -3,8 +3,10 @@
 > **Audit trail only.** Do not use as input to planning, research, or execution agents.
 > Decisions are captured in CONTEXT.md — this log preserves the alternatives considered.
 
-**Date:** 2026-12-02  
-**Phase:** 41-compare-and-close-the-loop  
+**Date:** 2026-12-02
+
+**Phase:** 41-compare-and-close-the-loop
+
 **Areas discussed:** Candidate feasibility and outcome, evidence and reconciliation
 
 ---
