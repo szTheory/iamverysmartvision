@@ -16,7 +16,7 @@ The v0.8.0 set is archived at `.planning/milestones/v0.8.0-REQUIREMENTS.md` (5/5
 
 ### Authored objective
 
-- [ ] **PLAY-02** — **A project-authored program reaches one input-driven objective with bounded guest progress, video and sound.** Build the small original program from committed source and recipe. It must show a title, a controllable object, another moving object, a scored action/objective and sound. A committed `.ivss` scenario supplies bounded logical input. At named checkpoints, assert that the guest received the input and changed state, the objective progressed, the object moved and remained visible in raw frames, and digital audio was emitted. Each predicate has a positive-observation/liveness guard and a must-fail stand-in through the same assertion path. Keep the captured frame count within the runner's 16-frame bound and use the existing `runner-process` test path.
+- [x] **PLAY-02** — **A project-authored program reaches one input-driven objective with bounded guest progress, video and sound.** Build the small original program from committed source and recipe. It must show a title, a controllable object, another moving object, a scored action/objective and sound. A committed `.ivss` scenario supplies bounded logical input. At named checkpoints, assert that the guest received the input and changed state, the objective progressed, the object moved and remained visible in raw frames, and digital audio was emitted. Each predicate has a positive-observation/liveness guard and a must-fail stand-in through the same assertion path. Keep the captured frame count within the runner's 16-frame bound and use the existing `runner-process` test path.
   *Exit evidence:* the scenario reaches its declared objective within its tick/wall bounds; state, consumed input, raw pixels/video, PSG records and raw audio are reported separately; each claimed failure mode rejects its stand-in.
 
 ### Independent comparison and close
@@ -32,7 +32,7 @@ The v0.8.0 set is archived at `.planning/milestones/v0.8.0-REQUIREMENTS.md` (5/5
 | Requirement | Phase | Status | Evidence |
 |---|---:|---|---|
 | PLAY-01 | 39 | Complete | 39-01-SUMMARY.md records bounded non-reproduction across guest progress, raw slots, and adapter callback, plus the same-occurrence frontend observation needed to reverse the finding |
-| PLAY-02 | 40 | Active | Project-authored IVSS runner case reaches its objective and asserts input, guest state, moving object, raw video and digital audio with live negative controls |
+| PLAY-02 | 40 | Complete | Project-authored IVSS runner case reaches its objective and asserts input, guest state, moving object, raw video and digital audio with live negative controls |
 | ORACLE-02 | 41 | Active | Pinned semantic comparison or a reproducible candidate no-go and reversal condition |
 | EV-12 | 41 | Active | Requirement/claim/handoff reconciliation and ritual close record |
 
