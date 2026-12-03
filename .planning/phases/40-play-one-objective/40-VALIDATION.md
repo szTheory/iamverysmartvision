@@ -1,9 +1,9 @@
 ---
 phase: "40"
 slug: "play-one-objective"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-02"
 ---
 
@@ -21,7 +21,7 @@ created: "2026-12-02"
 | **Config file** | `CMakePresets.json`; `tests/CMakeLists.txt` registers the existing `runner-process` case |
 | **Quick run command** | `ctest --preset dev -R '^(asm|runner-process)$'` after the preset is built |
 | **Full suite command** | `sh tools/gate.sh` (existing dev and release gate) |
-| **Estimated runtime** | ~185 seconds, the recomputed median `total_s` from the last five hosted gate rows in `.planning/ci-runs.tsv`; local Phase 40 runtime is not measured yet |
+| **Measured local runtime** | 137 seconds for the final `sh tools/gate.sh`; its CTest step ran dev and release in parallel in 45 seconds |
 
 ---
 
@@ -38,10 +38,10 @@ created: "2026-12-02"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 40-01-01 | 01 | 1 | PLAY-02 | T-40-01, T-40-02 | Guest execution stays within declared tick/wall bounds; input, state, video, PSG and raw samples are observed independently | bounded scenario trace | `build/dev/runner/ivs-run --content-dir build/dev/images data/scenarios/beacon-catch-objective.ivss` | Built by task 1; scenario is new | ⬜ pending |
-| 40-01-02 | 01 | 1 | PLAY-02 | T-40-03, T-40-SC | Only project-authored fixture bytes and existing build tools are recorded and used | provenance and source regeneration | `ctest --preset dev -R '^asm$'` | Existing suite; new source/listing registration required | ⬜ pending |
-| 40-02-01 | 02 | 2 | PLAY-02 | T-40-04, T-40-05, T-40-06 | Isolated same-judge stand-ins fail for their intended observation while the positive report remains intact | runner-process integration | `ctest --preset dev -R '^runner-process$'` | Existing suite; new scenario/test registration required | ⬜ pending |
-| 40-02-02 | 02 | 2 | PLAY-02 | T-40-06 | Both presets and frozen inventories reconcile without changing protected surfaces | full gate | `sh tools/gate.sh` | Existing gate | ⬜ pending |
+| 40-01-01 | 01 | 1 | PLAY-02 | T-40-01, T-40-02 | Guest execution stays within declared tick/wall bounds; input, state, video, PSG and raw samples are observed independently | bounded scenario trace | `build/dev/runner/ivs-run --content-dir build/dev/images data/scenarios/beacon-catch-objective.ivss` | Yes — source-built image and canonical IVSS | ✅ pass — 56 assertions; input 4/4; 8 video slots; 32,501 audio samples; 520,000-tick stop |
+| 40-01-02 | 01 | 1 | PLAY-02 | T-40-03, T-40-SC | Only project-authored fixture bytes and existing build tools are recorded and used | provenance and source regeneration | `ctest --preset dev -R '^asm$'` | Yes — registered source/listing regeneration test | ✅ pass — 57 executed, 0 skipped, 0 failed; fixture manifests and listing preflight passed |
+| 40-02-01 | 02 | 2 | PLAY-02 | T-40-04, T-40-05, T-40-06 | Isolated same-judge stand-ins fail for their intended observation while the positive report remains intact | runner-process integration | `ctest --preset dev -R '^runner-process$'` | Yes — existing case with one Beacon Catch result and stand-ins | ✅ pass — 191 executed, 3 expected skips, 0 failures in 43.26s |
+| 40-02-02 | 02 | 2 | PLAY-02 | T-40-06 | Both presets and frozen inventories reconcile without changing protected surfaces | full gate | `sh tools/gate.sh` | Yes — existing gate | ✅ pass — 38/38 steps, 420 controls; 5,178 expected, 5,172 executed, 6 skipped, 0 missing |
 
 ---
 
@@ -61,10 +61,22 @@ Existing CMake/CTest, the assembler regeneration suite, the fixture-manifest che
 
 ## Validation Sign-Off
 
-- [ ] Every plan task has an automated verification command.
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verification.
-- [ ] Existing infrastructure covers all phase requirements; no Wave 0 setup is missing.
-- [ ] No watch-mode flags.
-- [ ] `nyquist_compliant: true` set in frontmatter after execution verification.
+- [x] Every plan task has an automated verification command.
+- [x] Sampling continuity: every task has automated verification.
+- [x] Existing infrastructure covers all phase requirements; no Wave 0 setup is missing.
+- [x] No watch-mode flags.
+- [x] `nyquist_compliant: true` set in frontmatter after execution verification.
 
-**Approval:** pending
+**Evidence status:** All four plan tasks have passing recorded checks. The direct scenario, source/listing regeneration, process integration with its stand-ins, and the dev/release full gate cover PLAY-02. The check matrix is complete; no additional test file was needed.
+
+**Approval:** validated 2026-12-02 from committed automated evidence.
+
+## Validation Audit 2026-12-02
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
+
+All four plan tasks map to an automated command, and their executed results are recorded in the plan summaries. No validation gaps remain.
