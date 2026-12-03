@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "FX-beacon-catch-scenario-1",
+  "kind": "original-source",
+  "committed": true,
+  "path": "data/scenarios/beacon-catch-objective.ivss",
+  "local_path": null,
+  "source": {
+    "origin": "project-authored bounded Beacon Catch IVSS schedule (Phase 40 Plan 40-01)",
+    "pin": null,
+    "accessed": null,
+    "holder": "project contributors"
+  },
+  "recipe": null,
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "data/scenarios/beacon-catch-objective.ivss",
+      "sha256": "15d11993e43c877be5d4656551baf0d04f6e52f92c45dcd226165d451a06e625",
+      "size_bytes": 6815
+    }
+  ],
+  "licence": "MIT",
+  "licence_evidence": {
+    "url": "LICENSE",
+    "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
+    "accessed": "2026-11-11"
+  },
+  "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
+  "notices": [],
+  "redistributable": "yes",
+  "allowed_use": ["local-test", "ci", "repo"],
+  "rights_review": {
+    "status": "author-attested",
+    "by": "project contributors",
+    "date": "2026-12-02"
+  },
+  "derived_from": [],
+  "note": "The IVSS schedule and its predicates are project-authored from the documented profile and source-level timing derivation. Its beacon-catch.ivsc content is generated from the separate FX-beacon-catch-1 listing into the build tree; the image is not committed."
+}
