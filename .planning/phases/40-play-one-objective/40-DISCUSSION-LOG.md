@@ -24,6 +24,8 @@
 
 [auto] [Gameplay loop and feedback] — Q: "Which original game loop best fits one bounded, independently observable objective?" → Selected: "Beacon Catch: move between two lanes, time an action to catch the moving beacon, score once, and emit a synthesized PSG blip." (delegated product choice under owner authorization 2026-11-09; auto-selected from the researched recommendation per `.planning/AUTONOMY.md` §2)
 
+[auto] [Fixture provenance] — Q: "How should the separate IVSS scenario manifest represent the authored schedule?" → Selected: "Record the committed IVSS schedule in its own manifest with `recipe: null` and its output digest; do not invent a generator." (the manifest schema defines `recipe: null` for material that is not built; this preserves the frozen fixture boundary without new tooling)
+
 ## the agent's Discretion
 
 - Exact assembly layout, memory addresses, art patterns, input bytes and ticks, coordinates, checkpoint values, audio sample positions, and run bounds; freeze the expected values before the first fixture run.
