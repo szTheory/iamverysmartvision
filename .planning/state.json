@@ -1,28 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.9.0 — The Playability Feedback Loop",
-  "phases": [
-    {
-      "number": "39",
-      "name": "Isolate the Black Frames",
-      "status": "complete"
-    },
-    {
-      "number": "40",
-      "name": "Play One Objective",
-      "status": "complete"
-    },
-    {
-      "number": "41",
-      "name": "Compare and Close the Loop",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v0.10.0",
+  "phases": [],
   "next": {
-    "command": "$gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "$gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-03T17:02:40.782Z"
+  "updated_at": "2026-12-03T19:52:01.621Z"
 }
