@@ -490,3 +490,4 @@ runner-process.judge.libretro-info
 runner-process.libretro.cases
 runner-process.boot-transfer
 runner-process.judge.boot-transfer-missed
+runner-process.scenario.beacon-catch-objective

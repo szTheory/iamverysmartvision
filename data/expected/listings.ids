@@ -8,3 +8,4 @@ ivs-diag-ctrl-psg-1 cart fixtures/FX-diag-ctrl-psg-1/diag-ctrl-psg-1.listing.txt
 ivs-diag-stic-1 cart fixtures/FX-diag-stic-1/diag-stic-1.listing.txt
 ivs-demo-lamp-tone-1 cart fixtures/FX-demo-lamp-tone-1/lamp-tone.listing.txt
 ivs-diag-stic-2 cart fixtures/FX-diag-stic-2/diag-stic-2.listing.txt
+ivs-beacon-catch-1 cart fixtures/FX-beacon-catch-1/beacon-catch.listing.txt

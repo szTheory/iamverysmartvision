@@ -39,6 +39,9 @@ Read, at minimum: `.planning/PROJECT.md`, `.planning/RETROSPECTIVE.md`
 (especially "Carried Into the Next Milestone"), `.planning/CI-EFFICIENCY.md`
 (last entries), `.planning/MILESTONES.md`, the last milestone's close record,
 `.planning/REQUIREMENTS.md` v2 list, and `data/claims.json` (tier standing).
+Check `.planning/seeds/` for open triggers before choosing scope. The
+[playability feedback seed](../seeds/SEED-261202-0ih-playability-feedback-loop.md)
+applies at the next opening and when later work changes playability or its checks.
 
 **Recompute every figure; never quote a prior entry.** The cost median, the
 claim count, the requirement coverage and the gate counts are all derivable from

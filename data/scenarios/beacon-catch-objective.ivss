@@ -1,0 +1,146 @@
+# Beacon Catch pre-run derivation and stand-in freeze (40-01, before the first fixture run).
+# Profile: 4 master ticks/CPU cycle, 14,934 CPU cycles/frame = 59,736 master ticks/frame;
+# audio samples are 16 ticks apart. Guest service handles input before the beacon's autonomous move.
+# State table (S_k = 59,736k): init frame 0: progress=0, catcher lane=0, beacon lane=0,
+# beacon=(88,48), score=0. S1: phase 1/lane 0; S2: KEY_3 read, catcher=1, phase 2/lane 0;
+# S3: neutral preserves catcher=1, phase 3 toggles beacon to lane 1 at y=64; S4: KEY_9 fresh
+# press reads while both lanes=1, actions=1, score=1, tone=15; S5: release, tone frames=2;
+# S6: tone frames=1 and beacon lane=0; S7: tone expires and PSG C=0; S8: score remains 1.
+# The interval after S2 and before S3 is the mistimed window: catcher=1, beacon=0. A KEY_9 press
+# first seen at S3 is counted but cannot score before that service moves the beacon.
+# Input derivation from the selected profile/controller map: KEY_3 grounds $21 so c0=$DE;
+# KEY_9 grounds $24 so c0=$DB. Event 100000 is read at S2; 160000 at S3; 220000 at S4;
+# 280000 at S5. Their nearest next frame starts are respectively 19,472, 19,208, 18,944,
+# and 18,680 ticks away. Each input is unique, increasing, at least 16,000 ticks from a frame edge.
+# Run-to checkpoints are pre-input=40000, post-move=150000, pre-catch=200000,
+# catch=340000, settled=520000. The settled stop is after S8=477888 and before S9=537624,
+# preserving S8's progress=8/beacon lane 0 state; every stop is at least 10,000 ticks from a frame edge.
+# Each expects
+# stop target. CPU units are whole instructions; the largest SDBD immediate is 14 CPU cycles
+# (56 master ticks), the conservative normal stop-unit overshoot bound from the CP-1610 table.
+# Frame cells are (r,c) => x=8c,y=8r; bit 7 is leftmost. Catcher card 9 uses color 4 at
+# (c=4,x=32; set x offset 3 => 35), beacon card 10 uses color 5 at (c=11,x=88; offset 3 => 91),
+# title card B starts at (r=1,c=4) and final H is at (120,8), both color 3; score card 11 at
+# (r=3,c=15) uses color 6
+# at (123,24). Beacon lane y is 48 or 64; frame 2 and frame 3 pixels independently probe its move.
+# Capture starts at frame 1, after the undrawn startup slot 0. Frames 1..7 are seven delivered,
+# displayed slots, each with a specific scene marker pixel; video count=8 includes startup slot 0.
+# PSG init records 0..7 are mixer 0038, coarse A/B=0, fine C=0010, coarse C=0, amplitude A/B/C=0.
+# This active-low mixer enables tone C (bit 2 clear) and leaves noise C disabled (bit 5 set).
+# The 88-word GRAM copy loop is 2,814 CP-1610 cycles = 11,256 ticks at 4 ticks/cycle, so the first
+# PSG-write catch-up includes the tick-16 step while every tone register is still reset-zero. That
+# step loads period-zero 4096 and decrements it. The copy loop plus fixed init through the fine C write
+# is at most 3,138 cycles (12,552 ticks), well before step 4096/tick 65,536. Fine C period 16 and
+# coarse C 0 are installed before then; the loaded counter keeps its old period until the next reload.
+# Its first edge is step 4096; step 4097 reloads 16 and the next edge is step 4112, then every 16 steps.
+# At tick 320000 (step 20000), 1 + floor((20000 - 4096) / 16) = 995 edges make C high; at tick
+# 320256 (step 20016), the 996th edge makes C low. Both samples are inside the three-frame amplitude
+# window. The 320256 assertion is placed after the settled checks to keep existing assertion IDs stable;
+# it still reads the sample at that absolute tick. Score writes record 8 addr 13 value 000F source
+# cpu-write; tone expiration writes record 9 addr 13 value 0000.
+# All sample ticks are multiples of the profile's 16-tick sample period. Static cycle addition puts
+# the frame-4 score write before cycle 410 (<=240584 ticks) and the frame-7 shutoff before cycle 149
+# (<=418748 ticks); both tone samples are after onset and before shutoff. These bounds use the
+# program's listed CP-1610 cycles, not a runner report.
+# Frozen 40-02 stand-ins (all scratch-only, same runner/judge): missing `input.events` =>
+# report finding `input-events-missing`; `input.consumed=3` vs events=4 => `input-consumed-mismatch`.
+# `set_lane1` `MVII #1,R2` -> `CLRR R2` freezes input response; only assert 14 fails.
+# `progress_step` `INCR R0` -> `TSTR R0` freezes progress; only assertion 12 fails at first checkpoint.
+# `beacon_to_bottom` `MVII #1,R2` -> `CLRR R2` freezes motion; catch-step failures are 27,28,
+# 30,31,32,33,35 (beacon lane/coordinate, score, PSG count/record, first tone sample, frame-3 marker).
+# Title IVSS variant changes only assert 58 color 3->0 (only 58 fails; score assert 59 passes).
+# Score-marker variant changes only assert 59 color 6->0 (only 59 fails; title assert 58 passes).
+# Strobe variant checks V_PROGRESS==5 before `display_strobe` and skips only that write; frame 6
+# failures are exactly 54 (displayed) and 55 (beacon marker); video count 9 still passes.
+# Mistimed-input variant changes the 160000 event from 0x0 to KEY_3+KEY_9 and leaves the
+# 220000 event KEY_9, holding the early action through S4; catch-step failures are 30,31,32,33.
+# Removing the score PSG_AMP_C store fails 31,32,33 at catch (count, record, first tone sample).
+# Silent-tone variant changes `score_tone_on` `MVII #15,R2` -> `CLRR R2`; only 32 and 33 fail.
+# Tone-disabled source changes only mixer 0038->003C. Its scratch IVSS updates that one psglog
+# expectation; the amplitude pulse stays intact, the sample at 320000 and all settled checks pass, and
+# constant-high C fails only the final transition assert 60.
+# Audio report stand-in `output.audio.samples=0` => `audio-samples-not-positive`; all stand-ins
+# preserve the canonical events/expectations except the one named edit.
+ivss 1
+id beacon-catch-objective
+profile intv-2609-ntsc-family-p1
+wall-timeout-ms 10000
+content exec boot-stub-2
+content grom zero-grom
+content cart beacon-catch.ivsc
+capture video 1 7
+capture psglog
+capture audio
+input at_tick=100000 c0=KEY_3 c1=0x0
+input at_tick=160000 c0=0x0 c1=0x0
+input at_tick=220000 c0=KEY_9 c1=0x0
+input at_tick=280000 c0=0x0 c1=0x0
+run-to 40000 ticks
+assert mem 02F0 == 03C5
+assert mem 02F1 == 0000
+assert mem 02F2 == 00FF
+assert mem 02F4 == 0000
+assert mem 02F5 == 0000
+assert mem 02F9 == 0000
+assert mem 02FA == 0000
+assert psglog count == 8
+assert psglog 0 addr=8 value=0038 source=cpu-write
+assert psglog 3 addr=2 value=0010 source=cpu-write
+assert psglog 4 addr=6 value=0000 source=cpu-write
+# post-move, S2 state; frame 2 is still in flight at this stop.
+run-to 150000 ticks
+assert mem 02F1 == 0002
+assert mem 02F2 == 00DE
+assert mem 02F4 == 0001
+assert mem 02F5 == 0000
+assert mem 02F7 == 0030
+# pre-catch, S3 state and the already-delivered frames 1 and 2.
+run-to 200000 ticks
+assert mem 02F1 == 0003
+assert mem 02F2 == 00FF
+assert mem 02F9 == 0000
+assert mem 02FA == 0000
+assert audio at 200000 A=0 B=0 C=0
+assert frame 1 pixel 35 48 == 4
+assert frame 2 pixel 35 48 == 0
+assert frame 2 pixel 35 64 == 4
+assert frame 2 pixel 91 48 == 5
+# catch, S4/S5: the action is polled at S4 and frame 3 has settled in raw video.
+run-to 340000 ticks
+assert mem 02F1 == 0005
+assert mem 02F5 == 0001
+assert mem 02F7 == 0040
+assert mem 02F9 == 0001
+assert mem 02FA == 0001
+assert psglog count == 9
+assert psglog 8 addr=13 value=000F source=cpu-write
+assert audio at 320000 A=0 B=0 C=15
+assert frame 3 displayed == yes
+assert frame 3 pixel 91 64 == 5
+assert frame 3 pixel 123 24 == 0
+# settled, S8 state: frame 0 is outside the capture window but remains in the delivered-slot count.
+run-to 520000 ticks
+assert halted == no
+assert mem 02F1 == 0008
+assert mem 02F4 == 0001
+assert mem 02F5 == 0000
+assert mem 02F7 == 0030
+assert mem 02F9 == 0001
+assert mem 02FA == 0001
+assert mem 02FB == 0000
+assert psglog count == 10
+assert psglog 9 addr=13 value=0000 source=cpu-write
+assert audio emitted != 0
+assert audio at 480000 A=0 B=0 C=0
+assert video count == 8
+assert frame 1 displayed == yes
+assert frame 1 pixel 91 48 == 5
+assert frame 4 pixel 91 64 == 5
+assert frame 5 pixel 91 64 == 5
+assert frame 6 displayed == yes
+assert frame 6 pixel 91 48 == 5
+assert frame 7 pixel 91 48 == 5
+assert frame 7 pixel 35 64 == 4
+assert frame 7 pixel 120 8 == 3
+assert frame 7 pixel 123 24 == 6
+assert audio at 320256 A=0 B=0 C=0
