@@ -1,7 +1,9 @@
 # Phase 41: MAME Candidate Feasibility
 
-**Checked:** 2026-12-02  
-**Disposition:** Candidate-specific local no-go; no comparison run  
+**Checked:** 2026-12-02
+
+**Disposition:** Candidate-specific local no-go; no comparison run
+
 **Requirement:** ORACLE-02
 
 ## Result
