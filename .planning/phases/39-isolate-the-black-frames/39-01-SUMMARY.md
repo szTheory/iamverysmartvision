@@ -43,13 +43,13 @@ coverage:
     requirement: PLAY-01
     verification:
       - kind: integration
-        ref: "/private/tmp/ivs-v0.9.0-autonomous.zWLyTp/phase39/probe.sh observe; three complete runs recorded"
+        ref: "Task-local probe observe; three complete runs recorded before scratch cleanup"
         status: pass
       - kind: integration
-        ref: "/private/tmp/ivs-v0.9.0-autonomous.zWLyTp/phase39/probe.sh controls; two control sets recorded"
+        ref: "Task-local probe controls; two control sets recorded before scratch cleanup"
         status: pass
       - kind: integration
-        ref: "/private/tmp/ivs-v0.9.0-autonomous.zWLyTp/phase39/probe.sh verify-result"
+        ref: "Task-local probe verify-result, run before scratch cleanup"
         status: pass
     human_judgment: false
 
