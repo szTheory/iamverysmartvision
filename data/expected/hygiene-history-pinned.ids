@@ -155,7 +155,7 @@ hygiene-history-home-path d940235ccc
 hygiene-history-home-path 36640efd72
 # Appended 2026-12-03 (v0.9.0 close): a full scan of the Phase 41 tree found 34 additional
 # home-path-class findings across 1,281 commits. Source inspection traced the new findings to
-# task-local temporary-directory text in Phase 39–41 records; the current tracked tree has since
+# task-local temporary-directory text in Phase 39 to 41 records; the current tracked tree has since
 # been corrected and passes the tree scan. These findings contain no user home directory or
 # identifying user information. The disposition follows D-33: accept the recorded path shapes
 # without rewriting history. The full scan's exact commit is the `scanned-through` value above.
