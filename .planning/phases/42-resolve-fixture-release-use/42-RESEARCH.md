@@ -8,7 +8,7 @@
 ## User Constraints (from CONTEXT.md)
 
 ### Locked Decisions
-- Carry forward D-94: preserve the complete tracked-file source archive and require effective redistributability plus explicit `allowed_use.release` for every included committed fixture output. Add the missing use to the seven records identified below, based on their existing project-authorship attestations and MIT evidence; stop an affected output if review finds its attestation does not cover it. Do not rewrite v0.7.1. — **Reversibility:** one-way — already distributed source bytes cannot be recalled, so the decision applies prospectively.
+- **D-94:** Preserve the complete tracked-file source archive and require effective redistributability plus explicit `allowed_use.release` for every included committed fixture output. Add the missing use to the seven records identified below, based on their existing project-authorship attestations and MIT evidence; stop an affected output if review finds its attestation does not cover it. Do not rewrite v0.7.1. — **Reversibility:** one-way — already distributed source bytes cannot be recalled, so the decision applies prospectively.
 - The seven records are `FX-beacon-catch-1`, `FX-beacon-catch-scenario-1`, `FX-boot-stub`, `FX-diag-cpu-1`, `FX-diag-ctrl-psg-1`, `FX-diag-stic-1`, and `FX-ivsc-vectors`. Their current manifest notes describe the listed source, schedule, listing, or text-vector outputs as project-authored; the records carry effective-yes MIT evidence and `author-attested` reviews. No contrary provenance was found in this record review.
 
 ### the agent's Discretion
@@ -28,7 +28,7 @@ Phase 43's authored moving-object objective remains conditional on its post-Phas
 
 ## Summary
 
-Keep the full tracked source archive. Extend the existing `manifests` check to select committed fixture outputs using the same paths the source-release check validates, join each output to its manifest, and require effective redistributability plus explicit `release` permission. The checker already recognizes `release` as an allowed-use value and computes effective rights; the missing rule is the per-output archive-use requirement. Add no gate step, dependency, CI lane, new control id, fault, or golden. [VERIFIED: tools/release.sh:170-171,200-203; tools/check/manifests.cmake:36-41,290-305; .planning/ops/GUARDRAILS-v0.10.md:22,30]
+Keep the complete tracked-file source archive. For each included committed fixture output, extend the existing `manifests` check to join its path to a manifest and require effective redistributability plus explicit `release` permission. This correction applies prospectively to future releases; do not rewrite v0.7.1. The checker already recognizes `release` as an allowed-use value and computes effective rights; the missing rule is the per-output archive-use requirement. Add no gate step, dependency, CI lane, new control id, fault, or golden. [VERIFIED: .planning/phases/42-resolve-fixture-release-use/42-CONTEXT.md:17; tools/release.sh:170-171,200-203; tools/check/manifests.cmake:36-41,290-305; .planning/ops/GUARDRAILS-v0.10.md:22,30]
 
 The path-set distinction needs explicit treatment in the plan: a release archives `HEAD` and compares members to `git ls-files`, while the general gate `FILELIST` includes tracked and untracked non-ignored paths. Use the existing source-archive list semantics for the real selected output set; keep synthetic controls on their generated tree-local file list. Add the seven locked permissions only after confirming each attestation covers every listed output, then run the existing controls, important-gates mirror checks, and cold extracted-source route on the resulting commit. [VERIFIED: tools/release.sh:170-171,200-203; tools/check/release-assets.sh:15-18,213-239; tools/gate.sh:83-96; tools/check/run-controls.sh:152-171; .planning/phases/42-resolve-fixture-release-use/42-CONTEXT.md:16-23]
 
@@ -299,16 +299,14 @@ The checker already uses `string(JSON ... TYPE|GET|LENGTH ...)` to inspect manif
 | A2 | The selected output list can be fed the source-release path set without creating a new gate step, while control trees retain their generated file list. | Summary; path pattern | Incorrect wiring could authorize an untracked path or prevent synthetic control outputs from being selected. |
 | A3 | Existing author attestations cover every output in each of the seven locked records. | Phase-specific findings | If an attestation does not cover a specific output, that output must be stopped from the release path rather than authorized by assumption. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Does each of the seven author attestations explicitly cover every output in its manifest?**
-   - What we know: Phase records describe the listed source, schedule, listing, or text-vector outputs as project-authored and say the records contain MIT evidence and `author-attested` reviews. [VERIFIED: .planning/phases/42-resolve-fixture-release-use/42-CONTEXT.md:16-18]
-   - What's unclear: The record review does not establish output-by-output attestation coverage beyond those descriptions.
-   - Recommendation: The implementation plan must include a local source-evidence review before changing each record; stop only the affected output if coverage is absent. No legal conclusion is needed or authorized by this phase. [VERIFIED: .planning/phases/42-resolve-fixture-release-use/42-CONTEXT.md:16-18]
+   - What we know: Phase records describe the listed source, schedule, listing, or text-vector outputs as project-authored and say the records contain MIT evidence and `author-attested` reviews. This research has not proved output-by-output coverage. [VERIFIED: .planning/phases/42-resolve-fixture-release-use/42-CONTEXT.md:16-18]
+   - Resolution: Task 42-02 assesses the source evidence path by path before editing each record. No `allowed_use.release` permission is added for an unsupported output; any unsupported selected output blocks a complete source release pending resolution. Make no legal conclusion. [VERIFIED: .planning/phases/42-resolve-fixture-release-use/42-02-PLAN.md:67-72,86,110-115]
 2. **How should the existing manifests step expose the actual release path set to `manifests.cmake`?**
-   - What we know: The release script archives `HEAD`, supplies `git ls-files` to its archive-membership helper, while gate `FILELIST` also includes untracked non-ignored paths. [VERIFIED: tools/release.sh:170-171,200-203; tools/gate.sh:83-96]
-   - What's unclear: Current `manifests.sh` receives only the general `FILELIST`; there is no existing dedicated archive-output selection input.
-   - Recommendation: Reuse the existing manifests path and provide a deterministic source-list view consistent with release packaging, without adding a gate step; the control runner should continue using each synthetic tree's own `FILELIST`. Confirm the implementation works from a committed tree because the archive consumes `HEAD`. [VERIFIED: tools/check/steps/manifests.sh:3-8; tools/check/run-controls.sh:152-171; tools/release.sh:170-171]
+   - What we know: The release script archives `HEAD` and supplies `git ls-files` to its archive-membership helper, while gate `FILELIST` also includes untracked non-ignored paths. [VERIFIED: tools/release.sh:170-171,200-203; tools/gate.sh:83-96]
+   - Resolution: Keep a separate tracked `SOURCE_FILELIST` generated from `git ls-files` for real archive-output selection; retain the general `FILELIST` for the existing gate, and keep each synthetic control on its tree-local file list. Run the cold source route after commit so it builds the `HEAD` that contains the changes. [VERIFIED: .planning/phases/42-resolve-fixture-release-use/42-02-PLAN.md:83,86; .planning/phases/42-resolve-fixture-release-use/42-VALIDATION.md:60; tools/check/steps/manifests.sh:3-8; tools/check/run-controls.sh:152-171; tools/release.sh:170-171; tools/release-rehearse.sh:164-189]
 
 ## Environment Availability
 

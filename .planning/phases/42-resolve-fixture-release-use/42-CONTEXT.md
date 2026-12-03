@@ -14,7 +14,7 @@ Make release permission verifiable for every committed fixture output selected b
 ## Implementation Decisions
 
 ### Release archive and rights
-- Carry forward D-94: preserve the complete tracked-file source archive and require effective redistributability plus explicit `allowed_use.release` for every included committed fixture output. Add the missing use to the seven records identified below, based on their existing project-authorship attestations and MIT evidence; stop an affected output if review finds its attestation does not cover it. Do not rewrite v0.7.1. — **Reversibility:** one-way — already distributed source bytes cannot be recalled, so the decision applies prospectively.
+- **D-94:** Preserve the complete tracked-file source archive and require effective redistributability plus explicit `allowed_use.release` for every included committed fixture output. Add the missing use to the seven records identified below, based on their existing project-authorship attestations and MIT evidence; stop an affected output if review finds its attestation does not cover it. Do not rewrite v0.7.1. — **Reversibility:** one-way — already distributed source bytes cannot be recalled, so the decision applies prospectively.
 - The seven records are `FX-beacon-catch-1`, `FX-beacon-catch-scenario-1`, `FX-boot-stub`, `FX-diag-cpu-1`, `FX-diag-ctrl-psg-1`, `FX-diag-stic-1`, and `FX-ivsc-vectors`. Their current manifest notes describe the listed source, schedule, listing, or text-vector outputs as project-authored; the records carry effective-yes MIT evidence and `author-attested` reviews. No contrary provenance was found in this record review.
 
 ### Manifest check and controls

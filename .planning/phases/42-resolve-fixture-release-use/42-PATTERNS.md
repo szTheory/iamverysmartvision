@@ -157,6 +157,8 @@ The `_good/tree` has its own toy `important-gates.ids`, count file, and two requ
 
 Select paths using exact file-list membership, load manifest documents in sorted order, and reuse the established effective-right computation. Effective yes and explicit `release` use are separate facts: the existing `USES` enum accepts `release`, while the current per-record rights rule only enforces effective yes. The new selected set must be explicitly nonempty, every selected path must join to a manifest, and that manifest must pass both facts.
 
+**D-94 (`42-CONTEXT.md`):** preserve the complete tracked-file source archive and require every included committed fixture output to join to an effective-yes manifest with explicit `allowed_use.release`. Apply this prospectively; stop any output whose author-attestation review does not cover it, and do not rewrite v0.7.1.
+
 ### Fail-closed findings and controls
 
 **Sources:** `tools/check/lib.cmake` lines 8-11 and 35-44; `tools/check/run-controls.sh` lines 197-252 and 328-359.  
