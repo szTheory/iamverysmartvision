@@ -5,17 +5,17 @@ milestone_name: Visible Objects, Measurable Playability
 current_phase: 42
 current_phase_name: Resolve Fixture Release Use
 current_plan: 5
-status: executing
-stopped_at: Completed 42-04-PLAN.md
-last_updated: "2026-12-03T22:48:28.784Z"
+status: verifying
+stopped_at: Completed 42-05-PLAN.md; combined verification pending
+last_updated: "2026-12-03T22:53:17.110Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 42 plan 42-04 complete
-state_head: 4591a5331b81029df3fb447b66d1d96fb6d089d7
+last_activity_desc: Phase 42 plans complete; combined verification pending
+state_head: 7de03550a5d72e096951e23163ee991ccdb52526
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -640,6 +640,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 42 P02 | 15m 37s | 2 tasks | 9 files |
 | Phase 42 P03 | 11m 54s | 3 tasks | 10 files |
 | Phase 42 P04 | 4m 04s | 3 tasks | 10 files |
+| Phase 42 P05 | 3m 57s | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -1073,6 +1074,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 42]: Recompute main, good-tree, and stale-overlay registry counts from each tree independently; preserve a one-row stale mismatch.
 - [Phase 42]: Mirror the shared PKG-07 toy row through existing overlays while preserving each declared registry mutation.
 - [Phase 42]: Recompute every toy overlay count from its own registry; keep all existing line-specific findings live.
+- [Phase 42]: Mirror PKG-07 through the existing toy-libretro gate in every assigned uncovered-gate and unknown-ID overlay.
+- [Phase 42]: Append shared rows and independently recompute overlay pins while preserving each existing negative.
 
 ### Pending Todos
 
@@ -1215,8 +1218,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-03T22:48:28.755Z
-Stopped at: Completed 42-04-PLAN.md
+Last session: 2026-12-03T22:53:17.080Z
+Stopped at: Completed 42-05-PLAN.md; combined verification pending
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1379,5 +1382,5 @@ Phase: 42 (Resolve Fixture Release Use) — READY TO EXECUTE
 Current Plan: 5
 Total Plans in Phase: 5
 Progress: [░░░░░░░░░░] 0%
-Status: Ready to execute
-Last activity: 2026-12-03 — Phase 42 plan 42-04 complete
+Status: Phase complete — ready for verification
+Last activity: 2026-12-03 — Phase 42 plans complete; combined verification pending
