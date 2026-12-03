@@ -20,7 +20,8 @@
 # (56 master ticks), the conservative normal stop-unit overshoot bound from the CP-1610 table.
 # Frame cells are (r,c) => x=8c,y=8r; bit 7 is leftmost. Catcher card 9 uses color 4 at
 # (c=4,x=32; set x offset 3 => 35), beacon card 10 uses color 5 at (c=11,x=88; offset 3 => 91),
-# title card B at (r=1,c=4) uses color 3 at (32,8), score card 11 at (r=3,c=15) uses color 6
+# title card B starts at (r=1,c=4) and final H is at (120,8), both color 3; score card 11 at
+# (r=3,c=15) uses color 6
 # at (123,24). Beacon lane y is 48 or 64; frame 2 and frame 3 pixels independently probe its move.
 # Capture starts at frame 1, after the undrawn startup slot 0. Frames 1..7 are seven delivered,
 # displayed slots, each with a specific scene marker pixel; video count=8 includes startup slot 0.
@@ -124,5 +125,5 @@ assert frame 6 displayed == yes
 assert frame 6 pixel 91 48 == 5
 assert frame 7 pixel 91 48 == 5
 assert frame 7 pixel 35 64 == 4
-assert frame 7 pixel 32 8 == 3
+assert frame 7 pixel 120 8 == 3
 assert frame 7 pixel 123 24 == 6

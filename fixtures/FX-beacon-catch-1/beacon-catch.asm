@@ -238,7 +238,7 @@ pattern_loop:
         SDBD
         MVII  #TITLE_WORDS, R4
         MVII  #TITLE_CELL, R5
-        MVII  #11, R2
+        MVII  #12, R2
 title_loop:
         MVI@  R4, R0
         SDBD
