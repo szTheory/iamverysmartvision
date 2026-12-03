@@ -16,8 +16,8 @@
   "outputs": [
     {
       "path": "data/scenarios/beacon-catch-objective.ivss",
-      "sha256": "15d11993e43c877be5d4656551baf0d04f6e52f92c45dcd226165d451a06e625",
-      "size_bytes": 6815
+      "sha256": "1fd9df4ed2990e991f447e2a0347289ed353560e407b80bab9c2ca92c7cf56f1",
+      "size_bytes": 6842
     }
   ],
   "licence": "MIT",
