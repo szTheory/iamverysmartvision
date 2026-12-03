@@ -101,7 +101,7 @@ hygiene-message-home-path 9746bf2069
 # placeholder the block above set. It is NOT tools/check/hygiene-baseline.txt (the rule-strictness
 # baseline, never moved); it is the left side of every later `--since` scan, so the A15 commit itself is
 # the first commit the incremental limb covers, exactly once.
-scanned-through=d519c27bce073d9175da62d42f3fe83e511a6128
+scanned-through=4102627e04bc5a4e4e1406adaaf3aecd7a0d6bde
 # Appended 2026-12-01 (Phase 32 close, D-33's disposition, unchanged): ELEVEN findings, one cause, one
 # shape. The phase's verification report quoted a scratch worktree's absolute path in its forward-obligation
 # list. The `hygiene` gate step refused the file by name at the phase close, the path was removed from the
@@ -153,3 +153,43 @@ hygiene-history-home-path 7026f019dc
 # disposition and choose a rewrite.
 hygiene-history-home-path d940235ccc
 hygiene-history-home-path 36640efd72
+# Appended 2026-12-03 (v0.9.0 close): a full scan of the Phase 41 tree found 34 additional
+# home-path-class findings across 1,281 commits. Source inspection traced the new findings to
+# task-local temporary-directory text in Phase 39–41 records; the current tracked tree has since
+# been corrected and passes the tree scan. These findings contain no user home directory or
+# identifying user information. The disposition follows D-33: accept the recorded path shapes
+# without rewriting history. The full scan's exact commit is the `scanned-through` value above.
+hygiene-history-home-path ef87b7a3c9
+hygiene-history-home-path 84e85393d6
+hygiene-history-home-path 53ce465d68
+hygiene-history-home-path aef0315f18
+hygiene-history-home-path 563f8ab4f2
+hygiene-history-home-path e0b9aea147
+hygiene-history-home-path 6d399a5c9e
+hygiene-history-home-path afe46cc856
+hygiene-history-home-path 912a1edbcb
+hygiene-history-home-path 50ada10ea8
+hygiene-history-home-path 106a106b44
+hygiene-history-home-path add7ed13f8
+hygiene-history-home-path b7c80a19bc
+hygiene-history-home-path f075ff2f1e
+hygiene-history-home-path 7090a72de5
+hygiene-history-home-path edafb0512c
+hygiene-history-home-path 31202be084
+hygiene-history-home-path f75a92ec9a
+hygiene-history-home-path 52e15ed91f
+hygiene-history-home-path 847bc79e4a
+hygiene-history-home-path d9c95f9612
+hygiene-history-home-path f6736b7774
+hygiene-history-home-path 88c47f3a82
+hygiene-history-home-path d9ddd06395
+hygiene-history-home-path 8102423427
+hygiene-history-home-path 2eba2082e9
+hygiene-history-home-path 60ac58b6d5
+hygiene-history-home-path 3ebf027be2
+hygiene-history-home-path 20bc6c8a92
+hygiene-history-home-path 5e442d701b
+hygiene-history-home-path f926c50d65
+hygiene-history-home-path cb2bf49722
+hygiene-history-home-path 4fc0c34b90
+hygiene-history-home-path 64e3dde6e7
