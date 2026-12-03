@@ -2,7 +2,7 @@
 
 **Status:** current, 2026-12-02. Supersedes `GUARDRAILS-v0.8.md` as the current milestone set; its rows carry forward by citation.
 **Scope:** Phases 39–41 and every agent working on v0.9.0.
-**Companion:** `.planning/MILESTONE-CONTEXT.md`; requirements in `.planning/REQUIREMENTS.md`.
+**Companion:** `.planning/milestones/v0.9.0-CONTEXT.md`; requirements in `.planning/REQUIREMENTS.md`.
 
 Do not re-ask an owner question already answered by `.planning/AUTONOMY.md`, this file, or `.planning/ops/INDEX.md`. Recompute every figure from its source file. Milestone-choice decisions are delegated under the owner authorization in AUTONOMY §1.
 

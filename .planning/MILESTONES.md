@@ -1,21 +1,21 @@
 # Milestones
 
-## v0.9.0 The Playability Feedback Loop (Phase work complete; close pending)
+## v0.9.0 The Playability Feedback Loop (Shipped: 2026-12-03)
 
-**Phases completed:** 3 of 3 (39–41). **Requirements:** 3 of 4 complete;
-EV-12 remains Active. **Release:** software v0.7.1 published as a prerelease
-from verified main commit 3a5b9d5.
+**Phases completed:** 3 phases, 4 plans, 7 tasks
 
-Phase 39 records a bounded black-frame non-reproduction. Phase 40 verifies the
-original Beacon Catch objective across logical input, guest state, raw video,
-PSG and raw audio. Phase 41 records the MAME-specific local no-go; jzIntv was
-not evaluated and no independent comparison ran. The audit is gaps_found
-because the preserved local GSD update in .planning/state.json prevents the
-required clean-state close. The milestone remains active and is not archived.
+**Key accomplishments:**
+- Four bounded captures matched across guest progress, raw slots, and copied adapter callbacks; the authored path did not reproduce a black-frame mismatch.
+- Beacon Catch now builds from authored CP-1610 source and proves one timed catch, visible score, and a bounded PSG tone through the headless runner.
+- The existing runner-process case now accepts the canonical Beacon Catch run and rejects each planned false-positive stand-in in dev and release.
+- The MAME feasibility check produced a candidate-specific no-go; jzIntv was not evaluated and no independent comparison ran.
+- The close reconciles all four requirements, the published release, repository records and the dormant seed carried into the next milestone.
 
-Records: [audit](v0.9.0-MILESTONE-AUDIT.md),
-[integration](v0.9.0-INTEGRATION.md),
-[close status](v0.9.0-CLOSE-STATUS.md).
+**Release decision:** PUBLISHED v0.7.1 (prerelease), from verified artifact commit `3a5b9d5d`.
+
+**Known verification overrides:** 1 newly acknowledged, 0 carried forward from a prior close (see STATE.md Deferred Items). No phase verification was overridden.
+
+Records: [roadmap](milestones/v0.9.0-ROADMAP.md), [requirements](milestones/v0.9.0-REQUIREMENTS.md), [audit](milestones/v0.9.0-MILESTONE-AUDIT.md), [integration](milestones/v0.9.0-INTEGRATION.md), [close](milestones/v0.9.0-MILESTONE-CLOSE.md), [context](milestones/v0.9.0-CONTEXT.md), and [discussion](milestones/v0.9.0-DISCUSSION-LOG.md).
 
 ---
 
