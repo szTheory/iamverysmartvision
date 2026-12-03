@@ -355,24 +355,15 @@ No external packages, emulator binaries, firmware, graphics ROM or commercial im
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| — | No unverified factual assumption is used. Exact gameplay values remain marked `[UNK]` below and must be derived/frozen before first execution. | — | — |
+| — | No unverified factual assumption is used. Exact gameplay values are implementation choices, derived from cited sources and frozen in the canonical IVSS before its first fixture run. | — | — |
 
-## Open Questions
+## Resolutions and Deferred Topics
 
-1. **What exact state layout, schedule and checkpoints make one catch unambiguous?**
-   - What we know: Beacon Catch, one catch, two lanes, guest-owned state, a moving beacon, PSG blip and all observation classes are locked.
-   - What's unclear: Exact assembly, memory words, input bytes/ticks, positions, pixel probes, PSG records, sample ticks and tick/wall bounds.
-   - Recommendation: Hand-derive the state transition and expected predicates in a short project-owned derivation note before writing the assembly; freeze the IVSS and all stand-in mutations before the first run. [UNK] [REC]
+1. **Exact state layout, schedule and checkpoints — resolved as an implementation task.** The owner-approved CONTEXT places assembly layout, memory words, input values, coordinates, checkpoints, audio sample positions and run bounds in implementation discretion, with the condition that expected predicates are frozen before the first fixture run. Plan 40-01-01 derives these values from the cited runner/profile/fixture sources, records the state table and frame/tick/register/pixel arithmetic plus stand-in edits in the canonical IVSS, and freezes that file before invoking the fixture. This keeps the values evidence-derived without making a new product choice; no expected value may be copied from a run. The separate short-derivation-file recommendation is superseded by that plan.
 
-2. **How should a directly authored scenario's “recipe” be represented?**
-   - What we know: A separate scenario manifest is locked. The fixture-manifest schema says `recipe` may be null for material that is not built (`docs/fixture-manifest.md:23`), while the currently registered build recipe tools are only `ivs_asm` and `ivs_pack` (`tools/check/manifests.cmake:42-45`).
-   - What's unclear: Whether the frozen phrase “separate manifests with explicit recipes” means scenario authoring provenance in its manifest or requires a generated scenario artifact.
-   - Recommendation: Treat the `.ivss` as directly authored, give it its own rights manifest, and do not add a generator or checker tool solely to synthesize it. If a non-null executable recipe is a hard interpretation, surface that conflict to the parent before expanding scope. [OBS] [UNK] [REC]
+2. **Directly authored scenario recipe — resolved by CONTEXT.** The scenario manifest records `recipe: null` and the output digest because the IVSS is not built. It also records authorship, rights and allowed uses. Do not create a synthetic generator or checker; see `40-CONTEXT.md` and `40-DISCUSSION-LOG.md`.
 
-3. **Can MAME run the fixture in a repeatable, rights-clean way?**
-   - What we know: Phase 41 may try it first under D-92, and only with pinned environment/input/observations; no Phase 40 result establishes that it works.
-   - What's unclear: Booting the project-authored fixture without restricted firmware and aligning the scheduled input.
-   - Recommendation: Leave it [UNK] for Phase 40; Phase 41 records a bounded feasibility result or a precise no-go. [OBS] [UNK] [REC]
+3. **MAME feasibility — deferred to Phase 41, not needed to plan Phase 40.** Phase 41 will try MAME first only under the milestone's pinned, rights-clean setup and record a bounded feasibility result or precise no-go. Phase 40 makes no comparison claim.
 
 ## Sources
 
