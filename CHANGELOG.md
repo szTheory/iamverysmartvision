@@ -7,28 +7,13 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
-## [0.7.0]
+## [0.7.1]
 
-Prerelease of the core and its static package for
-`intv-2609-ntsc-family-p1`. This release carries The Real Executive
-milestone.
-
-### Core and tools
-
-- CPU reads of loaded graphics ROM now succeed with the display
-  latch clear, including after the graphics-memory window closes.
-- The corrected profile has a new IVSN parameter digest. A saved
-  state from the earlier profile is refused with a parameter
-  mismatch. Create new saves with the corrected build.
-- The owner guide now shows the existing build-only flat cartridge
-  wrapper. It takes one explicitly addressed segment and a chosen
-  byte order.
+Prerelease source update for `intv-2609-ntsc-family-p1`. The source archive carries the project-authored fixture and validation updates from v0.9.0. The installed API and 11-member inventory are unchanged; no compatibility claim or evidence tier is added.
 
 ### Rights
 
-Build the emulator from the source archive. Supply any system images
-and cartridge files through the local operator routes. The release
-includes project-authored material and the existing claim table.
+No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or binary is included or required. The project-authored fixture follows its redistributable manifest.
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -65,6 +50,29 @@ includes project-authored material and the existing claim table.
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.7.0]
+
+Prerelease of the core and its static package for
+`intv-2609-ntsc-family-p1`. This release carries The Real Executive
+milestone.
+
+### Core and tools
+
+- CPU reads of loaded graphics ROM now succeed with the display
+  latch clear, including after the graphics-memory window closes.
+- The corrected profile has a new IVSN parameter digest. A saved
+  state from the earlier profile is refused with a parameter
+  mismatch. Create new saves with the corrected build.
+- The owner guide now shows the existing build-only flat cartridge
+  wrapper. It takes one explicitly addressed segment and a chosen
+  byte order.
+
+### Rights
+
+Build the emulator from the source archive. Supply any system images
+and cartridge files through the local operator routes. The release
+includes project-authored material and the existing claim table.
 
 ## [0.6.0]
 
