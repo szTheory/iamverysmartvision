@@ -25,6 +25,16 @@ function(manifest_in_filelist out path)
   endif()
 endfunction()
 
+# Clear the id registry before loading a narrower manifest set. The general manifest check runs
+# first against FILELIST; source-archive rights then reload only the tracked paths so an untracked
+# derived_from record cannot make a committed output redistributable.
+function(manifest_registry_clear)
+  set_property(GLOBAL PROPERTY MANIFEST_REG_IDS "")
+  set_property(GLOBAL PROPERTY MANIFEST_REG_LOCAL "")
+  set_property(GLOBAL PROPERTY MANIFEST_REG_DEPS "")
+  set_property(GLOBAL PROPERTY MANIFEST_N 0)
+endfunction()
+
 # Paths in an array of objects: doc, then the array key path, e.g. outputs or recipe sources.
 function(manifest_array_paths out doc)
   set(res "")
