@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-02)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.9.0 “The Playability Feedback Loop”, beginning with Phase 39.
+**Current focus:** Phase 41 — Compare and Close the Loop.
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.9.md`.
 **Claim ledger:** `claims=29 provisional=28`. D-85 remained optional and this milestone added no claim.
 
@@ -1060,7 +1060,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 40]: Keep generated images under the preset build tree and judge guest state, scheduled input, raw video, PSG writes, and raw audio through separate predicates.
 - [Phase 40]: Keep the objective in the existing runner-process path and preserve its 60-second process watchdog.
 - [Phase 40]: Add two unique preset-neutral pack IDs for the build-only Beacon Catch image; each runs once in dev and once in release.
-- [Phase 40]: Keep PLAY-02 Active and Phase 40 In Progress until the execute-phase verifier and required post-phase gates pass.
+- [Phase 40]: CR-01 fixed the amplitude-only DC false positive with a channel-C waveform transition assertion and tone-disabled same-judge control.
+- [Phase 40]: PLAY-02 passed verification and is complete; no compatibility claim or hardware qualification was added.
 
 ### Pending Todos
 
@@ -1203,7 +1204,7 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-03T02:46:32.055Z
+Last session: 2026-12-03T04:07:55Z
 Stopped at: Phase 40 complete, ready to plan Phase 41
 Resume file: None
 
@@ -1357,7 +1358,7 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 
 Phase: 41 — Compare and Close the Loop
 Current Plan: Not started
-Total Plans in Phase: 2
+Total Plans in Phase: 0
 Status: Ready to plan
 Last activity: 2026-12-02 — Phase 40 complete, transitioned to Phase 41
 

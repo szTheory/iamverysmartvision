@@ -212,10 +212,18 @@ Phase 12 dropped at a written entry gate.
 - Every claim stays `provisional` except `CL-0002` (source-expectation, tier 1
   primary doc); D10 and D11 remain unperformed.
 
+**v0.9.0 through Phase 40:** PLAY-01 and PLAY-02 are complete on their bounded
+software terms. Phase 39 records the bounded black-frame non-reproduction and
+raw/host boundary; Phase 40 verifies the project-authored Beacon Catch objective
+through separate input, guest-state, raw-video, PSG and raw-audio observations,
+including a tone-transition negative control. These results add no compatibility
+claim or hardware qualification; see the phase verification reports.
+
 ### Active
 
-The current active requirements are `PLAY-01`, `PLAY-02`, `ORACLE-02` and
-`EV-12` in `.planning/REQUIREMENTS.md` for v0.9.0. The legacy checklists below
+The remaining active requirements are `ORACLE-02` and `EV-12` in
+`.planning/REQUIREMENTS.md` for v0.9.0; Phases 39 and 40 validated PLAY-01 and
+PLAY-02. The legacy checklists below
 are retained as historical opening snapshots; final milestone status is in the
 corresponding archive under `.planning/milestones/`.
 
@@ -579,4 +587,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-02 at the v0.9.0 milestone opening.*
+*Last updated: 2026-12-02 after Phase 40.*
