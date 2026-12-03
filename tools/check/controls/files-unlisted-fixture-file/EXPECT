@@ -1,1 +1,2 @@
 FAIL files-unlisted-fixture-file: fixtures/FX-good/extra.txt
+FAIL files-fixture-path-invalid: fixtures/vendor+copy/payload.txt

@@ -108,7 +108,11 @@ function(check_release_selection)
   # Any archived file in a fixture directory is an output unless its own tracked manifest lists it
   # solely as a notice or recipe source. An output declaration wins over either support role.
   foreach(p IN LISTS source_paths)
+    if(NOT p MATCHES "^fixtures/")
+      continue()
+    endif()
     if(NOT p MATCHES "^fixtures/([A-Za-z0-9._-]+)/(.+)$")
+      gate_fail(manifest-release-fixture-path-invalid "${p}")
       continue()
     endif()
     set(fixture_id "${CMAKE_MATCH_1}")
