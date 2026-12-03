@@ -103,10 +103,10 @@ of that archive.
    (511 to 512) and stays at 173 gate names. The existing fixture trees
    report their own recomputed counts and preserve their expected refusals.
 
-**Plans**: 2/5 plans executed
+**Plans**: 3/5 plans executed
 - [x] 42-01-PLAN.md
 - [x] 42-02-PLAN.md
-- [ ] 42-03-PLAN.md
+- [x] 42-03-PLAN.md
 - [ ] 42-04-PLAN.md
 - [ ] 42-05-PLAN.md
 
@@ -179,7 +179,7 @@ normal close and release decision after its retained phases are verified.
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 42. Resolve Fixture Release Use | 2/5 | In Progress | — |
+| 42. Resolve Fixture Release Use | 3/5 | In Progress | — |
 | 43. Make a Moving Object Measurable | 0/TBD | Conditional, entry probe pending | — |
 
 <details>

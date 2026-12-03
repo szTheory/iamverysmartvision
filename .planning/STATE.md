@@ -4,18 +4,18 @@ milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
 current_phase: 42
 current_phase_name: Resolve Fixture Release Use
-current_plan: 3
+current_plan: 4
 status: executing
-stopped_at: Completed 42-02-PLAN.md
-last_updated: "2026-12-03T22:30:33.476Z"
+stopped_at: Completed 42-03-PLAN.md
+last_updated: "2026-12-03T22:43:30.424Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 42 plan 42-02 complete
-state_head: f2d369f591789420b76d0887cf99aa058f0abe65
+last_activity_desc: Phase 42 plan 42-03 complete
+state_head: b4f95fa30f165eb13db06d4b1848fd1f85ed7eee
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -638,6 +638,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 40 P02 | 46m | 2 tasks | 15 files |
 | Phase 42 P01 | 21m | 3 tasks | 13 files |
 | Phase 42 P02 | 15m 37s | 2 tasks | 9 files |
+| Phase 42 P03 | 11m 54s | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -1067,6 +1068,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 40]: PLAY-02 passed verification and is complete; no compatibility claim or hardware qualification was added.
 - [Phase 42]: Authorize source archive use only after exact per-output authorship scope review against manifests and historical records.
 - [Phase 42]: Apply release use prospectively; preserve published v0.7.1 artifacts.
+- [Phase 42]: Register PKG-07 through the existing release-posture gate and manifests-unknown-committed mechanism.
+- [Phase 42]: Recompute main, good-tree, and stale-overlay registry counts from each tree independently; preserve a one-row stale mismatch.
 
 ### Pending Todos
 
@@ -1209,8 +1212,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-03T22:30:33.447Z
-Stopped at: Completed 42-02-PLAN.md
+Last session: 2026-12-03T22:43:30.394Z
+Stopped at: Completed 42-03-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1370,8 +1373,8 @@ changing the seed's status.
 ## Current Position
 
 Phase: 42 (Resolve Fixture Release Use) — READY TO EXECUTE
-Current Plan: 3
+Current Plan: 4
 Total Plans in Phase: 5
 Progress: [░░░░░░░░░░] 0%
 Status: Ready to execute
-Last activity: 2026-12-03 — Phase 42 plan 42-02 complete
+Last activity: 2026-12-03 — Phase 42 plan 42-03 complete
