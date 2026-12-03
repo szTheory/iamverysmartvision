@@ -1,21 +1,19 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.9.0
-milestone_name: The Playability Feedback Loop
-status: Awaiting next milestone
-stopped_at: Phase 41 complete — all phases complete
-last_updated: "2026-12-03T17:02:40.763Z"
+milestone: v0.10.0
+milestone_name: Visible Objects, Measurable Playability
+status: planning
+stopped_at: v0.10.0 roadmap defined. Phase 43 entry probe pending.
+last_updated: "2026-12-03T19:57:22.610Z"
 last_activity: 2026-12-03
-last_activity_desc: Milestone v0.9.0 completed and archived
-state_head: 617340e3ca198aa187914d18e60bb56cdedf3dee
+state_head: 00cc6dc2594fd9c8eef1fb06a28a78bad6cbaac9
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 4
-  completed_plans: 4
-  percent: 100
-current_phase: 41
-current_plan: Not started
+  total_phases: 2
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+last_activity_desc: Defined the v0.10.0 roadmap and requirement mappings
 ---
 
 # Project State
@@ -25,9 +23,9 @@ current_plan: Not started
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** No active milestone. The v0.9.0 close is archived; the next opening follows the milestone ritual.
-**Milestone scope:** `.planning/milestones/v0.9.0-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.9.md`.
-**Claim ledger:** `claims=29 provisional=28`. D-85 remained optional and this milestone added no claim.
+**Current focus:** Phase 42 is next. After it, run the Phase 43 entry probe before planning Phase 43. Phase 42 is required before another release.
+**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.10.md`.
+**Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
 
 ## Pre-start State Snapshot
 
@@ -1205,7 +1203,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-12-03T04:07:55Z
-Stopped at: Phase 41 complete — all phases complete
+Stopped at: v0.10.0 roadmap defined. Phase 43 entry probe pending.
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1364,7 +1362,7 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: Milestone v0.9.0 complete
+Phase: Not started
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-03 — Milestone v0.9.0 completed and archived
+Status: Planning
+Last activity: 2026-12-03

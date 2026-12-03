@@ -2634,3 +2634,10 @@ The five-row window now has medians `cpu_s=570`, `build_s=43`, `gate_s=195`, and
 - Main push [run 47170401360](https://github.com/szTheory/iamverysmartvision/actions/runs/47170401360) completed in 178 seconds. The gate measured 161 seconds; leading grouped steps were c-faults 67s, c-tests 67s, c-build 37s and controls 31s.
 
 Both totals are below the 300-second review trigger. The five-row window is runs `47140427867`, `47147666942`, `47148736949`, `47169587927`, and `47170401360`; recomputed medians remain `cpu_s=570`, `build_s=43`, `gate_s=195`, and `total_s=213`. The Ubuntu gate initially exposed a race in runner-process probes that shared fixed output paths when development and release tests ran concurrently. PR #66 gives those probes unique paths; the full Ubuntu gate then passed. This is a test-harness correctness fix, not a reason to change hosted scheduling. No distinct recurring CI failure or useful cost reduction was identified. The records PR's own run and main push follow the existing self-recording convention at the next boundary.
+
+### The next-milestone opening records PR and main push (appended 2026-12-03)
+
+- Records PR #67 gate [run 47176458578](https://github.com/szTheory/iamverysmartvision/actions/runs/47176458578) completed in 201 seconds. The gate measured 185 seconds; leading grouped steps were c-faults 79s, c-tests 79s, c-build 41s and controls 33s.
+- Main push [run 47177156395](https://github.com/szTheory/iamverysmartvision/actions/runs/47177156395) completed in 182 seconds. The gate measured 164 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 37s and controls 34s.
+
+Both totals are below the 300-second review trigger. The five-row window is runs `47148736949`, `47169587927`, `47170401360`, `47176458578`, and `47177156395`; recomputed medians are `cpu_s=469`, `build_s=37`, `gate_s=167`, `test_s=131`, and `total_s=186`. No distinct recurring CI failure or useful cost reduction was identified, so the gate and hosted scheduling remain unchanged.

@@ -21,16 +21,19 @@ unqualified "it runs Intellivision games" label.
 
 Milestone v0.9.0, **The Playability Feedback Loop**, is closed and archived.
 Software v0.7.1 is published as a prerelease from the verified artifact commit
-`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`. The milestone adds no compatibility
+`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`. The milestone added no compatibility
 claim or hardware qualification. D10 physical measurement and D11 owner-local
 real EXEC/GROM runs remain hard stops.
 
-## Next Milestone Goals
+## Current Milestone: v0.10.0 Visible Objects, Measurable Playability
 
-No next milestone has been selected or started. The dormant seed
-`SEED-261202-0ih` is acknowledged as an input to the next opening. Re-triage the
-rolling roadmap and complete the upstream scoping pass before phase planning,
-following `.planning/ops/MILESTONE-RITUAL.md`.
+**Goal:** align fixture release permissions with the complete tracked-file
+source archive before another release, then add an authored moving-object
+objective only if an entry probe proves a distinct cross-layer failure class.
+The carry-forward playability seed is `.planning/seeds/SEED-261202-0ih-playability-feedback-loop.md`.
+The frozen scope is `.planning/MILESTONE-CONTEXT.md` and
+`.planning/ops/GUARDRAILS-v0.10.md`; D10 and D11 remain unperformed and outside
+the milestone.
 
 ## Shipped: v0.7.0 Playable through Frontends (closed 2026-12-01)
 
@@ -495,6 +498,9 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-90 | **The required sequence is Phase 39 isolate, Phase 40 objective fixture, Phase 41 compare and close.** All phases are required; an infeasible comparator is a named outcome and does not permit skipping reconciliation. | Evidence before planning proves a phase unnecessary or unable to produce its stated evidence; amend the frozen scope before affected work. |
 | D-91 | **IVSS is the sole committed logical-input schedule; IVSL remains operator-produced.** No duplicate schedule or committed `.ivsl` is added. Delegated selection under owner authorization 2026-11-09. | IVSS cannot express a needed event and no build-only translator preserves its meaning; an amendment must replace the IVSL rule explicitly and include a must-fail control. |
 | D-92 | **MAME is the first independent-emulator feasibility candidate; comparison remains local and exploratory.** Pin version, model, firmware role, cartridge mapping, input timing, observation points and tolerances before use. If no rights-clean repeatable setup exists, record the failed boundary without a gate or claim. | A bounded probe shows another candidate is more independent/reproducible, or the MAME path requires restricted firmware or unstable host behavior; revise candidate choice before Phase 41 planning. |
+| D-93 | **Select v0.10.0 “Visible Objects, Measurable Playability.”** The milestone first reconciles fixture source-release permission and then retains a project-authored dynamic MOB/collision objective only if the entry probe proves a distinct cross-layer failure class. The owner selected the dormant playability seed to carry forward at the v0.9.0 close. Delegated under owner authorization 2026-11-09. | A rights review contradicts the existing project-authorship attestations, or the entry probe shows the proposed objective is redundant; revise the affected scope before planning it. |
+| D-94 | **Keep the complete tracked-file source archive and require explicit fixture release permission before the next release.** Correct the seven author-attested MIT fixture manifests that omit `release`, and make the existing manifest check refuse an included committed fixture output without effective redistributability and `allowed_use.release`. This records a project-contract mismatch, not an established legal violation; it does not rewrite v0.7.1. Delegated under owner authorization 2026-11-09. | Evidence that a tracked fixture is third-party, intentionally withheld, or not covered by its author attestation changes the rights posture; stop that material's release and revisit the archive policy before publication. |
+| D-95 | **Phase 43 is droppable before phase planning.** Keep the moving-object phase only when a bounded project-authored probe demonstrates that a collision-to-guest-progress failure passes existing low-level MOB/collision and Beacon Catch checks but fails the proposed same-judge objective while input and visible motion remain live. | If this differential does not reproduce, omit Phase 43 and its requirement; do not add a redundant fixture or machinery. |
 
 D4, D6 and D12 were decided by the fan-out protocol on 2026-11-11; D7 on 2026-11-12 (Phase 5), D8 on 2026-11-12 (Phase 6) (Delegated decision, owner authorization 2026-11-09).
 
