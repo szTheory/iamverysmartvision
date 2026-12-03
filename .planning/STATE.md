@@ -4,18 +4,18 @@ milestone: v0.9.0
 milestone_name: The Playability Feedback Loop
 current_phase: 40
 current_phase_name: Play One Objective
-current_plan: Not started
+current_plan: 2
 status: executing
-stopped_at: Phase 40 context gathered
-last_updated: "2026-12-03T00:46:42.014Z"
+stopped_at: Completed 40-01-PLAN.md
+last_updated: "2026-12-03T01:38:58.443Z"
 last_activity: 2026-12-02
 last_activity_desc: Phase 39 complete, transitioned to Phase 40
-state_head: d9ddd063956aef52130ebe9f460f1f78fcc102cd
+state_head: 847bc79e4a1bd24aeebb3384c693c3f7f3d635d3
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 33
 ---
 
@@ -632,6 +632,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 31 P02 | 74 min | 3 tasks | 4 files |
 | Phase 31 P03 | 2h 41m | 3 tasks | 33 files |
 | Phase 39 P01 | 42min | 3 tasks | 4 files |
+| Phase 40 P01 | 19m | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -1053,6 +1054,8 @@ recommendations / GSD defaults / open questions are kept separate).
   what replaces it here.
 - [Phase 31]: 31-02: the four libretro pin cases and their three judge stand-ins ride the existing runner-process suite as seven new ids (173 to 180) and print each exit token as a '# --' TAP comment, which tests-inventory skips by its first rule; the shape stand-in's limb 1 declares TWO tokens (libretro-abi-shape-stale and -file) because one swapped pair is judged by two limbs of one checker; the release preset's module imports __chkstk_darwin, so the union allowlist gained that row (Rule 2, allowed=12 to 13); measured 2.61 hosted cpu-s against the plan's 0.55
 - [Phase 39]: The first authored 13-frame Lamp Tone path did not reproduce a guest/raw/callback mismatch after calibrating frame 0 as undisplayed startup; keep product code unchanged and require a same-occurrence callback plus frontend presentation result to investigate downstream black frames.
+- [Phase 40]: Keep the authored program and IVSS schedule in separate manifest records; the directly authored schedule has recipe: null.
+- [Phase 40]: Keep generated images under the preset build tree and judge guest state, scheduled input, raw video, PSG writes, and raw audio through separate predicates.
 
 ### Pending Todos
 
@@ -1195,9 +1198,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-02T23:27:06.070Z
-Stopped at: Phase 40 context gathered
-Resume file: .planning/phases/40-play-one-objective/40-CONTEXT.md
+Last session: 2026-12-03T01:38:58.406Z
+Stopped at: Completed 40-01-PLAN.md
+Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1348,7 +1351,7 @@ next milestone's roadmap re-triage for `TOOL-14` (`D-76`); a source-acquisition 
 ## Current Position
 
 Phase: 40 (Play One Objective) — READY TO EXECUTE
-Current Plan: Not started
+Current Plan: 2
 Total Plans in Phase: 2
 Status: Ready to execute
 Last activity: 2026-12-02 — Phase 39 complete, transitioned to Phase 40
