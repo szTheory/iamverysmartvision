@@ -25,27 +25,40 @@
 # at (123,24). Beacon lane y is 48 or 64; frame 2 and frame 3 pixels independently probe its move.
 # Capture starts at frame 1, after the undrawn startup slot 0. Frames 1..7 are seven delivered,
 # displayed slots, each with a specific scene marker pixel; video count=8 includes startup slot 0.
-# PSG init records 0..5 are mixer 003C, coarse A/B=0, amplitude A/B/C=0. Score writes record 6
-# addr 13 value 000F source cpu-write; tone expiration writes record 7 addr 13 value 0000.
-# Ticks 200000, 320000 and 480000 are multiples of the profile's 16-tick sample period. The
-# first is before any tone. Static cycle addition puts the frame-4 score write before cycle 410
-# (<=240584 ticks) and the frame-7 shutoff before cycle 149 (<=418748 ticks); sample 320000 is
-# at least 79,416 ticks after onset and 98,152 before shutoff, while 480000 is at least 61,252
-# ticks after shutoff. These bounds use the program's listed CP-1610 cycles, not a runner report.
+# PSG init records 0..7 are mixer 0038, coarse A/B=0, fine C=0010, coarse C=0, amplitude A/B/C=0.
+# This active-low mixer enables tone C (bit 2 clear) and leaves noise C disabled (bit 5 set).
+# The 88-word GRAM copy loop is 2,814 CP-1610 cycles = 11,256 ticks at 4 ticks/cycle, so the first
+# PSG-write catch-up includes the tick-16 step while every tone register is still reset-zero. That
+# step loads period-zero 4096 and decrements it. The copy loop plus fixed init through the fine C write
+# is at most 3,138 cycles (12,552 ticks), well before step 4096/tick 65,536. Fine C period 16 and
+# coarse C 0 are installed before then; the loaded counter keeps its old period until the next reload.
+# Its first edge is step 4096; step 4097 reloads 16 and the next edge is step 4112, then every 16 steps.
+# At tick 320000 (step 20000), 1 + floor((20000 - 4096) / 16) = 995 edges make C high; at tick
+# 320256 (step 20016), the 996th edge makes C low. Both samples are inside the three-frame amplitude
+# window. The 320256 assertion is placed after the settled checks to keep existing assertion IDs stable;
+# it still reads the sample at that absolute tick. Score writes record 8 addr 13 value 000F source
+# cpu-write; tone expiration writes record 9 addr 13 value 0000.
+# All sample ticks are multiples of the profile's 16-tick sample period. Static cycle addition puts
+# the frame-4 score write before cycle 410 (<=240584 ticks) and the frame-7 shutoff before cycle 149
+# (<=418748 ticks); both tone samples are after onset and before shutoff. These bounds use the
+# program's listed CP-1610 cycles, not a runner report.
 # Frozen 40-02 stand-ins (all scratch-only, same runner/judge): missing `input.events` =>
 # report finding `input-events-missing`; `input.consumed=3` vs events=4 => `input-consumed-mismatch`.
-# `set_lane1` `MVII #1,R2` -> `CLRR R2` freezes input response; only assert 11 fails.
-# `progress_step` `INCR R0` -> `TSTR R0` freezes progress; only assertion 9 fails at first checkpoint.
-# `beacon_to_bottom` `MVII #1,R2` -> `CLRR R2` freezes motion; catch-step failures are 24,25,
-# 27,28,29,30,32 (beacon lane/coordinate, score, PSG count/record/sample, frame-3 marker).
-# Title IVSS variant changes only assert 55 color 3->0 (only 55 fails; score assert 56 passes).
-# Score-marker variant changes only assert 56 color 6->0 (only 56 fails; title assert 55 passes).
+# `set_lane1` `MVII #1,R2` -> `CLRR R2` freezes input response; only assert 14 fails.
+# `progress_step` `INCR R0` -> `TSTR R0` freezes progress; only assertion 12 fails at first checkpoint.
+# `beacon_to_bottom` `MVII #1,R2` -> `CLRR R2` freezes motion; catch-step failures are 27,28,
+# 30,31,32,33,35 (beacon lane/coordinate, score, PSG count/record, first tone sample, frame-3 marker).
+# Title IVSS variant changes only assert 58 color 3->0 (only 58 fails; score assert 59 passes).
+# Score-marker variant changes only assert 59 color 6->0 (only 59 fails; title assert 58 passes).
 # Strobe variant checks V_PROGRESS==5 before `display_strobe` and skips only that write; frame 6
-# failures are exactly 51 (displayed) and 52 (beacon marker); video count 9 still passes.
+# failures are exactly 54 (displayed) and 55 (beacon marker); video count 9 still passes.
 # Mistimed-input variant changes the 160000 event from 0x0 to KEY_3+KEY_9 and leaves the
-# 220000 event KEY_9, holding the early action through S4; catch-step failures are 27,28,29,30.
-# Removing the score PSG_AMP_C store fails 28,29,30 at catch (count, record, raw level).
-# Silent-tone variant changes `score_tone_on` `MVII #15,R2` -> `CLRR R2`; only 29 and 30 fail.
+# 220000 event KEY_9, holding the early action through S4; catch-step failures are 30,31,32,33.
+# Removing the score PSG_AMP_C store fails 31,32,33 at catch (count, record, first tone sample).
+# Silent-tone variant changes `score_tone_on` `MVII #15,R2` -> `CLRR R2`; only 32 and 33 fail.
+# Tone-disabled source changes only mixer 0038->003C. Its scratch IVSS updates that one psglog
+# expectation; the amplitude pulse stays intact, the sample at 320000 and all settled checks pass, and
+# constant-high C fails only the final transition assert 60.
 # Audio report stand-in `output.audio.samples=0` => `audio-samples-not-positive`; all stand-ins
 # preserve the canonical events/expectations except the one named edit.
 ivss 1
@@ -70,7 +83,10 @@ assert mem 02F4 == 0000
 assert mem 02F5 == 0000
 assert mem 02F9 == 0000
 assert mem 02FA == 0000
-assert psglog count == 6
+assert psglog count == 8
+assert psglog 0 addr=8 value=0038 source=cpu-write
+assert psglog 3 addr=2 value=0010 source=cpu-write
+assert psglog 4 addr=6 value=0000 source=cpu-write
 # post-move, S2 state; frame 2 is still in flight at this stop.
 run-to 150000 ticks
 assert mem 02F1 == 0002
@@ -96,8 +112,8 @@ assert mem 02F5 == 0001
 assert mem 02F7 == 0040
 assert mem 02F9 == 0001
 assert mem 02FA == 0001
-assert psglog count == 7
-assert psglog 6 addr=13 value=000F source=cpu-write
+assert psglog count == 9
+assert psglog 8 addr=13 value=000F source=cpu-write
 assert audio at 320000 A=0 B=0 C=15
 assert frame 3 displayed == yes
 assert frame 3 pixel 91 64 == 5
@@ -112,8 +128,8 @@ assert mem 02F7 == 0030
 assert mem 02F9 == 0001
 assert mem 02FA == 0001
 assert mem 02FB == 0000
-assert psglog count == 8
-assert psglog 7 addr=13 value=0000 source=cpu-write
+assert psglog count == 10
+assert psglog 9 addr=13 value=0000 source=cpu-write
 assert audio emitted != 0
 assert audio at 480000 A=0 B=0 C=0
 assert video count == 8
@@ -127,3 +143,4 @@ assert frame 7 pixel 91 48 == 5
 assert frame 7 pixel 35 64 == 4
 assert frame 7 pixel 120 8 == 3
 assert frame 7 pixel 123 24 == 6
+assert audio at 320256 A=0 B=0 C=0

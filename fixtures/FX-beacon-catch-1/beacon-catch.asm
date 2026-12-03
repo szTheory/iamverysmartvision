@@ -16,8 +16,10 @@ PORT0       EQU   $01FE
 STROBE      EQU   $0020
 MODESEL     EQU   $0021
 PSG_MIX     EQU   $01F8
+PSG_FINE_C  EQU   $01F2
 PSG_COARSE_A EQU  $01F4
 PSG_COARSE_B EQU  $01F5
+PSG_COARSE_C EQU  $01F6
 PSG_AMP_A   EQU   $01FB
 PSG_AMP_B   EQU   $01FC
 PSG_AMP_C   EQU   $01FD
@@ -226,11 +228,15 @@ pattern_loop:
         MVO   R0, V_PORT
         MVO   R0, V_PREV
 
-        MVII  #$003C, R0
+        MVII  #$0038, R0
         MVO   R0, PSG_MIX
         CLRR  R0
         MVO   R0, PSG_COARSE_A
         MVO   R0, PSG_COARSE_B
+        MVII  #$0010, R0        ; fine C period 16: a 256-tick half-period on this profile
+        MVO   R0, PSG_FINE_C
+        CLRR  R0
+        MVO   R0, PSG_COARSE_C
         MVO   R0, PSG_AMP_A
         MVO   R0, PSG_AMP_B
         MVO   R0, PSG_AMP_C

@@ -908,6 +908,8 @@ beacon_make_source_variant() {
       beacon_edit_exact_line "$_bm_dir/beacon-catch.asm" '        MVO   R2, PSG_AMP_C' '        B     input_saved' || { beacon_issue beacon-variant-edit "$_bm_name: score PSG write selector was not unique or did not change"; return 1; } ;;
     audio-silent)
       beacon_edit_after_label "$_bm_dir/beacon-catch.asm" 'score_tone_on:' '        MVII  #15, R2' '        CLRR  R2' || { beacon_issue beacon-variant-edit "$_bm_name: score_tone_on selector was not unique or did not change"; return 1; } ;;
+    tone-disabled)
+      beacon_edit_exact_line "$_bm_dir/beacon-catch.asm" '        MVII  #$0038, R0' '        MVII  #$003C, R0' || { beacon_issue beacon-variant-edit "$_bm_name: mixer selector was not unique or did not change"; return 1; } ;;
     *) beacon_issue beacon-variant-kind "unknown source variant $_bm_kind"; return 1 ;;
   esac
   beacon_build_source_variant "$_bm_name"
@@ -1022,30 +1024,30 @@ beacon_case() {
   fi
 
   if beacon_make_source_variant input-ignored input-ignore; then
-    beacon_run_variant input-ignored "$scen/beacon-catch-objective.ivss" "$tmp/beacon-input-ignored/content" 2 11 11 || beacon_issue beacon-variant "input-ignored did not fail only assertion 11 for the frozen lane-response reason"
+    beacon_run_variant input-ignored "$scen/beacon-catch-objective.ivss" "$tmp/beacon-input-ignored/content" 2 14 14 || beacon_issue beacon-variant "input-ignored did not fail only assertion 14 for the frozen lane-response reason"
   fi
   if beacon_make_source_variant progress-frozen progress-freeze; then
-    beacon_run_variant progress-frozen "$scen/beacon-catch-objective.ivss" "$tmp/beacon-progress-frozen/content" 2 9 9 || beacon_issue beacon-variant "progress-frozen did not fail only assertion 9 at the first progress checkpoint"
+    beacon_run_variant progress-frozen "$scen/beacon-catch-objective.ivss" "$tmp/beacon-progress-frozen/content" 2 12 12 || beacon_issue beacon-variant "progress-frozen did not fail only assertion 12 at the first progress checkpoint"
   fi
   if beacon_make_source_variant beacon-frozen beacon-freeze; then
-    beacon_run_variant beacon-frozen "$scen/beacon-catch-objective.ivss" "$tmp/beacon-beacon-frozen/content" 4 '24,25,27,28,29,30,32' 24 || beacon_issue beacon-variant 'beacon-frozen failure set differed from the frozen beacon/state/pixel/audio assertions'
+    beacon_run_variant beacon-frozen "$scen/beacon-catch-objective.ivss" "$tmp/beacon-beacon-frozen/content" 4 '27,28,30,31,32,33,35' 27 || beacon_issue beacon-variant 'beacon-frozen failure set differed from the frozen beacon/state/pixel/audio assertions'
   fi
 
   _bc_dir=$(beacon_scenario_seed title-wrong-color) || { beacon_issue beacon-scenario-variant 'could not seed the title IVSS variant'; _beacon_case_ok=0; }
   if [ -n "$_bc_dir" ]; then
     if beacon_scenario_edit title-wrong-color 'assert frame 7 pixel 120 8 == 3' 'assert frame 7 pixel 120 8 == 0'; then
-      beacon_run_variant title-wrong-color "$tmp/beacon-title-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-title-wrong-color/content" 5 55 55 || beacon_issue beacon-variant 'title variant did not fail assertion 55 alone while score assertion 56 passed'
+      beacon_run_variant title-wrong-color "$tmp/beacon-title-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-title-wrong-color/content" 5 58 58 || beacon_issue beacon-variant 'title variant did not fail assertion 58 alone while score assertion 59 passed'
     else beacon_issue beacon-scenario-edit 'title assertion edit was not unique'; fi
   fi
   _bc_dir=$(beacon_scenario_seed score-wrong-color) || { beacon_issue beacon-scenario-variant 'could not seed the visible-score IVSS variant'; _beacon_case_ok=0; }
   if [ -n "$_bc_dir" ]; then
     if beacon_scenario_edit score-wrong-color 'assert frame 7 pixel 123 24 == 6' 'assert frame 7 pixel 123 24 == 0'; then
-      beacon_run_variant score-wrong-color "$tmp/beacon-score-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-score-wrong-color/content" 5 56 56 || beacon_issue beacon-variant 'score variant did not fail assertion 56 alone while title assertion 55 passed'
+      beacon_run_variant score-wrong-color "$tmp/beacon-score-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-score-wrong-color/content" 5 59 59 || beacon_issue beacon-variant 'score variant did not fail assertion 59 alone while title assertion 58 passed'
     else beacon_issue beacon-scenario-edit 'score assertion edit was not unique'; fi
   fi
 
   if beacon_make_source_variant strobe-suppressed strobe; then
-    beacon_run_variant strobe-suppressed "$scen/beacon-catch-objective.ivss" "$tmp/beacon-strobe-suppressed/content" 5 '51,52' 51 || beacon_issue beacon-variant 'strobe variant did not reject frame 6 display and marker while frame count passed'
+    beacon_run_variant strobe-suppressed "$scen/beacon-catch-objective.ivss" "$tmp/beacon-strobe-suppressed/content" 5 '54,55' 54 || beacon_issue beacon-variant 'strobe variant did not reject frame 6 display and marker while frame count passed'
   fi
 
   _bc_dir=$(beacon_scenario_seed mistimed-action) || { beacon_issue beacon-scenario-variant 'could not seed the mistimed-action IVSS variant'; _beacon_case_ok=0; }
@@ -1054,15 +1056,23 @@ beacon_case() {
       beacon_edit_after_line "$_bc_dir/beacon-catch-objective.ivss" 'assert mem 02F1 == 0003' 'assert mem 02F2 == 00FF' 'assert mem 02F2 == 00DA' &&
       beacon_edit_after_line "$_bc_dir/beacon-catch-objective.ivss" 'assert mem 02F2 == 00DA' 'assert mem 02F9 == 0000' 'assert mem 02F9 == 0001'; then
       # Scratch state expectations track the derived combined key and guest-polled action count at S3.
-      beacon_run_variant mistimed-action "$tmp/beacon-mistimed-action/beacon-catch-objective.ivss" "$tmp/beacon-mistimed-action/content" 4 '27,28,29,30' 27 || beacon_issue beacon-variant 'mistimed action did not preserve input consumption and fail only the score/audio assertions'
+      beacon_run_variant mistimed-action "$tmp/beacon-mistimed-action/beacon-catch-objective.ivss" "$tmp/beacon-mistimed-action/content" 4 '30,31,32,33' 30 || beacon_issue beacon-variant 'mistimed action did not preserve input consumption and fail only the score/audio assertions'
     else beacon_issue beacon-scenario-edit 'mistimed input event was not unique'; fi
   fi
 
   if beacon_make_source_variant psg-write-suppressed psg-missing; then
-    beacon_run_variant psg-write-suppressed "$scen/beacon-catch-objective.ivss" "$tmp/beacon-psg-write-suppressed/content" 4 '28,29,30' 28 || beacon_issue beacon-variant 'PSG-write variant failed outside the frozen record/count/audio assertions'
+    beacon_run_variant psg-write-suppressed "$scen/beacon-catch-objective.ivss" "$tmp/beacon-psg-write-suppressed/content" 4 '31,32,33' 31 || beacon_issue beacon-variant 'PSG-write variant failed outside the frozen record/count/audio assertions'
   fi
   if beacon_make_source_variant silent-tone audio-silent; then
-    beacon_run_variant silent-tone "$scen/beacon-catch-objective.ivss" "$tmp/beacon-silent-tone/content" 4 '29,30' 29 || beacon_issue beacon-variant 'silent-tone variant failed outside the frozen raw-level assertions'
+    beacon_run_variant silent-tone "$scen/beacon-catch-objective.ivss" "$tmp/beacon-silent-tone/content" 4 '32,33' 32 || beacon_issue beacon-variant 'silent-tone variant failed outside the frozen raw-level assertions'
+  fi
+  if beacon_make_source_variant tone-disabled tone-disabled; then
+    _bc_dir=$(beacon_scenario_seed tone-disabled-expected-mixer) || { beacon_issue beacon-scenario-variant 'could not seed the tone-disabled IVSS expectation'; _beacon_case_ok=0; }
+    if [ -n "$_bc_dir" ]; then
+      if beacon_scenario_edit tone-disabled-expected-mixer 'assert psglog 0 addr=8 value=0038 source=cpu-write' 'assert psglog 0 addr=8 value=003C source=cpu-write'; then
+        beacon_run_variant tone-disabled "$tmp/beacon-tone-disabled-expected-mixer/beacon-catch-objective.ivss" "$tmp/beacon-tone-disabled/content" 5 60 60 || beacon_issue beacon-variant 'tone-disabled variant did not fail only the final transition sample while preserving the amplitude pulse'
+      else beacon_issue beacon-scenario-edit 'tone-disabled mixer-log expectation was not unique'; fi
+    fi
   fi
   [ "$_beacon_case_ok" -eq 1 ]
 }

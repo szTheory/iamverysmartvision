@@ -20,7 +20,7 @@
     "sources": [
       {
         "path": "fixtures/FX-beacon-catch-1/beacon-catch.asm",
-        "sha256": "75d709f8a5768e8c0d7135e940bee682d5b208f2c97cc64630d13b57bd9bd901"
+        "sha256": "3e4ea43f4310a9db541d9be4a69e0ed47c4c5ba1fdf8de7c5eb955f244b9f4dc"
       },
       {
         "path": "tools/asm/asm.c",
@@ -36,13 +36,13 @@
   "outputs": [
     {
       "path": "fixtures/FX-beacon-catch-1/beacon-catch.asm",
-      "sha256": "75d709f8a5768e8c0d7135e940bee682d5b208f2c97cc64630d13b57bd9bd901",
-      "size_bytes": 7866
+      "sha256": "3e4ea43f4310a9db541d9be4a69e0ed47c4c5ba1fdf8de7c5eb955f244b9f4dc",
+      "size_bytes": 8082
     },
     {
       "path": "fixtures/FX-beacon-catch-1/beacon-catch.listing.txt",
-      "sha256": "85965808410293a644a9fa6e818abaf00669ff8fca8fae83526d47af7b75fab4",
-      "size_bytes": 16832
+      "sha256": "8645a43a940305f3bab6ce26ca2168e85ba03a0b03d5bf2feeb9a786c41580ca",
+      "size_bytes": 17110
     }
   ],
   "licence": "MIT",
