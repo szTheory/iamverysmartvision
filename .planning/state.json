@@ -1,38 +1,28 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.8.0 — The Real Executive",
+  "milestone": "v0.9.0 — The Playability Feedback Loop",
   "phases": [
     {
-      "number": "34",
-      "name": "The Control Transfer",
+      "number": "39",
+      "name": "Isolate the Black Frames",
       "status": "complete"
     },
     {
-      "number": "35",
-      "name": "The Operator's Cartridge",
+      "number": "40",
+      "name": "Play One Objective",
       "status": "complete"
     },
     {
-      "number": "36",
-      "name": "The Boot Contract",
-      "status": "complete"
-    },
-    {
-      "number": "37",
-      "name": "The Picture",
-      "status": "complete"
-    },
-    {
-      "number": "38",
-      "name": "The Close, the Claim and the Release",
+      "number": "41",
+      "name": "Compare and Close the Loop",
       "status": "complete"
     }
   ],
   "next": {
     "command": "$gsd-new-milestone",
-    "label": "Scope the next milestone",
-    "reason": "v0.8.0 is complete and archived"
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-02T10:43:09Z"
+  "updated_at": "2026-12-03T09:29:33.149Z"
 }
