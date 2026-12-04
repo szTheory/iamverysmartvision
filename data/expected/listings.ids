@@ -9,3 +9,5 @@ ivs-diag-stic-1 cart fixtures/FX-diag-stic-1/diag-stic-1.listing.txt
 ivs-demo-lamp-tone-1 cart fixtures/FX-demo-lamp-tone-1/lamp-tone.listing.txt
 ivs-diag-stic-2 cart fixtures/FX-diag-stic-2/diag-stic-2.listing.txt
 ivs-beacon-catch-1 cart fixtures/FX-beacon-catch-1/beacon-catch.listing.txt
+# Phase 43 authored fixture: generated into the dev build tree and kept out of the source archive.
+ivs-mob-collision-objective-1 cart build/dev/images/mob-collision-objective.listing.txt

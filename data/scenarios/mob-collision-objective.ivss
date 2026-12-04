@@ -1,0 +1,45 @@
+# Phase 43 project-authored schedule and predicates, derived from the selected
+# profile intv-2609-ntsc-family-p1 (59,736 master ticks per frame).
+# Its MOB-X read mask is zero; guest V_MOB1_X records the low byte written,
+# while the two raw displayed-frame pixels independently test rendered motion.
+# The source's same-judge edit anchors are exact:
+#   store_input_response: MVO   R2, V_INPUT -> MVO   R2, V_SCRATCH; only assert 2.9 fails.
+#   render_mob1_move / MVII #$032C,R0 -> MVII #$012C,R0; only assert 2.13 fails.
+#   collision_to_score: B score_transition -> B clear_collision; only assert 3.20 fails.
+# Assertions are globally numbered: 2.9 is the guest response, 2.13 is the
+# moved raw pixel, and 3.20 is the final score. The controls retain later-step
+# not-run statuses because each runner step evaluates all assertions in order.
+ivss 1
+id mob-collision-objective
+profile intv-2609-ntsc-family-p1
+wall-timeout-ms 10000
+content exec boot-stub-2
+content grom zero-grom
+content cart mob-collision-objective.ivsc
+capture video 1 4
+input at_tick=160000 c0=KEY_3 c1=0x0
+input at_tick=220000 c0=0x0 c1=0x0
+run-to 150000 ticks
+assert mem 02F1 == 0002
+assert mem 02F2 == 0000
+assert mem 02F3 == 003C
+assert mem 02F4 == 0000
+assert mem 02F5 == 0000
+assert frame 1 displayed == yes
+assert frame 1 pixel 58 40 == 5
+run-to 260000 ticks
+assert mem 02F1 == 0004
+assert mem 02F2 == 0001
+assert mem 02F3 == 002C
+assert mem 02F4 == 0002
+assert frame 3 displayed == yes
+assert frame 3 pixel 42 40 == 5
+assert frame 3 pixel 58 40 == 1
+assert video count == 4
+run-to 320000 ticks
+assert mem 02F1 == 0005
+assert mem 02F2 == 0001
+assert mem 02F3 == 002C
+assert mem 02F4 == 0002
+assert mem 02F5 == 0001
+assert frame 4 displayed == yes

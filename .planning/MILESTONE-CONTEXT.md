@@ -57,11 +57,22 @@ Phase 42 is required before another release. Phase 43 has a frozen evidence gate
 
 Use the existing `manifests` preflight step and existing `manifests-unknown-committed` control id, extended to preserve its current negative and check a separate effective-yes committed fixture missing `release`. Add an acceptance and a refusal in the same checker. The manifest outputs selected for the source archive must be nonempty and path-joined to the manifests, so an empty or unmapped set cannot pass. No new gate step, control id, fault, golden, dependency or CI lane.
 
-When `PKG-07` is marked Complete, add its `release-posture` important-gates row in the same commit and recompute the registry line expectation. The current checker also requires that the accepted requirement be mirrored in all 10 control-overlay toy registries, their own count files, and the two requirement records in the good toy tree; update and recompute each from its own files. Reuse the existing `release-posture` name, so the unique gate count remains unchanged.
+When `PKG-07` is marked Complete, add its `release-posture` important-gates row in the same commit and recompute the registry line expectation. The current checker also requires that the accepted requirement be mirrored in all 10 control-overlay toy registries and the two requirement records in the good toy tree. Recompute the nine existing overlay count files and the good-tree count from their own files. `important-gates-count-stale` intentionally has no local count file; update its `EXPECT` to retain the one-line discrepancy. Reuse the existing `release-posture` name, so the unique gate count remains unchanged.
 
 If Phase 43 survives its entry gate, reuse the existing `runner-process` CTest in both presets, its 60-second wall watchdog, and its 16-frame capture bound. One scenario id and one `runner-process.judge.<slug>` id add two test inventory ids (four expected executions across development and release); register the judge against `PLAY-03` in the existing important-gates registry and mirror the Complete requirement in the same set of toy registries/requirements/count files described above. Do not add a new control id or repeat audio predicates. Existing STIC diagnostics and Beacon Catch remain part of the differential comparison.
 
 The pre-planning probe and any independent-emulator feasibility check are local and throwaway. CI keeps the current fast path because the new rules fit existing steps. Review the next hosted runs under D-86; do not add budgets or phase cost lines.
+
+### Registry mirror clarification (2026-12-03)
+
+The current control tree has 10 overlay important-gates registries and 9
+overlay `important-gates-count.ids` files. The
+`important-gates-count-stale` control intentionally inherits the good-tree
+count and proves its negative through `EXPECT`; Phase 42 documents that
+structure in `42-PATTERNS.md` and `42-03-PLAN.md`. For Phase 43, update all 10
+registry overlays, recompute the 9 local count pins, and adjust the stale
+control's expected mismatch without adding a local count file. This clarifies
+the generic “count files” wording above and does not change the frozen scope.
 
 ### 3.3 Rights, format and packaging
 

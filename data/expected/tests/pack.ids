@@ -67,3 +67,5 @@ pack.flatwrap.word-order
 # value, are usage errors and not refusals: exit 2, exactly one stderr line that is the tool's own usage line
 # with no token on it, nothing on stdout and no output file.
 pack.flatwrap.usage-word-order
+pack.words-ivs-mob-collision-objective-1
+pack.trailer-ivs-mob-collision-objective-1

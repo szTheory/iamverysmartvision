@@ -2641,3 +2641,9 @@ Both totals are below the 300-second review trigger. The five-row window is runs
 - Main push [run 47177156395](https://github.com/szTheory/iamverysmartvision/actions/runs/47177156395) completed in 182 seconds. The gate measured 164 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 37s and controls 34s.
 
 Both totals are below the 300-second review trigger. The five-row window is runs `47148736949`, `47169587927`, `47170401360`, `47176458578`, and `47177156395`; recomputed medians are `cpu_s=469`, `build_s=37`, `gate_s=167`, `test_s=131`, and `total_s=186`. No distinct recurring CI failure or useful cost reduction was identified, so the gate and hosted scheduling remain unchanged.
+
+### 2026-12-04 — v0.10.0 milestone PR #69
+
+- PR gate [run 47349537444](https://github.com/szTheory/iamverysmartvision/actions/runs/47349537444) completed in 181 seconds. The gate measured 162 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 36s, and controls 31s.
+- The run is below the 300-second review trigger. Its profile matches the recent 164-second gate run (c-faults 68s, c-tests 68s, c-build 37s, controls 34s); no distinct recurring failure or useful evidence-preserving scheduling change appeared.
+- The hosted row is recorded in `.planning/ci-runs.tsv`.

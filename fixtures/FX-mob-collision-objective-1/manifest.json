@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "FX-mob-collision-objective-1",
+  "kind": "original-source",
+  "committed": true,
+  "path": "fixtures/FX-mob-collision-objective-1/mob-collision-objective.asm",
+  "local_path": null,
+  "source": {
+    "origin": "project-authored CP-1610 moving-object objective (Phase 43 Plan 43-01)",
+    "pin": null,
+    "accessed": null,
+    "holder": "project contributors"
+  },
+  "recipe": {
+    "tool": "ivs_asm",
+    "tool_version": "ivs_asm 1",
+    "tool_sha256": "0db882e42a44d43ca84e4cd65ebdc529da5eb5f0c1af67a76b17151f46bbe793",
+    "tool_licence": "MIT",
+    "command": "cmake --build --preset <preset> --target ivs_asm ivs_pack ivs_images; build/<preset>/tools/asm/ivs_asm fixtures/FX-mob-collision-objective-1/mob-collision-objective.asm build/<preset>/images/mob-collision-objective.listing.txt; build/<preset>/tools/pack/ivs_pack --ivsc build/<preset>/images/mob-collision-objective.listing.txt build/<preset>/images/mob-collision-objective.ivsc",
+    "sources": [
+      {
+        "path": "fixtures/FX-mob-collision-objective-1/mob-collision-objective.asm",
+        "sha256": "900805c370ae36b400bb49149a68bbb9732df312375c9b0f5b03411177130938"
+      },
+      {
+        "path": "tools/asm/asm.c",
+        "sha256": "0db882e42a44d43ca84e4cd65ebdc529da5eb5f0c1af67a76b17151f46bbe793"
+      },
+      {
+        "path": "tools/pack/pack.c",
+        "sha256": "f760d50eb6cb6f627bebc677ff08628b902253aa0712c9677576116885e56095"
+      }
+    ]
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "fixtures/FX-mob-collision-objective-1/mob-collision-objective.asm",
+      "sha256": "900805c370ae36b400bb49149a68bbb9732df312375c9b0f5b03411177130938",
+      "size_bytes": 4720
+    }
+  ],
+  "licence": "MIT",
+  "licence_evidence": {
+    "url": "LICENSE",
+    "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
+    "accessed": "2026-12-03"
+  },
+  "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
+  "notices": [],
+  "redistributable": "yes",
+  "allowed_use": ["local-test", "ci", "repo", "release"],
+  "rights_review": {
+    "status": "author-attested",
+    "by": "project contributors",
+    "date": "2026-12-03"
+  },
+  "derived_from": [],
+  "note": "Original project-authored source and geometric GRAM shapes. The selected profile gives MOB-X registers read mask zero, so guest V_MOB1_X records the low byte of the exact word written; raw frame pixels independently prove rendered motion. The flat color-1 field uses foreground/background background bit 9. The tracked source is assembled with project ivs_asm and packed with ivs_pack into build/<preset>/images only; generated listing and cartridge images are not committed."
+}

@@ -4,13 +4,14 @@
 # Measurement lines (not tokens; the summary line ignores them): `step-time <name> <s>` per step,
 # then `gate-env ncpu=<n> cc=<id>-<version>` and `gate-cpu user=<s> sys=<s>` (children CPU from
 # POSIX `times`, read in this shell after the controls `wait`), then `gate-time total=<s>`.
-# Preflight partition (A-05): the 29 steps whose script references neither $IVS_GATE_DIR nor build/
-# are consistency checks that need no built artifact, so they run FIRST and print
-# `gate-preflight: PASS steps=<n>/<n>` (or `gate-preflight: FAIL <name>...`) before the 9 producers
-# start: a typo in a checker is reported before the build and the suites, not after them. The class
-# is DERIVED from each step's source text by the grep below, never a hand-maintained list, and it is
-# printed as `gate-partition preflight=<n> producers=<n>: <names...>` before any step runs, so a step
-# that starts reading the results directory shows up as a change of class in the log.
+# Preflight partition (A-05): steps whose source references neither $IVS_GATE_DIR nor build/ are
+# consistency checks that need no built artifact, so they run FIRST and print
+# `gate-preflight: PASS steps=<n>/<n>` (or `gate-preflight: FAIL <name>...`) before the producers
+# start: a typo in a checker is reported before the build and suites, not after them. The class is
+# DERIVED from each step's source text by the grep below, never a hand-maintained list. The listing
+# step is a producer because it checks a generated fixture listing under build/<preset>/images; it
+# runs after c-build has produced that file. The partition is printed before any step runs, so a
+# step that starts reading the results directory shows up as a change of class in the log.
 # Overlap pair (Phase 16 cost-only lever): `c-tests` and `c-faults` are the two producers whose
 # results subdirectories are disjoint (<results>/{dev,release} versus <results>/faults) and whose
 # stdout is already buffered per step and replayed in steps.have order, so they run at the same

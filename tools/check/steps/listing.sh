@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 # Step listing: the hand-assembled listings of data/expected/listings.ids (D-26) and the
 # anti-HLE guards of the project boot stub (D-29); tools/check/listing.cmake, plan 04-15.
-# Static: it reads only ROOT and FILELIST and writes nothing.
+# Fixture listings for generated images live under build/<preset>/images, so this step runs after
+# c-build has produced them. It reads only ROOT and FILELIST and writes nothing.
 # Tokens: listing-bits-mismatch, listing-row-mismatch, listing-operand-count, listing-range,
 #   listing-header, listing-unlisted, bootstub-size, bootstub-row, bootstub-vector (rules in
 #   listing.cmake).
