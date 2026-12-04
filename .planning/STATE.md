@@ -4,18 +4,18 @@ milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
 current_phase: 43
 current_phase_name: Make a Moving Object Measurable
-current_plan: 1
+current_plan: 2
 status: executing
-stopped_at: Phase 43 context gathered
-last_updated: "2026-12-04T03:27:19.427Z"
+stopped_at: Completed 43-01-PLAN.md
+last_updated: "2026-12-04T04:16:37.843Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 43 execution started
-state_head: 22b5e06df170b88c0c4a01360598f743d865c4b1
+state_head: 8ecf7c4e78ba9f0a666da5a6e860cfcc9e8cc211
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 10
-  completed_plans: 5
+  completed_plans: 6
   percent: 50
 ---
 
@@ -642,6 +642,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 42 P03 | 11m 54s | 3 tasks | 10 files |
 | Phase 42 P04 | 4m 04s | 3 tasks | 10 files |
 | Phase 42 P05 | 3m 57s | 2 tasks | 8 files |
+| Phase 43 P01 | 42min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -1072,6 +1073,7 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 42]: Keep the full tracked-file source archive and require every selected committed fixture output to join to an effectively redistributable manifest with explicit `release` permission; apply prospectively and preserve published v0.7.1 artifacts.
 - [Phase 42]: Register PKG-07 through existing release-posture and manifest-control paths; recompute each registry/count independently and preserve all existing negative findings.
 - [Phase 43]: The entry differential passed before planning; retain `PLAY-03` and require the same input, visible-motion, collision, and guest-progress observations through `runner-process` in both presets.
+- [Phase 43]: Under intv-2609-ntsc-family-p1, MOB-X reads are masked; record the exact written X word in guest RAM and keep raw pixels as an independent render observable.
 
 ### Pending Todos
 
@@ -1214,9 +1216,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T01:13:38.610Z
-Stopped at: Phase 43 context gathered
-Resume file: .planning/phases/43-make-a-moving-object-measurable/43-CONTEXT.md
+Last session: 2026-12-04T04:16:37.805Z
+Stopped at: Completed 43-01-PLAN.md
+Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1375,8 +1377,8 @@ changing the seed's status.
 ## Current Position
 
 Phase: 43 (Make a Moving Object Measurable) — EXECUTING
-Current Plan: 1
+Current Plan: 2
 Total Plans in Phase: 5
 Progress: [█████░░░░░] 50%
-Status: Executing Phase 43
+Status: Ready to execute
 Last activity: 2026-12-03 — Phase 43 execution started
