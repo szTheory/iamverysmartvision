@@ -42,14 +42,14 @@ created: "2026-12-03"
 | 43-01-T2 | 43-01 | 1 | PLAY-03 | T-43-02, T-43-03 | Bound runner execution; each suppression keeps independent predicates live | Process integration + negative controls | See 43-01 Task 2 `<verify>` | Existing `runner-process` CTest | ⬜ pending |
 | 43-02-T1 | 43-02 | 2 | PLAY-03 | T-43-04 | Exact append-only rows preserve malformed-requirement refusals | Scoped controls | `sh tools/check/run-controls.sh` with the two named controls | Existing control runner | ⬜ pending |
 | 43-02-T2 | 43-02 | 2 | PLAY-03 | T-43-05 | Local count pins derive from each uncovered-requirement overlay | Scoped controls | `sh tools/check/run-controls.sh` with the two named controls | Existing control runner | ⬜ pending |
-| 43-02-T3 | 43-02 | 2 | PLAY-03 | T-43-05 | Phase 7 uncovered-requirement finding remains intact | Scoped controls | `sh tools/check/run-controls.sh` with the named control | Existing control runner | ⬜ pending |
 | 43-03-T1 | 43-03 | 2 | PLAY-03 | T-43-06, T-43-07 | Uncovered-gate and unknown-ID findings retain their exact causes and pins | Scoped controls | `sh tools/check/run-controls.sh` with the named controls | Existing control runner | ⬜ pending |
 | 43-03-T2 | 43-03 | 2 | PLAY-03 | T-43-06, T-43-07 | Phase 5/6 unknown-ID findings retain their exact causes and pins | Scoped controls | `sh tools/check/run-controls.sh` with the named controls | Existing control runner | ⬜ pending |
-| 43-04-T1 | 43-04 | 2 | PLAY-03 | T-43-08 | Good-tree requirement mirrors and derived 60/73 pin agree | Good-tree checker | `sh tools/check/steps/important-gates.sh` on the good tree | Existing important-gates checker | ⬜ pending |
-| 43-04-T2 | 43-04 | 2 | PLAY-03 | T-43-09 | Stale overlay remains exactly one row short with no local pin | Scoped controls | `sh tools/check/run-controls.sh` with stale-count control | Existing control runner | ⬜ pending |
-| 43-04-T3 | 43-04 | 2 | PLAY-03 | T-43-08, T-43-10 | Main requirement row resolves the judge; all ten controls and full gate pass on one commit | Registry integration + full gate | `sh tools/check/run-controls.sh`; `sh tools/gate.sh` | Existing control runner and gate | ⬜ pending |
+| 43-04-T1 | 43-04 | 2 | PLAY-03 | T-43-11 | Phase 7 uncovered-requirement finding remains intact | Scoped controls | `sh tools/check/run-controls.sh` with the named control | Existing control runner | ⬜ pending |
+| 43-05-T1 | 43-05 | 2 | PLAY-03 | T-43-08 | Good-tree requirement mirrors and derived 60/73 pin agree | Good-tree checker | `sh tools/check/steps/important-gates.sh` on the good tree | Existing important-gates checker | ⬜ pending |
+| 43-05-T2 | 43-05 | 2 | PLAY-03 | T-43-09 | Stale overlay remains exactly one row short with no local pin | Scoped controls | `sh tools/check/run-controls.sh` with stale-count control | Existing control runner | ⬜ pending |
+| 43-05-T3 | 43-05 | 2 | PLAY-03 | T-43-08, T-43-10 | Main requirement row resolves the judge; all ten controls and full gate pass on one commit | Registry integration + full gate | `sh tools/check/run-controls.sh`; `sh tools/gate.sh` | Existing control runner and gate | ⬜ pending |
 
-Task IDs and threat references mirror the four Phase 43 plans. Exact commands,
+Task IDs and threat references mirror the five Phase 43 plans. Exact commands,
 assertions, and failure signals are recorded in each task's `<verify>` block.
 
 ---
