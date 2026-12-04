@@ -1117,6 +1117,49 @@ mob_collision_statuses() {
   fi
 }
 
+mob_collision_schedule_matches() {
+  _mcsm_file=${1:-$scen/mob-collision-objective.ivss}
+  [ -f "$_mcsm_file" ] || return 1
+  printf '%s\n' \
+    'profile intv-2609-ntsc-family-p1' \
+    'capture video 1 4' \
+    'input at_tick=160000 c0=KEY_3 c1=0x0' \
+    'input at_tick=220000 c0=0x0 c1=0x0' > "$tmp/mob-schedule-want"
+  awk '$1 == "profile" || $1 == "capture" || $1 == "input" { print }' \
+    "$_mcsm_file" > "$tmp/mob-schedule-got"
+  cmp -s "$tmp/mob-schedule-want" "$tmp/mob-schedule-got"
+}
+
+mob_collision_schedule_mutation() {
+  _mcsm_name=$1; _mcsm_old=$2; _mcsm_new=$3
+  _mcsm_file="$tmp/mob-schedule-$_mcsm_name.ivss"
+  cp "$scen/mob-collision-objective.ivss" "$_mcsm_file" || {
+    mob_collision_issue schedule-control-copy "could not seed $_mcsm_name schedule mutation"; return 1; }
+  mob_collision_edit_exact "$_mcsm_file" "$_mcsm_old" "$_mcsm_new" || {
+    mob_collision_issue schedule-control-edit "$_mcsm_name schedule directive was not unique"; return 1; }
+  if mob_collision_schedule_matches "$_mcsm_file"; then
+    mob_collision_issue schedule-control "schedule predicate accepted the changed $_mcsm_name directive"
+    return 1
+  fi
+}
+
+mob_collision_schedule_controls() {
+  _mcsc_ok=1
+  if ! mob_collision_schedule_matches "$scen/mob-collision-objective.ivss"; then
+    mob_collision_issue schedule-control-baseline 'canonical scenario schedule does not satisfy its own predicate'
+    return 1
+  fi
+  mob_collision_schedule_mutation profile \
+    'profile intv-2609-ntsc-family-p1' 'profile intv-2609-ntsc-family-p2' || _mcsc_ok=0
+  mob_collision_schedule_mutation capture \
+    'capture video 1 4' 'capture video 1 5' || _mcsc_ok=0
+  mob_collision_schedule_mutation key-event \
+    'input at_tick=160000 c0=KEY_3 c1=0x0' 'input at_tick=160001 c0=KEY_3 c1=0x0' || _mcsc_ok=0
+  mob_collision_schedule_mutation neutral-event \
+    'input at_tick=220000 c0=0x0 c1=0x0' 'input at_tick=220001 c0=0x0 c1=0x0' || _mcsc_ok=0
+  [ "$_mcsc_ok" -eq 1 ]
+}
+
 mob_collision_positive_source() {
   printf '%s\n' \
     'mem 02F1 == 0002' 'mem 02F2 == 0000' 'mem 02F3 == 003C' 'mem 02F4 == 0000' 'mem 02F5 == 0000' \
@@ -1126,6 +1169,10 @@ mob_collision_positive_source() {
     'mem 02F1 == 0005' 'mem 02F2 == 0001' 'mem 02F3 == 002C' 'mem 02F4 == 0002' 'mem 02F5 == 0001' \
     'frame 4 displayed == yes' > "$tmp/mob-assertions-want"
   awk '$1 == "assert" { sub(/^assert /, ""); print }' "$scen/mob-collision-objective.ivss" > "$tmp/mob-assertions-got"
+  if ! mob_collision_schedule_matches "$scen/mob-collision-objective.ivss"; then
+    mob_collision_issue scenario-schedule 'profile, capture range, or exact input events differ from the frozen schedule'
+    return 1
+  fi
   if ! cmp -s "$tmp/mob-assertions-want" "$tmp/mob-assertions-got"; then
     mob_collision_issue scenario-predicates 'the 21 frozen objective assertions differ from the planned checkpoints'
     return 1
@@ -1226,6 +1273,7 @@ mob_collision_case() {
   : > "$tmp/mob-comments"
   _mcc_report="$tmp/runs/scen-mob-collision-objective.out"
   [ -s "$_mcc_report" ] || mob_collision_issue positive-report 'normal scenario loop did not retain its positive run'
+  mob_collision_schedule_controls || true
   mob_collision_positive_source || true
   mob_collision_statuses "$_mcc_report" "$scen/mob-collision-objective.ivss" || true
   mob_collision_value "$_mcc_report" outcome pass || true
