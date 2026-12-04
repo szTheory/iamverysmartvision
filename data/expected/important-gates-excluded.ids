@@ -21,7 +21,7 @@
 # requirement that is in neither the registry nor this file (important-gates-complete-uncovered) and
 # refuses a row here whose requirement is not Complete (important-gates-excluded-stale). Deleting a
 # row therefore re-opens the refusal instead of silencing it. There is no '#allow-empty' line: the
-# file holds eighteen rows and emptiness is not legal here.
+# file holds nineteen rows and emptiness is not legal here.
 # Close-record requirements (the evidence is a close record or a release action):
 REL-01 close_record_and_release_action_only
 PKG-05 close_record_only_release_rehearsal_transcript_and_moved_prefix_run
@@ -56,4 +56,7 @@ PLAY-02 gate_machinery_self_evidence_beacon_catch_suite_scenario_embeds_live_neg
 # ORACLE-02 is discharged by the candidate-specific feasibility report; no comparison mechanism
 # exists to register because no reference emulator ran.
 ORACLE-02 close_record_only_candidate_specific_no_go_report_and_reversal
+# ORACLE-03 is the same kind of feasibility decision: its source-level no-go
+# evidence lives in the phase record, not in a recurring gate mechanism.
+ORACLE-03 close_record_only_candidate_specific_no_go_report_and_reversal
 EV-12 milestone_close_record_only

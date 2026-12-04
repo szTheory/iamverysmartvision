@@ -19,17 +19,35 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.10.0, **Visible Objects, Measurable Playability**, is closed and
-archived. No next milestone is active; its opening will re-triage the roadmap
-and carry the acknowledged playability seed forward. Software v0.7.1 remains
-the latest published prerelease from verified artifact commit
-`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`. The proposed v0.7.2 release was
-not tagged or published because the P2 history hygiene check found new private-
-path findings in already-published PR history. The current `main` tree is
-clean; the release decision and redacted evidence are in
-[`v0.10.0-MILESTONE-CLOSE.md`](milestones/v0.10.0-MILESTONE-CLOSE.md). No new
-compatibility claim or hardware qualification was added. D10 physical
-measurement and D11 owner-local real EXEC/GROM runs remain hard stops.
+Milestone v0.11.0, **Independent Playability Reference**, is in closeout.
+Phase 44 passed with a source-level no-go for pinned jzIntv; ORACLE-03 is
+complete on that basis, and ORACLE-04 remains deferred under its recorded
+reversal condition. The audit records the deferral as technical debt. Under
+D-99, only project-owned planning and closeout records will be published
+through the protected-main PR flow; no candidate source, binary, runtime output,
+compatibility claim, tag or software release is included. Software v0.7.1
+remains the latest published prerelease; the proposed v0.7.2 remains blocked by
+P2 history hygiene. See the [v0.10.0 close](milestones/v0.10.0-MILESTONE-CLOSE.md)
+for the prior release decision and redacted evidence. D10 physical measurement
+and D11 owner-local real EXEC/GROM runs remain hard stops.
+
+## Current Milestone: v0.11.0 Independent Playability Reference
+
+**Goal:** Establish whether a permitted, pinned, repeatable independent
+emulator route can run the project-authored Beacon Catch objective with
+deterministic input and named semantic observations; compare only if the route
+passes.
+
+**Target features:**
+- Phase 44 recorded the candidate-specific no-go and reversal condition before
+  any build or runtime probe.
+- Phase 45 remains conditional on a permitted route and is deferred under
+  ORACLE-04.
+
+**Progress:** Phase 44 is verified and its no-go, reopening condition, and
+milestone audit are archived under `milestones/v0.11.0-*`. No reference build
+or guest run occurred. ORACLE-04 remains deferred; the project's authored
+records are proceeding through protected-main closeout under D-99.
 
 ## Closed milestone: v0.10.0 Visible Objects, Measurable Playability (2026-12-04)
 
@@ -170,8 +188,8 @@ close-out notes), its claims are provisional (one claim, CL-0002, is
 established) and nothing was measured on hardware: D10 and D11 are not
 performed. REL-01 completes at stage 2 (the records pull request after the merge,
 Phase 8 D-28), which is recorded: the push run on the artifact commit, the
-GitHub reads and the release decision. The Active list below is kept as written
-at kickoff.
+GitHub reads and the release decision. The Active list below describes v0.11.0;
+earlier requirement sets are archived with their milestones.
 
 - Evidence, profile and rights foundations (FND-01..07, Phase 1): complete on
   documented terms, claims provisional, nothing measured.
@@ -193,6 +211,10 @@ at kickoff.
   terms through the existing runner-process path; input, guest response, raw
   pixels, collision and objective progress remain separately observed. No
   compatibility claim or hardware qualification was added.
+- Independent-reference feasibility (ORACLE-03, Phase 44): complete as a
+  candidate-specific source-level no-go for the pinned jzIntv interfaces. No
+  build or guest run was performed; the evidence and reversal condition are in
+  the archived [reference decision](milestones/v0.11.0-phases/44-prove-a-permitted-reference-route/44-REFERENCE.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -253,6 +275,20 @@ the MAME-specific local no-go; jzIntv was not evaluated and no independent
 comparison ran. These results add no compatibility claim or hardware
 qualification; see the [milestone audit](milestones/v0.9.0-MILESTONE-AUDIT.md)
 and [integration record](milestones/v0.9.0-INTEGRATION.md).
+
+### Active
+
+No milestone is active. The next milestone opening will refresh this roadmap
+and establish its active requirements.
+
+### Deferred
+
+- [ ] **ORACLE-04** — Independent comparison remains deferred because the
+  pinned candidate exposes no tick-scheduled controller input. Reopen only
+  when a permitted candidate accepts the committed schedule and exposes the
+  required guest observations, or an independently reproducible equivalent
+  fits the frozen rights boundary. See the archived
+  [reference decision](milestones/v0.11.0-phases/44-prove-a-permitted-reference-route/44-REFERENCE.md).
 
 ### Historical requirement records
 
@@ -356,6 +392,12 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.11.0 opening (2026-12-04):** The acknowledged playability seed has
+  already produced the Beacon Catch objective and a moving-object/collision
+  regression. Independent comparison remains unresolved. Phase 44 will test a
+  local, pinned jzIntv source build using project-authored media only; Phase 45
+  is conditional on that route passing. Opening inventories and source limits
+  are recorded in [`v0.11.0-CONTEXT.md`](milestones/v0.11.0-CONTEXT.md).
 - **v0.10.0 close (2026-12-04):** The fixture release-use contract and the
   authored MOB/collision objective are complete. The package inventory remains
   11 files, the claim ledger remains 29 (28 provisional, one established), and
@@ -525,6 +567,10 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-93 | **Select v0.10.0 “Visible Objects, Measurable Playability.”** The milestone first reconciles fixture source-release permission and then retains a project-authored dynamic MOB/collision objective only if the entry probe proves a distinct cross-layer failure class. The owner selected the dormant playability seed to carry forward at the v0.9.0 close. Delegated under owner authorization 2026-11-09. | A rights review contradicts the existing project-authorship attestations, or the entry probe shows the proposed objective is redundant; revise the affected scope before planning it. |
 | D-94 | **Keep the complete tracked-file source archive and require explicit fixture release permission before the next release.** Correct the seven author-attested MIT fixture manifests that omit `release`, and make the existing manifest check refuse an included committed fixture output without effective redistributability and `allowed_use.release`. This records a project-contract mismatch, not an established legal violation; it does not rewrite v0.7.1. Delegated under owner authorization 2026-11-09. | Evidence that a tracked fixture is third-party, intentionally withheld, or not covered by its author attestation changes the rights posture; stop that material's release and revisit the archive policy before publication. |
 | D-95 | **Phase 43 is droppable before phase planning.** Keep the moving-object phase only when a bounded project-authored probe demonstrates that a collision-to-guest-progress failure passes existing low-level MOB/collision and Beacon Catch checks but fails the proposed same-judge objective while input and visible motion remain live. | If this differential does not reproduce, omit Phase 43 and its requirement; do not add a redundant fixture or machinery. |
+| D-96 | **Select v0.11.0 “Independent Playability Reference,” jzIntv first and MAME conditional; Phase 44 proves a permitted route and Phase 45 compares only if it passes.** | A bounded candidate no-go or a separately evidenced uncovered playability failure; amend scope before changing the phase shape. (Delegated decision, owner authorization 2026-11-09.) |
+| D-97 | **Permit a source-pinned, local-only jzIntv build in a task-owned temporary directory after exact source/license review.** No global install, system-package change, linking/copying source, restricted firmware, or source/binary/output in Git, CI, package or release. | License/source ambiguity, restricted firmware, required system changes, or inability to clean up the source/build; stop and record the missing condition. (Delegated decision, owner authorization 2026-11-09.) |
+| D-98 | **Keep the comparison local and exploratory; no new claim, compatibility label, CI lane, gate step or golden.** Require a liveness guard and same-judge must-fail control. | A stable permitted route and distinct recurring failure class with useful measured cost may support a later CI proposal. (Delegated decision, owner authorization 2026-11-09.) |
+| D-99 | **Complete v0.11.0 through the protected-main PR flow for project-owned planning and closeout records; keep the software release withheld.** Owner direction after the Phase 44 audit (2026-12-04) supersedes the local-only pause at the close boundary. It does not permit candidate source, binaries, runtime outputs, compatibility claims, tags or a software release; the frozen comparison remains local and exploratory. | A new PII, rights-bearing artifact or history-hygiene finding in the records PR stops it before merge; software release remains blocked until P2 passes. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -639,4 +685,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-04 after the v0.10.0 milestone close.*
+*Last updated: 2026-12-04 during v0.11.0 closeout after correcting requirement disposition.*
