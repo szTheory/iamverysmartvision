@@ -19,17 +19,24 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.11.0, **Independent Playability Reference**, closed on
-2026-12-04. Phase 44 passed with a source-level no-go for pinned jzIntv;
-ORACLE-03 is complete on that basis, and ORACLE-04 remains deferred under its
-recorded reversal condition. The artifact and close records passed the
-protected-main PR flow. Under D-99, only project-owned planning and closeout
-records were published; no candidate source, binary, runtime output,
-compatibility claim, tag or software release was included. Software v0.7.1
-remains the latest published prerelease; the proposed v0.7.2 remains blocked
-by P2 history hygiene. See the [v0.10.0 close](milestones/v0.10.0-MILESTONE-CLOSE.md)
-for the prior release decision and redacted evidence. D10 physical measurement
-and D11 owner-local real EXEC/GROM runs remain hard stops.
+Milestone v0.12.0, **MAME Playability Reference**, is being scoped. Phase 45
+will determine whether pinned MAME 0.289 can run the project-authored Beacon
+Catch objective with the committed input schedule and named guest observations.
+Phase 46 is conditional on a Phase 45 go. The exact source/license review must
+precede any source checkout or build. P2 still blocks software release; the
+proposed v0.7.2 remains withheld. D10 physical measurement and D11 owner-local
+EXEC/GROM runs remain hard stops.
+
+## Current Milestone: v0.12.0 MAME Playability Reference
+
+**Goal:** Determine whether a permitted, pinned MAME 0.289 route can run the
+authored Beacon Catch schedule and semantic observations; compare only if its
+bounded feasibility gate passes.
+
+**Target features:**
+- Phase 45 proves or refuses the candidate-specific source/media/input route.
+- Phase 46 compares Beacon Catch only after a Phase 45 go.
+- Keep the result exploratory; add no claim, CI lane, package content or release.
 
 ## Last Closed Milestone: v0.11.0 Independent Playability Reference
 
@@ -46,8 +53,8 @@ passes.
 
 **Progress:** Closed with Phase 44 verified and its no-go, reopening condition,
 and milestone audit archived under `milestones/v0.11.0-*`. No reference build
-or guest run occurred. ORACLE-04 remains deferred. The next milestone has not
-started; continue with `$gsd-new-milestone` after clearing context.
+or guest run occurred. ORACLE-04 remains deferred. v0.12.0 is now active; its
+scope is recorded in `milestones/v0.12.0-CONTEXT.md`.
 
 ## Closed milestone: v0.10.0 Visible Objects, Measurable Playability (2026-12-04)
 
@@ -188,9 +195,8 @@ close-out notes), its claims are provisional (one claim, CL-0002, is
 established) and nothing was measured on hardware: D10 and D11 are not
 performed. REL-01 completes at stage 2 (the records pull request after the merge,
 Phase 8 D-28), which is recorded: the push run on the artifact commit, the
-GitHub reads and the release decision. The Active list below describes the
-next milestone; v0.11.0's final requirement traceability is archived in
-`milestones/v0.11.0-REQUIREMENTS.md`.
+GitHub reads and the release decision. The Active list below describes v0.12.0; v0.11.0's final requirement
+traceability is archived in `milestones/v0.11.0-REQUIREMENTS.md`.
 
 - Evidence, profile and rights foundations (FND-01..07, Phase 1): complete on
   documented terms, claims provisional, nothing measured.
@@ -279,17 +285,23 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-No milestone is active. The next milestone opening will refresh this roadmap
-and establish its active requirements.
+- [ ] **ORACLE-05** — Determine whether pinned MAME 0.289 can run the authored
+  Beacon Catch objective with the committed tick schedule and named guest
+  observations using permitted media. Phase 45 records a bounded go or a
+  candidate-specific no-go with a reversal condition.
+- [ ] **ORACLE-04** — Conditional independent comparison of Beacon Catch. Reopen
+  only after Phase 45 establishes the permitted route, guest-sampled input and
+  required semantic observations; otherwise keep it deferred under the v0.11.0
+  accepted-debt condition.
 
 ### Deferred
 
-- [ ] **ORACLE-04** — Independent comparison remains deferred because the
-  pinned candidate exposes no tick-scheduled controller input. Reopen only
-  when a permitted candidate accepts the committed schedule and exposes the
-  required guest observations, or an independently reproducible equivalent
-  fits the frozen rights boundary. See the archived
-  [reference decision](milestones/v0.11.0-phases/44-prove-a-permitted-reference-route/44-REFERENCE.md).
+- [ ] **ORACLE-04** — Comparison remains deferred until Phase 45 establishes a
+  permitted MAME route that accepts the committed schedule and exposes the
+  required guest observations. A Phase 45 no-go leaves this item deferred with
+  the candidate-specific evidence and reversal condition. See the v0.11.0
+  [reference decision](milestones/v0.11.0-phases/44-prove-a-permitted-reference-route/44-REFERENCE.md) and current
+  [v0.12.0 scope](milestones/v0.12.0-CONTEXT.md).
 
 ### Historical requirement records
 
@@ -573,6 +585,8 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-97 | **Permit a source-pinned, local-only jzIntv build in a task-owned temporary directory after exact source/license review.** No global install, system-package change, linking/copying source, restricted firmware, or source/binary/output in Git, CI, package or release. | License/source ambiguity, restricted firmware, required system changes, or inability to clean up the source/build; stop and record the missing condition. (Delegated decision, owner authorization 2026-11-09.) |
 | D-98 | **Keep the comparison local and exploratory; no new claim, compatibility label, CI lane, gate step or golden.** Require a liveness guard and same-judge must-fail control. | A stable permitted route and distinct recurring failure class with useful measured cost may support a later CI proposal. (Delegated decision, owner authorization 2026-11-09.) |
 | D-99 | **Complete v0.11.0 through the protected-main PR flow for project-owned planning and closeout records; keep the software release withheld.** Owner direction after the Phase 44 audit (2026-12-04) supersedes the local-only pause at the close boundary. It does not permit candidate source, binaries, runtime outputs, compatibility claims, tags or a software release; the frozen comparison remains local and exploratory. | A new PII, rights-bearing artifact or history-hygiene finding in the records PR stops it before merge; software release remains blocked until P2 passes. |
+| D-100 | **Select v0.12.0 “MAME Playability Reference,” with pinned MAME 0.289 as the required feasibility candidate and comparison conditional on a go.** Permit only a task-local source build after exact source identity and license/notice review; use project-authored media. This supersedes D-96 candidate ordering for this milestone only; D-97 remains jzIntv-specific. (Delegated under owner authorization 2026-11-09.) | Exact source/license ambiguity, restricted media, unavailable guest-sampled input/observations, or non-repeatable bounded behavior means a candidate-specific no-go. Another candidate needs a later recorded scope amendment. |
+| D-101 | **Keep the v0.12 comparison local and exploratory; add no new claim, compatibility label, gate step, CI lane, test ID, fault, golden, package member, tag or software release by default.** Preserve only pin/license provenance and minimal scalar conclusions. (Delegated under owner authorization 2026-11-09.) | A stable rights-clean route demonstrates a distinct recurring failure class with useful measured cost, live controls and a reproducible setup; then propose a separate CI change. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -687,4 +701,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-04 after closing v0.11.0 and reconciling its CI records.*
+*Last updated: 2026-12-04 after selecting and scoping v0.12.0.*

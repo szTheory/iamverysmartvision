@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.11.0
-milestone_name: Independent Playability Reference
-status: Closed
-stopped_at: v0.11.0 close complete; next command is $gsd-new-milestone
-last_updated: "2026-12-04T22:04:41Z"
+milestone: v0.12.0
+milestone_name: MAME Playability Reference
+status: planning
+last_updated: "2026-12-04T22:56:02.421Z"
 last_activity: 2026-12-04
-last_activity_desc: Final closeout records and the passing CI pair for PR #73 are reconciled
-state_head: c683ee4f533412b43299607608c16475b587b390
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-  percent: 100
-current_phase: 44
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -24,10 +20,10 @@ current_phase: 44
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.11.0 is closed and archived. ORACLE-04 remains deferred until its recorded reversal condition is met. The next command is `$gsd-new-milestone`, which will rerun the standing roadmap triage and milestone ritual. The close authorization did not permit emulator outputs, third-party media, compatibility claims, tags, or a software release.
+**Current focus:** v0.12.0 MAME Playability Reference is active. Phase 45 determines whether pinned MAME 0.289 can run authored Beacon Catch with the committed schedule and guest observations; Phase 46 is conditional on a go. ORACLE-04 remains deferred unless Phase 45 passes. P2 still blocks release; D10 and D11 remain hard stops. No candidate source, runtime output, compatibility claim, tag or software release is authorized.
 **Last closed milestone scope:** `.planning/milestones/v0.11.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.11.md`. See `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.11.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
-**Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
+**Claim ledger:** `claims=29 provisional=28`; no v0.12.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -1394,11 +1390,11 @@ condition.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| Evidence | ORACLE-04 — independent comparison | Deferred; no build or runtime comparison was performed. Reopen only under the accepted-debt reversal condition; no third-party or owner-held media is implied. | Phase 44 close, 2026-12-04 | Next milestone planning, conditionally |
+| Evidence | ORACLE-04 — independent comparison | Conditional; remains deferred until Phase 45 establishes a permitted MAME route, guest-sampled schedule and required observations. A Phase 45 no-go retains the v0.11.0 accepted-debt reversal condition. | v0.11.0 close, 2026-12-04 | v0.12.0 Phase 45/46, conditionally |
 
 ## Current Position
 
-Phase: v0.11.0 closed
+Phase: Not started (defining requirements)
 Plan: —
-Status: Closed
-Last activity: 2026-12-04 — final closeout records integrated; PR #73 gate and main push are recorded
+Status: Defining requirements
+Last activity: 2026-12-04 — Milestone v0.12.0 started
