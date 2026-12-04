@@ -19,15 +19,18 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.11.0, **Independent Playability Reference**, is active in planning.
-Its upstream choice, phase shape and guardrails are frozen; requirements and
-roadmap are defined. Phase 44 is next and has not started. Software v0.7.1
-remains the latest published prerelease. The proposed v0.7.2 release remains
-blocked by P2 history hygiene; the current tree is clean, but findings remain
-reachable through published PR history. The release decision and redacted evidence are
-in [`v0.10.0-MILESTONE-CLOSE.md`](milestones/v0.10.0-MILESTONE-CLOSE.md). No
-new compatibility claim or hardware qualification was added. D10 physical
-measurement and D11 owner-local real EXEC/GROM runs remain hard stops.
+Milestone v0.11.0, **Independent Playability Reference**, remains open locally.
+Phase 44 passed with a source-level no-go for pinned jzIntv; Phase 45 was
+removed before planning and ORACLE-04 remains deferred under its recorded
+reversal condition. The milestone audit found no critical gaps and records that
+deferral as tech debt. The archive and cleanup are paused because the frozen
+scope excludes external publication while the project close requires a green
+push run for current `main`. No PR, merge, tag or release was made. Software
+v0.7.1 remains the latest published prerelease; the proposed v0.7.2 remains
+blocked by P2 history hygiene. The prior release decision and redacted evidence
+are in [`v0.10.0-MILESTONE-CLOSE.md`](milestones/v0.10.0-MILESTONE-CLOSE.md).
+D10 physical measurement and D11 owner-local real EXEC/GROM runs remain hard
+stops.
 
 ## Current Milestone: v0.11.0 Independent Playability Reference
 
@@ -37,9 +40,14 @@ deterministic input and named semantic observations; compare only if the route
 passes.
 
 **Target features:**
-- Prove or refuse a project-authored-media route through a pinned jzIntv build.
-- Compare agreed Beacon Catch checkpoints only after the feasibility gate;
-  otherwise record the candidate-specific no-go and reversal condition.
+- Phase 44 recorded the candidate-specific no-go and reversal condition before
+  any build or runtime probe.
+- Phase 45 remains conditional on a permitted route and is deferred under
+  ORACLE-04.
+
+**Progress:** Phase 44 is verified and the milestone audit is recorded at
+`milestones/v0.11.0-MILESTONE-AUDIT.md`. Local close is paused at the explicit
+no-publication boundary.
 
 ## Closed milestone: v0.10.0 Visible Objects, Measurable Playability (2026-12-04)
 
@@ -672,4 +680,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-04 after the v0.11.0 milestone opening.*
+*Last updated: 2026-12-04 after Phase 44 verification and the v0.11.0 audit.*
