@@ -46,7 +46,9 @@ Custom boot/GROM acceptance, cartridge conversion, guest-state access, bounded p
 
 ## Requirement disposition
 
-- ORACLE-03: complete as a candidate-specific no-go feasibility decision.
-- ORACLE-04: deferred, not complete; reopen under the recorded permitted-route condition.
+| Requirement | Source Plan | Description | Status | Evidence |
+|---|---|---|---|---|
+| ORACLE-03 | 44-01 | Decide whether the pinned candidate provides a permitted route; a sourced no-go is valid exit evidence. | passed | [44-REFERENCE.md](44-REFERENCE.md) records the exact source pin, license review, missing scheduled-input interface, no-runtime boundary, and reversal condition. |
+| ORACLE-04 | Conditional Phase 45 | Compare semantic checkpoints only after Phase 44 establishes a permitted route. | deferred | Phase 44 found no qualifying route, so Phase 45 was removed before planning. ORACLE-04 remains unchecked and reopens only under the condition in [44-REFERENCE.md](44-REFERENCE.md). |
 
 Phase 45 remains unplanned and is not part of the active milestone queue.
