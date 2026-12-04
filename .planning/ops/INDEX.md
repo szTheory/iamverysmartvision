@@ -12,7 +12,7 @@ this index first.**
 | `AGENTS.md` | Project instructions: owner direction, workflow, engineering and evidence rules, the milestone ritual pointer |
 | `.planning/AUTONOMY.md` | Owner delegation, the discuss fan-out protocol, the verification protocol (shift left), the CI-efficiency rule, **green-locally-before-push**, **process/container/resource cleanup (`ivs-<purpose>`)**, the release/CD flow, the hygiene check, the milestone ritual, local CI replay (`act`, `tools/gate-linux.sh`) |
 | `.planning/ops/MILESTONE-RITUAL.md` | The six-step ritual every new milestone runs: refresh rolling roadmap → inspect → fan out → upstream scoping pass → freeze and run → one command; plus the mandatory clean-state close |
-| `.planning/ops/GUARDRAILS-v0.10.md` | **Current (v0.10.0).** Carries v0.9 rows by citation and adds W36 (source-archive fixture permission is joined and live) and W37 (dynamic MOB work must prove a distinct collision-to-progress gap). Includes the conditional Phase 43 drop rule, phase bounds and opening invariant counts. |
+| `.planning/ops/GUARDRAILS-v0.10.md` | **v0.10.0 close record.** Carries v0.9 rows by citation and adds W36 (source-archive fixture permission is joined and live) and W37 (dynamic MOB work must prove a distinct collision-to-progress gap). Includes the conditional Phase 43 drop rule, phase bounds and opening invariant counts. |
 | `.planning/ops/GUARDRAILS-v0.9.md` | **Superseded 2026-12-03, kept as recorded.** Carries v0.8 rows by citation and added W33 (playability predicates need independent observations and a live falsifier), W34 (black-frame work stays within its reproduced boundary), W35 (pin independent comparisons before interpretation), and A19 (tracked source/IVSS schedule; generated images stay build-only). Its opening counts and phase acceptance applied to Phases 39–41 only. |
 | `.planning/ops/GUARDRAILS-v0.8.md` | **Superseded 2026-12-02, kept as recorded.** Carries W1–W32, I12–I18, C8–C10, R9–R19 and A12–A18; D-86 retired the hosted budget, checkpoint and per-phase cost apparatus, leaving one row per hosted run and one review above 300 seconds. |
 | `.planning/ops/GUARDRAILS-v0.7.md` | **Superseded 2026-12-02, kept as recorded.** Its rows carry forward and bind where `GUARDRAILS-v0.8` cites them.
@@ -31,7 +31,7 @@ this index first.**
 | File | Holds |
 |---|---|
 | `.planning/PROJECT.md` | What this is, Core Value, requirements by state, constraints, the Decision Register (owner decisions, delegated decisions, recommendations, open questions) |
-| `.planning/REQUIREMENTS.md` | The current milestone's REQ-IDs and traceability (archived per milestone under `.planning/milestones/`); absent between milestones |
+| `.planning/REQUIREMENTS.md` | The active milestone's REQ-IDs and traceability; absent between milestones. The latest set is archived at `.planning/milestones/v0.10.0-REQUIREMENTS.md`. |
 | `.planning/ROADMAP.md` | The rolling roadmap: near / mid / long horizons, plus the archived milestone detail |
 | `.planning/STATE.md` | Frontmatter state, current position, releases, accumulated context |
 | `.planning/MILESTONES.md` | What shipped, per milestone, with the key accomplishments |
@@ -42,9 +42,10 @@ this index first.**
 | `.planning/ops/SMOKE-2026-12-02-retroarch.md` | **The evidence v0.8.0 starts from.** A real RetroArch loading the module (what held), three commercial cartridges drawing nothing (what did not), and the diagnostic spike that localized the fault to one control transfer at `$1F78-$1F7C` with the registers on record |
 | [Playability feedback seed](../seeds/SEED-261202-0ih-playability-feedback-loop.md) | **Next milestone input and standing owner direction.** Post-boot smoke observations, playable CI fixtures, independent emulator comparison, and a lightweight automated feedback loop |
 | `.planning/milestones/<version>-*/` | Archived phases, requirements, roadmap, context and close record for a shipped milestone |
-| `.planning/MILESTONE-CONTEXT.md` | **Current: v0.10.0.** The frozen upstream artifact: why the milestone, phase shape, decisions, verification, opening counts, risks and refusals. Replaced at each opening and archived as `.planning/milestones/<version>-CONTEXT.md`; absent between milestones. |
-| `.planning/MILESTONE-DISCUSSION-LOG.md` | v0.10.0 milestone-choice fan-out, alternatives, adversarial lens findings and auto-selected recommendation; archived as `.planning/milestones/<version>-DISCUSSION-LOG.md` at close |
-| `.planning/research/v<version>-scoping-*.md` | The five frozen v0.10.0 upstream scoping outputs (phase decomposition, gate cost, rights/format/packaging, verification, guardrails/autonomy); archived as `.planning/milestones/<version>-scoping-*.md` at close |
+| `.planning/milestones/v0.10.0-CONTEXT.md` | Frozen upstream artifact for the closed milestone: phase shape, decisions, verification, opening counts, risks and refusals. New context is absent until the next milestone opens. |
+| `.planning/milestones/v0.10.0-DISCUSSION-LOG.md` | v0.10.0 milestone-choice fan-out, alternatives, adversarial lens findings and auto-selected recommendation. |
+| `.planning/milestones/v0.10.0-scoping-*.md` | The five frozen v0.10.0 upstream scoping outputs (phase decomposition, gate cost, rights/format/packaging, verification, guardrails/autonomy). |
+| `.planning/milestones/v0.10.0-MILESTONE-CLOSE.md` | Close record for the latest milestone, including the redacted P2 history blocker and the `READY, NOT PUBLISHED` release decision. |
 | `data/claims.json` | The claim ledger: every claim with its profile, evidence tier, artifact and standing |
 | `data/discrepancies.json` | Conflicts and pinned defaults with their resolvers |
 | `data/expected/important-gates.ids` | The registry that ties each requirement to a mechanism that cannot pass vacuously |
