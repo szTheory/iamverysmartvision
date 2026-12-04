@@ -4,13 +4,13 @@ milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
 current_phase: 43
 current_phase_name: Make a Moving Object Measurable
-current_plan: Not started
-status: planning
+current_plan: 1
+status: executing
 stopped_at: Phase 43 context gathered
-last_updated: "2026-12-04T03:22:48.261Z"
+last_updated: "2026-12-04T03:27:19.427Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 43 entry differential passed; phase retained for discussion and planning
-state_head: 19e13876d6aa0f5c14246dffe0f9dc2436067143
+last_activity_desc: Phase 43 execution started
+state_head: 22b5e06df170b88c0c4a01360598f743d865c4b1
 progress:
   total_phases: 2
   completed_phases: 1
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 42 is complete, independently verified, and security-cleared. Phase 43's frozen entry differential passed and five independently checked plans are ready to execute `PLAY-03`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed and outside this phase.
+**Current focus:** Phase 43 — Make a Moving Object Measurable
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.10.md`.
 **Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
 
@@ -1374,9 +1374,9 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: 43 (Make a Moving Object Measurable) — READY TO EXECUTE
-Current Plan: Not started
+Phase: 43 (Make a Moving Object Measurable) — EXECUTING
+Current Plan: 1
 Total Plans in Phase: 5
 Progress: [█████░░░░░] 50%
-Status: Ready to execute
-Last activity: 2026-12-04 — Phase 43 planning complete
+Status: Executing Phase 43
+Last activity: 2026-12-03 — Phase 43 execution started
