@@ -41,10 +41,14 @@ CI lane, installed artifact or compatibility claim.
   images locally; do not commit them. **Auto-selected from W37, the fixture
   policy and the passing probe.**
 - **D-04:** Reconcile the main important-gates registry and count expectation,
-  all ten control-overlay registries and their count files, and both good-tree
-  requirement records/count file with the new `PLAY-03` row. Recompute each
-  value from its own file. Keep D10 and D11 unperformed and outside the exit
-  criteria. **Auto-selected from the frozen bookkeeping and hard stops.**
+  all ten control-overlay registries, the nine existing overlay count files,
+  and both good-tree requirement records/count file with the new `PLAY-03`
+  row. Preserve `important-gates-count-stale` without a local count file and
+  update its `EXPECT` while keeping the intended one-line discrepancy. This
+  matches the verified Phase 42 control pattern. Recompute each real count
+  from its own file. Keep D10 and D11 unperformed and outside the exit
+  criteria. **Auto-selected from the frozen bookkeeping, Phase 42 pattern,
+  and hard stops.**
 
 ### the agent's Discretion
 - No unresolved owner preference remains after the milestone scope and entry
@@ -91,6 +95,9 @@ CI lane, installed artifact or compatibility claim.
 - `data/expected/important-gates.ids` and
   `data/expected/important-gates-count.ids` — requirement-to-gate mapping and
   count check.
+- `.planning/phases/42-resolve-fixture-release-use/42-PATTERNS.md` and
+  `42-03-PLAN.md` — all ten overlay registries, the nine local count pins,
+  and the intentional stale-count control behavior.
 
 </canonical_refs>
 
