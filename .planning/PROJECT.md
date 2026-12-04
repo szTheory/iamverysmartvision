@@ -21,10 +21,10 @@ unqualified "it runs Intellivision games" label.
 
 Milestone v0.11.0, **Independent Playability Reference**, is active in planning.
 Its upstream choice, phase shape and guardrails are frozen; requirements and
-roadmap are being created. No phase has started. Software v0.7.1 remains the
-latest published prerelease. The proposed v0.7.2 release remains blocked by P2
-history hygiene; the current tree is clean, but findings remain reachable
-through published PR history. The release decision and redacted evidence are
+roadmap are defined. Phase 44 is next and has not started. Software v0.7.1
+remains the latest published prerelease. The proposed v0.7.2 release remains
+blocked by P2 history hygiene; the current tree is clean, but findings remain
+reachable through published PR history. The release decision and redacted evidence are
 in [`v0.10.0-MILESTONE-CLOSE.md`](milestones/v0.10.0-MILESTONE-CLOSE.md). No
 new compatibility claim or hardware qualification was added. D10 physical
 measurement and D11 owner-local real EXEC/GROM runs remain hard stops.
