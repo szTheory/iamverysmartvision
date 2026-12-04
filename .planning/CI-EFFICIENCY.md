@@ -2654,3 +2654,10 @@ Both totals are below the 300-second review trigger. The five-row window is runs
 - Main push [run 47354437013](https://github.com/szTheory/iamverysmartvision/actions/runs/47354437013) completed in 177 seconds on the artifact commit. The gate measured 162 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 36s and controls 30s.
 
 Both totals are below the 300-second review trigger. The five-row window is runs `47176458578`, `47177156395`, `47349537444`, `47353775903`, and `47354437013`; recomputed medians are `cpu_s=465`, `build_s=36`, `gate_s=162`, `test_s=126`, and `total_s=181`. No distinct recurring failure or useful evidence-preserving scheduling change was found. The close records PR's own run and main push follow the established self-recording convention at the next records boundary.
+
+### v0.10.0 close records PR #70 and main push (appended 2026-12-04)
+
+- PR #70 gate [run 47371165201](https://github.com/szTheory/iamverysmartvision/actions/runs/47371165201) completed in 261 seconds. The gate measured 249 seconds; leading grouped steps were c-faults 108s, c-tests 108s, c-build 57s and controls 40s.
+- Main push [run 47372073819](https://github.com/szTheory/iamverysmartvision/actions/runs/47372073819) completed in 199 seconds on the close-record commit. The gate measured 190 seconds; leading grouped steps were c-faults 81s, c-tests 81s, c-build 42s and controls 33s.
+
+Both totals are below the 300-second review trigger. The five-row window is runs `47349537444`, `47353775903`, `47354437013`, `47371165201`, and `47372073819`; recomputed medians are `cpu_s=466`, `build_s=36`, `gate_s=162`, `test_s=126`, and `total_s=181`. The PR gate was slower than the adjacent main push, while the test pair and controls remained the same. No recurring failure or evidence-preserving scheduling change was indicated. The follow-up records PR's own gate and main-push rows follow the established self-recording convention at the next records boundary.
