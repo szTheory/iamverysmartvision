@@ -5,7 +5,7 @@ status: validated
 nyquist_compliant: true
 wave_0_complete: true
 wave_1_complete: true
-tested_implementation_commit: a006d4adf4891134dee5ed4845b69bf5e5bce438
+tested_implementation_commit: 97c3df56193ed5a8c238b0f1ec6fdb39e8de6612
 created: "2026-12-03"
 ---
 
@@ -146,6 +146,17 @@ The original Phase 42 verification is being refreshed because Phase 43 changed s
 
 The rehearsal used only locally generated zero-filled owner-route stand-ins. No physical system, third-party ROM, or owner-provided ROM was used, no GitHub publication occurred, and no app-specific UAT applied. All checks ran in the detached task clone, preserving the main checkout's `build/` and ignored files. Task clones, logs, lists, processes, and Docker resources were removed after evidence was recorded. The main worktree's pre-existing dirty `.planning/state.json` remained unstaged.
 
+## Integrated Milestone Candidate Revalidation
+
+**Tested implementation commit:** `97c3df56193ed5a8c238b0f1ec6fdb39e8de6612`, which includes the CR-02 fix at `a006d4ad` and the fresh-checkout gate-order correction.
+
+On a detached checkout with no build directory, the gate preflight passed 27/27 before the build;
+`sh` and `dash` each passed 38/38 steps and 420/420 controls, with byte-identical final summaries.
+The source-route rehearsal on the same commit produced equal 10,488,638-byte source archives,
+freshly extracted, configured and built the source, and matched 124/124 golden observations before
+`rehearse: ok`. The full evidence, including the initial clean-checkout ordering failure and its
+resolution, is recorded in [Phase 43 validation](../43-make-a-moving-object-measurable/43-VALIDATION.md).
+
 ## Multi-Source Coverage Audit
 
 | Source | Item | Plan | Status | Evidence |
@@ -190,4 +201,12 @@ The rehearsal used only locally generated zero-filled owner-route stand-ins. No 
 |---|---|
 | Gaps found | 1 |
 | Resolved | 1 |
+| Escalated | 0 |
+
+## Validation Audit 2026-12-04
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
 | Escalated | 0 |
