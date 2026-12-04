@@ -2,21 +2,21 @@
 gsd_state_version: "1.0"
 milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
-current_phase: 42
-current_phase_name: Resolve Fixture Release Use
-current_plan: 5
-status: verifying
-stopped_at: Phase 42 post-CR-01 combined validation passed at d8f83027; GSD verifier/review pending
-last_updated: "2026-12-04T00:27:01Z"
+current_phase: 43
+current_phase_name: Make a Moving Object Measurable
+current_plan: Not started
+status: planning
+stopped_at: Phase 42 complete, ready to plan Phase 43
+last_updated: "2026-12-04T00:48:14Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 42 post-CR-01 combined validation passed at d8f83027; GSD verifier/review pending
-state_head: d8f830273b6a2163cdc709817e9495022d96cfae
+last_activity_desc: Phase 42 verified and security gate closed; Phase 43 entry differential pending
+state_head: 5f747c297be065dc8bfa163c6a7f198aadd52cbe
 progress:
   total_phases: 2
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 5
   completed_plans: 5
-  percent: 0
+  percent: 50
 ---
 
 # Project State
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 42 implementation and post-CR-01 combined validation passed at `d8f83027`; GSD verifier/review remains. Run the Phase 43 entry probe before planning Phase 43. Phase 42 is required before another release.
+**Current focus:** Phase 42 completed and passed independent verification and the required security review. Run the frozen Phase 43 entry differential before planning; drop Phase 43 and PLAY-03 if it does not prove distinct coverage. Phase 42 is required before another release.
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.10.md`.
 **Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
 
@@ -404,7 +404,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 180
+- Total plans completed: 185
 - Average duration: -
 - Total execution time: -
 
@@ -447,6 +447,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 39 | 1 | - | - |
 | 40 | 2 | - | - |
 | 41 | 1 | - | - |
+| 42 | 5 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -1068,14 +1069,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 40]: Add two unique preset-neutral pack IDs for the build-only Beacon Catch image; each runs once in dev and once in release.
 - [Phase 40]: CR-01 fixed the amplitude-only DC false positive with a channel-C waveform transition assertion and tone-disabled same-judge control.
 - [Phase 40]: PLAY-02 passed verification and is complete; no compatibility claim or hardware qualification was added.
-- [Phase 42]: Authorize source archive use only after exact per-output authorship scope review against manifests and historical records.
-- [Phase 42]: Apply release use prospectively; preserve published v0.7.1 artifacts.
-- [Phase 42]: Register PKG-07 through the existing release-posture gate and manifests-unknown-committed mechanism.
-- [Phase 42]: Recompute main, good-tree, and stale-overlay registry counts from each tree independently; preserve a one-row stale mismatch.
-- [Phase 42]: Mirror the shared PKG-07 toy row through existing overlays while preserving each declared registry mutation.
-- [Phase 42]: Recompute every toy overlay count from its own registry; keep all existing line-specific findings live.
-- [Phase 42]: Mirror PKG-07 through the existing toy-libretro gate in every assigned uncovered-gate and unknown-ID overlay.
-- [Phase 42]: Append shared rows and independently recompute overlay pins while preserving each existing negative.
+- [Phase 42]: Keep the full tracked-file source archive and require every selected committed fixture output to join to an effectively redistributable manifest with explicit `release` permission; apply prospectively and preserve published v0.7.1 artifacts.
+- [Phase 42]: Register PKG-07 through existing release-posture and manifest-control paths; recompute each registry/count independently and preserve all existing negative findings.
+- [Phase 42]: Phase 43 remains conditional on its frozen pre-planning collision-to-progress differential; drop it with PLAY-03 if the distinct failure is not demonstrated.
 
 ### Pending Todos
 
@@ -1093,6 +1089,7 @@ Decision gates (PROJECT.md Decision Register; owner authorization 2026-11-09, `.
 Open questions that remain: unusual cartridge memory maps and further import formats (OQ4; IVSC v1 is the one format, others are v2), IntelliVoice, ECS, Intellivision II and clones (OQ6; a later roadmap decision), the first consumer and any LibFuturo adapter (OQ10; D13 deferred). The first scenario program (OQ9) was decided in Phase 7 (Lamp Tone).
 
 Concerns:
+- **Phase 43 entry gate:** run the frozen, bounded local differential before writing a plan; keep the phase conditional until the result is recorded.
 - **The milestone tool appends a stray `</summary>` to `.planning/state.json`'s `milestone` string** (seen at the v0.2.0 close as audit G-06 and again at the v0.3.0 switch, 2026-11-26, where it took the token from the ROADMAP's `<details><summary>` line). Corrected by hand in the same commit both times. It is a tool defect, not a record defect: check `grep -c '</summary>' .planning/state.json` at every milestone boundary until the tool is fixed. **Recurred at the 30-01 boundary (2026-11-30) and it is worse than the leak: `state.advance-plan` re-injected the token AND dropped phases 25-29 from the `phases` array.** Repaired with `git checkout -- .planning/state.json`, which is the rule anyway (`EXEC-RULES.md`: `state.json` is never staged by an executor), so the corruption never entered git.
 - **The milestone tool derives `milestone_name` from the ROADMAP's generated archived-milestone heading, not from its own "Current milestone:" line.** At the v0.4.0 opening it wrote `milestone_name: scoped 2026-11-26 (in progress)` into this file's frontmatter and `"milestone": "v0.4.0 — scoped 2026-11-26 (in progress)"` into `.planning/state.json`, both taken from `### v0.4.0 - scoped 2026-11-26 (in progress)` (`ROADMAP.md:410`) instead of `Inspectable Machine, One Default Decided`. Corrected by hand on 2026-11-26 in the same commit as the Phase 17 planning state; the generated heading is left as the tool wrote it, so check both fields at every milestone boundary until the tool is fixed. This is a tool defect, not a record defect, and it is the same class as the `</summary>` leak below.
 - **Two deferred rows are discharged by Phase 17 and must be closed at the v0.4.0 close, not left to look open:** `W3` ("the `flatwrap` → host-shim join is true today but no committed case guards it", Deferred At "Phase 16 close") is closed by `runner-process.judge.flatwrap-shim`; `W4` ("none of the eight `flatwrap` typed tokens appears under `docs/`", Deferred At "Phase 16 close") is closed by the `## Wrap tool refusals` section of `docs/formats/ivsc-v1.md`. Both rows say "the milestone that next touches the container format or the shim", which is this one. They are named here because the plans do not carry them and a records gap is cheaper to close from a note than from a replan.
@@ -1218,8 +1215,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T00:27:01Z
-Stopped at: Phase 42 post-CR-01 combined validation passed at d8f83027; GSD verifier/review pending
+Last session: 2026-12-04T00:48:14Z
+Stopped at: Phase 42 complete and verified; Phase 43 entry differential is next, before planning
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1378,9 +1375,9 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: 42 (Resolve Fixture Release Use) — READY FOR VERIFICATION
-Current Plan: 5
-Total Plans in Phase: 5
-Progress: 5/5 plans complete; post-CR-01 combined validation passed at d8f83027
-Status: Awaiting GSD verifier/review; Phase 43 entry probe follows before any Phase 43 plan.
-Last activity: 2026-12-03 — Phase 42 post-CR-01 combined validation passed; GSD verifier/review pending
+Phase: 43 — Make a Moving Object Measurable (conditional)
+Current Plan: Not started; entry differential required before planning
+Total Plans in Phase: TBD
+Progress: [█████░░░░░] 50%
+Status: Entry gate pending
+Last activity: 2026-12-03 — Phase 42 verification and security review complete

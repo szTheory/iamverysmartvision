@@ -20,9 +20,12 @@ unqualified "it runs Intellivision games" label.
 ## Current State
 
 Milestone v0.9.0, **The Playability Feedback Loop**, is closed and archived.
-Software v0.7.1 is published as a prerelease from the verified artifact commit
-`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`. The milestone added no compatibility
-claim or hardware qualification. D10 physical measurement and D11 owner-local
+Milestone v0.10.0 is in progress: Phase 42 completed and verified the fixture
+release-use contract and cold source route. Phase 43 remains conditional on its
+pre-planning entry differential. Software v0.7.1 is still the published
+prerelease from verified artifact commit
+`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`; no new compatibility claim or
+hardware qualification was added. D10 physical measurement and D11 owner-local
 real EXEC/GROM runs remain hard stops.
 
 ## Current Milestone: v0.10.0 Visible Objects, Measurable Playability
@@ -176,6 +179,10 @@ at kickoff.
   documented terms, claims provisional, nothing measured.
 - Packaging, local gate and CI (PKG-01..04, Phases 2 and 4): complete on
   documented terms, claims provisional, nothing measured.
+- Source archive fixture release use (PKG-07, Phase 42): complete on documented
+  terms; every selected committed fixture output joins to an effective-
+  redistributable manifest with explicit release permission, and the fresh
+  source extraction route passed.
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -606,4 +613,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-03 after v0.9.0 close.*
+*Last updated: 2026-12-03 after Phase 42.*
