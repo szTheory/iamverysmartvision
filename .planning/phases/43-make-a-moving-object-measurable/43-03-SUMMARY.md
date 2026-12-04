@@ -118,7 +118,7 @@ None — applied the existing Phase 43 D-04 mirror and count rules. PLAY-03 rema
 
 ## Cleanup and next-plan readiness
 
-Both CTest sessions and all focused control runners exited. Task-owned output is held under `/private/tmp/g43-43-03.*` until the self-check, then removed. No full gate, container, physical measurement, or owner-local ROM run was performed. These four overlays are ready for the remaining Phase 43 mirror work.
+Both CTest sessions and all focused control runners exited. Task-owned output was held in a per-task temporary directory until the self-check, then removed. No full gate, container, physical measurement, or owner-local ROM run was performed. These four overlays are ready for the remaining Phase 43 mirror work.
 
 ## Self-Check: PASSED
 

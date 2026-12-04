@@ -104,7 +104,7 @@ status: complete
 - **Task 2 release:** `cmake --preset release`, full release build, and runner-process passed in 19.21 seconds with the same positive and negative results.
 - **Post-commit dev quick sample:** runner-process passed in 42.60 seconds; both new TAP IDs and all three named failure comments were present.
 - Inventory comparison against the frozen Phase 43 baseline found only the planned scenario row and two planned runner-process IDs. `sh -n tests/runner-process-tap.sh` and `git diff --check` passed.
-- The generated listing, IVSC, reports, and variant files stayed under preset build directories or `/private/tmp/g43-*`. The full wave gate is run by the phase orchestrator after integration.
+- The generated listing, IVSC, reports, and variant files stayed under preset build directories or task-local temporary scratch. The full wave gate is run by the phase orchestrator after integration.
 
 ## Task Commits
 
