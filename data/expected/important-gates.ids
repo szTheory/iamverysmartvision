@@ -1260,3 +1260,4 @@ cart-role mutant runner-process.judge.flatwrap-roundtrip BOOT-03
 stic-windows fault STIC_WINDOW_OFF_BY_ONE BOOT-02
 runner-process mutant runner-process.judge.picture-nonblank BOOT-04
 release-posture control release-assets-source-binary BOOT-05
+runner-process mutant runner-process.judge.mob-collision-objective PLAY-03
