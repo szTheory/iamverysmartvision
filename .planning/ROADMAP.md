@@ -9,7 +9,7 @@ video, raw audio and host presentation independently observable.
 
 ## Milestones
 
-- 🟡 **v0.11.0 Independent Playability Reference** — Phase 44 passed verification and recorded a candidate-specific source-level no-go; ORACLE-04 is deferred. Archive is prepared; protected-main closeout is pending. [Roadmap](milestones/v0.11.0-ROADMAP.md) · [Requirements](milestones/v0.11.0-REQUIREMENTS.md) · [Audit](milestones/v0.11.0-MILESTONE-AUDIT.md)
+- 🟡 **v0.11.0 Independent Playability Reference** — Phase 44 passed verification and recorded a candidate-specific source-level no-go; ORACLE-04 is deferred. Artifact PR #72 is integrated; final close-record CI reconciliation is pending. [Roadmap](milestones/v0.11.0-ROADMAP.md) · [Requirements](milestones/v0.11.0-REQUIREMENTS.md) · [Audit](milestones/v0.11.0-MILESTONE-AUDIT.md) · [Close record](milestones/v0.11.0-MILESTONE-CLOSE.md)
 - ✅ **v0.10.0 Visible Objects, Measurable Playability** — Phases 42–43, closed 2026-12-04. [Archive](milestones/v0.10.0-ROADMAP.md) · [Close](milestones/v0.10.0-MILESTONE-CLOSE.md)
 - ✅ **v0.9.0 The Playability Feedback Loop** — Phases 39–41, closed 2026-12-03. [Archive](milestones/v0.9.0-ROADMAP.md) · [Close](milestones/v0.9.0-MILESTONE-CLOSE.md)
 - ✅ **v0.8.0 The Real Executive** — Phases 34–38, closed 2026-12-02. [Archive](milestones/v0.8.0-ROADMAP.md)
