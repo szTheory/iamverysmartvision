@@ -19,17 +19,18 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.11.0, **Independent Playability Reference**, is in closeout.
+Milestone v0.11.0, **Independent Playability Reference**, is in final closeout.
 Phase 44 passed with a source-level no-go for pinned jzIntv; ORACLE-03 is
 complete on that basis, and ORACLE-04 remains deferred under its recorded
-reversal condition. The audit records the deferral as technical debt. Under
-D-99, only project-owned planning and closeout records will be published
-through the protected-main PR flow; no candidate source, binary, runtime output,
-compatibility claim, tag or software release is included. Software v0.7.1
-remains the latest published prerelease; the proposed v0.7.2 remains blocked by
-P2 history hygiene. See the [v0.10.0 close](milestones/v0.10.0-MILESTONE-CLOSE.md)
-for the prior release decision and redacted evidence. D10 physical measurement
-and D11 owner-local real EXEC/GROM runs remain hard stops.
+reversal condition. Artifact PR #72 is merged to `main` as `d6f5e440`, and its
+exact push run passed. Under D-99, only project-owned planning and closeout
+records are published through the protected-main PR flow; no candidate source,
+binary, runtime output, compatibility claim, tag or software release is
+included. Software v0.7.1 remains the latest published prerelease; the proposed
+v0.7.2 remains blocked by P2 history hygiene. See the [v0.10.0
+close](milestones/v0.10.0-MILESTONE-CLOSE.md) for the prior release decision
+and redacted evidence. D10 physical measurement and D11 owner-local real
+EXEC/GROM runs remain hard stops.
 
 ## Current Milestone: v0.11.0 Independent Playability Reference
 
@@ -46,8 +47,8 @@ passes.
 
 **Progress:** Phase 44 is verified and its no-go, reopening condition, and
 milestone audit are archived under `milestones/v0.11.0-*`. No reference build
-or guest run occurred. ORACLE-04 remains deferred; the project's authored
-records are proceeding through protected-main closeout under D-99.
+or guest run occurred. ORACLE-04 remains deferred. Artifact PR #72 is on main;
+the close record and its final CI reconciliation are proceeding under D-99.
 
 ## Closed milestone: v0.10.0 Visible Objects, Measurable Playability (2026-12-04)
 
@@ -188,8 +189,9 @@ close-out notes), its claims are provisional (one claim, CL-0002, is
 established) and nothing was measured on hardware: D10 and D11 are not
 performed. REL-01 completes at stage 2 (the records pull request after the merge,
 Phase 8 D-28), which is recorded: the push run on the artifact commit, the
-GitHub reads and the release decision. The Active list below describes v0.11.0;
-earlier requirement sets are archived with their milestones.
+GitHub reads and the release decision. The Active list below describes the
+next milestone; v0.11.0's final requirement traceability is archived in
+`milestones/v0.11.0-REQUIREMENTS.md`.
 
 - Evidence, profile and rights foundations (FND-01..07, Phase 1): complete on
   documented terms, claims provisional, nothing measured.
@@ -392,12 +394,13 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
-- **v0.11.0 opening (2026-12-04):** The acknowledged playability seed has
+- **v0.11.0 opening (2026-12-04):** The acknowledged playability seed had
   already produced the Beacon Catch objective and a moving-object/collision
-  regression. Independent comparison remains unresolved. Phase 44 will test a
-  local, pinned jzIntv source build using project-authored media only; Phase 45
-  is conditional on that route passing. Opening inventories and source limits
-  are recorded in [`v0.11.0-CONTEXT.md`](milestones/v0.11.0-CONTEXT.md).
+  regression. Phase 44 inspected the pinned jzIntv source and recorded a
+  candidate-specific no-go because it exposed no tick-scheduled controller
+  input. Phase 45 was removed before planning; ORACLE-04 remains deferred.
+  Opening inventories and source limits are recorded in
+  [`v0.11.0-CONTEXT.md`](milestones/v0.11.0-CONTEXT.md).
 - **v0.10.0 close (2026-12-04):** The fixture release-use contract and the
   authored MOB/collision objective are complete. The package inventory remains
   11 files, the claim ledger remains 29 (28 provisional, one established), and
