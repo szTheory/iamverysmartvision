@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.10.0
-milestone_name: Visible Objects, Measurable Playability
-status: Awaiting next milestone
-stopped_at: v0.10.0 closed; software release blocked by P2
-last_updated: "2026-12-04T15:27:47Z"
+milestone: v0.11.0
+milestone_name: Independent Playability Reference
+status: Closeout pending protected-main integration
+stopped_at: Local archive prepared; protected-main integration and final close record pending
+last_updated: "2026-12-04T20:00:53.490Z"
 last_activity: 2026-12-04
-last_activity_desc: Milestone v0.10.0 completed and archived
-state_head: e05d5b1d454500ee927d0a879a919fa6a1eb073d
+last_activity_desc: Phase 44 and audit archived; protected closeout proceeding
+state_head: c683ee4f533412b43299607608c16475b587b390
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 10
-  completed_plans: 10
+  total_phases: 1
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
   percent: 100
-current_phase: null
+current_phase: 44
 ---
 
 # Project State
@@ -24,9 +24,10 @@ current_phase: null
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** No milestone is active. The next opening will re-triage the roadmap and carry the acknowledged playability seed forward.
-**Last milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`.
-**Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
+**Current focus:** v0.11.0 Phase 44 and its audit are archived. Complete protected-main integration of the project-owned closeout records; ORACLE-04 remains deferred until its recorded reversal condition is met. This authorization does not permit emulator outputs, third-party media, compatibility claims, tags, or a software release.
+**Last closed milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`. v0.11.0 is in closeout; see its archived context and `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md`.
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
+**Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -402,7 +403,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 190
+- Total plans completed: 191
 - Average duration: -
 - Total execution time: -
 
@@ -447,6 +448,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 41 | 1 | - | - |
 | 42 | 5 | - | - |
 | 43 | 5 | - | - |
+| 44 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -647,6 +649,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 43 P04 | 11m 24s | 1 task | 2 files |
 | Phase 43 P05 | 39m 27s | 3 tasks | 14 files |
 | Phase 43 P05 | 41m 40s | 3 tasks | 14 files |
+| Phase 44 P01 | 19min | 1 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -1226,9 +1229,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T15:27:47Z
-Stopped at: v0.10.0 close records prepared; next milestone not opened
-Resume file: None
+Last session: 2026-12-04T20:00:53.510Z
+Stopped at: User directed completion of v0.11.0 closeout through protected-main integration of project-owned planning records; no emulator release is authorized.
+Resume file: Continue v0.11.0 closeout; finish evidence gates, protected PR integration, and final records.
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1315,7 +1318,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Start the next milestone with $gsd-new-milestone
+- Finish the protected-main closeout, then start the next milestone with `$gsd-new-milestone`.
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1384,10 +1387,18 @@ changing the seed's status.
 |----------|------|--------|-------------|-----------|
 | seeds | SEED-261202-0ih — Make playability measurable with lightweight tests | dormant | 2026-12-03 | v0.9.0 |
 
+**v0.11.0 accepted debt:** ORACLE-04 remains deferred as recorded in
+`.planning/milestones/v0.11.0-ACCEPTED-DEBT.md`; the next milestone planner owns reopening it only
+after the permitted independent candidate and required observations meet the documented reversal
+condition.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| Evidence | ORACLE-04 — independent comparison | Deferred; no build or runtime comparison was performed. Reopen only under the accepted-debt reversal condition; no third-party or owner-held media is implied. | Phase 44 close, 2026-12-04 | Next milestone planning, conditionally |
+
 ## Current Position
 
-
-Phase: Milestone v0.10.0 closed
+Phase: v0.11.0 archive prepared
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-04 — Milestone v0.10.0 archived; software release blocked by P2 history hygiene
+Status: Closeout pending protected-main integration
+Last activity: 2026-12-04 — Phase 44 and audit archived; close record and green main push pending

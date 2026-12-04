@@ -1,16 +1,11 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.10.0 — Visible Objects, Measurable Playability",
+  "milestone": "v0.11.0 — Independent Playability Reference",
   "phases": [
     {
-      "number": "42",
-      "name": "Resolve Fixture Release Use",
-      "status": "complete"
-    },
-    {
-      "number": "43",
-      "name": "Make a Moving Object Measurable",
+      "number": "44",
+      "name": "Prove a Permitted Reference Route",
       "status": "complete"
     }
   ],
@@ -19,5 +14,5 @@
     "label": "Show progress",
     "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-04T15:09:39.735Z"
+  "updated_at": "2026-12-04T20:00:53.510Z"
 }
