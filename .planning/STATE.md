@@ -2,37 +2,36 @@
 gsd_state_version: "1.0"
 milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
-current_phase: 43
-current_plan: Not started
-status: completed
-stopped_at: Phase 43 complete — all phases complete
-last_updated: "2026-12-04T14:06:22.649Z"
+status: Awaiting next milestone
+stopped_at: v0.10.0 closed; software release blocked by P2
+last_updated: "2026-12-04T15:27:47Z"
 last_activity: 2026-12-04
-last_activity_desc: "Phase 43 shipped as PR #69"
-state_head: ba11573bb1ce0b26779e771a4a3fb0f60fb4d0c3
+last_activity_desc: Milestone v0.10.0 completed and archived
+state_head: e05d5b1d454500ee927d0a879a919fa6a1eb073d
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 10
   completed_plans: 10
   percent: 100
+current_phase: null
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-03)
+See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 43 — Make a Moving Object Measurable
-**Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.10.md`.
+**Current focus:** No milestone is active. The next opening will re-triage the roadmap and carry the acknowledged playability seed forward.
+**Last milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`.
 **Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
 
 ## Pre-start State Snapshot
 
 The following is the pre-start state snapshot retained across the milestone reset. The `Current Position`
-section appended below is authoritative for the active phase and progress.
+section appended below is authoritative for the current milestone lifecycle and progress.
 
 **v0.8.0 "The Real Executive" — scoped 2026-12-02, not yet planned.** The upstream set is frozen in
 `.planning/milestones/v0.8.0-CONTEXT.md`; the guardrails are `.planning/ops/GUARDRAILS-v0.8.md`; the requirements are
@@ -1227,8 +1226,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T06:20:23.050Z
-Stopped at: Phase 43 complete — all phases complete
+Last session: 2026-12-04T15:27:47Z
+Stopped at: v0.10.0 close records prepared; next milestone not opened
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1387,9 +1386,8 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: 43
-Current Plan: Not started
-Total Plans in Phase: 5
-Progress: [██████████] 100%
-Status: All phases complete
-Last activity: 2026-12-04 -- Phase 43 shipped as PR #69
+
+Phase: Milestone v0.10.0 closed
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-04 — Milestone v0.10.0 archived; software release blocked by P2 history hygiene

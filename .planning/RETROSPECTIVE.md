@@ -390,3 +390,54 @@ the next opening as an input under the milestone ritual.
 |---|---|
 | `SEED-261202-0ih` — Make playability measurable with lightweight tests | Use as an input at the next milestone opening; re-triage the roadmap and scope before phase planning. The seed remains dormant. |
 | D10 physical measurement and D11 owner-local real EXEC/GROM runs | Remain owner hard stops; no v0.9.0 evidence changes their status. |
+
+## v0.10.0 — Visible Objects, Measurable Playability (closed 2026-12-04)
+
+### What Was Built
+
+Phase 42 made release permission explicit for each selected committed fixture
+output in the full tracked-file source archive and preserved the cold source
+build. Phase 43 added an authored moving-object objective through the existing
+runner-process path, with separate input, guest-response, pixel, collision and
+progress observations. Both requirements passed the milestone audit.
+
+### What Worked
+
+- Keeping the source archive unchanged and tightening the manifest join made
+  release permission testable without changing package membership.
+- The Phase 43 entry differential established a distinct collision-to-progress
+  failure before planning; the final same-judge stand-in kept input and motion
+  live while proving that the objective rejected missing progress.
+- Reusing existing registry and runner-process mechanisms kept the installed
+  surface and gate-step inventory stable.
+
+### What Was Inefficient
+
+The full history hygiene scan ran at the release boundary and found new private-
+path findings in commit snapshots reachable through merged PR #69, even though
+the current main tree is clean. This delayed the release decision until after
+the artifact PR had merged. The P2 result and owner hard stop are recorded in
+the v0.10.0 close record.
+
+### Patterns Established
+
+- A release permission row must be joined to every output selected for the
+  actual source archive, not merely to each fixture manifest in isolation.
+- A cross-layer playability claim needs an independent observation at every
+  seam and a live negative that preserves earlier observations while removing
+  the targeted outcome.
+
+### Key Lessons
+
+- A clean working tree does not establish clean public history; P2 must be read
+  separately from tree hygiene.
+- Keep release readiness tied to the exact tested software version and record
+  blocked publication without implying a release exists.
+
+### Carried Into the Next Milestone
+
+| Item | Owner / next action |
+|---|---|
+| `SEED-261202-0ih` — Make playability measurable with lightweight tests | Re-triage at the next milestone opening; the seed remains dormant and acknowledged. |
+| Private-path findings in PR #69 history | Release remains blocked until a safe P2 disposition is established; rewriting published history requires owner direction. See the close record. |
+| D10 physical measurement and D11 owner-local real EXEC/GROM runs | Remain owner hard stops; no v0.10.0 evidence changes their status. |

@@ -1,5 +1,27 @@
 # Milestones
 
+## v0.10.0 Visible Objects, Measurable Playability (Closed: 2026-12-04)
+
+**Phases completed:** 2 phases, 10 plans, 12 tasks
+
+**Known verification overrides:** 0 newly acknowledged, 1 carried forward from a prior close (see STATE.md Deferred Items). Both phase verifications passed; the carried item is the dormant playability seed.
+
+**Key accomplishments:**
+- The manifests preflight now joins tracked source-archive fixture outputs to committed owners with effective rights and explicit release use.
+- Per-output authorship review for all nine outputs across seven author-attested manifests, completed before changing any release permission.
+- PKG-07 now resolves through the existing `release-posture` mechanism across the project registry and the good-tree mirror, while the stale-count negative remains exactly one row behind.
+- Five existing phase 5, 6, and 7 overlays now share the PKG-07 toy row while each retains its original registry defect.
+- The uncovered-gate and unknown-ID overlay families now share the PKG-07 toy row, with their existing refusal findings preserved.
+- An authored CP-1610 MOB collision objective now builds in both presets and proves input, movement, collision, and score through the existing process suite.
+- All four Phase 5 and Phase 6 requirement overlays now include the PLAY-03 row while preserving their original malformed-row or uncovered-gate findings.
+- All four remaining PLAY-03 overlay registries now preserve their prior refusal findings with independently derived count pins.
+- The Phase 7 toy registry now includes PLAY-03 and retains its original SCN-01 uncovered-gate refusal, pinned at 59 names and 72 rows.
+- PLAY-03 now resolves through the named runner-process judge, reconciled at 173/513 with all ten controls and both preset gates passing.
+
+Records: [roadmap](milestones/v0.10.0-ROADMAP.md), [requirements](milestones/v0.10.0-REQUIREMENTS.md), [audit](milestones/v0.10.0-MILESTONE-AUDIT.md), [close](milestones/v0.10.0-MILESTONE-CLOSE.md), [context](milestones/v0.10.0-CONTEXT.md), [discussion](milestones/v0.10.0-DISCUSSION-LOG.md), [phase evidence](milestones/v0.10.0-phases/).
+
+---
+
 ## v0.9.0 The Playability Feedback Loop (Shipped: 2026-12-03)
 
 **Phases completed:** 3 phases, 4 plans, 7 tasks

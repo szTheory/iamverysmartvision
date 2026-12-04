@@ -19,24 +19,30 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.9.0, **The Playability Feedback Loop**, is closed and archived.
-Milestone v0.10.0 is in progress: Phase 42 completed and verified the fixture
-release-use contract and cold source route. Phase 43 passed its pre-planning
-entry differential and is retained for implementation. Software v0.7.1 is still the published
-prerelease from verified artifact commit
-`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`; no new compatibility claim or
-hardware qualification was added. D10 physical measurement and D11 owner-local
-real EXEC/GROM runs remain hard stops.
+Milestone v0.10.0, **Visible Objects, Measurable Playability**, is closed and
+archived. No next milestone is active; its opening will re-triage the roadmap
+and carry the acknowledged playability seed forward. Software v0.7.1 remains
+the latest published prerelease from verified artifact commit
+`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`. The proposed v0.7.2 release was
+not tagged or published because the P2 history hygiene check found new private-
+path findings in already-published PR history. The current `main` tree is
+clean; the release decision and redacted evidence are in
+[`v0.10.0-MILESTONE-CLOSE.md`](milestones/v0.10.0-MILESTONE-CLOSE.md). No new
+compatibility claim or hardware qualification was added. D10 physical
+measurement and D11 owner-local real EXEC/GROM runs remain hard stops.
 
-## Current Milestone: v0.10.0 Visible Objects, Measurable Playability
+## Closed milestone: v0.10.0 Visible Objects, Measurable Playability (2026-12-04)
 
-**Goal:** align fixture release permissions with the complete tracked-file
-source archive before another release, then add an authored moving-object
-objective only if an entry probe proves a distinct cross-layer failure class.
-The carry-forward playability seed is `.planning/seeds/SEED-261202-0ih-playability-feedback-loop.md`.
-The frozen scope is `.planning/MILESTONE-CONTEXT.md` and
-`.planning/ops/GUARDRAILS-v0.10.md`; D10 and D11 remain unperformed and outside
-the milestone.
+Two phases, ten plans and twelve tasks completed. Phase 42 made fixture release
+permission verifiable for every selected committed output in the tracked-file
+source archive and preserved the cold source-build route. Phase 43 added a
+project-authored moving-object objective that observes input, guest response,
+visible STIC MOB motion, collision and guest progress through the existing
+runner-process path. PKG-07 and PLAY-03 are complete on their documented terms.
+The audit passed with 2/2 requirements, 2/2 phases, 3/3 integration seams and
+2/2 end-to-end flows. Claims remain 29 (28 provisional, one established), the
+installed package remains 11 files, and nothing was measured on hardware.
+Release: `READY, NOT PUBLISHED: blocked by P2`; see the milestone close record.
 
 ## Shipped: v0.7.0 Playable through Frontends (closed 2026-12-01)
 
@@ -183,6 +189,10 @@ at kickoff.
   terms; every selected committed fixture output joins to an effective-
   redistributable manifest with explicit release permission, and the fresh
   source extraction route passed.
+- Authored moving-object objective (PLAY-03, Phase 43): complete on documented
+  terms through the existing runner-process path; input, guest response, raw
+  pixels, collision and objective progress remain separately observed. No
+  compatibility claim or hardware qualification was added.
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -345,6 +355,13 @@ the opening state; they do not remain active in v0.9.0.
   delegated decisions (D9, `.planning/AUTONOMY.md`), no longer owner gates.
 
 ## Context
+
+- **v0.10.0 close (2026-12-04):** The fixture release-use contract and the
+  authored MOB/collision objective are complete. The package inventory remains
+  11 files, the claim ledger remains 29 (28 provisional, one established), and
+  D10/D11 remain unperformed. Software v0.7.1 is still the latest published
+  version; the v0.7.2 release is blocked by P2 history hygiene. See the
+  [milestone close](milestones/v0.10.0-MILESTONE-CLOSE.md) for the evidence.
 
 - **Project state at kickoff (verified 2026-11-09):** directory contained only
   `AGENTS.md`, `.planning/config.json` and `.planning/bootstrap/`
@@ -585,6 +602,9 @@ D5 and the cartridge format were decided by the fan-out protocol on 2026-11-11 (
     artifacts, performance targets. (Licence MIT and visibility public: D9;
     release content: `docs/packaging.md`; performance targets: PRF-01 sets none,
     Decision Register row OQ11.)
+12. Remediation of private-path findings in already-published PR history before
+    another release. Rewriting published history remains an owner hard stop;
+    the v0.10.0 close records the current P2 evidence and disposition.
 
 ## Evolution
 
@@ -619,4 +639,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-03 after the Phase 43 entry probe.*
+*Last updated: 2026-12-04 after the v0.10.0 milestone close.*
