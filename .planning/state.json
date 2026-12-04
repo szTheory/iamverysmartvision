@@ -1,23 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.10.0 — Visible Objects, Measurable Playability",
-  "phases": [
-    {
-      "number": "42",
-      "name": "Resolve Fixture Release Use",
-      "status": "complete"
-    },
-    {
-      "number": "43",
-      "name": "Make a Moving Object Measurable",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v0.11.0",
+  "phases": [],
   "next": {
-    "command": "$gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "$gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-04T15:09:39.735Z"
+  "updated_at": "2026-12-04T17:16:50.818Z"
 }
