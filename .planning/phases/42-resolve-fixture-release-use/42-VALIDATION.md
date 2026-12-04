@@ -1,11 +1,11 @@
 ---
 phase: "42"
 slug: "resolve-fixture-release-use"
-status: complete
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 wave_1_complete: true
-tested_implementation_commit: d8f830273b6a2163cdc709817e9495022d96cfae
+tested_implementation_commit: a006d4adf4891134dee5ed4845b69bf5e5bce438
 created: "2026-12-03"
 ---
 
@@ -124,6 +124,26 @@ The rehearsal's owner-route stand-in used only locally generated zero-filled fil
 
 The measured Ubuntu critical path was `controls` (187 s), the overlapping `c-faults` and `c-tests` steps (124 s each), `runner-selftest` (116 s), `profile` (100 s), and `sources` (72 s). The Ubuntu run was local x86_64 emulation; Act validated workflow shape and did not execute the hosted job body.
 
+## Post-CR-02 Rights-Join Revalidation
+
+**Tested implementation commit:** `a006d4adf4891134dee5ed4845b69bf5e5bce438`.
+
+The existing `manifests-output-anchor` control now covers a dotted fixture ID (`FX-a.b`) claiming a path under `FX-axb`, with the destination fixture listing that path as a notice/support file. The negative control failed before the checker fix because the exact refusal was absent, then passed after the literal-prefix fix (`controls=1/1`). A direct pre-fix run confirmed the release-rights step accepted the mismatched anchor while the destination support listing passed the file inventory step. This is a live negative control: the pre-fix stand-in demonstrated the bypass, and the post-fix run requires the precise refusal.
+
+| Review remediation | Focused evidence | Result |
+|---|---|---|
+| CR-02: dotted fixture ID must not authorize a different fixture directory | Existing `manifests-output-anchor` control, direct pre-fix reproduction, and post-fix full gates | Green; no new control ID or gate |
+
+| Check | Result |
+|---|---|
+| `git diff --check` | Pass |
+| `sh tools/gate.sh` | Pass; 38/38 steps, 420/420 controls; 5,188 expected tests, 5,182 executed, 6 intentionally skipped, 0 missing; 136 seconds |
+| `dash tools/gate.sh` | Pass; 38/38 steps, 420/420 controls; 5,188 expected tests, 5,182 executed, 6 intentionally skipped, 0 missing; 132 seconds |
+| Shell parity | Final result lines matched byte-for-byte; per-run nonce and temporary paths differ in individual artifacts |
+| Inventories | 173 gate names / 513 rows; 3,555 tracked files; no new gate, control ID, dependency, or CI lane |
+
+The original Phase 42 verification is being refreshed because Phase 43 changed shared registry paths covered by its prior fingerprint. D10 physical measurement and D11 owner-local EXEC/GROM use remain outside milestone scope.
+
 The rehearsal used only locally generated zero-filled owner-route stand-ins. No physical system, third-party ROM, or owner-provided ROM was used, no GitHub publication occurred, and no app-specific UAT applied. All checks ran in the detached task clone, preserving the main checkout's `build/` and ignored files. Task clones, logs, lists, processes, and Docker resources were removed after evidence was recorded. The main worktree's pre-existing dirty `.planning/state.json` remained unstaged.
 
 ## Multi-Source Coverage Audit
@@ -162,4 +182,12 @@ The rehearsal used only locally generated zero-filled owner-route stand-ins. No 
 
 **D-94 evidence precondition — resolved:** Plan 42-02 recorded all nine output-path dispositions across the seven locked manifests before permissions changed. Final committed-archive selection found 15 selected outputs across 10 owning records, each with one effective-yes owner and explicit release use. No unsupported selected output remains.
 
-**Approval:** Autonomous Phase 42 implementation and local verification are authorized and complete. The separate GSD verifier/review and the milestone-defined Phase 43 entry probe remain next; do not plan or execute Phase 43 before that probe.
+**Approval:** The Phase 42 rights checker and control suite are validated on the final Phase 42 fix commit. The refreshed GSD verifier report is required before archiving the milestone.
+
+## Validation Audit 2026-12-04
+
+| Metric | Count |
+|---|---|
+| Gaps found | 1 |
+| Resolved | 1 |
+| Escalated | 0 |

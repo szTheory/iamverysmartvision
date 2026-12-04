@@ -1,57 +1,41 @@
 ---
 phase: 42-resolve-fixture-release-use
-reviewed: 2026-12-03T23:43:16Z
+reviewed: 2026-12-04T07:53:24Z
 depth: standard
-files_reviewed: 13
+files_reviewed: 6
 files_reviewed_list:
-  - tools/check/controls/_good/tree/fixtures/FX-good/manifest.json
-  - tools/check/controls/manifests-derived-from-unknown/overlay/fixtures/FX-good/manifest.json
-  - tools/check/controls/manifests-output-anchor/overlay/fixtures/FX-good/manifest.json
-  - tools/check/controls/manifests-recipe-source-digest/overlay/fixtures/FX-good/manifest.json
-  - tools/check/controls/manifests-unknown-committed/EXPECT
-  - tools/check/controls/manifests-unknown-committed/overlay/data/expected/fixtures.ids
-  - tools/check/controls/manifests-unknown-committed/overlay/fixtures/FX-committed-missing-release/manifest.json
-  - tools/check/controls/manifests-unknown-committed/overlay/fixtures/FX-committed-missing-release/payload.txt
-  - tools/check/manifest-lib.cmake
   - tools/check/manifests.cmake
-  - tools/check/run-controls.sh
-  - tools/check/steps/manifests.sh
-  - tools/check/files.cmake
+  - tools/check/controls/manifests-output-anchor/EXPECT
+  - tools/check/controls/manifests-output-anchor/overlay/data/expected/fixtures.ids
+  - tools/check/controls/manifests-output-anchor/overlay/fixtures/FX-a.b/manifest.json
+  - tools/check/controls/manifests-output-anchor/overlay/fixtures/FX-axb/manifest.json
+  - tools/check/controls/manifests-output-anchor/overlay/fixtures/FX-axb/payload.txt
 findings:
-  critical: 1
+  critical: 0
   warning: 0
   info: 0
-  total: 1
+  total: 0
   necessity: 0
-status: issues_found
+status: clean
 ---
 
 # Phase 42: Code Review Report
 
-**Reviewed:** 2026-12-03T23:43:16Z
+**Reviewed:** 2026-12-04T07:53:24Z
 **Depth:** standard
-**Files Reviewed:** 13
-**Status:** issues_found
+**Files Reviewed:** 6
+**Status:** clean
 
 ## Summary
 
-The Phase 42 release-use checker and its existing control path are understandable and fail closed for selected paths. One blocker remains: the selector ignores tracked files under `fixtures/` whenever the first directory name does not match its restricted fixture-ID regex. The existing `files.cmake` fixture limb uses the same restriction and also skips those paths, so an unmanifested text asset can enter the source archive without the new release authorization check.
+Reviewed the literal output-directory anchor and its dotted-ID regression control. The prefix comparison is case-sensitive and treats the fixture directory as literal text, while retaining the documented `data/` output root. The control uses valid IDs whose names differ only where the old regex wildcard would have matched; its expected `FX-a.b/outputs/path` refusal is isolated because the path and digest are otherwise valid. The destination manifest lists the payload as a notice, exercising the support-path case. All reviewed files meet quality standards. No issues found.
 
 ## Narrative Findings (AI reviewer)
 
-## Critical Issues
-
-### CR-01: BLOCKER — Invalid fixture paths bypass source-release authorization
-
-**Classification:** BLOCKER
-**File:** `tools/check/manifests.cmake:111-113`
-
-**Issue:** `check_release_selection()` iterates every path from `SOURCE_FILELIST`, but immediately continues when a path does not match `^fixtures/([A-Za-z0-9._-]+)/(.+)$`. For example, a tracked text file at `fixtures/vendor copy/payload.txt` is not added to `selected` and therefore receives no owner, effective-rights, or `allowed_use.release` check. `manifest_load_all()` also recognizes manifests only under the same restricted directory pattern (`tools/check/manifest-lib.cmake:192`), and the existing fixture-file limb in `tools/check/files.cmake:154-179` likewise skips such paths. No later check requires arbitrary text files in the source archive to have a fixture manifest. This leaves a direct path around the new Phase 42 gate: the file is included by the tracked source archive but has no release authorization record.
-
-**Fix:** In `check_release_selection()`, do not silently continue for paths under the `fixtures/` prefix that fail the canonical `fixtures/<id>/<relative-path>` shape; emit a named failure. Extend the existing fixture-file check to reject the same malformed paths so the unlisted-fixture invariant is not bypassed independently. Add a negative case to the existing manifests control with a tracked `fixtures/vendor copy/payload.txt` path and require the manifests step to fail for the malformed/unowned path; add or extend an existing files control to prove `files.cmake` rejects it as well. Keep the control inventory and unique gate count unchanged.
+No findings.
 
 ---
 
-_Reviewed: 2026-12-03T23:43:16Z_
+_Reviewed: 2026-12-04T07:53:24Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_

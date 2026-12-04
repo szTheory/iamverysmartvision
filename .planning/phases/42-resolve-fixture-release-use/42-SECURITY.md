@@ -23,7 +23,7 @@ created: "2026-12-03"
 
 | Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
 |-----------|----------|-----------|----------|-------------|------------|--------|
-| T-42-01 | Tampering | Source path and rights join | high | mitigate | Separate tracked source selection, exact output ownership, effective-rights checks, nonempty selection, and live refusal controls; verified by the full gate and malformed-path regressions. | closed |
+| T-42-01 | Tampering | Source path and rights join | high | mitigate | Separate tracked source selection, literal own-directory output anchoring (including dotted-ID mismatch), exact output ownership, effective-rights checks, nonempty selection, and live malformed-path refusals; verified by the full gate. | closed |
 | T-42-02 | Tampering | Source archive and cold route | high | mitigate | Full tracked-file archive membership and fresh extraction/build were checked on the exact implementation commit; 124/124 golden comparisons passed. | closed |
 | T-42-03 | Tampering | Fixture manifests and rights evidence | high | mitigate | Exact per-output authorship scope was reviewed before adding prospective release permission; no output bytes, paths, recipes, or historical release artifacts changed. | closed |
 | T-42-04 | Repudiation | Requirement, registry, and stale-count control | medium | mitigate | PKG-07 is linked to its existing release-posture control; the one-row stale-count negative remains live. | closed |
@@ -46,6 +46,7 @@ created: "2026-12-03"
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-12-03 | 7 | 7 | 0 | GSD orchestrator, ASVS L1; plan-authored threat register and Phase 42 verification evidence |
+| 2026-12-04 | 7 | 7 | 0 | Orchestrator; CR-02 output-anchor fix, targeted regression control, and final shell gates |
 
 ## Sign-Off
 

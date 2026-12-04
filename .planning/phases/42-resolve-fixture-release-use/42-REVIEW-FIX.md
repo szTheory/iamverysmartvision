@@ -1,40 +1,41 @@
 ---
 phase: 42-resolve-fixture-release-use
-fixed_at: 2026-12-03T23:49:31Z
+fixed_at: 2026-12-04T07:49:54Z
 review_path: .planning/phases/42-resolve-fixture-release-use/42-REVIEW.md
-iteration: 1
-findings_in_scope: 1
-fixed: 1
+iteration: 2
+findings_in_scope: 2
+fixed: 2
 skipped: 0
 status: all_fixed
 ---
 
 # Phase 42: Code Review Fix Report
 
-**Fixed at:** 2026-12-03T23:49:31Z
-**Source review:** `.planning/phases/42-resolve-fixture-release-use/42-REVIEW.md`
-**Iteration:** 1
+**Latest fix:** `a006d4adf4891134dee5ed4845b69bf5e5bce438` on 2026-12-04. **Earlier fix:** `09540f1735a601a059e1462964debeda4ee6259b` on 2026-12-03.
 
 ## Fixed Issues
 
 ### CR-01: Invalid fixture paths bypass source-release authorization
 
-**Files modified:** `tools/check/manifests.cmake`, `tools/check/files.cmake`, `tools/check/controls/manifests-unknown-committed/EXPECT`, `tools/check/controls/manifests-unknown-committed/overlay/fixtures/payload.txt`, `tools/check/controls/files-unlisted-fixture-file/EXPECT`, `tools/check/controls/files-unlisted-fixture-file/MAKE`
+**Files modified:** `tools/check/manifests.cmake`, `tools/check/files.cmake`, `tools/check/controls/manifests-unknown-committed/EXPECT`, `tools/check/controls/manifests-unknown-committed/overlay/fixtures/payload.txt`, `tools/check/controls/files-unlisted-fixture-file/EXPECT`, `tools/check/controls/files-unlisted-fixture-file/MAKE`.
 
-**Applied fix:** Paths rooted at `fixtures/` that do not match `fixtures/<id>/<relative-path>` now produce named failures in both the release-rights selector and the fixture-file inventory. The two existing negative controls use the charset-valid malformed path `fixtures/payload.txt` to exercise that refusal and retain their previous expected findings. No control ID, gate step, unique gate name, or inventory row was added.
+**Applied fix:** Paths rooted at `fixtures/` that do not match `fixtures/<id>/<relative-path>` now produce named failures in both the release-rights selector and fixture-file inventory. Existing controls exercise the charset-valid malformed path `fixtures/payload.txt` and retain their previous findings. No control ID or gate was added.
 
-**Fix status:** Fixed; the focused same-checker controls below prove malformed paths fail in both affected checker paths while preserving the existing refusals. Full combined validation passed on committed candidate `d8f83027` (see `42-VALIDATION.md`); the GSD goal-backward verifier remains pending.
+**Code-fix commit:** `09540f1735a601a059e1462964debeda4ee6259b`.
 
-**Code-fix commit:** `09540f1735a601a059e1462964debeda4ee6259b`. The malformed-path regression now uses the charset-valid `fixtures/payload.txt` stand-in; its follow-up fixture correction is recorded in the Phase 42 revalidation evidence.
+### CR-02: Fixture output can be anchored to a different manifest directory
+
+**Files modified:** `tools/check/manifests.cmake` and the existing `manifests-output-anchor` control.
+
+**Applied fix:** Replaced fixture-ID regular-expression interpolation with a literal prefix search while retaining the separate `data/` output allowance. The existing control now includes `FX-a.b` claiming `fixtures/FX-axb/payload.txt`, while the destination manifest lists that path as a notice/support file. The control requires `manifest-format: FX-a.b/outputs/path`; no control ID or gate was added.
+
+**Code-fix commit:** `a006d4adf4891134dee5ed4845b69bf5e5bce438`.
 
 ## Verification
 
-Verification ran in the main checkout with task-owned scratch under `/private/tmp`:
+- CR-01 focused controls passed; direct manifest and file-inventory checks produced the expected malformed-path refusals while retaining prior findings.
+- The CR-02 output-anchor control failed before the fix because the exact refusal was absent, then passed after the fix (`controls=1/1`). A direct pre-fix reproduction confirmed that the destination support-path listing passed while the release-rights join accepted the dotted-ID mismatch.
+- `git diff --check` passed.
+- Final `sh tools/gate.sh` and `dash tools/gate.sh` passed on `a006d4adf4891134dee5ed4845b69bf5e5bce438`: 38/38 steps, 420/420 controls, 5,188 expected tests, 5,182 executed, six intentionally skipped, and zero missing. Gate times were 136 s and 132 s; final result lines matched byte-for-byte.
 
-- Focused `run-controls.sh` pass: `_good/files` and `_good/manifests` passed; both existing negative controls passed; `controls=2/2`.
-- Direct `manifests` step on the malformed-path fixture produced `manifest-release-fixture-path-invalid` and retained the original unknown-rights and missing-release findings.
-- Direct `files` step produced `files-fixture-path-invalid` and retained `files-unlisted-fixture-file` for the original negative.
-- `git diff --check` passed. The data inventories are unchanged.
-
-_Fixer: gsd-code-fixer_
-_Iteration: 1_
+_Fixer: orchestrator under autonomous owner authorization._
