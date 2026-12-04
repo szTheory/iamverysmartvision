@@ -7,9 +7,9 @@ current_phase_name: Make a Moving Object Measurable
 current_plan: Not started
 status: planning
 stopped_at: Phase 42 complete, ready to plan Phase 43
-last_updated: "2026-12-04T00:48:14Z"
+last_updated: "2026-12-04T01:05:42Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 42 verified and security gate closed; Phase 43 entry differential pending
+last_activity_desc: Phase 43 entry differential passed; phase retained for discussion and planning
 state_head: 5f747c297be065dc8bfa163c6a7f198aadd52cbe
 progress:
   total_phases: 2
@@ -26,7 +26,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 42 completed and passed independent verification and the required security review. Run the frozen Phase 43 entry differential before planning; drop Phase 43 and PLAY-03 if it does not prove distinct coverage. Phase 42 is required before another release.
+**Current focus:** Phase 42 is complete, independently verified, and security-cleared. Phase 43's frozen entry differential passed, so retain `PLAY-03` and proceed through phase discussion, planning, and implementation. Phase 42 is required before another release.
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.10.md`.
 **Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
 
@@ -1071,7 +1071,7 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 40]: PLAY-02 passed verification and is complete; no compatibility claim or hardware qualification was added.
 - [Phase 42]: Keep the full tracked-file source archive and require every selected committed fixture output to join to an effectively redistributable manifest with explicit `release` permission; apply prospectively and preserve published v0.7.1 artifacts.
 - [Phase 42]: Register PKG-07 through existing release-posture and manifest-control paths; recompute each registry/count independently and preserve all existing negative findings.
-- [Phase 42]: Phase 43 remains conditional on its frozen pre-planning collision-to-progress differential; drop it with PLAY-03 if the distinct failure is not demonstrated.
+- [Phase 43]: The entry differential passed before planning; retain `PLAY-03` and require the same input, visible-motion, collision, and guest-progress observations through `runner-process` in both presets.
 
 ### Pending Todos
 
@@ -1089,7 +1089,6 @@ Decision gates (PROJECT.md Decision Register; owner authorization 2026-11-09, `.
 Open questions that remain: unusual cartridge memory maps and further import formats (OQ4; IVSC v1 is the one format, others are v2), IntelliVoice, ECS, Intellivision II and clones (OQ6; a later roadmap decision), the first consumer and any LibFuturo adapter (OQ10; D13 deferred). The first scenario program (OQ9) was decided in Phase 7 (Lamp Tone).
 
 Concerns:
-- **Phase 43 entry gate:** run the frozen, bounded local differential before writing a plan; keep the phase conditional until the result is recorded.
 - **The milestone tool appends a stray `</summary>` to `.planning/state.json`'s `milestone` string** (seen at the v0.2.0 close as audit G-06 and again at the v0.3.0 switch, 2026-11-26, where it took the token from the ROADMAP's `<details><summary>` line). Corrected by hand in the same commit both times. It is a tool defect, not a record defect: check `grep -c '</summary>' .planning/state.json` at every milestone boundary until the tool is fixed. **Recurred at the 30-01 boundary (2026-11-30) and it is worse than the leak: `state.advance-plan` re-injected the token AND dropped phases 25-29 from the `phases` array.** Repaired with `git checkout -- .planning/state.json`, which is the rule anyway (`EXEC-RULES.md`: `state.json` is never staged by an executor), so the corruption never entered git.
 - **The milestone tool derives `milestone_name` from the ROADMAP's generated archived-milestone heading, not from its own "Current milestone:" line.** At the v0.4.0 opening it wrote `milestone_name: scoped 2026-11-26 (in progress)` into this file's frontmatter and `"milestone": "v0.4.0 — scoped 2026-11-26 (in progress)"` into `.planning/state.json`, both taken from `### v0.4.0 - scoped 2026-11-26 (in progress)` (`ROADMAP.md:410`) instead of `Inspectable Machine, One Default Decided`. Corrected by hand on 2026-11-26 in the same commit as the Phase 17 planning state; the generated heading is left as the tool wrote it, so check both fields at every milestone boundary until the tool is fixed. This is a tool defect, not a record defect, and it is the same class as the `</summary>` leak below.
 - **Two deferred rows are discharged by Phase 17 and must be closed at the v0.4.0 close, not left to look open:** `W3` ("the `flatwrap` → host-shim join is true today but no committed case guards it", Deferred At "Phase 16 close") is closed by `runner-process.judge.flatwrap-shim`; `W4` ("none of the eight `flatwrap` typed tokens appears under `docs/`", Deferred At "Phase 16 close") is closed by the `## Wrap tool refusals` section of `docs/formats/ivsc-v1.md`. Both rows say "the milestone that next touches the container format or the shim", which is this one. They are named here because the plans do not carry them and a records gap is cheaper to close from a note than from a replan.
@@ -1215,8 +1214,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T00:48:14Z
-Stopped at: Phase 42 complete and verified; Phase 43 entry differential is next, before planning
+Last session: 2026-12-04T01:05:42Z
+Stopped at: Phase 43 entry differential passed; ready to discuss and plan
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1375,9 +1374,9 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: 43 — Make a Moving Object Measurable (conditional)
-Current Plan: Not started; entry differential required before planning
+Phase: 43 — Make a Moving Object Measurable
+Current Plan: Not started
 Total Plans in Phase: TBD
 Progress: [█████░░░░░] 50%
-Status: Entry gate pending
-Last activity: 2026-12-03 — Phase 42 verification and security review complete
+Status: Ready to discuss
+Last activity: 2026-12-03 — Phase 43 entry differential passed

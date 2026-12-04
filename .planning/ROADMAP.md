@@ -125,13 +125,11 @@ move a visible STIC MOB and advance when the guest observes a collision.
 
 **Requirements**: PLAY-03
 
-**Entry gate**: Pending. Freeze the expected input schedule, collision and
-guest-progress checkpoints before the first local probe run. In the bounded,
-project-authored probe, suppress the collision-to-guest-progress transition
-with input consumption and visible MOB motion still live. Retain this phase
-only if the low-level MOB/collision checks, existing STIC collision
-diagnostic and Beacon Catch pass while the proposed objective fails for the
-missing collision/progress result through the same judge.
+**Entry gate**: Passed before planning. The bounded project-authored probe
+showed the low-level STIC/MOB suites, static MOB/collision diagnostics, and
+Beacon Catch pass while the same IVSS judge rejects a stand-in that preserves
+input, visible movement, and collision observation but suppresses guest score
+progress. See [entry probe](phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md).
 
 **Success Criteria** (what must be TRUE):
 
@@ -180,7 +178,7 @@ normal close and release decision after its retained phases are verified.
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
 | 42. Resolve Fixture Release Use | 5/5 | Complete    | 2026-12-03 |
-| 43. Make a Moving Object Measurable | 0/TBD | Conditional, entry probe pending | — |
+| 43. Make a Moving Object Measurable | 0/TBD | Retained; entry differential passed, ready to plan | — |
 
 <details>
 <summary>✅ v0.9.0 The Playability Feedback Loop (Phases 39–41) — closed 2026-12-03</summary>

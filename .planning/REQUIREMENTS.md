@@ -25,7 +25,7 @@ The v0.9.0 set is archived at `.planning/milestones/v0.9.0-REQUIREMENTS.md`. Ear
 | Requirement | Phase | Status | Evidence |
 |---|---|---|---|
 | PKG-07 | Phase 42 | Complete | `release-posture` → `manifests-unknown-committed` in [`important-gates.ids`](../data/expected/important-gates.ids), checked by [`important-gates.sh`](../tools/check/steps/important-gates.sh); final committed-tree evidence is recorded in [Phase 42 plan 42-05](phases/42-resolve-fixture-release-use/42-05-SUMMARY.md). |
-| PLAY-03 | Phase 43 | Pending | Conditional on the [entry differential](research/v0.10.0-scoping-4-verification.md). The probe is pending. |
+| PLAY-03 | Phase 43 | Active | The pre-planning differential passed; see the [entry probe](phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md). Phase 43 is retained and implementation evidence remains due. |
 
 ## Out of scope for v0.10.0
 
