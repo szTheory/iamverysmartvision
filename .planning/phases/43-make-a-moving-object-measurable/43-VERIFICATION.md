@@ -1,6 +1,6 @@
 ---
 phase: 43-make-a-moving-object-measurable
-verified: 2026-12-04T09:33:18.978Z
+verified: 2026-12-04T13:37:08.183Z
 status: passed
 score: 4/4 must-haves verified
 covered_files:
@@ -61,7 +61,7 @@ covered_files:
   - tools/check/steps/listing.sh
   - tools/gate.sh
   - tools/pack/CMakeLists.txt
-covered_digest: "v4:sha256:f0875a651076661aafa5816b5e77463c65349703bd6319a33d8a690dcc580d2b"
+covered_digest: "v4:sha256:d3efc6c7c7883011174deb37de653ace1512252103b1df3d9a01fea3aa718004"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -73,7 +73,7 @@ decision_coverage:
 # Phase 43: Make a Moving Object Measurable Verification Report
 
 **Phase Goal:** A maintainer can observe an authored objective respond to input, move a visible STIC MOB and advance when the guest observes a collision.
-**Verified:** 2026-12-04T09:33:18.978Z
+**Verified:** 2026-12-04T13:37:08.183Z
 **Status:** passed
 **Re-verification:** Yes — the integrated clean-checkout, Linux, hygiene, workflow-shape, and source-route evidence is now included.
 
@@ -171,5 +171,5 @@ No blocking gaps found. The authored guest responds to scheduled input, moves a 
 
 ---
 
-_Verified: 2026-12-04T09:33:18.978Z_
+_Verified: 2026-12-04T13:37:08.183Z_
 _Verifier: orchestrator, inline recovery after verifier-agent timeout_

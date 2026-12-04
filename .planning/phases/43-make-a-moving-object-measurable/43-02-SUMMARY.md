@@ -105,7 +105,7 @@ Each appended registry matches its planning-base bytes plus one `toy-libretro co
 - Task 2's scoped control run passed `_good/important-gates` and both named uncovered-requirement refusals (`controls=2/2`).
 - After Task 1, `cmake --build --preset dev` and the `runner-process` CTest passed in 41.68 seconds.
 - After Task 2, the same dev sample passed in 44.76 seconds.
-- `sh -n tools/check/run-controls.sh` and `git diff --check` passed. No full wave gate was due at this plan boundary; plan 43-05 owns the integrated wave verification.
+- `tools/check/run-controls.sh` passed a shell syntax check, and `git diff --check` passed. No full wave gate was due at this plan boundary; plan 43-05 owns the integrated wave verification.
 
 ## Task commits
 
