@@ -442,7 +442,7 @@ the v0.10.0 close record.
 | Private-path findings in PR #69 history | Release remains blocked until a safe P2 disposition is established; rewriting published history requires owner direction. See the close record. |
 | D10 physical measurement and D11 owner-local real EXEC/GROM runs | Remain owner hard stops; no v0.10.0 evidence changes their status. |
 
-## v0.11.0 — Independent Playability Reference (closeout in progress)
+## v0.11.0 — Independent Playability Reference (closed 2026-12-04)
 
 ### What Was Built
 

@@ -1,14 +1,14 @@
 # Milestones
 
-## v0.11.0 Independent Playability Reference (Closeout in progress: 2026-12-04)
+## v0.11.0 Independent Playability Reference (Closed: 2026-12-04)
 
 **Phases completed:** 1 phase, 1 plan, 1 task
 
 **Requirements:** ORACLE-03 complete as a candidate-specific no-go; ORACLE-04 deferred under its recorded reversal condition. Phase 44 verification passed; the milestone audit records the deferred requirement as technical debt.
 
-**Closeout status:** Artifact PR #72 is merged to `main` as `d6f5e440`; its exact push run passed. The close record and this records PR's own push run are pending final CI reconciliation.
+**Closeout status:** Closed through the protected-main records flow. Artifact PR #72 merged as `d6f5e440` with passing exact push run `47422825885`; close-record PR #73 merged as `030f284b` with passing exact push run `47429172651`. The final records PR reconciles that pair; its own CI rows follow at the next records boundary.
 
-**Key accomplishment:** Pinned jzIntv source inspection found no tick-scheduled controller interface. The candidate-specific no-go and conditional comparison deferral are recorded; no emulator build, launch or guest run was performed.
+**Key accomplishment:** Pinned jzIntv source inspection found no tick-scheduled controller interface. The candidate-specific no-go and conditional comparison deferral are recorded; no emulator build, launch or guest run was performed. Main is green, with no open PRs/issues, one worktree, no stashes, and no unmerged phase branches.
 
 Records: [roadmap](milestones/v0.11.0-ROADMAP.md), [requirements](milestones/v0.11.0-REQUIREMENTS.md), [audit](milestones/v0.11.0-MILESTONE-AUDIT.md), [close record](milestones/v0.11.0-MILESTONE-CLOSE.md), [context](milestones/v0.11.0-CONTEXT.md), [discussion](milestones/v0.11.0-DISCUSSION-LOG.md), [phase evidence](milestones/v0.11.0-phases/).
 

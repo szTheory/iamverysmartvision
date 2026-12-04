@@ -2,11 +2,11 @@
 gsd_state_version: "1.0"
 milestone: v0.11.0
 milestone_name: Independent Playability Reference
-status: Closeout pending final CI reconciliation
-stopped_at: Artifact PR #72 is merged and green; the final close-record PR is in progress
-last_updated: "2026-12-04T21:01:47Z"
+status: Closed
+stopped_at: v0.11.0 close complete; next command is $gsd-new-milestone
+last_updated: "2026-12-04T22:04:41Z"
 last_activity: 2026-12-04
-last_activity_desc: PR #72 merged and its exact main push passed; records for the preceding close PR and artifact PR are reconciled
+last_activity_desc: Final closeout records and the passing CI pair for PR #73 are reconciled
 state_head: c683ee4f533412b43299607608c16475b587b390
 progress:
   total_phases: 1
@@ -24,8 +24,8 @@ current_phase: 44
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.11.0 Phase 44 and its audit are archived. Artifact PR #72 is green on `main`; finish the close record and its final CI reconciliation. ORACLE-04 remains deferred until its recorded reversal condition is met. This authorization does not permit emulator outputs, third-party media, compatibility claims, tags, or a software release.
-**Last closed milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`. v0.11.0 is in closeout; see its archived context and `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md`.
+**Current focus:** v0.11.0 is closed and archived. ORACLE-04 remains deferred until its recorded reversal condition is met. The next command is `$gsd-new-milestone`, which will rerun the standing roadmap triage and milestone ritual. The close authorization did not permit emulator outputs, third-party media, compatibility claims, tags, or a software release.
+**Last closed milestone scope:** `.planning/milestones/v0.11.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.11.md`. See `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.11.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
 
@@ -1229,9 +1229,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T21:01:47Z
-Stopped at: Artifact PR #72 merged as d6f5e440 with its exact main push passed; the final close-record PR and its self-recording update remain.
-Resume file: Continue v0.11.0 closeout through the records PR and final CI reconciliation; do not open the next milestone yet.
+Last session: 2026-12-04T22:04:41Z
+Stopped at: v0.11.0 is closed; the protected-main records flow is green and clean.
+Resume file: Start the next milestone with `$gsd-new-milestone` after clearing context.
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1398,7 +1398,7 @@ condition.
 
 ## Current Position
 
-Phase: v0.11.0 archive integrated
+Phase: v0.11.0 closed
 Plan: —
-Status: Closeout pending final CI reconciliation
-Last activity: 2026-12-04 — Artifact PR #72 merged; final close record and its push evidence pending
+Status: Closed
+Last activity: 2026-12-04 — final closeout records integrated; PR #73 gate and main push are recorded
