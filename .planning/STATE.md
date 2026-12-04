@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.10.0
-milestone_name: Visible Objects, Measurable Playability
-status: Awaiting next milestone
-stopped_at: v0.10.0 closed; software release blocked by P2
-last_updated: "2026-12-04T15:27:47Z"
+milestone: v0.11.0
+milestone_name: Independent Playability Reference
+status: planning
+last_updated: "2026-12-04T17:16:50.811Z"
 last_activity: 2026-12-04
-last_activity_desc: Milestone v0.10.0 completed and archived
-state_head: e05d5b1d454500ee927d0a879a919fa6a1eb073d
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 10
-  completed_plans: 10
-  percent: 100
-current_phase: null
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -24,9 +20,10 @@ current_phase: null
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** No milestone is active. The next opening will re-triage the roadmap and carry the acknowledged playability seed forward.
-**Last milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`.
-**Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
+**Current focus:** v0.11.0 Independent Playability Reference is active in planning. Its upstream scope and guardrails are frozen; requirements and roadmap are being created. No phase has started.
+**Last closed milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`.
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
+**Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -1386,8 +1383,7 @@ changing the seed's status.
 
 ## Current Position
 
-
-Phase: Milestone v0.10.0 closed
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-04 — Milestone v0.10.0 archived; software release blocked by P2 history hygiene
+Status: Defining requirements
+Last activity: 2026-12-04 — Milestone v0.11.0 started
