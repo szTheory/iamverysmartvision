@@ -14,7 +14,7 @@ deferred. Detailed milestone records are archived under `.planning/milestones/`.
 
 ## Milestones
 
-- 🚧 **v0.11.0 Independent Playability Reference** — Phase 44 complete with a candidate-specific no-go; ORACLE-04 deferred. [Frozen scope](milestones/v0.11.0-CONTEXT.md)
+- 🚧 **v0.11.0 Independent Playability Reference** — Phase 44 no-go recorded; verification pending; ORACLE-04 deferred. [Frozen scope](milestones/v0.11.0-CONTEXT.md)
 - ✅ **v0.10.0 Visible Objects, Measurable Playability** — Phases 42–43, closed 2026-12-04. [Archive](milestones/v0.10.0-ROADMAP.md) · [Close](milestones/v0.10.0-MILESTONE-CLOSE.md)
 - ✅ **v0.9.0 The Playability Feedback Loop** — Phases 39–41, closed 2026-12-03. [Archive](milestones/v0.9.0-ROADMAP.md) · [Close](milestones/v0.9.0-MILESTONE-CLOSE.md)
 - ✅ **v0.8.0 The Real Executive** — Phases 34–38, closed 2026-12-02. [Archive](milestones/v0.8.0-ROADMAP.md)
@@ -35,7 +35,7 @@ remains the source of the broader playability work.
 
 | Priority | Phase | Gate |
 |---:|---|---|
-| 1 | 44 — Prove a Permitted Reference Route | Complete: pinned jzIntv source inspection found no tick-scheduled controller input; see [reference decision](phases/44-prove-a-permitted-reference-route/44-REFERENCE.md). |
+| 1 | 44 — Prove a Permitted Reference Route | No-go recorded; phase verification pending. Pinned jzIntv source inspection found no tick-scheduled controller input; see [reference decision](phases/44-prove-a-permitted-reference-route/44-REFERENCE.md). |
 
 ## Mid — candidate milestones [REC]
 
@@ -91,7 +91,7 @@ steps, fault or control IDs, goldens, package changes and release artifacts.
 
 ### Phases
 
-- [x] **Phase 44: Prove a Permitted Reference Route** - Complete with a source-level no-go for the pinned jzIntv candidate; no build or runtime probe was performed.
+- [ ] **Phase 44: Prove a Permitted Reference Route** - Source-level no-go recorded for the pinned jzIntv candidate; no build or runtime probe was performed. Phase-level verification is pending.
 
 ### Phase Details
 
@@ -130,6 +130,7 @@ Beacon Catch with permitted media and enough observable behavior to compare.
    and the minimum necessary scalar evidence are retained.
 
 **Plans**: 1/1 complete — [plan](phases/44-prove-a-permitted-reference-route/44-01-PLAN.md); summary recorded at phase close.
+- [x] 44-01-PLAN.md
 
 ### Deferred conditional comparison
 
@@ -144,4 +145,4 @@ equivalent route remains within the frozen rights boundary. See the [reference d
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 44. Prove a Permitted Reference Route | 1/1 | Complete | 2026-12-04 |
+| 44. Prove a Permitted Reference Route | 1/1 | In Progress |  |
