@@ -5,17 +5,17 @@ milestone_name: Visible Objects, Measurable Playability
 current_phase: 43
 current_phase_name: Make a Moving Object Measurable
 current_plan: 5
-status: executing
-stopped_at: Completed 43-04-PLAN.md
-last_updated: "2026-12-04T05:32:54.529Z"
+status: verifying
+stopped_at: Completed 43-05-PLAN.md
+last_updated: "2026-12-04T06:22:30.604Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 43 execution started
-state_head: b46d51aff8fbf6536f8ebfa70a4337cb6995a891
+state_head: 4e5d400ad84d96fd1db6541ec2120f5cf9db102b
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
   percent: 50
 ---
 
@@ -646,6 +646,8 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 43 P02 | 22min | 2 tasks | 8 files |
 | Phase 43 P03 | 12min | 2 tasks | 8 files |
 | Phase 43 P04 | 11m 24s | 1 task | 2 files |
+| Phase 43 P05 | 39m 27s | 3 tasks | 14 files |
+| Phase 43 P05 | 41m 40s | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -1081,6 +1083,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 43]: Recompute each overlay count from its own registry while preserving its original named finding.
 - [Phase 43]: Append PLAY-03 to the existing toy-libretro gate and recompute the Phase 7 overlay pin from its own registry.
 - [Phase 43]: Keep PLAY-03 Active until plan 43-05 lands the main registry evidence and completes the requirement.
+- [Phase 43]: Use the existing listing, asm, and pack inventories for the build-only generated objective listing.
+- [Phase 43]: Complete PLAY-03 after the main mapping, control mirrors, and both preset gates pass.
 
 ### Pending Todos
 
@@ -1223,8 +1227,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T05:32:54.439Z
-Stopped at: Completed 43-04-PLAN.md
+Last session: 2026-12-04T06:20:23.050Z
+Stopped at: Completed 43-05-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1387,5 +1391,5 @@ Phase: 43 (Make a Moving Object Measurable) — EXECUTING
 Current Plan: 5
 Total Plans in Phase: 5
 Progress: [█████░░░░░] 50%
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-03 — Phase 43 execution started
