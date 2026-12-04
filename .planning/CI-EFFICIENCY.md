@@ -2647,3 +2647,10 @@ Both totals are below the 300-second review trigger. The five-row window is runs
 - PR gate [run 47349537444](https://github.com/szTheory/iamverysmartvision/actions/runs/47349537444) completed in 181 seconds. The gate measured 162 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 36s, and controls 31s.
 - The run is below the 300-second review trigger. Its profile matches the recent 164-second gate run (c-faults 68s, c-tests 68s, c-build 37s, controls 34s); no distinct recurring failure or useful evidence-preserving scheduling change appeared.
 - The hosted row is recorded in `.planning/ci-runs.tsv`.
+
+### v0.10.0 artifact PR #69 merge and main push (appended 2026-12-04)
+
+- PR gate [run 47353775903](https://github.com/szTheory/iamverysmartvision/actions/runs/47353775903) completed in 173 seconds. The gate measured 157 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 35s and controls 27s.
+- Main push [run 47354437013](https://github.com/szTheory/iamverysmartvision/actions/runs/47354437013) completed in 177 seconds on the artifact commit. The gate measured 162 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 36s and controls 30s.
+
+Both totals are below the 300-second review trigger. The five-row window is runs `47176458578`, `47177156395`, `47349537444`, `47353775903`, and `47354437013`; recomputed medians are `cpu_s=465`, `build_s=36`, `gate_s=162`, `test_s=126`, and `total_s=181`. No distinct recurring failure or useful evidence-preserving scheduling change was found. The close records PR's own run and main push follow the established self-recording convention at the next records boundary.

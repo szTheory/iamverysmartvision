@@ -1,8 +1,8 @@
 # Guardrails v0.10.0 — Visible Objects, Measurable Playability
 
-**Status:** current, 2026-12-03. Supersedes `GUARDRAILS-v0.9.md` as the current milestone delta; prior applicable rules carry forward by citation.
+**Status:** closed 2026-12-04. It superseded `GUARDRAILS-v0.9.md` for v0.10.0; prior applicable rules carry forward by citation.
 **Scope:** Phases 42–43 and every agent working on v0.10.0.
-**Companion:** `.planning/MILESTONE-CONTEXT.md`; requirements in `.planning/REQUIREMENTS.md`.
+**Companion:** `.planning/milestones/v0.10.0-CONTEXT.md`; requirements in `.planning/milestones/v0.10.0-REQUIREMENTS.md`.
 
 Do not re-ask an owner question already answered by `.planning/AUTONOMY.md`, this file, or `.planning/ops/INDEX.md`. Recompute every figure from its source file. The owner selected the dormant playability seed to carry forward; the delegated milestone choice is recorded as D-93.
 
@@ -14,7 +14,7 @@ Do not re-ask an owner question already answered by `.planning/AUTONOMY.md`, thi
 |---|---|---|
 | W1–W35, I12–I18, C8–C10, R9–R19, A12–A19 | `.planning/ops/GUARDRAILS-v0.9.md` and cited predecessors | Bind in full. In particular: independent observations and live falsifiers (W33), bounded reproduced symptoms (W34), pinned reference comparisons (W35), tracked source/IVSS and build-only outputs (A19), no unretired gate machinery (I18), and D-86's retired budget apparatus. |
 | W27 and handoff rules | `.planning/ops/GUARDRAILS-v0.7.md` §1 and `.planning/AUTONOMY.md` §3 | GUI, subjective, physical or owner-held evidence stays a ledger row with `evidence: none`; it is never an automated phase exit. |
-| Fixture and package rights | `.planning/PROJECT.md`, `docs/fixture-manifest.md`, `.planning/research/v0.10.0-scoping-3-rights-format-packaging.md` | Committed source fixture outputs in the source release need effective redistributability and explicit `release` permission. Unknown authorship stops the affected path. |
+| Fixture and package rights | `.planning/PROJECT.md`, `docs/fixture-manifest.md`, `.planning/milestones/v0.10.0-scoping-3-rights-format-packaging.md` | Committed source fixture outputs in the source release need effective redistributability and explicit `release` permission. Unknown authorship stops the affected path. |
 | Autonomous discussion and close | `.planning/AUTONOMY.md` §§1–4 and `.planning/ops/MILESTONE-RITUAL.md` §§5–7 | Follow the frozen phase gate, shift checks left, inspect hosted runs under D-86, and close in the required reconciled state. |
 
 ### 1.2 New v0.10.0 rules
@@ -53,4 +53,4 @@ The latest-five hosted medians at opening are `cpu_s=469`, `build_s=37`, `test_s
 
 ## 5. Retarget and close order
 
-Each phase plan pins its start commit and recomputes relevant counts, inputs, rights, deltas and owner-only observations. Each summary records actual before/after results and names its local temporary/resource cleanup. Follow `.planning/research/v0.10.0-scoping-5-guardrails-autonomy.md` for the milestone-specific checklist and the close checklist in `.planning/ops/MILESTONE-RITUAL.md` §7.
+Each phase plan pins its start commit and recomputes relevant counts, inputs, rights, deltas and owner-only observations. Each summary records actual before/after results and names its local temporary/resource cleanup. Follow `.planning/milestones/v0.10.0-scoping-5-guardrails-autonomy.md` for the milestone-specific checklist and the close checklist in `.planning/ops/MILESTONE-RITUAL.md` §7.

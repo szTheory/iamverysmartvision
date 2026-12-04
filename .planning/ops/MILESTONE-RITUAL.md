@@ -29,7 +29,8 @@ Rules for the refresh:
   the row that removes it.
 - The rolling roadmap is a **recommendation register**, labelled `[REC]`. It is
   not a promise and not a requirement list. Requirements are minted per
-  milestone in `.planning/REQUIREMENTS.md`.
+  milestone in `.planning/REQUIREMENTS.md`; between milestones, the latest
+  requirement set lives in `.planning/milestones/<version>-REQUIREMENTS.md`.
 - The archived milestone roadmaps stay untouched under
   `.planning/milestones/<version>-ROADMAP.md`. Archives are append-only.
 
@@ -38,7 +39,9 @@ Rules for the refresh:
 Read, at minimum: `.planning/PROJECT.md`, `.planning/RETROSPECTIVE.md`
 (especially "Carried Into the Next Milestone"), `.planning/CI-EFFICIENCY.md`
 (last entries), `.planning/MILESTONES.md`, the last milestone's close record,
-`.planning/REQUIREMENTS.md` v2 list, and `data/claims.json` (tier standing).
+the active `.planning/REQUIREMENTS.md` when one exists (otherwise the latest
+`.planning/milestones/<version>-REQUIREMENTS.md`), and `data/claims.json`
+(tier standing).
 Check `.planning/seeds/` for open triggers before choosing scope. The
 [playability feedback seed](../seeds/SEED-261202-0ih-playability-feedback-loop.md)
 applies at the next opening and when later work changes playability or its checks.
