@@ -441,3 +441,65 @@ the v0.10.0 close record.
 | `SEED-261202-0ih` — Make playability measurable with lightweight tests | Re-triage at the next milestone opening; the seed remains dormant and acknowledged. |
 | Private-path findings in PR #69 history | Release remains blocked until a safe P2 disposition is established; rewriting published history requires owner direction. See the close record. |
 | D10 physical measurement and D11 owner-local real EXEC/GROM runs | Remain owner hard stops; no v0.10.0 evidence changes their status. |
+
+## v0.11.0 — Independent Playability Reference (closeout in progress)
+
+### What Was Built
+
+Phase 44 inspected the pinned jzIntv source and established a candidate-specific
+no-go: the inspected interfaces did not provide the frozen tick-scheduled
+logical controller input. ORACLE-03 is complete as that feasibility decision.
+Phase 45 was removed before planning, and ORACLE-04 remains explicitly
+deferred. The milestone added planning evidence only; no emulator build,
+runtime comparison, compatibility claim, or third-party media was introduced.
+
+### What Worked
+
+- The phase recorded its source pin, license limits, missing interface, and
+  reversal condition before attempting a build or runtime probe.
+- Verification kept the no-go bounded to the inspected candidate and left the
+  independent-comparison requirement unchecked.
+- Archiving the phase and milestone records through the protected PR flow
+  preserved the owner boundary: project-owned records can be published while
+  software output and a release remain withheld.
+
+### What Was Inefficient
+
+The first full gate run found that completed ORACLE-03 had no recurring
+important-gate row or exclusion. The source-level no-go is a documentary
+decision, so adding a synthetic test would have misrepresented its evidence.
+The exclusion ledger was the correct disposition, but the cheap coverage
+check should run before the full gate whenever a phase completes a requirement
+through a no-go branch.
+
+The local Ubuntu gate took 675 seconds on this Apple host because the required
+amd64 image ran under emulation. It passed the same gate inventory as the host
+checks; the hosted PR and push runs remained below the 300-second review
+trigger. The close kept the Ubuntu toolchain match and made no CI scheduling or
+coverage change.
+
+### Patterns Established
+
+- A candidate-specific source refusal can satisfy a feasibility requirement
+  only when the reference record names the inspected candidate, the missing
+  capability, the evidence boundary, and a concrete reversal condition.
+- A deferred comparison stays unchecked and belongs in accepted debt with its
+  reopening gate; it must not be represented as a compatibility result.
+
+### Key Lessons
+
+- Classify documentary no-go requirements in the coverage ledger before
+  running the full suite. Keep recurring coverage strict without inventing a
+  runtime test for an observation that was not made.
+- Repeatability or shared-core agreement cannot replace an independent
+  reference result. The next comparison must first meet the recorded rights,
+  input-schedule, and guest-observation conditions.
+
+### Carried Into the Next Milestone
+
+| Item | Owner / next action |
+|---|---|
+| ORACLE-04 — independent comparison | The next milestone planner may reopen only after a permitted independent candidate accepts the committed input schedule and exposes the required guest observations, or an independently reproducible equivalent fits the frozen rights boundary. See `v0.11.0-ACCEPTED-DEBT.md`. |
+| `SEED-261202-0ih` — Make playability measurable with lightweight tests | Re-triage at the next milestone opening; the seed remains dormant and acknowledged. |
+| P2 history-hygiene findings | Software release remains blocked until a safe disposition is established; rewriting published history requires owner direction. |
+| D10 physical measurement and D11 owner-local real EXEC/GROM runs | Remain owner hard stops; no v0.11.0 evidence changes their status. |
