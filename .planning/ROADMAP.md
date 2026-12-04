@@ -7,14 +7,14 @@ deterministic machine core. Bind each compatibility statement to an exact
 profile and independent evidence. Keep guest progress, logical input, raw
 video, raw audio and host presentation independently observable.
 
-v0.11.0 tests whether an independent emulator can run the project-authored
-Beacon Catch objective through a permitted, repeatable route. That result
-determines whether the milestone proceeds to a comparison. Detailed milestone
-records are archived under `.planning/milestones/`.
+v0.11.0 tested whether an independent emulator can run the project-authored
+Beacon Catch objective through a permitted, repeatable route. Phase 44 recorded
+a source-level no-go for the pinned candidate; the conditional comparison is
+deferred. Detailed milestone records are archived under `.planning/milestones/`.
 
 ## Milestones
 
-- 🚧 **v0.11.0 Independent Playability Reference** — Phase 44 required, Phase 45 conditional. [Frozen scope](milestones/v0.11.0-CONTEXT.md)
+- 🚧 **v0.11.0 Independent Playability Reference** — Phase 44 complete with a candidate-specific no-go; ORACLE-04 deferred. [Frozen scope](milestones/v0.11.0-CONTEXT.md)
 - ✅ **v0.10.0 Visible Objects, Measurable Playability** — Phases 42–43, closed 2026-12-04. [Archive](milestones/v0.10.0-ROADMAP.md) · [Close](milestones/v0.10.0-MILESTONE-CLOSE.md)
 - ✅ **v0.9.0 The Playability Feedback Loop** — Phases 39–41, closed 2026-12-03. [Archive](milestones/v0.9.0-ROADMAP.md) · [Close](milestones/v0.9.0-MILESTONE-CLOSE.md)
 - ✅ **v0.8.0 The Real Executive** — Phases 34–38, closed 2026-12-02. [Archive](milestones/v0.8.0-ROADMAP.md)
@@ -29,13 +29,13 @@ records are archived under `.planning/milestones/`.
 ## Near — active milestone [REC]
 
 Beacon Catch and the moving-object regression already provide authored
-playability checks. The independent comparison moves from the mid horizon
-into this milestone as the outstanding work from the [playability seed](seeds/SEED-261202-0ih-playability-feedback-loop.md).
+playability checks. Phase 44's source-level no-go is recorded; the conditional
+comparison remains deferred under ORACLE-04. The [playability seed](seeds/SEED-261202-0ih-playability-feedback-loop.md)
+remains the source of the broader playability work.
 
 | Priority | Phase | Gate |
 |---:|---|---|
-| 1 | 44 — Prove a Permitted Reference Route | A reviewed source pin and license precede the local probe. A go requires repeatable authored boot and cartridge media, deterministic input, bounded guest progress and named semantic observations. Any no-go names the candidate, failed prerequisite and reversal evidence. |
-| 2 | 45 — Compare the Authored Objective | A Phase 44 go is required before planning. A candidate-specific no-go removes Phase 45 from the active queue and defers its requirement with the observed reason and reversal condition. |
+| 1 | 44 — Prove a Permitted Reference Route | Complete: pinned jzIntv source inspection found no tick-scheduled controller input; see [reference decision](phases/44-prove-a-permitted-reference-route/44-REFERENCE.md). |
 
 ## Mid — candidate milestones [REC]
 
@@ -84,15 +84,14 @@ Full details: [v0.9.0 roadmap archive](milestones/v0.9.0-ROADMAP.md). Final trac
 ## v0.11.0 — Independent Playability Reference
 
 The [milestone context](milestones/v0.11.0-CONTEXT.md) and [guardrails](ops/GUARDRAILS-v0.11.md)
-govern both phases. Work stays local and exploratory. D10 physical measurements,
+govern the work. Work stays local and exploratory. D10 physical measurements,
 D11 owner-local EXEC/GROM, the P2 release blocker and the no-PII rule remain in
 force. The scope excludes compatibility claims or labels, CI lanes, gate
 steps, fault or control IDs, goldens, package changes and release artifacts.
 
 ### Phases
 
-- [ ] **Phase 44: Prove a Permitted Reference Route** - Establish a repeatable independent route for Beacon Catch or record a candidate-specific no-go.
-- [ ] **Phase 45: Compare the Authored Objective** - Compare frozen Beacon Catch observations only after a Phase 44 go.
+- [x] **Phase 44: Prove a Permitted Reference Route** - Complete with a source-level no-go for the pinned jzIntv candidate; no build or runtime probe was performed.
 
 ### Phase Details
 
@@ -130,47 +129,19 @@ Beacon Catch with permitted media and enough observable behavior to compare.
    generated media, logs and captures are removed. Only permitted provenance
    and the minimum necessary scalar evidence are retained.
 
-**Plans**: TBD
+**Plans**: 1/1 complete — [plan](phases/44-prove-a-permitted-reference-route/44-01-PLAN.md); summary recorded at phase close.
 
-### Phase 45: Compare the Authored Objective
+### Deferred conditional comparison
 
-**Goal**: A maintainer can inspect where the two software implementations
-agree, disagree or lack comparable observations for the authored objective.
-
-**Depends on**: Phase 44
-
-**Requirements**: ORACLE-04
-
-**Entry gate**: Plan this phase only after a Phase 44 go. If Phase 44 closes
-with a candidate-specific no-go, remove Phase 45 before planning and defer
-ORACLE-04 with the observed reason and reversal condition.
-
-**Success Criteria** (what must be TRUE):
-
-1. The frozen protocol identifies the candidate version, executable and
-   model, boot and cartridge media roles and mapping, deterministic input
-   timing, common checkpoints and tolerances before the comparison runs.
-2. Both runs reach the named guest-progress checkpoints within their
-   bounds and show that the synchronized input is live. An early-stop
-   stand-in fails the liveness guard. The same comparison judge also rejects
-   a semantic stand-in that preserves earlier live checkpoints and changes
-   the targeted result.
-3. The local report provides machine-readable paired values and tolerances
-   alongside disagreements and refusals for missing required observations.
-   It keeps logical input, guest progress, raw video, raw audio and host
-   presentation distinct, and compares raw outputs only where both sides
-   expose comparable data. Agreement and disagreement are reported as
-   exploratory software observations.
-4. The handoff records the minimum authorized scalar evidence and protocol
-   provenance. Task-owned processes, connections, captures and temporary
-   materials are gone, and no reference source, binary or generated output
-   enters Git, CI, the package or a release.
-
-**Plans**: TBD
+Phase 45 was removed from the active queue before planning. ORACLE-04 remains
+deferred because the pinned jzIntv interfaces inspected in Phase 44 provide no
+tick-scheduled controller input. Reopen only when a permitted independent
+candidate accepts the committed schedule and exposes the required guest
+observations on project-authored media, or when an independently reproducible
+equivalent route remains within the frozen rights boundary. See the [reference decision](phases/44-prove-a-permitted-reference-route/44-REFERENCE.md).
 
 ### Progress
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 44. Prove a Permitted Reference Route | 0/TBD | Ready for discussion | — |
-| 45. Compare the Authored Objective | 0/TBD | Conditional on Phase 44 go | — |
+| 44. Prove a Permitted Reference Route | 1/1 | Complete | 2026-12-04 |
