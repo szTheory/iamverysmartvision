@@ -7,13 +7,17 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
-## [0.7.1]
+## [0.7.2]
 
-Prerelease source update for `intv-2609-ntsc-family-p1`. The source archive carries the project-authored fixture and validation updates from v0.9.0. The installed API and 11-member inventory are unchanged; no compatibility claim or evidence tier is added.
+Source and fixture-policy update carrying v0.10.0, “Visible Objects, Measurable Playability,” for `intv-2609-ntsc-family-p1`.
+
+The complete tracked-file source archive now requires effective redistributability and explicit `allowed_use.release` permission for each included committed fixture output. Seven author-attested MIT manifests are corrected prospectively. This closes an authorization-record gap identified after v0.7.1; available evidence did not establish a prior rights violation, and the published artifact and history are unchanged. A project-authored objective exercises logical input, guest response, visible STIC MOB motion, collision observation, and guest progress through the existing `runner-process` path.
+
+The installed API and 11-member package inventory are unchanged; no compatibility claim or evidence tier is added.
 
 ### Rights
 
-No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or binary is included or required. The project-authored fixture follows its redistributable manifest.
+The source archive contains project-authored material whose manifests authorize release. No EXEC, GROM, commercial ROM, manual, overlay, or third-party emulator source or binary is included or required. Physical hardware qualification and runs with owner-held EXEC/GROM remain unperformed.
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -50,6 +54,14 @@ No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.7.1]
+
+Prerelease source update for `intv-2609-ntsc-family-p1`. The source archive carries the project-authored fixture and validation updates from v0.9.0. The installed API and 11-member inventory are unchanged; no compatibility claim or evidence tier is added.
+
+### Rights
+
+No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or binary is included or required. The project-authored fixture follows its redistributable manifest.
 
 ## [0.7.0]
 
