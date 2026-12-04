@@ -3,8 +3,8 @@
 > **Audit trail only.** Do not use as input to planning, research, or execution agents.
 > Decisions are captured in CONTEXT.md — this log preserves the alternatives considered.
 
-**Date:** 2026-12-04  
-**Phase:** 44-prove-a-permitted-reference-route  
+**Date:** 2026-12-04
+**Phase:** 44-prove-a-permitted-reference-route
 **Areas discussed:** Candidate identity and rights, feasibility protocol, conditional fallback
 
 ---

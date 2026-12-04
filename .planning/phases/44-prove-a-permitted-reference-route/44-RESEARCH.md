@@ -1,7 +1,7 @@
 # Phase 44 Research: Prove a Permitted Reference Route
 
-**Date:** 2026-12-04  
-**Scope:** Candidate feasibility and evidence needed for the frozen Phase 44 gate.  
+**Date:** 2026-12-04
+**Scope:** Candidate feasibility and evidence needed for the frozen Phase 44 gate.
 **Result:** Source inspection supports a candidate-specific no-go before build or runtime probing.
 
 ## Findings

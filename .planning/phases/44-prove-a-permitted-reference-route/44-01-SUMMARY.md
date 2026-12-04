@@ -96,4 +96,3 @@ None.
 
 - Phase 45 is deferred before planning. Reopen only when a permitted candidate accepts the committed tick schedule and exposes the required guest observations on project-authored media, or an independently reproducible equivalent route stays within the frozen rights boundary.
 - No user action is needed to preserve the current deferral.
-
