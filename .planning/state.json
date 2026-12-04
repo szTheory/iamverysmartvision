@@ -10,9 +10,9 @@
     }
   ],
   "next": {
-    "command": "$gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "$gsd-new-milestone",
+    "label": "Start next milestone",
+    "reason": "The current milestone is closed"
   },
-  "updated_at": "2026-12-04T20:00:53.510Z"
+  "updated_at": "2026-12-04T22:04:41Z"
 }
