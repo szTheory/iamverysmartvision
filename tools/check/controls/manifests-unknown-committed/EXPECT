@@ -1,1 +1,3 @@
 FAIL manifest-committed-not-redistributable: FX-sample-rights-unknown
+FAIL manifest-committed-missing-release: FX-committed-missing-release fixtures/FX-committed-missing-release/payload.txt
+FAIL manifest-release-fixture-path-invalid: fixtures/payload.txt

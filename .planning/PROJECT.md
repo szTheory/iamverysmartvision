@@ -20,9 +20,12 @@ unqualified "it runs Intellivision games" label.
 ## Current State
 
 Milestone v0.9.0, **The Playability Feedback Loop**, is closed and archived.
-Software v0.7.1 is published as a prerelease from the verified artifact commit
-`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`. The milestone added no compatibility
-claim or hardware qualification. D10 physical measurement and D11 owner-local
+Milestone v0.10.0 is in progress: Phase 42 completed and verified the fixture
+release-use contract and cold source route. Phase 43 passed its pre-planning
+entry differential and is retained for implementation. Software v0.7.1 is still the published
+prerelease from verified artifact commit
+`3a5b9d5dab616b6ff94cda058ff55f1884ea80f1`; no new compatibility claim or
+hardware qualification was added. D10 physical measurement and D11 owner-local
 real EXEC/GROM runs remain hard stops.
 
 ## Current Milestone: v0.10.0 Visible Objects, Measurable Playability
@@ -176,6 +179,10 @@ at kickoff.
   documented terms, claims provisional, nothing measured.
 - Packaging, local gate and CI (PKG-01..04, Phases 2 and 4): complete on
   documented terms, claims provisional, nothing measured.
+- Source archive fixture release use (PKG-07, Phase 42): complete on documented
+  terms; every selected committed fixture output joins to an effective-
+  redistributable manifest with explicit release permission, and the fresh
+  source extraction route passed.
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -502,6 +509,12 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-94 | **Keep the complete tracked-file source archive and require explicit fixture release permission before the next release.** Correct the seven author-attested MIT fixture manifests that omit `release`, and make the existing manifest check refuse an included committed fixture output without effective redistributability and `allowed_use.release`. This records a project-contract mismatch, not an established legal violation; it does not rewrite v0.7.1. Delegated under owner authorization 2026-11-09. | Evidence that a tracked fixture is third-party, intentionally withheld, or not covered by its author attestation changes the rights posture; stop that material's release and revisit the archive policy before publication. |
 | D-95 | **Phase 43 is droppable before phase planning.** Keep the moving-object phase only when a bounded project-authored probe demonstrates that a collision-to-guest-progress failure passes existing low-level MOB/collision and Beacon Catch checks but fails the proposed same-judge objective while input and visible motion remain live. | If this differential does not reproduce, omit Phase 43 and its requirement; do not add a redundant fixture or machinery. |
 
+**D-95 result (2026-12-03):** the Phase 43 entry differential passed before
+planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
+passed, while the same judge rejected the collision-to-score stand-in with
+input and visible movement still live. Phase 43 is retained. See
+[`43-ENTRY-PROBE.md`](phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md).
+
 D4, D6 and D12 were decided by the fan-out protocol on 2026-11-11; D7 on 2026-11-12 (Phase 5), D8 on 2026-11-12 (Phase 6) (Delegated decision, owner authorization 2026-11-09).
 
 Phase 5 notes on the register above (plan 05-12, 2026-11-12; Delegated decision, owner authorization 2026-11-09; nothing here is a new owner decision and each row is reversible by the evidence in its last column):
@@ -606,4 +619,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-03 after v0.9.0 close.*
+*Last updated: 2026-12-03 after the Phase 43 entry probe.*

@@ -2,18 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
-status: planning
-stopped_at: v0.10.0 roadmap defined. Phase 43 entry probe pending.
-last_updated: "2026-12-03T19:57:22.610Z"
-last_activity: 2026-12-03
-state_head: 00cc6dc2594fd9c8eef1fb06a28a78bad6cbaac9
+current_phase: 43
+current_plan: Not started
+status: completed
+stopped_at: Phase 43 complete — all phases complete
+last_updated: "2026-12-04T14:06:22.649Z"
+last_activity: 2026-12-04
+last_activity_desc: "Phase 43 shipped as PR #69"
+state_head: ba11573bb1ce0b26779e771a4a3fb0f60fb4d0c3
 progress:
   total_phases: 2
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
-last_activity_desc: Defined the v0.10.0 roadmap and requirement mappings
+  completed_phases: 2
+  total_plans: 10
+  completed_plans: 10
+  percent: 100
 ---
 
 # Project State
@@ -23,7 +25,7 @@ last_activity_desc: Defined the v0.10.0 roadmap and requirement mappings
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 42 is next. After it, run the Phase 43 entry probe before planning Phase 43. Phase 42 is required before another release.
+**Current focus:** Phase 43 — Make a Moving Object Measurable
 **Milestone scope:** `.planning/MILESTONE-CONTEXT.md` and `.planning/ops/GUARDRAILS-v0.10.md`.
 **Claim ledger:** `claims=29 provisional=28`. D10 physical measurements and D11 owner-local EXEC/GROM remain unperformed.
 
@@ -401,7 +403,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 180
+- Total plans completed: 190
 - Average duration: -
 - Total execution time: -
 
@@ -444,6 +446,8 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 39 | 1 | - | - |
 | 40 | 2 | - | - |
 | 41 | 1 | - | - |
+| 42 | 5 | - | - |
+| 43 | 5 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -633,6 +637,17 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 39 P01 | 42min | 3 tasks | 4 files |
 | Phase 40 P01 | 19m | 2 tasks | 9 files |
 | Phase 40 P02 | 46m | 2 tasks | 15 files |
+| Phase 42 P01 | 21m | 3 tasks | 13 files |
+| Phase 42 P02 | 15m 37s | 2 tasks | 9 files |
+| Phase 42 P03 | 11m 54s | 3 tasks | 10 files |
+| Phase 42 P04 | 4m 04s | 3 tasks | 10 files |
+| Phase 42 P05 | 3m 57s | 2 tasks | 8 files |
+| Phase 43 P01 | 42min | 2 tasks | 9 files |
+| Phase 43 P02 | 22min | 2 tasks | 8 files |
+| Phase 43 P03 | 12min | 2 tasks | 8 files |
+| Phase 43 P04 | 11m 24s | 1 task | 2 files |
+| Phase 43 P05 | 39m 27s | 3 tasks | 14 files |
+| Phase 43 P05 | 41m 40s | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -1060,6 +1075,16 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 40]: Add two unique preset-neutral pack IDs for the build-only Beacon Catch image; each runs once in dev and once in release.
 - [Phase 40]: CR-01 fixed the amplitude-only DC false positive with a channel-C waveform transition assertion and tone-disabled same-judge control.
 - [Phase 40]: PLAY-02 passed verification and is complete; no compatibility claim or hardware qualification was added.
+- [Phase 42]: Keep the full tracked-file source archive and require every selected committed fixture output to join to an effectively redistributable manifest with explicit `release` permission; apply prospectively and preserve published v0.7.1 artifacts.
+- [Phase 42]: Register PKG-07 through existing release-posture and manifest-control paths; recompute each registry/count independently and preserve all existing negative findings.
+- [Phase 43]: The entry differential passed before planning; retain `PLAY-03` and require the same input, visible-motion, collision, and guest-progress observations through `runner-process` in both presets.
+- [Phase 43]: Under intv-2609-ntsc-family-p1, MOB-X reads are masked; record the exact written X word in guest RAM and keep raw pixels as an independent render observable.
+- [Phase 43]: Append the shared PLAY-03 toy row after existing rows so line-specific refusal expectations remain stable.
+- [Phase 43]: Recompute each overlay count from its own registry while preserving its original named finding.
+- [Phase 43]: Append PLAY-03 to the existing toy-libretro gate and recompute the Phase 7 overlay pin from its own registry.
+- [Phase 43]: Keep PLAY-03 Active until plan 43-05 lands the main registry evidence and completes the requirement.
+- [Phase 43]: Use the existing listing, asm, and pack inventories for the build-only generated objective listing.
+- [Phase 43]: Complete PLAY-03 after the main mapping, control mirrors, and both preset gates pass.
 
 ### Pending Todos
 
@@ -1202,8 +1227,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-03T04:07:55Z
-Stopped at: v0.10.0 roadmap defined. Phase 43 entry probe pending.
+Last session: 2026-12-04T06:20:23.050Z
+Stopped at: Phase 43 complete — all phases complete
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1362,7 +1387,9 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: Not started
-Plan: —
-Status: Planning
-Last activity: 2026-12-03
+Phase: 43
+Current Plan: Not started
+Total Plans in Phase: 5
+Progress: [██████████] 100%
+Status: All phases complete
+Last activity: 2026-12-04 -- Phase 43 shipped as PR #69

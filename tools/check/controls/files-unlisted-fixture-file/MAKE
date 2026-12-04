@@ -1,1 +1,2 @@
 write fixtures/FX-good/extra.txt x
+write fixtures/payload.txt x

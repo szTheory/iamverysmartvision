@@ -68,8 +68,8 @@ core agreement.
 
 ## Phases
 
-- [ ] **Phase 42: Resolve Fixture Release Use** - Make release permission verifiable for every committed fixture output in the complete source archive.
-- [ ] **Phase 43: Make a Moving Object Measurable** - Verify an authored moving-object objective through the existing runner if the entry probe proves distinct coverage.
+- [x] **Phase 42: Resolve Fixture Release Use** - Make release permission verifiable for every committed fixture output in the complete source archive. (completed 2026-12-03)
+- [x] **Phase 43: Make a Moving Object Measurable** - Verify an authored moving-object objective through the existing runner if the entry probe proves distinct coverage. (completed 2026-12-04)
 
 ## Phase Details
 
@@ -103,7 +103,12 @@ of that archive.
    (511 to 512) and stays at 173 gate names. The existing fixture trees
    report their own recomputed counts and preserve their expected refusals.
 
-**Plans**: TBD
+**Plans**: 5/5 plans complete
+- [x] 42-01-PLAN.md
+- [x] 42-02-PLAN.md
+- [x] 42-03-PLAN.md
+- [x] 42-04-PLAN.md
+- [x] 42-05-PLAN.md
 
 Retarget the known-good tree's `FX-good` manifest and the three copies in
 `manifests-derived-from-unknown`, `manifests-output-anchor` and
@@ -120,13 +125,11 @@ move a visible STIC MOB and advance when the guest observes a collision.
 
 **Requirements**: PLAY-03
 
-**Entry gate**: Pending. Freeze the expected input schedule, collision and
-guest-progress checkpoints before the first local probe run. In the bounded,
-project-authored probe, suppress the collision-to-guest-progress transition
-with input consumption and visible MOB motion still live. Retain this phase
-only if the low-level MOB/collision checks, existing STIC collision
-diagnostic and Beacon Catch pass while the proposed objective fails for the
-missing collision/progress result through the same judge.
+**Entry gate**: Passed before planning. The bounded project-authored probe
+showed the low-level STIC/MOB suites, static MOB/collision diagnostics, and
+Beacon Catch pass while the same IVSS judge rejects a stand-in that preserves
+input, visible movement, and collision observation but suppresses guest score
+progress. See [entry probe](phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md).
 
 **Success Criteria** (what must be TRUE):
 
@@ -150,7 +153,12 @@ missing collision/progress result through the same judge.
    (512 to 513) and stays at 173 gate names. Fixture-tree counts and
    expected refusals reconcile as in Phase 42.
 
-**Plans**: TBD
+**Plans**: 5/5 plans complete
+- [x] 43-01-PLAN.md
+- [x] 43-02-PLAN.md
+- [x] 43-03-PLAN.md
+- [x] 43-04-PLAN.md
+- [x] 43-05-PLAN.md
 
 ### Shared acceptance bookkeeping
 
@@ -174,8 +182,8 @@ normal close and release decision after its retained phases are verified.
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 42. Resolve Fixture Release Use | 0/TBD | Not started | — |
-| 43. Make a Moving Object Measurable | 0/TBD | Conditional, entry probe pending | — |
+| 42. Resolve Fixture Release Use | 5/5 | Complete    | 2026-12-03 |
+| 43. Make a Moving Object Measurable | 5/5 | Complete    | 2026-12-04 |
 
 <details>
 <summary>✅ v0.9.0 The Playability Feedback Loop (Phases 39–41) — closed 2026-12-03</summary>

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "FX-mob-collision-scenario-1",
+  "kind": "original-source",
+  "committed": true,
+  "path": "data/scenarios/mob-collision-objective.ivss",
+  "local_path": null,
+  "source": {
+    "origin": "project-authored moving-object IVSS schedule and assertions (Phase 43 Plan 43-01)",
+    "pin": null,
+    "accessed": null,
+    "holder": "project contributors"
+  },
+  "recipe": null,
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "data/scenarios/mob-collision-objective.ivss",
+      "sha256": "36ff306b0328b9462303c6f3c51c543975db88de22fc1247ec306ba0167a45a4",
+      "size_bytes": 1727
+    }
+  ],
+  "licence": "MIT",
+  "licence_evidence": {
+    "url": "LICENSE",
+    "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
+    "accessed": "2026-12-03"
+  },
+  "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
+  "notices": [],
+  "redistributable": "yes",
+  "allowed_use": ["local-test", "ci", "repo", "release"],
+  "rights_review": {
+    "status": "author-attested",
+    "by": "project contributors",
+    "date": "2026-12-03"
+  },
+  "derived_from": [],
+  "note": "The hand-authored IVSS schedule uses recipe null. Its authoring recipe is derived from the named profile's 59,736 master-tick frame, the documented KEY_3 controller mapping, the frozen service boundaries, the project runner scenario grammar, and the profile's write-only MOB-X register behavior; no third-party content or capture is used."
+}

@@ -34,7 +34,7 @@
   "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
   "notices": [],
   "redistributable": "yes",
-  "allowed_use": ["local-test", "ci", "repo"],
+  "allowed_use": ["local-test", "ci", "repo", "release"],
   "rights_review": {
     "status": "author-attested",
     "by": "project contributors",
