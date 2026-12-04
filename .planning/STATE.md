@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v0.11.0
 milestone_name: Independent Playability Reference
 status: planning
-last_updated: "2026-12-04T17:16:50.811Z"
+last_updated: "2026-12-04T17:23:36.000Z"
 last_activity: 2026-12-04
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.11.0 Independent Playability Reference is active in planning. Its upstream scope and guardrails are frozen; requirements and roadmap are being created. No phase has started.
+**Current focus:** v0.11.0 Independent Playability Reference is ready for Phase 44 discussion. Phase 45 depends on a permitted route established in Phase 44.
 **Last closed milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
@@ -1223,8 +1223,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T15:27:47Z
-Stopped at: v0.10.0 close records prepared; next milestone not opened
+Last session: 2026-12-04T17:23:36.000Z
+Stopped at: v0.11.0 roadmap and requirements mapped; Phase 44 ready for discussion
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1312,7 +1312,9 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Start the next milestone with $gsd-new-milestone
+- Run `/gsd-autonomous` after the opening records are committed. Phase 44 records
+  a go or a candidate-specific no-go. On a no-go, defer ORACLE-04 with the
+  observed reason and reversal condition and remove Phase 45 before planning.
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1383,7 +1385,10 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-04 — Milestone v0.11.0 started
+Phase: Not started
+Next phase: 44 (Prove a Permitted Reference Route)
+Plan: None
+Status: Ready for discussion
+Last activity: 2026-12-04 — v0.11.0 roadmap and requirement traceability ready
+
+Progress: [░░░░░░░░░░] 0%
