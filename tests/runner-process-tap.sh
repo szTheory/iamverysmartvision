@@ -279,13 +279,13 @@ if [ -n "${IVS_TEST_OUT_DIR:-}" ]; then
   mkdir -p "$rep_dir" || { printf '# cannot create %s\n' "$rep_dir" >&2; exit 1; }
 fi
 
-# The content dir: copies of the build-tree images (boot stub, since plan 07-05 boot-stub-2, diag-cpu-1, since plan 05-11 diag-ctrl-psg-1, since plan 06-13 diag-stic-1, since plan 07-06 lamp-tone, and since plan 08-07 diag-stic-2; the four demo-lamp-tone scenarios of plan 07-07 use lamp-tone and boot-stub-2, the six diag-stic2 scenarios of plan 08-07 use diag-stic-2 and boot-stub-2),
+# The content dir: copies of the build-tree images (boot stub, since plan 07-05 boot-stub-2, diag-cpu-1, since plan 05-11 diag-ctrl-psg-1, since plan 06-13 diag-stic-1, since plan 07-06 lamp-tone, and since plan 08-07 diag-stic-2; the four demo-lamp-tone scenarios of plan 07-07 use lamp-tone and boot-stub-2, the six diag-stic2 scenarios of plan 08-07 use diag-stic-2 and boot-stub-2, and plan 43-01's objective uses its source-built IVSC and boot-stub-2),
 # plus diag-cpu-1-truncated.ivsc, the diagnostic
 # container built here by ivs_pack and cut before its 32-byte trailer (POSIX dd).
 listing="$root/fixtures/FX-diag-cpu-1/diag-cpu-1.listing.txt"
 content="$tmp/content"
 mkdir "$content" "$tmp/runs" "$tmp/build" || exit 1
-for f in boot-stub.exec boot-stub-2.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc lamp-tone.ivsc diag-stic-2.ivsc beacon-catch.ivsc; do
+for f in boot-stub.exec boot-stub-2.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc lamp-tone.ivsc diag-stic-2.ivsc beacon-catch.ivsc mob-collision-objective.ivsc; do
   cp "$images/$f" "$content/$f" || { printf 'runner-process-tap: no image %s/%s\n' "$images" "$f" >&2; exit 1; }
 done
 "$pack" --ivsc "$listing" "$tmp/build/full.ivsc" 2> "$tmp/build/pack.err" \
@@ -1074,6 +1074,210 @@ beacon_case() {
   [ "$_beacon_case_ok" -eq 1 ]
 }
 
+# The Phase 43 objective shares the scenario loop's real positive report. Three source-only stand-ins then
+# suppress response, rendered movement, or collision-to-score independently. All work is inside $tmp, and
+# every run uses run_one's existing watchdog and judge's outcome/report contract.
+mob_collision_issue() { printf '%s: %s\n' "$1" "$2" >> "$tmp/mob-findings"; _mob_case_ok=0; }
+
+mob_collision_value() {
+  _mc_report=$1; _mc_key=$2; _mc_want=$3
+  _mc_count=$(awk -v k="$_mc_key" '$1 == k { n++ } END { print n + 0 }' "$_mc_report")
+  _mc_got=$(rkey "$_mc_report" "$_mc_key")
+  if [ "$_mc_count" -ne 1 ] || [ "$_mc_got" != "$_mc_want" ]; then
+    mob_collision_issue report-value "$_mc_key occurs $_mc_count times with value '${_mc_got:-missing}', expected $_mc_want"
+    return 1
+  fi
+}
+
+mob_collision_statuses() {
+  _ms_report=$1; _ms_scenario=$2; _ms_fail=${3:-}; _ms_fail_step=${4:-0}
+  awk -v fail="$_ms_fail" -v fail_step="$_ms_fail_step" '
+    $1 == "run-to" { step++; next }
+    $1 == "assert" {
+      assertion_index++
+      key = "step." step ".assert." assertion_index
+      if (fail == step "." assertion_index) status = "fail"
+      else if (step > fail_step && fail != "") status = "not-run"
+      else status = "pass"
+      print key, status
+    }
+  ' "$_ms_scenario" | LC_ALL=C sort > "$tmp/mob-status-want"
+  awk '
+    $1 ~ /^step[.][0-9]+[.]assert[.][0-9]+$/ { if (seen[$1]++) duplicate=1; print $1, $2; n++ }
+    END { if (duplicate || n == 0) exit 1 }
+  ' "$_ms_report" | LC_ALL=C sort > "$tmp/mob-status-got" || {
+    mob_collision_issue assertion-status "missing or duplicate assertion status in $_ms_report"
+    return 1
+  }
+  if ! cmp -s "$tmp/mob-status-want" "$tmp/mob-status-got"; then
+    mob_collision_issue assertion-status "assertion statuses differ from the complete expected set in $_ms_report"
+    diff "$tmp/mob-status-want" "$tmp/mob-status-got" | sed -n '1,12p' >> "$tmp/mob-findings"
+    _mob_case_ok=0
+    return 1
+  fi
+}
+
+mob_collision_positive_source() {
+  printf '%s\n' \
+    'mem 02F1 == 0002' 'mem 02F2 == 0000' 'mem 02F3 == 003C' 'mem 02F4 == 0000' 'mem 02F5 == 0000' \
+    'frame 1 displayed == yes' 'frame 1 pixel 58 40 == 5' \
+    'mem 02F1 == 0004' 'mem 02F2 == 0001' 'mem 02F3 == 002C' 'mem 02F4 == 0002' \
+    'frame 3 displayed == yes' 'frame 3 pixel 42 40 == 5' 'frame 3 pixel 58 40 == 1' 'video count == 4' \
+    'mem 02F1 == 0005' 'mem 02F2 == 0001' 'mem 02F3 == 002C' 'mem 02F4 == 0002' 'mem 02F5 == 0001' \
+    'frame 4 displayed == yes' > "$tmp/mob-assertions-want"
+  awk '$1 == "assert" { sub(/^assert /, ""); print }' "$scen/mob-collision-objective.ivss" > "$tmp/mob-assertions-got"
+  if ! cmp -s "$tmp/mob-assertions-want" "$tmp/mob-assertions-got"; then
+    mob_collision_issue scenario-predicates 'the 21 frozen objective assertions differ from the planned checkpoints'
+    return 1
+  fi
+}
+
+mob_collision_seed() {
+  _mcs_name=$1; _mcs_dir="$tmp/mob-$_mcs_name"
+  mkdir -p "$_mcs_dir/content" || return 1
+  cp "$content/boot-stub-2.exec" "$_mcs_dir/content/boot-stub-2.exec" || return 1
+  cp "$root/fixtures/FX-mob-collision-objective-1/mob-collision-objective.asm" "$_mcs_dir/mob-collision-objective.asm" || return 1
+  printf '%s\n' "$_mcs_dir"
+}
+
+mob_collision_edit_exact() {
+  _mce_file=$1; _mce_old=$2; _mce_new=$3
+  [ "$(grep -Fxc "$_mce_old" "$_mce_file" || true)" -eq 1 ] || return 1
+  awk -v old="$_mce_old" -v repl="$_mce_new" '$0 == old { n++; print repl; next } { print } END { if (n != 1) exit 1 }' \
+    "$_mce_file" > "$_mce_file.new" || { rm -f "$_mce_file.new"; return 1; }
+  mv "$_mce_file.new" "$_mce_file" || return 1
+  [ "$(grep -Fxc "$_mce_new" "$_mce_file" || true)" -eq 1 ]
+}
+
+mob_collision_build_variant() {
+  _mcb_name=$1; _mcb_kind=$2; _mcb_dir="$tmp/mob-$_mcb_name"
+  _mcb_src="$_mcb_dir/mob-collision-objective.asm"
+  if [ -z "$asm" ] || [ ! -x "$asm" ]; then
+    mob_collision_issue assembler-missing 'the existing ivs_asm target path is unavailable'
+    return 1
+  fi
+  case $_mcb_kind in
+    response)
+      mob_collision_edit_exact "$_mcb_src" 'store_input_response: MVO   R2, V_INPUT' 'store_input_response: MVO   R2, V_SCRATCH' || {
+        mob_collision_issue stand-in-edit 'store_input_response anchor was absent, duplicated, or unchanged'; return 1; } ;;
+    rendering)
+      [ "$(grep -Fxc 'render_mob1_move: SDBD' "$_mcb_src" || true)" -eq 1 ] &&
+        mob_collision_edit_exact "$_mcb_src" '        MVII  #$032C, R0' '        MVII  #$012C, R0' || {
+          mob_collision_issue stand-in-edit 'render_mob1_move X-word anchor was absent, duplicated, or unchanged'; return 1; } ;;
+    score)
+      mob_collision_edit_exact "$_mcb_src" 'collision_to_score: B score_transition' 'collision_to_score: B clear_collision' || {
+        mob_collision_issue stand-in-edit 'collision_to_score branch anchor was absent, duplicated, or unchanged'; return 1; } ;;
+    *) mob_collision_issue stand-in-kind "unknown source stand-in $_mcb_kind"; return 1 ;;
+  esac
+  if ! (cd "$_mcb_dir" && "$asm" mob-collision-objective.asm mob-collision-objective.listing.txt) 2> "$_mcb_dir/asm.err"; then
+    mob_collision_issue stand-in-assembly "$_mcb_name: $(sed -n '1p' "$_mcb_dir/asm.err")"
+    return 1
+  fi
+  if ! "$pack" --ivsc "$_mcb_dir/mob-collision-objective.listing.txt" "$_mcb_dir/content/mob-collision-objective.ivsc" 2> "$_mcb_dir/pack.err"; then
+    mob_collision_issue stand-in-pack "$_mcb_name: $(sed -n '1p' "$_mcb_dir/pack.err")"
+    return 1
+  fi
+  if cmp -s "$_mcb_dir/content/mob-collision-objective.ivsc" "$content/mob-collision-objective.ivsc"; then
+    mob_collision_issue stand-in-unchanged "$_mcb_name produced unchanged IVSC bytes"
+    return 1
+  fi
+}
+
+mob_collision_run_variant() {
+  _mrv_name=$1; _mrv_step=$2; _mrv_assert=$3; _mrv_expected_body=$4; _mrv_got=$5; _mrv_frames=$6
+  _mrv_spec=$(awk -v want="$_mrv_assert" '$1 == "assert" { n++; if (n == want) { body=$0; sub(/^assert /, "", body); printf "%d|%s\n", FNR, body; exit } }' "$scen/mob-collision-objective.ivss")
+  _mrv_line=${_mrv_spec%%|*}; _mrv_body=${_mrv_spec#*|}
+  if [ -z "$_mrv_spec" ] || [ "$_mrv_line" = "$_mrv_spec" ] || [ "$_mrv_body" != "$_mrv_expected_body" ]; then
+    mob_collision_issue stand-in-assertion "$_mrv_name does not target its frozen assertion $_mrv_step.$_mrv_assert"
+    return 1
+  fi
+  _mrv_report="$tmp/runs/mob-$_mrv_name.out"
+  run_one "$tmp" "mob-$_mrv_name" "$ivs_run" --content-dir "$tmp/mob-$_mrv_name/content" "$scen/mob-collision-objective.ivss"
+  : > "$tmp/why"
+  if ! judge "mob-$_mrv_name" 10 guest-fail "assert=$_mrv_assert line=$_mrv_line $_mrv_body got $_mrv_got" ""; then
+    cat "$tmp/why" >> "$tmp/mob-findings"
+    _mob_case_ok=0
+  fi
+  : > "$tmp/why"
+  if ! check_fails "mob-$_mrv_name" "$_mrv_step.$_mrv_assert"; then
+    cat "$tmp/why" >> "$tmp/mob-findings"
+    _mob_case_ok=0
+  fi
+  [ -s "$_mrv_report" ] || { mob_collision_issue stand-in-report "$_mrv_name produced no report"; return 1; }
+  mob_collision_statuses "$_mrv_report" "$scen/mob-collision-objective.ivss" "$_mrv_step.$_mrv_assert" "$_mrv_step" || true
+  mob_collision_value "$_mrv_report" outcome guest-fail || true
+  mob_collision_value "$_mrv_report" exit.code 10 || true
+  mob_collision_value "$_mrv_report" input.events 2 || true
+  mob_collision_value "$_mrv_report" input.consumed 2 || true
+  mob_collision_value "$_mrv_report" output.video.frames "$_mrv_frames" || true
+  if [ "$_mrv_step" -eq 2 ]; then
+    mob_collision_value "$_mrv_report" step.2.target_ticks 260000 || true
+  else
+    mob_collision_value "$_mrv_report" step.3.target_ticks 320000 || true
+  fi
+  _mrv_detail=$(rkey "$_mrv_report" outcome.detail)
+  printf '# -- mob-collision %s fail=%s.%s got=%s frames=%s detail=%s\n' \
+    "$_mrv_name" "$_mrv_step" "$_mrv_assert" "$_mrv_got" "$_mrv_frames" "$_mrv_detail" >> "$tmp/mob-comments"
+}
+
+mob_collision_case() {
+  _mob_case_ok=1
+  : > "$tmp/mob-findings"
+  : > "$tmp/mob-comments"
+  _mcc_report="$tmp/runs/scen-mob-collision-objective.out"
+  [ -s "$_mcc_report" ] || mob_collision_issue positive-report 'normal scenario loop did not retain its positive run'
+  mob_collision_positive_source || true
+  mob_collision_statuses "$_mcc_report" "$scen/mob-collision-objective.ivss" || true
+  mob_collision_value "$_mcc_report" outcome pass || true
+  mob_collision_value "$_mcc_report" exit.code 0 || true
+  mob_collision_value "$_mcc_report" input.events 2 || true
+  mob_collision_value "$_mcc_report" input.consumed 2 || true
+  mob_collision_value "$_mcc_report" output.video.frames 5 || true
+  mob_collision_value "$_mcc_report" step.1.target_ticks 150000 || true
+  mob_collision_value "$_mcc_report" step.2.target_ticks 260000 || true
+  mob_collision_value "$_mcc_report" step.3.target_ticks 320000 || true
+  mob_collision_value "$_mcc_report" step.1.assert.1 pass || true
+  mob_collision_value "$_mcc_report" step.1.assert.2 pass || true
+  mob_collision_value "$_mcc_report" step.1.assert.3 pass || true
+  mob_collision_value "$_mcc_report" step.1.assert.4 pass || true
+  mob_collision_value "$_mcc_report" step.1.assert.5 pass || true
+  mob_collision_value "$_mcc_report" step.1.assert.6 pass || true
+  mob_collision_value "$_mcc_report" step.1.assert.7 pass || true
+  mob_collision_value "$_mcc_report" step.2.assert.8 pass || true
+  mob_collision_value "$_mcc_report" step.2.assert.9 pass || true
+  mob_collision_value "$_mcc_report" step.2.assert.10 pass || true
+  mob_collision_value "$_mcc_report" step.2.assert.11 pass || true
+  mob_collision_value "$_mcc_report" step.2.assert.12 pass || true
+  mob_collision_value "$_mcc_report" step.2.assert.13 pass || true
+  mob_collision_value "$_mcc_report" step.2.assert.14 pass || true
+  mob_collision_value "$_mcc_report" step.2.assert.15 pass || true
+  mob_collision_value "$_mcc_report" step.3.assert.16 pass || true
+  mob_collision_value "$_mcc_report" step.3.assert.17 pass || true
+  mob_collision_value "$_mcc_report" step.3.assert.18 pass || true
+  mob_collision_value "$_mcc_report" step.3.assert.19 pass || true
+  mob_collision_value "$_mcc_report" step.3.assert.20 pass || true
+  mob_collision_value "$_mcc_report" step.3.assert.21 pass || true
+  printf '# -- mob-collision input.events=%s input.consumed=%s V_INPUT@150000=0 V_INPUT@260000=1\n' \
+    "$(rkey "$_mcc_report" input.events)" "$(rkey "$_mcc_report" input.consumed)" >> "$tmp/mob-comments"
+  printf '# -- mob-collision V_MOB1_X@150000=60 V_MOB1_X@260000=44 frame.1.pixel.58.40=5 frame.3.pixel.42.40=5 frame.3.pixel.58.40=1 video.frames=%s\n' \
+    "$(rkey "$_mcc_report" output.video.frames)" >> "$tmp/mob-comments"
+  printf '# -- mob-collision checkpoints V_COLLISION@150000=0 V_COLLISION@260000=2 V_SCORE@150000=0 V_SCORE@320000=1\n' >> "$tmp/mob-comments"
+
+  for _mcc_name in response-suppressed rendering-suppressed score-suppressed; do
+    case $_mcc_name in
+      response-suppressed) _mcc_kind=response; _mcc_step=2; _mcc_assert=9; _mcc_body='mem 02F2 == 0001'; _mcc_got=0000; _mcc_frames=4 ;;
+      rendering-suppressed) _mcc_kind=rendering; _mcc_step=2; _mcc_assert=13; _mcc_body='frame 3 pixel 42 40 == 5'; _mcc_got=1; _mcc_frames=4 ;;
+      score-suppressed) _mcc_kind=score; _mcc_step=3; _mcc_assert=20; _mcc_body='mem 02F5 == 0001'; _mcc_got=0000; _mcc_frames=5 ;;
+    esac
+    _mcc_dir=$(mob_collision_seed "$_mcc_name") || { mob_collision_issue stand-in-content "could not seed $_mcc_name"; continue; }
+    if mob_collision_build_variant "$_mcc_name" "$_mcc_kind"; then
+      mob_collision_run_variant "$_mcc_name" "$_mcc_step" "$_mcc_assert" "$_mcc_body" "$_mcc_got" "$_mcc_frames" || true
+    fi
+  done
+  [ ! -s "$tmp/mob-findings" ] || cat "$tmp/mob-findings" >> "$tmp/why"
+  [ "$_mob_case_ok" -eq 1 ]
+}
+
 # Scenario cases.
 while read -r id x oc class skip args rest; do
   case $id in '' | '#'*) continue ;; esac
@@ -1119,6 +1323,13 @@ while read -r id x oc class skip args rest; do
   fi
   if [ "$id" = beacon-catch-objective ]; then cat "$tmp/beacon-comments" >> "$tmp/results"; fi
 done < "$inv"
+
+# The objective-specific judge runs once after the ordinary scenario loop so it can inspect that loop's positive report.
+ok=1
+: > "$tmp/why"
+mob_collision_case || ok=0
+result "runner-process.judge.mob-collision-objective"
+cat "$tmp/mob-comments" >> "$tmp/results"
 
 # patch_args <addr list> <word list>: one `--patch ADDR=HEX` per element of the two comma-joined lists (a single word is a list of
 # one; tokens hold only hex digits, so the unquoted use of the output in run_mutant splits it safely).
