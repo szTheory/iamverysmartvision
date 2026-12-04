@@ -6,11 +6,11 @@ current_phase: 43
 current_phase_name: Make a Moving Object Measurable
 current_plan: Not started
 status: planning
-stopped_at: Phase 42 complete, ready to plan Phase 43
-last_updated: "2026-12-04T01:05:42Z"
+stopped_at: Phase 43 context gathered
+last_updated: "2026-12-04T01:13:38.646Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 43 entry differential passed; phase retained for discussion and planning
-state_head: 5f747c297be065dc8bfa163c6a7f198aadd52cbe
+state_head: 3d0d25af142fcde1aadb4250c12835a385c4e595
 progress:
   total_phases: 2
   completed_phases: 1
@@ -1214,9 +1214,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T01:05:42Z
-Stopped at: Phase 43 entry differential passed; ready to discuss and plan
-Resume file: None
+Last session: 2026-12-04T01:13:38.610Z
+Stopped at: Phase 43 context gathered
+Resume file: .planning/phases/43-make-a-moving-object-measurable/43-CONTEXT.md
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
