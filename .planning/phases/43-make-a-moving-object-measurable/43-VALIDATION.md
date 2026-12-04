@@ -6,7 +6,7 @@ nyquist_compliant: true
 wave_0_complete: true
 wave_1_complete: true
 wave_2_complete: true
-tested_implementation_commit: 4e5d400ad84d96fd1db6541ec2120f5cf9db102b
+tested_implementation_commit: 6bf146ed3ec45b4db561bd59acf1008238192f0e
 created: "2026-12-03"
 ---
 
@@ -82,18 +82,22 @@ phase's acceptance.
 - [x] `nyquist_compliant: true` after the plan and validation map are reconciled.
 
 **Execution evidence:** All ten task rows passed with the task-local commands recorded in their
-plan summaries. The runner-process objective passed in both dev and release presets, and the same
-judge rejected response, rendering, and score suppression. All ten Phase 43 controls passed. The
-full `sh` and `dash` gates passed with byte-identical result lines on implementation commit
-`4e5d400ad84d96fd1db6541ec2120f5cf9db102b`: 38/38 steps, 420/420 controls, 5,188 expected tests,
-5,182 executed, six intentionally skipped, and zero missing. The runner-process task samples ranged
-from 19.21 to 45.67 seconds; the integrated gate duration was not recorded.
+plan summaries. After the WR-01 review fix, `runner-process` passed in dev (39.71 seconds) and
+release (19.75 seconds). Its collision-objective judge now pins the exact profile, capture range,
+and two input events; four independent source mutations are rejected by that same judge. The
+existing response, rendering, and score suppression controls still fail as expected. All ten
+Phase 43 controls passed. On final implementation commit
+`6bf146ed3ec45b4db561bd59acf1008238192f0e`, both `sh tools/gate.sh` (144 seconds) and
+`dash tools/gate.sh` (157 seconds) passed: 38/38 steps, 420/420 controls, 5,188 expected tests,
+5,182 executed, six intentionally skipped, and zero missing. Their final result lines matched
+byte-for-byte. Gate artifacts contain expected per-run nonce and temporary-path differences.
 
 **Gap analysis:** 0 gaps found, 0 resolved, 0 escalated. Each of the ten planned tasks maps to an
 automated verification command, and the committed summaries record passing execution evidence.
 No manual verification is a Phase 43 exit criterion. D10 and D11 remain outside this phase.
 
-**Approval:** validated 2026-12-04 from the recorded automated evidence.
+**Approval:** validated 2026-12-04 from the automated evidence above on the final implementation
+commit.
 
 ## Validation Audit 2026-12-04
 
