@@ -32,7 +32,7 @@ this index first.**
 | File | Holds |
 |---|---|
 | `.planning/PROJECT.md` | What this is, Core Value, requirements by state, constraints, the Decision Register (owner decisions, delegated decisions, recommendations, open questions) |
-| `.planning/REQUIREMENTS.md` | The active milestone's REQ-IDs and traceability; absent between milestones. The latest set is archived at `.planning/milestones/v0.10.0-REQUIREMENTS.md`. |
+| `.planning/REQUIREMENTS.md` | Active v0.11.0 requirements `ORACLE-03` and conditional `ORACLE-04`, with phase traceability; the completed v0.10.0 set is archived at `.planning/milestones/v0.10.0-REQUIREMENTS.md`. |
 | `.planning/ROADMAP.md` | The rolling roadmap: near / mid / long horizons, plus the archived milestone detail |
 | `.planning/STATE.md` | Frontmatter state, current position, releases, accumulated context |
 | `.planning/MILESTONES.md` | What shipped, per milestone, with the key accomplishments |
