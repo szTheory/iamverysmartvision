@@ -2670,3 +2670,10 @@ Both totals are below the 300-second review trigger. The five-row window is runs
 - PR #72's exact main push [run 47422825885](https://github.com/szTheory/iamverysmartvision/actions/runs/47422825885) completed in 203 seconds on `d6f5e440`. The gate measured 192 seconds; leading grouped steps were c-faults 80s, c-tests 80s, c-build 42s, and controls 37s.
 
 All four totals are below the 300-second review trigger. The five-row window is runs `47372073819`, `47376801749`, `47377371736`, `47422237711`, and `47422825885`; recomputed medians are `cpu_s=467`, `build_s=37`, `gate_s=170`, `test_s=133`, and `total_s=187`. The hosted profiles show the expected c-faults/c-tests overlap and no distinct recurring failure or useful evidence-preserving scheduling change. The local Ubuntu run took 675 seconds under amd64 emulation; hosted totals stayed below the review trigger, so no hosted scheduling or evidence change is indicated. The close-record PR's own runs follow at the next records boundary.
+
+### 2026-12-04 — v0.11.0 close-record PR #73 and final reconciliation
+
+- PR #73 gate [run 47428662990](https://github.com/szTheory/iamverysmartvision/actions/runs/47428662990) completed in 165 seconds. The gate measured 155 seconds; leading grouped steps were c-faults 59s, c-tests 59s, c-build 34s, and controls 34s.
+- PR #73's exact main push [run 47429172651](https://github.com/szTheory/iamverysmartvision/actions/runs/47429172651) completed in 188 seconds on `030f284b`. The gate measured 169 seconds; leading grouped steps were c-faults 68s, c-tests 68s, c-build 36s, and controls 39s.
+
+Both totals are below the 300-second review trigger. The five-row window is runs `47377371736`, `47422237711`, `47422825885`, `47428662990`, and `47429172651`; recomputed medians are `cpu_s=456`, `build_s=36`, `gate_s=169`, `test_s=133`, and `total_s=187`. No distinct recurring failure or evidence-preserving scheduling change was indicated. The local Ubuntu run remained 675 seconds under amd64 emulation, while hosted runs stayed below the review trigger. The final reconciliation PR's own runs follow at the next records boundary.

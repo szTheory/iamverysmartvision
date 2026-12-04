@@ -19,20 +19,19 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.11.0, **Independent Playability Reference**, is in final closeout.
-Phase 44 passed with a source-level no-go for pinned jzIntv; ORACLE-03 is
-complete on that basis, and ORACLE-04 remains deferred under its recorded
-reversal condition. Artifact PR #72 is merged to `main` as `d6f5e440`, and its
-exact push run passed. Under D-99, only project-owned planning and closeout
-records are published through the protected-main PR flow; no candidate source,
-binary, runtime output, compatibility claim, tag or software release is
-included. Software v0.7.1 remains the latest published prerelease; the proposed
-v0.7.2 remains blocked by P2 history hygiene. See the [v0.10.0
-close](milestones/v0.10.0-MILESTONE-CLOSE.md) for the prior release decision
-and redacted evidence. D10 physical measurement and D11 owner-local real
-EXEC/GROM runs remain hard stops.
+Milestone v0.11.0, **Independent Playability Reference**, closed on
+2026-12-04. Phase 44 passed with a source-level no-go for pinned jzIntv;
+ORACLE-03 is complete on that basis, and ORACLE-04 remains deferred under its
+recorded reversal condition. The artifact and close records passed the
+protected-main PR flow. Under D-99, only project-owned planning and closeout
+records were published; no candidate source, binary, runtime output,
+compatibility claim, tag or software release was included. Software v0.7.1
+remains the latest published prerelease; the proposed v0.7.2 remains blocked
+by P2 history hygiene. See the [v0.10.0 close](milestones/v0.10.0-MILESTONE-CLOSE.md)
+for the prior release decision and redacted evidence. D10 physical measurement
+and D11 owner-local real EXEC/GROM runs remain hard stops.
 
-## Current Milestone: v0.11.0 Independent Playability Reference
+## Last Closed Milestone: v0.11.0 Independent Playability Reference
 
 **Goal:** Establish whether a permitted, pinned, repeatable independent
 emulator route can run the project-authored Beacon Catch objective with
@@ -45,10 +44,10 @@ passes.
 - Phase 45 remains conditional on a permitted route and is deferred under
   ORACLE-04.
 
-**Progress:** Phase 44 is verified and its no-go, reopening condition, and
-milestone audit are archived under `milestones/v0.11.0-*`. No reference build
-or guest run occurred. ORACLE-04 remains deferred. Artifact PR #72 is on main;
-the close record and its final CI reconciliation are proceeding under D-99.
+**Progress:** Closed with Phase 44 verified and its no-go, reopening condition,
+and milestone audit archived under `milestones/v0.11.0-*`. No reference build
+or guest run occurred. ORACLE-04 remains deferred. The next milestone has not
+started; continue with `$gsd-new-milestone` after clearing context.
 
 ## Closed milestone: v0.10.0 Visible Objects, Measurable Playability (2026-12-04)
 
@@ -688,4 +687,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-04 during v0.11.0 closeout after correcting requirement disposition.*
+*Last updated: 2026-12-04 after closing v0.11.0 and reconciling its CI records.*
