@@ -4,18 +4,18 @@ milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
 current_phase: 43
 current_phase_name: Make a Moving Object Measurable
-current_plan: 2
+current_plan: 3
 status: executing
-stopped_at: Completed 43-01-PLAN.md
-last_updated: "2026-12-04T04:16:37.843Z"
+stopped_at: Completed 43-02-PLAN.md
+last_updated: "2026-12-04T04:40:14.744Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 43 execution started
-state_head: 8ecf7c4e78ba9f0a666da5a6e860cfcc9e8cc211
+state_head: 27bfb568c827cc11cabca353c0fc61dce3eca221
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 10
-  completed_plans: 6
+  completed_plans: 7
   percent: 50
 ---
 
@@ -643,6 +643,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 42 P04 | 4m 04s | 3 tasks | 10 files |
 | Phase 42 P05 | 3m 57s | 2 tasks | 8 files |
 | Phase 43 P01 | 42min | 2 tasks | 9 files |
+| Phase 43 P02 | 22min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -1074,6 +1075,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 42]: Register PKG-07 through existing release-posture and manifest-control paths; recompute each registry/count independently and preserve all existing negative findings.
 - [Phase 43]: The entry differential passed before planning; retain `PLAY-03` and require the same input, visible-motion, collision, and guest-progress observations through `runner-process` in both presets.
 - [Phase 43]: Under intv-2609-ntsc-family-p1, MOB-X reads are masked; record the exact written X word in guest RAM and keep raw pixels as an independent render observable.
+- [Phase 43]: Append the shared PLAY-03 toy row after existing rows so line-specific refusal expectations remain stable.
+- [Phase 43]: Recompute each overlay count from its own registry while preserving its original named finding.
 
 ### Pending Todos
 
@@ -1216,8 +1219,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T04:16:37.805Z
-Stopped at: Completed 43-01-PLAN.md
+Last session: 2026-12-04T04:40:14.637Z
+Stopped at: Completed 43-02-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1377,7 +1380,7 @@ changing the seed's status.
 ## Current Position
 
 Phase: 43 (Make a Moving Object Measurable) — EXECUTING
-Current Plan: 2
+Current Plan: 3
 Total Plans in Phase: 5
 Progress: [█████░░░░░] 50%
 Status: Ready to execute

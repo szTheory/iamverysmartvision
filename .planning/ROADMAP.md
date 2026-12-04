@@ -153,9 +153,9 @@ progress. See [entry probe](phases/43-make-a-moving-object-measurable/43-ENTRY-P
    (512 to 513) and stays at 173 gate names. Fixture-tree counts and
    expected refusals reconcile as in Phase 42.
 
-**Plans**: 1/5 plans executed
+**Plans**: 2/5 plans executed
 - [x] 43-01-PLAN.md
-- [ ] 43-02-PLAN.md
+- [x] 43-02-PLAN.md
 - [ ] 43-03-PLAN.md
 - [ ] 43-04-PLAN.md
 - [ ] 43-05-PLAN.md
@@ -183,7 +183,7 @@ normal close and release decision after its retained phases are verified.
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
 | 42. Resolve Fixture Release Use | 5/5 | Complete    | 2026-12-03 |
-| 43. Make a Moving Object Measurable | 1/5 | Retained; entry differential passed, ready to plan | — |
+| 43. Make a Moving Object Measurable | 2/5 | Retained; entry differential passed, ready to plan | — |
 
 <details>
 <summary>✅ v0.9.0 The Playability Feedback Loop (Phases 39–41) — closed 2026-12-03</summary>
