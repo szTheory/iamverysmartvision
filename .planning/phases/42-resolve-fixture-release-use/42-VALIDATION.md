@@ -152,6 +152,9 @@ The rehearsal used only locally generated zero-filled owner-route stand-ins. No 
 
 On a detached checkout with no build directory, the gate preflight passed 27/27 before the build;
 `sh` and `dash` each passed 38/38 steps and 420/420 controls, with byte-identical final summaries.
+The Ubuntu 24.04 gate also passed 38/38 and 420/420 in 650 seconds under x86_64 emulation;
+`sh tools/hygiene.sh --tree` passed for all 3,555 files with 3/3 selfchecks. Both Act dry runs
+passed and showed the existing read-only, five-minute gate job shape; they did not run hosted CI.
 The source-route rehearsal on the same commit produced equal 10,488,638-byte source archives,
 freshly extracted, configured and built the source, and matched 124/124 golden observations before
 `rehearse: ok`. The full evidence, including the initial clean-checkout ordering failure and its

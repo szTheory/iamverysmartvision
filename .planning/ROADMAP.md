@@ -69,7 +69,7 @@ core agreement.
 ## Phases
 
 - [x] **Phase 42: Resolve Fixture Release Use** - Make release permission verifiable for every committed fixture output in the complete source archive. (completed 2026-12-03)
-- [ ] **Phase 43: Make a Moving Object Measurable** - Verify an authored moving-object objective through the existing runner if the entry probe proves distinct coverage.
+- [x] **Phase 43: Make a Moving Object Measurable** - Verify an authored moving-object objective through the existing runner if the entry probe proves distinct coverage. (completed 2026-12-04)
 
 ## Phase Details
 
@@ -153,7 +153,7 @@ progress. See [entry probe](phases/43-make-a-moving-object-measurable/43-ENTRY-P
    (512 to 513) and stays at 173 gate names. Fixture-tree counts and
    expected refusals reconcile as in Phase 42.
 
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 - [x] 43-01-PLAN.md
 - [x] 43-02-PLAN.md
 - [x] 43-03-PLAN.md
@@ -183,7 +183,7 @@ normal close and release decision after its retained phases are verified.
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
 | 42. Resolve Fixture Release Use | 5/5 | Complete    | 2026-12-03 |
-| 43. Make a Moving Object Measurable | 5/5 | In Progress | — |
+| 43. Make a Moving Object Measurable | 5/5 | Complete    | 2026-12-04 |
 
 <details>
 <summary>✅ v0.9.0 The Playability Feedback Loop (Phases 39–41) — closed 2026-12-03</summary>

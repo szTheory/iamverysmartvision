@@ -30,6 +30,19 @@ key-files:
 decisions:
   - Reuse the existing toy-libretro gate and append the shared PKG-07 row after each registry's existing rows.
   - Recompute each overlay's gate and row counts independently, preserving its existing mutation and line positions.
+requirements-completed: [PKG-07]
+coverage:
+  - id: D1
+    description: The Phase 42 exit evidence satisfies PKG-07 across rights, control, inventory, and source-build checks.
+    requirement: PKG-07
+    verification:
+      - kind: integration
+        ref: "42-VERIFICATION.md: all seven observable truths; manifests and negative controls pass"
+        status: pass
+      - kind: e2e
+        ref: "42-VALIDATION.md: integrated candidate 97c3df56, full clean-checkout gates, and source-route rehearsal"
+        status: pass
+    human_judgment: false
 metrics:
   duration: 3m 57s
   completed: 2026-12-03

@@ -1,9 +1,10 @@
 ---
 phase: 42-resolve-fixture-release-use
-verified: 2026-12-04T00:39:35Z
+verified: 2026-12-04T09:33:18.978Z
 status: passed
 score: 7/7 must-haves verified
 covered_files:
+  - .planning/REQUIREMENTS.md
   - .planning/phases/42-resolve-fixture-release-use/42-01-PLAN.md
   - .planning/phases/42-resolve-fixture-release-use/42-01-SUMMARY.md
   - .planning/phases/42-resolve-fixture-release-use/42-02-PLAN.md
@@ -14,6 +15,12 @@ covered_files:
   - .planning/phases/42-resolve-fixture-release-use/42-04-SUMMARY.md
   - .planning/phases/42-resolve-fixture-release-use/42-05-PLAN.md
   - .planning/phases/42-resolve-fixture-release-use/42-05-SUMMARY.md
+  - .planning/phases/42-resolve-fixture-release-use/42-REVIEW-DISPOSITION.md
+  - .planning/phases/42-resolve-fixture-release-use/42-REVIEW-FIX.md
+  - .planning/phases/42-resolve-fixture-release-use/42-REVIEW.md
+  - .planning/phases/42-resolve-fixture-release-use/42-SECURITY.md
+  - .planning/phases/42-resolve-fixture-release-use/42-VALIDATION.md
+  - .planning/phases/43-make-a-moving-object-measurable/43-VALIDATION.md
   - data/expected/important-gates-count.ids
   - data/expected/important-gates.ids
   - docs/fixture-manifest.md
@@ -52,6 +59,12 @@ covered_files:
   - tools/check/controls/important-gates-unknown-id/overlay/data/expected/important-gates-count.ids
   - tools/check/controls/important-gates-unknown-id/overlay/data/expected/important-gates.ids
   - tools/check/controls/manifests-derived-from-unknown/overlay/fixtures/FX-good/manifest.json
+  - tools/check/controls/manifests-output-anchor/CHECK
+  - tools/check/controls/manifests-output-anchor/EXPECT
+  - tools/check/controls/manifests-output-anchor/overlay/data/expected/fixtures.ids
+  - tools/check/controls/manifests-output-anchor/overlay/fixtures/FX-a.b/manifest.json
+  - tools/check/controls/manifests-output-anchor/overlay/fixtures/FX-axb/manifest.json
+  - tools/check/controls/manifests-output-anchor/overlay/fixtures/FX-axb/payload.txt
   - tools/check/controls/manifests-output-anchor/overlay/fixtures/FX-good/manifest.json
   - tools/check/controls/manifests-recipe-source-digest/overlay/fixtures/FX-good/manifest.json
   - tools/check/controls/manifests-unknown-committed/EXPECT
@@ -60,11 +73,15 @@ covered_files:
   - tools/check/controls/manifests-unknown-committed/overlay/fixtures/FX-committed-missing-release/payload.txt
   - tools/check/controls/manifests-unknown-committed/overlay/fixtures/payload.txt
   - tools/check/files.cmake
+  - tools/check/listing.cmake
   - tools/check/manifest-lib.cmake
   - tools/check/manifests.cmake
   - tools/check/run-controls.sh
+  - tools/check/steps/c-build.sh
+  - tools/check/steps/listing.sh
   - tools/check/steps/manifests.sh
-covered_digest: "v4:sha256:c728479b1740e34e840853b21432a675583680d461631e6ba7c8f083b05adb40"
+  - tools/gate.sh
+covered_digest: "v4:sha256:2ba38655b5e8b066faa3854ac4415aaa5e5927f3e815f8085003ded9fcafa0dd"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -76,9 +93,9 @@ decision_coverage:
 # Phase 42: Resolve Fixture Release Use — Verification Report
 
 **Phase Goal:** A maintainer can verify fixture release permission for the full tracked-file source archive, and a consumer can build from a fresh extraction of that archive.
-**Verified:** 2026-12-04T00:39:35Z
+**Verified:** 2026-12-04T09:33:18.978Z
 **Status:** passed
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — includes the integrated Phase 43 gate-order fix, source-route run, and current cross-platform evidence.
 
 ## Goal Achievement
 
@@ -86,13 +103,13 @@ decision_coverage:
 
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | The complete tracked-file source archive still supports a cold configure, build, and runner observation from a fresh extraction. | ✓ VERIFIED | `42-VALIDATION.md` records the source-route rehearsal on tested implementation commit `d8f830273b6a2163cdc709817e9495022d96cfae`: equal 10,419,746-byte archives, tracked membership checked, fresh extraction/configure/build, 124/124 golden comparisons, and `rehearse: ok`. `d8f83027` is an ancestor of current HEAD `5f747c29`; no implementation-file changes occurred after it. |
+| 1 | The complete tracked-file source archive still supports a cold configure, build, and runner observation from a fresh extraction. | ✓ VERIFIED | The integrated milestone candidate `97c3df56` produced equal 10,488,638-byte source archives, passed tracked membership checks, and freshly extracted, configured and built the archive; its runner matched 124/124 golden observations and `rehearse: ok`. The full result is in the integrated candidate revalidation in `42-VALIDATION.md` and `43-VALIDATION.md`. |
 | 2 | The seven author-attested manifests permit release only after output-by-output scope review; an unsupported output remains unauthorized and blocks the complete release. | ✓ VERIFIED | All seven named manifests contain `allowed_use.release`. Their nine output paths have path-specific scope dispositions in the Phase 42 rights review record, recorded before those permission edits; current manifests retain the attestation/evidence fields and the release checker requires effective rights for each joined output. No contrary provenance is recorded. |
-| 3 | Release selection is nonempty and exact: each selected archive path must have one tracked committed owner with effective `yes` and explicit release use; empty, malformed, unmapped, ambiguous, or unauthorized paths fail closed. | ✓ VERIFIED | `manifests.cmake:82-269` loads `SOURCE_FILELIST`, rejects malformed `fixtures/` paths, builds/deduplicates the selected set, refuses empty and non-unique ownership, and checks `manifest_effective` plus exact `release`. `steps/manifests.sh:8-20` gets the source list from `git ls-files`; controls use the copied tree's own file list. Focused empty/unmapped/ambiguous scratch cases are recorded in `42-01-SUMMARY.md`; the current direct manifests step passed. |
+| 3 | Release selection is nonempty and exact: each selected archive path must have one tracked committed owner with effective `yes` and explicit release use; empty, malformed, unmapped, ambiguous, or unauthorized paths fail closed. | ✓ VERIFIED | `manifests.cmake` loads `SOURCE_FILELIST`, rejects malformed fixture paths, deduplicates selection, refuses empty and non-unique ownership, and checks effective rights plus explicit release use. Fixture ownership is anchored with a literal directory prefix, so dotted ID `FX-a.b` cannot claim `fixtures/FX-axb/...`. `steps/manifests.sh` gets the tracked source list from `git ls-files`; the targeted output-anchor control and current full gate pass. |
 | 4 | An authorized committed output passes, while an effective-yes output missing release use produces a path-specific refusal and the original unknown-rights refusal remains active. | ✓ VERIFIED | `manifests-unknown-committed/EXPECT` requires both `manifest-committed-not-redistributable` for `FX-sample-rights-unknown` and `manifest-committed-missing-release` for the exact synthetic payload path. The independent `_good/manifests` positive passes. Current targeted control run passed this control. |
-| 5 | Existing manifest and fixture-file controls still detect their intended findings after the release rule is added, including malformed fixture-root paths. | ✓ VERIFIED | The good-manifest overlay copies add release permission while retaining their targeted mutations. Current selected controls passed `manifests-unknown-committed` and `files-unlisted-fixture-file`; their EXPECT files retain both original findings and the malformed-path refusals. The full d8 validation records 420/420 controls passing. |
+| 5 | Existing manifest and fixture-file controls still detect their intended findings after the release rule is added, including malformed fixture-root paths. | ✓ VERIFIED | The good-manifest overlays retain their intended mutations. CR-01 malformed-path controls and the CR-02 dotted-ID output-anchor control pass with exact refusal tokens; the integrated clean-checkout `sh` and `dash` gates pass 420/420 controls each. |
 | 6 | The manifest documentation describes the prospective archive-use rule and its fail-closed path semantics. | ✓ VERIFIED | `docs/fixture-manifest.md:65-71` specifies tracked source selection, unique exact ownership, effective redistributability, explicit release use, fail-closed cases, and prospective application without rewriting v0.7.1. |
-| 7 | PKG-07 traceability, the release-posture registry row, the 173-name / 512-row main count, and all toy registry mirrors/count controls agree while preserving their intended refusals. | ✓ VERIFIED | Main `important-gates.sh` passed at 173 gates / 512 rows; independent recomputation gives the same. Good tree recomputes to 60 / 72; the stale overlay to 60 / 71 and its targeted negative passes. The full d8 gate passed 420/420 controls, covering the remaining registry mirrors. PKG-07 is Complete in the project and both good-tree requirement records, and the row names `release-posture control manifests-unknown-committed`. |
+| 7 | PKG-07 traceability, the release-posture registry row, the 173-name / 513-row main count, and all toy registry mirrors/count controls agree while preserving their intended refusals. | ✓ VERIFIED | The integrated gate passes with 173 names / 513 rows and 420/420 controls. The intentionally stale overlay continues to fail by exactly one row, while the good-tree requirement mirrors and all declared overlay refusals pass. PKG-07 is Complete in the project and both good-tree requirement records, and the row names `release-posture control manifests-unknown-committed`. |
 
 **Score:** 7/7 truths verified (0 present, behavior-unverified)
 
@@ -110,11 +127,11 @@ GSD artifact queries passed all declared artifacts in the five plans (13/13; all
 | `docs/fixture-manifest.md` | Prospective source-archive use policy | ✓ VERIFIED | Documents path selection, owner join, effective rights, refusal conditions, and unchanged historical artifacts. |
 | `data/expected/important-gates.ids` | PKG-07 under existing release-posture gate | ✓ VERIFIED | Exact row is present; count and checker pass. |
 | `tools/check/controls/_good/tree/data/expected/important-gates.ids` | Good-tree PKG-07 registry mirror | ✓ VERIFIED | Shared `toy-libretro` row is present; both toy requirement ledgers contain PKG-07. |
-| `tools/check/controls/important-gates-count-stale/EXPECT` | Intentional one-row stale-count refusal | ✓ VERIFIED | Still asserts the measured 71-row versus inherited 72-row count mismatch; focused control passes. |
+| `tools/check/controls/important-gates-count-stale/EXPECT` | Intentional one-row stale-count refusal | ✓ VERIFIED | Still asserts the intended one-row mismatch; the integrated control suite passes. |
 | `tools/check/controls/important-gates-bad-req-phase5/overlay/data/expected/important-gates.ids` | PKG-07 row alongside the existing bad-requirement mutation | ✓ VERIFIED | Row is present; plan inventory and full-gate evidence cover the corresponding count pin and refusal. |
-| `tools/check/controls/important-gates-bad-req-phase5/overlay/data/expected/important-gates-count.ids` | Independently recomputed overlay count | ✓ VERIFIED | The d8 full control run passes this overlay's declared negative. |
+| `tools/check/controls/important-gates-bad-req-phase5/overlay/data/expected/important-gates-count.ids` | Independently recomputed overlay count | ✓ VERIFIED | The integrated control run passes this overlay's declared negative. |
 | `tools/check/controls/important-gates-uncovered-gate/overlay/data/expected/important-gates.ids` | PKG-07 row alongside the existing uncovered-gate mutation | ✓ VERIFIED | Row is present; plan inventory and full-gate evidence cover its count pin and refusal. |
-| `tools/check/controls/important-gates-uncovered-gate/overlay/data/expected/important-gates-count.ids` | Independently recomputed overlay count | ✓ VERIFIED | The d8 full control run passes this overlay's declared negative. |
+| `tools/check/controls/important-gates-uncovered-gate/overlay/data/expected/important-gates-count.ids` | Independently recomputed overlay count | ✓ VERIFIED | The integrated control run passes this overlay's declared negative. |
 
 ### Key Link Verification
 
@@ -129,9 +146,9 @@ The generic key-link query returned false for several data-driven links because 
 | `fixtures/FX-ivsc-vectors/manifest.json` | `data/cart/ivsc-load.json` | exact output declaration and evidence scope | WIRED | The output path is listed in the manifest and validated by the manifest checker; the authored output exists. |
 | `data/expected/important-gates.ids` | `.planning/REQUIREMENTS.md` | accepted requirement and named control | WIRED | The Complete PKG-07 record and registry row agree; live important-gates check passes. |
 | Good-tree registry | `important-gates-count-stale` overlay | shared PKG-07 row and declared stale discrepancy | WIRED | Harness compares overlay with good tree and the stale-count control passes at the expected one-row delta. |
-| Bad-requirement phase 5 overlay | Good-tree registry and its count pin | shared PKG-07 row, recomputed count | WIRED | Data row/count exist; full 420-control d8 validation exercises this overlay. |
-| Uncovered-gate overlay | Good-tree registry and its count pin | shared PKG-07 row, recomputed count | WIRED | Data row/count exist; full 420-control d8 validation exercises this overlay. |
-| Each remaining phase 5/6/7 requirement and unknown-ID overlay | Good-tree registry and per-tree count pin | shared row plus preserved declared defect | WIRED | All remaining overlays are in the tested control inventory; the d8 full gate passed 420/420. |
+| Bad-requirement phase 5 overlay | Good-tree registry and its count pin | shared PKG-07 row, recomputed count | WIRED | Data row/count exist; the integrated 420-control gate exercises this overlay. |
+| Uncovered-gate overlay | Good-tree registry and its count pin | shared PKG-07 row, recomputed count | WIRED | Data row/count exist; the integrated 420-control gate exercises this overlay. |
+| Each remaining phase 5/6/7 requirement and unknown-ID overlay | Good-tree registry and per-tree count pin | shared row plus preserved declared defect | WIRED | All remaining overlays are in the tested control inventory; the integrated gate passes 420/420. |
 
 ### Data-Flow Trace (Level 4)
 
@@ -147,10 +164,12 @@ No rendered UI values are part of this tooling phase. The release decision itsel
 
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| Manifest and gate preflights accept the current tracked tree | `sh tools/check/steps/manifests.sh` and `sh tools/check/steps/important-gates.sh` with a temporary tracked-plus-untracked file list | `manifests=13 effective-yes=10 effective-no=3 rights=24 rights-cleared=3`; `gates=173 lines=512`; `git diff --check` passed | ✓ PASS |
-| Authorized positive, missing-release and malformed-path refusals, plus stale-count control | `CONTROLS_DIR=<task scratch> CONTROLS_INVENTORY_DIR=<task scratch> sh tools/check/run-controls.sh` with three named controls | `_good/files`, `_good/important-gates`, `_good/manifests` passed; selected controls passed `3/3`; temporary tree removed | ✓ PASS |
-| Cold source extraction/build/runner observation | Recorded `sh tools/release-rehearse.sh --no-gate --source-route` on exact tested commit `d8f83027` (not rerun in this fast verification pass) | Equal source archives; fresh extraction/build; 124/124 golden comparisons; `rehearse: ok`; current implementation has no drift after d8 | ✓ PASS (recorded validation) |
-| Full cross-shell, Linux and complete control suite | Recorded combined revalidation on exact tested commit `d8f83027` | `sh` and `dash`: 38/38 steps and 420/420 controls; final summaries byte-identical. Ubuntu gate 38/38 and 420/420; explicit tree hygiene and both Act dry runs passed | ✓ PASS (recorded validation) |
+| Manifest and gate preflights accept the current tracked tree | `sh tools/gate.sh` on commit `97c3df56` | `manifests=15 effective-yes=12 effective-no=3 rights=24 rights-cleared=3`; `gates=173 lines=513` | ✓ PASS |
+| Dotted-ID output-anchor refusal | Existing `manifests-output-anchor` control, direct pre-fix reproduction, and post-fix full gates | Before the literal-prefix fix, `FX-a.b` could claim a path under `FX-axb` when the destination listed it as support; the expected refusal was absent. After the fix the control passes (`controls=1/1`), and both full gates pass | ✓ PASS |
+| Authorized positive, missing-release and malformed-path refusals, plus stale-count control | Existing controls in the integrated `sh` and `dash` suites | All intended manifest, fixture-file and registry refusals pass; 420/420 controls in each shell | ✓ PASS |
+| Cold source extraction/build/runner observation | `sh tools/release-rehearse.sh --no-gate --source-route` on commit `97c3df56` | Equal 10,488,638-byte source archives; fresh extraction/configure/build; 124/124 golden comparisons; `rehearse: ok` | ✓ PASS |
+| Full cross-shell gate and inventory suite | Clean detached clone with no build directory, commit `97c3df56` | Both shells pass 38/38 steps and 420/420 controls; 5,188 expected, 5,182 executed, six intentional skips, zero missing; final summaries byte-identical | ✓ PASS |
+| Ubuntu gate, tree hygiene, and workflow shape | Current integrated validation on commit `97c3df56` | Ubuntu 24.04 gate passes 38/38 and 420/420 in 650 seconds; hygiene passes for 3,555 files; Act push and pull-request dry runs pass and confirm the read-only five-minute job shape (not hosted CI) | ✓ PASS |
 
 ### Probe Execution
 
@@ -190,9 +209,9 @@ N/A — this is a build/release-tooling phase with no end-user interface. The re
 
 ### Gaps Summary
 
-No gaps found. The malformed fixture-root path review blocker CR-01 is fixed in both `manifests.cmake` and `files.cmake`; its focused controls pass, and the corrected implementation candidate passes the full combined validation. The pre-existing `.planning/state.json` modification was not changed.
+No gaps found. CR-01 malformed fixture paths are rejected by both manifest selection and fixture-file inventory. CR-02 dotted fixture IDs are anchored literally and cannot inherit another manifest's release permission. The integrated clean-checkout gates and fresh source-route rehearsal pass. The pre-existing `.planning/state.json` modification was not changed.
 
 ---
 
-_Verified: 2026-12-04T00:39:35Z_  
-_Verifier: the agent (gsd-verifier)_
+_Verified: 2026-12-04T09:33:18.978Z_
+_Verifier: orchestrator, inline re-verification after verifier-agent timeout_

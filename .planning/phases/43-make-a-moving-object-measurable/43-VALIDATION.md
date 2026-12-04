@@ -118,6 +118,9 @@ dependency, or CI lane.
 | `dash tools/gate.sh` | Pass; same counts; 132 seconds |
 | Shell parity | Final result lines matched byte-for-byte |
 | Inventories | 173 gate names / 513 rows; 3,555 tracked files |
+| `sh tools/hygiene.sh --tree` | Pass; 3,555 files; hygiene selftest 3/3 |
+| Ubuntu 24.04 `tools/gate-linux.sh` | Exit 0; 38/38 steps, 420/420 controls; GCC 13.3, CMake 3.28.3; gate time 650 seconds under x86_64 emulation; task container and volume removed |
+| Act push and pull-request dry runs | Both exit 0; read-only permissions, five-minute timeout, pinned checkout, `cmake --version`, and one `sh tools/gate.sh` step; dry-run workflow shape only, not hosted CI |
 | Source-route rehearsal | Pass on the same commit: equal source archives (10,488,638 bytes), fresh extraction/configure/build, 124/124 golden matches, owner-route mutation refused, and `rehearse: ok` |
 
 The first cold rehearsal exposed the ordering issue above and failed at `listing-unlisted`; the
@@ -138,4 +141,12 @@ only generated zero-filled stand-ins. No owner image, third-party firmware, or h
 |---|---|
 | Gaps found | 1 |
 | Resolved | 1 |
+| Escalated | 0 |
+
+## Validation Audit 2026-12-04
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
 | Escalated | 0 |
