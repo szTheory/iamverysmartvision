@@ -4,18 +4,18 @@ milestone: v0.10.0
 milestone_name: Visible Objects, Measurable Playability
 current_phase: 43
 current_phase_name: Make a Moving Object Measurable
-current_plan: 4
+current_plan: 5
 status: executing
-stopped_at: Completed 43-03-PLAN.md
-last_updated: "2026-12-04T05:10:15.172Z"
+stopped_at: Completed 43-04-PLAN.md
+last_updated: "2026-12-04T05:32:54.529Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 43 execution started
-state_head: 6785438857fca3ee0a61015b6053339418d7d038
+state_head: b46d51aff8fbf6536f8ebfa70a4337cb6995a891
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 10
-  completed_plans: 8
+  completed_plans: 9
   percent: 50
 ---
 
@@ -645,6 +645,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 43 P01 | 42min | 2 tasks | 9 files |
 | Phase 43 P02 | 22min | 2 tasks | 8 files |
 | Phase 43 P03 | 12min | 2 tasks | 8 files |
+| Phase 43 P04 | 11m 24s | 1 task | 2 files |
 
 ## Accumulated Context
 
@@ -1078,6 +1079,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 43]: Under intv-2609-ntsc-family-p1, MOB-X reads are masked; record the exact written X word in guest RAM and keep raw pixels as an independent render observable.
 - [Phase 43]: Append the shared PLAY-03 toy row after existing rows so line-specific refusal expectations remain stable.
 - [Phase 43]: Recompute each overlay count from its own registry while preserving its original named finding.
+- [Phase 43]: Append PLAY-03 to the existing toy-libretro gate and recompute the Phase 7 overlay pin from its own registry.
+- [Phase 43]: Keep PLAY-03 Active until plan 43-05 lands the main registry evidence and completes the requirement.
 
 ### Pending Todos
 
@@ -1220,8 +1223,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T05:10:15.085Z
-Stopped at: Completed 43-03-PLAN.md
+Last session: 2026-12-04T05:32:54.439Z
+Stopped at: Completed 43-04-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1381,7 +1384,7 @@ changing the seed's status.
 ## Current Position
 
 Phase: 43 (Make a Moving Object Measurable) — EXECUTING
-Current Plan: 4
+Current Plan: 5
 Total Plans in Phase: 5
 Progress: [█████░░░░░] 50%
 Status: Ready to execute
