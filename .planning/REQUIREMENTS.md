@@ -24,8 +24,8 @@ The v0.11.0 requirements are archived at .planning/milestones/v0.11.0-REQUIREMEN
 
 | Requirement | Phase | Status | Evidence |
 |---|---|---|---|
-| ORACLE-05 | Phase 45 — Prove a Permitted MAME Route | Pending | Feasibility decision and reversal condition |
-| ORACLE-04 | Phase 46 — Compare Beacon Catch (conditional) | Conditional | Only planned after a Phase 45 go; otherwise deferred |
+| ORACLE-05 | Phase 45 — Prove a Permitted MAME Route | Pending | Full pin/license decision and bounded go or candidate-specific no-go |
+| ORACLE-04 | Phase 46 — Compare Beacon Catch (conditional) | Conditional | Only planned after a Phase 45 go; if Phase 45 is a no-go, defer with the observed reason and reversal condition |
 
 ## Out of scope for v0.12.0
 
