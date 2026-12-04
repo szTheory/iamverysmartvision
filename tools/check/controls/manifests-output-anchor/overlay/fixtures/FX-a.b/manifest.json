@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "FX-a.b",
+  "kind": "original-source",
+  "committed": true,
+  "path": "fixtures/FX-axb/payload.txt",
+  "local_path": null,
+  "source": {
+    "origin": "written for the output-anchor negative control",
+    "pin": null,
+    "accessed": null,
+    "holder": "project contributors"
+  },
+  "recipe": null,
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "fixtures/FX-axb/payload.txt",
+      "sha256": "0fa3c745b557325e29a732af771132c8570c4d039764914cd8874e49b261432b",
+      "size_bytes": 22
+    }
+  ],
+  "licence": "MIT",
+  "licence_evidence": {
+    "url": "LICENSE",
+    "text_sha256": "8597e12ca7c7e7580f5c99d1be32aa2f8ad8f2a82f2d455b15c3723d7602c8b0",
+    "accessed": "2026-11-09"
+  },
+  "copyright": [
+    "Copyright (c) 2026 iamverysmartvision contributors"
+  ],
+  "notices": [],
+  "redistributable": "yes",
+  "allowed_use": [
+    "local-test",
+    "ci",
+    "repo",
+    "release"
+  ],
+  "rights_review": {
+    "status": "author-attested",
+    "by": "project contributors",
+    "date": "2026-11-09"
+  },
+  "derived_from": [],
+  "note": "Synthetic manifest for the dotted fixture-ID output-anchor control."
+}

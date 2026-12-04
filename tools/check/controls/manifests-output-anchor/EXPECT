@@ -1,1 +1,2 @@
 FAIL manifest-format: FX-good/outputs/path
+FAIL manifest-format: FX-a.b/outputs/path
