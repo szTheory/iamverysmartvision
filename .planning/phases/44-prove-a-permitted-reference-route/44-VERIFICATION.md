@@ -11,7 +11,7 @@ covered_files:
   - .planning/phases/44-prove-a-permitted-reference-route/44-REFERENCE.md
   - .planning/phases/44-prove-a-permitted-reference-route/44-RESEARCH.md
   - .planning/phases/44-prove-a-permitted-reference-route/44-REVIEW.md
-covered_digest: "v4:sha256:9dc9d5dd31a639cea4cfd1f3d362d3f4492fd68a3491d7bdcf2a039450943804"
+covered_digest: "v4:sha256:e448f72d118295163e3d06696e96dd42da221d548c993654d03b4f8164330d8c"
 behavior_unverified: 0
 overrides_applied: 0
 ---

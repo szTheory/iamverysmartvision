@@ -77,7 +77,7 @@ status: complete
 
 ## Task Commits
 
-- Task 1: 1ff91f58 — docs(44): record pinned jzIntv no-go
+- Task 1: 052322c4 — docs(44): record pinned jzIntv no-go
 - Plan metadata: this summary and the GSD state/roadmap update are committed together.
 
 ## Deviations from Plan
