@@ -5,13 +5,13 @@ milestone_name: MAME Playability Reference
 current_phase: 45
 current_phase_name: Prove a Permitted MAME Route
 status: planning
-stopped_at: v0.11.0 is closed; the protected-main records flow is green and clean.
-last_updated: "2026-12-04T23:05:15.880Z"
+stopped_at: v0.12.0 scope is frozen; next command is /gsd-autonomous, starting with Phase 45
+last_updated: "2026-12-04T23:07:45.941Z"
 last_activity: 2026-12-04
 last_activity_desc: v0.12.0 roadmap created; Phase 46 remains conditional
-state_head: 67ee30380fd1fbd849070f2f6d2618cad3d69dcc
+state_head: bca14a84ca5ea4bdcde25178af5a8832600bf5e6
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -1231,8 +1231,8 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-12-04T22:04:41Z
-Stopped at: v0.11.0 is closed; the protected-main records flow is green and clean.
-Resume file: Start the next milestone with `$gsd-new-milestone` after clearing context.
+Stopped at: v0.12.0 scope is frozen; next command is /gsd-autonomous, starting with Phase 45
+Resume file: /gsd-autonomous after /clear; begin with Phase 45 and stop before Phase 46 unless Phase 45 records a go
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
