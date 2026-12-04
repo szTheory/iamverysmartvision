@@ -2,8 +2,8 @@
 phase: "43"
 slug: "make-a-moving-object-measurable"
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-03"
 ---
 
@@ -72,10 +72,10 @@ phase's acceptance.
 
 ## Validation Sign-Off
 
-- [ ] All plan tasks have an automated `<automated>` verify command.
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verification.
-- [ ] Wave 0 covers all missing infrastructure references.
-- [ ] No watch-mode flags.
-- [ ] `nyquist_compliant: true` after the plan and validation map are reconciled.
+- [x] All plan tasks have an automated `<automated>` verify command.
+- [x] Sampling continuity: no 3 consecutive tasks without automated verification.
+- [x] Wave 0 covers all missing infrastructure references.
+- [x] No watch-mode flags.
+- [x] `nyquist_compliant: true` after the plan and validation map are reconciled.
 
-**Approval:** pending
+**Approval:** Owner-authorized through `$gsd-autonomous`; the independent plan checker passed.
