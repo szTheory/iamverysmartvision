@@ -24,7 +24,7 @@ current_phase: 44
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.11.0 Phase 44 and its audit are archived. Complete the protected-main closeout; ORACLE-04 remains deferred until its recorded reversal condition is met.
+**Current focus:** v0.11.0 Phase 44 and its audit are archived. Complete protected-main integration of the project-owned closeout records; ORACLE-04 remains deferred until its recorded reversal condition is met. This authorization does not permit emulator outputs, third-party media, compatibility claims, tags, or a software release.
 **Last closed milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`. v0.11.0 is in closeout; see its archived context and `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
@@ -1229,9 +1229,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T19:41:22.670Z
-Stopped at: Phase 44 verification and v0.11.0 audit complete; milestone close paused at the no-publication boundary
-Resume file: Resume only after a scope change authorizes public integration of the milestone records
+Last session: 2026-12-04T20:00:53.510Z
+Stopped at: User directed completion of v0.11.0 closeout through protected-main integration of project-owned planning records; no emulator release is authorized.
+Resume file: Continue v0.11.0 closeout; finish evidence gates, protected PR integration, and final records.
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1386,6 +1386,15 @@ changing the seed's status.
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
 | seeds | SEED-261202-0ih — Make playability measurable with lightweight tests | dormant | 2026-12-03 | v0.9.0 |
+
+**v0.11.0 accepted debt:** ORACLE-04 remains deferred as recorded in
+`.planning/milestones/v0.11.0-ACCEPTED-DEBT.md`; the next milestone planner owns reopening it only
+after the permitted independent candidate and required observations meet the documented reversal
+condition.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| Evidence | ORACLE-04 — independent comparison | Deferred; no build or runtime comparison was performed. Reopen only under the accepted-debt reversal condition; no third-party or owner-held media is implied. | Phase 44 close, 2026-12-04 | Next milestone planning, conditionally |
 
 ## Current Position
 
