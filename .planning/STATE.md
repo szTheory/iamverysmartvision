@@ -2,20 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.11.0
 milestone_name: Independent Playability Reference
-current_phase: 44
-current_plan: Not started
-status: completed
-stopped_at: Phase 44 and milestone audit complete; archive paused at publication boundary
-last_updated: "2026-12-04T19:41:22.670Z"
+status: Closeout pending protected-main integration
+stopped_at: Local archive prepared; protected-main integration and final close record pending
+last_updated: "2026-12-04T20:00:53.490Z"
 last_activity: 2026-12-04
-last_activity_desc: Phase 44 verified; v0.11.0 audit recorded; close remains local and pending
-state_head: 50c27142a3bb7b4aa7b097b283f75c0fd4799df2
+last_activity_desc: Phase 44 and audit archived; protected closeout proceeding
+state_head: c683ee4f533412b43299607608c16475b587b390
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
   percent: 100
+current_phase: 44
 ---
 
 # Project State
@@ -25,8 +24,8 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 44 recorded a source-level no-go for the pinned jzIntv candidate. Phase 45 was removed before planning; ORACLE-04 remains deferred until its recorded reversal condition is met.
-**Last closed milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`.
+**Current focus:** v0.11.0 Phase 44 and its audit are archived. Complete the protected-main closeout; ORACLE-04 remains deferred until its recorded reversal condition is met.
+**Last closed milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`. v0.11.0 is in closeout; see its archived context and `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
 
@@ -1319,9 +1318,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Run `/gsd-autonomous` after the opening records are committed. Phase 44 records
-  a go or a candidate-specific no-go. On a no-go, defer ORACLE-04 with the
-  observed reason and reversal condition and remove Phase 45 before planning.
+- Finish the protected-main closeout, then start the next milestone with `$gsd-new-milestone`.
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1392,15 +1389,7 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: 44
-Next phase: None; conditional Phase 45 and ORACLE-04 are deferred
-Plan: 44-01 summarized
-Current Plan: Not started
-Status: Phase work and audit complete; milestone archive and cleanup paused
-Last activity: 2026-12-04 — Phase 44 verification passed and v0.11.0 audit recorded
-
-Progress: [██████████] 100% — Phase 44 verification passed; Phase 45 is deferred under ORACLE-04.
-
-**Close boundary:** The project clean-close ritual requires a green push run for current `main`. The frozen v0.11.0 scope excludes external publication, so the milestone archive, cleanup, PR, merge and push were not performed. The milestone remains open locally; ORACLE-04 remains deferred.
-
-**Deferred requirement:** ORACLE-04 remains open because pinned jzIntv exposes no tick-scheduled logical-controller input through its inspected interfaces. Reopen only when a permitted independent candidate accepts the committed schedule and exposes the required guest observations on project-authored media, or an independently reproducible equivalent route fits the frozen rights boundary. See `.planning/phases/44-prove-a-permitted-reference-route/44-REFERENCE.md`.
+Phase: v0.11.0 archive prepared
+Plan: —
+Status: Closeout pending protected-main integration
+Last activity: 2026-12-04 — Phase 44 and audit archived; close record and green main push pending
