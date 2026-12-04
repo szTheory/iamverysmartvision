@@ -19,13 +19,13 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.12.0, **MAME Playability Reference**, is being scoped. Phase 45
-will determine whether pinned MAME 0.289 can run the project-authored Beacon
-Catch objective with the committed input schedule and named guest observations.
-Phase 46 is conditional on a Phase 45 go. The exact source/license review must
-precede any source checkout or build. P2 still blocks software release; the
-proposed v0.7.2 remains withheld. D10 physical measurement and D11 owner-local
-EXEC/GROM runs remain hard stops.
+Milestone v0.12.0, **MAME Playability Reference**, is scoped and ready to
+start Phase 45. The phase determines whether pinned MAME 0.289 can run the
+project-authored Beacon Catch objective with the committed input schedule and
+named guest observations. Phase 46 is conditional on a Phase 45 go. The exact
+source/license review must precede any source checkout or build. P2 still blocks
+software release; the proposed v0.7.2 remains withheld. D10 physical measurement
+and D11 owner-local EXEC/GROM runs remain hard stops.
 
 ## Current Milestone: v0.12.0 MAME Playability Reference
 
