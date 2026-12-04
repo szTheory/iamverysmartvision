@@ -1,18 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.11.0 — Independent Playability Reference",
-  "phases": [
-    {
-      "number": "44",
-      "name": "Prove a Permitted Reference Route",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v0.12.0",
+  "phases": [],
   "next": {
-    "command": "$gsd-new-milestone",
-    "label": "Start next milestone",
-    "reason": "The current milestone is closed"
+    "command": "$gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-04T22:04:41Z"
+  "updated_at": "2026-12-04T22:56:02.425Z"
 }

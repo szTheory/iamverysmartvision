@@ -21,13 +21,20 @@ video, raw audio and host presentation independently observable.
 - ✅ **v0.2.0 Registered Evidence, Reachable Runs, Replayable Input** — Phases 9–12, closed 2026-11-25. [Archive](milestones/v0.2.0-ROADMAP.md)
 - ✅ **v0.1.0 Machine Core Foundations** — Phases 1–8, closed 2026-11-24. [Archive](milestones/v0.1.0-ROADMAP.md)
 
-## Near — candidate milestones [REC]
+## Near — v0.12.0 phases [REC]
+
+| Priority | Phase | Direction | Gate |
+|---:|---|---|---|
+| 1 | Phase 45 — Prove a Permitted MAME Route | Determine whether exact MAME 0.289 can run authored Beacon Catch with committed tick input and named guest observations; record a bounded go or candidate-specific no-go. | Full source pin and exact license/notice review before checkout/build; project-authored media only; exact guest samples and live progress, otherwise no-go with reversal condition. |
+| 2 | Phase 46 — Compare Beacon Catch (conditional) | Compare paired semantic observations only after Phase 45 go; keep raw A/V and host presentation separate. | Phase 45 go, frozen model/media/mapping/timing/checkpoints/tolerances, bounded liveness and same-judge must-fail control. |
+
+## Mid — subsequent candidates [REC]
 
 | Priority | Candidate | Direction | Gate |
 |---:|---|---|---|
-| 1 | P2 history hygiene | Resolve private-path findings reachable through merged PR history before another software release. | `sh tools/release-readiness.sh --history` must show no unresolved new findings. Rewriting published history requires explicit owner direction. [v0.10.0 close](milestones/v0.10.0-MILESTONE-CLOSE.md) |
-| 2 | Real-title input and progression | Isolate a specific title's stop, missing object or audio issue. | D11 owner-local EXEC/GROM evidence, rights review for the specific use and a controlled reproducer are required for the title under test. |
-| 3 | Physical display and input qualification | Resolve selected STIC and controller questions on named hardware. | D10 owner physical measurements and a validated instrument are required before hardware qualification. |
+| 1 | P2 history disposition | Keep releases withheld; revisit only a non-rewriting remedy that actually clears the history check. | tools/release-readiness.sh --history has no unresolved findings; rewriting published history remains an owner hard stop. |
+| 2 | Real-title input and progression | Isolate one title-specific stop, missing object or audio issue when the owner-local content route is available. | D11 owner-local EXEC/GROM evidence, title-specific rights review and a controlled reproducer. |
+| 3 | Physical display and input qualification | Resolve selected STIC/controller questions on named hardware. | D10 owner physical measurements and a validated instrument before hardware qualification. |
 
 ## Long — standing intent and explicit non-goals [REC]
 
