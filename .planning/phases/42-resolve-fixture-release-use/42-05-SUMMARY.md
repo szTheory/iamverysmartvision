@@ -78,7 +78,7 @@ Each before/after count was recomputed from its own overlay registry. The existi
 
 None. Each control retained its existing negative mechanism and declared difference.
 
-No new gate, control ID, fault, golden, package, binary, or CI lane was added. Combined Wave 1 verification passed on implementation commit `cc27e0e01b86e0d6efe6e3cdef2c12ee0e85782b`; detailed results and cleanup evidence are in `42-VALIDATION.md`.
+No new gate, control ID, fault, golden, package, binary, or CI lane was added. The initial combined Wave 1 verification passed on `cc27e0e01b86e0d6efe6e3cdef2c12ee0e85782b`; it is retained as historical evidence in `42-VALIDATION.md`. Final post-CR-01 revalidation passed on `d8f830273b6a2163cdc709817e9495022d96cfae` and is recorded below.
 
 ## Combined phase verification
 
@@ -94,3 +94,11 @@ No new gate, control ID, fault, golden, package, binary, or CI lane was added. C
 ## Phase-level verification correction
 
 The first combined gate found machine-specific home and scratch paths in the Phase 42 planning artifacts. Replaced them with environment-neutral execution guidance and a generic cleanup note in documentation-only commit `cc27e0e0`; focused hygiene checks and the full combined validation passed afterward.
+
+## Post-CR-01 combined revalidation
+
+The final implementation candidate is `d8f830273b6a2163cdc709817e9495022d96cfae`. The earlier `09540f1735a601a059e1462964debeda4ee6259b` candidate stopped at the integrity preflight because the malformed-path regression used a `+` character forbidden by the independent path-charset rule. Commit `d8f83027` moved the test payload to charset-valid `fixtures/payload.txt` and updated the two existing controls plus this review-fix record; it added no new control or inventory item. Focused integrity, both controls, and diff-check passed before the fresh combined run.
+
+On a fresh detached clone at `d8f83027`, the `sh` and `dash` gates passed 38/38 steps and 420/420 controls (143.79 s and 153.43 s); their final pass summaries were byte-identical. Explicit tree hygiene passed for 3,524 files. The Ubuntu gate passed with 38/38 steps, 420/420 controls, and 588 seconds gate time; both Act dry runs passed. The cold source-route rehearsal completed with equal 10,419,746-byte source archives, 124/124 golden comparisons from a 131-line report, and `rehearse: ok`.
+
+The Ubuntu helper itself printed exit 0 and its full PASS summary. Its outer zsh command could not write the separate status sidecar because `status` is a read-only zsh special parameter; the sidecar was recorded from the helper's explicit exit line, and no rerun was needed. The helper removed its named container and volume. Final details, measured critical path, rights note, and cleanup evidence are in `42-VALIDATION.md`. No physical or third-party/owner ROM was used, and no Phase 43 work was started.

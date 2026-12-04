@@ -5,7 +5,7 @@ status: complete
 nyquist_compliant: true
 wave_0_complete: true
 wave_1_complete: true
-tested_implementation_commit: cc27e0e01b86e0d6efe6e3cdef2c12ee0e85782b
+tested_implementation_commit: d8f830273b6a2163cdc709817e9495022d96cfae
 created: "2026-12-03"
 ---
 
@@ -23,7 +23,7 @@ created: "2026-12-03"
 | **Config file** | `CMakePresets.json` |
 | **Quick run command** | Run the targeted step or a focused subset through `sh tools/check/run-controls.sh` with the scratch directories defined by the plan. |
 | **Full suite command** | `sh tools/gate.sh`; final parity also requires `dash tools/gate.sh`, `sh tools/hygiene.sh --tree`, and `sh tools/gate-linux.sh` |
-| **Observed runtime** | Host gates: 133 seconds (`sh`) and 126 seconds (`dash`); local Ubuntu 24.04 x86_64 emulation: 628 seconds gate time, 676 seconds total |
+| **Observed runtime** | Historical cc27 host gates: 133 seconds (`sh`) and 126 seconds (`dash`); post-CR-01 gates: 143.79 seconds (`sh`) and 153.43 seconds (`dash`); Ubuntu 24.04 x86_64 emulation: 588 seconds gate time |
 
 ---
 
@@ -32,7 +32,7 @@ created: "2026-12-03"
 - **During each task:** Run the plan's focused checks. Each copied control tree supplies its own file list. Keep task scratch and processes isolated from other lanes.
 - **After all five Wave 1 plans integrate:** Run one combined verification on the committed implementation tree. The full sh and dash gates exercise the full control inventory, so individual plans run focused checks.
 - **Before `$gsd-verify-work`:** Finish the combined verification below and record results against the exact tested commit.
-- **Max feedback latency:** About 140 seconds for the host gate based on the last measured tree; informational only, not a run budget.
+- **Max feedback latency:** About 154 seconds for the post-CR-01 host gates; informational only, not a run budget.
 
 ---
 
@@ -66,7 +66,7 @@ Existing CMake/CTest, gate, manifest-control, and source-rehearsal infrastructur
 6. Run `sh tools/release-rehearse.sh --no-gate --source-route` in that exact clean checkout after both full local gates have built and verified it. The no-gate rehearsal reuses the verified release build and invokes no GitHub publication. The release tool archives HEAD and checks against `git ls-files`. Require equal source archives across the two dry runs, complete membership, a fresh extraction with independent release configure and build, and the live runner observation and golden-match line, followed by `rehearse: ok`. Retain the tested commit and conclusive lines as phase evidence. If a combined check leads to an implementation change, rebuild and reverify the new committed candidate before authorizing release.
 7. Record results and task-owned cleanup in the phase evidence. Remove the clone, temporary lists, reports, logs and task-owned container resources after retaining evidence. Check that no task-owned process, scratch directory or Docker resource remains and verify the original checkout's build artifacts and worktree are preserved. Phase 42 does not require hosted release work, real EXEC/GROM, third-party firmware, or physical qualification. The existing D10 and D11 handoff evidence remains `none`.
 
-## Combined Wave 1 Validation Evidence
+## Historical Combined Wave 1 Validation Evidence (cc27e0e)
 
 **Tested implementation commit:** `cc27e0e01b86e0d6efe6e3cdef2c12ee0e85782b` (detached local clone). The planning baseline for inventory comparison is `d15af6ebf0008d7da91f4eb19c0a20166913bab1`; the phase plans executed in order from the committed Phase 42 plan set.
 
@@ -103,6 +103,28 @@ The measured Ubuntu critical path was dominated by `controls` (195 s), `runner-s
 The first full `sh` run on the pre-fix candidate failed only the `hygiene` and synthetic `hygiene-history` steps because phase planning artifacts contained machine-specific home and scratch paths. Those references were generalized in the documentation-only commit `cc27e0e0`; the focused hygiene checks and all combined gates passed on the tested candidate afterward.
 
 The rehearsal's owner-route stand-in used only locally generated zero-filled files. No physical system, third-party ROM, or owner-provided ROM was used, and no app-specific UAT applied. The original checkout's `build/` and ignored files were preserved by running the full checks in a disposable detached clone. The task clone, logs, temporary lists, task processes, Docker container, and Docker volume were removed after retaining these results. The only remaining dirty path in the main worktree is the pre-existing `.planning/state.json`, which was not staged.
+
+## Post-CR-01 Combined Wave 1 Revalidation
+
+**Tested implementation commit:** `d8f830273b6a2163cdc709817e9495022d96cfae` (fresh detached clone). This is the current validation candidate; the `cc27e0e0` run above remains as historical evidence. The inventory comparison baseline remains `d15af6ebf0008d7da91f4eb19c0a20166913bab1`.
+
+| Check | Observed result |
+|---|---|
+| CR-01 candidate preflight and fixture-path correction | Candidate `09540f1735a601a059e1462964debeda4ee6259b` stopped at preflight with `integrity-path-charset` for `tools/check/controls/manifests-unknown-committed/overlay/fixtures/vendor+copy/payload.txt`; no full gate suite ran on that candidate. The existing malformed-shape control was corrected to charset-valid `fixtures/payload.txt` in commit `d8f83027`, with both existing control expectations/MAKE and `42-REVIEW-FIX.md` updated. Focused integrity passed (`files=3524`), the two focused controls passed (`controls=2/2`), and `git diff --check` passed. |
+| Cheap committed-tree checks | Passed at `d8f83027`. Manifests: 13 records, 10 effective-yes, 3 effective-no, 24 rights entries, 3 cleared. Important-gates: 173 gates / 512 rows. Integrity: 3,524 files. |
+| Tracked archive rights selection | Recomputed unchanged: 15 selected outputs across 10 unique owning records; each has one committed effective-yes owner with `allowed_use.release`. The nine scoped output dispositions remain in `42-02-SUMMARY.md`. |
+| Registry inventory and per-tree counts | Recomputed unchanged from the historical table above: main registry 173 / 512; `_good` 60 / 72; all overlay pins match except the preserved stale control at 60 / 71 versus inherited 60 / 72. Control-ID, gate-step, and excluded-requirement inventories remain unchanged; no dependency, fault, golden, package, binary, or CI lane was added. |
+| `sh tools/gate.sh` | Exit 0; 38/38 steps, 420/420 controls; gate-time 143 s, wall 143.79 s. |
+| `dash tools/gate.sh` | Exit 0; 38/38 steps, 420/420 controls; gate-time 153 s, wall 153.43 s. Final `gate: PASS` lines were byte-identical (2,442 bytes each). |
+| `sh tools/hygiene.sh --tree` | Exit 0; 3,524 files; hygiene selftest 3/3. The full gates also passed `hygiene` and `hygiene-history`. |
+| Ubuntu 24.04 gate | Exit 0; 38/38 steps, 420/420 controls; `gate-time total=588` seconds on x86_64 with GCC 13.3 and CMake 3.28.3. The named container and volume were removed. |
+| Linux wrapper status sidecar | The gate helper printed `gate-linux: exit 0` and a complete PASS summary. The surrounding zsh command then failed while writing its separate status file because `status` is a read-only zsh special parameter; the sidecar was recorded as `0` from the helper's explicit exit line. The gate itself passed, its complete log confirms the result, and its container/volume were already removed; no rerun was needed. |
+| Act push and pull-request dry runs | Both exited 0. The existing job uses `contents: read`, a five-minute timeout, pinned checkout, `cmake --version`, and one `sh tools/gate.sh` run. These were workflow dry runs, not hosted CI runs. |
+| Cold committed source-route rehearsal | Exit 0; source archives were byte-equal (10,419,746 bytes), tracked archive membership was checked, a fresh extraction/configure/build succeeded, and the runner matched 124/124 golden lines from a 131-line report. `rehearse: ok`. Darwin install archives differed only in the documented `ranlib` timestamp field. |
+
+The measured Ubuntu critical path was `controls` (187 s), the overlapping `c-faults` and `c-tests` steps (124 s each), `runner-selftest` (116 s), `profile` (100 s), and `sources` (72 s). The Ubuntu run was local x86_64 emulation; Act validated workflow shape and did not execute the hosted job body.
+
+The rehearsal used only locally generated zero-filled owner-route stand-ins. No physical system, third-party ROM, or owner-provided ROM was used, no GitHub publication occurred, and no app-specific UAT applied. All checks ran in the detached task clone, preserving the main checkout's `build/` and ignored files. Task clones, logs, lists, processes, and Docker resources were removed after evidence was recorded. The main worktree's pre-existing dirty `.planning/state.json` remained unstaged.
 
 ## Multi-Source Coverage Audit
 

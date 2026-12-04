@@ -23,7 +23,7 @@ status: all_fixed
 
 **Applied fix:** Paths rooted at `fixtures/` that do not match `fixtures/<id>/<relative-path>` now produce named failures in both the release-rights selector and the fixture-file inventory. The two existing negative controls use the charset-valid malformed path `fixtures/payload.txt` to exercise that refusal and retain their previous expected findings. No control ID, gate step, unique gate name, or inventory row was added.
 
-**Fix status:** Fixed; the focused same-checker controls below prove malformed paths fail in both affected checker paths while preserving the existing refusals. The phase verifier and full combined validation must confirm the corrected behavior on the committed candidate.
+**Fix status:** Fixed; the focused same-checker controls below prove malformed paths fail in both affected checker paths while preserving the existing refusals. Full combined validation passed on committed candidate `d8f83027` (see `42-VALIDATION.md`); the GSD goal-backward verifier remains pending.
 
 **Code-fix commit:** `09540f1735a601a059e1462964debeda4ee6259b`. The malformed-path regression now uses the charset-valid `fixtures/payload.txt` stand-in; its follow-up fixture correction is recorded in the Phase 42 revalidation evidence.
 
