@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v0.11.0
 milestone_name: Independent Playability Reference
 status: planning
-last_updated: "2026-12-04T17:23:36.000Z"
+last_updated: "2026-12-04T18:35:27.000Z"
 last_activity: 2026-12-04
 progress:
-  total_phases: 2
+  total_phases: 1
   completed_phases: 0
-  total_plans: 0
+  total_plans: 1
   completed_plans: 0
   percent: 0
 ---
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.11.0 Independent Playability Reference is ready for Phase 44 discussion. Phase 45 depends on a permitted route established in Phase 44.
+**Current focus:** Phase 44 recorded a source-level no-go for the pinned jzIntv candidate. Phase 45 was removed before planning; ORACLE-04 remains deferred until its recorded reversal condition is met.
 **Last closed milestone scope:** `.planning/milestones/v0.10.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.10.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
@@ -1385,10 +1385,12 @@ changing the seed's status.
 
 ## Current Position
 
-Phase: Not started
-Next phase: 44 (Prove a Permitted Reference Route)
-Plan: None
-Status: Ready for discussion
-Last activity: 2026-12-04 — v0.11.0 roadmap and requirement traceability ready
+Phase: 44 — source-level no-go recorded; plan summary and verification pending
+Next phase: None; conditional Phase 45 and ORACLE-04 are deferred
+Plan: 44-01 executed; summary pending
+Status: Verification in progress
+Last activity: 2026-12-04 — Phase 44 no-go recorded; Phase 45 removed before planning
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [░░░░░░░░░░] 0% until the verification summary is recorded
+
+**Deferred requirement:** ORACLE-04 remains open because pinned jzIntv exposes no tick-scheduled logical-controller input through its inspected interfaces. Reopen only when a permitted independent candidate accepts the committed schedule and exposes the required guest observations on project-authored media, or an independently reproducible equivalent route fits the frozen rights boundary. See `.planning/phases/44-prove-a-permitted-reference-route/44-REFERENCE.md`.
