@@ -5,10 +5,10 @@ milestone_name: Independent Playability Reference
 current_phase: 44
 current_plan: Not started
 status: completed
-stopped_at: Phase 44 complete — all phases complete
-last_updated: "2026-12-04T19:16:55.000Z"
+stopped_at: Phase 44 and milestone audit complete; archive paused at publication boundary
+last_updated: "2026-12-04T19:41:22.670Z"
 last_activity: 2026-12-04
-last_activity_desc: Phase 44 complete
+last_activity_desc: Phase 44 verified; v0.11.0 audit recorded; close remains local and pending
 state_head: 50c27142a3bb7b4aa7b097b283f75c0fd4799df2
 progress:
   total_phases: 1
@@ -1230,9 +1230,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T18:47:33.137Z
-Stopped at: Phase 44 complete — all phases complete
-Resume file: Run the v0.11.0 milestone audit and close
+Last session: 2026-12-04T19:41:22.670Z
+Stopped at: Phase 44 verification and v0.11.0 audit complete; milestone close paused at the no-publication boundary
+Resume file: Resume only after a scope change authorizes public integration of the milestone records
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1396,9 +1396,11 @@ Phase: 44
 Next phase: None; conditional Phase 45 and ORACLE-04 are deferred
 Plan: 44-01 summarized
 Current Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-04 — Phase 44 complete
+Status: Phase work and audit complete; milestone archive and cleanup paused
+Last activity: 2026-12-04 — Phase 44 verification passed and v0.11.0 audit recorded
 
 Progress: [██████████] 100% — Phase 44 verification passed; Phase 45 is deferred under ORACLE-04.
+
+**Close boundary:** The project clean-close ritual requires a green push run for current `main`. The frozen v0.11.0 scope excludes external publication, so the milestone archive, cleanup, PR, merge and push were not performed. The milestone remains open locally; ORACLE-04 remains deferred.
 
 **Deferred requirement:** ORACLE-04 remains open because pinned jzIntv exposes no tick-scheduled logical-controller input through its inspected interfaces. Reopen only when a permitted independent candidate accepts the committed schedule and exposes the required guest observations on project-authored media, or an independently reproducible equivalent route fits the frozen rights boundary. See `.planning/phases/44-prove-a-permitted-reference-route/44-REFERENCE.md`.
