@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v0.12.0
 milestone_name: MAME Playability Reference
+current_phase: 45
+current_phase_name: Prove a Permitted MAME Route
 status: planning
-last_updated: "2026-12-04T22:56:02.421Z"
+stopped_at: v0.11.0 is closed; the protected-main records flow is green and clean.
+last_updated: "2026-12-04T23:05:15.880Z"
 last_activity: 2026-12-04
+last_activity_desc: v0.12.0 roadmap created; Phase 46 remains conditional
+state_head: 67ee30380fd1fbd849070f2f6d2618cad3d69dcc
 progress:
   total_phases: 0
   completed_phases: 0
@@ -20,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.12.0 MAME Playability Reference is active. Phase 45 determines whether pinned MAME 0.289 can run authored Beacon Catch with the committed schedule and guest observations; Phase 46 is conditional on a go. ORACLE-04 remains deferred unless Phase 45 passes. P2 still blocks release; D10 and D11 remain hard stops. No candidate source, runtime output, compatibility claim, tag or software release is authorized.
+**Current focus:** v0.12.0 MAME Playability Reference is active. Phase 45 determines whether pinned MAME 0.289 can run authored Beacon Catch with the committed schedule and guest observations; Phase 46 is conditional on a go. ORACLE-04 remains deferred unless Phase 45 passes. P2 still blocks release; D10 and D11 remain hard stops. Local source/build and runtime outputs are allowed only in a task-owned temporary directory after exact source/license review; no candidate source or raw output enters Git, CI, the package or release, and no compatibility claim, tag or software release is authorized.
 **Last closed milestone scope:** `.planning/milestones/v0.11.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.11.md`. See `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.11.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.12.0 claim is planned.
@@ -1394,7 +1399,9 @@ condition.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 45 (Prove a Permitted MAME Route)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-04 — Milestone v0.12.0 started
+Status: Ready to plan Phase 45
+Last activity: 2026-12-04 — v0.12.0 roadmap created; Phase 46 remains conditional
+
+Progress: [░░░░░░░░░░] 0%
