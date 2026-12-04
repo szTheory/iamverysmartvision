@@ -6,7 +6,7 @@ nyquist_compliant: true
 wave_0_complete: true
 wave_1_complete: true
 wave_2_complete: true
-tested_implementation_commit: 6bf146ed3ec45b4db561bd59acf1008238192f0e
+tested_implementation_commit: 97c3df56193ed5a8c238b0f1ec6fdb39e8de6612
 created: "2026-12-03"
 ---
 
@@ -99,10 +99,43 @@ No manual verification is a Phase 43 exit criterion. D10 and D11 remain outside 
 **Approval:** validated 2026-12-04 from the automated evidence above on the final implementation
 commit.
 
+## Fresh-checkout Gate Revalidation
+
+**Tested implementation commit:** `97c3df56193ed5a8c238b0f1ec6fdb39e8de6612`.
+
+A clean detached checkout initially failed gate preflight because `listing.sh` was classified as a
+static check even though its checker also reads the generated
+`build/dev/images/mob-collision-objective.listing.txt`. The later `c-build` producer created that
+file, but only after the preflight check had already failed. The step now names its generated
+`build/<preset>/images` dependency in its source, which keeps the gate partition derived and places
+the listing check after `c-build`. This reused the existing gate and added no control, gate ID,
+dependency, or CI lane.
+
+| Check | Result |
+|---|---|
+| Clean-checkout preflight | Pass; 27/27 preflight checks, 11 producers; no build directory existed at gate start |
+| `sh tools/gate.sh` | Pass; 38/38 steps, 420/420 controls, 5,188 expected, 5,182 executed, six intentionally skipped, zero missing; 137 seconds |
+| `dash tools/gate.sh` | Pass; same counts; 132 seconds |
+| Shell parity | Final result lines matched byte-for-byte |
+| Inventories | 173 gate names / 513 rows; 3,555 tracked files |
+| Source-route rehearsal | Pass on the same commit: equal source archives (10,488,638 bytes), fresh extraction/configure/build, 124/124 golden matches, owner-route mutation refused, and `rehearse: ok` |
+
+The first cold rehearsal exposed the ordering issue above and failed at `listing-unlisted`; the
+post-fix clean-checkout gate and source-route rehearsal both pass. The owner-route rehearsal used
+only generated zero-filled stand-ins. No owner image, third-party firmware, or hardware was used.
+
 ## Validation Audit 2026-12-04
 
 | Metric | Count |
 |---|---|
 | Gaps found | 0 |
 | Resolved | 0 |
+| Escalated | 0 |
+
+## Validation Audit 2026-12-04
+
+| Metric | Count |
+|---|---|
+| Gaps found | 1 |
+| Resolved | 1 |
 | Escalated | 0 |

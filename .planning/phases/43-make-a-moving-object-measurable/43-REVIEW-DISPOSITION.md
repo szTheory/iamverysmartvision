@@ -9,14 +9,14 @@ findings:
     title: "Judge does not pin the canonical input schedule"
 open: 0
 total: 1
-recorded: 2026-12-04T07:13:03.830Z
+recorded: 2026-12-04T08:25:23Z
 ---
 
 # Phase 43: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 43-REVIEW-FIX.md |
+| WR-01 | warning | fixed | 43-REVIEW-FIX.md (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
