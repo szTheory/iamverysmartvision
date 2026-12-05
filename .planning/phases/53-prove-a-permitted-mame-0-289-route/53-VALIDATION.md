@@ -38,7 +38,9 @@ created: "2026-12-05"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 53-01-01 | 01 | 1 | ORACLE-05 | T-53-SC | Do not acquire/build while the exact executable's source, notice, dependency, and SDL closure is unclear; preserve authored-only media and the refusal. | documentary gate | `git diff --check` plus focused `rg -q` assertions for the source pin, first blocker, reversal evidence, not-run controls, and cleanup. | Phase records: ✅; result artifacts: ❌ until task execution | ⬜ pending |
+| 53-01-01 | 01 | 1 | ORACLE-05 | T-53-SC | Do not acquire/build while the exact executable's source, notice, dependency, and SDL closure is unclear; preserve authored-only media and the refusal. | documentary gate | Plan Task 1's focused `git diff --check` and `rg -Fxq` assertions. | 53-RESEARCH.md exists; route/result records created in task | ⬜ pending |
+| 53-01-02 | 01 | 1 | ORACLE-05 | T-53-04 | Do not promote paperwork into runtime evidence; explicitly keep unavailable guest observations and controls separate from the verified refusal. | documentary verification | Plan Task 2's verification-record assertions and rejecting stand-in check. | 53-ROUTE.md and 53-RESULT.md created in task 1 | ⬜ pending |
+| 53-01-03 | 01 | 1 | ORACLE-05 | T-53-SC | Close ORACLE-05 only after passed documentary verification; keep ORACLE-04 deferred and remove Phase 54 from the active queue. | documentary state consistency | Plan Task 3's Python assertions over requirements, roadmap, and state. | 53-VERIFICATION.md created in task 2 | ⬜ pending |
 
 ---
 

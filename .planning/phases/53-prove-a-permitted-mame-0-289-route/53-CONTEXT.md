@@ -14,7 +14,7 @@ Determine whether the exact official MAME 0.289 candidate can run the existing p
 ## Implementation Decisions
 
 ### Frozen phase contract
-- Carry forward v0.14.0 D-106 and the frozen milestone context and guardrails without amendment. Phase 54 remains conditional on every Phase 53 go condition and both controls passing.
+- **D-106:** Carry forward the frozen v0.14.0 milestone context and guardrails without amendment. Phase 54 remains conditional on every Phase 53 go condition and both controls passing.
 - Resolve the official `mame0289` tag, full tag object and peeled commit, then review the exact executable's source, notices, bundled code, system libraries, dependencies, and available host tools before checkout or build. Stop before checkout/build if any applicable term or dependency is unclear or restricted.
 - Use only the project-authored boot stub, Beacon Catch source, and committed IVSS schedule. Keep any source, build, conversion, configuration, logs, and raw outputs inside one task-owned temporary directory. Do not install globally, change system packages, patch MAME, add dependencies, use owner-held or third-party media, or try another candidate.
 - Preserve guest input samples `$DE`, `$FF`, `$DB`, `$FF` at ticks 119472, 179208, 238944, and 298680; progress 0/2/3/5/8 at ticks 40000/150000/200000/340000/520000; named semantic checkpoints; a 10-second scenario limit; and a 60-second outer watchdog.
