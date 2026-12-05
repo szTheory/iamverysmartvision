@@ -1,6 +1,6 @@
 # Milestones
 
-## v0.13.0 BurgerTime Visual Recheck and Localization (GSD archived: 2026-12-05; protected-main close pending)
+## v0.13.0 BurgerTime Visual Recheck and Localization (Closed: 2026-12-05)
 
 **Phases completed:** 1 phase, 1 plan, 1 task
 
@@ -9,6 +9,8 @@
 **Audit:** VIS-04 satisfied as a bounded no-go; Phase 50 passed 5/5 must-haves; the documentary disposition chain is wired. VIS-02/VIS-03 remain deferred, not unsatisfied active requirements.
 
 **Release decision:** READY, NOT PUBLISHED: blocked by P2. D10/D11 authority, content rights, and package-readiness gates also remain unresolved. No software tag or release was created.
+
+**Closeout status:** Closed through the protected-main records flow. Artifact PR #78 merged as `4dc61ad5` with exact green push run `47554260965`; the close-record PR reconciles both CI rows and this retrospective. Its own CI rows follow at the next records boundary. PR #77 was closed as superseded. No open PRs/issues, one worktree, no stashes, and no unmerged v0.13.0 phase branches remained at close.
 
 **Records:** [audit](milestones/v0.13.0-MILESTONE-AUDIT.md), [close record](milestones/v0.13.0-MILESTONE-CLOSE.md), [roadmap](milestones/v0.13.0-ROADMAP.md), [requirements](milestones/v0.13.0-REQUIREMENTS.md), [accepted debt](milestones/v0.13.0-ACCEPTED-DEBT.md), [Phase 50 archive](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/).
 

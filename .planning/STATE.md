@@ -4,9 +4,9 @@ milestone: v0.13.0
 milestone_name: BurgerTime Visual Recheck and Localization
 status: Awaiting next milestone
 stopped_at: Phase 50 complete — all phases complete
-last_updated: "2026-12-05T17:03:45.887Z"
+last_updated: "2026-12-05T19:10:01Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v0.13.0 completed and archived
+last_activity_desc: Milestone v0.13.0 closed on protected main
 state_head: 4181da37e29fc9f0939d1287a01899bce2ae1eb1
 progress:
   total_phases: 1
@@ -24,7 +24,7 @@ current_phase: 50
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** No active milestone is scoped. The v0.13.0 GSD archive is complete, with protected-main close still in progress. Phase 50's bounded no-go is in the [archived result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md) and [verification](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-VERIFICATION.md); VIS-02 and VIS-03 remain deferred under separate gates.
+**Current focus:** No active milestone is scoped. v0.13.0 is closed on protected `main` at artifact commit `4dc61ad571887a0d7940c4cf216baff672e6e872`; its exact push run `47554260965` passed. Phase 50's bounded no-go is in the [archived result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md) and [verification](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-VERIFICATION.md); VIS-02 and VIS-03 remain deferred under separate gates.
 **Last closed milestone scope:** `.planning/milestones/v0.13.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.13.md`. See `.planning/milestones/v0.13.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.13.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.13.0 claim is planned.
@@ -1409,7 +1409,7 @@ condition.
 ## Current Position
 
 
-Phase: Milestone v0.13.0 complete
+Phase: Milestone v0.13.0 closed
 Plan: 1 of 1 complete
-Status: GSD archive complete; protected-main close pending; next milestone not yet scoped
-Last activity: 2026-12-05 — Milestone v0.13.0 completed and archived
+Status: Closed on protected main; artifact commit 4dc61ad5 and exact push run 47554260965 are green; next milestone not yet scoped
+Last activity: 2026-12-05 — Milestone v0.13.0 closed and records reconciled
