@@ -14,7 +14,7 @@ Decide whether the project currently has a permitted and independently judgeable
 ## Implementation Decisions
 
 ### Title witness viability
-- [Title witness viability] Q: "Can the current project evidence support a permitted, independently judgeable BurgerTime witness?" → Selected: "Record a bounded no-go for the current project records and preserve the exact reopening gate." — No tracked permission/source record, exact privacy-safe title revision, deterministic operation/frame sequence, and independent expected geometry are available together. The commercial-ROM rights row refuses taking or retaining cartridge bytes or derived hashes. The owner report, informal local feedback, and authored Phase 47 scenes do not meet the title-evidence gate. This status is limited to the evidence documented in the repository; it does not claim that no permitted route exists elsewhere. Reversal is cheap because this changes only the evidence status: a documented permitted route and frozen oracle can reopen localization without a product, schema, or public API migration.
+- [Title witness viability] Q: "Can the current project evidence support a permitted, independently judgeable BurgerTime witness?" → Selected: "Record a bounded no-go for the current project records and preserve the exact reopening gate." — No tracked permission/source record, exact privacy-safe title revision, deterministic operation/frame sequence, and independent expected geometry are available together. The commercial-ROM rights row says a cartridge may not be committed, copied into a fixture, recorded by digest, or named as a shipped artifact, and records that this phase takes nothing; it does not resolve permission for a separate source route. The owner report, informal local feedback, and authored Phase 47 scenes do not meet the title-evidence gate. This status is limited to the evidence documented in the repository; it does not claim that no permitted route exists elsewhere. Reversal is cheap because this changes only the evidence status: a documented permitted route and frozen oracle can reopen localization without a product, schema, or public API migration.
 
 ### Decided autonomously
 - [Verification scope] Q: "Should Phase 50 add a persistent test, CI lane, dependency, title artifact, or claim while no permitted witness is available?" → Selected: "No; make this a records-only bounded no-go and add no title-derived data." — The frozen v0.13 scope allows a no-go and does not justify recurring verification machinery without a demonstrated gap.
@@ -28,7 +28,7 @@ Keep source facts separate from permission to retain a title-specific oracle. Re
 ## Existing Code Insights
 
 ### Reusable Assets
-- `data/rights/commercial-rom.json` records the current refusal for taking, copying, digesting, or shipping commercial cartridge content.
+- `data/rights/commercial-rom.json` records that commercial cartridge content may not be committed, copied into a fixture, recorded by digest, or named as a shipped artifact; it also records that this phase takes nothing.
 - The Phase 47 result and verification records show the project's authored-scene evidence boundary; they are not BurgerTime evidence.
 
 ### Established Patterns
