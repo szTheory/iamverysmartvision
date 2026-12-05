@@ -2,8 +2,8 @@
 gsd_state_version: "1.0"
 milestone: v0.12.0
 status: Awaiting next milestone
-stopped_at: Milestone v0.12.0 closeout recorded; protected-main integration pending
-last_updated: "2026-12-05T06:51:25.054Z"
+stopped_at: Milestone v0.12.0 integrated and reconciled; main gate passed; awaiting next milestone
+last_updated: "2026-12-05T07:54:25.000Z"
 last_activity: 2026-12-05
 last_activity_desc: Milestone v0.12.0 completed and archived
 state_head: 50a2e758935590e12a58186776bd610d62e9dc25
