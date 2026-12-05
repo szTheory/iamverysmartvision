@@ -503,3 +503,50 @@ coverage change.
 | `SEED-261202-0ih` — Make playability measurable with lightweight tests | Re-triage at the next milestone opening; the seed remains dormant and acknowledged. |
 | P2 history-hygiene findings | Software release remains blocked until a safe disposition is established; rewriting published history requires owner direction. |
 | D10 physical measurement and D11 owner-local real EXEC/GROM runs | Remain owner hard stops; no v0.11.0 evidence changes their status. |
+
+## v0.12.0 — Playfield Visual Fidelity (closed with known gaps 2026-12-05)
+
+### What Was Built
+
+Phase 47 localized the available evidence boundary with authored native and
+callback observations and live negative controls. The witnesses passed, so no
+relevant geometry defect was reproduced and no product behavior changed.
+VIS-02 and VIS-03 remain deferred under their original activation gates.
+
+### What Worked
+
+- Keeping the original BurgerTime report separate from the authored witness
+  prevented the bounded result from turning into a title-specific claim.
+- The phase recorded independent expected geometry and liveness controls at
+  both seams, then removed disposable probes and reports after preserving the
+  scalar results.
+- The milestone audit made the conditional requirement gaps visible while
+  preserving the evidence-backed recommendation to close without planning a
+  speculative repair.
+
+### What Was Inefficient
+
+The GSD milestone close retains `current_phase: 47` as the last completed
+phase, while `state.validate` searches only active `.planning/phases/` folders.
+After archival it reports S004 even though the archived phase is present and
+the pre-archive validation passed. Record that limitation at close; do not
+duplicate an archived phase into the active directory to satisfy the validator.
+
+### Key Lessons
+
+- A passing authored witness can close a localization requirement as an
+  evidence-gap result; it does not establish that an unobserved commercial
+  scene works or that a host GUI presents frames correctly.
+- Conditional repair and transition work stay deferred until their separate
+  permitted witnesses and independent expectations exist.
+
+### Carried Into the Next Milestone
+
+| Item | Owner / next action |
+|---|---|
+| VIS-02 — restore missing playfield geometry | Reopen only with a permitted witness that reproduces missing geometry under live progress and same-judge omission and stall controls. |
+| VIS-03 — transition flicker | Reopen only with a separate permitted before/during/after sequence and independent expected display state and frame behavior. |
+| `SEED-261204-pqj` — pick-up-and-play controls | Re-triage after representative gameplay geometry is visible; seed remains dormant. |
+| `SEED-261204-q8m` — BurgerTime rendering and flicker | Re-triage only on its permitted geometry witness or separately judgeable transition sequence; seed remains dormant. |
+| ORACLE-04/05 comparison debt | Keep the v0.11 accepted-debt and displaced v0.12 scope reversal conditions; no independent reference was run. |
+| P2 history findings, D10, D11 and content rights | Keep software publication withheld until each applicable release and authority gate clears. Rewriting published history remains an owner hard stop. |

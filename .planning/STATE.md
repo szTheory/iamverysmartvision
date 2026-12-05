@@ -1,33 +1,33 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.11.0
-milestone_name: Independent Playability Reference
-status: Closed
-stopped_at: v0.11.0 close complete; next command is $gsd-new-milestone
-last_updated: "2026-12-04T22:04:41Z"
-last_activity: 2026-12-04
-last_activity_desc: Final closeout records and the passing CI pair for PR #73 are reconciled
-state_head: c683ee4f533412b43299607608c16475b587b390
+milestone: v0.12.0
+status: Awaiting next milestone
+stopped_at: Milestone v0.12.0 closeout recorded; protected-main integration pending
+last_updated: "2026-12-05T06:51:25.054Z"
+last_activity: 2026-12-05
+last_activity_desc: Milestone v0.12.0 completed and archived
+state_head: 50a2e758935590e12a58186776bd610d62e9dc25
 progress:
-  total_phases: 1
+  total_phases: 3
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 100
-current_phase: 44
+milestone_name: Playfield Visual Fidelity
+current_phase: 47
+current_phase_name: Localize Missing Playfield Geometry
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-04)
+See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.11.0 is closed and archived. ORACLE-04 remains deferred until its recorded reversal condition is met. The next command is `$gsd-new-milestone`, which will rerun the standing roadmap triage and milestone ritual. The close authorization did not permit emulator outputs, third-party media, compatibility claims, tags, or a software release.
-**Last closed milestone scope:** `.planning/milestones/v0.11.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.11.md`. See `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.11.0-MILESTONE-CLOSE.md`.
+**Current focus:** Milestone v0.12.0 is closed with known gaps; the next milestone has not been scoped.
+**Last closed milestone scope:** `.planning/milestones/v0.12.0-visual-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.12-visual.md`. See `.planning/milestones/v0.12.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
-**Claim ledger:** `claims=29 provisional=28`; no v0.11.0 claim is planned.
+**Claim ledger:** `claims=29 provisional=28`; no v0.12.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -403,7 +403,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 191
+- Total plans completed: 192
 - Average duration: -
 - Total execution time: -
 
@@ -449,6 +449,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 42 | 5 | - | - |
 | 43 | 5 | - | - |
 | 44 | 1 | - | - |
+| 47 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -650,6 +651,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 43 P05 | 39m 27s | 3 tasks | 14 files |
 | Phase 43 P05 | 41m 40s | 3 tasks | 14 files |
 | Phase 44 P01 | 19min | 1 tasks | 4 files |
+| Phase 47 P01 | 54min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -1087,6 +1089,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 43]: Keep PLAY-03 Active until plan 43-05 lands the main registry evidence and completes the requirement.
 - [Phase 43]: Use the existing listing, asm, and pack inventories for the build-only generated objective listing.
 - [Phase 43]: Complete PLAY-03 after the main mapping, control mirrors, and both preset gates pass.
+- [Phase 47]: VIS-01 closes with bounded authored evidence; the reported title behavior remains unverified.
+- [Phase 47]: Defer Phase 48 until a permitted witness reproduces a relevant geometry failure.
+- [Phase 47]: Defer Phase 49 until a separate permitted transition sequence has independent expected frames.
 
 ### Pending Todos
 
@@ -1229,9 +1234,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T22:04:41Z
-Stopped at: v0.11.0 is closed; the protected-main records flow is green and clean.
-Resume file: Start the next milestone with `$gsd-new-milestone` after clearing context.
+Last session: 2026-12-05T06:51:25.025Z
+Stopped at: Milestone v0.12.0 closeout recorded; protected-main integration pending
+Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1318,7 +1323,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Finish the protected-main closeout, then start the next milestone with `$gsd-new-milestone`.
+- Start the next milestone with $gsd-new-milestone
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1394,11 +1399,14 @@ condition.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| Evidence | ORACLE-04 — independent comparison | Deferred; no build or runtime comparison was performed. Reopen only under the accepted-debt reversal condition; no third-party or owner-held media is implied. | Phase 44 close, 2026-12-04 | Next milestone planning, conditionally |
+| Evidence | ORACLE-04 and ORACLE-05 — independent reference | Displaced unstarted MAME proposal. Reopen only under the documented comparison conditions. | v0.12.0 visual scope amendment | Future milestone choice |
+| Product | Natural controller defaults | Owner confirmed D-pad Up and Down. Player selection remains unresolved. Reopen when representative gameplay geometry is visible. | 2026-12-04 owner report | Controller defaults seed |
+| seeds | SEED-261204-pqj — Make Intellivision games pick-up-and-play | dormant; reopen when representative gameplay geometry is visible and controller usability can be scoped | 2026-12-05 | v0.12.0 |
+| seeds | SEED-261204-q8m — Investigate BurgerTime scene rendering and flicker | dormant; reopen on a permitted deterministic geometry witness or a distinct transition sequence with independent expected frames | 2026-12-05 | v0.12.0 |
 
 ## Current Position
 
-Phase: v0.11.0 closed
+Phase: Milestone v0.12.0 complete
 Plan: —
-Status: Closed
-Last activity: 2026-12-04 — final closeout records integrated; PR #73 gate and main push are recorded
+Status: Awaiting next milestone
+Last activity: 2026-12-05 — Milestone v0.12.0 completed and archived
