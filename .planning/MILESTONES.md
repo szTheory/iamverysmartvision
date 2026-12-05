@@ -1,5 +1,21 @@
 # Milestones
 
+## v0.13.0 BurgerTime Visual Recheck and Localization (GSD archived: 2026-12-05; protected-main close pending)
+
+**Phases completed:** 1 phase, 1 plan, 1 task
+
+**Known verification overrides:** 0 newly acknowledged, 3 carried forward from a prior close (see STATE.md Deferred Items).
+
+**Audit:** VIS-04 satisfied as a bounded no-go; Phase 50 passed 5/5 must-haves; the documentary disposition chain is wired. VIS-02/VIS-03 remain deferred, not unsatisfied active requirements.
+
+**Release decision:** READY, NOT PUBLISHED: blocked by P2. D10/D11 authority, content rights, and package-readiness gates also remain unresolved. No software tag or release was created.
+
+**Records:** [audit](milestones/v0.13.0-MILESTONE-AUDIT.md), [close record](milestones/v0.13.0-MILESTONE-CLOSE.md), [roadmap](milestones/v0.13.0-ROADMAP.md), [requirements](milestones/v0.13.0-REQUIREMENTS.md), [accepted debt](milestones/v0.13.0-ACCEPTED-DEBT.md), [Phase 50 archive](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/).
+
+**Key accomplishment:** Established that the reviewed project records do not contain a permitted, independently judgeable BurgerTime witness; documented the six missing prerequisites and exact reopening condition without inspecting title media or running the title.
+
+---
+
 ## v0.12.0 Playfield Visual Fidelity (Closed: 2026-12-05)
 
 **Scope:** 3 phases. Phase 47 completed 1 plan and 3 tasks; conditional Phases 48 and 49 remain deferred.

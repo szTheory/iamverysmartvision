@@ -19,13 +19,25 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.12.0, **Playfield Visual Fidelity**, closed on 2026-12-05 with
-known gaps. VIS-01 is complete as an evidence-gap result; no relevant defect
-was reproduced. Conditional VIS-02 and VIS-03 remain incomplete and deferred.
-The original BurgerTime scene and host GUI presentation remain unverified.
-P2 still blocks software publication; D10 and D11 remain owner boundaries.
+The GSD archive for v0.13.0, **BurgerTime Visual Recheck and Localization**,
+completed on 2026-12-05; the protected-main records close is in progress. Phase
+50 recorded a bounded no-go for the reviewed project records. No core fix or
+compatibility claim was added. VIS-02 and VIS-03 remain deferred under separate
+evidence gates. Software publication remains withheld while P2, D10/D11
+authority, rights, and package-readiness gates are unresolved.
 
-## Last Closed Milestone: v0.12.0 Playfield Visual Fidelity (2026-12-05)
+## Current Archive: v0.13.0 BurgerTime Visual Recheck and Localization
+
+**Goal:** Decide whether a permitted, independently judgeable BurgerTime visual
+witness can be used; if not, record the exact gap and reopening condition.
+**Outcome:** Phase 50 passed verification with a bounded no-go limited to the
+reviewed records. The exact six-part reopening condition is recorded; no title
+runtime, owner media, title controls, or host presentation were verified. VIS-02
+and VIS-03 remain conditional. See the [milestone audit](milestones/v0.13.0-MILESTONE-AUDIT.md),
+[close record](milestones/v0.13.0-MILESTONE-CLOSE.md),
+[requirements archive](milestones/v0.13.0-REQUIREMENTS.md), and [Phase 50 result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md).
+
+## Previous Closed Milestone: v0.12.0 Playfield Visual Fidelity (2026-12-05)
 
 **Goal:** Find where missing background geometry first arises and repair the
 demonstrated mechanism. Use the original BurgerTime report to direct the
@@ -45,7 +57,7 @@ The scope amendment and visual guardrails remain archived at
 [`v0.12.0-visual-CONTEXT.md`](milestones/v0.12.0-visual-CONTEXT.md) and
 [`GUARDRAILS-v0.12-visual.md`](ops/GUARDRAILS-v0.12-visual.md).
 
-## Previous Closed Milestone: v0.11.0 Independent Playability Reference
+## Earlier Closed Milestone: v0.11.0 Independent Playability Reference
 
 **Goal:** Establish whether a permitted, pinned, repeatable independent
 emulator route can run the project-authored Beacon Catch objective with
@@ -233,6 +245,11 @@ archived in `milestones/v0.12.0-REQUIREMENTS.md` and
   evidence-gap result. Authored native and callback observations passed, but no
   relevant defect was reproduced; the reported BurgerTime scene and host GUI
   remain unverified. See the [v0.12.0 close record](milestones/v0.12.0-MILESTONE-CLOSE.md).
+- BurgerTime witness decision (VIS-04, Phase 50): complete as a bounded no-go
+  within the reviewed project records. The six missing prerequisites and exact
+  conjunctive reopening condition are recorded; no title runtime or owner media
+  was used. See the [v0.13.0 audit](milestones/v0.13.0-MILESTONE-AUDIT.md) and
+  [Phase 50 result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -296,8 +313,8 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-No active v0.12.0 requirements remain. New active requirements are set during
-the next milestone's upstream scoping pass.
+No milestone requirements are active. A new set is defined with the next
+milestone after its upstream scope is chosen.
 
 ### Deferred
 
@@ -610,6 +627,7 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-102 | **Retarget the unstarted v0.12.0 milestone to Playfield Visual Fidelity.** Park the MAME-only scope, including D-100 and D-101, as a preserved proposal. Use new phase IDs and keep independent comparison debt open. See the [choice synthesis](milestones/v0.12.0-visual-DISCUSSION-LOG.md). | Reopen MAME when a permitted independent route can answer a specific comparison need. |
 | D-103 | **Require a localized failing graphics witness before patching, and track flicker separately.** Apply the [visual guardrails](ops/GUARDRAILS-v0.12-visual.md) to authored repair evidence and consumer verification. | A no-reproduction disposition stays open until a permitted observation distinguishes the affected boundary. A title-specific success requires exact-title evidence under its own authority. |
 | D-104 | **Close v0.12.0 with known gaps after Phase 47 verifies the bounded evidence outcome.** Keep VIS-02 and VIS-03 incomplete; archive their activation gates without claiming a repair or transition result. This is a lifecycle closeout, not a product fix or software release. Delegated under owner authorization 2026-11-09. | Reopen geometry work only on its permitted live-progress witness, and transition work only on its separate independently judged sequence. Release remains blocked until P2, rights/package readiness, and applicable D10/D11 gates clear. |
+| D-105 | **Select v0.13.0 “BurgerTime Visual Recheck and Localization,” with Phase 50 as its only active phase.** Phase 50 decides whether a permitted independent title witness can be frozen or records a bounded no-go and exact reopening condition. Keep VIS-02 repair and VIS-03 transition work conditional. The owner's requested local RetroArch install/retry remains separate informal feedback; do not attach it to H16-2 or H31-1. Auto-selected under the standing milestone ritual and owner delegation (2026-12-05). **Outcome:** Phase 50 recorded and verified the bounded no-go; VIS-02/VIS-03 remain gated, with no title runtime or owner media used. | A new permitted deterministic witness with independent expected geometry and live falsifiers available before planning changes the phase gate; a demonstrated localized defect can open VIS-02 only after Phase 50. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -724,4 +742,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-05 after closing v0.12.0 with known gaps.*
+*Last updated: 2026-12-05 after closing v0.13.0.*
