@@ -159,6 +159,30 @@ as a decision input.
 
 ---
 
+## Milestone: v0.14.0 — MAME Playability Reference (closed 2026-12-05)
+
+**Phases:** 1 | **Plans:** 1 | **Tasks:** 3
+
+### What Was Built
+Phase 53 recorded and verified the first supported blocker for the pinned MAME 0.289 route. The exact executable and dependency closure, including installed SDL path terms, was unresolved before checkout or build. Phase 54 was dropped before planning; no candidate runtime evidence was produced.
+
+### What Worked
+The frozen preflight boundary made the no-go precise and kept candidate source, build, conversion and runtime out of the workspace. The documentary verification checked the route, requirement, phase drop and reopening condition as one chain.
+
+### What Was Inefficient
+The selected candidate stopped at source/object/link and dependency closure, so the planned runtime route and controls remained untested. The activation gate prevented spending time on a comparison phase that could not run.
+
+### Patterns Established
+A candidate-specific no-go records the first supported blocker and the exact evidence needed to reopen it. Source identity and technical possibility remain separate from permission and dependency terms.
+
+### Key Lessons
+Resolve the exact executable and dependency closure before any checkout or build. When a phase's entry condition fails, close it with bounded evidence and drop its conditional successor before planning.
+
+### Cost Observations
+- Model mix: not separately measured in project records.
+- The phase completed in 15 minutes with three documentary tasks; no project code, tests, or CI changed in the phase.
+- No gate-cost or coverage claim is made from this records-only milestone.
+
 ## Cross-Milestone Trends
 
 ### Selected process reference points
@@ -169,6 +193,7 @@ as a decision input.
 | v0.2.0 | 4 (3 delivered, 1 dropped) | 20 | 38 | 395 | 238 | 4,990 | `r` retired as a decision input; `cpu_s` 361 median at the close, `build_s` 34 |
 | v0.9.0 | 3 | 4 | 38 | 420 | 238 | 5,178 | D-86: no budget; five reviewed hosted runs were all below 300 seconds |
 | v0.13.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | Last-five hosted medians: 212s gate, 221s total; all five totals below 300s |
+| v0.14.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | No code or gate delta; local Ubuntu gate passed in 744s under amd64 emulation |
 
 ### Recurring Failure Classes
 
