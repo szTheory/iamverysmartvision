@@ -76,7 +76,7 @@ VIS-03 remain deferred until their own gates pass.
 
 ### Phases
 
-- [ ] **Phase 50: Gate a New BurgerTime Witness** - Determine whether a permitted, independent title witness can be frozen, or record a bounded no-go with its exact reopening condition.
+- [x] **Phase 50: Gate a New BurgerTime Witness** - Determine whether a permitted, independent title witness can be frozen, or record a bounded no-go with its exact reopening condition. (completed 2026-12-05)
 
 ### Phase Details
 
@@ -103,4 +103,4 @@ VIS-03 remain deferred until their own gates pass.
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 50. Gate a New BurgerTime Witness | v0.13.0 | 1/1 | Awaiting verification | - |
+| 50. Gate a New BurgerTime Witness | v0.13.0 | 1/1 | Complete    | 2026-12-05 |
