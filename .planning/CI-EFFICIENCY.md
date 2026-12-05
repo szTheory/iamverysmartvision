@@ -2708,3 +2708,10 @@ The run passed but PR #77 was not merged because its candidate contained an inhe
 Both totals are below the 300-second review trigger. The `-- FAIL` lines in the runner-selftest log are expected negative-control output; the job passed all 38 steps and 420 controls. The same c-faults/c-tests overlap and gate coverage remain, so the two runs do not show a distinct recurring failure or an evidence-preserving scheduling change. The corrected PR #78 diff excludes `.planning/state.json`. The final local Ubuntu gate passed in 863 seconds under amd64 emulation; the local `sh` and `dash` gates also passed all 38 steps and 420 controls. The hosted profile gives no reason to change scheduling.
 
 The last-five window is `47497983628`, `47498393344`, `47550500276`, `47553786855`, and `47554260965`; recomputed medians are `queue_s=3`, `setup_s=2`, `build_s=41`, `test_s=163`, `gate_s=212`, `total_s=221`, and `cpu_s=557`. The final close-record PR's own gate and main push follow the established self-recording convention at the next records boundary.
+
+### 2026-12-05 — v0.13.0 close-record PR #79 and exact main push
+
+- PR #79 gate [run 47558165609](https://github.com/szTheory/iamverysmartvision/actions/runs/47558165609) completed in 221 seconds. The gate measured 210 seconds; c-faults and c-tests each took 93s, c-build 48s, and controls 34s.
+- PR #79's exact main push [run 47558599169](https://github.com/szTheory/iamverysmartvision/actions/runs/47558599169) completed in 179 seconds on `7474f79a`. The gate measured 170 seconds; c-faults and c-tests each took 64s, c-build 38s, and controls 36s.
+
+Both runs passed 38 gate steps and 420 controls. Their totals are below the 300-second review trigger. They retain the existing c-faults/c-tests overlap and do not show a distinct recurring failure or useful evidence-preserving scheduling change. The last-five window is `47550500276`, `47553786855`, `47554260965`, `47558165609`, and `47558599169`; recomputed medians are `queue_s=3`, `setup_s=2`, `build_s=41`, `test_s=153`, `gate_s=194`, `total_s=205`, and `cpu_s=553`. No scheduling or coverage change is indicated.
