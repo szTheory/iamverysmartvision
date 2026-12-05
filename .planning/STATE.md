@@ -1,17 +1,17 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.12.0
-milestone_name: MAME Playability Reference
-current_phase: 45
-current_phase_name: Prove a Permitted MAME Route
+milestone_name: Playfield Visual Fidelity
+current_phase: 47
+current_phase_name: Localize Missing Playfield Geometry
 status: planning
-stopped_at: v0.12.0 scope is frozen; next command is /gsd-autonomous, starting with Phase 45
-last_updated: "2026-12-04T23:07:45.941Z"
+stopped_at: v0.12.0 visual scope is frozen. Start Phase 47 with /gsd-autonomous.
+last_updated: "2026-12-05T03:10:36.968Z"
 last_activity: 2026-12-04
-last_activity_desc: v0.12.0 roadmap created; Phase 46 remains conditional
-state_head: bca14a84ca5ea4bdcde25178af5a8832600bf5e6
+last_activity_desc: v0.12.0 retargeted to playfield visuals; Phase 47 ready
+state_head: d6e62ce303e219c6cd6df133a8ad6243c8c20e30
 progress:
-  total_phases: 2
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.12.0 MAME Playability Reference is active. Phase 45 determines whether pinned MAME 0.289 can run authored Beacon Catch with the committed schedule and guest observations; Phase 46 is conditional on a go. ORACLE-04 remains deferred unless Phase 45 passes. P2 still blocks release; D10 and D11 remain hard stops. Local source/build and runtime outputs are allowed only in a task-owned temporary directory after exact source/license review; no candidate source or raw output enters Git, CI, the package or release, and no compatibility claim, tag or software release is authorized.
+**Current focus:** v0.12.0 Playfield Visual Fidelity. Phase 47 localizes the missing background geometry using permitted, bounded observations. Phases 48 and 49 depend on the evidence gates in the [visual scope](milestones/v0.12.0-visual-CONTEXT.md). The MAME proposal and further controller UX are deferred. P2, D10 and D11 remain in force.
 **Last closed milestone scope:** `.planning/milestones/v0.11.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.11.md`. See `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.11.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.12.0 claim is planned.
@@ -1230,9 +1230,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-04T22:04:41Z
-Stopped at: v0.12.0 scope is frozen; next command is /gsd-autonomous, starting with Phase 45
-Resume file: /gsd-autonomous after /clear; begin with Phase 45 and stop before Phase 46 unless Phase 45 records a go
+Last session: 2026-12-05T03:10:36.968Z
+Stopped at: v0.12.0 visual scope frozen; no implementation started
+Resume file: /gsd-autonomous after /clear; begin with Phase 47 and apply the evidence gates before planning Phases 48 and 49
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1395,13 +1395,14 @@ condition.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| Evidence | ORACLE-04 — independent comparison | Conditional; remains deferred until Phase 45 establishes a permitted MAME route, guest-sampled schedule and required observations. A Phase 45 no-go retains the v0.11.0 accepted-debt reversal condition. | v0.11.0 close, 2026-12-04 | v0.12.0 Phase 45/46, conditionally |
+| Evidence | ORACLE-04 and ORACLE-05 — independent reference | Displaced unstarted MAME proposal. Reopen only under the documented comparison conditions. | v0.12.0 visual scope amendment | Future milestone choice |
+| Product | Natural controller defaults | Owner confirmed D-pad Up and Down. Player selection remains unresolved. Reopen when representative gameplay geometry is visible. | 2026-12-04 owner report | Controller defaults seed |
 
 ## Current Position
 
-Phase: 45 (Prove a Permitted MAME Route)
+Phase: 47 (Localize Missing Playfield Geometry)
 Plan: —
-Status: Ready to plan Phase 45
-Last activity: 2026-12-04 — v0.12.0 roadmap created; Phase 46 remains conditional
+Status: Ready to discuss Phase 47
+Last activity: 2026-12-04 — v0.12.0 retargeted to Playfield Visual Fidelity
 
 Progress: [░░░░░░░░░░] 0%

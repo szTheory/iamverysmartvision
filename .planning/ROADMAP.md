@@ -9,7 +9,7 @@ video, raw audio and host presentation independently observable.
 
 ## Milestones
 
-- 🚧 **v0.12.0 MAME Playability Reference** — Phases 45–46 (in progress; Phase 46 conditional). [Frozen scope](milestones/v0.12.0-CONTEXT.md) · [Requirements](REQUIREMENTS.md) · [Guardrails](ops/GUARDRAILS-v0.12.md)
+- 🚧 **v0.12.0 Playfield Visual Fidelity** — Phases 47–49 (Phase 47 required, Phases 48 and 49 conditional). [Frozen scope](milestones/v0.12.0-visual-CONTEXT.md) · [Requirements](REQUIREMENTS.md) · [Guardrails](ops/GUARDRAILS-v0.12-visual.md)
 - ✅ **v0.11.0 Independent Playability Reference** — Closed 2026-12-04. Phase 44 passed verification and recorded a candidate-specific source-level no-go; ORACLE-04 remains deferred. Artifact and close-record PRs are integrated through protected `main`; software release remains blocked by P2. [Roadmap](milestones/v0.11.0-ROADMAP.md) · [Requirements](milestones/v0.11.0-REQUIREMENTS.md) · [Audit](milestones/v0.11.0-MILESTONE-AUDIT.md) · [Close record](milestones/v0.11.0-MILESTONE-CLOSE.md)
 - ✅ **v0.10.0 Visible Objects, Measurable Playability** — Phases 42–43, closed 2026-12-04. [Archive](milestones/v0.10.0-ROADMAP.md) · [Close](milestones/v0.10.0-MILESTONE-CLOSE.md)
 - ✅ **v0.9.0 The Playability Feedback Loop** — Phases 39–41, closed 2026-12-03. [Archive](milestones/v0.9.0-ROADMAP.md) · [Close](milestones/v0.9.0-MILESTONE-CLOSE.md)
@@ -26,16 +26,17 @@ video, raw audio and host presentation independently observable.
 
 | Priority | Phase | Direction | Gate |
 |---:|---|---|---|
-| 1 | Phase 45 — Prove a Permitted MAME Route | Determine whether exact MAME 0.289 can run authored Beacon Catch with committed tick input and named guest observations; record a bounded go or candidate-specific no-go. | Full source pin and exact license/notice review before checkout/build; project-authored media only; exact guest samples and live progress, otherwise no-go with reversal condition. |
-| 2 | Phase 46 — Compare Beacon Catch (conditional) | Compare paired semantic observations only after Phase 45 go; keep raw A/V and host presentation separate. | Phase 45 go, frozen model/media/mapping/timing/checkpoints/tolerances, bounded liveness and same-judge must-fail control. |
+| 1 | Phase 47 — Localize Missing Playfield Geometry | Trace the missing BurgerTime background through guest state, raw video and presentation using permitted evidence. | A bounded authored witness with independent expectations can localize the mechanism. If evidence cannot distinguish it, record the missing input and stop speculative repair. |
+| 2 | Phase 48 — Restore and Verify Playfield Geometry | Repair the isolated defect and exercise the resulting build at the consumer boundary. | Phase 47 reproduces a relevant failure. The same judge detects the geometry failure while progress stays live, and rejects a stalled run. |
+| 3 | Phase 49 — Resolve Transition Flicker | Check start/death transitions separately and repair an unintended defect only if demonstrated. | Geometry repair verified or evidence gap recorded, with a separate deterministic track and independent basis to distinguish intended blanking from a defect. |
 
 ## Mid — subsequent candidates [REC]
 
 | Priority | Candidate | Direction | Gate |
 |---:|---|---|---|
-| 1 | P2 history disposition | Keep releases withheld; revisit only a non-rewriting remedy that actually clears the history check. | tools/release-readiness.sh --history has no unresolved findings; rewriting published history remains an owner hard stop. |
-| 2 | Real-title input and progression | Isolate one title-specific stop, missing object or audio issue when the owner-local content route is available. | D11 owner-local EXEC/GROM evidence, title-specific rights review and a controlled reproducer. |
-| 3 | Physical display and input qualification | Resolve selected STIC/controller questions on named hardware. | D10 owner physical measurements and a validated instrument before hardware qualification. |
+| 1 | Representative gameplay visuals and natural controls | Extend visual coverage where the first repair exposes another consequential issue, then return to intuitive per-game Xbox, DualSense and keyboard profiles with BurgerTime and Defender first. | Representative scenes have readable ladders/platforms or other movement cues and the active title can be exercised via a permitted route. Controls then need independent movement, action and start-sequence checks. |
+| 2 | MAME Playability Reference | Reopen the displaced Beacon Catch feasibility and comparison proposal when the independent result answers a current playability question. | Exact source/license review, permitted authored media, bounded liveness, guest-sampled input and required observations. [Displaced scope](milestones/v0.12.0-CONTEXT.md) · [Comparison debt](milestones/v0.11.0-ACCEPTED-DEBT.md) |
+| 3 | P2 history disposition | Find a safe release-readiness remedy while software publication is withheld. | `tools/release-readiness.sh --history` has no unresolved findings; rewriting published history remains an owner hard stop. |
 
 ## Long — standing intent and explicit non-goals [REC]
 
@@ -50,82 +51,72 @@ captures or emulator source are out of scope. Repeatability and shared-core
 agreement provide integration evidence. Compatibility claims require
 independent evidence tied to the exact profile.
 
-## v0.12.0 — MAME Playability Reference
+## v0.12.0 — Playfield Visual Fidelity
 
-The [milestone context](milestones/v0.12.0-CONTEXT.md), [requirements](REQUIREMENTS.md),
-and [guardrails](ops/GUARDRAILS-v0.12.md) govern this scope. Phase 45 must review
-the exact MAME 0.289 source pin and notices before source checkout or build,
-and may end in a candidate-specific no-go. Phase 46 runs only after a go.
-Project-authored media only; P2, D10, D11 and no-PII remain in force. The scope
-adds no claim, recurring check, CI lane, package content, tag or release.
+The [scope amendment](milestones/v0.12.0-visual-CONTEXT.md) supersedes the
+unstarted MAME proposal. The [requirements](REQUIREMENTS.md) and
+[guardrails](ops/GUARDRAILS-v0.12-visual.md) define the active route.
+Phases 45–46 are retained only as historical identifiers.
 
 ### Phases
 
-- [ ] **Phase 45: Prove a Permitted MAME Route** - Determine whether pinned MAME 0.289 can run authored Beacon Catch with the committed tick schedule and named guest observations; record a bounded go or candidate-specific no-go.
-- [ ] **Phase 46: Compare Beacon Catch** - Conditional on a Phase 45 go; compare frozen paired semantic observations and only comparable raw A/V channels.
+- [ ] **Phase 47: Localize Missing Playfield Geometry** - Find the first failing video boundary with permitted evidence, or report the bounded evidence gap.
+- [ ] **Phase 48: Restore and Verify Playfield Geometry** - Conditional on a relevant failing witness from Phase 47. Fix and verify the isolated behavior.
+- [ ] **Phase 49: Resolve Transition Flicker** - Conditional on a recorded geometry outcome and a distinct, reproducible transition with an independent expectation.
 
 ### Phase Details
 
-### Phase 45: Prove a Permitted MAME Route
+### Phase 47: Localize Missing Playfield Geometry
 
-**Goal**: A maintainer can determine whether MAME 0.289 provides a permitted,
-bounded route for the authored Beacon Catch objective, with a specific reversal
-condition if it does not.
+**Goal**: Determine where the reported kind of visual loss first arises, with a falsifiable witness or a specific evidence gap.
 
 **Depends on**: Nothing
 
-**Requirements**: ORACLE-05
+**Requirements**: VIS-01
 
 **Success Criteria** (what must be TRUE):
 
-1. The feasibility decision names the official mame0289 tag, its full immutable
-   commit, the exact license and notice review, media roles and the first
-   prerequisite that permits or refuses source acquisition/build.
-2. A go demonstrates a bounded run using only authored media: KEY_3 at 100,000
-   ticks, neutral at 160,000, KEY_9 at 220,000 and neutral at 280,000 are
-   observed by the guest as $DE, $FF, $DB, $FF, with V_PROGRESS=8 at the named
-   checkpoints. A no-go instead records the first source-backed candidate
-   blocker and reversal condition without implying a runtime attempt.
-3. The same judge rejects a frozen-progress stand-in while emulator time/output
-   advance, and rejects a KEY_9/score-suppression stand-in while the run remains
-   live. Each attempted scenario has its 10-second bound and a separate
-   60-second outer watchdog.
-4. Before handoff, task-owned processes and the temporary source/build/media/
-   logs/captures are removed; only the pin, review and minimum scalar conclusion
-   remain in project records.
+1. Record the symptom provenance, available authored fixtures, hypotheses and predicted points of divergence before testing.
+2. Exercise a bounded authored background scene that distinguishes guest write or timing failure, tile fetch or composition failure, and incorrect video delivery, using the smallest relevant observation set. Establish an independent expected pixel or frame observation and verify guest/frame liveness.
+3. Record the first reproducibly failing boundary, or explicitly report why the attempted routes do not reproduce a relevant defect and what would reopen the work. A synthetic witness and an original-title reproduction have separate dispositions.
 
 **Plans**: TBD
 
-### Phase 46: Compare Beacon Catch
+### Phase 48: Restore and Verify Playfield Geometry
 
-**Goal**: A maintainer can inspect bounded paired Beacon Catch observations
-from this project and the pinned independent candidate without treating either
-implementation as a correctness oracle.
+**Goal**: Restore the geometry or delivery lost at the boundary isolated in Phase 47.
 
-**Depends on**: Phase 45
+**Depends on**: Phase 47
 
-**Requirements**: ORACLE-04
+**Requirements**: VIS-02
 
 **Success Criteria** (what must be TRUE):
 
-1. Before paired runs, the report freezes the exact source/build/model, media
-   roles and mapping, input event ticks, guest checkpoints, observation
-   definitions and comparison tolerances; both runs use the same committed
-   schedule and satisfy a live-progress bound.
-2. The same comparison judge rejects a liveness stand-in and a semantic
-   KEY_9/score-suppression stand-in while the run stays live.
-3. Paired semantic results keep machine progress, guest-sampled logical input
-   and guest state distinct. Raw video/audio are compared only if both sides
-   expose comparable raw channels; host presentation stays separate.
-4. Differences and unavailable observations are reported as exploratory
-   evidence, with no compatibility or accuracy claim, and temporary source and
-   raw outputs are removed before handoff.
+1. The original permitted witness fails before the change and passes after a cause-specific repair. The same judge rejects a live omission of the target geometry and a stalled or non-producing run.
+2. The relevant consumer exercises the exact repair artifact on authored content. For native video, verify the installed public API where it can exercise the case and verify libretro callback pixels when the visible frontend path is affected. Keep any real RetroArch smoke comparable and within existing local-use permission.
+3. Record whether the original BurgerTime scene was verified separately. Preserve a targeted regression only where it adds distinct coverage at useful cost.
 
-**Plans**: TBD — plan only after Phase 45 records a go.
+**Plans**: TBD — only after Phase 47 reports a relevant failing witness.
+
+### Phase 49: Resolve Transition Flicker
+
+**Goal**: Establish whether the reported class of flicker represents intended blanking, a defect in native frames, or a presentation defect.
+
+**Depends on**: Phase 48
+
+**Requirements**: VIS-03
+
+**Success Criteria** (what must be TRUE):
+
+1. Freeze a permitted sequence before, during and after the transition with independent expectations for display state and delivery cadence. The judge rejects a live sequence with an extra drop or blank and a stalled transition stand-in.
+2. For a proven defect, verify the repair at the affected seam and through the relevant consumer. For expected blanking, record its source and observed sequence. If the activation gate cannot be met, defer explicitly with the missing evidence.
+
+**Plans**: TBD — only after the geometry outcome and a distinct, judgeable sequence. If Phase 48 is deferred and this phase qualifies independently, set its dependency to Phase 47 before autonomous rediscovery.
 
 ### Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 45. Prove a Permitted MAME Route | 0/TBD | Not started | - |
-| 46. Compare Beacon Catch | 0/TBD | Conditional on Phase 45 go | - |
+| 47. Localize Missing Playfield Geometry | 0/TBD | Not started | - |
+| 48. Restore and Verify Playfield Geometry | 0/TBD | Conditional | - |
+| 49. Resolve Transition Flicker | 0/TBD | Conditional | - |

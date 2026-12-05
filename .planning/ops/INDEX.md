@@ -12,7 +12,8 @@ this index first.**
 | `AGENTS.md` | Project instructions: owner direction, workflow, engineering and evidence rules, the milestone ritual pointer |
 | `.planning/AUTONOMY.md` | Owner delegation, the discuss fan-out protocol, the verification protocol (shift left), the CI-efficiency rule, **green-locally-before-push**, **process/container/resource cleanup (`ivs-<purpose>`)**, the release/CD flow, the hygiene check, the milestone ritual, local CI replay (`act`, `tools/gate-linux.sh`) |
 | `.planning/ops/MILESTONE-RITUAL.md` | The six-step ritual every new milestone runs: refresh rolling roadmap → inspect → fan out → upstream scoping pass → freeze and run → one command; plus the mandatory clean-state close |
-| `.planning/ops/GUARDRAILS-v0.12.md` | **Active v0.12.0 guardrails.** Pins the MAME 0.289 feasibility candidate, source/license-before-build boundary, authored-media route, exact input/liveness protocol, conditional comparison, and no-claim/no-CI default. |
+| [Playfield visual guardrails](GUARDRAILS-v0.12-visual.md) | **Active v0.12.0 guardrails.** Evidence, rights, consumer checks, and conditional repair. |
+| `.planning/ops/GUARDRAILS-v0.12.md` | Preserved guardrails for the displaced MAME proposal. |
 | `.planning/ops/GUARDRAILS-v0.11.md` | Superseded by v0.12.0; carries prior evidence, rights, fixture, live-falsifier and D-86 rules by citation, with its candidate decision retained as history. |
 | `.planning/ops/GUARDRAILS-v0.10.md` | **v0.10.0 close record.** Carries v0.9 rows by citation and adds W36 (source-archive fixture permission is joined and live) and W37 (dynamic MOB work must prove a distinct collision-to-progress gap). Includes the conditional Phase 43 drop rule, phase bounds and opening invariant counts. |
 | `.planning/ops/GUARDRAILS-v0.9.md` | **Superseded 2026-12-03, kept as recorded.** Carries v0.8 rows by citation and added W33 (playability predicates need independent observations and a live falsifier), W34 (black-frame work stays within its reproduced boundary), W35 (pin independent comparisons before interpretation), and A19 (tracked source/IVSS schedule; generated images stay build-only). Its opening counts and phase acceptance applied to Phases 39–41 only. |
@@ -33,7 +34,7 @@ this index first.**
 | File | Holds |
 |---|---|
 | `.planning/PROJECT.md` | What this is, Core Value, requirements by state, constraints, the Decision Register (owner decisions, delegated decisions, recommendations, open questions) |
-| `.planning/REQUIREMENTS.md` | Active v0.12.0 requirements `ORACLE-05` and conditional `ORACLE-04`; v0.11.0 is archived at `.planning/milestones/v0.11.0-REQUIREMENTS.md`. |
+| `.planning/REQUIREMENTS.md` | Active playfield visual requirements `VIS-01` through `VIS-03`, with phase activation conditions. |
 | `.planning/ROADMAP.md` | The rolling roadmap: near / mid / long horizons, plus the archived milestone detail |
 | `.planning/STATE.md` | Frontmatter state, current position, releases, accumulated context |
 | `.planning/MILESTONES.md` | What shipped, per milestone, with the key accomplishments |
@@ -42,11 +43,12 @@ this index first.**
 | `.agents/skills/ops-hygiene/SKILL.md` | **The discoverable entry point for subagents.** Local-first before any push (`gate.sh` under both shells, `hygiene.sh`, `gate-linux.sh`, `act` for workflow shape), cheap consistency checks before long suites, the post-run CI efficiency review, `ivs-<purpose>` container naming and removal, and the process/temp-tree cleanup checklist. Adds no rule of its own: it points at `AUTONOMY.md` section 4 and section 9 |
 | `.planning/ci-runs.tsv` | The machine-readable hosted rows the cost rule is computed from |
 | `.planning/ops/SMOKE-2026-12-02-retroarch.md` | **The evidence v0.8.0 starts from.** A real RetroArch loading the module (what held), three commercial cartridges drawing nothing (what did not), and the diagnostic spike that localized the fault to one control transfer at `$1F78-$1F7C` with the registers on record |
-| [Playability feedback seed](../seeds/SEED-261202-0ih-playability-feedback-loop.md) | **v0.12.0 input and standing owner direction.** Beacon Catch and the moving-object regression exist; the MAME independent-reference route is being tested. The seed stays open until its full scope is resolved or explicitly dropped. |
+| [Playability feedback seed](../seeds/SEED-261202-0ih-playability-feedback-loop.md) | Standing owner direction. Beacon Catch and the moving-object regression exist; MAME feasibility is a later roadmap candidate. |
+| [BurgerTime graphics fidelity](../seeds/SEED-261204-q8m-burgertime-graphics-fidelity.md) | Owner report and local frontend observation of missing ladders/platforms, separate report of transition flicker, and owner priority for visual repairs. |
+| [Controller defaults](../seeds/SEED-261204-pqj-intellivision-pick-up-and-play-controls.md) | Owner-confirmed vertical D-pad movement, unresolved player selection, and the verified remap format. Reopen game profiles once gameplay visuals are materially better. |
 | `.planning/milestones/<version>-*/` | Archived phases, requirements, roadmap, context and close record for a shipped milestone |
-| `.planning/milestones/v0.12.0-CONTEXT.md` | Frozen v0.12.0 choice, recomputed opening figures, required/conditional phase shape, D-100/D-101, rights boundaries and no-go/reversal rules. |
-| `.planning/milestones/v0.12.0-DISCUSSION-LOG.md` | Four-lens choice synthesis, primary-source observations and adversarial pass selecting the bounded MAME 0.289 feasibility route. |
-| `.planning/milestones/v0.12.0-scoping-*.md` | Five frozen v0.12.0 upstream scoping outputs: phase decomposition, gate cost, rights/format, verification and guardrails/autonomy. |
+| [Playfield Visual Fidelity scope](../milestones/v0.12.0-visual-CONTEXT.md) | Active milestone and frozen upstream scope, with the [choice synthesis](../milestones/v0.12.0-visual-DISCUSSION-LOG.md). |
+| [Displaced MAME proposal](../milestones/v0.12.0-CONTEXT.md) | Historical v0.12.0 proposal, source/license boundaries and deferred reversal rules. Its discussion and five scoping records retain their original paths. |
 | `.planning/milestones/v0.11.0-CONTEXT.md` | Archived v0.11.0 upstream choice, opening counts, phase shape, delegated decisions, rights boundaries, and no-go/reversal rules. |
 | `.planning/milestones/v0.11.0-DISCUSSION-LOG.md` | Four-lens milestone-choice synthesis, primary-source observations, alternatives and adversarial pass. |
 | `.planning/milestones/v0.11.0-scoping-*.md` | The five frozen v0.11.0 upstream scoping outputs: phase decomposition, gate/evidence, rights/format, verification, and guardrails/autonomy. |
