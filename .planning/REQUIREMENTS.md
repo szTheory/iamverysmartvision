@@ -6,7 +6,7 @@
 
 ## Active requirements
 
-- [ ] **VIS-04** — Establish a decision-ready route for the reported BurgerTime
+- [x] **VIS-04** — Establish a decision-ready route for the reported BurgerTime
   visual behavior. If a permitted deterministic title witness can be used,
   freeze its exact profile/revision, repeatable input and frame schedule,
   independent expected geometry, guest-progress liveness, and same-judge
@@ -19,7 +19,7 @@
 
 | Requirement | Phase | Activation | Exit evidence | Status |
 |---|---|---|---|---|
-| VIS-04 | 50 — Gate a New BurgerTime Witness | Required | Frozen permitted witness and its controls, or bounded no-go with exact reopening condition | Pending |
+| VIS-04 | 50 — Gate a New BurgerTime Witness | Required | Frozen permitted witness and its controls, or bounded no-go with exact reopening condition | Complete (bounded no-go); [result](phases/50-gate-a-new-burgertime-witness/50-RESULT.md), [verification](phases/50-gate-a-new-burgertime-witness/50-VERIFICATION.md) |
 
 ## Deferred and excluded
 
