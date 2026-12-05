@@ -46,7 +46,7 @@ decision_coverage:
 | 2 | The commercial-cartridge refusal keeps its exact scope, Phase 47 observations remain historical authored-scene results, and BurgerTime plus host presentation remain unverified. | ✓ VERIFIED | [`commercial-rom.json`](../../../../data/rights/commercial-rom.json) says `refused`, `source: null`, `taken: nothing`, and lists all four prohibitions. [`47-RESULT.md`](../../v0.12.0-phases/47-localize-missing-playfield-geometry/47-RESULT.md) describes only authored scenes and callbacks; [`47-VERIFICATION.md`](../../v0.12.0-phases/47-localize-missing-playfield-geometry/47-VERIFICATION.md) labels them historical and says scratch outputs were removed. Both Phase 47 records leave BurgerTime and host presentation unverified. |
 | 3 | The reopening condition requires all six prerequisites for one exact witness before title output is interpreted. | ✓ VERIFIED | `50-RESULT.md` requires permission covering use and oracle retention; a privacy-safe exact profile/revision; deterministic operation/input and frame ordinals; an independent expected-geometry source; bounded guest/output liveness; and one judge with a live positive, omission, and separate stall/liveness case. It rejects same-core or repeat-run agreement as the independent expectation. |
 | 4 | VIS-04 is linked to its completed documentary decision, while VIS-02 and VIS-03 retain separate deferred activation conditions. | ✓ VERIFIED | [`REQUIREMENTS.md`](../../v0.13.0-REQUIREMENTS.md) marks VIS-04 `Complete (bounded no-go)` and links the result and verification. The requirements, roadmap, and Phase 50 result keep VIS-02 geometry repair and VIS-03 transition work under distinct gates. |
-| 5 | The phase evidence is documentary and contains no private media or title-derived output; this report distinguishes checks performed from title work not performed. | ✓ VERIFIED | Commit `9a661c47` changes exactly the five plan-allowlisted records. The current worktree diff is limited to `.planning/` records and contains no implementation paths. The changed state/roadmap content is progress bookkeeping; the verification does not treat it as title evidence. No title runtime, owner-media access, title oracle, or title control was used. |
+| 5 | The phase evidence is documentary and contains no private media or title-derived output; this report distinguishes checks performed from title work not performed. | ✓ VERIFIED | Commit `8c2fdbf4` changes exactly the five plan-allowlisted records. The current worktree diff is limited to `.planning/` records and contains no implementation paths. The changed state/roadmap content is progress bookkeeping; the verification does not treat it as title evidence. No title runtime, owner-media access, title oracle, or title control was used. |
 
 **Score:** 5/5 truths verified (0 present, behavior-unverified)
 
@@ -148,7 +148,7 @@ The scan found no unresolved debt markers in the Phase 50 evidence, plan/summary
 | GSD artifact query | `all_passed: true`, 3/3 | Confirms the plan-declared result, verification, and requirements artifacts are present and substantive. |
 | GSD key-link query and relative-href review | Query: 2/5 exact matches; manual resolution: 5/5 declared targets exist | The unmatched paths are valid relative links; sources were read directly. |
 | GSD decision-coverage query | Skipped: no trackable decisions, 0/0 | Non-blocking context coverage gate. |
-| GSD commit verification | `all_valid: true`, 5/5 (`9a661c47`, `1840c402`, `132596f4`, `27b6205b`, `4181da37`) | Confirms the documented execution, summary, and reconciled roadmap/state commits exist. |
+| GSD commit verification | `all_valid: true`, 5/5 (`8c2fdbf4`, `e65c708c`, `5e1d693b`, `bdf667d4`, `477ca9d7`) | Confirms the documented execution, summary, and reconciled roadmap/state commits exist on the clean successor branch. |
 | Task commit path review | Exact five-file plan allowlist matched | No runtime, test, fixture, rights, claim, package, handoff, or CI path was part of the phase task commit. |
 | Current worktree path review | Two changed paths, both under `.planning/`; no implementation paths | Includes this report and `state.json`; the reconciled roadmap/state commit is clean. |
 | Debt-marker scan | No unresolved matches in the reviewed Phase 50 and status records | No debt-marker blocker found. |
@@ -169,3 +169,15 @@ No goal-blocking gaps found. The reviewed project records support the bounded no
 _Verified: 2026-12-05T16:53:31Z_
 
 _Verifier: the agent (gsd-verifier)_
+
+## Closeout branch reconciliation
+
+The original verifier run referred to the execution commits shown above before
+closeout. The first public artifact candidate, PR #77, included an inherited
+`.planning/state.json` change in commit `3778216d`, contrary to the project rule
+that generated state must not be staged. PR #77 was not merged. The clean
+successor branch preserved the milestone-scope commit and replayed the phase
+records without that path; the execution commit references above now point to
+their successor hashes. Phase evidence and its canonical fingerprint are
+unchanged. The original successful PR gate remains recorded as run
+47550500276.

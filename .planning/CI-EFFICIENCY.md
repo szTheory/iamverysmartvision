@@ -2693,3 +2693,9 @@ All four hosted totals are below the 300-second review trigger. The PR #75 main 
 - PR #76's exact main push [run 47498393344](https://github.com/szTheory/iamverysmartvision/actions/runs/47498393344) completed in 222 seconds on `611a1e69`. The gate measured 213 seconds; leading grouped steps were c-faults 95s, c-tests 95s, c-build 50s, and controls 31s.
 
 Both hosted totals are below the 300-second review trigger. The run profiles retain the existing c-faults/c-tests overlap and the same control coverage; the slower PR run is not evidence of a distinct recurring issue or a safe scheduling change. The last-five window is `47435658584`, `47493720634`, `47494237272`, `47497983628`, and `47498393344`; recomputed medians are `queue_s=3`, `setup_s=3`, `build_s=50`, `test_s=163`, `gate_s=213`, `total_s=222`, and `cpu_s=650`. No gate or scheduling change is indicated.
+
+### 2026-12-05 — superseded v0.13.0 artifact PR #77
+
+- PR #77 gate [run 47550500276](https://github.com/szTheory/iamverysmartvision/actions/runs/47550500276) completed in 205 seconds. The gate measured 194 seconds; leading grouped steps were c-faults 80s, c-tests 80s, c-build 41s, controls 38s, and runner-selftest 12s.
+
+The run passed but PR #77 was not merged because its candidate contained an inherited `.planning/state.json` change; the clean replacement branch excludes that path. The hosted total is below the 300-second review trigger, and the same c-faults/c-tests overlap and control coverage remain. The last-five window is `47493720634`, `47494237272`, `47497983628`, `47498393344`, and `47550500276`; recomputed medians are `queue_s=3`, `setup_s=2`, `build_s=50`, `test_s=163`, `gate_s=213`, `total_s=222`, and `cpu_s=650`. No gate or scheduling change is indicated.
