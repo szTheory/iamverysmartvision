@@ -1,7 +1,7 @@
 ---
 phase: "47"
 slug: "localize-missing-playfield-geometry"
-status: complete
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-12-04"
@@ -65,9 +65,16 @@ Existing CTest, CMake, runner and gate infrastructure covers the phase requireme
 - [x] All tasks have `<automated>` verify or Wave 0 dependencies
 - [x] Sampling continuity: no 3 consecutive tasks without automated verify
 - [x] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
 - [x] No watch-mode flags
 - [x] Feedback latency is recorded after targeted verification
 - [x] `nyquist_compliant: true` set in frontmatter after final verification
 
 **Approval:** Automated verification complete. The title-specific visual behavior remains unverified as recorded in the result.
+
+## Validation Audit 2026-12-05
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
