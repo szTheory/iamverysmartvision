@@ -20,11 +20,12 @@ unqualified "it runs Intellivision games" label.
 ## Current State
 
 The GSD archive for v0.13.0, **BurgerTime Visual Recheck and Localization**,
-completed on 2026-12-05; the protected-main records close is in progress. Phase
-50 recorded a bounded no-go for the reviewed project records. No core fix or
-compatibility claim was added. VIS-02 and VIS-03 remain deferred under separate
-evidence gates. Software publication remains withheld while P2, D10/D11
-authority, rights, and package-readiness gates are unresolved.
+and its protected-main records close completed on 2026-12-05. Artifact PR #78
+merged as `4dc61ad571887a0d7940c4cf216baff672e6e872`, with exact green main push
+run `47554260965`. Phase 50 recorded a bounded no-go for the reviewed project
+records. No core fix or compatibility claim was added. VIS-02 and VIS-03 remain
+deferred under separate evidence gates. Software publication remains withheld
+while P2, D10/D11 authority, rights, and package-readiness gates are unresolved.
 
 ## Current Archive: v0.13.0 BurgerTime Visual Recheck and Localization
 
