@@ -13,6 +13,7 @@ this index first.**
 | `.planning/AUTONOMY.md` | Owner delegation, the discuss fan-out protocol, the verification protocol (shift left), the CI-efficiency rule, **green-locally-before-push**, **process/container/resource cleanup (`ivs-<purpose>`)**, the release/CD flow, the hygiene check, the milestone ritual, local CI replay (`act`, `tools/gate-linux.sh`) |
 | `.planning/ops/MILESTONE-RITUAL.md` | The six-step ritual every new milestone runs: refresh rolling roadmap → inspect → fan out → upstream scoping pass → freeze and run → one command; plus the mandatory clean-state close |
 | [Playfield visual guardrails](GUARDRAILS-v0.12-visual.md) | Archived v0.12.0 evidence, rights, consumer checks, and conditional-repair gates. |
+| [v0.13.0 execution guardrails](GUARDRAILS-v0.13.md) | Active visual-witness gate, phase activation, owner-feedback boundary, rights and closeout rules. |
 | `.planning/ops/GUARDRAILS-v0.12.md` | Preserved guardrails for the displaced MAME proposal. |
 | `.planning/ops/GUARDRAILS-v0.11.md` | Superseded by v0.12.0; carries prior evidence, rights, fixture, live-falsifier and D-86 rules by citation, with its candidate decision retained as history. |
 | `.planning/ops/GUARDRAILS-v0.10.md` | **v0.10.0 close record.** Carries v0.9 rows by citation and adds W36 (source-archive fixture permission is joined and live) and W37 (dynamic MOB work must prove a distinct collision-to-progress gap). Includes the conditional Phase 43 drop rule, phase bounds and opening invariant counts. |
@@ -34,6 +35,7 @@ this index first.**
 | File | Holds |
 |---|---|
 | `.planning/PROJECT.md` | What this is, Core Value, requirements by state, constraints, the Decision Register (owner decisions, delegated decisions, recommendations, open questions) |
+| `.planning/REQUIREMENTS.md` | Active v0.13.0 requirement VIS-04 and its Phase 50 traceability; VIS-02/VIS-03 remain deferred. |
 | `.planning/milestones/v0.12.0-REQUIREMENTS.md` | Closed v0.12.0 traceability: VIS-01 complete as an evidence-gap result; VIS-02 and VIS-03 deferred under their activation conditions. |
 | `.planning/ROADMAP.md` | The rolling roadmap: near / mid / long horizons, plus the archived milestone detail |
 | `.planning/STATE.md` | Frontmatter state, current position, releases, accumulated context |
@@ -57,6 +59,8 @@ this index first.**
 | `.planning/milestones/v0.10.0-scoping-*.md` | The five frozen v0.10.0 upstream scoping outputs (phase decomposition, gate cost, rights/format/packaging, verification, guardrails/autonomy). |
 | `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md` | Close record for the latest milestone, including its known gaps and the `NOT READY, NOT PUBLISHED` software-release decision. |
 | `.planning/milestones/v0.12.0-ACCEPTED-DEBT.md` | VIS-02/VIS-03 activation gates, unverified BurgerTime/GUI observations, and preserved ORACLE-04/05 reversal conditions. |
+| `.planning/milestones/v0.13.0-CONTEXT.md` and `v0.13.0-DISCUSSION-LOG.md` | Frozen milestone goal, opening evidence, auto-selected scope, phase shape, and decision rationale. |
+| `.planning/research/v0.13.0-scoping-*.md` | Five frozen upstream notes: phase decomposition, gate/evidence, rights/format, verification, and downstream guardrails. |
 | `data/claims.json` | The claim ledger: every claim with its profile, evidence tier, artifact and standing |
 | `data/discrepancies.json` | Conflicts and pinned defaults with their resolvers |
 | `data/expected/important-gates.ids` | The registry that ties each requirement to a mechanism that cannot pass vacuously |
