@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.12.0
-status: Awaiting next milestone
-stopped_at: Milestone v0.12.0 integrated and reconciled; main gate passed; awaiting next milestone
-last_updated: "2026-12-05T07:54:25.000Z"
+milestone: v0.13.0
+milestone_name: BurgerTime Visual Recheck and Localization
+status: planning
+last_updated: "2026-12-05T14:46:22.019Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v0.12.0 completed and archived
-state_head: 50a2e758935590e12a58186776bd610d62e9dc25
 progress:
-  total_phases: 3
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-milestone_name: Playfield Visual Fidelity
-current_phase: 47
-current_phase_name: Localize Missing Playfield Geometry
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -24,10 +20,10 @@ current_phase_name: Localize Missing Playfield Geometry
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Milestone v0.12.0 is closed with known gaps; the next milestone has not been scoped.
+**Current focus:** v0.13.0 BurgerTime Visual Recheck and Localization is scoped; Phase 50 is next and gates a permitted title witness or a bounded no-go.
 **Last closed milestone scope:** `.planning/milestones/v0.12.0-visual-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.12-visual.md`. See `.planning/milestones/v0.12.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
-**Claim ledger:** `claims=29 provisional=28`; no v0.12.0 claim is planned.
+**Claim ledger:** `claims=29 provisional=28`; no v0.13.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -1406,7 +1402,7 @@ condition.
 
 ## Current Position
 
-Phase: Milestone v0.12.0 complete
+Phase: Not started (ready to discuss Phase 50)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-05 — Milestone v0.12.0 completed and archived
+Status: Ready to discuss Phase 50
+Last activity: 2026-12-05 — v0.13.0 scope and roadmap frozen
