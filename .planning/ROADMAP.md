@@ -95,6 +95,7 @@ VIS-03 remain deferred until their own gates pass.
 3. If no witness is viable, the record names the specific missing evidence or authority and the exact condition that would reopen localization; VIS-02 and VIS-03 remain deferred.
 
 **Plans**: 1
+- [x] 50-01-PLAN.md
 
 **Outcome**: Bounded no-go within the reviewed project records; see the [Phase 50 result](phases/50-gate-a-new-burgertime-witness/50-RESULT.md) and its exact reopening condition. VIS-02 and VIS-03 remain inactive under their separate gates.
 
