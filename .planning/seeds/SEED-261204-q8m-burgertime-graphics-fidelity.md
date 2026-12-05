@@ -3,7 +3,7 @@ id: SEED-261204-q8m
 status: dormant
 planted: 2026-12-04
 planted_during: "v0.12.0 MAME Playability Reference, after upstream scope was frozen"
-trigger_when: "At the first milestone opening after v0.12.0 closes, when emulator video fidelity, STIC output, or frame timing is scoped"
+trigger_when: "Immediate roadmap retriage requested by the owner on 2026-12-04"
 scope: "Medium: reproduce and diagnose reported BurgerTime missing scene geometry and flicker, then add rights-safe frame-level regression evidence for the confirmed cause"
 ---
 
@@ -15,7 +15,7 @@ scope: "Medium: reproduce and diagnose reported BurgerTime missing scene geometr
 
 ## When to surface
 
-**Trigger.** Bring this seed into the first milestone opening after the frozen v0.12.0 MAME Playability Reference is completed, when the upstream scope includes video fidelity, STIC rendering, or frame timing.
+**Owner priority, 2026-12-04.** Scope visible gameplay repair before further controller usability work. The missing ladders prevented the owner from seeing when the chef was on a ladder and made normal movement restrictions look like bad controls.
 
 ## Scope estimate
 
@@ -25,7 +25,8 @@ scope: "Medium: reproduce and diagnose reported BurgerTime missing scene geometr
 
 - Owner-provided BurgerTime gameplay capture shows large black areas and missing level geometry compared with the owner's [longplay reference](https://www.youtube.com/watch?v=XMmMgEHdw9U).
 - The owner reports a flickering display before starting the game and around death; they did not notice flicker during ordinary play.
-- No local reproduction, raw-frame capture, ROM identity check, or independent assessment of authentic BurgerTime hardware behavior has been performed yet.
+- The MIT Press book *Intellivision*, chapter 4, identifies the original ladder segment as a static background card and describes its blue rungs against black. That narrows the missing geometry investigation to the background data path without identifying where it failed. [Book discussion and figure](https://www.intellivision.us/intvlibrary/Intellivision_Book.pdf#page=143)
+- RetroArch's local log identified the regular BurgerTime entry and IVS 0.7.1. Inspection of the owner's running frontend also showed the symptom. The raw core frame, exact cartridge revision, deterministic trigger and authentic transition behavior have not been established.
 - The attached conversation images are evidence supplied by the owner; no copyrighted game image or ROM has been copied into the repository.
 
 ## Guardrails
@@ -33,7 +34,7 @@ scope: "Medium: reproduce and diagnose reported BurgerTime missing scene geometr
 - Keep deterministic raw core video separate from host scaling, window presentation, and display timing.
 - Do not assume every visible flicker is a bug; compare against a documented hardware or trusted emulator reference before changing behavior.
 - Prefer generated test programs, traces, and rights-cleared fixtures. Do not commit or redistribute BurgerTime ROMs, scans, or copied game artwork.
-- The current v0.12.0 scope remains frozen; this seed does not authorize implementation in that milestone.
+- Scope and execution authority come from the active milestone records.
 
 ## Breadcrumbs
 

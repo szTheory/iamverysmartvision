@@ -3,7 +3,7 @@ id: SEED-261204-pqj
 status: dormant
 planted: 2026-12-04
 planted_during: "v0.12.0 MAME Playability Reference, after upstream scope was frozen"
-trigger_when: "At the first milestone opening after v0.12.0 closes, and whenever host input or controller UX is scoped"
+trigger_when: "When the reported gameplay geometry is visible again and the milestone opening can scope controller usability"
 scope: "Medium: game-aware keyboard, Xbox and PlayStation defaults for an initial popular-title set, with optional on-screen help and user remapping; confirm phase shape during upstream scoping"
 ---
 
@@ -15,7 +15,7 @@ scope: "Medium: game-aware keyboard, Xbox and PlayStation defaults for an initia
 
 ## When to surface
 
-**Trigger.** Bring this seed into the first milestone opening after the frozen v0.12.0 MAME Playability Reference is completed. Revisit it sooner only if an approved scope change explicitly adds host/controller usability.
+**Owner priority, 2026-12-04.** Defer controller presets and the player selection redesign until gameplay visuals are materially better. Use the [BurgerTime graphics seed](SEED-261204-q8m-burgertime-graphics-fidelity.md) for the visible blocker and revisit this seed once representative gameplay geometry is visible again.
 
 ## Initial title priorities
 
@@ -32,6 +32,8 @@ Start with **BurgerTime** and **Defender**, as requested by the owner. For the n
 
 **Owner preference, 2026-12-04.** The D-pad should feel natural in a game with four-way movement. Offer the left stick as a second way to move where the host supports both, with up and down matching the screen. Keep movement and pepper on separate controls.
 
+**Owner verification, 2026-12-04.** D-pad Up and Down worked after the corrected remap loaded. Choosing one or two players still felt counterintuitive. Horizontal motion was difficult to interpret while the chef was on an invisible ladder. Full four-way movement, stick direction, pepper and the start sequence still need explicit qualification when this work resumes.
+
 **Observed in RetroArch 1.22.2 with IVS 0.7.1.** RetroArch can report that it loaded a remap even when it ignores the individual entries. The first profile used unprefixed button names, leaving D-pad Up, Left and Right assigned to the Intellivision side buttons. The owner reported pepper on D-pad presses and reversed vertical movement on the stick. The corrected profile for the original BurgerTime maps D-pad buttons to signed left-stick axes, swaps the stick's vertical signs to match IVS, and maps the south face button (Cross on DualSense, A on Xbox layout) and right trigger to pepper. The replacement file was loaded in RetroArch. Physical checks on DualSense and Xbox are separate evidence. [RetroArch remap loader](https://github.com/libretro/RetroArch/blob/v1.22.2/configuration.c)
 
 **Acceptance for future profiles.** Check the exact cartridge variant, the active profile and the effective inputs the installed frontend sends. For BurgerTime, verify all four D-pad and stick directions, verify direction presses do not spend pepper, and verify pressing the primary action spends one pepper. Confirm that a fresh launch selects the profile and that a player can start from the title screen without knowing keypad numbers. Reuse this check for Defender with its own actions, then apply it to the rest of the shortlist.
@@ -40,7 +42,7 @@ Start with **BurgerTime** and **Defender**, as requested by the owner. For the n
 
 **Recommendation for scoping:** keep game-specific action names, device translation and help presentation in the host/frontend layer; preserve the deterministic core's generic disc, keypad and side-button signals. Key profiles by verified cartridge identity and variant, not filename alone. Treat manuals, scans and overlay art as rights-bearing: record source/provenance, and create original diagrams rather than copying art unless use is documented as permitted.
 
-Start with the first ten titles above, then decide how to expand coverage from measured player value and reliable control data. The current v0.12.0 scope is frozen and remains unchanged by this seed.
+Start with the first ten titles above, then decide how to expand coverage from measured player value and reliable control data.
 
 ## Breadcrumbs
 

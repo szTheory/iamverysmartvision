@@ -19,24 +19,24 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.12.0, **MAME Playability Reference**, is scoped and ready to
-start Phase 45. The phase determines whether pinned MAME 0.289 can run the
-project-authored Beacon Catch objective with the committed input schedule and
-named guest observations. Phase 46 is conditional on a Phase 45 go. The exact
-source/license review must precede any source checkout or build. P2 still blocks
-software release; the proposed v0.7.2 remains withheld. D10 physical measurement
-and D11 owner-local EXEC/GROM runs remain hard stops.
+Milestone v0.12.0, **Playfield Visual Fidelity**, is scoped for Phase 47.
+The owner directed that missing playfield geometry take priority over
+controller usability. The unstarted MAME feasibility proposal is deferred.
+P2 still blocks software publication; D10 and D11 remain owner boundaries.
 
-## Current Milestone: v0.12.0 MAME Playability Reference
+## Current Milestone: v0.12.0 Playfield Visual Fidelity
 
-**Goal:** Determine whether a permitted, pinned MAME 0.289 route can run the
-authored Beacon Catch schedule and semantic observations; compare only if its
-bounded feasibility gate passes.
+**Goal:** Find where missing background geometry first arises and repair the
+demonstrated mechanism. Use the original BurgerTime report to direct the
+investigation and project-authored evidence to drive the fixes.
 
 **Target features:**
-- Phase 45 proves or refuses the candidate-specific source/media/input route.
-- Phase 46 compares Beacon Catch only after a Phase 45 go.
-- Keep the result exploratory; add no claim, CI lane, package content or release.
+- Localize the geometry failure or record the specific evidence gap.
+- Fix and verify the demonstrated failure through the relevant consumer.
+- Scope transition flicker as a separate, conditional investigation.
+
+See [the scope amendment](milestones/v0.12.0-visual-CONTEXT.md) and
+[execution guardrails](ops/GUARDRAILS-v0.12-visual.md).
 
 ## Last Closed Milestone: v0.11.0 Independent Playability Reference
 
@@ -48,13 +48,11 @@ passes.
 **Target features:**
 - Phase 44 recorded the candidate-specific no-go and reversal condition before
   any build or runtime probe.
-- Phase 45 remains conditional on a permitted route and is deferred under
-  ORACLE-04.
+- Independent comparison remains deferred under ORACLE-04.
 
 **Progress:** Closed with Phase 44 verified and its no-go, reopening condition,
 and milestone audit archived under `milestones/v0.11.0-*`. No reference build
-or guest run occurred. ORACLE-04 remains deferred. v0.12.0 is now active; its
-scope is recorded in `milestones/v0.12.0-CONTEXT.md`.
+or guest run occurred. ORACLE-04 remains deferred.
 
 ## Closed milestone: v0.10.0 Visible Objects, Measurable Playability (2026-12-04)
 
@@ -285,23 +283,19 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-- [ ] **ORACLE-05** — Determine whether pinned MAME 0.289 can run the authored
-  Beacon Catch objective with the committed tick schedule and named guest
-  observations using permitted media. Phase 45 records a bounded go or a
-  candidate-specific no-go with a reversal condition.
-- [ ] **ORACLE-04** — Conditional independent comparison of Beacon Catch. Reopen
-  only after Phase 45 establishes the permitted route, guest-sampled input and
-  required semantic observations; otherwise keep it deferred under the v0.11.0
-  accepted-debt condition.
+- [ ] **VIS-01** — Localize the missing playfield geometry with bounded evidence.
+- [ ] **VIS-02** — Repair and verify the localized geometry defect, conditional.
+- [ ] **VIS-03** — Resolve distinct transition flicker, conditional.
 
 ### Deferred
 
-- [ ] **ORACLE-04** — Comparison remains deferred until Phase 45 establishes a
-  permitted MAME route that accepts the committed schedule and exposes the
-  required guest observations. A Phase 45 no-go leaves this item deferred with
-  the candidate-specific evidence and reversal condition. See the v0.11.0
-  [reference decision](milestones/v0.11.0-phases/44-prove-a-permitted-reference-route/44-REFERENCE.md) and current
-  [v0.12.0 scope](milestones/v0.12.0-CONTEXT.md).
+- [ ] **ORACLE-05** — MAME feasibility moved to the rolling roadmap. See the
+  preserved [reference proposal](milestones/v0.12.0-CONTEXT.md).
+- [ ] **ORACLE-04** — Independent comparison remains deferred under the
+  [v0.11.0 accepted-debt condition](milestones/v0.11.0-ACCEPTED-DEBT.md).
+- [ ] **Controller usability** — Reopen the
+  [controller defaults seed](seeds/SEED-261204-pqj-intellivision-pick-up-and-play-controls.md)
+  once gameplay geometry is readable.
 
 ### Historical requirement records
 
@@ -493,6 +487,7 @@ owner decision.
 | Autonomous operation: decision gates are delegated to researched recommendations (recorded below as "Delegated decision"); public GitHub repo via `gh`, frequent releases, green `main` and PR auto-triage are authorized. Third-party content, PII/credentials, physical measurement, owner-local EXEC runs, destructive history changes and the trademark name stay hard stops | Owner, 2026-11-09 — `.planning/AUTONOMY.md` |
 | Discuss = per-decision subagent fan-out (multi-lens, adversarial, primary sources) → one coherent auto-selected recommendation; "another copy-paste is better than another dependency" | Owner, 2026-11-09 — `.planning/AUTONOMY.md` §2 |
 | Verification shifts left toward zero human UAT; CI only for checks with recurring value; review CI efficiency after every run | Owner, 2026-11-09 — `.planning/AUTONOMY.md` §3–4 |
+| Prioritize missing visible gameplay geometry and transition flicker before further controller usability. Retriage the unstarted MAME scope and run a new upstream fan-out. | Owner, 2026-12-04 — [graphics report and priority](seeds/SEED-261204-q8m-burgertime-graphics-fidelity.md) |
 
 ### Delegated decisions (owner authorization 2026-11-09, `.planning/AUTONOMY.md`)
 
@@ -587,6 +582,8 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-99 | **Complete v0.11.0 through the protected-main PR flow for project-owned planning and closeout records; keep the software release withheld.** Owner direction after the Phase 44 audit (2026-12-04) supersedes the local-only pause at the close boundary. It does not permit candidate source, binaries, runtime outputs, compatibility claims, tags or a software release; the frozen comparison remains local and exploratory. | A new PII, rights-bearing artifact or history-hygiene finding in the records PR stops it before merge; software release remains blocked until P2 passes. |
 | D-100 | **Select v0.12.0 “MAME Playability Reference,” with pinned MAME 0.289 as the required feasibility candidate and comparison conditional on a go.** Permit only a task-local source build after exact source identity and license/notice review; use project-authored media. This supersedes D-96 candidate ordering for this milestone only; D-97 remains jzIntv-specific. (Delegated under owner authorization 2026-11-09.) | Exact source/license ambiguity, restricted media, unavailable guest-sampled input/observations, or non-repeatable bounded behavior means a candidate-specific no-go. Another candidate needs a later recorded scope amendment. |
 | D-101 | **Keep the v0.12 comparison local and exploratory; add no new claim, compatibility label, gate step, CI lane, test ID, fault, golden, package member, tag or software release by default.** Preserve only pin/license provenance and minimal scalar conclusions. (Delegated under owner authorization 2026-11-09.) | A stable rights-clean route demonstrates a distinct recurring failure class with useful measured cost, live controls and a reproducible setup; then propose a separate CI change. |
+| D-102 | **Retarget the unstarted v0.12.0 milestone to Playfield Visual Fidelity.** Park the MAME-only scope, including D-100 and D-101, as a preserved proposal. Use new phase IDs and keep independent comparison debt open. See the [choice synthesis](milestones/v0.12.0-visual-DISCUSSION-LOG.md). | Reopen MAME when a permitted independent route can answer a specific comparison need. |
+| D-103 | **Require a localized failing graphics witness before patching, and track flicker separately.** Apply the [visual guardrails](ops/GUARDRAILS-v0.12-visual.md) to authored repair evidence and consumer verification. | A no-reproduction disposition stays open until a permitted observation distinguishes the affected boundary. A title-specific success requires exact-title evidence under its own authority. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -701,4 +698,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-04 after selecting and scoping v0.12.0.*
+*Last updated: 2026-12-04 after retargeting v0.12.0 to Playfield Visual Fidelity.*
