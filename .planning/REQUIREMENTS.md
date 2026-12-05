@@ -1,7 +1,9 @@
 # Requirements: iamverysmartvision
 
-**Milestone:** v0.14.0 MAME Playability Reference  
-**Defined:** 2026-12-05  
+**Milestone:** v0.14.0 MAME Playability Reference
+
+**Defined:** 2026-12-05
+
 **Scope:** [frozen context](milestones/v0.14.0-CONTEXT.md) and
 [execution guardrails](ops/GUARDRAILS-v0.14.md)
 
