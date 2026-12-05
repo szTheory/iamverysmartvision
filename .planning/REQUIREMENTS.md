@@ -9,7 +9,7 @@
 
 ## Active requirement
 
-- [ ] **ORACLE-05 — Prove a Permitted MAME 0.289 Route.** Establish whether
+- [x] **ORACLE-05 — Prove a Permitted MAME 0.289 Route.** Establish whether
   the exact, source-pinned MAME 0.289 candidate can run the existing
   project-authored Beacon Catch fixture with its committed logical-input
   schedule, guest-sampled inputs, live guest progress and named semantic
@@ -28,6 +28,12 @@
   bounded run and control outcomes or a clearly evidenced earlier refusal;
   task-owned process and temporary-tree cleanup. No compatibility claim,
   hardware qualification or title result follows from this requirement.
+  *Completed evidence* — Phase 53 closed as a verified bounded no-go: the
+  configuration-specific executable source/object/link and dependency closure,
+  including installed SDL path terms, was unresolved before checkout/build.
+  [Verification](phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md)
+  records the first blocker, reopening evidence, frozen expectations, not-run
+  controls, and cleanup disposition.
 
 ## Conditional requirement
 
@@ -44,13 +50,14 @@
   *Exit evidence* — Frozen protocol, paired scalar observations, availability
   and control outcomes, plus a narrow comparison result. Agreement is not a
   correctness oracle; mismatch is not proof which implementation is wrong.
+  *Reopening condition* — Preserve the condition in [v0.11.0 accepted debt](milestones/v0.11.0-ACCEPTED-DEBT.md), carried by [v0.12.0 accepted debt](milestones/v0.12.0-ACCEPTED-DEBT.md): a permitted independent candidate must accept the committed input schedule and expose the required guest observations on project-authored media, or an independently reproducible equivalent must fit the frozen rights boundary. For this MAME route, D-106 additionally requires exact preflight closure, a verified go, and both live controls before comparison.
 
 ## Traceability
 
 | Requirement | Phase | Activation | Exit evidence | Status |
 |---|---|---|---|---|
-| ORACLE-05 | 53 — Prove a Permitted MAME 0.289 Route | Required | Supported go or first-blocker candidate-specific no-go, with pin, rights disposition and reversal condition | Active |
-| ORACLE-04 | 54 — Compare Beacon Catch | Conditional on verified Phase 53 go | Frozen paired observations with live positive and same-judge negative controls; otherwise remains deferred | Conditional |
+| ORACLE-05 | 53 — Prove a Permitted MAME 0.289 Route | Required | Supported go or first-blocker candidate-specific no-go, with pin, rights disposition and reversal condition; [verified no-go evidence](phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md) | Complete — verified bounded no-go |
+| ORACLE-04 | 54 — Compare Beacon Catch | Conditional on verified Phase 53 go | Frozen paired observations with live positive and same-judge negative controls; otherwise remains deferred under the existing reopening condition | Deferred |
 
 ## Deferred and excluded
 
