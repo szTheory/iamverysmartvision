@@ -21,7 +21,7 @@ All runner executions used the Release preset, project assembler and packer, the
 | GROM omission | Only GROM foreground samples fail while progress and other pixels stay live | Exactly six failures: `(32,32)`, `(34,36)`, `(38,37)` in frames 1 and 3, expected index 3 and observed background index 1. The six GROM clear-bit samples, four GRAM samples, sprite, markers, display and four-slot count pass; 29/35 assertions pass. |
 | Stalled progress | Early marker rejects; early frame and sprite observations remain live | Marker assertion 1 fails (`02F1` expected 2, got 0); the other nine early assertions pass, including both BACKTAB words, displayed frame 1 and sprite sample. The runner stops at this failure; terminal-step assertions are `not-run`. Two frames (30,592 bytes) were delivered. |
 
-The positive guest observation overshot each requested tick by 20 ticks, matching the runner report. The frozen row-4 fetch prediction was tick 89,720 for frame 1; no latch or composition drill-down was needed because all hand-derived native pixels matched in both displayed frames. The controls show the judge detects an omitted observed feature and rejects a frozen guest while preserving independent live signals.
+The positive guest observation overshot each requested tick by 20 ticks, matching the runner report. The frozen row-4 fetch prediction was tick 89,720 for frame 1; slot 1 and slot 3 end at ticks 119,472 and 238,944. No latch or composition drill-down was needed because all hand-derived native pixels matched in both displayed frames. The controls show the judge detects an omitted observed feature and rejects a frozen guest while preserving independent live signals.
 
 ## Callback and presentation boundary
 
