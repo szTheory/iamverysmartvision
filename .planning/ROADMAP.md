@@ -94,10 +94,10 @@ VIS-03 remain deferred until their own gates pass.
 2. If a witness is viable, its repeatable input/operation, frame schedule, independently derived expected geometry, guest-progress liveness, and same-judge omission/stall controls are frozen before interpreting output.
 3. If no witness is viable, the record names the specific missing evidence or authority and the exact condition that would reopen localization; VIS-02 and VIS-03 remain deferred.
 
-**Plans**: TBD
+**Plans**: 1
 
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 50. Gate a New BurgerTime Witness | v0.13.0 | 0/TBD | Not started | - |
+| 50. Gate a New BurgerTime Witness | v0.13.0 | 0/1 | Planned | - |
