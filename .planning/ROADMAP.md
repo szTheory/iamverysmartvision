@@ -87,7 +87,7 @@ Phases 45–46 are retained only as historical identifiers.
 2. Exercise a bounded authored background scene that distinguishes guest write or timing failure, tile fetch or composition failure, and incorrect video delivery, using the smallest relevant observation set. Establish an independent expected pixel or frame observation and verify guest/frame liveness.
 3. Record the first reproducibly failing boundary, or explicitly report why the attempted routes do not reproduce a relevant defect and what would reopen the work. A synthetic witness and an original-title reproduction have separate dispositions.
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 - [x] 47-01-PLAN.md
 
 ### Phase 48: Restore and Verify Playfield Geometry
