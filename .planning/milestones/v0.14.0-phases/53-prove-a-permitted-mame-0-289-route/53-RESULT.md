@@ -6,7 +6,7 @@ Outcome: bounded early refusal (no-go)
 
 ## Scope and evidence limits
 
-[OBS] This result records the official MAME 0.289 pin's source/notice and host inventory review from [Phase 53 research](53-RESEARCH.md), with the route decision in [53-ROUTE.md](53-ROUTE.md). The project-authored boot stub is a test-only substitute, not a real EXEC ([manifest](../../../fixtures/FX-boot-stub-2/manifest.json)). The authored Beacon Catch source ([manifest](../../../fixtures/FX-beacon-catch-1/manifest.json)) and committed [scenario manifest](../../../fixtures/FX-beacon-catch-scenario-1/manifest.json) define the permitted fixture roles. The committed [IVSS scenario](../../../data/scenarios/beacon-catch-objective.ivss) is the source for the frozen schedule and expected observations.
+[OBS] This result records the official MAME 0.289 pin's source/notice and host inventory review from [Phase 53 research](53-RESEARCH.md), with the route decision in [53-ROUTE.md](53-ROUTE.md). The project-authored boot stub is a test-only substitute, not a real EXEC ([manifest](../../../../fixtures/FX-boot-stub-2/manifest.json)). The authored Beacon Catch source ([manifest](../../../../fixtures/FX-beacon-catch-1/manifest.json)) and committed [scenario manifest](../../../../fixtures/FX-beacon-catch-scenario-1/manifest.json) define the permitted fixture roles. The committed [IVSS scenario](../../../../data/scenarios/beacon-catch-objective.ivss) is the source for the frozen schedule and expected observations.
 
 [OBS] The first blocker is the unresolved exact executable source/object/link and dependency closure, including the installed SDL path terms. The route stopped before checkout/build, so none of the MAME observations below were collected.
 
@@ -20,7 +20,7 @@ Outcome: bounded early refusal (no-go)
 | Named semantic predicates | `V_CATCHER`, `V_BEACON_LANE`, `V_ACTIONS`, `V_SCORE`, and `V_TONE`, as defined by the authored source and committed IVSS assertions | Unavailable; no semantic observations |
 | Scenario and process bounds | Repeatability criterion; 10-second scenario limit; 60-second outer watchdog | Untested; no run started |
 
-Scheduled host events are distinct from guest-sampled input. The expected schedule, guest bytes, progress checkpoints, semantic predicates, and time limits remain contract values; they are not MAME results. See the [IVSS scenario](../../../data/scenarios/beacon-catch-objective.ivss), [scenario fixture manifest](../../../fixtures/FX-beacon-catch-scenario-1/manifest.json), and [authored symbol definitions](../../../fixtures/FX-beacon-catch-1/beacon-catch.asm).
+Scheduled host events are distinct from guest-sampled input. The expected schedule, guest bytes, progress checkpoints, semantic predicates, and time limits remain contract values; they are not MAME results. See the [IVSS scenario](../../../../data/scenarios/beacon-catch-objective.ivss), [scenario fixture manifest](../../../../fixtures/FX-beacon-catch-scenario-1/manifest.json), and [authored symbol definitions](../../../../fixtures/FX-beacon-catch-1/beacon-catch.asm).
 
 ## Route and controls
 

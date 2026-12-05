@@ -28,7 +28,7 @@ The [route record](53-ROUTE.md) documents the first blocker and its exact reopen
 
 ## Verification performed
 
-- Independently compared the route/result records with [Phase 53 research](53-RESEARCH.md), the authored boot-stub, Beacon Catch, and scenario manifests, the committed [IVSS scenario](../../../data/scenarios/beacon-catch-objective.ivss), and the four Phase 53 success criteria in [ROADMAP.md](../../ROADMAP.md).
+- Independently compared the route/result records with [Phase 53 research](53-RESEARCH.md), the authored boot-stub, Beacon Catch, and scenario manifests, the committed [IVSS scenario](../../../../data/scenarios/beacon-catch-objective.ivss), and the four Phase 53 success criteria in [ROADMAP.md](../../v0.14.0-ROADMAP.md).
 - The Task 1 focused check passed: both records were nonempty, included the exact source pin, and recorded the required first blocker, reopening heading, early-refusal outcome, three not-run lines, and candidate cleanup statuses. `git diff --check` reported no whitespace errors.
 - Ran the documentary status matcher against a temporary text stand-in containing `Positive route: run`. It returned the expected `rg` exit status 1 (no match), and the task-owned scratch directory was removed. The matcher error path remains a failure; this stand-in checks only the document predicate.
 - Confirmed the result and route distinguish frozen input events from expected guest samples, list the remaining semantic predicates and time bounds as untested contract values, and keep each unavailable channel separate.
