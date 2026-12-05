@@ -38,7 +38,7 @@ created: "2026-12-05"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 50-01-01 | 01 | 1 | VIS-04 | T-50-01 | No private media, paths, captures, raw outputs, or derived hashes enter tracked records | static-record | `git diff --check && sh tools/hygiene.sh --tree` | Existing tools; phase records are outputs | ⬜ pending |
+| 50-01-01 | 01 | 1 | VIS-04 | T-50-01 | No private media, paths, captures, raw outputs, or derived hashes enter tracked records | static-record | Inline VIS-04 record assertions and `git diff --cached --check HEAD && git diff --check HEAD && sh tools/hygiene.sh --tree` from Task 1 | Existing tools; phase records are outputs | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
