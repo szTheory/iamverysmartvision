@@ -2,13 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v0.13.0
 milestone_name: BurgerTime Visual Recheck and Localization
+current_phase: 50
+current_phase_name: Gate a New BurgerTime Witness
 status: planning
-last_updated: "2026-12-05T14:46:22.019Z"
+stopped_at: Phase 50 context gathered
+last_updated: "2026-12-05T15:33:09.539Z"
 last_activity: 2026-12-05
+last_activity_desc: v0.13.0 scope and roadmap frozen
+state_head: 4f8c744322548d5a513abf34f4ec822feab161ba
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
-  total_plans: 0
+  total_plans: 1
   completed_plans: 0
   percent: 0
 ---
@@ -1230,9 +1235,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-05T06:51:25.025Z
-Stopped at: Milestone v0.12.0 closeout recorded; protected-main integration pending
-Resume file: None
+Last session: 2026-12-05T15:03:54.613Z
+Stopped at: Phase 50 context gathered
+Resume file: .planning/phases/50-gate-a-new-burgertime-witness/50-CONTEXT.md
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1402,7 +1407,7 @@ condition.
 
 ## Current Position
 
-Phase: Not started (ready to discuss Phase 50)
-Plan: —
-Status: Ready to discuss Phase 50
-Last activity: 2026-12-05 — v0.13.0 scope and roadmap frozen
+Phase: 50 (Gate a New BurgerTime Witness) — READY TO EXECUTE
+Plan: 50-01 — Ready to execute
+Status: Ready to execute Phase 50
+Last activity: 2026-12-05 — Phase 50 planned
