@@ -1,5 +1,23 @@
 # Milestones
 
+## v0.12.0 Playfield Visual Fidelity (Closed: 2026-12-05)
+
+**Scope:** 3 phases. Phase 47 completed 1 plan and 3 tasks; conditional Phases 48 and 49 remain deferred.
+
+**Known verification overrides:** 2 newly acknowledged, 1 carried forward from a prior close (see STATE.md Deferred Items).
+
+**Outcome:** VIS-01 is complete as a bounded evidence-gap result. The authored native and callback witnesses passed, but no relevant geometry defect was reproduced. VIS-02 and VIS-03 remain incomplete under their activation gates. The original BurgerTime scene and host GUI presentation remain unverified.
+
+**Audit:** 1/3 requirements satisfied, 1/3 phases verified, 4/4 expected integration links wired, and 2/2 recorded machine-evidence paths connected. The two open requirements are deliberately deferred; no product repair or title-specific claim is recorded.
+
+**Release decision:** NOT READY, NOT PUBLISHED: P2 blocks publication; D10/D11 qualification and rights/package readiness remain unresolved.
+
+**Records:** [audit](milestones/v0.12.0-MILESTONE-AUDIT.md), [close record](milestones/v0.12.0-MILESTONE-CLOSE.md), [roadmap](milestones/v0.12.0-ROADMAP.md), [requirements](milestones/v0.12.0-REQUIREMENTS.md), [accepted debt](milestones/v0.12.0-ACCEPTED-DEBT.md).
+
+**Key accomplishment:** The bounded authored geometry witness and its controls passed at the native and callback seams; no relevant failure was found to repair.
+
+---
+
 ## v0.11.0 Independent Playability Reference (Closed: 2026-12-04)
 
 **Phases completed:** 1 phase, 1 plan, 1 task

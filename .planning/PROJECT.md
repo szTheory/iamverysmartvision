@@ -19,19 +19,33 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.11.0, **Independent Playability Reference**, closed on
-2026-12-04. Phase 44 passed with a source-level no-go for pinned jzIntv;
-ORACLE-03 is complete on that basis, and ORACLE-04 remains deferred under its
-recorded reversal condition. The artifact and close records passed the
-protected-main PR flow. Under D-99, only project-owned planning and closeout
-records were published; no candidate source, binary, runtime output,
-compatibility claim, tag or software release was included. Software v0.7.1
-remains the latest published prerelease; the proposed v0.7.2 remains blocked
-by P2 history hygiene. See the [v0.10.0 close](milestones/v0.10.0-MILESTONE-CLOSE.md)
-for the prior release decision and redacted evidence. D10 physical measurement
-and D11 owner-local real EXEC/GROM runs remain hard stops.
+Milestone v0.12.0, **Playfield Visual Fidelity**, closed on 2026-12-05 with
+known gaps. VIS-01 is complete as an evidence-gap result; no relevant defect
+was reproduced. Conditional VIS-02 and VIS-03 remain incomplete and deferred.
+The original BurgerTime scene and host GUI presentation remain unverified.
+P2 still blocks software publication; D10 and D11 remain owner boundaries.
 
-## Last Closed Milestone: v0.11.0 Independent Playability Reference
+## Last Closed Milestone: v0.12.0 Playfield Visual Fidelity (2026-12-05)
+
+**Goal:** Find where missing background geometry first arises and repair the
+demonstrated mechanism. Use the original BurgerTime report to direct the
+investigation and project-authored evidence to drive the fixes.
+
+**Outcome:** Phase 47 passed verification and recorded a bounded no-reproduction
+result at the native and callback seams. No source behavior changed, no
+compatibility claim was added, and no software release was made. VIS-02 remains
+deferred until a permitted witness reproduces missing geometry under live
+progress; VIS-03 remains deferred until a separate transition sequence has
+independent expected frames. See the
+[milestone audit](milestones/v0.12.0-MILESTONE-AUDIT.md),
+[close record](milestones/v0.12.0-MILESTONE-CLOSE.md), and
+[requirements archive](milestones/v0.12.0-REQUIREMENTS.md).
+
+The scope amendment and visual guardrails remain archived at
+[`v0.12.0-visual-CONTEXT.md`](milestones/v0.12.0-visual-CONTEXT.md) and
+[`GUARDRAILS-v0.12-visual.md`](ops/GUARDRAILS-v0.12-visual.md).
+
+## Previous Closed Milestone: v0.11.0 Independent Playability Reference
 
 **Goal:** Establish whether a permitted, pinned, repeatable independent
 emulator route can run the project-authored Beacon Catch objective with
@@ -41,13 +55,11 @@ passes.
 **Target features:**
 - Phase 44 recorded the candidate-specific no-go and reversal condition before
   any build or runtime probe.
-- Phase 45 remains conditional on a permitted route and is deferred under
-  ORACLE-04.
+- Independent comparison remains deferred under ORACLE-04.
 
 **Progress:** Closed with Phase 44 verified and its no-go, reopening condition,
 and milestone audit archived under `milestones/v0.11.0-*`. No reference build
-or guest run occurred. ORACLE-04 remains deferred. The next milestone has not
-started; continue with `$gsd-new-milestone` after clearing context.
+or guest run occurred. ORACLE-04 remains deferred.
 
 ## Closed milestone: v0.10.0 Visible Objects, Measurable Playability (2026-12-04)
 
@@ -188,8 +200,9 @@ close-out notes), its claims are provisional (one claim, CL-0002, is
 established) and nothing was measured on hardware: D10 and D11 are not
 performed. REL-01 completes at stage 2 (the records pull request after the merge,
 Phase 8 D-28), which is recorded: the push run on the artifact commit, the
-GitHub reads and the release decision. The Active list below describes the
-next milestone; v0.11.0's final requirement traceability is archived in
+GitHub reads and the release decision. The Active and Deferred sections
+describe work not yet completed; v0.12.0 and v0.11.0 final traceability are
+archived in `milestones/v0.12.0-REQUIREMENTS.md` and
 `milestones/v0.11.0-REQUIREMENTS.md`.
 
 - Evidence, profile and rights foundations (FND-01..07, Phase 1): complete on
@@ -216,6 +229,10 @@ next milestone; v0.11.0's final requirement traceability is archived in
   candidate-specific source-level no-go for the pinned jzIntv interfaces. No
   build or guest run was performed; the evidence and reversal condition are in
   the archived [reference decision](milestones/v0.11.0-phases/44-prove-a-permitted-reference-route/44-REFERENCE.md).
+- Visual evidence localization (VIS-01, Phase 47): complete as a bounded
+  evidence-gap result. Authored native and callback observations passed, but no
+  relevant defect was reproduced; the reported BurgerTime scene and host GUI
+  remain unverified. See the [v0.12.0 close record](milestones/v0.12.0-MILESTONE-CLOSE.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -279,17 +296,23 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-No milestone is active. The next milestone opening will refresh this roadmap
-and establish its active requirements.
+No active v0.12.0 requirements remain. New active requirements are set during
+the next milestone's upstream scoping pass.
 
 ### Deferred
 
-- [ ] **ORACLE-04** — Independent comparison remains deferred because the
-  pinned candidate exposes no tick-scheduled controller input. Reopen only
-  when a permitted candidate accepts the committed schedule and exposes the
-  required guest observations, or an independently reproducible equivalent
-  fits the frozen rights boundary. See the archived
-  [reference decision](milestones/v0.11.0-phases/44-prove-a-permitted-reference-route/44-REFERENCE.md).
+- [ ] **VIS-02** — Repair and verify localized geometry only after a permitted
+  deterministic witness reproduces the failure under live progress and the
+  same judge rejects omission and stall controls.
+- [ ] **VIS-03** — Resolve transition flicker only after a separate permitted
+  sequence has independent expected display state and frame behavior.
+- [ ] **ORACLE-05** — MAME feasibility moved to the rolling roadmap. See the
+  preserved [reference proposal](milestones/v0.12.0-CONTEXT.md).
+- [ ] **ORACLE-04** — Independent comparison remains deferred under the
+  [v0.11.0 accepted-debt condition](milestones/v0.11.0-ACCEPTED-DEBT.md).
+- [ ] **Controller usability** — Reopen the
+  [controller defaults seed](seeds/SEED-261204-pqj-intellivision-pick-up-and-play-controls.md)
+  once gameplay geometry is readable.
 
 ### Historical requirement records
 
@@ -393,6 +416,14 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.12.0 close (2026-12-05):** Phase 47 passed verification with a
+  project-authored native/callback witness and named controls, but no relevant
+  geometry defect was reproduced. VIS-02 and VIS-03 remain deferred under
+  their original activation gates. No source code, compatibility claim, or
+  software release was produced. The two dormant controller and BurgerTime
+  seeds remain inputs for future roadmap retriage; see the
+  [close record](milestones/v0.12.0-MILESTONE-CLOSE.md) and
+  [accepted-debt record](milestones/v0.12.0-ACCEPTED-DEBT.md).
 - **v0.11.0 opening (2026-12-04):** The acknowledged playability seed had
   already produced the Beacon Catch objective and a moving-object/collision
   regression. Phase 44 inspected the pinned jzIntv source and recorded a
@@ -481,6 +512,7 @@ owner decision.
 | Autonomous operation: decision gates are delegated to researched recommendations (recorded below as "Delegated decision"); public GitHub repo via `gh`, frequent releases, green `main` and PR auto-triage are authorized. Third-party content, PII/credentials, physical measurement, owner-local EXEC runs, destructive history changes and the trademark name stay hard stops | Owner, 2026-11-09 — `.planning/AUTONOMY.md` |
 | Discuss = per-decision subagent fan-out (multi-lens, adversarial, primary sources) → one coherent auto-selected recommendation; "another copy-paste is better than another dependency" | Owner, 2026-11-09 — `.planning/AUTONOMY.md` §2 |
 | Verification shifts left toward zero human UAT; CI only for checks with recurring value; review CI efficiency after every run | Owner, 2026-11-09 — `.planning/AUTONOMY.md` §3–4 |
+| Prioritize missing visible gameplay geometry and transition flicker before further controller usability. Retriage the unstarted MAME scope and run a new upstream fan-out. | Owner, 2026-12-04 — [graphics report and priority](seeds/SEED-261204-q8m-burgertime-graphics-fidelity.md) |
 
 ### Delegated decisions (owner authorization 2026-11-09, `.planning/AUTONOMY.md`)
 
@@ -573,12 +605,17 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-97 | **Permit a source-pinned, local-only jzIntv build in a task-owned temporary directory after exact source/license review.** No global install, system-package change, linking/copying source, restricted firmware, or source/binary/output in Git, CI, package or release. | License/source ambiguity, restricted firmware, required system changes, or inability to clean up the source/build; stop and record the missing condition. (Delegated decision, owner authorization 2026-11-09.) |
 | D-98 | **Keep the comparison local and exploratory; no new claim, compatibility label, CI lane, gate step or golden.** Require a liveness guard and same-judge must-fail control. | A stable permitted route and distinct recurring failure class with useful measured cost may support a later CI proposal. (Delegated decision, owner authorization 2026-11-09.) |
 | D-99 | **Complete v0.11.0 through the protected-main PR flow for project-owned planning and closeout records; keep the software release withheld.** Owner direction after the Phase 44 audit (2026-12-04) supersedes the local-only pause at the close boundary. It does not permit candidate source, binaries, runtime outputs, compatibility claims, tags or a software release; the frozen comparison remains local and exploratory. | A new PII, rights-bearing artifact or history-hygiene finding in the records PR stops it before merge; software release remains blocked until P2 passes. |
+| D-100 | **Select v0.12.0 “MAME Playability Reference,” with pinned MAME 0.289 as the required feasibility candidate and comparison conditional on a go.** Permit only a task-local source build after exact source identity and license/notice review; use project-authored media. This supersedes D-96 candidate ordering for this milestone only; D-97 remains jzIntv-specific. (Delegated under owner authorization 2026-11-09.) | Exact source/license ambiguity, restricted media, unavailable guest-sampled input/observations, or non-repeatable bounded behavior means a candidate-specific no-go. Another candidate needs a later recorded scope amendment. |
+| D-101 | **Keep the v0.12 comparison local and exploratory; add no new claim, compatibility label, gate step, CI lane, test ID, fault, golden, package member, tag or software release by default.** Preserve only pin/license provenance and minimal scalar conclusions. (Delegated under owner authorization 2026-11-09.) | A stable rights-clean route demonstrates a distinct recurring failure class with useful measured cost, live controls and a reproducible setup; then propose a separate CI change. |
+| D-102 | **Retarget the unstarted v0.12.0 milestone to Playfield Visual Fidelity.** Park the MAME-only scope, including D-100 and D-101, as a preserved proposal. Use new phase IDs and keep independent comparison debt open. See the [choice synthesis](milestones/v0.12.0-visual-DISCUSSION-LOG.md). | Reopen MAME when a permitted independent route can answer a specific comparison need. |
+| D-103 | **Require a localized failing graphics witness before patching, and track flicker separately.** Apply the [visual guardrails](ops/GUARDRAILS-v0.12-visual.md) to authored repair evidence and consumer verification. | A no-reproduction disposition stays open until a permitted observation distinguishes the affected boundary. A title-specific success requires exact-title evidence under its own authority. |
+| D-104 | **Close v0.12.0 with known gaps after Phase 47 verifies the bounded evidence outcome.** Keep VIS-02 and VIS-03 incomplete; archive their activation gates without claiming a repair or transition result. This is a lifecycle closeout, not a product fix or software release. Delegated under owner authorization 2026-11-09. | Reopen geometry work only on its permitted live-progress witness, and transition work only on its separate independently judged sequence. Release remains blocked until P2, rights/package readiness, and applicable D10/D11 gates clear. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
 passed, while the same judge rejected the collision-to-score stand-in with
 input and visible movement still live. Phase 43 is retained. See
-[`43-ENTRY-PROBE.md`](phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md).
+[`43-ENTRY-PROBE.md`](milestones/v0.10.0-phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md).
 
 D4, D6 and D12 were decided by the fan-out protocol on 2026-11-11; D7 on 2026-11-12 (Phase 5), D8 on 2026-11-12 (Phase 6) (Delegated decision, owner authorization 2026-11-09).
 
@@ -687,4 +724,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-04 after closing v0.11.0 and reconciling its CI records.*
+*Last updated: 2026-12-05 after closing v0.12.0 with known gaps.*

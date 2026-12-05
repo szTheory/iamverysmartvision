@@ -1,18 +1,28 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.11.0 — Independent Playability Reference",
+  "milestone": "v0.12.0 — Playfield Visual Fidelity",
   "phases": [
     {
-      "number": "44",
-      "name": "Prove a Permitted Reference Route",
+      "number": "47",
+      "name": "Localize Missing Playfield Geometry",
       "status": "complete"
+    },
+    {
+      "number": "48",
+      "name": "Restore and Verify Playfield Geometry",
+      "status": "pending"
+    },
+    {
+      "number": "49",
+      "name": "Resolve Transition Flicker",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "$gsd-new-milestone",
-    "label": "Start next milestone",
-    "reason": "The current milestone is closed"
+    "command": "$gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-04T22:04:41Z"
+  "updated_at": "2026-12-05T06:30:57.598Z"
 }
