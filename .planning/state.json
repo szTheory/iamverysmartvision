@@ -1,28 +1,18 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.12.0 — Playfield Visual Fidelity",
+  "milestone": "v0.13.0 — BurgerTime Visual Recheck and Localization",
   "phases": [
     {
-      "number": "47",
-      "name": "Localize Missing Playfield Geometry",
-      "status": "complete"
-    },
-    {
-      "number": "48",
-      "name": "Restore and Verify Playfield Geometry",
-      "status": "pending"
-    },
-    {
-      "number": "49",
-      "name": "Resolve Transition Flicker",
+      "number": "50",
+      "name": "Gate a New BurgerTime Witness",
       "status": "pending"
     }
   ],
   "next": {
-    "command": "$gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "$gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-05T06:30:57.598Z"
+  "updated_at": "2026-12-05T14:46:22.024Z"
 }
