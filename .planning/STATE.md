@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.13.0
-milestone_name: BurgerTime Visual Recheck and Localization
-status: Awaiting next milestone
-stopped_at: Phase 50 complete — all phases complete
-last_updated: "2026-12-05T19:10:01Z"
+milestone: v0.14.0
+milestone_name: MAME Playability Reference
+current_phase_name: Phase 53 discussion
+status: Ready for Phase 53 discussion
+stopped_at: v0.14.0 scoped — Phase 53 ready to discuss
+last_updated: "2026-12-05T20:44:05.944Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v0.13.0 closed on protected main
-state_head: 4181da37e29fc9f0939d1287a01899bce2ae1eb1
+last_activity_desc: v0.14.0 scope and requirements frozen; Phase 53 ready
+state_head: 98f4d0a21d687c903f5c7329ad0cb500afca997a
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-  percent: 100
-current_phase: 50
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -24,10 +24,10 @@ current_phase: 50
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** No active milestone is scoped. v0.13.0 is closed on protected `main` at artifact commit `4dc61ad571887a0d7940c4cf216baff672e6e872`; its exact push run `47554260965` passed. Phase 50's bounded no-go is in the [archived result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md) and [verification](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-VERIFICATION.md); VIS-02 and VIS-03 remain deferred under separate gates.
+**Current focus:** v0.14.0 MAME Playability Reference is scoped. Phase 53 is the only required phase in the initial queue; Phase 54 is conditional on a verified Phase 53 go. Phase work has not started: no MAME source checkout, build, runtime, or independent MAME evidence exists. See the [frozen context](milestones/v0.14.0-CONTEXT.md), [requirements](REQUIREMENTS.md), and [execution guardrails](ops/GUARDRAILS-v0.14.md). The v0.13.0 Phase 50 bounded no-go remains archived; VIS-02 and VIS-03 retain their separate gates.
 **Last closed milestone scope:** `.planning/milestones/v0.13.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.13.md`. See `.planning/milestones/v0.13.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.13.0-MILESTONE-CLOSE.md`.
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
-**Claim ledger:** `claims=29 provisional=28`; no v0.13.0 claim is planned.
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.14.0 authorizes no version change or release.
+**Claim ledger:** `claims=29 provisional=28`; no v0.14.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -1237,7 +1237,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-12-05T15:57:44.642Z
-Stopped at: Phase 50 complete — all phases complete
+Stopped at: v0.14.0 scoped — Phase 53 ready to discuss
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1408,8 +1408,7 @@ condition.
 
 ## Current Position
 
-
-Phase: Milestone v0.13.0 closed
-Plan: 1 of 1 complete
-Status: Closed on protected main; artifact commit 4dc61ad5 and exact push run 47554260965 are green; next milestone not yet scoped
-Last activity: 2026-12-05 — Milestone v0.13.0 closed and records reconciled
+Phase: Not started (Phase 53 discussion)
+Plan: —
+Status: Ready for Phase 53 discussion
+Last activity: 2026-12-05 — v0.14.0 scope and requirements frozen; Phase 53 ready
