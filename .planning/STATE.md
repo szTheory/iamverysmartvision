@@ -24,7 +24,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 50 has recorded a bounded no-go in the [reviewed project records](phases/50-gate-a-new-burgertime-witness/50-RESULT.md); VIS-02 and VIS-03 remain deferred under separate gates, and phase verification is pending.
+**Current focus:** Phase 50 completed with a bounded no-go in the [reviewed project records](phases/50-gate-a-new-burgertime-witness/50-RESULT.md), verified in [50-VERIFICATION.md](phases/50-gate-a-new-burgertime-witness/50-VERIFICATION.md); VIS-02 and VIS-03 remain deferred under separate gates.
 **Last closed milestone scope:** `.planning/milestones/v0.12.0-visual-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.12-visual.md`. See `.planning/milestones/v0.12.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.13.0 claim is planned.
