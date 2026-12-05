@@ -19,17 +19,31 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.13.0, **BurgerTime Visual Recheck and Localization**, closed on 2026-12-05;
-its protected-main close records are merged. Phase 50 recorded a bounded no-go
-for the reviewed project records; no title runtime, owner media, core fix or
-compatibility claim was added. VIS-02 and VIS-03 remain gated. The current
-milestone is v0.14.0, **MAME Playability Reference**, opened after the five-point
-upstream scope freeze. Phase 53 is the only active phase; Phase 54 is
-conditional on its verified go. No candidate source checkout, build or runtime
-has occurred in this milestone. Publication remains withheld while P2,
-D10/D11 authority, rights and package-readiness gates are unresolved.
+v0.14.0, **MAME Playability Reference**, closed on 2026-12-05. Phase 53
+verified a bounded no-go before checkout or build because the exact executable
+and dependency closure, including installed SDL path terms, was unresolved.
+Phase 54 was dropped before planning; ORACLE-04 remains deferred under its
+recorded reopening condition. No candidate source, build, conversion, runtime,
+claim, or hardware qualification was produced. Software publication remains
+withheld while P2, D10/D11 authority, rights, and package-readiness gates are
+unresolved. No next milestone is selected; the standing milestone ritual
+owns that choice before any new phase is planned.
 
-## Last Closed Milestone: v0.13.0 BurgerTime Visual Recheck and Localization
+## Last Closed Milestone: v0.14.0 MAME Playability Reference
+
+**Goal:** Decide whether the pinned MAME 0.289 candidate offers a permitted,
+bounded route for the project-authored Beacon Catch objective, or record its
+first supported blocker and exact reopening condition.
+**Outcome:** Phase 53 passed documentary verification as a candidate-specific
+bounded no-go because the executable and dependency closure was unresolved
+before checkout/build. Phase 54 was dropped before planning. ORACLE-04 remains
+deferred; no MAME runtime, title result, compatibility claim, or hardware
+qualification is established. See the [milestone audit](milestones/v0.14.0-MILESTONE-AUDIT.md),
+[requirements archive](milestones/v0.14.0-REQUIREMENTS.md),
+[accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), and
+[Phase 53 verification](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md).
+
+## Previous Closed Milestone: v0.13.0 BurgerTime Visual Recheck and Localization
 
 **Goal:** Decide whether a permitted, independently judgeable BurgerTime visual
 witness can be used; if not, record the exact gap and reopening condition.
@@ -40,7 +54,7 @@ and VIS-03 remain conditional. See the [milestone audit](milestones/v0.13.0-MILE
 [close record](milestones/v0.13.0-MILESTONE-CLOSE.md),
 [requirements archive](milestones/v0.13.0-REQUIREMENTS.md), and [Phase 50 result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md).
 
-## Previous Closed Milestone: v0.12.0 Playfield Visual Fidelity (2026-12-05)
+## Earlier Closed Milestone: v0.12.0 Playfield Visual Fidelity (2026-12-05)
 
 **Goal:** Find where missing background geometry first arises and repair the
 demonstrated mechanism. Use the original BurgerTime report to direct the
@@ -253,6 +267,10 @@ archived in `milestones/v0.12.0-REQUIREMENTS.md` and
   conjunctive reopening condition are recorded; no title runtime or owner media
   was used. See the [v0.13.0 audit](milestones/v0.13.0-MILESTONE-AUDIT.md) and
   [Phase 50 result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md).
+- Independent MAME feasibility (ORACLE-05, Phase 53): complete as a
+  candidate-specific verified bounded no-go. The executable/dependency closure
+  stopped the route before checkout/build; this is not MAME runtime evidence or
+  a compatibility result. See the [v0.14.0 audit](milestones/v0.14.0-MILESTONE-AUDIT.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -316,17 +334,18 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-- [ ] **ORACLE-05** — Establish a permitted, pinned MAME 0.289 route for the
-  project-authored Beacon Catch fixture and committed schedule, or record a
-  candidate-specific no-go with its first supported blocker and exact
-  reopening condition. See [v0.14.0 requirements](REQUIREMENTS.md) and the
-  [frozen context](milestones/v0.14.0-CONTEXT.md).
-- [ ] **ORACLE-04 (conditional)** — Compare the shared Beacon Catch observations
-  only after Phase 53 passes; a Phase 53 no-go drops Phase 54 before planning
-  and leaves this requirement deferred under its existing reopening condition.
+No next-milestone requirements are selected. Run the standing milestone ritual
+before opening a new requirements set or planning another phase.
 
 ### Deferred
 
+- [ ] **ORACLE-04 — Compare Beacon Catch.** Remains inactive because Phase 53
+  did not pass its go gate; Phase 54 was dropped before planning. Reopen only
+  when a permitted independent candidate accepts the committed schedule and
+  exposes the required guest observations on project-authored media, or an
+  independently reproducible equivalent fits the frozen rights boundary. The
+  pinned MAME route also requires exact preflight closure, a verified go and
+  both live controls. See [v0.14.0 accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md).
 - [ ] **VIS-02** — Repair and verify localized geometry only after a permitted
   deterministic witness reproduces the failure under live progress and the
   same judge rejects omission and stall controls.
@@ -438,6 +457,15 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.14.0 close (2026-12-05):** Phase 53 verified the first supported
+  blocker for the pinned MAME 0.289 route before checkout/build: the exact
+  executable and dependency closure, including installed SDL path terms, was
+  unresolved. Phase 54 was dropped before planning, ORACLE-04 stays deferred,
+  and no candidate runtime or independent comparison exists. Publication
+  remains blocked by P2, D10/D11 authority, content rights, and package
+  readiness. See the [audit](milestones/v0.14.0-MILESTONE-AUDIT.md),
+  [accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), and
+  [Phase 53 result](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-RESULT.md).
 - **v0.12.0 close (2026-12-05):** Phase 47 passed verification with a
   project-authored native/callback witness and named controls, but no relevant
   geometry defect was reproduced. VIS-02 and VIS-03 remain deferred under
@@ -748,4 +776,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-05 at v0.14.0 milestone opening.*
+*Last updated: 2026-12-05 after closing v0.14.0.*
