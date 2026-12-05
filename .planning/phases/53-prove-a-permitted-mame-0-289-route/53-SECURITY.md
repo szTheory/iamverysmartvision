@@ -29,7 +29,7 @@ created: "2026-12-05"
 | T-53-04 | Repudiation | Runtime or go inferred from paperwork | high | mitigate | The [result](53-RESULT.md) and [verification](53-VERIFICATION.md) distinguish frozen expectations from candidate observations, list each of three runs as not run, and label each output channel unavailable. | closed |
 | T-53-SC | Tampering | Package or executable acquisition | high | mitigate | No package/executable acquisition or installation, source checkout, build, conversion or runtime was performed; the phase stayed within existing research and repository records. | closed |
 
-*Status: open · closed · open — below high threshold (non-blocking)*
+*All five threats are closed. No open threats remain.*
 
 ## Accepted Risks Log
 

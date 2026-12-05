@@ -90,6 +90,7 @@ MAME evidence exists.
 4. The conclusion stays specific to this pinned candidate and fixture, retains only allowed scalar evidence, and confirms task-owned processes and temporary candidate material are cleaned up.
 
 **Plans**: [53-01](phases/53-prove-a-permitted-mame-0-289-route/53-01-PLAN.md) — complete
+- [x] 53-01-PLAN.md
 
 Phase 54 was dropped before planning after Phase 53's verified bounded no-go.
 ORACLE-04 remains deferred. Preserve the reopening condition in [v0.11.0
