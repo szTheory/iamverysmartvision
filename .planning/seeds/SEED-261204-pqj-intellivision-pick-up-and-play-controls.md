@@ -28,6 +28,14 @@ Start with **BurgerTime** and **Defender**, as requested by the owner. For the n
 - An optional, easy-to-toggle controls card or controller diagram shows the current game's actions and the player's device bindings. Decide separately whether a touch-input overlay is useful; an informational guide for a physical controller is not the same feature as a touchscreen controller.
 - Players can customize a game's mapping and restore its recommended default without changing other games.
 
+## What the BurgerTime setup exposed
+
+**Owner preference, 2026-12-04.** The D-pad should feel natural in a game with four-way movement. Offer the left stick as a second way to move where the host supports both, with up and down matching the screen. Keep movement and pepper on separate controls.
+
+**Observed in RetroArch 1.22.2 with IVS 0.7.1.** RetroArch can report that it loaded a remap even when it ignores the individual entries. The first profile used unprefixed button names, leaving D-pad Up, Left and Right assigned to the Intellivision side buttons. The owner reported pepper on D-pad presses and reversed vertical movement on the stick. The corrected profile for the original BurgerTime maps D-pad buttons to signed left-stick axes, swaps the stick's vertical signs to match IVS, and maps the south face button (Cross on DualSense, A on Xbox layout) and right trigger to pepper. The replacement file was loaded in RetroArch. Physical checks on DualSense and Xbox are separate evidence. [RetroArch remap loader](https://github.com/libretro/RetroArch/blob/v1.22.2/configuration.c)
+
+**Acceptance for future profiles.** Check the exact cartridge variant, the active profile and the effective inputs the installed frontend sends. For BurgerTime, verify all four D-pad and stick directions, verify direction presses do not spend pepper, and verify pressing the primary action spends one pepper. Confirm that a fresh launch selects the profile and that a player can start from the title screen without knowing keypad numbers. Reuse this check for Defender with its own actions, then apply it to the rest of the shortlist.
+
 ## Scope and boundaries
 
 **Recommendation for scoping:** keep game-specific action names, device translation and help presentation in the host/frontend layer; preserve the deterministic core's generic disc, keypad and side-button signals. Key profiles by verified cartridge identity and variant, not filename alone. Treat manuals, scans and overlay art as rights-bearing: record source/provenance, and create original diagrams rather than copying art unless use is documented as permitted.
