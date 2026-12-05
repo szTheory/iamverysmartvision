@@ -2,6 +2,27 @@
 
 *A living document updated after each milestone. Lessons feed forward into future planning.*
 
+## Milestone: v0.13.0 — BurgerTime Visual Recheck and Localization (closed 2026-12-05)
+
+**Phases:** 1 | **Plans:** 1 | **Tasks:** 1
+**Outcome:** VIS-04 closed as a bounded no-go over the reviewed project records; Phase 50 passed all 5 must-haves. No title runtime, owner media, title input, or host presentation was used. VIS-02/VIS-03 remain deferred under their separate gates. No emulator code or compatibility claim changed.
+
+### What Worked
+
+- The phase kept the question at the records boundary and named the six missing prerequisites and conjunctive reopening condition. That produced a useful result without crossing title-content or owner-media authority boundaries.
+- The first candidate's generated `.planning/state.json` diff was caught before merge. Rebuilding the candidate from `main` preserved the phase archive while excluding the generated path; the clean PR merged and the superseded PR was closed.
+- Local and hosted verification agreed: `sh`, `dash`, and Ubuntu 24.04/GCC 13.3 each passed 38/38 steps and 420/420 controls; `act pull_request --dryrun` passed the workflow-shape check. Phase verification passed 5/5 must-haves.
+
+### What Cost Time
+
+- The final Ubuntu gate took 863 seconds under amd64 emulation. This is local-emulation overhead; the hosted PR gate and exact main push completed in 179 and 221 seconds. Both hosted totals remain under the 300-second review trigger, and their c-faults/c-tests overlap and coverage were unchanged, so no CI scheduling change was indicated.
+- The first artifact PR required a corrected replacement because it included generated state. Keep an explicit changed-path check for `.planning/state.json` before publishing records branches.
+
+### Carry Forward
+
+- Keep VIS-02 and VIS-03 separate; reopen only when their accepted-debt evidence gates are met. D10/D11, content rights, package readiness, and P2 continue to block a software release.
+- Reconcile the final records PR's own CI rows at the next records boundary, as required by the established self-recording convention.
+
 ## Milestone: v0.1.0 — Machine Core Foundations
 
 **Shipped:** 2026-11-24
@@ -147,6 +168,7 @@ as a decision input.
 | v0.1.0 | 8 | 130 | 38 | 380 | 235 | 4,958 | 7.86 at the close; 8.34 across the close-out window (stop line fired) |
 | v0.2.0 | 4 (3 delivered, 1 dropped) | 20 | 38 | 395 | 238 | 4,990 | `r` retired as a decision input; `cpu_s` 361 median at the close, `build_s` 34 |
 | v0.9.0 | 3 | 4 | 38 | 420 | 238 | 5,178 | D-86: no budget; five reviewed hosted runs were all below 300 seconds |
+| v0.13.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | Last-five hosted medians: 212s gate, 221s total; all five totals below 300s |
 
 ### Recurring Failure Classes
 
