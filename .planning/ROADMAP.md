@@ -96,8 +96,10 @@ VIS-03 remain deferred until their own gates pass.
 
 **Plans**: 1
 
+**Outcome**: Bounded no-go within the reviewed project records; see the [Phase 50 result](phases/50-gate-a-new-burgertime-witness/50-RESULT.md) and its exact reopening condition. VIS-02 and VIS-03 remain inactive under their separate gates.
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 50. Gate a New BurgerTime Witness | v0.13.0 | 0/1 | Planned | - |
+| 50. Gate a New BurgerTime Witness | v0.13.0 | 1/1 | Awaiting verification | - |

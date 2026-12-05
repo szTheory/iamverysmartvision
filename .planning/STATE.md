@@ -4,12 +4,12 @@ milestone: v0.13.0
 milestone_name: BurgerTime Visual Recheck and Localization
 current_phase: 50
 current_phase_name: Gate a New BurgerTime Witness
-status: planning
+status: executing
 stopped_at: Phase 50 context gathered
-last_updated: "2026-12-05T15:33:09.539Z"
+last_updated: "2026-12-05T15:40:47.703Z"
 last_activity: 2026-12-05
-last_activity_desc: v0.13.0 scope and roadmap frozen
-state_head: 4f8c744322548d5a513abf34f4ec822feab161ba
+last_activity_desc: Phase 50 execution started
+state_head: 650982f88362bb3dfb520544995fb6eca8b9e0bc
 progress:
   total_phases: 1
   completed_phases: 0
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.13.0 BurgerTime Visual Recheck and Localization is scoped; Phase 50 is next and gates a permitted title witness or a bounded no-go.
+**Current focus:** Phase 50 has recorded a bounded no-go in the [reviewed project records](phases/50-gate-a-new-burgertime-witness/50-RESULT.md); VIS-02 and VIS-03 remain deferred under separate gates, and phase verification is pending.
 **Last closed milestone scope:** `.planning/milestones/v0.12.0-visual-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.12-visual.md`. See `.planning/milestones/v0.12.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.13.0 claim is planned.
@@ -1407,7 +1407,7 @@ condition.
 
 ## Current Position
 
-Phase: 50 (Gate a New BurgerTime Witness) — READY TO EXECUTE
-Plan: 50-01 — Ready to execute
-Status: Ready to execute Phase 50
-Last activity: 2026-12-05 — Phase 50 planned
+Phase: 50 (Gate a New BurgerTime Witness) — VERIFYING
+Plan: 50-01 — Result recorded; plan summary pending
+Status: Bounded no-go recorded; phase verification pending
+Last activity: 2026-12-05 — Phase 50 result and documentary verification drafted
