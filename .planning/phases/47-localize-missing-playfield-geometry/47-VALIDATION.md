@@ -1,8 +1,8 @@
 ---
 phase: "47"
 slug: "localize-missing-playfield-geometry"
-status: in_progress
-nyquist_compliant: false
+status: complete
+nyquist_compliant: true
 wave_0_complete: true
 created: "2026-12-04"
 ---
@@ -40,7 +40,7 @@ created: "2026-12-04"
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | 47-01-01 | 01 | 1 | VIS-01 | T-47-01, T-47-02 | Keep scenario execution and frame capture bounded; use project-authored content only. | baseline runner probe | `sh "${IVS_PHASE47_TMP:?}/probe.sh" baseline` | ✅ | ✅ pass — 25/25 assertions, one delivered frame, 15,296 video bytes |
 | 47-01-02 | 01 | 1 | VIS-01 | T-47-01, T-47-02 | Same-judge omission and liveness controls must fail for their named reason. | paired runner probe | `sh "${IVS_PHASE47_TMP:?}/probe.sh" witness` | ✅ | ✅ pass — positive 35/35; six GROM omission failures; stalled marker rejected |
-| 47-01-03 | 01 | 1 | VIS-01 | T-47-02 | Record measured native/callback boundaries without storing owner content or captures. | evidence and gate checks | `sh "${IVS_PHASE47_TMP:?}/probe.sh" verify-result`<br>`git diff --check "${IVS_PHASE47_BASE:?}" HEAD`<br>`sh tools/hygiene.sh --tree`<br>`sh tools/gate.sh`<br>`dash tools/gate.sh` | ✅ | ⬜ pending final candidate checks |
+| 47-01-03 | 01 | 1 | VIS-01 | T-47-02 | Record measured native/callback boundaries without storing owner content or captures. | evidence and gate checks | `sh "${IVS_PHASE47_TMP:?}/probe.sh" verify-result`<br>`git diff --check "${IVS_PHASE47_BASE:?}" HEAD`<br>`sh tools/hygiene.sh --tree`<br>`sh tools/gate.sh`<br>`dash tools/gate.sh` | ✅ | ✅ pass — result/report reconciliation passed; tree hygiene passed; both gates passed with identical lines |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -68,6 +68,6 @@ Existing CTest, CMake, runner and gate infrastructure covers the phase requireme
 - [ ] No watch-mode flags
 - [x] No watch-mode flags
 - [x] Feedback latency is recorded after targeted verification
-- [ ] `nyquist_compliant: true` set in frontmatter after final verification
+- [x] `nyquist_compliant: true` set in frontmatter after final verification
 
-**Approval:** pending
+**Approval:** Automated verification complete. The title-specific visual behavior remains unverified as recorded in the result.
