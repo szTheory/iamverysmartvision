@@ -6,7 +6,7 @@
     {
       "number": "47",
       "name": "Localize Missing Playfield Geometry",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "48",
@@ -20,9 +20,9 @@
     }
   ],
   "next": {
-    "command": "$gsd-progress --next",
-    "label": "Advance to the next step (plan phase 47)",
-    "reason": "Phase 1 of 3 — needs a plan"
+    "command": "$gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-05T03:11:20.795Z"
+  "updated_at": "2026-12-05T06:30:57.598Z"
 }
