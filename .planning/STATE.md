@@ -4,18 +4,18 @@ milestone: v0.12.0
 milestone_name: Playfield Visual Fidelity
 current_phase: 47
 current_phase_name: Localize Missing Playfield Geometry
-status: planning
-stopped_at: v0.12.0 visual scope is frozen. Start Phase 47 with /gsd-autonomous.
-last_updated: "2026-12-05T04:18:01.885Z"
+status: verifying
+stopped_at: Completed 47-01-PLAN.md
+last_updated: "2026-12-05T05:27:10.967Z"
 last_activity: 2026-12-04
-last_activity_desc: v0.12.0 retargeted to playfield visuals; Phase 47 ready
-state_head: 78bdf62f9a7bb2e96b20c8e845a6cd6d4edfd11f
+last_activity_desc: Phase 47 execution started
+state_head: bde131eb78439b7fc643cfcae81e6dfb0af9aecb
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 1
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 33
 ---
 
 # Project State
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-04)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.12.0 Playfield Visual Fidelity. Phase 47 localizes the missing background geometry using permitted, bounded observations. Phases 48 and 49 depend on the evidence gates in the [visual scope](milestones/v0.12.0-visual-CONTEXT.md). The MAME proposal and further controller UX are deferred. P2, D10 and D11 remain in force.
+**Current focus:** Phase 47 — Localize Missing Playfield Geometry
 **Last closed milestone scope:** `.planning/milestones/v0.11.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.11.md`. See `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.11.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.12.0 claim is planned.
@@ -651,6 +651,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 43 P05 | 39m 27s | 3 tasks | 14 files |
 | Phase 43 P05 | 41m 40s | 3 tasks | 14 files |
 | Phase 44 P01 | 19min | 1 tasks | 4 files |
+| Phase 47 P01 | 54min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -1088,6 +1089,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 43]: Keep PLAY-03 Active until plan 43-05 lands the main registry evidence and completes the requirement.
 - [Phase 43]: Use the existing listing, asm, and pack inventories for the build-only generated objective listing.
 - [Phase 43]: Complete PLAY-03 after the main mapping, control mirrors, and both preset gates pass.
+- [Phase 47]: VIS-01 closes with bounded authored evidence; the reported title behavior remains unverified.
+- [Phase 47]: Defer Phase 48 until a permitted witness reproduces a relevant geometry failure.
+- [Phase 47]: Defer Phase 49 until a separate permitted transition sequence has independent expected frames.
 
 ### Pending Todos
 
@@ -1230,9 +1234,9 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-05T03:10:36.968Z
-Stopped at: v0.12.0 visual scope frozen; no implementation started
-Resume file: /gsd-autonomous after /clear; begin with Phase 47 and apply the evidence gates before planning Phases 48 and 49
+Last session: 2026-12-05T05:23:29.172Z
+Stopped at: Completed 47-01-PLAN.md
+Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
 with `scanned-through=`, the incremental range limb, six stand-in cases at `selftest 10/10`, and the
@@ -1400,9 +1404,9 @@ condition.
 
 ## Current Position
 
-Phase: 47 (Localize Missing Playfield Geometry) — READY TO EXECUTE
-Plan: —
-Status: Ready to discuss Phase 47
-Last activity: 2026-12-04 — v0.12.0 retargeted to Playfield Visual Fidelity
+Phase: 47 (Localize Missing Playfield Geometry) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-12-04 — Phase 47 execution started
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 33%

@@ -9,7 +9,7 @@ video, raw audio and host presentation independently observable.
 
 ## Milestones
 
-- 🚧 **v0.12.0 Playfield Visual Fidelity** — Phases 47–49 (Phase 47 required, Phases 48 and 49 conditional). [Frozen scope](milestones/v0.12.0-visual-CONTEXT.md) · [Requirements](REQUIREMENTS.md) · [Guardrails](ops/GUARDRAILS-v0.12-visual.md)
+- 🚧 **v0.12.0 Playfield Visual Fidelity** — Phase 47 recorded a bounded no-reproduction result on 2026-12-05; conditional Phases 48 and 49 are deferred under their activation gates. [Frozen scope](milestones/v0.12.0-visual-CONTEXT.md) · [Requirements](REQUIREMENTS.md) · [Guardrails](ops/GUARDRAILS-v0.12-visual.md)
 - ✅ **v0.11.0 Independent Playability Reference** — Closed 2026-12-04. Phase 44 passed verification and recorded a candidate-specific source-level no-go; ORACLE-04 remains deferred. Artifact and close-record PRs are integrated through protected `main`; software release remains blocked by P2. [Roadmap](milestones/v0.11.0-ROADMAP.md) · [Requirements](milestones/v0.11.0-REQUIREMENTS.md) · [Audit](milestones/v0.11.0-MILESTONE-AUDIT.md) · [Close record](milestones/v0.11.0-MILESTONE-CLOSE.md)
 - ✅ **v0.10.0 Visible Objects, Measurable Playability** — Phases 42–43, closed 2026-12-04. [Archive](milestones/v0.10.0-ROADMAP.md) · [Close](milestones/v0.10.0-MILESTONE-CLOSE.md)
 - ✅ **v0.9.0 The Playability Feedback Loop** — Phases 39–41, closed 2026-12-03. [Archive](milestones/v0.9.0-ROADMAP.md) · [Close](milestones/v0.9.0-MILESTONE-CLOSE.md)
@@ -22,13 +22,18 @@ video, raw audio and host presentation independently observable.
 - ✅ **v0.2.0 Registered Evidence, Reachable Runs, Replayable Input** — Phases 9–12, closed 2026-11-25. [Archive](milestones/v0.2.0-ROADMAP.md)
 - ✅ **v0.1.0 Machine Core Foundations** — Phases 1–8, closed 2026-11-24. [Archive](milestones/v0.1.0-ROADMAP.md)
 
-## Near — v0.12.0 phases [REC]
+## Near — v0.12.0 phase close [REC]
 
 | Priority | Phase | Direction | Gate |
 |---:|---|---|---|
-| 1 | Phase 47 — Localize Missing Playfield Geometry | Trace the missing BurgerTime background through guest state, raw video and presentation using permitted evidence. | A bounded authored witness with independent expectations can localize the mechanism. If evidence cannot distinguish it, record the missing input and stop speculative repair. |
-| 2 | Phase 48 — Restore and Verify Playfield Geometry | Repair the isolated defect and exercise the resulting build at the consumer boundary. | Phase 47 reproduces a relevant failure. The same judge detects the geometry failure while progress stays live, and rejects a stalled run. |
-| 3 | Phase 49 — Resolve Transition Flicker | Check start/death transitions separately and repair an unintended defect only if demonstrated. | Geometry repair verified or evidence gap recorded, with a separate deterministic track and independent basis to distinguish intended blanking from a defect. |
+| 1 | Phase 47 — Localize Missing Playfield Geometry | Close the recorded evidence gap and preserve its reopen condition. | The bounded authored baseline and paired scene pass; title-specific behavior remains unverified. |
+
+### Deferred conditional phases
+
+| Phase | Status and direction | Reopen gate |
+|---|---|---|
+| Phase 48 — Restore and Verify Playfield Geometry | Deferred; do not plan a repair without an isolated relevant defect. | A permitted deterministic witness reproduces missing geometry while progress stays live and the same judge rejects the omission and a stalled run. |
+| Phase 49 — Resolve Transition Flicker | Deferred; keep separate from steady-play geometry. | A permitted before/during/after sequence has independent expected display state and frame cadence, and rejects a live extra blank/drop plus a stalled transition. |
 
 ## Mid — subsequent candidates [REC]
 
@@ -60,15 +65,17 @@ Phases 45–46 are retained only as historical identifiers.
 
 ### Phases
 
-- [ ] **Phase 47: Localize Missing Playfield Geometry** - Find the first failing video boundary with permitted evidence, or report the bounded evidence gap.
-- [ ] **Phase 48: Restore and Verify Playfield Geometry** - Conditional on a relevant failing witness from Phase 47. Fix and verify the isolated behavior.
-- [ ] **Phase 49: Resolve Transition Flicker** - Conditional on a recorded geometry outcome and a distinct, reproducible transition with an independent expectation.
+- **Complete — Phase 47: Localize Missing Playfield Geometry.** Recorded the bounded evidence gap and reopening condition; no relevant defect was reproduced.
+- **Deferred — Phase 48: Restore and Verify Playfield Geometry.** Reopen only after a permitted witness reproduces the relevant failure under live progress.
+- **Deferred — Phase 49: Resolve Transition Flicker.** Reopen only after a separate permitted transition sequence has independent expectations.
 
 ### Phase Details
 
 ### Phase 47: Localize Missing Playfield Geometry
 
 **Goal**: Determine where the reported kind of visual loss first arises, with a falsifiable witness or a specific evidence gap.
+
+**Outcome**: Completed 2026-12-05 with a bounded no-reproduction result; authored native and callback geometry passed.
 
 **Depends on**: Nothing
 
@@ -80,9 +87,12 @@ Phases 45–46 are retained only as historical identifiers.
 2. Exercise a bounded authored background scene that distinguishes guest write or timing failure, tile fetch or composition failure, and incorrect video delivery, using the smallest relevant observation set. Establish an independent expected pixel or frame observation and verify guest/frame liveness.
 3. Record the first reproducibly failing boundary, or explicitly report why the attempted routes do not reproduce a relevant defect and what would reopen the work. A synthetic witness and an original-title reproduction have separate dispositions.
 
-**Plans**: TBD
+**Plans**: 1/1 plans executed
+- [x] 47-01-PLAN.md
 
 ### Phase 48: Restore and Verify Playfield Geometry
+
+**Status**: Deferred. Phase 47 did not reproduce a relevant failing witness; the frozen activation gate remains required.
 
 **Goal**: Restore the geometry or delivery lost at the boundary isolated in Phase 47.
 
@@ -99,6 +109,8 @@ Phases 45–46 are retained only as historical identifiers.
 **Plans**: TBD — only after Phase 47 reports a relevant failing witness.
 
 ### Phase 49: Resolve Transition Flicker
+
+**Status**: Deferred. No separate permitted deterministic transition with independent expectations is available.
 
 **Goal**: Establish whether the reported class of flicker represents intended blanking, a defect in native frames, or a presentation defect.
 
@@ -117,6 +129,6 @@ Phases 45–46 are retained only as historical identifiers.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 47. Localize Missing Playfield Geometry | 0/TBD | Not started | - |
-| 48. Restore and Verify Playfield Geometry | 0/TBD | Conditional | - |
-| 49. Resolve Transition Flicker | 0/TBD | Conditional | - |
+| 47. Localize Missing Playfield Geometry | 1/1 | Complete | 2026-12-05 |
+| 48. Restore and Verify Playfield Geometry | 0/TBD | Deferred | - |
+| 49. Resolve Transition Flicker | 0/TBD | Deferred | - |
