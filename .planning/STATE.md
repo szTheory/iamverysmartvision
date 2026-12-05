@@ -4,7 +4,7 @@ milestone: v0.13.0
 milestone_name: BurgerTime Visual Recheck and Localization
 status: Awaiting next milestone
 stopped_at: Phase 50 complete — all phases complete
-last_updated: "2026-12-05T19:08:16Z"
+last_updated: "2026-12-05T19:10:01Z"
 last_activity: 2026-12-05
 last_activity_desc: Milestone v0.13.0 closed on protected main
 state_head: 4181da37e29fc9f0939d1287a01899bce2ae1eb1
