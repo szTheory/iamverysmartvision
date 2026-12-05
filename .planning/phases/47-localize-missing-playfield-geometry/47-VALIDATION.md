@@ -19,15 +19,15 @@ created: "2026-12-04"
 |----------|-------|
 | **Framework** | Existing CTest/CMake suites and project gate scripts |
 | **Config file** | `CMakePresets.json` |
-| **Quick run command** | `ctest --preset dev -R '^(stic|video|runner-process)$'` |
-| **Full suite command** | `sh tools/gate.sh` and `dash tools/gate.sh`, with byte-identical final gate lines |
+| **Quick run command** | `sh "${IVS_PHASE47_TMP:?}/probe.sh" baseline` and `sh "${IVS_PHASE47_TMP:?}/probe.sh" witness` |
+| **Full suite command** | Run `sh tools/gate.sh` and `dash tools/gate.sh` sequentially, with byte-identical final gate lines |
 | **Estimated runtime** | Not measured at planning time; record the first execution result |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run the smallest affected CTest suite; use the quick command above when the task touches the complete witness path.
+- **After every task commit:** Run that task's `probe.sh` mode; the witness task runs both positive and negative controls under one judge.
 - **After every plan wave:** Run the full project gate in both supported shells.
 - **Before `$gsd-verify-work`:** Both full gate runs must pass.
 - **Max feedback latency:** Not measured at planning time; record it during the first targeted run.
@@ -38,9 +38,9 @@ created: "2026-12-04"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 47-01-01 | 01 | 1 | VIS-01 | T-47-01 | Keep scenario execution and frame capture bounded; use project-authored content only. | runner end-to-end | `ctest --preset dev -R '^runner-process$'` | ✅ | ⬜ pending |
-| 47-01-02 | 01 | 1 | VIS-01 | T-47-01 | Same-judge omission and liveness controls must fail for their named reason. | runner negative controls | `ctest --preset dev -R '^runner-process$'` | ✅ | ⬜ pending |
-| 47-01-03 | 01 | 1 | VIS-01 | T-47-01 | Record measured native/callback boundaries without storing owner content or captures. | verification record | `sh tools/gate.sh` and `dash tools/gate.sh` | ✅ | ⬜ pending |
+| 47-01-01 | 01 | 1 | VIS-01 | T-47-01, T-47-02 | Keep scenario execution and frame capture bounded; use project-authored content only. | baseline runner probe | `sh "${IVS_PHASE47_TMP:?}/probe.sh" baseline` | ✅ | ⬜ pending |
+| 47-01-02 | 01 | 1 | VIS-01 | T-47-01, T-47-02 | Same-judge omission and liveness controls must fail for their named reason. | paired runner probe | `sh "${IVS_PHASE47_TMP:?}/probe.sh" witness` | ✅ | ⬜ pending |
+| 47-01-03 | 01 | 1 | VIS-01 | T-47-02 | Record measured native/callback boundaries without storing owner content or captures. | evidence and gate checks | `sh "${IVS_PHASE47_TMP:?}/probe.sh" verify-result`<br>`git diff --check "${IVS_PHASE47_BASE:?}" HEAD`<br>`sh tools/hygiene.sh --tree`<br>`sh tools/gate.sh`<br>`dash tools/gate.sh` | ✅ | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
