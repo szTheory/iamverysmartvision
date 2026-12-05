@@ -32,33 +32,33 @@ No product UI fix is established by this phase. These are evidence follow-ups fo
 
 ### Pillar 1: Copywriting (2/4)
 
-- **N/A for this phase; no copy defect identified.** The phase summary lists only planning/evidence artifacts as created or modified and states that no source or runtime behavior changed ([47-01-SUMMARY.md:22](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-SUMMARY.md:22), [47-01-SUMMARY.md:74](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-SUMMARY.md:74)).
+- **N/A for this phase; no copy defect identified.** The phase summary lists only planning/evidence artifacts as created or modified and states that no source or runtime behavior changed ([47-01-SUMMARY.md:22](47-01-SUMMARY.md#L22), [47-01-SUMMARY.md:74](47-01-SUMMARY.md#L74)).
 - No frontend source files matching the audit extensions were found, and the generic CTA, empty-state, and error-copy scan under `src` had no source tree to inspect. The score reflects unavailable phase evidence, not poor copy.
 
 ### Pillar 2: Visuals (2/4)
 
-- **N/A for this phase; no visual implementation defect identified.** Phase 47's boundary is an authored geometry investigation and explicitly does not alter title-specific behavior ([47-CONTEXT.md:7](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-CONTEXT.md:7)). The summary confirms no source or runtime behavior changed ([47-01-SUMMARY.md:74](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-SUMMARY.md:74)).
+- **N/A for this phase; no visual implementation defect identified.** Phase 47's boundary is an authored geometry investigation and explicitly does not alter title-specific behavior ([47-CONTEXT.md:7](47-CONTEXT.md#L7)). The summary confirms no source or runtime behavior changed ([47-01-SUMMARY.md:74](47-01-SUMMARY.md#L74)).
 - The browser check found `localhost:8080`, but Playwright exited unsuccessfully for desktop 1440×900, mobile 375×812, and tablet 768×1024. No screenshot or GUI presentation was observed, so focal point, hierarchy, and responsive layout are unscored beyond the phase evidence gap.
 
 ### Pillar 3: Color (2/4)
 
 - **N/A for this phase; no color defect identified.** No frontend source files were found, so the audit found 0 `text-primary`/`bg-primary`/`border-primary` usages and 0 hard-coded color matches in UI source. A 60/30/10 distribution cannot be assessed without a changed UI surface.
-- The plan's target pixel and callback predicates concern emulator evidence, not interface palette choices ([47-01-PLAN.md:80](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-PLAN.md:80), [47-01-PLAN.md:97](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-PLAN.md:97)).
+- The plan's target pixel and callback predicates concern emulator evidence, not interface palette choices ([47-01-PLAN.md:80](47-01-PLAN.md#L80), [47-01-PLAN.md:97](47-01-PLAN.md#L97)).
 
 ### Pillar 4: Typography (2/4)
 
 - **N/A for this phase; no typography defect identified.** No UI source files were found; the audit found 0 UI font-size classes and 0 UI font-weight classes. There is no phase typography contract to compare against.
-- The phase's recorded output is a test/evidence subsystem deliverable rather than a user-facing screen ([47-01-SUMMARY.md:4](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-SUMMARY.md:4), [47-01-SUMMARY.md:22](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-SUMMARY.md:22)).
+- The phase's recorded output is a test/evidence subsystem deliverable rather than a user-facing screen ([47-01-SUMMARY.md:4](47-01-SUMMARY.md#L4), [47-01-SUMMARY.md:22](47-01-SUMMARY.md#L22)).
 
 ### Pillar 5: Spacing (2/4)
 
 - **N/A for this phase; no spacing defect identified.** No UI source files were found, so there were 0 UI spacing-class matches and no arbitrary CSS spacing values to compare with a design scale.
-- The plan's scope and files concern authored fixtures and evidence records rather than layout code ([47-01-PLAN.md:7](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-PLAN.md:7), [47-01-PLAN.md:24](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-PLAN.md:24)).
+- The plan's scope and files concern authored fixtures and evidence records rather than layout code ([47-01-PLAN.md:7](47-01-PLAN.md#L7), [47-01-PLAN.md:24](47-01-PLAN.md#L24)).
 
 ### Pillar 6: Experience Design (2/4)
 
-- **N/A for this phase; no interaction defect identified.** Phase 47 added no UI actions, loading/error/empty states, disabled controls, or destructive flows; the summary says runtime behavior did not change ([47-01-SUMMARY.md:74](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-SUMMARY.md:74)).
-- The plan treats host presentation as a separate seam and requires recording it as unobserved when no permitted frontend check can answer it ([47-01-PLAN.md:97](~/projects/iamverysmartvision/.planning/phases/47-localize-missing-playfield-geometry/47-01-PLAN.md:97)). Interaction capture was off in `.planning/config.json`; no interaction state is claimed here.
+- **N/A for this phase; no interaction defect identified.** Phase 47 added no UI actions, loading/error/empty states, disabled controls, or destructive flows; the summary says runtime behavior did not change ([47-01-SUMMARY.md:74](47-01-SUMMARY.md#L74)).
+- The plan treats host presentation as a separate seam and requires recording it as unobserved when no permitted frontend check can answer it ([47-01-PLAN.md:97](47-01-PLAN.md#L97)). Interaction capture was off in `.planning/config.json`; no interaction state is claimed here.
 
 ## Files Audited
 

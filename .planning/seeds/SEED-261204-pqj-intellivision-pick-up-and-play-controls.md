@@ -5,6 +5,10 @@ planted: 2026-12-04
 planted_during: "v0.12.0 MAME Playability Reference, after upstream scope was frozen"
 trigger_when: "When the reported gameplay geometry is visible again and the milestone opening can scope controller usability"
 scope: "Medium: game-aware keyboard, Xbox and PlayStation defaults for an initial popular-title set, with optional on-screen help and user remapping; confirm phase shape during upstream scoping"
+audit_acknowledged:
+  milestone: v0.12.0
+  at: 2026-12-05
+  status: dormant
 ---
 
 # Make Intellivision games pick-up-and-play

@@ -19,26 +19,33 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-Milestone v0.12.0, **Playfield Visual Fidelity**, is scoped for Phase 47.
-The owner directed that missing playfield geometry take priority over
-controller usability. The unstarted MAME feasibility proposal is deferred.
+Milestone v0.12.0, **Playfield Visual Fidelity**, closed on 2026-12-05 with
+known gaps. VIS-01 is complete as an evidence-gap result; no relevant defect
+was reproduced. Conditional VIS-02 and VIS-03 remain incomplete and deferred.
+The original BurgerTime scene and host GUI presentation remain unverified.
 P2 still blocks software publication; D10 and D11 remain owner boundaries.
 
-## Current Milestone: v0.12.0 Playfield Visual Fidelity
+## Last Closed Milestone: v0.12.0 Playfield Visual Fidelity (2026-12-05)
 
 **Goal:** Find where missing background geometry first arises and repair the
 demonstrated mechanism. Use the original BurgerTime report to direct the
 investigation and project-authored evidence to drive the fixes.
 
-**Target features:**
-- Localize the geometry failure or record the specific evidence gap.
-- Fix and verify the demonstrated failure through the relevant consumer.
-- Scope transition flicker as a separate, conditional investigation.
+**Outcome:** Phase 47 passed verification and recorded a bounded no-reproduction
+result at the native and callback seams. No source behavior changed, no
+compatibility claim was added, and no software release was made. VIS-02 remains
+deferred until a permitted witness reproduces missing geometry under live
+progress; VIS-03 remains deferred until a separate transition sequence has
+independent expected frames. See the
+[milestone audit](milestones/v0.12.0-MILESTONE-AUDIT.md),
+[close record](milestones/v0.12.0-MILESTONE-CLOSE.md), and
+[requirements archive](milestones/v0.12.0-REQUIREMENTS.md).
 
-See [the scope amendment](milestones/v0.12.0-visual-CONTEXT.md) and
-[execution guardrails](ops/GUARDRAILS-v0.12-visual.md).
+The scope amendment and visual guardrails remain archived at
+[`v0.12.0-visual-CONTEXT.md`](milestones/v0.12.0-visual-CONTEXT.md) and
+[`GUARDRAILS-v0.12-visual.md`](ops/GUARDRAILS-v0.12-visual.md).
 
-## Last Closed Milestone: v0.11.0 Independent Playability Reference
+## Previous Closed Milestone: v0.11.0 Independent Playability Reference
 
 **Goal:** Establish whether a permitted, pinned, repeatable independent
 emulator route can run the project-authored Beacon Catch objective with
@@ -193,8 +200,10 @@ close-out notes), its claims are provisional (one claim, CL-0002, is
 established) and nothing was measured on hardware: D10 and D11 are not
 performed. REL-01 completes at stage 2 (the records pull request after the merge,
 Phase 8 D-28), which is recorded: the push run on the artifact commit, the
-GitHub reads and the release decision. The Active list below describes v0.12.0; v0.11.0's final requirement
-traceability is archived in `milestones/v0.11.0-REQUIREMENTS.md`.
+GitHub reads and the release decision. The Active and Deferred sections
+describe work not yet completed; v0.12.0 and v0.11.0 final traceability are
+archived in `milestones/v0.12.0-REQUIREMENTS.md` and
+`milestones/v0.11.0-REQUIREMENTS.md`.
 
 - Evidence, profile and rights foundations (FND-01..07, Phase 1): complete on
   documented terms, claims provisional, nothing measured.
@@ -220,6 +229,10 @@ traceability is archived in `milestones/v0.11.0-REQUIREMENTS.md`.
   candidate-specific source-level no-go for the pinned jzIntv interfaces. No
   build or guest run was performed; the evidence and reversal condition are in
   the archived [reference decision](milestones/v0.11.0-phases/44-prove-a-permitted-reference-route/44-REFERENCE.md).
+- Visual evidence localization (VIS-01, Phase 47): complete as a bounded
+  evidence-gap result. Authored native and callback observations passed, but no
+  relevant defect was reproduced; the reported BurgerTime scene and host GUI
+  remain unverified. See the [v0.12.0 close record](milestones/v0.12.0-MILESTONE-CLOSE.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -283,12 +296,16 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-- [ ] **VIS-01** — Localize the missing playfield geometry with bounded evidence.
-- [ ] **VIS-02** — Repair and verify the localized geometry defect, conditional.
-- [ ] **VIS-03** — Resolve distinct transition flicker, conditional.
+No active v0.12.0 requirements remain. New active requirements are set during
+the next milestone's upstream scoping pass.
 
 ### Deferred
 
+- [ ] **VIS-02** — Repair and verify localized geometry only after a permitted
+  deterministic witness reproduces the failure under live progress and the
+  same judge rejects omission and stall controls.
+- [ ] **VIS-03** — Resolve transition flicker only after a separate permitted
+  sequence has independent expected display state and frame behavior.
 - [ ] **ORACLE-05** — MAME feasibility moved to the rolling roadmap. See the
   preserved [reference proposal](milestones/v0.12.0-CONTEXT.md).
 - [ ] **ORACLE-04** — Independent comparison remains deferred under the
@@ -399,6 +416,14 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.12.0 close (2026-12-05):** Phase 47 passed verification with a
+  project-authored native/callback witness and named controls, but no relevant
+  geometry defect was reproduced. VIS-02 and VIS-03 remain deferred under
+  their original activation gates. No source code, compatibility claim, or
+  software release was produced. The two dormant controller and BurgerTime
+  seeds remain inputs for future roadmap retriage; see the
+  [close record](milestones/v0.12.0-MILESTONE-CLOSE.md) and
+  [accepted-debt record](milestones/v0.12.0-ACCEPTED-DEBT.md).
 - **v0.11.0 opening (2026-12-04):** The acknowledged playability seed had
   already produced the Beacon Catch objective and a moving-object/collision
   regression. Phase 44 inspected the pinned jzIntv source and recorded a
@@ -584,12 +609,13 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-101 | **Keep the v0.12 comparison local and exploratory; add no new claim, compatibility label, gate step, CI lane, test ID, fault, golden, package member, tag or software release by default.** Preserve only pin/license provenance and minimal scalar conclusions. (Delegated under owner authorization 2026-11-09.) | A stable rights-clean route demonstrates a distinct recurring failure class with useful measured cost, live controls and a reproducible setup; then propose a separate CI change. |
 | D-102 | **Retarget the unstarted v0.12.0 milestone to Playfield Visual Fidelity.** Park the MAME-only scope, including D-100 and D-101, as a preserved proposal. Use new phase IDs and keep independent comparison debt open. See the [choice synthesis](milestones/v0.12.0-visual-DISCUSSION-LOG.md). | Reopen MAME when a permitted independent route can answer a specific comparison need. |
 | D-103 | **Require a localized failing graphics witness before patching, and track flicker separately.** Apply the [visual guardrails](ops/GUARDRAILS-v0.12-visual.md) to authored repair evidence and consumer verification. | A no-reproduction disposition stays open until a permitted observation distinguishes the affected boundary. A title-specific success requires exact-title evidence under its own authority. |
+| D-104 | **Close v0.12.0 with known gaps after Phase 47 verifies the bounded evidence outcome.** Keep VIS-02 and VIS-03 incomplete; archive their activation gates without claiming a repair or transition result. This is a lifecycle closeout, not a product fix or software release. Delegated under owner authorization 2026-11-09. | Reopen geometry work only on its permitted live-progress witness, and transition work only on its separate independently judged sequence. Release remains blocked until P2, rights/package readiness, and applicable D10/D11 gates clear. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
 passed, while the same judge rejected the collision-to-score stand-in with
 input and visible movement still live. Phase 43 is retained. See
-[`43-ENTRY-PROBE.md`](phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md).
+[`43-ENTRY-PROBE.md`](milestones/v0.10.0-phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md).
 
 D4, D6 and D12 were decided by the fan-out protocol on 2026-11-11; D7 on 2026-11-12 (Phase 5), D8 on 2026-11-12 (Phase 6) (Delegated decision, owner authorization 2026-11-09).
 
@@ -698,4 +724,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-04 after retargeting v0.12.0 to Playfield Visual Fidelity.*
+*Last updated: 2026-12-05 after closing v0.12.0 with known gaps.*

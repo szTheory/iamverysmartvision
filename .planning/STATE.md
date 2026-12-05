@@ -1,32 +1,31 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.12.0
-milestone_name: Playfield Visual Fidelity
-current_phase: 47
-current_phase_name: Localize Missing Playfield Geometry
-status: Deferred — Phase 48 activation gate not met
-stopped_at: Phase 48 deferred — activation gate not met
-last_updated: "2026-12-05T06:18:25.558Z"
+status: Awaiting next milestone
+stopped_at: Milestone v0.12.0 closeout recorded; protected-main integration pending
+last_updated: "2026-12-05T06:51:25.054Z"
 last_activity: 2026-12-05
-last_activity_desc: Phase 48 deferred; activation gate not met
-state_head: 1742dc1c27609c906f5a7881a3096e945072fb31
+last_activity_desc: Milestone v0.12.0 completed and archived
+state_head: 50a2e758935590e12a58186776bd610d62e9dc25
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 33
+milestone_name: Playfield Visual Fidelity
+current_phase: 47
+current_phase_name: Localize Missing Playfield Geometry
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-04)
+See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 47 — Localize Missing Playfield Geometry
-**Last closed milestone scope:** `.planning/milestones/v0.11.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.11.md`. See `.planning/milestones/v0.11.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.11.0-MILESTONE-CLOSE.md`.
+**Current focus:** Milestone v0.12.0 is closed with known gaps; the next milestone has not been scoped.
+**Last closed milestone scope:** `.planning/milestones/v0.12.0-visual-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.12-visual.md`. See `.planning/milestones/v0.12.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
 **Claim ledger:** `claims=29 provisional=28`; no v0.12.0 claim is planned.
 
@@ -1235,8 +1234,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-05T05:23:29.172Z
-Stopped at: Phase 48 deferred — activation gate not met
+Last session: 2026-12-05T06:51:25.025Z
+Stopped at: Milestone v0.12.0 closeout recorded; protected-main integration pending
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1324,7 +1323,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Finish the protected-main closeout, then start the next milestone with `$gsd-new-milestone`.
+- Start the next milestone with $gsd-new-milestone
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1402,12 +1401,12 @@ condition.
 |----------|------|--------|-------------|-----------|
 | Evidence | ORACLE-04 and ORACLE-05 — independent reference | Displaced unstarted MAME proposal. Reopen only under the documented comparison conditions. | v0.12.0 visual scope amendment | Future milestone choice |
 | Product | Natural controller defaults | Owner confirmed D-pad Up and Down. Player selection remains unresolved. Reopen when representative gameplay geometry is visible. | 2026-12-04 owner report | Controller defaults seed |
+| seeds | SEED-261204-pqj — Make Intellivision games pick-up-and-play | dormant; reopen when representative gameplay geometry is visible and controller usability can be scoped | 2026-12-05 | v0.12.0 |
+| seeds | SEED-261204-q8m — Investigate BurgerTime scene rendering and flicker | dormant; reopen on a permitted deterministic geometry witness or a distinct transition sequence with independent expected frames | 2026-12-05 | v0.12.0 |
 
 ## Current Position
 
-Phase: 47 — Localize Missing Playfield Geometry
-Plan: 1 of 1
-Status: Deferred — Phase 48 activation gate not met
-Last activity: 2026-12-05 — Phase 48 deferred; activation gate not met
-
-Progress: [███░░░░░░░] 33%
+Phase: Milestone v0.12.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-05 — Milestone v0.12.0 completed and archived

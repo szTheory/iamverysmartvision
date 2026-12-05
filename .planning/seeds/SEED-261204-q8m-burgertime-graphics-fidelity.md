@@ -5,6 +5,10 @@ planted: 2026-12-04
 planted_during: "v0.12.0 MAME Playability Reference, after upstream scope was frozen"
 trigger_when: "Immediate roadmap retriage requested by the owner on 2026-12-04"
 scope: "Medium: reproduce and diagnose reported BurgerTime missing scene geometry and flicker, then add rights-safe frame-level regression evidence for the confirmed cause"
+audit_acknowledged:
+  milestone: v0.12.0
+  at: 2026-12-05
+  status: dormant
 ---
 
 # Investigate BurgerTime scene rendering and flicker
