@@ -38,7 +38,10 @@ created: "2026-12-05"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| To be filled from the finalized plan | — | — | DIAG-01 | T-54-01 / — | Parsed ledger text is data; output paths stay inside the phase directory. | artifact consistency | `jq -e` exact ID-set comparison above | ❌ W0 | ⬜ pending |
+| 54-01-01 | 54-01 | 1 | DIAG-01 | T-54-01 | Source evidence is read at a pinned commit; row content is treated as data. | artifact trace | `54-01-PLAN.md` Task 1 `<verify><automated>` (C87 `jq -e` trace) | ⬜ pending | ⬜ pending |
+| 54-01-02 | 54-01 | 1 | DIAG-01 | T-54-01 | Exact census, unique IDs, tracked paths and anchored joins are checked against the pin. | artifact consistency | `54-01-PLAN.md` Task 2 `<verify><automated>` (`CHECK_COVERAGE`) | ⬜ pending | ⬜ pending |
+| 54-02-01 | 54-02 | 2 | DIAG-01 | T-54-02 | Outcome is phase-local, exclusive, pinned and records no runtime evidence. | artifact consistency | `54-02-PLAN.md` Task 1 `<verify><automated>` (`CHECK_OUTCOME`) | ⬜ pending | ⬜ pending |
+| 54-02-02 | 54-02 | 2 | DIAG-01 | T-54-02 | Traceability and phase routing agree with the selected outcome; audited source paths remain pinned. | artifact consistency | `54-02-PLAN.md` Task 2 `<verify><automated>` (`CHECK_ROUTE`) | ⬜ pending | ⬜ pending |
 
 ---
 
@@ -61,6 +64,7 @@ No owner-only verification is required. Phase verification includes agent review
 - [ ] No Wave 0 installation or missing dependency remains.
 - [ ] No watch-mode flags.
 - [ ] Structural feedback latency is under 1 second.
+- [ ] Per-task source-review disposition is recorded in the plan summaries.
 - [ ] `nyquist_compliant: true` set in frontmatter after validation.
 
 **Approval:** pending

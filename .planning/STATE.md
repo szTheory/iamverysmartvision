@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.15.0
 milestone_name: Project-Owned Diagnostic Coverage
-status: Scoped; Phase 54 ready for discussion/planning; Phase 55 conditional
-stopped_at: Upstream scope frozen; no phase plan or implementation started
-last_updated: "2026-12-06T04:16:49Z"
-last_activity: 2026-12-05
-last_activity_desc: v0.15.0 diagnostic-coverage milestone scoped
-state_head: acc3d222998af0b176d2f2e25b80f9bb96e7ecda
+current_phase: 54
+current_phase_name: Audit diagnostic coverage and independent oracles
+status: Phase 54 ready to execute; Phase 55 conditional
+stopped_at: Phase 54 planning complete; execution next
+last_updated: "2026-12-06T05:40:47.852Z"
+last_activity: 2026-12-06
+last_activity_desc: Phase 54 plans created and verified
+state_head: fda03d99984d5f99aa276668ee3bd3304bae0ae4
 progress:
   total_phases: 2
   completed_phases: 0
-  total_plans: 0
+  total_plans: 2
   completed_plans: 0
-  percent: 0
-current_phase: 54
 ---
 
 # Project State
@@ -24,7 +24,7 @@ current_phase: 54
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.15.0 is scoped around a project-owned diagnostic-coverage audit. Phase 54 must find one genuinely uncovered, independently source-answerable behavior with a live falsifier or record a bounded no-go; Phase 55 is conditional. No phase plan or implementation has started. See [context](milestones/v0.15.0-CONTEXT.md), [requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md), and [bounded coverage review](research/v0.15.0-coverage-to-oracle-audit.md).
+**Current focus:** v0.15.0 is scoped around a project-owned diagnostic-coverage audit. Phase 54 has two checked plans and is ready to execute. It must find one genuinely uncovered, independently source-answerable behavior with a live falsifier or record a bounded no-go; Phase 55 remains conditional. No implementation has started. See [context](milestones/v0.15.0-CONTEXT.md), [requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md), and [bounded coverage review](research/v0.15.0-coverage-to-oracle-audit.md).
 **Current archived milestone scope:** `.planning/milestones/v0.14.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.14.md`. See `.planning/milestones/v0.14.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.14.0-ACCEPTED-DEBT.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.15.0 selects no software-version change or release.
 **Claim ledger:** `claims=29 provisional=28`; no v0.15.0 claim is planned.
@@ -1414,7 +1414,7 @@ condition.
 ## Current Position
 
 
-Phase: 54 — Audit diagnostic coverage and independent oracles
-Plan: —
-Status: Ready for discussion/planning; no plan created
-Last activity: 2026-12-05 — v0.15.0 upstream scope frozen
+Phase: 54 (Audit diagnostic coverage and independent oracles) — READY TO EXECUTE
+Plans: 2, across 2 waves
+Status: Planning complete; execution not started
+Last activity: 2026-12-06 — Phase 54 plans created and verified
