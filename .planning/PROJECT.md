@@ -19,15 +19,18 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.14.0, **MAME Playability Reference**, is closed on `main`. Phase 53 verified
-a bounded no-go before checkout or build because the exact executable and
-dependency closure, including installed SDL path terms, was unresolved.
-Phase 54 was dropped before planning; ORACLE-04 remains deferred under its
-recorded reopening condition. No candidate source, build, conversion, runtime,
-claim, or hardware qualification was produced. Software publication remains
-withheld while P2, D10/D11 authority, rights, and package-readiness gates are
-unresolved. No next milestone is selected; the standing milestone ritual
-owns that choice before any new phase is planned.
+v0.15.0, **Project-Owned Diagnostic Coverage**, is selected and scoped. Phase
+54 audits existing coverage against open discrepancies and
+independent sources; Phase 55 is conditional on finding a genuinely uncovered,
+source-answerable behavior with a live falsifier. No phase has been planned or
+executed and no new test has been added. The scope uses existing project-owned
+fixtures and IVSC/IVSS; commercial titles, third-party ROMs, external emulator
+builds, hardware qualification, release, and CI expansion remain gated or out
+of scope. The v0.14 MAME route remains a candidate-specific no-go and
+ORACLE-04 stays deferred. Software publication remains withheld while P2,
+D10/D11 authority, rights, and package-readiness gates are unresolved.
+See the [v0.15.0 context](milestones/v0.15.0-CONTEXT.md),
+[requirements](REQUIREMENTS.md), and [rolling roadmap](ROADMAP.md).
 
 ## Last Closed Milestone: v0.14.0 MAME Playability Reference (2026-12-05)
 
@@ -662,6 +665,7 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-104 | **Close v0.12.0 with known gaps after Phase 47 verifies the bounded evidence outcome.** Keep VIS-02 and VIS-03 incomplete; archive their activation gates without claiming a repair or transition result. This is a lifecycle closeout, not a product fix or software release. Delegated under owner authorization 2026-11-09. | Reopen geometry work only on its permitted live-progress witness, and transition work only on its separate independently judged sequence. Release remains blocked until P2, rights/package readiness, and applicable D10/D11 gates clear. |
 | D-105 | **Select v0.13.0 “BurgerTime Visual Recheck and Localization,” with Phase 50 as its only active phase.** Phase 50 decides whether a permitted independent title witness can be frozen or records a bounded no-go and exact reopening condition. Keep VIS-02 repair and VIS-03 transition work conditional. The owner's requested local RetroArch install/retry remains separate informal feedback; do not attach it to H16-2 or H31-1. Auto-selected under the standing milestone ritual and owner delegation (2026-12-05). **Outcome:** Phase 50 recorded and verified the bounded no-go; VIS-02/VIS-03 remain gated, with no title runtime or owner media used. | A new permitted deterministic witness with independent expected geometry and live falsifiers available before planning changes the phase gate; a demonstrated localized defect can open VIS-02 only after Phase 50. |
 | D-106 | **Select v0.14.0 “MAME Playability Reference.”** Phase 53 is the required feasibility decision for official MAME 0.289 using only the project-authored Beacon Catch fixture and schedule; Phase 54 is conditional on a verified Phase 53 go. Review exact source, notice and dependency terms before checkout/build. Keep all candidate material task-local. Do not use third-party or owner media, a fallback emulator, core changes, claims, persistent CI, package changes, tags or releases. This auto-selection follows the split four-lens fan-out: the title-specific visual priority remains on the roadmap behind its permission and independent-witness gates; the authored comparison route is selected to avoid another records-only pass and to advance the playability seed. No public BurgerTime reuse grant was found and no external permission request was sent. Delegated under owner authorization and the standing milestone ritual (2026-12-05). | A source/license/dependency, firmware, media, mapping, guest-input, observation, repeatability or control blocker produces a candidate-specific no-go and reversal condition; it does not authorize another emulator. A separately permitted BurgerTime witness may retarget later title work. A different candidate or implementation phase requires a recorded scope amendment. |
+| D-107 | **Select v0.15.0 “Project-Owned Diagnostic Coverage.”** First map existing diagnostic coverage to compatibility discrepancies and claims. Add a minimal project-authored case only if an uncovered behavior has an independent permitted expectation and a live same-judge falsifier; otherwise record a bounded no-go and the exact source or hardware evidence that would reopen it. Use the current fixture/IVSC/IVSS path. The four-lens fan-out and separate five-point scoping pass found no cleared third-party fixture or external emulator route that should be a prerequisite. Keep owner smoke optional and supplemental. No title or owner media, new dependency, compatibility claim, persistent CI lane, release, tag, or hardware qualification is selected. Auto-selected under the owner-authorized milestone ritual (2026-12-05). | A qualifying case requires a reviewable coverage gap, an independently derived expected result, a bounded observation and a must-fail live control. If absent, do not encode an implementation's current behavior as an oracle. Reopen external/title routes only after their specific rights, format, schedule, observation, and control gates clear; preserve D10/D11 and P2. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -776,4 +780,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-05 after closing v0.14.0.*
+*Last updated: 2026-12-05 at the v0.15.0 milestone opening.*

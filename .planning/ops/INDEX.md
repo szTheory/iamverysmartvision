@@ -14,6 +14,7 @@ this index first.**
 | `.planning/ops/MILESTONE-RITUAL.md` | The six-step ritual every new milestone runs: refresh rolling roadmap → inspect → fan out → upstream scoping pass → freeze and run → one command; plus the mandatory clean-state close |
 | [Playfield visual guardrails](GUARDRAILS-v0.12-visual.md) | Archived v0.12.0 evidence, rights, consumer checks, and conditional-repair gates. |
 | [v0.14.0 execution guardrails](GUARDRAILS-v0.14.md) | Active MAME 0.289 source/rights preflight, authored Beacon Catch boundary, Phase 53/54 activation, guest-evidence controls, cleanup, and preserved P2/D10/D11/VIS/controller gates. |
+| [v0.15.0 execution guardrails](GUARDRAILS-v0.15.md) | Project-owned diagnostic coverage audit, Phase 54/conditional 55 activation, source-derived oracle and live-falsifier requirements, IVSC/IVSS boundary, optional owner smoke, rights and cleanup. |
 | [v0.13.0 execution guardrails](GUARDRAILS-v0.13.md) | Archived visual-witness gate, phase activation, owner-feedback boundary, rights and closeout rules. |
 | `.planning/ops/GUARDRAILS-v0.12.md` | Preserved guardrails for the displaced MAME proposal. |
 | `.planning/ops/GUARDRAILS-v0.11.md` | Superseded by v0.12.0; carries prior evidence, rights, fixture, live-falsifier and D-86 rules by citation, with its candidate decision retained as history. |
@@ -52,6 +53,9 @@ this index first.**
 | [BurgerTime graphics fidelity](../seeds/SEED-261204-q8m-burgertime-graphics-fidelity.md) | Owner report and local frontend observation of missing ladders/platforms, separate report of transition flicker, and owner priority for visual repairs. |
 | [Controller defaults](../seeds/SEED-261204-pqj-intellivision-pick-up-and-play-controls.md) | Owner-confirmed vertical D-pad movement, unresolved player selection, and the verified remap format. Reopen game profiles once gameplay visuals are materially better. |
 | `.planning/milestones/<version>-*/` | Archived phases, requirements, roadmap, context and close record for a closed milestone |
+| [v0.15.0 milestone context](../milestones/v0.15.0-CONTEXT.md) and [choice log](../milestones/v0.15.0-DISCUSSION-LOG.md) | Current selected scope, exact blockers, opening evidence, phase sequence, and auto-selected recommendation. |
+| `.planning/research/v0.15.0-choice-*.md` and `v0.15.0-scoping-*.md` | Four choice lenses and five distinct upstream scoping decisions for the active milestone. |
+| `.planning/research/v0.15.0-coverage-to-oracle-audit.md` | Bounded audit of candidate test gaps, existing fixture coverage, and why Phase 54 must perform the systematic pass. |
 | [Playfield Visual Fidelity scope](../milestones/v0.12.0-visual-CONTEXT.md) | Closed v0.12.0 upstream scope, with the [choice synthesis](../milestones/v0.12.0-visual-DISCUSSION-LOG.md). |
 | [Displaced MAME proposal](../milestones/v0.12.0-CONTEXT.md) | Historical v0.12.0 proposal, source/license boundaries and deferred reversal rules. Its discussion and five scoping records retain their original paths. |
 | `.planning/milestones/v0.11.0-CONTEXT.md` | Archived v0.11.0 upstream choice, opening counts, phase shape, delegated decisions, rights boundaries, and no-go/reversal rules. |
