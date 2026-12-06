@@ -59,4 +59,5 @@ ORACLE-02 close_record_only_candidate_specific_no_go_report_and_reversal
 # ORACLE-03 is the same kind of feasibility decision: its source-level no-go
 # evidence lives in the phase record, not in a recurring gate mechanism.
 ORACLE-03 close_record_only_candidate_specific_no_go_report_and_reversal
+DIAG-01 close_record_only_pinned_audit_report_and_phase_verification
 EV-12 milestone_close_record_only
