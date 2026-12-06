@@ -7,7 +7,7 @@
 
 ## Active requirement
 
-- [ ] **DIAG-01 — Establish a defensible diagnostic target or bounded no-go.**
+- [x] **DIAG-01 — Establish a defensible diagnostic target or bounded no-go.**
   Audit open compatibility discrepancies and claims against project-owned
   fixtures, scenarios, goldens, and expected test inventories. Select a
   behavior only if it is genuinely uncovered, its expected result can be
@@ -20,7 +20,7 @@
   The pinned census and bounded no-go are recorded in
   [Phase 54 evidence](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json)
   and [the selected outcome](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md);
-  completion remains pending normal Phase 54 verification.
+  Phase 54 verification passed on 2026-12-06.
 
 ## Dropped before planning
 
@@ -49,5 +49,5 @@ and [.planning/milestones/v0.15.0-ACCEPTED-DEBT.md](milestones/v0.15.0-ACCEPTED-
 
 | Requirement | Phase | Activation | Exit evidence | Status |
 |---|---|---|---|---|
-| DIAG-01 | 54 — Audit diagnostic coverage and independent oracles | Required | [Coverage map](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json) and [bounded no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md) | Pending normal Phase 54 verification |
+| DIAG-01 | 54 — Audit diagnostic coverage and independent oracles | Required | [Coverage map](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json) and [bounded no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md) | Complete |
 | DIAG-02 | 55 — Add one project-owned diagnostic case | Dropped before planning after Phase 54 no-go | No-go and exact reopening condition in [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md) | Dropped before planning |

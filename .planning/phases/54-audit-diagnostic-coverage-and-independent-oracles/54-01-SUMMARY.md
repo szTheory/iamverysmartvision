@@ -53,7 +53,7 @@ status: complete
 
 ## Verification
 
-- The Task 1 C87 `jq` check passed, as did `bash -n tests/runner-process-tap.sh` and `node --check` on the plan's embedded structural verifier.
+- The Task 1 C87 `jq` check passed, as did the shell syntax check for `tests/runner-process-tap.sh` and Node's syntax check for the plan's embedded structural verifier.
 - The structural gate passed with dropped-row, duplicate-row and dangling-ID in-memory stand-ins. The plan's original dangling stand-in changes a C87 test ID but leaves an oracle reference to the old ID, so the verifier first reports `unknown oracle test ID` while its regex expects `unknown test ID`. For the dangling falsifier only, the in-memory oracle reference was updated with the changed test ID; the checker then rejected the intended unregistered test ID. The plan and coverage map were not changed for this adjustment.
 - The source audit checked all 139 rows, 2,051 test links, 672 unique registered IDs, 437 profile dependency joins, one-based pinned source/judge anchors and duplicate IDs; it reported no issues.
 - No project tests, builds, emulator runs, generated guest images or network operations were run, per the plan boundary. No UI/DOM checks apply.
