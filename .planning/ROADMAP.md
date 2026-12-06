@@ -9,7 +9,7 @@ raw audio and host presentation independently observable.
 
 ## Milestones
 
-- 🚧 **v0.15.0 Project-Owned Diagnostic Coverage** — Upstream scope frozen; Phase 54 is the next phase and Phase 55 is conditional on a qualifying gap. [Context](milestones/v0.15.0-CONTEXT.md) · [Discussion](milestones/v0.15.0-DISCUSSION-LOG.md) · [Requirements](REQUIREMENTS.md) · [Guardrails](ops/GUARDRAILS-v0.15.md)
+- 🚧 **v0.15.0 Project-Owned Diagnostic Coverage** — Phase 54 has a bounded no-go and awaits normal verification; Phase 55 / DIAG-02 was dropped before planning. [Outcome](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md) · [Accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md) · [Context](milestones/v0.15.0-CONTEXT.md) · [Requirements](REQUIREMENTS.md)
 - ✅ **v0.14.0 MAME Playability Reference** — Closed 2026-12-05 after artifact PR #80 and close-record PR #81 were merged. Phase 53 recorded a verified bounded no-go before checkout/build; Phase 54 was dropped before planning and ORACLE-04 remains deferred. [Archive](milestones/v0.14.0-ROADMAP.md) · [Requirements](milestones/v0.14.0-REQUIREMENTS.md) · [Audit](milestones/v0.14.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md) · [Close record](milestones/v0.14.0-MILESTONE-CLOSE.md)
 - ✅ **v0.13.0 BurgerTime Visual Recheck and Localization** — Closed 2026-12-05 with a bounded, reviewed-records no-go for VIS-04. [Archive](milestones/v0.13.0-ROADMAP.md) · [Audit](milestones/v0.13.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.13.0-MILESTONE-CLOSE.md) · [Accepted debt](milestones/v0.13.0-ACCEPTED-DEBT.md)
 - ✅ **v0.12.0 Playfield Visual Fidelity** — Closed with known gaps on 2026-12-05; Phase 47 verified and VIS-02/VIS-03 remain conditional. [Archive](milestones/v0.12.0-ROADMAP.md) · [Audit](milestones/v0.12.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.12.0-MILESTONE-CLOSE.md)
@@ -27,15 +27,15 @@ raw audio and host presentation independently observable.
 
 ## Near — v0.15.0 Project-Owned Diagnostic Coverage [REC]
 
-**Status:** Upstream scope remains frozen. Plan 54-01 is complete, and Plan
-54-02 remains. Phase 55 is conditional and must be dropped before planning if
-Phase 54 finds no qualifying behavior. No implementation has started.
+**Status:** Plans 54-01 and 54-02 are complete. Phase 54 awaits normal
+verification. The bounded no-go dropped Phase 55 / DIAG-02 before planning;
+no implementation has started.
 
-**Direction:** Map discrepancies and claims to current project-owned fixture
-and test coverage. Add a minimal diagnostic only when the behavior is
-uncovered, independently source-answerable, and rejectable by a live
-same-judge control. The bounded audit found no qualifying case yet; it is not
-an exhaustive review. [Coverage audit](research/v0.15.0-coverage-to-oracle-audit.md)
+**Direction:** The pinned census maps discrepancies and claims to the current
+project-owned fixture and test coverage. No candidate met the independent
+source and live-control gates. Phase 55 is dropped before planning; see the
+[coverage map](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json)
+and [bounded no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md).
 
 **Opening inventory:** 29 claims (28 provisional, 1 established). The 187
 hosted CI rows recompute to last-five medians of build 42s, test 153s, gate
@@ -45,7 +45,6 @@ test run; the latest close records 38 gate steps and 420 controls.
 ### Phase Checklist
 
 - [ ] **Phase 54: Audit diagnostic coverage and independent oracles** — Produce a reviewable gap map and freeze one case contract, or record a bounded no-go with exact reopening evidence. (DIAG-01)
-- [ ] **Phase 55: Add one project-owned diagnostic case** — Conditional on a qualifying Phase 54 result; build a minimal, bounded IVSC/IVSS case with an independent oracle, live progress, and a must-fail control. (DIAG-02)
 
 ### Phase Details
 
@@ -57,24 +56,18 @@ test run; the latest close records 38 gate steps and 420 controls.
   1. A reviewable map connects relevant open discrepancies and claims to existing fixtures, scenarios, goldens, and expected test IDs, and distinguishes repeatability from independent evidence.
   2. Any proposed gap names its exact profile assumptions, permitted source, expected observation, minimal reproduction, bound, liveness condition, and same-judge must-fail control before a phase plan for implementation is written.
   3. If no gap meets those conditions, the owner can see the missing source/oracle and exact reversal evidence in a bounded no-go; Phase 55 is dropped before planning.
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed; normal Phase 54 verification pending
 - [x] 54-01-PLAN.md
-- [ ] 54-02-PLAN.md
+- [x] 54-02-PLAN.md
 
-### Phase 55: Add one project-owned diagnostic case
-**Goal**: A selected, source-answerable behavior has a reproducible diagnostic result in the current project runner.
-**Depends on**: Phase 54
-**Requirements**: DIAG-02
-**Success Criteria** (what must be TRUE):
-  1. The selected fixture builds reproducibly from project-owned source and a manifest records its recipe, profile assumptions, provenance, and allowed uses.
-  2. A bounded IVSS run reports the named guest/output observation and proves guest progress separately from input, raw video, raw audio, and host presentation as applicable.
-  3. The same judge accepts the positive case and rejects a live stand-in that removes the target behavior while unrelated progress remains live; any recurring gate inclusion has measured useful cost.
-**Plans**: TBD
+**Historical Phase 55 disposition:** The proposed diagnostic implementation phase
+and DIAG-02 were dropped before planning after Phase 54's bounded no-go. It has
+no active phase checklist item, details or progress row. Reopening evidence is
+recorded in [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md).
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 54. Audit diagnostic coverage and independent oracles | 1/2 | In progress | — |
-| 55. Add one project-owned diagnostic case | 0/TBD | Conditional on Phase 54 go | — |
+| 54. Audit diagnostic coverage and independent oracles | 2/2 | Awaiting Phase 54 verification | — |
 
 ## Mid — next conditional product work [REC]
 
