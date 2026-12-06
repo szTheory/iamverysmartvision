@@ -193,7 +193,7 @@ Resolve the exact executable and dependency closure before any checkout or build
 | v0.2.0 | 4 (3 delivered, 1 dropped) | 20 | 38 | 395 | 238 | 4,990 | `r` retired as a decision input; `cpu_s` 361 median at the close, `build_s` 34 |
 | v0.9.0 | 3 | 4 | 38 | 420 | 238 | 5,178 | D-86: no budget; five reviewed hosted runs were all below 300 seconds |
 | v0.13.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | Last-five hosted medians: 212s gate, 221s total; all five totals below 300s |
-| v0.14.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | No code or gate delta; local Ubuntu gate passed in 744s under amd64 emulation |
+| v0.14.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | No code or gate delta; exact-tree Ubuntu gate passed in 782s under amd64 emulation |
 
 ### Recurring Failure Classes
 

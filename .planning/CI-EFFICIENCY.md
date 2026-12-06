@@ -5,9 +5,11 @@ Append-only record required by AUTONOMY.md section 4. One row per observed run o
 createdAt,startedAt,updatedAt,conclusion,jobs`; GitHub timestamps have 1 s resolution, so
 every figure carries a rounding error of up to 1 s.
 
-Definitions: queue = job `startedAt` minus run `createdAt`; setup = `actions/checkout` step
-plus the `cmake --version` step; gate = the `sh tools/gate.sh` step; total = run `updatedAt`
-minus `createdAt`.
+Definitions: queue = job `startedAt` minus run `createdAt`; setup = the
+`actions/checkout` step duration recorded in `.planning/ci-runs.tsv` by
+`tools/ci-record.sh` (the `cmake --version` probe is a separate workflow step
+and is not included in `setup_s`); gate = the `sh tools/gate.sh` step; total =
+run `updatedAt` minus `createdAt`.
 
 | Date | Run id | Commit | Conclusion | Queue s | Setup s | Gate s | Total s |
 |------|--------|--------|------------|---------|---------|--------|---------|
@@ -2709,9 +2711,22 @@ Both totals are below the 300-second review trigger. The `-- FAIL` lines in the 
 
 The last-five window is `47497983628`, `47498393344`, `47550500276`, `47553786855`, and `47554260965`; recomputed medians are `queue_s=3`, `setup_s=2`, `build_s=41`, `test_s=163`, `gate_s=212`, `total_s=221`, and `cpu_s=557`. The final close-record PR's own gate and main push follow the established self-recording convention at the next records boundary.
 
+### 2026-12-06 — v0.14.0 artifact PR #80 and exact main push
+
+- PR #80 gate [run 47585858232](https://github.com/szTheory/iamverysmartvision/actions/runs/47585858232) completed in 180 seconds. The gate measured 163 seconds; c-build took 37s, c-faults and c-tests 67s each, and controls 32s.
+- PR #80's exact main push [run 47586368340](https://github.com/szTheory/iamverysmartvision/actions/runs/47586368340) completed in 222 seconds on `0d0616e8`. The gate measured 213 seconds; c-build took 49s, c-faults and c-tests 94s each, and controls 33s.
+
+Both runs passed 38 gate steps and 420 controls. Their totals are below the 300-second review trigger. They retain the existing c-faults/c-tests overlap and show no distinct recurring failure or evidence-preserving scheduling change. No scheduling or coverage change is indicated. The last-five window is `47554260965`, `47558165609`, `47558599169`, `47585858232`, and `47586368340`; recomputed medians are `queue_s=2`, `setup_s=3`, `build_s=41`, `test_s=162`, `gate_s=210`, `total_s=221`, and `cpu_s=553`.
+
 ### 2026-12-05 — v0.13.0 close-record PR #79 and exact main push
 
 - PR #79 gate [run 47558165609](https://github.com/szTheory/iamverysmartvision/actions/runs/47558165609) completed in 221 seconds. The gate measured 210 seconds; c-faults and c-tests each took 93s, c-build 48s, and controls 34s.
 - PR #79's exact main push [run 47558599169](https://github.com/szTheory/iamverysmartvision/actions/runs/47558599169) completed in 179 seconds on `7474f79a`. The gate measured 170 seconds; c-faults and c-tests each took 64s, c-build 38s, and controls 36s.
 
 Both runs passed 38 gate steps and 420 controls. Their totals are below the 300-second review trigger. They retain the existing c-faults/c-tests overlap and do not show a distinct recurring failure or useful evidence-preserving scheduling change. The last-five window is `47550500276`, `47553786855`, `47554260965`, `47558165609`, and `47558599169`; recomputed medians are `queue_s=3`, `setup_s=2`, `build_s=41`, `test_s=153`, `gate_s=194`, `total_s=205`, and `cpu_s=553`. No scheduling or coverage change is indicated.
+
+### 2026-12-06 — v0.14.0 close-record PR #81
+
+- PR #81's initial draft gate [run 47592078990](https://github.com/szTheory/iamverysmartvision/actions/runs/47592078990) completed in 205 seconds. The gate measured 195 seconds; c-build took 42s, c-faults and c-tests 81s each, and controls 37s.
+
+The run passed 38 gate steps and 420 controls. Its total is below the 300-second review trigger and retains the existing c-faults/c-tests overlap. No distinct recurring failure or evidence-preserving scheduling change is indicated. The last-five window is `47558165609`, `47558599169`, `47585858232`, `47586368340`, and `47592078990`; recomputed medians are `queue_s=3`, `setup_s=3`, `build_s=42`, `test_s=153`, `gate_s=195`, `total_s=205`, and `cpu_s=568`. The updated close-record PR's own final head-gate and exact main-push rows follow the established next-records-boundary convention.
