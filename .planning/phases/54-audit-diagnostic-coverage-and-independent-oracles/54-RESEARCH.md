@@ -198,12 +198,13 @@ For scenario evidence, follow the exact scenario ID from `data/expected/runner-s
 
 No research claims are tagged `[ASSUMED]`; recommendations are labeled as recommendations and the ASVS mapping is cited separately.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Does the complete census reveal any qualifying candidate?**
-   - What we know: The earlier review examined only selected candidates and found no qualifying behavior there. [VERIFIED: .planning/research/v0.15.0-coverage-to-oracle-audit.md:14-22, 32-36]
-   - What's unclear: The row-by-row census required by DIAG-01 has not been performed in this research task.
-   - Recommendation: Resolve during Phase 54; if no row meets every independent-source, profile/schedule, bound, liveness, and same-judge control gate, record the missing evidence and drop Phase 55 before planning. [VERIFIED: .planning/REQUIREMENTS.md:10-19, 31; .planning/ops/GUARDRAILS-v0.15.md:9-13, 33-44]
+No planning questions remain. Whether any candidate qualifies is the execution outcome required by DIAG-01.
+
+## Phase 54 Execution Outcome
+
+The earlier review examined selected candidates and found no qualifying behavior among them. Phase 54 will complete the row-by-row census and screen plausible candidates against the independent-source, exact profile and schedule, bound, liveness, and same-judge control gates. Record a frozen case contract for a qualifying target and retain Phase 54 verification as the Phase 55 activation gate. If none qualifies, record the missing evidence and exact reopening condition in a bounded no-go and drop Phase 55 before planning. [VERIFIED: .planning/research/v0.15.0-coverage-to-oracle-audit.md:14-22, 32-36; .planning/REQUIREMENTS.md:10-19, 31; .planning/ops/GUARDRAILS-v0.15.md:9-13, 33-44]
 
 ## Environment Availability
 
