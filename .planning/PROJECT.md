@@ -19,8 +19,8 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.14.0, **MAME Playability Reference**, closed on 2026-12-05. Phase 53
-verified a bounded no-go before checkout or build because the exact executable
+v0.14.0, **MAME Playability Reference**, is archived on `main`; final milestone
+close is pending local state reconciliation. Phase 53 verified a bounded no-go before checkout or build because the exact executable
 and dependency closure, including installed SDL path terms, was unresolved.
 Phase 54 was dropped before planning; ORACLE-04 remains deferred under its
 recorded reopening condition. No candidate source, build, conversion, runtime,
@@ -29,7 +29,7 @@ withheld while P2, D10/D11 authority, rights, and package-readiness gates are
 unresolved. No next milestone is selected; the standing milestone ritual
 owns that choice before any new phase is planned.
 
-## Last Closed Milestone: v0.14.0 MAME Playability Reference
+## Current Archived Milestone: v0.14.0 MAME Playability Reference (close pending)
 
 **Goal:** Decide whether the pinned MAME 0.289 candidate offers a permitted,
 bounded route for the project-authored Beacon Catch objective, or record its
@@ -40,7 +40,7 @@ before checkout/build. Phase 54 was dropped before planning. ORACLE-04 remains
 deferred; no MAME runtime, title result, compatibility claim, or hardware
 qualification is established. See the [milestone audit](milestones/v0.14.0-MILESTONE-AUDIT.md),
 [requirements archive](milestones/v0.14.0-REQUIREMENTS.md),
-[accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), and
+[accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), the [close record](milestones/v0.14.0-MILESTONE-CLOSE.md), and
 [Phase 53 verification](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md).
 
 ## Previous Closed Milestone: v0.13.0 BurgerTime Visual Recheck and Localization
@@ -776,4 +776,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-05 after closing v0.14.0.*
+*Last updated: 2026-12-05 after archiving v0.14.0; final close remains pending.*
