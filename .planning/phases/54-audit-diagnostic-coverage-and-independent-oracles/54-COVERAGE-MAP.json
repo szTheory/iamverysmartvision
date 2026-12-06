@@ -21805,118 +21805,6 @@
           "observation": "No collision is checked under the selected default, then one profile field is flipped; this pins policy rather than console truth."
         },
         {
-          "id": "video.collision.default-pinned.x0",
-          "inventory": "data/expected/tests/video.ids",
-          "source": {
-            "path": "tests/video/video_collision.c",
-            "line": 914,
-            "anchor": "vk_pin_x0 default-profile branch"
-          },
-          "judge": {
-            "path": "tests/video/video_collision.c",
-            "line": 930,
-            "anchor": "default X=0 no-collision comparison"
-          },
-          "stimulus": "Place overlapping MOBs at X=0 and run a displayed frame under the profile default.",
-          "observation": "No collision is checked under the selected default, then one profile field is flipped; this pins policy rather than console truth."
-        },
-        {
-          "id": "video.collision.default-pinned.x0",
-          "inventory": "data/expected/tests/video.ids",
-          "source": {
-            "path": "tests/video/video_collision.c",
-            "line": 914,
-            "anchor": "vk_pin_x0 default-profile branch"
-          },
-          "judge": {
-            "path": "tests/video/video_collision.c",
-            "line": 930,
-            "anchor": "default X=0 no-collision comparison"
-          },
-          "stimulus": "Place overlapping MOBs at X=0 and run a displayed frame under the profile default.",
-          "observation": "No collision is checked under the selected default, then one profile field is flipped; this pins policy rather than console truth."
-        },
-        {
-          "id": "video.collision.default-pinned.x0",
-          "inventory": "data/expected/tests/video.ids",
-          "source": {
-            "path": "tests/video/video_collision.c",
-            "line": 914,
-            "anchor": "vk_pin_x0 default-profile branch"
-          },
-          "judge": {
-            "path": "tests/video/video_collision.c",
-            "line": 930,
-            "anchor": "default X=0 no-collision comparison"
-          },
-          "stimulus": "Place overlapping MOBs at X=0 and run a displayed frame under the profile default.",
-          "observation": "No collision is checked under the selected default, then one profile field is flipped; this pins policy rather than console truth."
-        },
-        {
-          "id": "video.collision.default-pinned.x0",
-          "inventory": "data/expected/tests/video.ids",
-          "source": {
-            "path": "tests/video/video_collision.c",
-            "line": 914,
-            "anchor": "vk_pin_x0 default-profile branch"
-          },
-          "judge": {
-            "path": "tests/video/video_collision.c",
-            "line": 930,
-            "anchor": "default X=0 no-collision comparison"
-          },
-          "stimulus": "Place overlapping MOBs at X=0 and run a displayed frame under the profile default.",
-          "observation": "No collision is checked under the selected default, then one profile field is flipped; this pins policy rather than console truth."
-        },
-        {
-          "id": "video.collision.default-pinned.x0",
-          "inventory": "data/expected/tests/video.ids",
-          "source": {
-            "path": "tests/video/video_collision.c",
-            "line": 914,
-            "anchor": "vk_pin_x0 default-profile branch"
-          },
-          "judge": {
-            "path": "tests/video/video_collision.c",
-            "line": 930,
-            "anchor": "default X=0 no-collision comparison"
-          },
-          "stimulus": "Place overlapping MOBs at X=0 and run a displayed frame under the profile default.",
-          "observation": "No collision is checked under the selected default, then one profile field is flipped; this pins policy rather than console truth."
-        },
-        {
-          "id": "video.collision.default-pinned.x0",
-          "inventory": "data/expected/tests/video.ids",
-          "source": {
-            "path": "tests/video/video_collision.c",
-            "line": 914,
-            "anchor": "vk_pin_x0 default-profile branch"
-          },
-          "judge": {
-            "path": "tests/video/video_collision.c",
-            "line": 930,
-            "anchor": "default X=0 no-collision comparison"
-          },
-          "stimulus": "Place overlapping MOBs at X=0 and run a displayed frame under the profile default.",
-          "observation": "No collision is checked under the selected default, then one profile field is flipped; this pins policy rather than console truth."
-        },
-        {
-          "id": "video.collision.default-pinned.x0",
-          "inventory": "data/expected/tests/video.ids",
-          "source": {
-            "path": "tests/video/video_collision.c",
-            "line": 914,
-            "anchor": "vk_pin_x0 default-profile branch"
-          },
-          "judge": {
-            "path": "tests/video/video_collision.c",
-            "line": 930,
-            "anchor": "default X=0 no-collision comparison"
-          },
-          "stimulus": "Place overlapping MOBs at X=0 and run a displayed frame under the profile default.",
-          "observation": "No collision is checked under the selected default, then one profile field is flipped; this pins policy rather than console truth."
-        },
-        {
           "id": "video.collision.own-bit-never-set",
           "inventory": "data/expected/tests/video.ids",
           "source": {
@@ -22116,14 +22004,6 @@
           "test_ids": [
             "video.collision.cpu-write-replaces",
             "video.collision.read-no-effect",
-            "video.collision.default-pinned.x0",
-            "video.collision.default-pinned.x0",
-            "video.collision.default-pinned.x0",
-            "video.collision.default-pinned.x0",
-            "video.collision.default-pinned.x0",
-            "video.collision.default-pinned.x0",
-            "video.collision.default-pinned.x0",
-            "video.collision.default-pinned.x0",
             "video.collision.default-pinned.x0"
           ]
         }
