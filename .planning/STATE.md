@@ -4,17 +4,18 @@ milestone: v0.15.0
 milestone_name: Project-Owned Diagnostic Coverage
 current_phase: 54
 current_phase_name: Audit diagnostic coverage and independent oracles
-status: Phase 54 ready to execute; Phase 55 conditional
-stopped_at: Phase 54 planning complete; execution next
-last_updated: "2026-12-06T05:40:47.852Z"
+current_plan: 2
+status: Phase 54 in progress; Plan 54-02 next; Phase 55 conditional
+stopped_at: Completed 54-01-PLAN.md
+last_updated: "2026-12-06T06:40:45.557Z"
 last_activity: 2026-12-06
-last_activity_desc: Phase 54 plans created and verified
-state_head: fda03d99984d5f99aa276668ee3bd3304bae0ae4
+last_activity_desc: Phase 54 plan 54-01 complete; plan 54-02 next
+state_head: 567df8a8caccc7ee4094a2c437667aded2139303
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
@@ -24,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.15.0 is scoped around a project-owned diagnostic-coverage audit. Phase 54 has two checked plans and is ready to execute. It must find one genuinely uncovered, independently source-answerable behavior with a live falsifier or record a bounded no-go; Phase 55 remains conditional. No implementation has started. See [context](milestones/v0.15.0-CONTEXT.md), [requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md), and [bounded coverage review](research/v0.15.0-coverage-to-oracle-audit.md).
+**Current focus:** v0.15.0 is scoped around a project-owned diagnostic-coverage audit. Plan 54-01 completed the pinned coverage map; Plan 54-02 remains. Phase 54 must find one genuinely uncovered, independently source-answerable behavior with a live falsifier or record a bounded no-go; Phase 55 remains conditional. No implementation has started. See [context](milestones/v0.15.0-CONTEXT.md), [requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md), and [bounded coverage review](research/v0.15.0-coverage-to-oracle-audit.md).
 **Current archived milestone scope:** `.planning/milestones/v0.14.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.14.md`. See `.planning/milestones/v0.14.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.14.0-ACCEPTED-DEBT.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.15.0 selects no software-version change or release.
 **Claim ledger:** `claims=29 provisional=28`; no v0.15.0 claim is planned.
@@ -656,6 +657,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 47 P01 | 54min | 3 tasks | 3 files |
 | Phase 50 P01 | 14 min | 1 tasks | 5 files |
 | Phase 53 P01 | 15 min | 3 tasks | 6 files |
+| Phase 54 P01 | 38m | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -1099,6 +1101,7 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 53]: Q1 remains the pre-checkout blocker because the exact executable source/object/link and dependency closure, including installed SDL path terms, is unresolved.
 - [Phase 53]: Q2–Q4 remain gated and technically unknown; the positive route and both live controls were not run.
 - [Phase 53]: ORACLE-05 closes as a verified bounded no-go; Phase 54 is dropped before planning and ORACLE-04 remains deferred under its existing reopening condition.
+- [Phase 54]: Keep DIAG-01 completion pending normal phase verification.
 
 ### Pending Todos
 
@@ -1241,8 +1244,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-05T22:47:57.378Z
-Stopped at: v0.14.0 closed; Phase 53 verified bounded no-go; Phase 54 dropped before planning; ORACLE-04 deferred
+Last session: 2026-12-06T06:39:04.391Z
+Stopped at: Completed 54-01-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1413,8 +1416,10 @@ condition.
 
 ## Current Position
 
+Current Plan: 2
+Total Plans in Phase: 2
 
-Phase: 54 (Audit diagnostic coverage and independent oracles) — READY TO EXECUTE
-Plans: 2, across 2 waves
-Status: Planning complete; execution not started
-Last activity: 2026-12-06 — Phase 54 plans created and verified
+Phase: 54 (Audit diagnostic coverage and independent oracles) — IN PROGRESS
+Plans: 1/2 complete, across 2 waves
+Status: Plan 54-01 complete; Plan 54-02 next; Phase 55 remains conditional
+Last activity: 2026-12-06 — Plan 54-01 coverage map and source audit complete
