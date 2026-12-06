@@ -19,15 +19,31 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-The GSD archive for v0.13.0, **BurgerTime Visual Recheck and Localization**,
-and its protected-main records close completed on 2026-12-05. Artifact PR #78
-merged as `4dc61ad571887a0d7940c4cf216baff672e6e872`, with exact green main push
-run `47554260965`. Phase 50 recorded a bounded no-go for the reviewed project
-records. No core fix or compatibility claim was added. VIS-02 and VIS-03 remain
-deferred under separate evidence gates. Software publication remains withheld
-while P2, D10/D11 authority, rights, and package-readiness gates are unresolved.
+v0.14.0, **MAME Playability Reference**, closed on 2026-12-05. Phase 53
+verified a bounded no-go before checkout or build because the exact executable
+and dependency closure, including installed SDL path terms, was unresolved.
+Phase 54 was dropped before planning; ORACLE-04 remains deferred under its
+recorded reopening condition. No candidate source, build, conversion, runtime,
+claim, or hardware qualification was produced. Software publication remains
+withheld while P2, D10/D11 authority, rights, and package-readiness gates are
+unresolved. No next milestone is selected; the standing milestone ritual
+owns that choice before any new phase is planned.
 
-## Current Archive: v0.13.0 BurgerTime Visual Recheck and Localization
+## Last Closed Milestone: v0.14.0 MAME Playability Reference
+
+**Goal:** Decide whether the pinned MAME 0.289 candidate offers a permitted,
+bounded route for the project-authored Beacon Catch objective, or record its
+first supported blocker and exact reopening condition.
+**Outcome:** Phase 53 passed documentary verification as a candidate-specific
+bounded no-go because the executable and dependency closure was unresolved
+before checkout/build. Phase 54 was dropped before planning. ORACLE-04 remains
+deferred; no MAME runtime, title result, compatibility claim, or hardware
+qualification is established. See the [milestone audit](milestones/v0.14.0-MILESTONE-AUDIT.md),
+[requirements archive](milestones/v0.14.0-REQUIREMENTS.md),
+[accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), and
+[Phase 53 verification](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md).
+
+## Previous Closed Milestone: v0.13.0 BurgerTime Visual Recheck and Localization
 
 **Goal:** Decide whether a permitted, independently judgeable BurgerTime visual
 witness can be used; if not, record the exact gap and reopening condition.
@@ -38,7 +54,7 @@ and VIS-03 remain conditional. See the [milestone audit](milestones/v0.13.0-MILE
 [close record](milestones/v0.13.0-MILESTONE-CLOSE.md),
 [requirements archive](milestones/v0.13.0-REQUIREMENTS.md), and [Phase 50 result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md).
 
-## Previous Closed Milestone: v0.12.0 Playfield Visual Fidelity (2026-12-05)
+## Earlier Closed Milestone: v0.12.0 Playfield Visual Fidelity (2026-12-05)
 
 **Goal:** Find where missing background geometry first arises and repair the
 demonstrated mechanism. Use the original BurgerTime report to direct the
@@ -251,6 +267,10 @@ archived in `milestones/v0.12.0-REQUIREMENTS.md` and
   conjunctive reopening condition are recorded; no title runtime or owner media
   was used. See the [v0.13.0 audit](milestones/v0.13.0-MILESTONE-AUDIT.md) and
   [Phase 50 result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md).
+- Independent MAME feasibility (ORACLE-05, Phase 53): complete as a
+  candidate-specific verified bounded no-go. The executable/dependency closure
+  stopped the route before checkout/build; this is not MAME runtime evidence or
+  a compatibility result. See the [v0.14.0 audit](milestones/v0.14.0-MILESTONE-AUDIT.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -314,20 +334,23 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-No milestone requirements are active. A new set is defined with the next
-milestone after its upstream scope is chosen.
+No next-milestone requirements are selected. Run the standing milestone ritual
+before opening a new requirements set or planning another phase.
 
 ### Deferred
 
+- [ ] **ORACLE-04 — Compare Beacon Catch.** Remains inactive because Phase 53
+  did not pass its go gate; Phase 54 was dropped before planning. Reopen only
+  when a permitted independent candidate accepts the committed schedule and
+  exposes the required guest observations on project-authored media, or an
+  independently reproducible equivalent fits the frozen rights boundary. The
+  pinned MAME route also requires exact preflight closure, a verified go and
+  both live controls. See [v0.14.0 accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md).
 - [ ] **VIS-02** — Repair and verify localized geometry only after a permitted
   deterministic witness reproduces the failure under live progress and the
   same judge rejects omission and stall controls.
 - [ ] **VIS-03** — Resolve transition flicker only after a separate permitted
   sequence has independent expected display state and frame behavior.
-- [ ] **ORACLE-05** — MAME feasibility moved to the rolling roadmap. See the
-  preserved [reference proposal](milestones/v0.12.0-CONTEXT.md).
-- [ ] **ORACLE-04** — Independent comparison remains deferred under the
-  [v0.11.0 accepted-debt condition](milestones/v0.11.0-ACCEPTED-DEBT.md).
 - [ ] **Controller usability** — Reopen the
   [controller defaults seed](seeds/SEED-261204-pqj-intellivision-pick-up-and-play-controls.md)
   once gameplay geometry is readable.
@@ -434,6 +457,15 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.14.0 close (2026-12-05):** Phase 53 verified the first supported
+  blocker for the pinned MAME 0.289 route before checkout/build: the exact
+  executable and dependency closure, including installed SDL path terms, was
+  unresolved. Phase 54 was dropped before planning, ORACLE-04 stays deferred,
+  and no candidate runtime or independent comparison exists. Publication
+  remains blocked by P2, D10/D11 authority, content rights, and package
+  readiness. See the [audit](milestones/v0.14.0-MILESTONE-AUDIT.md),
+  [accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), and
+  [Phase 53 result](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-RESULT.md).
 - **v0.12.0 close (2026-12-05):** Phase 47 passed verification with a
   project-authored native/callback witness and named controls, but no relevant
   geometry defect was reproduced. VIS-02 and VIS-03 remain deferred under
@@ -629,6 +661,7 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-103 | **Require a localized failing graphics witness before patching, and track flicker separately.** Apply the [visual guardrails](ops/GUARDRAILS-v0.12-visual.md) to authored repair evidence and consumer verification. | A no-reproduction disposition stays open until a permitted observation distinguishes the affected boundary. A title-specific success requires exact-title evidence under its own authority. |
 | D-104 | **Close v0.12.0 with known gaps after Phase 47 verifies the bounded evidence outcome.** Keep VIS-02 and VIS-03 incomplete; archive their activation gates without claiming a repair or transition result. This is a lifecycle closeout, not a product fix or software release. Delegated under owner authorization 2026-11-09. | Reopen geometry work only on its permitted live-progress witness, and transition work only on its separate independently judged sequence. Release remains blocked until P2, rights/package readiness, and applicable D10/D11 gates clear. |
 | D-105 | **Select v0.13.0 “BurgerTime Visual Recheck and Localization,” with Phase 50 as its only active phase.** Phase 50 decides whether a permitted independent title witness can be frozen or records a bounded no-go and exact reopening condition. Keep VIS-02 repair and VIS-03 transition work conditional. The owner's requested local RetroArch install/retry remains separate informal feedback; do not attach it to H16-2 or H31-1. Auto-selected under the standing milestone ritual and owner delegation (2026-12-05). **Outcome:** Phase 50 recorded and verified the bounded no-go; VIS-02/VIS-03 remain gated, with no title runtime or owner media used. | A new permitted deterministic witness with independent expected geometry and live falsifiers available before planning changes the phase gate; a demonstrated localized defect can open VIS-02 only after Phase 50. |
+| D-106 | **Select v0.14.0 “MAME Playability Reference.”** Phase 53 is the required feasibility decision for official MAME 0.289 using only the project-authored Beacon Catch fixture and schedule; Phase 54 is conditional on a verified Phase 53 go. Review exact source, notice and dependency terms before checkout/build. Keep all candidate material task-local. Do not use third-party or owner media, a fallback emulator, core changes, claims, persistent CI, package changes, tags or releases. This auto-selection follows the split four-lens fan-out: the title-specific visual priority remains on the roadmap behind its permission and independent-witness gates; the authored comparison route is selected to avoid another records-only pass and to advance the playability seed. No public BurgerTime reuse grant was found and no external permission request was sent. Delegated under owner authorization and the standing milestone ritual (2026-12-05). | A source/license/dependency, firmware, media, mapping, guest-input, observation, repeatability or control blocker produces a candidate-specific no-go and reversal condition; it does not authorize another emulator. A separately permitted BurgerTime witness may retarget later title work. A different candidate or implementation phase requires a recorded scope amendment. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -743,4 +776,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-05 after closing v0.13.0.*
+*Last updated: 2026-12-05 after closing v0.14.0.*

@@ -9,7 +9,8 @@ raw audio and host presentation independently observable.
 
 ## Milestones
 
-- ✅ **v0.13.0 BurgerTime Visual Recheck and Localization** — Closed 2026-12-05 with a bounded, reviewed-records no-go for VIS-04. Artifact PR #78 merged at `4dc61ad5`; exact push run `47554260965` passed. [Archive](milestones/v0.13.0-ROADMAP.md) · [Audit](milestones/v0.13.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.13.0-MILESTONE-CLOSE.md) · [Accepted debt](milestones/v0.13.0-ACCEPTED-DEBT.md)
+- ✅ **v0.14.0 MAME Playability Reference** — GSD milestone closed 2026-12-05. Phase 53 recorded a verified bounded no-go before checkout/build; Phase 54 was dropped before planning and ORACLE-04 remains deferred. [Archive](milestones/v0.14.0-ROADMAP.md) · [Requirements](milestones/v0.14.0-REQUIREMENTS.md) · [Audit](milestones/v0.14.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md)
+- ✅ **v0.13.0 BurgerTime Visual Recheck and Localization** — Closed 2026-12-05 with a bounded, reviewed-records no-go for VIS-04. [Archive](milestones/v0.13.0-ROADMAP.md) · [Audit](milestones/v0.13.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.13.0-MILESTONE-CLOSE.md) · [Accepted debt](milestones/v0.13.0-ACCEPTED-DEBT.md)
 - ✅ **v0.12.0 Playfield Visual Fidelity** — Closed with known gaps on 2026-12-05; Phase 47 verified and VIS-02/VIS-03 remain conditional. [Archive](milestones/v0.12.0-ROADMAP.md) · [Audit](milestones/v0.12.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.12.0-MILESTONE-CLOSE.md)
 - ✅ **v0.11.0 Independent Playability Reference** — Closed 2026-12-04 with a candidate-specific source-level no-go; ORACLE-04 remains deferred. [Archive](milestones/v0.11.0-ROADMAP.md) · [Close](milestones/v0.11.0-MILESTONE-CLOSE.md)
 - ✅ **v0.10.0 Visible Objects, Measurable Playability** — Closed 2026-12-04. [Archive](milestones/v0.10.0-ROADMAP.md) · [Close](milestones/v0.10.0-MILESTONE-CLOSE.md)
@@ -23,22 +24,25 @@ raw audio and host presentation independently observable.
 - ✅ **v0.2.0 Registered Evidence, Reachable Runs, Replayable Input** — Closed 2026-11-25. [Archive](milestones/v0.2.0-ROADMAP.md)
 - ✅ **v0.1.0 Machine Core Foundations** — Closed 2026-11-24. [Archive](milestones/v0.1.0-ROADMAP.md)
 
-## Near — candidate work and release readiness [REC]
+## Near — candidates for the next milestone [REC]
+
+No next milestone is selected. Re-triage this queue through the standing
+milestone ritual before writing phase plans.
 
 | Priority | Candidate | Direction | Gate |
 |---:|---|---|---|
-| 1 | Reopen the BurgerTime witness route | Keep title-specific interpretation closed until one exact permitted profile/revision and an independently retained geometry oracle can be named; if no route is established, preserve the bounded no-go. | Permission covers witness use and oracle retention, with a privacy-safe exact profile, frozen operation/frame schedule, bounded liveness and same-judge live omission/stall controls. |
-| 2 | v0.7.2 source-only release readiness | Keep publication withheld while resolving history, qualification, package and content-rights readiness. | Exact tested main commit passes release checks, no unresolved P2 finding remains, included artifacts have documented rights, and applicable D10/D11 authority boundaries are resolved. |
+| 1 | Reopen the BurgerTime witness route | Keep title-specific interpretation closed until an exact permitted profile/revision and independently retained geometry oracle can be named; otherwise preserve the bounded no-go. | Permission covers witness use and oracle retention; a privacy-safe profile, frozen operation/frame schedule, bounded liveness and same-judge live omission/stall controls are ready before planning. |
+| 2 | v0.7.2 source-only release readiness | Keep publication withheld while resolving history, qualification, package and content-rights readiness. | Exact tested main commit passes release checks; P2 is resolved; D10/D11 authority boundaries are resolved for any claimed qualification; every included artifact has documented rights and package checks pass. |
+| 3 | Reopen the independent playability comparison route | Consider ORACLE-04 only if a permitted candidate or equivalent route can consume the authored schedule and expose the required guest observations. | Exact source and dependency closure, rights, schedule acceptance, required observations, verified positive route and both live controls are established before comparison. |
 
-## Mid — conditional candidates [REC]
+## Mid — conditional product work [REC]
 
 | Priority | Candidate | Direction | Gate |
 |---:|---|---|---|
 | 1 | Restore and verify playfield geometry (VIS-02) | Do not plan a repair until a permitted witness reproduces the reported class of geometry loss. | Live guest progress accompanies the missing geometry, the affected consumer is identified, and the same judge rejects omission and stall controls. |
 | 2 | Resolve transition flicker (VIS-03) | Keep title/start and death/respawn separate from steady-play geometry. | A distinct permitted before/during/after sequence has independent expected display state and frame cadence, and its judge rejects an extra live blank/drop and a stalled transition. |
-| 3 | Intuitive controller profiles | Resume game-specific keyboard, Xbox and DualSense defaults after representative gameplay geometry is readable. | Exact permitted title/profile and scene are identified; movement, action, player start, fresh-launch selection and effective frontend inputs are independently checked. |
-| 4 | Lightweight playability feedback | Reopen the playability seed when a concrete guest objective exposes a consequential gap in current feedback. | Exact profile, input, guest response and raw observation are independently judged with live controls, and a distinct recurring miss justifies the measured cost. [Seed](seeds/SEED-261202-0ih-playability-feedback-loop.md) |
-| 5 | MAME Playability Reference | Reopen the displaced independent comparison only when it answers a current playability question. | Exact source/license review, permitted authored media, bounded liveness, guest-sampled input and required observations are available. [Displaced scope](milestones/v0.12.0-CONTEXT.md) · [Comparison debt](milestones/v0.11.0-ACCEPTED-DEBT.md) |
+| 3 | Intuitive controller profiles | Resume title-specific keyboard, Xbox and DualSense defaults only after representative gameplay geometry is readable. | A permitted exact title/profile and scene are identified; movement, action, player start, fresh-launch selection and effective frontend inputs are independently checked. |
+| 4 | Lightweight playability feedback seed | Reopen the seed when a concrete guest objective exposes a consequential gap in current feedback. | Exact profile, input, guest response and raw observation are independently judged with live controls, and a distinct recurring miss justifies the measured cost. [Seed](seeds/SEED-261202-0ih-playability-feedback-loop.md) |
 
 ## Long — standing intent [REC]
 
@@ -52,8 +56,10 @@ raw audio and host presentation independently observable.
 
 - The BurgerTime graphics/flicker report remains the reason to revisit the witness route, but does not authorize title inspection or runtime work by itself. [Seed](seeds/SEED-261204-q8m-burgertime-graphics-fidelity.md)
 - The controller usability seed remains deferred until representative gameplay geometry is readable. [Seed](seeds/SEED-261204-pqj-intellivision-pick-up-and-play-controls.md)
-- ORACLE-04 and ORACLE-05 retain their existing reversal conditions in the v0.11.0 and v0.12.0 archives.
+- ORACLE-04 remains deferred under its existing reopening condition and the MAME-specific gates in the [v0.14.0 accepted-debt record](milestones/v0.14.0-ACCEPTED-DEBT.md).
 
 Unqualified compatibility labels and bundling unapproved ROMs, firmware,
 captures or emulator source are out of scope. Repeatability and shared-core
 agreement provide integration evidence; they do not establish accuracy.
+
+*Last updated: 2026-12-05 after closing v0.14.0.*
