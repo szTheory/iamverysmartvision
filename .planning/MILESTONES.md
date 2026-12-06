@@ -32,7 +32,7 @@ CI lane is selected.
 
 **Records:** [context](milestones/v0.15.0-CONTEXT.md),
 [choice](milestones/v0.15.0-DISCUSSION-LOG.md),
-[requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md),
+[requirements](milestones/v0.15.0-REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md),
 [rolling roadmap](ROADMAP.md), and
 [upstream scoping set](research/v0.15.0-scoping-1-phase-decomposition.md).
 

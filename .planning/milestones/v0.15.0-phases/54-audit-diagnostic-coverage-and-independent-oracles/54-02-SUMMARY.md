@@ -58,7 +58,7 @@ status: complete
 
 - Screened the full Phase 54 map at source commit `a5971c36f320a816e89d85d2809a6cea41c437d8`; the exclusive outcome is [54-NO-GO.md](54-NO-GO.md), with runtime evidence kept `not run`.
 - Deep-screened C87 collision reads/writes, C88 register decay, C29/C30 cycle timing, C11 PSG identity and CL-0003 nominal frame duration. Each is blocked by missing independent source, an observable schedule, or behavior already covered by project vectors; C17/C58 remain resolved-primary context.
-- Removed Phase 55 from the active roadmap and moved DIAG-02 to “Dropped before planning.” Added the exact reversal condition and prior-debt citations in [v0.15.0-ACCEPTED-DEBT.md](../../milestones/v0.15.0-ACCEPTED-DEBT.md). DIAG-01 remains unchecked pending normal Phase 54 verification.
+- Removed Phase 55 from the active roadmap and moved DIAG-02 to “Dropped before planning.” Added the exact reversal condition and prior-debt citations in [v0.15.0-ACCEPTED-DEBT.md](../../v0.15.0-ACCEPTED-DEBT.md). DIAG-01 remains unchecked pending normal Phase 54 verification.
 - Kept implementation paths and the map's source commit unchanged. No project tests, builds, emulator runs, hardware work, external emulator, network operation or UI/DOM check was performed.
 
 ## Source Review Disposition
