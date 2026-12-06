@@ -19,20 +19,39 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.15.0, **Project-Owned Diagnostic Coverage**, is selected and scoped. Phase
-54 audits existing coverage against open discrepancies and
-independent sources; Phase 55 is conditional on finding a genuinely uncovered,
-source-answerable behavior with a live falsifier. No phase has been planned or
-executed and no new test has been added. The scope uses existing project-owned
-fixtures and IVSC/IVSS; commercial titles, third-party ROMs, external emulator
-builds, hardware qualification, release, and CI expansion remain gated or out
-of scope. The v0.14 MAME route remains a candidate-specific no-go and
-ORACLE-04 stays deferred. Software publication remains withheld while P2,
-D10/D11 authority, rights, and package-readiness gates are unresolved.
-See the [v0.15.0 context](milestones/v0.15.0-CONTEXT.md),
-[requirements](REQUIREMENTS.md), and [rolling roadmap](ROADMAP.md).
+No active GSD milestone is selected. The latest GSD milestone, v0.15.0,
+completed a documentation-only diagnostic coverage audit and verified a
+bounded no-go; it added no diagnostic implementation, test, compatibility
+claim, or runtime result. The active requirements and roadmap were archived
+with that milestone. The next milestone must follow the standing milestone
+ritual before requirements or phase planning begin. Software publication
+remains withheld while P2, D10/D11 authority, content rights, and package
+readiness gates are unresolved.
 
-## Last Closed Milestone: v0.14.0 MAME Playability Reference (2026-12-05)
+## Next Milestone Goals
+
+No next milestone has been selected. Re-triage the roadmap and current evidence
+through the standing milestone ritual before opening a new requirements set.
+Keep DIAG-02, ORACLE-04, visual evidence gaps, controller usability, and software
+release readiness behind their existing source, rights, hardware, and package
+gates.
+
+## Last Closed Milestone: v0.15.0 Project-Owned Diagnostic Coverage (2026-12-06)
+
+**Goal:** Establish a pinned, reviewable map of existing diagnostic coverage
+and either select a defensible uncovered behavior or record a bounded no-go.
+**Outcome:** Phase 54 passed verification (10/10) with a pinned census of 110
+discrepancies and 29 claims. No candidate met the independent-source,
+observation, liveness, and same-judge control gates, so Phase 55 / DIAG-02 was
+dropped before planning. The source tree was unchanged from the audit pin; no
+test, runtime result, compatibility claim, hardware qualification, or software
+release was added. DIAG-02 and release-readiness gates remain deferred. See the
+[milestone audit](milestones/v0.15.0-MILESTONE-AUDIT.md),
+[requirements archive](milestones/v0.15.0-REQUIREMENTS.md),
+[accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md), and
+[Phase 54 verification](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-VERIFICATION.md).
+
+## Previous Closed Milestone: v0.14.0 MAME Playability Reference (2026-12-05)
 
 **Goal:** Decide whether the pinned MAME 0.289 candidate offers a permitted,
 bounded route for the project-authored Beacon Catch objective, or record its
@@ -46,7 +65,7 @@ qualification is established. See the [milestone audit](milestones/v0.14.0-MILES
 [accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), the [close record](milestones/v0.14.0-MILESTONE-CLOSE.md), and
 [Phase 53 verification](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md).
 
-## Previous Closed Milestone: v0.13.0 BurgerTime Visual Recheck and Localization
+## Earlier Closed Milestone: v0.13.0 BurgerTime Visual Recheck and Localization
 
 **Goal:** Decide whether a permitted, independently judgeable BurgerTime visual
 witness can be used; if not, record the exact gap and reopening condition.
@@ -274,6 +293,12 @@ archived in `milestones/v0.12.0-REQUIREMENTS.md` and
   candidate-specific verified bounded no-go. The executable/dependency closure
   stopped the route before checkout/build; this is not MAME runtime evidence or
   a compatibility result. See the [v0.14.0 audit](milestones/v0.14.0-MILESTONE-AUDIT.md).
+- Diagnostic coverage and independent-oracle feasibility (DIAG-01, Phase 54):
+  complete as a verified, pinned coverage audit with a bounded no-go because
+  no candidate met every source and falsification gate. DIAG-02 was dropped
+  before planning; no diagnostic test or runtime result was added. See the
+  [v0.15.0 audit](milestones/v0.15.0-MILESTONE-AUDIT.md) and
+  [Phase 54 verification](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-VERIFICATION.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -673,6 +698,15 @@ passed, while the same judge rejected the collision-to-score stand-in with
 input and visible movement still live. Phase 43 is retained. See
 [`43-ENTRY-PROBE.md`](milestones/v0.10.0-phases/43-make-a-moving-object-measurable/43-ENTRY-PROBE.md).
 
+**Phase 54 notes (2026-12-06; D-107 outcome):** the pinned census covered 110
+discrepancies and 29 claims. No candidate had both a permitted independent
+expected result and a live same-judge falsifier, so the phase recorded a
+bounded no-go and dropped DIAG-02 / Phase 55 before planning. Verification
+passed 10/10 documentary must-haves; no diagnostic, runtime evidence, claim,
+or source change was added. D10/D11 and the existing release gates remain
+unchanged. See the [Phase 54 no-go](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md)
+and [verification](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-VERIFICATION.md).
+
 D4, D6 and D12 were decided by the fan-out protocol on 2026-11-11; D7 on 2026-11-12 (Phase 5), D8 on 2026-11-12 (Phase 6) (Delegated decision, owner authorization 2026-11-09).
 
 Phase 5 notes on the register above (plan 05-12, 2026-11-12; Delegated decision, owner authorization 2026-11-09; nothing here is a new owner decision and each row is reversible by the evidence in its last column):
@@ -780,4 +814,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-05 at the v0.15.0 milestone opening.*
+*Last updated: 2026-12-06 after the v0.15.0 milestone close.*

@@ -1,5 +1,21 @@
 # Milestones
 
+## v0.15.0 Project-Owned Diagnostic Coverage (Shipped: 2026-12-06)
+
+**Phases completed:** 1 phases, 2 plans, 4 tasks
+
+**Key accomplishments:**
+- A pinned source crosswalk covers all 110 discrepancies and 29 compatibility claims, with test judges, profile dependencies and oracle limits recorded row by row.
+- The pinned census found no uncovered diagnostic behavior with both an independent expected result and a live same-judge falsifier, so Phase 55 was dropped before planning.
+
+**Audit:** 1/1 active requirement satisfied; 1/1 phase verified (10/10); 1/1 documentary integration flow wired; no critical gaps. DIAG-02 and release-readiness conditions remain accepted debt.
+
+**Known verification overrides:** 0 newly acknowledged, 3 carried forward from a prior close (see STATE.md Deferred Items).
+
+**Release decision:** READY, NOT PUBLISHED: blocked by P2. D10/D11 authority, content rights, and package readiness also remain unresolved. No software tag or release was created.
+
+---
+
 ## v0.15.0 Project-Owned Diagnostic Coverage (Scoped: 2026-12-05)
 
 **Status:** Scoped; Phase 54 is ready for discussion/planning, and Phase 55 is
