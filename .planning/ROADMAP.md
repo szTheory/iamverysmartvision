@@ -27,9 +27,9 @@ raw audio and host presentation independently observable.
 
 ## Near — v0.15.0 Project-Owned Diagnostic Coverage [REC]
 
-**Status:** Upstream scope frozen; ready for Phase 54 discussion/planning. No
-phase plan or implementation has started. Phase 55 is conditional and must be
-dropped before planning if Phase 54 finds no qualifying behavior.
+**Status:** Upstream scope remains frozen. Plan 54-01 is complete, and Plan
+54-02 remains. Phase 55 is conditional and must be dropped before planning if
+Phase 54 finds no qualifying behavior. No implementation has started.
 
 **Direction:** Map discrepancies and claims to current project-owned fixture
 and test coverage. Add a minimal diagnostic only when the behavior is
@@ -57,7 +57,9 @@ test run; the latest close records 38 gate steps and 420 controls.
   1. A reviewable map connects relevant open discrepancies and claims to existing fixtures, scenarios, goldens, and expected test IDs, and distinguishes repeatability from independent evidence.
   2. Any proposed gap names its exact profile assumptions, permitted source, expected observation, minimal reproduction, bound, liveness condition, and same-judge must-fail control before a phase plan for implementation is written.
   3. If no gap meets those conditions, the owner can see the missing source/oracle and exact reversal evidence in a bounded no-go; Phase 55 is dropped before planning.
-**Plans**: TBD
+**Plans**: 1/2 plans executed
+- [x] 54-01-PLAN.md
+- [ ] 54-02-PLAN.md
 
 ### Phase 55: Add one project-owned diagnostic case
 **Goal**: A selected, source-answerable behavior has a reproducible diagnostic result in the current project runner.
@@ -71,7 +73,7 @@ test run; the latest close records 38 gate steps and 420 controls.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 54. Audit diagnostic coverage and independent oracles | 0/TBD | Ready for planning | — |
+| 54. Audit diagnostic coverage and independent oracles | 1/2 | In progress | — |
 | 55. Add one project-owned diagnostic case | 0/TBD | Conditional on Phase 54 go | — |
 
 ## Mid — next conditional product work [REC]
