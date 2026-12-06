@@ -183,6 +183,41 @@ Resolve the exact executable and dependency closure before any checkout or build
 - The phase completed in 15 minutes with three documentary tasks; no project code, tests, or CI changed in the phase.
 - No gate-cost or coverage claim is made from this records-only milestone.
 
+## Milestone: v0.15.0 — Project-Owned Diagnostic Coverage (closed 2026-12-06)
+
+**Phases:** 1 | **Plans:** 2 | **Tasks:** 4  
+**Outcome:** DIAG-01 passed documentary verification (10/10) as a pinned coverage census and bounded no-go. DIAG-02 / Phase 55 was dropped before planning. No diagnostic implementation, project test, runtime evidence, compatibility claim, or software release was added.
+
+### What Was Built
+
+- A source-pinned map of 110 discrepancy rows and 29 claims, with coverage depth, evidence lineage, judges, and unknowns kept distinct.
+- A candidate-specific bounded no-go naming the missing independent source or observable behavior and exact conditions for reopening diagnostic work.
+
+### What Worked
+
+- The source pin and exact-ID reconciliation made the census inspectable without treating repeated model behavior as an independent oracle.
+- The same source, liveness, observation, and same-judge control gates were applied to each candidate, so the strongest apparent gap could be rejected with explicit evidence.
+- The milestone stayed within its documentation-only phase boundary; verification reported no runtime, hardware, or third-party media result.
+
+### What Was Inefficient
+
+- Plan summaries retained pending-verification status after the later phase close. Appended status corrections and a refreshed fingerprint resolved the stale text while preserving the time-of-writing record.
+- The integration review found duplicated C87 citations and stale validation prose; both were corrected before the final verification and milestone audit.
+
+### Patterns Established
+
+- Keep coverage depth, independent expected-result lineage, source observations, and unknown behavior as separate fields in the audit map.
+- A no-go must preserve candidate-specific reopening evidence and make the absence of runtime evidence explicit.
+
+### Key Lessons
+
+Do not promote an uncovered assertion to a diagnostic until its expected result comes from permitted independent evidence and a live same-judge control can reject a false result. When the plan summary predates phase verification, label its earlier status as historical and carry the verified completion forward explicitly.
+
+### Cost Observations
+
+- No project tests, builds, or runtime checks were run during the phase; no test inventory, gate step, or CI lane changed. No CI cost is attributed to the documentary phase.
+- Model mix and session cost were not separately measured. Milestone-close CI measurements, if any, belong to the close record and CI efficiency log.
+
 ## Cross-Milestone Trends
 
 ### Selected process reference points

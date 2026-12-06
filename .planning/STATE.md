@@ -2,31 +2,29 @@
 gsd_state_version: "1.0"
 milestone: v0.15.0
 milestone_name: Project-Owned Diagnostic Coverage
-current_phase: 54
-current_plan: Not started
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 54 complete — all phases complete
-last_updated: "2026-12-06T16:29:53.513Z"
+last_updated: "2026-12-06T17:16:06.439Z"
 last_activity: 2026-12-06
-last_activity_desc: Phase 54 complete
-state_head: 58df2927143e180a712367349276a702902d0a5b
+last_activity_desc: Milestone v0.15.0 completed and archived
+state_head: 9c6df507aec1e6dd19d4e8960a9133289caefa5b
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 2
   completed_plans: 2
-  percent: 100
+current_phase: 54
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-05)
+See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.15.0's pinned diagnostic-coverage audit produced a bounded no-go, and Phase 54 passed verification on 2026-12-06. DIAG-01 is complete; Phase 55 / DIAG-02 was dropped before planning. No implementation or runtime check occurred. Milestone audit and close remain. See the [coverage map](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json), [bounded no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md), [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md), and [guardrails](ops/GUARDRAILS-v0.15.md).
-**Current archived milestone scope:** `.planning/milestones/v0.14.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.14.md`. See `.planning/milestones/v0.14.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.14.0-ACCEPTED-DEBT.md`.
+**Current focus:** v0.15.0 is closed and archived. Phase 54 passed its documentation-only verification 10/10; DIAG-01 is complete as a bounded no-go, and Phase 55 / DIAG-02 was dropped before planning. No implementation, new test, or runtime result was added. No next milestone is selected; run the standing milestone ritual before opening one. See the [coverage map](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json), [bounded no-go](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md), [milestone audit](milestones/v0.15.0-MILESTONE-AUDIT.md), and [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md).
+**Current archived milestone scope:** `.planning/milestones/v0.15.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.15.md`. See `.planning/milestones/v0.15.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.15.0-ACCEPTED-DEBT.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.15.0 selects no software-version change or release.
 **Claim ledger:** `claims=29 provisional=28`; no v0.15.0 claim is planned.
 
@@ -1337,7 +1335,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Continue the scoped milestone with `/gsd-autonomous` after `/clear`.
+- Start the next milestone with $gsd-new-milestone
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1420,10 +1418,7 @@ condition.
 
 ## Current Position
 
-Current Plan: Not started
-Total Plans in Phase: 2
-
-Phase: 54
-Plans: 2/2 complete, across 2 waves
-Status: All phases complete
-Last activity: 2026-12-06 — Phase 54 complete
+Phase: Milestone v0.15.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-06 — Milestone v0.15.0 completed and archived
