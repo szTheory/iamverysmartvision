@@ -47,7 +47,10 @@ and [.planning/milestones/v0.15.0-ACCEPTED-DEBT.md](milestones/v0.15.0-ACCEPTED-
 
 ## Traceability
 
-| Requirement | Phase | Activation | Exit evidence | Status |
-|---|---|---|---|---|
-| DIAG-01 | 54 — Audit diagnostic coverage and independent oracles | Required | [Coverage map](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json) and [bounded no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md) | Complete |
-| DIAG-02 | 55 — Add one project-owned diagnostic case | Dropped before planning after Phase 54 no-go | No-go and exact reopening condition in [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md) | Dropped before planning |
+| Requirement | Phase | Status |
+|---|---|---|
+| DIAG-01 | Phase 54 | Complete |
+
+DIAG-01 was required for this milestone. Exit evidence is the [coverage map](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json) and [bounded no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md).
+
+DIAG-02 was dropped before planning and is retained in the section above and [accepted-debt record](milestones/v0.15.0-ACCEPTED-DEBT.md); it is not an active requirement or phase.
