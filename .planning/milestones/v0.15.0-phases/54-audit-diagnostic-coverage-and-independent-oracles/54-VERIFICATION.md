@@ -1,22 +1,22 @@
 ---
 phase: 54-audit-diagnostic-coverage-and-independent-oracles
-verified: 2026-12-06T17:10:03Z
+verified: 2026-12-06T17:30:20Z
 status: passed
 score: 10/10 must-haves verified
 covered_files:
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-01-PLAN.md
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-01-SUMMARY.md
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-02-PLAN.md
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-02-SUMMARY.md
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-REVIEW.md
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-SECURITY.md
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-UI-REVIEW.md
-  - .planning/phases/54-audit-diagnostic-coverage-and-independent-oracles/54-VALIDATION.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-01-PLAN.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-01-SUMMARY.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-02-PLAN.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-02-SUMMARY.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-REVIEW.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-SECURITY.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-UI-REVIEW.md
+  - .planning/milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-VALIDATION.md
   - data/claims.json
   - data/discrepancies.json
-covered_digest: "v4:sha256:285a807f65c550f798b241dcd89da2b2b4128a02445ab94db1fa68606ca46ea6"
+covered_digest: "v4:sha256:272d1d98219eca476827e23da2e0a6b458434fe266a32a1d174ab4408632d447"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -28,7 +28,7 @@ decision_coverage:
 # Phase 54: Audit diagnostic coverage and independent oracles — Verification
 
 **Phase Goal:** The owner can distinguish existing coverage from genuinely untested, independently supported compatibility behavior.
-**Verified:** 2026-12-06T17:10:03Z
+**Verified:** 2026-12-06T17:30:20Z
 **Status:** passed
 **Re-verification:** No — initial verification
 
@@ -46,7 +46,7 @@ decision_coverage:
 | 6 | Each row separates coverage depth, expected-result lineage, source observations, and unknowns without claiming fresh runtime evidence. | ✓ VERIFIED | The map records coverage, oracle kinds/bases/limits, source anchors, `unknown`, and `runtime_evidence: not-run`. C87 expressly distinguishes model-policy tests from hardware evidence and identifies the read-clear and own-bit-write gaps. |
 | 7 | The candidate outcome identifies a plausible uncovered behavior or explains why none meets all source, observation, liveness, and control gates. | ✓ VERIFIED | The no-go names C87 as the strongest apparent gap, then screens each candidate against the missing independent expected value or observation. The map records C88 and C29/C30 as uncovered leads, not automatically as diagnostics. |
 | 8 | Exactly one outcome artifact exists and the no-go records sufficient evidence to reopen review. | ✓ VERIFIED | `54-NO-GO.md` exists; `54-CASE-CONTRACT.md` does not. Its candidate crosswalk names the permitted source or owner-only measurement needed, profile/schedule details, observation requirements, bounds, live progress marker and same-judge control for any later proposal. |
-| 9 | DIAG-02 and Phase 55 routing match the selected no-go and no Phase 55 plan precedes verification. | ✓ VERIFIED | The `REQUIREMENTS.md` active requirement and traceability row mark DIAG-01 complete and DIAG-02 dropped before planning. `ROADMAP.md` marks Phase 54 complete, says verification passed, and has no Phase 55 row; the no-go, accepted-debt route, and absence of Phase 55 plans agree. The route check confirmed the map/no-go pins match. |
+| 9 | DIAG-02 and Phase 55 routing match the selected no-go and no Phase 55 plan precedes verification. | ✓ VERIFIED | The archived `.planning/milestones/v0.15.0-REQUIREMENTS.md` row marks DIAG-01 complete and DIAG-02 dropped before planning. `.planning/milestones/v0.15.0-ROADMAP.md` marks Phase 54 complete, says verification passed, and has no Phase 55 row; the no-go and accepted-debt route agree. The route check confirmed the map/no-go pins match. |
 | 10 | DIAG-01 is a source audit only, with no diagnostic implementation or fresh runtime result. | ✓ VERIFIED | `git diff` from the pin is empty across `data`, `fixtures`, `runner`, `core`, `tests`, `tools`, `docs`, `.github`, and `CMakeLists.txt`. No project tests, builds, emulator, browser/server probes, external network, hardware or owner-held media were used. |
 
 **Score:** 10/10 truths verified (0 behavior-unverified)
@@ -71,8 +71,9 @@ decision_coverage:
 | `54-COVERAGE-MAP.json` | `data/discrepancies.json` | Exact IDs and source status at the pinned commit | ✓ WIRED | 110/110 discrepancy IDs match the committed source ledger at the pin. |
 | `54-COVERAGE-MAP.json` | `data/claims.json` | Exact claim IDs and source fields at the pinned commit | ✓ WIRED | 29/29 claim IDs match the committed source ledger at the pin. |
 | C87 map row | Scenario and assertion judge | Fixture, scenario, golden, registered ID, source assertion and runner judge | ✓ WIRED | `tests/video/video_collision.c` distinguishes current model predicates; `runner/exec.c:833` evaluates the guest word. The evidence does not establish hardware truth. |
-| `REQUIREMENTS.md` | Map and no-go | DIAG-01 evidence and DIAG-02 disposition | ✓ WIRED | Relative markdown links resolve to the map and no-go; the active requirement and traceability row mark DIAG-01 complete and DIAG-02 dropped before planning. |
-| `ROADMAP.md` | `REQUIREMENTS.md` | Active phase queue and dropped Phase 55 | ✓ WIRED | The relative `REQUIREMENTS.md` link resolves, and both the milestone overview and Phase 54 record say verification passed; the phase table marks it complete with no Phase 55 row or plan. |
+| `.planning/milestones/v0.15.0-REQUIREMENTS.md` | Archived map and no-go | DIAG-01 evidence and DIAG-02 disposition | ✓ WIRED | Relative links resolve to the archived map and no-go; the traceability row marks DIAG-01 complete and DIAG-02 dropped before planning. |
+| `.planning/milestones/v0.15.0-ROADMAP.md` | `.planning/milestones/v0.15.0-REQUIREMENTS.md` | Archived milestone record and Phase 55 disposition | ✓ WIRED | The relative requirements link resolves; the milestone overview and Phase 54 record say verification passed, and there is no Phase 55 row or plan. |
+| `.planning/milestones/v0.15.0-ACCEPTED-DEBT.md` | Archived `54-NO-GO.md` | DIAG-02 reopening condition | ✓ WIRED | The stale pre-archive path was corrected; the bounded no-go link now resolves to the archived Phase 54 artifact. A local-link check across 18 Phase 54 and milestone markdown files found no broken links. |
 
 ## Data-Flow Trace (Level 4)
 
@@ -119,5 +120,5 @@ The decision-coverage check reported: “No trackable decisions in CONTEXT.md.�
 
 ---
 
-_Verified: 2026-12-06T17:10:03Z_
+_Verified: 2026-12-06T17:30:20Z_
 _Verifier: the agent (gsd-verifier)_
