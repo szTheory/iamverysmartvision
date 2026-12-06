@@ -4,10 +4,10 @@ milestone: v0.15.0
 milestone_name: Project-Owned Diagnostic Coverage
 status: Scoped; Phase 54 ready for discussion/planning; Phase 55 conditional
 stopped_at: Upstream scope frozen; no phase plan or implementation started
-last_updated: "2026-12-06T04:10:24Z"
+last_updated: "2026-12-06T04:16:49Z"
 last_activity: 2026-12-05
 last_activity_desc: v0.15.0 diagnostic-coverage milestone scoped
-state_head: ecc2f0fc484f244bfffa181022cf74f3e65a33d0
+state_head: acc3d222998af0b176d2f2e25b80f9bb96e7ecda
 progress:
   total_phases: 2
   completed_phases: 0
