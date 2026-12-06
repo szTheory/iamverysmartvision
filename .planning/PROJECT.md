@@ -19,9 +19,9 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.14.0, **MAME Playability Reference**, closed on 2026-12-05. Phase 53
-verified a bounded no-go before checkout or build because the exact executable
-and dependency closure, including installed SDL path terms, was unresolved.
+v0.14.0, **MAME Playability Reference**, is closed on `main`. Phase 53 verified
+a bounded no-go before checkout or build because the exact executable and
+dependency closure, including installed SDL path terms, was unresolved.
 Phase 54 was dropped before planning; ORACLE-04 remains deferred under its
 recorded reopening condition. No candidate source, build, conversion, runtime,
 claim, or hardware qualification was produced. Software publication remains
@@ -29,7 +29,7 @@ withheld while P2, D10/D11 authority, rights, and package-readiness gates are
 unresolved. No next milestone is selected; the standing milestone ritual
 owns that choice before any new phase is planned.
 
-## Last Closed Milestone: v0.14.0 MAME Playability Reference
+## Last Closed Milestone: v0.14.0 MAME Playability Reference (2026-12-05)
 
 **Goal:** Decide whether the pinned MAME 0.289 candidate offers a permitted,
 bounded route for the project-authored Beacon Catch objective, or record its
@@ -40,7 +40,7 @@ before checkout/build. Phase 54 was dropped before planning. ORACLE-04 remains
 deferred; no MAME runtime, title result, compatibility claim, or hardware
 qualification is established. See the [milestone audit](milestones/v0.14.0-MILESTONE-AUDIT.md),
 [requirements archive](milestones/v0.14.0-REQUIREMENTS.md),
-[accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), and
+[accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), the [close record](milestones/v0.14.0-MILESTONE-CLOSE.md), and
 [Phase 53 verification](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md).
 
 ## Previous Closed Milestone: v0.13.0 BurgerTime Visual Recheck and Localization
