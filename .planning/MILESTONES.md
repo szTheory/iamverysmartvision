@@ -1,5 +1,23 @@
 # Milestones
 
+## v0.14.0 MAME Playability Reference (Closed: 2026-12-05)
+
+**Phases completed:** 1 phase, 1 plan, 3 tasks
+
+**Requirements:** ORACLE-05 complete as a verified bounded no-go. ORACLE-04 remains deferred because the Phase 53 go and both live controls were not established; Phase 54 was dropped before planning.
+
+**Known verification overrides:** 0 newly acknowledged, 3 carried forward from a prior close (see STATE.md Deferred Items). No phase verification was overridden.
+
+**Audit:** 1/2 requirements satisfied, 1/1 phase verified, 2/2 documentary lifecycle links wired, and no broken flows. The exact MAME executable closure remains unknown; no checkout, build, or runtime occurred.
+
+**Release decision:** READY, NOT PUBLISHED: blocked by P2. D10/D11 authority, content rights, and package-readiness gates also remain unresolved. No software tag or release was created.
+
+**Closeout status:** The milestone records follow the protected-main PR flow. The close record will reconcile the exact artifact PR, passing main push run, repository triage, and CI efficiency review.
+
+**Records:** [roadmap](milestones/v0.14.0-ROADMAP.md), [requirements](milestones/v0.14.0-REQUIREMENTS.md), [audit](milestones/v0.14.0-MILESTONE-AUDIT.md), [accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), [Phase 53 archive](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/).
+
+---
+
 ## v0.13.0 BurgerTime Visual Recheck and Localization (Closed: 2026-12-05)
 
 **Phases completed:** 1 phase, 1 plan, 1 task

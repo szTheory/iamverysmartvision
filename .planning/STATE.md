@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.13.0
-milestone_name: BurgerTime Visual Recheck and Localization
+milestone: v0.14.0
+milestone_name: MAME Playability Reference
 status: Awaiting next milestone
-stopped_at: Phase 50 complete — all phases complete
-last_updated: "2026-12-05T19:10:01Z"
+stopped_at: Phase 53 verified bounded no-go; Phase 54 dropped before planning; ORACLE-04 deferred; v0.14.0 phase queue exhausted; milestone close pending
+last_updated: "2026-12-05T23:03:28.635Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v0.13.0 closed on protected main
-state_head: 4181da37e29fc9f0939d1287a01899bce2ae1eb1
+last_activity_desc: Milestone v0.14.0 completed and archived
+state_head: ecc2f0fc484f244bfffa181022cf74f3e65a33d0
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
   percent: 100
-current_phase: 50
+current_phase: 53
 ---
 
 # Project State
@@ -24,10 +24,10 @@ current_phase: 50
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** No active milestone is scoped. v0.13.0 is closed on protected `main` at artifact commit `4dc61ad571887a0d7940c4cf216baff672e6e872`; its exact push run `47554260965` passed. Phase 50's bounded no-go is in the [archived result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md) and [verification](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-VERIFICATION.md); VIS-02 and VIS-03 remain deferred under separate gates.
-**Last closed milestone scope:** `.planning/milestones/v0.13.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.13.md`. See `.planning/milestones/v0.13.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.13.0-MILESTONE-CLOSE.md`.
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene. D10 physical measurements and D11 owner-local EXEC/GROM remain hard stops.
-**Claim ledger:** `claims=29 provisional=28`; no v0.13.0 claim is planned.
+**Current focus:** v0.14.0 is closed. Phase 53 verified a candidate-specific bounded no-go before checkout/build, Phase 54 was dropped before planning, and ORACLE-04 remains deferred under its reopening condition. No candidate runtime evidence or software release resulted. See [milestone audit](milestones/v0.14.0-MILESTONE-AUDIT.md), [accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), and [Phase 53 verification](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md).
+**Last closed milestone scope:** `.planning/milestones/v0.14.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.14.md`. See `.planning/milestones/v0.14.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.14.0-ACCEPTED-DEBT.md`.
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.14.0 authorizes no version change or release.
+**Claim ledger:** `claims=29 provisional=28`; no v0.14.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -403,7 +403,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 193
+- Total plans completed: 194
 - Average duration: -
 - Total execution time: -
 
@@ -451,6 +451,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 44 | 1 | - | - |
 | 47 | 1 | - | - |
 | 50 | 1 | - | - |
+| 53 | 1 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -654,6 +655,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 44 P01 | 19min | 1 tasks | 4 files |
 | Phase 47 P01 | 54min | 3 tasks | 3 files |
 | Phase 50 P01 | 14 min | 1 tasks | 5 files |
+| Phase 53 P01 | 15 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -1094,6 +1096,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 47]: VIS-01 closes with bounded authored evidence; the reported title behavior remains unverified.
 - [Phase 47]: Defer Phase 48 until a permitted witness reproduces a relevant geometry failure.
 - [Phase 47]: Defer Phase 49 until a separate permitted transition sequence has independent expected frames.
+- [Phase 53]: Q1 remains the pre-checkout blocker because the exact executable source/object/link and dependency closure, including installed SDL path terms, is unresolved.
+- [Phase 53]: Q2–Q4 remain gated and technically unknown; the positive route and both live controls were not run.
+- [Phase 53]: ORACLE-05 closes as a verified bounded no-go; Phase 54 is dropped before planning and ORACLE-04 remains deferred under its existing reopening condition.
 
 ### Pending Todos
 
@@ -1236,8 +1241,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-05T15:57:44.642Z
-Stopped at: Phase 50 complete — all phases complete
+Last session: 2026-12-05T22:47:57.378Z
+Stopped at: Phase 53 verified bounded no-go; Phase 54 dropped before planning; ORACLE-04 deferred; v0.14.0 phase queue exhausted; milestone close pending
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1409,7 +1414,7 @@ condition.
 ## Current Position
 
 
-Phase: Milestone v0.13.0 closed
-Plan: 1 of 1 complete
-Status: Closed on protected main; artifact commit 4dc61ad5 and exact push run 47554260965 are green; next milestone not yet scoped
-Last activity: 2026-12-05 — Milestone v0.13.0 closed and records reconciled
+Phase: Milestone v0.14.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-05 — Milestone v0.14.0 completed and archived
