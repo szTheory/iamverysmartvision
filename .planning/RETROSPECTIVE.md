@@ -159,7 +159,7 @@ as a decision input.
 
 ---
 
-## Milestone: v0.14.0 — MAME Playability Reference (archive integrated 2026-12-05; final close pending)
+## Milestone: v0.14.0 — MAME Playability Reference (closed 2026-12-05)
 
 **Phases:** 1 | **Plans:** 1 | **Tasks:** 3
 

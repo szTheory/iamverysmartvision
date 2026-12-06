@@ -2724,3 +2724,9 @@ Both runs passed 38 gate steps and 420 controls. Their totals are below the 300-
 - PR #79's exact main push [run 47558599169](https://github.com/szTheory/iamverysmartvision/actions/runs/47558599169) completed in 179 seconds on `7474f79a`. The gate measured 170 seconds; c-faults and c-tests each took 64s, c-build 38s, and controls 36s.
 
 Both runs passed 38 gate steps and 420 controls. Their totals are below the 300-second review trigger. They retain the existing c-faults/c-tests overlap and do not show a distinct recurring failure or useful evidence-preserving scheduling change. The last-five window is `47550500276`, `47553786855`, `47554260965`, `47558165609`, and `47558599169`; recomputed medians are `queue_s=3`, `setup_s=2`, `build_s=41`, `test_s=153`, `gate_s=194`, `total_s=205`, and `cpu_s=553`. No scheduling or coverage change is indicated.
+
+### 2026-12-06 — v0.14.0 close-record PR #81
+
+- PR #81's initial draft gate [run 47592078990](https://github.com/szTheory/iamverysmartvision/actions/runs/47592078990) completed in 205 seconds. The gate measured 195 seconds; c-build took 42s, c-faults and c-tests 81s each, and controls 37s.
+
+The run passed 38 gate steps and 420 controls. Its total is below the 300-second review trigger and retains the existing c-faults/c-tests overlap. No distinct recurring failure or evidence-preserving scheduling change is indicated. The last-five window is `47558165609`, `47558599169`, `47585858232`, `47586368340`, and `47592078990`; recomputed medians are `queue_s=3`, `setup_s=3`, `build_s=42`, `test_s=153`, `gate_s=195`, `total_s=205`, and `cpu_s=568`. The updated close-record PR's own final head-gate and exact main-push rows follow the established next-records-boundary convention.
