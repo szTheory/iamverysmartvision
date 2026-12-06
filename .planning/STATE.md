@@ -1,19 +1,18 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.15.0
-milestone_name: Project-Owned Diagnostic Coverage
-status: Awaiting next milestone
-stopped_at: Phase 54 complete — all phases complete
-last_updated: "2026-12-06T17:16:06.439Z"
+milestone: v0.16.0
+milestone_name: No-Content Libretro Demo
+status: planning
+last_updated: "2026-12-06T20:58:28Z"
 last_activity: 2026-12-06
-last_activity_desc: Milestone v0.15.0 completed and archived
-state_head: 9c6df507aec1e6dd19d4e8960a9133289caefa5b
+last_activity_desc: v0.16.0 roadmap and requirements ready for Phase 55 planning
 progress:
   total_phases: 1
-  completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-current_phase: 54
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+current_phase: 55
 ---
 
 # Project State
@@ -23,10 +22,11 @@ current_phase: 54
 See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.15.0 is closed and archived. Phase 54 passed its documentation-only verification 10/10; DIAG-01 is complete as a bounded no-go, and Phase 55 / DIAG-02 was dropped before planning. No implementation, new test, or runtime result was added. No next milestone is selected; run the standing milestone ritual before opening one. See the [coverage map](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json), [bounded no-go](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md), [milestone audit](milestones/v0.15.0-MILESTONE-AUDIT.md), and [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md).
-**Current archived milestone scope:** `.planning/milestones/v0.15.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.15.md`. See `.planning/milestones/v0.15.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.15.0-ACCEPTED-DEBT.md`.
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.15.0 selects no software-version change or release.
-**Claim ledger:** `claims=29 provisional=28`; no v0.15.0 claim is planned.
+**Current focus:** Plan Phase 55 of v0.16.0, the build-only libretro Lamp Tone demo. The entry check must establish that the existing harness can judge null-content startup, bounded live output, zero file access and ordinary-content refusals. If the harness cannot judge that contract, record the blocker and reopening evidence before implementation. [Roadmap](ROADMAP.md#phase-55-launch-a-project-owned-demo-without-content)
+**Current milestone scope:** [Frozen context](milestones/v0.16.0-CONTEXT.md), [upstream scope](milestones/v0.16.0-UPSTREAM-SCOPE.md) and [guardrails](ops/GUARDRAILS-v0.16.md).
+**Last closed milestone:** v0.15.0 completed its diagnostic evidence audit. DIAG-01 closed as a verified bounded no-go and the proposed DIAG-02 phase was dropped before planning. [Coverage map](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json) · [Bounded no-go](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md) · [Milestone audit](milestones/v0.15.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md)
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.16.0 is build-only scope.
+**Claim ledger:** `claims=29 provisional=28`; v0.16.0 evidence is limited to the synthetic integration path.
 
 ## Pre-start State Snapshot
 
@@ -1246,8 +1246,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-06T15:54:36.347Z
-Stopped at: Phase 54 complete — all phases complete
+Last session: 2026-12-06T20:58:28Z
+Stopped at: v0.16.0 roadmap ready for Phase 55 planning
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1335,7 +1335,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Start the next milestone with $gsd-new-milestone
+- Run `/gsd-autonomous` to plan Phase 55 and apply its entry gate.
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1418,7 +1418,9 @@ condition.
 
 ## Current Position
 
-Phase: Milestone v0.15.0 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-06 — Milestone v0.15.0 completed and archived
+Phase: 55 (Launch a Project-Owned Demo Without Content)
+Plan: 0 (phase planning pending)
+Status: Ready to plan
+Last activity: 2026-12-06 — v0.16.0 roadmap and requirements ready for Phase 55 planning
+
+Progress: [░░░░░░░░░░] 0%

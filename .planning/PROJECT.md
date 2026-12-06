@@ -19,22 +19,43 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-No active GSD milestone is selected. The latest GSD milestone, v0.15.0,
-completed a documentation-only diagnostic coverage audit and verified a
-bounded no-go; it added no diagnostic implementation, test, compatibility
-claim, or runtime result. The active requirements and roadmap were archived
-with that milestone. The next milestone must follow the standing milestone
-ritual before requirements or phase planning begin. Software publication
-remains withheld while P2, D10/D11 authority, content rights, and package
-readiness gates are unresolved.
+v0.16.0 No-Content Libretro Demo is selected and scoped; Phase 55 is ready for
+planning. It targets a build-only, project-authored demonstration through the
+libretro module's no-content path; the actual game path, package membership
+and software release remain unchanged. The previous milestone, v0.15.0,
+closed after a documentation-only diagnostic coverage audit and bounded no-go.
+Software publication remains withheld while P2, D10/D11 authority, content
+rights, and package-readiness gates are unresolved.
 
 ## Next Milestone Goals
 
-No next milestone has been selected. Re-triage the roadmap and current evidence
-through the standing milestone ritual before opening a new requirements set.
-Keep DIAG-02, ORACLE-04, visual evidence gaps, controller usability, and software
-release readiness behind their existing source, rights, hardware, and package
-gates.
+The next GSD milestone is v0.16.0 No-Content Libretro Demo. Use only generated
+project-authored boot-stub and Lamp Tone assets to exercise null-content launch,
+visible output, liveness and no-file-access through the existing fake frontend.
+Keep the module build-only and preserve the ordinary real-content path. Do not
+reopen DIAG-02, ORACLE-04, BurgerTime visual repair, controller usability or
+software release readiness without their existing source, rights, hardware and
+package gates.
+
+## Current Milestone: v0.16.0 No-Content Libretro Demo
+
+**Goal:** Let a frontend launch the build-only libretro adapter without content
+or system files and receive a bounded project-authored Lamp Tone demonstration.
+
+**Target features:**
+- A null-content route using generated `FX-boot-stub-2` and
+  `FX-demo-lamp-tone-1` assets only.
+- A fake-frontend check for bounded visible output, liveness, no file access,
+  and preserved real-content refusals.
+- Metadata and documentation that describe the path as a synthetic demo, not
+  an EXEC or game compatibility result.
+
+**Scope boundary:** The module remains build-only and uninstalled. No owner
+EXEC/GROM, title media, package/release change, software-version change or
+claim-tier movement is in scope. The selected milestone and its five-point
+upstream pass are recorded in `milestones/v0.16.0-DISCUSSION-LOG.md`,
+`milestones/v0.16.0-CONTEXT.md` and
+`milestones/v0.16.0-UPSTREAM-SCOPE.md`.
 
 ## Last Closed Milestone: v0.15.0 Project-Owned Diagnostic Coverage (2026-12-06)
 
@@ -598,6 +619,7 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 
 | Gate | Decision | Would reverse it |
 |------|----------|------------------|
+| v0.16.0 milestone selection | **Select a build-only no-content libretro demo** using only generated, manifested project boot-stub and Lamp Tone assets. Keep the ordinary IVSC/firmware path and package/release boundary unchanged; make no game or EXEC claim. This is a delegated milestone choice under owner authorization 2026-11-09. | Reverse before implementation if the existing adapter harness cannot prove null-content liveness and visible output, no filesystem access, and unchanged ordinary-content refusals, or if the fixture manifests no longer authorize the selected uses. See `.planning/milestones/v0.16.0-DISCUSSION-LOG.md`. |
 | D1 | C17 + CMake 3.25+/Presets/Ninja/CTest, in-repo test harness, no runtime deps (~75%) | Recurring UB despite integer rules; stable Rust sanitizers; Rust-first consumer |
 | D2 | Canonical machine time = master tick (one crystal period), `uint64_t` from reset; CPU cycle = profile ratio (NTSC 4); core never reads Hz. Details: `docs/time-base.md`. | Evidence of a device clock not an integer divisor of the crystal |
 | D3 | First profile `intv-2609-ntsc-family-p1`: family-level 2609 NTSC, AY-3-8900-1 STIC, AY-3-8914-class PSG (tier 4), zero power-on fill, single-slot ROM-only cartridge, per-field tags | Owner unit measurement (D10) → new board-pinned profile id |
@@ -814,4 +836,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-06 after the v0.15.0 milestone close.*
+*Last updated: 2026-12-06 after v0.16.0 was selected and its upstream scope frozen.*
