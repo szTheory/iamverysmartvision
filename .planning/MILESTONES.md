@@ -1,5 +1,27 @@
 # Milestones
 
+## v0.15.0 Project-Owned Diagnostic Coverage (Scoped: 2026-12-05)
+
+**Status:** Scoped; Phase 54 is ready for discussion/planning, and Phase 55 is
+conditional on Phase 54 finding a qualifying coverage gap. No phase plan or
+implementation has started.
+
+**Goal:** Decide whether a genuinely uncovered, independently source-answerable
+compatibility behavior can be made into a minimal project-authored diagnostic
+with a live falsifier; otherwise record the evidence needed to reopen.
+
+**Requirements:** DIAG-01 is active; DIAG-02 is conditional. No new claim,
+compatibility label, software version, package member, release, or persistent
+CI lane is selected.
+
+**Records:** [context](milestones/v0.15.0-CONTEXT.md),
+[choice](milestones/v0.15.0-DISCUSSION-LOG.md),
+[requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md),
+[rolling roadmap](ROADMAP.md), and
+[upstream scoping set](research/v0.15.0-scoping-1-phase-decomposition.md).
+
+---
+
 ## v0.14.0 MAME Playability Reference (Closed: 2026-12-05)
 
 **Phases completed:** 1 phase, 1 plan, 3 tasks

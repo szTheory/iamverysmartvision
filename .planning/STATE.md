@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.14.0
-milestone_name: MAME Playability Reference
-status: Awaiting next milestone
-stopped_at: v0.14.0 closed after Phase 53 verified bounded no-go; Phase 54 dropped before planning; ORACLE-04 deferred
-last_updated: "2026-12-06T02:16:17Z"
+milestone: v0.15.0
+milestone_name: Project-Owned Diagnostic Coverage
+status: Scoped; Phase 54 ready for discussion/planning; Phase 55 conditional
+stopped_at: Upstream scope frozen; no phase plan or implementation started
+last_updated: "2026-12-06T04:10:24Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v0.14.0 close records reconciled and closed
+last_activity_desc: v0.15.0 diagnostic-coverage milestone scoped
 state_head: ecc2f0fc484f244bfffa181022cf74f3e65a33d0
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-  percent: 100
-current_phase: 53
+  total_phases: 2
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+current_phase: 54
 ---
 
 # Project State
@@ -24,10 +24,10 @@ current_phase: 53
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.14.0 is closed. Phase 53 verified a candidate-specific bounded no-go before checkout/build, Phase 54 was dropped before planning, and ORACLE-04 remains deferred under its reopening condition. No candidate runtime evidence or software release resulted. See [milestone audit](milestones/v0.14.0-MILESTONE-AUDIT.md), [accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), [close record](milestones/v0.14.0-MILESTONE-CLOSE.md), and [Phase 53 verification](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md).
+**Current focus:** v0.15.0 is scoped around a project-owned diagnostic-coverage audit. Phase 54 must find one genuinely uncovered, independently source-answerable behavior with a live falsifier or record a bounded no-go; Phase 55 is conditional. No phase plan or implementation has started. See [context](milestones/v0.15.0-CONTEXT.md), [requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md), and [bounded coverage review](research/v0.15.0-coverage-to-oracle-audit.md).
 **Current archived milestone scope:** `.planning/milestones/v0.14.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.14.md`. See `.planning/milestones/v0.14.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.14.0-ACCEPTED-DEBT.md`.
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.14.0 authorizes no version change or release.
-**Claim ledger:** `claims=29 provisional=28`; no v0.14.0 claim is planned.
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.15.0 selects no software-version change or release.
+**Claim ledger:** `claims=29 provisional=28`; no v0.15.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -1330,7 +1330,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Start the next milestone with $gsd-new-milestone
+- Continue the scoped milestone with `/gsd-autonomous` after `/clear`.
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1414,7 +1414,7 @@ condition.
 ## Current Position
 
 
-Phase: Milestone v0.14.0 complete
+Phase: 54 — Audit diagnostic coverage and independent oracles
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-05 — Milestone v0.14.0 close records reconciled and closed
+Status: Ready for discussion/planning; no plan created
+Last activity: 2026-12-05 — v0.15.0 upstream scope frozen
