@@ -5,17 +5,17 @@ milestone_name: Project-Owned Diagnostic Coverage
 current_phase: 54
 current_phase_name: Audit diagnostic coverage and independent oracles
 current_plan: 2
-status: Phase 54 in progress; Plan 54-02 next; Phase 55 conditional
-stopped_at: Completed 54-01-PLAN.md
+status: Phase 54 plans complete; bounded no-go pending verification; Phase 55 dropped before planning
+stopped_at: Completed 54-02-PLAN.md
 last_updated: "2026-12-06T06:40:45.557Z"
 last_activity: 2026-12-06
 last_activity_desc: Phase 54 plan 54-01 complete; plan 54-02 next
 state_head: 567df8a8caccc7ee4094a2c437667aded2139303
 progress:
-  total_phases: 2
+  total_phases: 1
   completed_phases: 0
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-05)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.15.0 is scoped around a project-owned diagnostic-coverage audit. Plan 54-01 completed the pinned coverage map; Plan 54-02 remains. Phase 54 must find one genuinely uncovered, independently source-answerable behavior with a live falsifier or record a bounded no-go; Phase 55 remains conditional. No implementation has started. See [context](milestones/v0.15.0-CONTEXT.md), [requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.15.md), and [bounded coverage review](research/v0.15.0-coverage-to-oracle-audit.md).
+**Current focus:** v0.15.0's pinned diagnostic-coverage audit has produced a bounded no-go. Plans 54-01 and 54-02 are complete; DIAG-01 remains pending normal Phase 54 verification, and Phase 55 / DIAG-02 was dropped before planning. No implementation or runtime check occurred. See the [coverage map](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json), [bounded no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md), [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md), and [guardrails](ops/GUARDRAILS-v0.15.md).
 **Current archived milestone scope:** `.planning/milestones/v0.14.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.14.md`. See `.planning/milestones/v0.14.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.14.0-ACCEPTED-DEBT.md`.
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.15.0 selects no software-version change or release.
 **Claim ledger:** `claims=29 provisional=28`; no v0.15.0 claim is planned.
@@ -1419,7 +1419,7 @@ condition.
 Current Plan: 2
 Total Plans in Phase: 2
 
-Phase: 54 (Audit diagnostic coverage and independent oracles) — IN PROGRESS
-Plans: 1/2 complete, across 2 waves
-Status: Plan 54-01 complete; Plan 54-02 next; Phase 55 remains conditional
-Last activity: 2026-12-06 — Plan 54-01 coverage map and source audit complete
+Phase: 54 (Audit diagnostic coverage and independent oracles) — AWAITING VERIFICATION
+Plans: 2/2 complete, across 2 waves
+Status: Plan 54-02 recorded a bounded no-go; DIAG-01 verification is pending; Phase 55 was dropped before planning.
+Last activity: 2026-12-06 — Phase 54 source audit complete; no-go awaits verification

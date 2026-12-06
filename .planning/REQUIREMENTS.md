@@ -17,18 +17,19 @@
   no-go naming the missing source/oracle and exact evidence needed to reopen.
   This requirement does not itself authorize title media, owner images, an
   external emulator, physical testing, or a compatibility claim.
+  The pinned census and bounded no-go are recorded in
+  [Phase 54 evidence](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json)
+  and [the selected outcome](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md);
+  completion remains pending normal Phase 54 verification.
 
-## Conditional requirement
+## Dropped before planning
 
-- [ ] **DIAG-02 — Add one project-authored diagnostic case.** Activate only if
-  DIAG-01 yields a qualifying target. Add the smallest source-built fixture
-  and IVSS scenario that exposes the selected behavior under the exact profile
-  assumptions. Record the independently derived expectation, source/recipe,
-  manifest and allowed uses, deterministic setup/input, guest-progress
-  liveness, execution bound, and same-judge live must-fail control. Add the
-  case to the existing recurring gate only if its distinct failure coverage
-  and measured cost justify it; otherwise keep it in the local fast path.
-  A Phase 54 no-go drops this requirement before planning.
+**DIAG-02 — Add one project-authored diagnostic case** was dropped before
+planning after the bounded Phase 54 no-go. It is retained here as historical
+scope only; it is no longer eligible for conditional activation. Reopen only
+under the exact source, profile, observation, liveness and same-judge control
+conditions in [the Phase 54 no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md)
+and [.planning/milestones/v0.15.0-ACCEPTED-DEBT.md](milestones/v0.15.0-ACCEPTED-DEBT.md).
 
 ## Out of scope
 
@@ -48,5 +49,5 @@
 
 | Requirement | Phase | Activation | Exit evidence | Status |
 |---|---|---|---|---|
-| DIAG-01 | 54 — Audit diagnostic coverage and independent oracles | Required | Coverage map and frozen case contract, or bounded no-go with exact reversal evidence | Pending |
-| DIAG-02 | 55 — Add one project-owned diagnostic case | Only after DIAG-01 go | Source-built fixture/scenario, independent oracle, liveness, same-judge live negative, and measured gate disposition | Conditional |
+| DIAG-01 | 54 — Audit diagnostic coverage and independent oracles | Required | [Coverage map](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json) and [bounded no-go](phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md) | Pending normal Phase 54 verification |
+| DIAG-02 | 55 — Add one project-owned diagnostic case | Dropped before planning after Phase 54 no-go | No-go and exact reopening condition in [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md) | Dropped before planning |
