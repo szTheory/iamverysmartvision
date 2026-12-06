@@ -1,0 +1,127 @@
+{
+  "source_commit": "a5971c36f320a816e89d85d2809a6cea41c437d8",
+  "runtime_evidence": "not-run",
+  "counts": {
+    "discrepancies_by_status": {},
+    "claims": 0,
+    "inventory": {
+      "fixtures": 0,
+      "scenarios": 0,
+      "goldens": 0,
+      "expected_id_files": 0,
+      "expected_tests": 0
+    },
+    "coverage_by_kind": {
+      "discrepancies": { "direct": 0, "partial": 0, "none": 0 },
+      "claims": { "direct": 0, "partial": 0, "none": 0 }
+    }
+  },
+  "discrepancies": [
+    {
+      "id": "C87",
+      "status": "open",
+      "context_only": false,
+      "target": "Collision register behaviour: clear on read, sticky set and the self bit.",
+      "coverage": "partial",
+      "coverage_reason": "The selected-policy tests and the diagnostic distinguish sticky accumulation across idle frames, CPU zero-clear, and a read that leaves the current model state unchanged. The scenario reads the table after frames 2 and 3. They do not establish hardware truth: own-bit CPU-write behavior, nonzero write/read-clear alternatives, and several pinned edge cases remain unasserted; the cited lineage is community-level and there is no first-party collision-setting/clearing statement.",
+      "fixtures": [
+        { "id": "FX-diag-stic-2", "path": "fixtures/FX-diag-stic-2/manifest.json" }
+      ],
+      "scenarios": [
+        { "id": "diag-stic2-collision-pass", "path": "data/scenarios/diag-stic2-collision-pass.ivss" }
+      ],
+      "goldens": [ "data/golden/diag-stic2-collision-pass.expect" ],
+      "tests": [
+        {
+          "id": "video.collision.truth-table",
+          "inventory": "data/expected/tests/video.ids",
+          "source": { "path": "tests/video/video_collision.c", "line": 425, "anchor": "vk_truth_table" },
+          "judge": { "path": "tests/video/video_collision.c", "line": 414, "anchor": "vk_table_diff expected-word comparison" },
+          "stimulus": "Sixteen table rows use fresh scenes: initial CPU clear, scene 7, no-overlap scene 8, then for T9-T16 a further CPU clear and scene 9.",
+          "observation": "Each collision register word read by the model is compared with the table's expected word; the selected rows cover MOB interaction, sticky state and background bit 8, not CPU writes of the own bit or read-clear hardware behavior."
+        },
+        {
+          "id": "video.collision.sticky-across-frames",
+          "inventory": "data/expected/tests/video.ids",
+          "source": { "path": "tests/video/video_collision.c", "line": 603, "anchor": "vk_sticky_across_frames" },
+          "judge": { "path": "tests/video/video_collision.c", "line": 616, "anchor": "sticky register value comparison" },
+          "stimulus": "Create overlap, move the second MOB away, disable both interaction bits for a later frame, add a new overlap, then CPU-clear.",
+          "observation": "C0-C2 expected words are checked before and after idle/non-interacting frames; all collision registers are checked zero after a CPU zero write and a frame without overlap."
+        },
+        {
+          "id": "video.collision.cpu-write-replaces",
+          "inventory": "data/expected/tests/video.ids",
+          "source": { "path": "tests/video/video_collision.c", "line": 646, "anchor": "vk_cpu_write_replaces" },
+          "judge": { "path": "tests/video/video_collision.c", "line": 657, "anchor": "masked replacement value comparison" },
+          "stimulus": "Set a collision, write F1A0, run another frame, write zero, then write FFFC.",
+          "observation": "The stored value is checked as 01A0 after replacement, 01A2 after frame OR, zero after clear, and 03FC after write masking; the own bit of the nonzero writes stays zero."
+        },
+        {
+          "id": "video.collision.read-no-effect",
+          "inventory": "data/expected/tests/video.ids",
+          "source": { "path": "tests/video/video_collision.c", "line": 692, "anchor": "vk_read_no_effect" },
+          "judge": { "path": "tests/video/video_collision.c", "line": 735, "anchor": "whole STIC and memory equality after reads" },
+          "stimulus": "Read each collision register and alias twice through the machine bus, compare with peek, and snapshot STIC and memory state.",
+          "observation": "The values and unchanged state reject a modeled read side effect; a stack-copy mutation makes the same test observe a mode change, so the comparison can fail. This is model policy evidence, not independent hardware evidence."
+        },
+        {
+          "id": "video.collision.own-bit-never-set",
+          "inventory": "data/expected/tests/video.ids",
+          "source": { "path": "tests/video/video_collision.c", "line": 1086, "anchor": "collision case registration" },
+          "judge": { "path": "tests/video/video_collision.c", "line": 425, "anchor": "vk_truth_table frame-writer result comparison" },
+          "stimulus": "The frame writer computes collision output for the registered scenes.",
+          "observation": "The predicate covers the frame writer never setting a MOB's own bit; it does not cover an own-bit CPU write, which the discrepancy pins separately."
+        },
+        {
+          "id": "runner-process.scenario.diag-stic2-collision-pass",
+          "inventory": "data/expected/tests/runner-process.ids",
+          "source": { "path": "data/scenarios/diag-stic2-collision-pass.ivss", "line": 26, "anchor": "collision read-out assertion block" },
+          "judge": { "path": "runner/exec.c", "line": 920, "anchor": "ex_step_asserts calls the assertion evaluator" },
+          "stimulus": "Profile intv-2609-ntsc-family-p1; project boot-stub-2, zero GROM and diagnostic cartridge; KEY_5 is closed from tick 0; execution is bounded at 640000 ticks. Frames 1-4 generate, separate, clear and read collision scenes.",
+          "observation": "Guest words $0300-$030F are exact compared collision read-outs; ex_step_asserts marks a mismatching value failed, and the TAP check_scenario path judges process exit and outcome. It observes guest memory plus frame/pixel/video assertions, not independent hardware state."
+        }
+      ],
+      "oracle": [
+        {
+          "kind": "independent-derivation",
+          "basis": "The collision truth table and scenario/golden values were hand-derived before the diagnostic, listing, scenario and core existed. The golden records the timeline and expected words for T1-T16.",
+          "limits": "The derivation author also wrote the literals, STIC rules, diagnostic and core; the blind reader was the same model family. The only cited collision rule is community lineage, and the source does not settle clear-on-read or own-bit CPU-write behavior. Shared authorship and shared-source misreading remain possible; this is not hardware evidence.",
+          "refs": [
+            { "path": "data/golden/diag-stic2-collision-pass.expect", "line": 1, "anchor": "oracle and shared-authorship note" },
+            { "path": "docs/video/diag-stic-2-derivation.md", "line": 140, "anchor": "Collision truth table" },
+            { "path": "docs/video/diag-stic-2-derivation.md", "line": 163, "anchor": "pinned unasserted cases" },
+            { "path": "docs/evidence-tiers.md", "line": 39, "anchor": "source expectation and independent evidence distinctions" }
+          ],
+          "test_ids": [ "video.collision.truth-table", "video.collision.sticky-across-frames", "video.collision.cpu-write-replaces", "video.collision.read-no-effect", "video.collision.own-bit-never-set", "runner-process.scenario.diag-stic2-collision-pass" ]
+        },
+        {
+          "kind": "selected-profile-policy",
+          "basis": "The discrepancy's selected default uses a 03FF CPU write mask, read-no-effect behavior, and pinned-default choices for X=0, border, offscreen and display-off cases; current unit predicates exercise only portions of that model.",
+          "limits": "A selected profile policy and its self-tests describe this build's chosen behavior. They do not independently establish console behavior; owner hand-off D10-VID-10 is not performed.",
+          "refs": [
+            { "path": "data/discrepancies.json", "line": 872, "anchor": "C87 resolver, selected policy and evidence" },
+            { "path": "tests/video/video_collision.c", "line": 914, "anchor": "pinned X=0 predicate" }
+          ],
+          "test_ids": [ "video.collision.cpu-write-replaces", "video.collision.read-no-effect", "video.collision.default-pinned.x0" ]
+        }
+      ],
+      "unknown": "Hardware behavior for clear-on-read, a CPU write that sets the own bit, and the pinned X=0, border, offscreen and display-off cases is unresolved. The scenario performs CPU zero-clear then later read-out; it does not make the read itself clear state. No primary collision-setting/clearing source is cited.",
+      "inspected": [
+        "data/discrepancies.json",
+        "fixtures/FX-diag-stic-2/manifest.json",
+        "data/scenarios/diag-stic2-collision-pass.ivss",
+        "data/golden/diag-stic2-collision-pass.expect",
+        "data/expected/runner-scenarios.ids",
+        "data/expected/tests/runner-process.ids",
+        "data/expected/tests/video.ids",
+        "tests/runner-process-tap.sh",
+        "runner/scenario.c",
+        "runner/exec.c",
+        "tests/video/video_collision.c",
+        "docs/video/diag-stic-2-derivation.md",
+        "docs/evidence-tiers.md"
+      ]
+    }
+  ],
+  "claims": []
+}
