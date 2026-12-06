@@ -1,6 +1,6 @@
 # Milestones
 
-## v0.14.0 MAME Playability Reference (Archive integrated; close pending 2026-12-05)
+## v0.14.0 MAME Playability Reference (Closed: 2026-12-05)
 
 **Phases completed:** 1 phase, 1 plan, 3 tasks
 
@@ -12,7 +12,7 @@
 
 **Release decision:** READY, NOT PUBLISHED: blocked by P2. D10/D11 authority, content rights, and package-readiness gates also remain unresolved. No software tag or release was created.
 
-**Closeout status:** Artifact PR #80 merged as `0d0616e8`; exact main push run `47586368340` passed. Final close is pending reconciliation of the generated local `.planning/state.json` with the clean-worktree requirement; see the [close record](milestones/v0.14.0-MILESTONE-CLOSE.md).
+**Closeout status:** Artifact PR #80 merged as `0d0616e8`; exact main push run `47586368340` passed. Close-record PR #81 reconciled the records after the owner-authorized, one-time restoration of the generated local `.planning/state.json` to its tracked baseline; it was not staged or committed. See the [close record](milestones/v0.14.0-MILESTONE-CLOSE.md).
 
 **Records:** [roadmap](milestones/v0.14.0-ROADMAP.md), [requirements](milestones/v0.14.0-REQUIREMENTS.md), [audit](milestones/v0.14.0-MILESTONE-AUDIT.md), [accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), [close record](milestones/v0.14.0-MILESTONE-CLOSE.md), [Phase 53 archive](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/).
 

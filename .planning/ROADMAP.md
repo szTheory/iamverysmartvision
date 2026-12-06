@@ -9,7 +9,7 @@ raw audio and host presentation independently observable.
 
 ## Milestones
 
-- **v0.14.0 MAME Playability Reference** — Archive integrated on `main`; final close is pending local generated-state reconciliation. Phase 53 recorded a verified bounded no-go before checkout/build; Phase 54 was dropped before planning and ORACLE-04 remains deferred. [Archive](milestones/v0.14.0-ROADMAP.md) · [Requirements](milestones/v0.14.0-REQUIREMENTS.md) · [Audit](milestones/v0.14.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md) · [Close record](milestones/v0.14.0-MILESTONE-CLOSE.md)
+- ✅ **v0.14.0 MAME Playability Reference** — Closed 2026-12-05 after artifact PR #80 and close-record PR #81 were merged. Phase 53 recorded a verified bounded no-go before checkout/build; Phase 54 was dropped before planning and ORACLE-04 remains deferred. [Archive](milestones/v0.14.0-ROADMAP.md) · [Requirements](milestones/v0.14.0-REQUIREMENTS.md) · [Audit](milestones/v0.14.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md) · [Close record](milestones/v0.14.0-MILESTONE-CLOSE.md)
 - ✅ **v0.13.0 BurgerTime Visual Recheck and Localization** — Closed 2026-12-05 with a bounded, reviewed-records no-go for VIS-04. [Archive](milestones/v0.13.0-ROADMAP.md) · [Audit](milestones/v0.13.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.13.0-MILESTONE-CLOSE.md) · [Accepted debt](milestones/v0.13.0-ACCEPTED-DEBT.md)
 - ✅ **v0.12.0 Playfield Visual Fidelity** — Closed with known gaps on 2026-12-05; Phase 47 verified and VIS-02/VIS-03 remain conditional. [Archive](milestones/v0.12.0-ROADMAP.md) · [Audit](milestones/v0.12.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.12.0-MILESTONE-CLOSE.md)
 - ✅ **v0.11.0 Independent Playability Reference** — Closed 2026-12-04 with a candidate-specific source-level no-go; ORACLE-04 remains deferred. [Archive](milestones/v0.11.0-ROADMAP.md) · [Close](milestones/v0.11.0-MILESTONE-CLOSE.md)
@@ -62,4 +62,4 @@ Unqualified compatibility labels and bundling unapproved ROMs, firmware,
 captures or emulator source are out of scope. Repeatability and shared-core
 agreement provide integration evidence; they do not establish accuracy.
 
-*Last updated: 2026-12-05 after archiving v0.14.0; final close remains pending.*
+*Last updated: 2026-12-05 after closing v0.14.0.*
