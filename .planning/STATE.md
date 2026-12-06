@@ -1,33 +1,32 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.14.0
-milestone_name: MAME Playability Reference
+milestone: v0.15.0
+milestone_name: Project-Owned Diagnostic Coverage
 status: Awaiting next milestone
-stopped_at: v0.14.0 closed after Phase 53 verified bounded no-go; Phase 54 dropped before planning; ORACLE-04 deferred
-last_updated: "2026-12-06T02:16:17Z"
-last_activity: 2026-12-05
-last_activity_desc: Milestone v0.14.0 close records reconciled and closed
-state_head: ecc2f0fc484f244bfffa181022cf74f3e65a33d0
+stopped_at: Phase 54 complete — all phases complete
+last_updated: "2026-12-06T17:16:06.439Z"
+last_activity: 2026-12-06
+last_activity_desc: Milestone v0.15.0 completed and archived
+state_head: 9c6df507aec1e6dd19d4e8960a9133289caefa5b
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-  percent: 100
-current_phase: 53
+  total_plans: 2
+  completed_plans: 2
+current_phase: 54
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-05)
+See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.14.0 is closed. Phase 53 verified a candidate-specific bounded no-go before checkout/build, Phase 54 was dropped before planning, and ORACLE-04 remains deferred under its reopening condition. No candidate runtime evidence or software release resulted. See [milestone audit](milestones/v0.14.0-MILESTONE-AUDIT.md), [accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md), [close record](milestones/v0.14.0-MILESTONE-CLOSE.md), and [Phase 53 verification](milestones/v0.14.0-phases/53-prove-a-permitted-mame-0-289-route/53-VERIFICATION.md).
-**Current archived milestone scope:** `.planning/milestones/v0.14.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.14.md`. See `.planning/milestones/v0.14.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.14.0-ACCEPTED-DEBT.md`.
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.14.0 authorizes no version change or release.
-**Claim ledger:** `claims=29 provisional=28`; no v0.14.0 claim is planned.
+**Current focus:** v0.15.0 is closed and archived. Phase 54 passed its documentation-only verification 10/10; DIAG-01 is complete as a bounded no-go, and Phase 55 / DIAG-02 was dropped before planning. No implementation, new test, or runtime result was added. No next milestone is selected; run the standing milestone ritual before opening one. See the [coverage map](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json), [bounded no-go](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md), [milestone audit](milestones/v0.15.0-MILESTONE-AUDIT.md), and [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md).
+**Current archived milestone scope:** `.planning/milestones/v0.15.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.15.md`. See `.planning/milestones/v0.15.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.15.0-ACCEPTED-DEBT.md`.
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.15.0 selects no software-version change or release.
+**Claim ledger:** `claims=29 provisional=28`; no v0.15.0 claim is planned.
 
 ## Pre-start State Snapshot
 
@@ -403,7 +402,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 194
+- Total plans completed: 196
 - Average duration: -
 - Total execution time: -
 
@@ -452,6 +451,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 47 | 1 | - | - |
 | 50 | 1 | - | - |
 | 53 | 1 | - | - |
+| 54 | 2 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -656,6 +656,8 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 47 P01 | 54min | 3 tasks | 3 files |
 | Phase 50 P01 | 14 min | 1 tasks | 5 files |
 | Phase 53 P01 | 15 min | 3 tasks | 6 files |
+| Phase 54 P01 | 38m | 2 tasks | 2 files |
+| Phase 54 P2 | 11m+ | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -1099,6 +1101,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 53]: Q1 remains the pre-checkout blocker because the exact executable source/object/link and dependency closure, including installed SDL path terms, is unresolved.
 - [Phase 53]: Q2–Q4 remain gated and technically unknown; the positive route and both live controls were not run.
 - [Phase 53]: ORACLE-05 closes as a verified bounded no-go; Phase 54 is dropped before planning and ORACLE-04 remains deferred under its existing reopening condition.
+- [Phase 54]: Keep DIAG-01 completion pending normal phase verification.
+- [Phase 54]: Normal verification passed on 2026-12-06; DIAG-01 is complete and Phase 55 / DIAG-02 remains dropped before planning.
+- [Phase 54]: D-107 resolves as a bounded no-go; keep Phase 55 / DIAG-02 dropped until permitted independent source evidence and live same-judge controls qualify a target.
 
 ### Pending Todos
 
@@ -1241,8 +1246,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-05T22:47:57.378Z
-Stopped at: v0.14.0 closed; Phase 53 verified bounded no-go; Phase 54 dropped before planning; ORACLE-04 deferred
+Last session: 2026-12-06T15:54:36.347Z
+Stopped at: Phase 54 complete — all phases complete
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1413,8 +1418,7 @@ condition.
 
 ## Current Position
 
-
-Phase: Milestone v0.14.0 complete
+Phase: Milestone v0.15.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-12-05 — Milestone v0.14.0 close records reconciled and closed
+Last activity: 2026-12-06 — Milestone v0.15.0 completed and archived
