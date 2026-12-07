@@ -19,45 +19,36 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.16.0 No-Content Libretro Demo is selected and scoped; Phase 55 is ready for
-planning. It targets a build-only, project-authored demonstration through the
-libretro module's no-content path; the actual game path, package membership
-and software release remain unchanged. The previous milestone, v0.15.0,
-closed after a documentation-only diagnostic coverage audit and bounded no-go.
-Software publication remains withheld while P2, D10/D11 authority, content
-rights, and package-readiness gates are unresolved.
+v0.16.0 No-Content Libretro Demo closed on 2026-12-07 after Phase 55 verified
+DEMO-01 through DEMO-03. The project-authored demonstration remains build-only;
+the ordinary content path, package membership, software version and claim
+ledger did not change. Software publication remains withheld: the incremental
+history check found 25 new path findings across 169 commits since its recorded
+baseline, and D10/D11 authority, rights and package-readiness gates remain
+unresolved. No next milestone is selected; run the standing milestone ritual
+before opening new requirements or phase work.
 
 ## Next Milestone Goals
 
-The next GSD milestone is v0.16.0 No-Content Libretro Demo. Use only generated
-project-authored boot-stub and Lamp Tone assets to exercise null-content launch,
-visible output, liveness and no-file-access through the existing fake frontend.
-Keep the module build-only and preserve the ordinary real-content path. Do not
-reopen DIAG-02, ORACLE-04, BurgerTime visual repair, controller usability or
-software release readiness without their existing source, rights, hardware and
-package gates.
+No next milestone goals are selected. Follow the standing milestone ritual to
+re-triage the roadmap and freeze upstream scope. Preserve the existing source,
+rights, hardware, package and release gates when reconsidering deferred work.
 
-## Current Milestone: v0.16.0 No-Content Libretro Demo
+## Last Closed Milestone: v0.16.0 No-Content Libretro Demo (2026-12-07)
 
 **Goal:** Let a frontend launch the build-only libretro adapter without content
 or system files and receive a bounded project-authored Lamp Tone demonstration.
 
-**Target features:**
-- A null-content route using generated `FX-boot-stub-2` and
-  `FX-demo-lamp-tone-1` assets only.
-- A fake-frontend check for bounded visible output, liveness, no file access,
-  and preserved real-content refusals.
-- Metadata and documentation that describe the path as a synthetic demo, not
-  an EXEC or game compatibility result.
+**Outcome:** Phase 55 verified all three requirements. The generated Lamp Tone
+demo is advertised through the no-content capability and renders bounded,
+input-sensitive output without reading content or system files. Ordinary
+content reloads and named refusals remain covered. The module and generated
+metadata remain build-only; no compatibility claim, hardware qualification,
+package change, software version, tag or release was added. See the milestone
+[audit](milestones/v0.16.0-MILESTONE-AUDIT.md), [accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md),
+and [close record](milestones/v0.16.0-MILESTONE-CLOSE.md).
 
-**Scope boundary:** The module remains build-only and uninstalled. No owner
-EXEC/GROM, title media, package/release change, software-version change or
-claim-tier movement is in scope. The selected milestone and its five-point
-upstream pass are recorded in `milestones/v0.16.0-DISCUSSION-LOG.md`,
-`milestones/v0.16.0-CONTEXT.md` and
-`milestones/v0.16.0-UPSTREAM-SCOPE.md`.
-
-## Last Closed Milestone: v0.15.0 Project-Owned Diagnostic Coverage (2026-12-06)
+## Previous Closed Milestone: v0.15.0 Project-Owned Diagnostic Coverage (2026-12-06)
 
 **Goal:** Establish a pinned, reviewable map of existing diagnostic coverage
 and either select a defensible uncovered behavior or record a bounded no-go.
@@ -320,6 +311,13 @@ archived in `milestones/v0.12.0-REQUIREMENTS.md` and
   before planning; no diagnostic test or runtime result was added. See the
   [v0.15.0 audit](milestones/v0.15.0-MILESTONE-AUDIT.md) and
   [Phase 54 verification](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-VERIFICATION.md).
+- No-content Libretro demo (DEMO-01..03, Phase 55): complete on documented
+  terms. The generated project-authored demo has bounded visible output,
+  input response and no content or system-file access; ordinary content reloads
+  and named refusals remain covered. The module stays build-only, with no
+  compatibility claim, package or software-release change. See the
+  [v0.16.0 audit](milestones/v0.16.0-MILESTONE-AUDIT.md) and
+  [Phase 55 verification](milestones/v0.16.0-phases/55-launch-a-project-owned-demo-without-content/55-VERIFICATION.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -506,6 +504,15 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.16.0 close (2026-12-07):** Phase 55 verified the build-only
+  project-authored Libretro no-content demo, its no-file-access behavior, and
+  preservation of the ordinary content contract. The module, metadata and
+  generated fixtures remain outside installed and release packages. The
+  incremental actual-history scan found 25 new path findings in 169 commits
+  since its recorded baseline, so P2 remains blocked; no history rewrite or
+  software release was made. See the [milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md),
+  [accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md), and
+  [close record](milestones/v0.16.0-MILESTONE-CLOSE.md).
 - **v0.14.0 close (2026-12-05):** Phase 53 verified the first supported
   blocker for the pinned MAME 0.289 route before checkout/build: the exact
   executable and dependency closure, including installed SDL path terms, was
@@ -836,4 +843,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-06 after v0.16.0 was selected and its upstream scope frozen.*
+*Last updated: 2026-12-07 after v0.16.0 closed.*

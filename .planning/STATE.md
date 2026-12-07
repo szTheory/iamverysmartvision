@@ -2,31 +2,31 @@
 gsd_state_version: "1.0"
 milestone: v0.16.0
 milestone_name: No-Content Libretro Demo
-current_phase: 55
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 55 complete — all phases complete
-last_updated: "2026-12-07T04:42:30.139Z"
-last_activity: 2026-12-06
-last_activity_desc: Phase 55 complete
-state_head: 73432ab350e5fa38198a5af7e940821d564b09e3
+last_updated: "2026-12-07T05:43:25.873Z"
+last_activity: 2026-12-07
+last_activity_desc: Milestone v0.16.0 completed and archived
+state_head: c3645f2f6fa33f88ecf2df9439874568766dc5e9
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 3
   completed_plans: 3
   percent: 100
+current_phase: 55
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-06)
+See: .planning/PROJECT.md (updated 2026-12-07)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 55 — Launch a Project-Owned Demo Without Content
-**Current milestone scope:** [Frozen context](milestones/v0.16.0-CONTEXT.md), [upstream scope](milestones/v0.16.0-UPSTREAM-SCOPE.md) and [guardrails](ops/GUARDRAILS-v0.16.md).
-**Last closed milestone:** v0.15.0 completed its diagnostic evidence audit. DIAG-01 closed as a verified bounded no-go and the proposed DIAG-02 phase was dropped before planning. [Coverage map](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json) · [Bounded no-go](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md) · [Milestone audit](milestones/v0.15.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md)
+**Current focus:** No next milestone is selected; run the standing milestone ritual before opening requirements or phase work.
+**Current milestone scope:** v0.16.0 is complete and archived. See the [milestone close](milestones/v0.16.0-MILESTONE-CLOSE.md), [audit](milestones/v0.16.0-MILESTONE-AUDIT.md) and [accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md).
+**Last closed milestone:** v0.16.0 verified the build-only no-content Libretro demo and preserved the ordinary content contract. [Phase 55 verification](milestones/v0.16.0-phases/55-launch-a-project-owned-demo-without-content/55-VERIFICATION.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md)
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.16.0 is build-only scope.
 **Claim ledger:** `claims=29 provisional=28`; v0.16.0 evidence is limited to the synthetic integration path.
 
@@ -1348,7 +1348,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Run `/gsd-autonomous` to plan Phase 55 and apply its entry gate.
+- Start the next milestone with $gsd-new-milestone
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1429,11 +1429,18 @@ condition.
 | seeds | SEED-261204-pqj — Make Intellivision games pick-up-and-play | dormant; reopen when representative gameplay geometry is visible and controller usability can be scoped | 2026-12-05 | v0.12.0 |
 | seeds | SEED-261204-q8m — Investigate BurgerTime scene rendering and flicker | dormant; reopen on a permitted deterministic geometry witness or a distinct transition sequence with independent expected frames | 2026-12-05 | v0.12.0 |
 
+**Acknowledged at the v0.16.0 close (2026-12-07).** Phase 55 fixed the current tracked
+references that caused the initial path findings. The actual-history scan remains a release gate;
+historical commits are not rewritten.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| Hygiene | Initial `hygiene-home-path` and `hygiene-history-home-path` findings from phase-owned text | acknowledged; current tracked references corrected | Phase 55 | v0.16.0 close |
+| Hygiene | Publication-only history scan of actual repository commits | acknowledged; review separately before release, with no history rewrite | Phase 55 | v0.16.0 close |
+
 ## Current Position
 
-Phase: 55
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-06 — Phase 55 complete
-
-Progress: [██████████] 100%
+Phase: Milestone v0.16.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-07 — Milestone v0.16.0 completed and archived

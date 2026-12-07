@@ -10,7 +10,7 @@ this index first.**
 | File | Holds |
 |---|---|
 | `AGENTS.md` | Project instructions: owner direction, workflow, engineering and evidence rules, the milestone ritual pointer |
-| `.planning/AUTONOMY.md` | Owner delegation, the discuss fan-out protocol, the verification protocol (shift left), the CI-efficiency rule, **green-locally-before-push**, **process/container/resource cleanup (`ivs-<purpose>`)**, the release/CD flow, the hygiene check, the milestone ritual, local CI replay (`act`, `tools/gate-linux.sh`) |
+| `.planning/AUTONOMY.md` | Owner delegation, the discuss fan-out protocol, the verification protocol (shift left), the CI-efficiency rule, **green-locally-before-push**, **branch-history hygiene before first push**, **process/container/resource cleanup (`ivs-<purpose>`)**, the release/CD flow, the hygiene check, the milestone ritual, local CI replay (`act`, `tools/gate-linux.sh`) |
 | `.planning/ops/MILESTONE-RITUAL.md` | The six-step ritual every new milestone runs: refresh rolling roadmap → inspect → fan out → upstream scoping pass → freeze and run → one command; plus the mandatory clean-state close |
 | [Playfield visual guardrails](GUARDRAILS-v0.12-visual.md) | Archived v0.12.0 evidence, rights, consumer checks, and conditional-repair gates. |
 | [v0.16.0 execution guardrails](GUARDRAILS-v0.16.md) | Active no-content synthetic demo boundary, test-only entry gate, project-fixture rights, no-filesystem rule, liveness and negative controls, preserved ordinary-content contract, build-only packaging, and close conditions. |
@@ -66,7 +66,9 @@ this index first.**
 | `.planning/milestones/v0.10.0-CONTEXT.md` | Frozen upstream artifact for the closed milestone: phase shape, decisions, verification, opening counts, risks and refusals. |
 | `.planning/milestones/v0.10.0-DISCUSSION-LOG.md` | v0.10.0 milestone-choice fan-out, alternatives, adversarial lens findings and auto-selected recommendation. |
 | `.planning/milestones/v0.10.0-scoping-*.md` | The five frozen v0.10.0 upstream scoping outputs (phase decomposition, gate cost, rights/format/packaging, verification, guardrails/autonomy). |
-| `.planning/milestones/v0.15.0-MILESTONE-CLOSE.md` | Latest closed-milestone record, including the bounded diagnostic no-go, reconciled debt, and `READY, NOT PUBLISHED: blocked by P2` release decision. |
+| `.planning/milestones/v0.16.0-MILESTONE-CLOSE.md` | Latest GSD close, Phase 55 evidence, incremental P2 findings, and the release decision; public integration remains pending the sanitized branch check. |
+| `.planning/milestones/v0.16.0-ACCEPTED-DEBT.md` | v0.16.0 P2 history findings, focused-runner latency, and carried D10/D11, rights and package gates. |
+| `.planning/milestones/v0.15.0-MILESTONE-CLOSE.md` | v0.15.0 close record, including the bounded diagnostic no-go, reconciled debt, and `READY, NOT PUBLISHED: blocked by P2` release decision. |
 | `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md` | v0.12.0 close record and its `NOT READY, NOT PUBLISHED` software-release decision. |
 | `.planning/milestones/v0.12.0-ACCEPTED-DEBT.md` | VIS-02/VIS-03 activation gates, unverified BurgerTime/GUI observations, and preserved ORACLE-04/05 reversal conditions. |
 | `.planning/milestones/v0.13.0-CONTEXT.md` and `v0.13.0-DISCUSSION-LOG.md` | Frozen milestone goal, opening evidence, auto-selected scope, phase shape, and decision rationale. |
