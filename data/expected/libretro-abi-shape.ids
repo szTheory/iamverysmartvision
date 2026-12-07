@@ -78,6 +78,7 @@ enum IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE 3
 enum IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY 9
 enum IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT 10
 enum IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE 27
+enum IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME 18
 enum IVS_RETRO_DEVICE_ID_ANALOG_X 0
 enum IVS_RETRO_DEVICE_ID_ANALOG_Y 1
 enum IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT 0
@@ -93,3 +94,8 @@ enum IVS_RETRO_LOG_ERROR 3
 # also committed in data/expected/libretro-log-levels.ids and compared by runner-process against the level the
 # module actually hands the frontend. The earlier statement is preserved here, in this note, with its old
 # values; the row count is unchanged (61), and the block sha therefore moves with these two cells.
+# APPENDED NOTE, 2026-12-06, Phase 55 code review WR-01: the independent ABI value
+# enum IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME 18 is appended in the shape probe's emitted order after the
+# four previously pinned environment commands. The frozen row total is now 62 (61 existing rows plus this one),
+# and there are now five environment-command values. The expected 18 is the frontend ABI assignment recorded
+# literally here; deriving it from host/libretro/ivs_libretro.h would let the declaration and probe drift together.

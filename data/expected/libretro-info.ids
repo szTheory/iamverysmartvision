@@ -1,5 +1,5 @@
 # The frontend core information file's key pin (plan 32-02, FE-02, W26, W23, W19, T-32-08). One data row
-# per key of host/libretro/ivs_retro_libretro.info, three columns:
+# per key of the generated build-tree copy from host/libretro/ivs_retro_libretro.info.in, three columns:
 #   <key> <expected-value> <allowed-vocabulary|->
 #
 # THE PIN IS THE ONLY PLACE A KEY NAME ENTERS. tools/check/libretro-info.sh iterates these rows and never
@@ -82,6 +82,6 @@ libretro_saves false true|false
 memory_descriptors false true|false
 core_options false true|false
 disk_control false true|false
-supports_no_game false true|false
+supports_no_game true true|false
 is_experimental true true|false
 display_version @version -
