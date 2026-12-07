@@ -260,6 +260,7 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 | v0.9.0 | 3 | 4 | 38 | 420 | 238 | 5,178 | D-86: no budget; five reviewed hosted runs were all below 300 seconds |
 | v0.13.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | Last-five hosted medians: 212s gate, 221s total; all five totals below 300s |
 | v0.14.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | No code or gate delta; exact-tree Ubuntu gate passed in 782s under amd64 emulation |
+| v0.16.0 | 1 | 3 | 38 | 420 | 238 | 5,202 | Final local `sh`/`dash` gates: 143s/139s; focused runner: 34.90s; no hosted result yet |
 
 ### Recurring Failure Classes
 
