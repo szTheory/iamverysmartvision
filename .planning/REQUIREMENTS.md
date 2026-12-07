@@ -14,9 +14,10 @@
   movement/score marker through video callback pixels and a separately judged
   score-tone PCM signature. The schedule and output contract must be frozen
   before the first positive run. The same bounded judge must reject a live
-  suppressed-action run, a guest-progress-stall stand-in, and video/audio
-  observation omissions while reporting offered input, callback delivery,
-  video content, and PCM content separately. If the existing public module
+  suppressed-action run, a scratch-only objective-progress stall that freezes
+  beacon movement, and video/audio observation omissions while reporting
+  offered input, callback delivery, video content, and PCM content separately.
+  If the existing public module
   cannot meet this contract without a RAM/debug API or weakened oracle, record
   the precise feasibility no-go and drop this requirement before
   implementation.

@@ -40,7 +40,7 @@ created: "2026-12-07"
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | 56-01-01 | 01 | 1 | PLAY-04 | T-56-01 / — | Generated project content only; no hidden memory/debug observation | Static derivation | Source/profile review; no positive run until the schedule and callback predicates are frozen | ❌ W0 | ⬜ pending |
-| 56-01-02 | 01 | 1 | PLAY-04 | T-56-01 / — | Bounded ordinary-content session with separately recorded input, callback delivery, XRGB and PCM | Integration feasibility | Disposable task-scratch probe; positive plus same-judge live controls; each session watchdog-bounded | ❌ W0 | ⬜ pending |
+| 56-01-02 | 01 | 1 | PLAY-04 | T-56-01 / — | Bounded ordinary-content session with separate input, callback, XRGB and PCM observations; beacon-lane stall fails its earlier movement marker with callbacks live | Integration feasibility | Disposable task-scratch probe; positive plus four same-judge live controls; each session watchdog-bounded | ❌ W0 | ⬜ pending |
 | 56-02-01 | 02 | 2 | PLAY-04 | T-56-05 / T-56-06 / T-56-07 | Recurring checks use manifested project fixtures and retain a live falsifier for every acceptance predicate | Direct smoke / integration / negative control | `sh "$phase56_scratch/beacon-catch-smoke.sh" positive` for iteration, `all` for the candidate group, and `ctest --preset dev -R '^runner-process$' --output-on-failure` at the boundary | ❌ W0 | ⬜ pending |
 | 56-02-02 | 02 | 2 | PLAY-04 | T-56-01 / — | Phase 55 contracts and build-only packaging remain intact | Regression / consistency | `sh tools/gate.sh` and `dash tools/gate.sh` | ✅ existing | ⬜ pending |
 
@@ -62,9 +62,19 @@ All phase behaviors have automated verification. No human UAT, GUI check, owner 
 
 - [ ] All tasks have automated verification or a defined planning-only review.
 - [ ] Every positive objective predicate has a live same-judge stand-in that makes it fail.
-- [ ] Suppressed-input, guest-progress-stall, video omission/blanking, and audio omission/blanking controls retain callback liveness and their required other output lane.
+- [ ] Suppressed-input, beacon-lane-stall, video omission/blanking, and audio omission/blanking controls retain callback liveness and their required other output lane.
 - [ ] No three consecutive implementation tasks lack automated verification.
 - [ ] No watch-mode flags.
 - [ ] `nyquist_compliant: true` set in frontmatter after phase validation.
 
 **Approval:** pending
+
+## Control amendment (2026-12-07)
+
+The objective-progress control freezes the beacon lane transition using the
+existing scratch-only `beacon-frozen` source mutation. Judge the earlier
+XRGB movement marker as missing while the ordinary input schedule, frame calls,
+and callbacks remain live. Do not use the hidden `V_PROGRESS` counter mutation:
+the counter does not affect callback output and the module exports no memory
+view. The positive, suppressed-action, video-blanking, and audio-blanking
+controls remain unchanged.

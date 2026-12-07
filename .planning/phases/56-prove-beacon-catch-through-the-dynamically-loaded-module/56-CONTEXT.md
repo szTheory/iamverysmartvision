@@ -19,7 +19,7 @@ Prove one project-authored Beacon Catch catch/score objective through the actual
 
 ### Schedule and callback oracle
 - Derive a new frame-call schedule from the current module's sampling and one-frame `retro_run` semantics; do not replay the existing mid-frame IVSS input times. Reconfirm first-call alignment, callback block semantics, frame deadline, XRGB marker and score-tone PCM signature from current source and conversion rules before the first positive run. Candidate six calls and previously recorded tick boundaries remain candidates until that derivation is frozen. **Reversibility:** reversible — the schedule and predicates are test-only and can be revised before recurring coverage is committed.
-- Judge frontend-offered input, callback delivery, pixel content and PCM content as separate observations. Require one common bounded judge to accept the positive objective and reject the suppressed-action, guest-progress-stall, video-omission/blanking and audio-omission/blanking controls in fresh module sessions.
+- Judge frontend-offered input, callback delivery, pixel content and PCM content as separate observations. Require one common bounded judge to accept the positive objective and reject the suppressed-action, objective-progress-stall, video-omission/blanking and audio-omission/blanking controls in fresh module sessions. The objective-progress control freezes the beacon lane transition and must fail an earlier XRGB movement marker while execution and callbacks remain live.
 
 ### Feasibility and scope
 - Keep feasibility ahead of edits to recurring tests and production code. If a bounded positive and live controls cannot be derived and observed through public callbacks, write `56-NO-GO.md` with the missing witness and exact reopening evidence; do not add a RAM/debug API or weaken the objective.
@@ -32,6 +32,10 @@ Prove one project-authored Beacon Catch catch/score objective through the actual
 - [Feasibility and scope] Q: "When may recurring tests or production code change?" → Selected: "Only after the test-only feasibility gate passes" — the phase scope makes this ordering explicit and no production change is needed to decide feasibility.
 
 </decisions>
+
+## Amendment (2026-12-07): Observable objective-progress control
+
+The original `progress_step` mutation freezes only the hidden `$02F1` `V_PROGRESS` counter. The authored program does not use that counter to control movement, scoring, display, or sound, and the module exposes no memory view (`retro_get_memory_data` returns null and `retro_get_memory_size` returns zero). That variant cannot be rejected through the allowed public callback observations. Use the existing scratch-only `beacon-frozen` source variant instead: change the unique `MVII #1, R2` under `beacon_to_bottom:` to `CLRR R2`. It keeps the module and guest callbacks live while preventing the source-derived beacon lane/y transition, which the same XRGB judge can reject before the score predicate. This changes the control implementation only; the positive objective, four controls, public observation boundary, rights limits, and no-production-debug constraint remain unchanged.
 
 <code_context>
 ## Existing Code Insights

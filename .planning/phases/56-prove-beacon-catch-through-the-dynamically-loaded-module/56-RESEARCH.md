@@ -15,7 +15,7 @@ DATA_1C7E4B9A_START
 
 #### Schedule and callback oracle
 - Derive a new frame-call schedule from the current module's sampling and one-frame `retro_run` semantics; do not replay the existing mid-frame IVSS input times. Reconfirm first-call alignment, callback block semantics, frame deadline, XRGB marker and score-tone PCM signature from current source and conversion rules before the first positive run. Candidate six calls and previously recorded tick boundaries remain candidates until that derivation is frozen. **Reversibility:** reversible — the schedule and predicates are test-only and can be revised before recurring coverage is committed.
-- Judge frontend-offered input, callback delivery, pixel content and PCM content as separate observations. Require one common bounded judge to accept the positive objective and reject the suppressed-action, guest-progress-stall, video-omission/blanking and audio-omission/blanking controls in fresh module sessions.
+- Judge frontend-offered input, callback delivery, pixel content and PCM content as separate observations. Require one common bounded judge to accept the positive objective and reject the suppressed-action, objective-progress-stall, video-omission/blanking and audio-omission/blanking controls in fresh module sessions.
 
 #### Feasibility and scope
 - Keep feasibility ahead of edits to recurring tests and production code. If a bounded positive and live controls cannot be derived and observed through public callbacks, write `56-NO-GO.md` with the missing witness and exact reopening evidence; do not add a RAM/debug API or weaken the objective.
@@ -41,7 +41,7 @@ DATA_72D3A604_END
 ## Phase Requirements
 
 DATA_48B6D21F_START
-**PLAY-04:** A fresh module session loads the generated Beacon Catch cartridge through the public ordinary-content route. Under fixed frame and process bounds, the same judge accepts the frozen schedule's movement and catch/score pixels and separately accepts the predeclared score-tone PCM signature. The evidence records offered input, callback delivery, video pixels, and PCM separately. In fresh bounded sessions, the same judge rejects the suppressed-action control at the score objective while callbacks and pre-action movement remain live, and rejects the scratch-only guest-progress stall at the earlier progress marker while `retro_run` and callbacks remain live. The same judge rejects independent video and audio observation omissions or blanking at their respective content predicates while the other objective output remains live. Phase 55's exact-null Lamp Tone launch, no-file-access proof, ordinary-content lifecycle, and refusal checks continue to pass. The module and `.info` stay build-only and outside installation and release assets.
+**PLAY-04:** A fresh module session loads the generated Beacon Catch cartridge through the public ordinary-content route. Under fixed frame and process bounds, the same judge accepts the frozen schedule's movement and catch/score pixels and separately accepts the predeclared score-tone PCM signature. The evidence records offered input, callback delivery, video pixels, and PCM separately. In fresh bounded sessions, the same judge rejects the suppressed-action control at the score objective while callbacks and pre-action movement remain live, and rejects a scratch-only beacon-lane stall at the earlier XRGB movement marker while `retro_run` and callbacks remain live. The same judge rejects independent video and audio observation omissions or blanking at their respective content predicates while the other objective output remains live. Phase 55's exact-null Lamp Tone launch, no-file-access proof, ordinary-content lifecycle, and refusal checks continue to pass. The module and `.info` stay build-only and outside installation and release assets.
 DATA_48B6D21F_END
 
 ## Summary
@@ -78,7 +78,7 @@ The score objective uses source-derived pixel and PSG evidence, but the module e
 
 1. **Retarget the ordinary path.** Load the generated Beacon Catch `.ivsc` by its file path and place the project’s synthetic boot stub in the frontend-provided system directory only if the merged module path needs it. Leave GROM absent if the existing in-memory substitute suffices. Keep generated images and scratch systems in the build tree or task scratch. [VERIFIED: `host/libretro/ivs_libretro.c:1033-1135`; `56-CONTEXT.md:49-51`]
 2. **Freeze before running.** From the exact module, profile, IVSS derivation, and guest source, derive the module-call-to-input table, first-call/frame alignment, objective deadline, movement and catch/score pixel predicates after XRGB conversion, PCM signature after the existing converter, tolerances, and bounds. Preserve the IVSS unchanged. No positive run may precede this frozen contract. [VERIFIED: `56-CONTEXT.md:20-25`; `ROADMAP.md:59-61`]
-3. **Use one judge across fresh sessions.** Keep offered input, callback delivery, pixel content, and PCM content as separate observations. Accept only the positive objective; reject live suppressed-action, scratch-only guest-progress-stall, video omission/blanking, and audio omission/blanking controls for their named predicate. Preserve callback liveness and the other output lane where required. [VERIFIED: `56-CONTEXT.md:20-25`; `ROADMAP.md:59-61`]
+3. **Use one judge across fresh sessions.** Keep offered input, callback delivery, pixel content, and PCM content as separate observations. Accept only the positive objective; reject live suppressed-action, scratch-only beacon-lane-stall, video omission/blanking, and audio omission/blanking controls for their named predicate. The beacon stall must fail the earlier XRGB movement marker, retain live callbacks and remain distinct from suppressed action, which preserves movement and fails only at score. Preserve the other output lane where required. [VERIFIED: `56-CONTEXT.md:20-25`; `ROADMAP.md:59-61`]
 4. **Gate recurring edits.** Run the disposable feasibility probe before editing `tests/ivs_libretro_probe.c`, the recurring `runner-process` shell/inventory path, or `host/libretro/ivs_libretro.c`. On failure, record `56-NO-GO.md` with missing witness and reopening evidence and stop the phase. On success, place the recurring case under the existing `runner-process` CTest, without adding a new suite by default. [VERIFIED: `56-CONTEXT.md:24-26`; `tests/CMakeLists.txt:758-800`]
 
 ### Data flow
@@ -136,7 +136,7 @@ The probe currently supplies the dynamic module callbacks and ordinary content e
 ### Test-first and fail-first order
 
 1. Freeze the frame-call schedule, objective-specific converted XRGB and PCM expectations, tolerances, and frame/process bounds before the first positive run. The current tick-based IVSS events are not the module schedule. [VERIFIED: `56-CONTEXT.md:20-22`; `56-CONTEXT.md:55-58`]
-2. Use a disposable test-only driver for feasibility. Keep the positive and suppressed-action, guest-progress-stall, video-omission/blanking, and audio-omission/blanking sessions fresh and under the same judge. Require each negative to reach its named failure while callbacks and the required other output lane stay live. [VERIFIED: `56-CONTEXT.md:20-25`]
+2. Use a disposable test-only driver for feasibility. Keep the positive and suppressed-action, beacon-lane-stall, video-omission/blanking, and audio-omission/blanking sessions fresh and under the same judge. Require the beacon-lane stall to fail the earlier movement predicate with callbacks live; require each output omission to fail its named content predicate while the other output lane stays live. [VERIFIED: `56-CONTEXT.md:20-25`]
 3. If the feasibility gate passes, add the recurring test-first case to the existing `runner-process` path; retain live stand-ins so each predicate demonstrates it can fail before relying on the positive. Do not edit production code to establish feasibility. If the gate fails, record `56-NO-GO.md` and stop. [VERIFIED: `56-CONTEXT.md:24-26`; `tests/CMakeLists.txt:758-800`]
 
 Keep the existing process watchdog and its self-control for bounded executions. The research pass did not run the focused CTest, either shell gate, a build, or an emulator. [VERIFIED: `56-CONTEXT.md:55-58`]
@@ -163,7 +163,21 @@ These values are intentionally not claimed as known at planning time. The planni
 |----------|-------------------|----------------|
 | Which `retro_run` call first samples input at the intended guest service point after ordinary load/reset? | Derive the call-to-guest-service alignment from the actual load/reset path, frame semantics, boot-stub contract and guest source; freeze the input table in `56-ORACLE.md`. | If the alignment cannot be derived before a positive run, record no-go and the missing source evidence. |
 | Which exact converted XRGB pixel(s) and PCM window distinguish score, and what callback block/carry behavior applies? | Derive expected words, sample window, tolerance and last allowed call from the shared palette, PCM converter and authored guest timing; do not use captures to define expectations. | If the callback representation cannot be predicted before a positive run, record no-go with the missing conversion rule or observable. |
-| Can one bounded judge reject every required control while callbacks remain live and the other output lane remains valid? | Use the frozen predicate matrix for suppressed action, guest-progress stall, video blanking and audio blanking in fresh sessions. | Any control that cannot fail its named predicate for the expected reason is a no-go; do not weaken the oracle. |
+| Can one bounded judge reject every required control while callbacks remain live and the other output lane remains valid? | Use the frozen predicate matrix for suppressed action, the source-mutated beacon-lane stall, video blanking and audio blanking in fresh sessions. | Any control that cannot fail its named predicate for the expected reason is a no-go; do not weaken the oracle. |
+
+## Control amendment (2026-12-07): Observable objective-progress falsifier
+
+The earlier `progress_step` mutation freezes only `$02F1` (`V_PROGRESS`). That
+counter does not drive the guest's beacon movement, score, pixels, or sound, and
+the dynamic module exposes no RAM view, so this control has no public callback
+failure predicate. Use the already-authored `beacon-frozen` variant instead:
+replace the unique `MVII #1, R2` below `beacon_to_bottom:` with `CLRR R2` in a
+scratch copy. It leaves input, guest frame execution, and callback delivery
+live while the source-derived earlier beacon movement marker is missing. The
+suppressed-action, video-blanking, and audio-blanking controls remain separate
+and unchanged. [VERIFIED: `fixtures/FX-beacon-catch-1/beacon-catch.asm:145-147`;
+`tests/runner-process-tap.sh:900-901`;
+`host/libretro/ivs_libretro.c:1175-1193`]
 
 ## Sources
 

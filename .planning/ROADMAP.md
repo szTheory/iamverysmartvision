@@ -57,7 +57,7 @@ starting phase execution. [v0.16 milestone close](milestones/v0.16.0-MILESTONE-C
 **Success Criteria** (what must be TRUE):
 
 1. A fresh module session loads the generated Beacon Catch cartridge through the public ordinary-content route. Under fixed frame and process bounds, the same judge accepts the frozen schedule's movement and catch/score pixels and separately accepts the predeclared score-tone PCM signature. The evidence records offered input, callback delivery, video pixels, and PCM separately.
-2. In fresh bounded sessions, the same judge rejects the suppressed-action control at the score objective while callbacks and pre-action movement remain live, and rejects the scratch-only guest-progress stall at the earlier progress marker while `retro_run` and callbacks remain live.
+2. In fresh bounded sessions, the same judge rejects the suppressed-action control at the score objective while callbacks and pre-action movement remain live, and rejects the scratch-only objective-progress stall (the beacon lane transition is frozen) at the earlier XRGB movement marker while `retro_run` and callbacks remain live.
 3. The same judge rejects independent video and audio observation omissions or blanking at their respective content predicates while the other objective output remains live.
 4. Phase 55's exact-null Lamp Tone launch, no-file-access proof, ordinary-content lifecycle, and refusal checks continue to pass. The module and `.info` stay build-only and outside installation and release assets.
 
@@ -73,7 +73,10 @@ expected video pixels, score-tone PCM signature, and tolerances. Derive the
 event boundaries and frame cap from the actual callback semantics. The
 proposed boundaries and six calls are candidates. Before editing recurring
 tests or production code, demonstrate the bounded objective and live controls
-through the public module. Use only manifested project-authored fixtures,
+through the public module. The objective-progress stand-in freezes the beacon
+lane transition, not the hidden `$02F1` counter, because the module exposes no
+memory view and that counter does not affect callback output. Use only
+manifested project-authored fixtures,
 including the synthetic boot stub if required. Keep generated images and
 trial outputs in the build tree or task scratch.
 
@@ -103,7 +106,7 @@ consumer, cost, or authority gate.
 
 | Horizon | Priority | Candidate | Gate |
 |---|---:|---|---|
-| Near | 1 | Phase 56: prove one Beacon Catch objective through the dynamically loaded module. | First integrate v0.16 safely to green `main`; then freeze a new frame-aligned schedule and callback-content oracle before implementation, with a bounded positive run and live suppressed-input, progress-stall, and output-omission controls. [Context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) |
+| Near | 1 | Phase 56: prove one Beacon Catch objective through the dynamically loaded module. | First integrate v0.16 safely to green `main`; then freeze a new frame-aligned schedule and callback-content oracle before implementation, with a bounded positive run and live suppressed-input, beacon-movement-stall, and output-omission controls. [Context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) |
 | Mid | 1 | Establish a permitted deterministic BurgerTime witness for the reported missing geometry (VIS-02). | Before repair, establish permission to use and retain the expectation, a privacy-safe exact profile and revision, a frozen operation/input schedule and frame ordinals, independent expected geometry, bounded live guest progress and output, and one judge that accepts the live case and rejects omission and stall controls. [Witness result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md) · [Accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md) |
 | Mid | 2 | Investigate transition flicker as a separate visual behavior (VIS-03). | Require a permitted before/during/after sequence with independent expected display state and frames, plus live controls that reject an extra blank/drop and a stalled transition. [Witness result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md) |
 | Mid | 3 | Compare the project-authored Beacon Catch objective with an independent emulator (ORACLE-04). | A permitted pinned candidate must accept the committed schedule and expose bounded guest observations on project-authored media, or an independently reproducible equivalent must fit the rights boundary. MAME 0.289 also needs exact source/object/link/SDL closure before checkout/build, then a verified go and both live controls. [Accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md) |

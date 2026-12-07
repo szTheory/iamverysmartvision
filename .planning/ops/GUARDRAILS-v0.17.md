@@ -37,9 +37,10 @@ does not narrow them.
    fresh module sessions, the same bounded judge, and separate named
    predicates for input schedule, callback delivery, pixel content and PCM
    content. Require: (a) an accepted positive catch/score objective, (b) live
-   suppressed action with callbacks and pre-action progress but no score,
-   (c) a progress-stall stand-in with callbacks live but its objective marker
-   absent, and (d) video and audio omission/blanking controls that fail their
+   suppressed action with callbacks and pre-action movement but no score,
+   (c) an objective-progress-stall stand-in using the existing `beacon-frozen`
+   mutation, with callbacks live but its earlier XRGB movement marker absent,
+   and (d) video and audio omission/blanking controls that fail their
    respective content predicate while the other lane remains live. Keep the
    existing `runner-process` watchdog and its self-control.
 8. **Output meaning stays bounded.** XRGB and PCM prove adapter callback
