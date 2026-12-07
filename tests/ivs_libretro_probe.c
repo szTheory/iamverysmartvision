@@ -81,12 +81,15 @@ typedef struct probe_counts {
   unsigned frames;      /* video_refresh calls */
   unsigned audio_frames; /* frames handed to audio_sample_batch, plus single samples */
   unsigned polls;       /* input_poll calls */
+  unsigned system_directory_queries;
   const char *system_dir;
   int pixel_format;     /* the format the module asked for, 0 when it asked for none */
   int log_lines;        /* lines the module wrote on the log channel */
   int named_grom;       /* 1 when a log line named grom.bin */
   int grom_level;       /* the level the grom.bin substitution arrived at, -1 when no such line */
   int refuse_level;     /* the level of the first line that is not the grom line, -1 when none */
+  unsigned content_path_log_lines;
+  unsigned firmware_log_lines;
   unsigned distinct;    /* distinct 32-bit pixel words over every delivered frame (capped) */
   unsigned null_frames; /* video_refresh calls that handed a NULL pixel pointer */
 } probe_counts;
@@ -248,9 +251,13 @@ static void on_poll(void)
  * modes see exactly what they saw before. */
 static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned id)
 {
-  if (demo_capture != 0 && demo_current_call > DEMO_IDLE_CALL && port == 0u &&
-      device == IVS_RETRO_DEVICE_JOYPAD && index == 0u && id == IVS_RETRO_DEVICE_ID_JOYPAD_B) {
-    demo.key1_samples++;
+  if (demo_capture != 0 && port == 0u && device == IVS_RETRO_DEVICE_JOYPAD && index == 0u &&
+      id == IVS_RETRO_DEVICE_ID_JOYPAD_B) {
+    if (demo_current_call > DEMO_IDLE_CALL) {
+      demo.key1_samples++;
+      return (int16_t)1;
+    }
+    return (int16_t)0;
   }
   if (drive_active == 0) {
     return (int16_t)0;
@@ -289,6 +296,12 @@ static void on_log(int level, const char *fmt, ...)
   (void)vsnprintf(line, sizeof line, fmt, ap);
   va_end(ap);
   (void)snprintf(last_log, sizeof last_log, "%s", line);
+  if (strstr(line, "content path") != NULL) {
+    counts.content_path_log_lines++;
+  }
+  if (strstr(line, "exec.bin") != NULL || strstr(line, "grom.bin") != NULL) {
+    counts.firmware_log_lines++;
+  }
   if (strstr(line, "grom.bin") != NULL) {
     counts.named_grom = 1;
     counts.grom_level = level;
@@ -344,6 +357,7 @@ static int on_environment(unsigned cmd, void *data)
       }
       return counts.pixel_format == (int)IVS_RETRO_PIXEL_FORMAT_XRGB8888 ? 1 : 0;
     case IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
+      counts.system_directory_queries++;
       if (data == NULL) {
         return 0;
       }
@@ -1354,11 +1368,47 @@ static int demo_standin(const char *kind)
   return 0;
 }
 
+static const char *demo_live_run(probe_api *api, int require_no_path_observations, unsigned query_base,
+                                 unsigned content_log_base, unsigned firmware_log_base)
+{
+  unsigned call;
+  unsigned directory_queries;
+  unsigned content_path_logs;
+  unsigned firmware_logs;
+  const char *refusal;
+  for (call = 1u; call <= DEMO_HELD_CALL; call++) {
+    demo.run_calls++;
+    demo_current_call = call;
+    api->run();
+  }
+  demo_capture = 0;
+  drive_active = 0;
+  directory_queries = counts.system_directory_queries - query_base;
+  content_path_logs = counts.content_path_log_lines - content_log_base;
+  firmware_logs = counts.firmware_log_lines - firmware_log_base;
+  if (require_no_path_observations != 0 &&
+      (directory_queries != 0u || content_path_logs != 0u || firmware_logs != 0u)) {
+    return "libretro-demo-null-access";
+  }
+  refusal = demo_output_refusal();
+  if (refusal != NULL) {
+    return refusal;
+  }
+  printf("-- libretro-demo-output result=pass source=%s callbacks=%u runs=%u null=%u key1-samples=%u "
+         "directory-queries=%u content-path-logs=%u firmware-logs=%u idle=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32
+         " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
+         require_no_path_observations != 0 ? "null" : "ordinary", demo.callbacks, demo.run_calls, demo.null_frames,
+         demo.key1_samples, directory_queries, content_path_logs, firmware_logs, demo.idle_lamp0, demo.idle_port1,
+         demo.idle_background, demo.held_lamp0,
+         demo.held_port1, demo.held_background);
+  return NULL;
+}
+
 /* ---- main ---------------------------------------------------------------------------- */
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> <system dir> <cart path> [--mode frame|av|input|state|demo-output]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path>] [--mode frame|av|input|state|demo-output|demo-ordinary|demo-null|demo-reload]\n"
          "       [--standin pass|blank|missing|stuck-idle] [--refuse-format] [--input-table <path>]\n"
          "       [--state-ids <path>] [--ivsn-literals <path>]\n");
 }
@@ -1366,8 +1416,8 @@ static void usage(void)
 int main(int argc, char **argv)
 {
   const char *module;
-  const char *system_dir;
-  const char *cart;
+  const char *system_dir = "";
+  const char *cart = NULL;
   const char *mode = "frame";
   const char *input_table = NULL;
   const char *state_ids = NULL;
@@ -1380,16 +1430,26 @@ int main(int argc, char **argv)
   int reload;
   int load_rc;
   long long load_t0;
+  int option_start = 2;
+  int have_paths = 0;
   int i;
 
-  if (argc < 4) {
+  if (argc < 2) {
     usage();
     return 1;
   }
   module = argv[1];
-  system_dir = argv[2];
-  cart = argv[3];
-  for (i = 4; i < argc; i++) {
+  if (argc >= 3 && argv[2][0] != '-') {
+    if (argc < 4 || argv[3][0] == '-') {
+      usage();
+      return 1;
+    }
+    system_dir = argv[2];
+    cart = argv[3];
+    option_start = 4;
+    have_paths = 1;
+  }
+  for (i = option_start; i < argc; i++) {
     if (strcmp(argv[i], "--refuse-format") == 0) {
       refuse_format = 1;
     } else if (strcmp(argv[i], "--mode") == 0) {
@@ -1434,12 +1494,23 @@ int main(int argc, char **argv)
   }
   /* A mode that is not one of the known modes is a usage error, never a silent `frame`. */
   if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
-      strcmp(mode, "state") != 0 && strcmp(mode, "demo-output") != 0) {
+      strcmp(mode, "state") != 0 && strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 &&
+      strcmp(mode, "demo-null") != 0 && strcmp(mode, "demo-reload") != 0) {
     usage();
     return 1;
   }
   if ((strcmp(mode, "demo-output") == 0) != (demo_standin_kind != NULL)) {
     printf("-- FAIL libretro-probe-usage: --mode demo-output and --standin must be used together\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "demo-null") == 0 && have_paths != 0) {
+    printf("-- FAIL libretro-probe-usage: --mode demo-null takes only the module path\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "demo-null") != 0 && have_paths == 0) {
+    printf("-- FAIL libretro-probe-usage: this mode needs a system directory and content path\n");
     usage();
     return 1;
   }
@@ -1516,6 +1587,172 @@ int main(int argc, char **argv)
     api.get_system_info(&si);
     printf("-- libretro-system-info name=%s version=%s\n", si.library_name == NULL ? "-" : si.library_name,
            si.library_version == NULL ? "-" : si.library_version);
+  }
+
+  if (strcmp(mode, "demo-reload") == 0) {
+    const char *reason;
+    unsigned query_base = counts.system_directory_queries;
+    unsigned content_log_base = counts.content_path_log_lines;
+    unsigned firmware_log_base = counts.firmware_log_lines;
+    game.path = cart;
+    demo_reset();
+    load_t0 = now_ms();
+    load_rc = api.load_game(&game);
+    printf("-- libretro-demo-reload ordinary-load=%d ms=%lld\n", load_rc, now_ms() - load_t0);
+    if (load_rc != 1) {
+      printf("-- FAIL libretro-demo-reload-ordinary: load=%d directory-queries=%u content-path-logs=%u "
+             "firmware-logs=%u reason=%s\n",
+             load_rc, counts.system_directory_queries - query_base, counts.content_path_log_lines - content_log_base,
+             counts.firmware_log_lines - firmware_log_base, last_log[0] == '\0' ? "unexpected" : last_log);
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    reason = demo_live_run(&api, 0, query_base, content_log_base, firmware_log_base);
+    if (reason != NULL) {
+      printf("-- FAIL %s: directory-queries=%u content-path-logs=%u firmware-logs=%u callbacks=%u runs=%u\n", reason,
+             counts.system_directory_queries - query_base, counts.content_path_log_lines - content_log_base,
+             counts.firmware_log_lines - firmware_log_base, demo.callbacks, demo.run_calls);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    api.unload_game();
+
+    query_base = counts.system_directory_queries;
+    content_log_base = counts.content_path_log_lines;
+    firmware_log_base = counts.firmware_log_lines;
+    last_log[0] = '\0';
+    demo_reset();
+    load_t0 = now_ms();
+    load_rc = api.load_game(NULL);
+    printf("-- libretro-demo-reload null-load=%d ms=%lld\n", load_rc, now_ms() - load_t0);
+    if (load_rc == 0) {
+      const char *null_reason;
+      demo_capture = 0;
+      drive_active = 0;
+      if (strstr(last_log, "retro_init has not created an instance") != NULL) {
+        null_reason = "retro_init has not created an instance";
+        printf("-- FAIL libretro-demo-reload-lifecycle: load=0 directory-queries=%u content-path-logs=%u "
+               "firmware-logs=%u video-callbacks=%u reason=%s\n",
+               counts.system_directory_queries - query_base, counts.content_path_log_lines - content_log_base,
+               counts.firmware_log_lines - firmware_log_base, demo.callbacks, null_reason);
+      } else {
+        null_reason = strstr(last_log, "no content path was named") != NULL ? "no content path was named" : "unexpected";
+        printf("-- FAIL libretro-demo-null-refusal: load=0 directory-queries=%u content-path-logs=%u "
+               "firmware-logs=%u video-callbacks=%u reason=%s\n",
+               counts.system_directory_queries - query_base, counts.content_path_log_lines - content_log_base,
+               counts.firmware_log_lines - firmware_log_base, demo.callbacks, null_reason);
+      }
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    if (load_rc != 1) {
+      demo_capture = 0;
+      drive_active = 0;
+      printf("-- FAIL libretro-demo-reload-null-load: load=%d directory-queries=%u content-path-logs=%u "
+             "firmware-logs=%u\n",
+             load_rc, counts.system_directory_queries - query_base, counts.content_path_log_lines - content_log_base,
+             counts.firmware_log_lines - firmware_log_base);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    reason = demo_live_run(&api, 1, query_base, content_log_base, firmware_log_base);
+    if (reason != NULL) {
+      printf("-- FAIL %s: directory-queries=%u content-path-logs=%u firmware-logs=%u callbacks=%u runs=%u\n", reason,
+             counts.system_directory_queries - query_base, counts.content_path_log_lines - content_log_base,
+             counts.firmware_log_lines - firmware_log_base, demo.callbacks, demo.run_calls);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    api.unload_game();
+    api.deinit();
+    (void)dlclose(handle);
+    return 0;
+  }
+
+  if (strcmp(mode, "demo-null") == 0) {
+    const char *reason;
+    demo_reset();
+    load_t0 = now_ms();
+    load_rc = api.load_game(NULL);
+    printf("-- libretro-load rc=%d ms=%lld\n", load_rc, now_ms() - load_t0);
+    if (load_rc == 0) {
+      demo_capture = 0;
+      drive_active = 0;
+      reason = strstr(last_log, "no content path was named") != NULL ? "no content path was named" : "unexpected";
+      printf("-- FAIL libretro-demo-null-refusal: load=0 directory-queries=%u content-path-logs=%u "
+             "firmware-logs=%u video-callbacks=%u reason=%s\n",
+             counts.system_directory_queries, counts.content_path_log_lines, counts.firmware_log_lines,
+             demo.callbacks, reason);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    if (load_rc != 1) {
+      demo_capture = 0;
+      drive_active = 0;
+      printf("-- FAIL libretro-demo-null-load: load=%d directory-queries=%u content-path-logs=%u firmware-logs=%u\n",
+             load_rc, counts.system_directory_queries, counts.content_path_log_lines, counts.firmware_log_lines);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    reason = demo_live_run(&api, 1, 0u, 0u, 0u);
+    if (reason != NULL) {
+      printf("-- FAIL %s: directory-queries=%u content-path-logs=%u firmware-logs=%u callbacks=%u runs=%u\n",
+             reason, counts.system_directory_queries, counts.content_path_log_lines, counts.firmware_log_lines,
+             demo.callbacks, demo.run_calls);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    api.unload_game();
+    api.deinit();
+    (void)dlclose(handle);
+    return 0;
+  }
+
+  if (strcmp(mode, "demo-ordinary") == 0) {
+    const char *reason;
+    game.path = cart;
+    demo_reset();
+    load_t0 = now_ms();
+    load_rc = api.load_game(&game);
+    printf("-- libretro-load rc=%d ms=%lld\n", load_rc, now_ms() - load_t0);
+    if (load_rc != 1) {
+      printf("-- FAIL libretro-demo-ordinary-load: load=%d directory-queries=%u content-path-logs=%u "
+             "firmware-logs=%u reason=%s\n",
+             load_rc, counts.system_directory_queries, counts.content_path_log_lines, counts.firmware_log_lines,
+             last_log[0] == '\0' ? "unexpected" : last_log);
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    reason = demo_live_run(&api, 0, 0u, 0u, 0u);
+    if (reason != NULL) {
+      printf("-- FAIL %s: directory-queries=%u content-path-logs=%u firmware-logs=%u callbacks=%u runs=%u\n", reason,
+             counts.system_directory_queries, counts.content_path_log_lines, counts.firmware_log_lines,
+             demo.callbacks, demo.run_calls);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    api.unload_game();
+    api.deinit();
+    (void)dlclose(handle);
+    return 0;
   }
 
   game.path = cart;

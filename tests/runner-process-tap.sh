@@ -4948,6 +4948,81 @@ modes_prepare() {
   return 0
 }
 
+# Phase 55 preserves the ordinary path's named null-path refusal and proves it touches no files or frontend directory.
+: > "$tmp/why"
+ok=1
+null_path_token=
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-null-path 'the source-included refusal probe argument is missing'
+elif ! refusals_prepare; then
+  ok=0; why libretro-null-path 'the phase-55 access scratch trees could not be prepared'
+else
+  run_one "$tmp" libretro-null-path "$refusals_probe" "$refusal_sys" "$refusal_scratch" --null-path
+  _np="$tmp/runs/libretro-null-path.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-null-path 'the non-null game with a null path did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-null-path "exit $rc: $(sed -n 's/^-- FAIL //p' "$_np" | head -n 1)"
+  else
+    null_path_token=$(grep -x -F -- '-- libretro-null-path result=pass load=0 file-calls=0 directory-queries=0 video=0 content-path-logs=1 firmware-logs=0 reason=no content path was named' "$_np" | head -n 1)
+    [ -n "$null_path_token" ] || { ok=0; why libretro-null-path 'the source-included harness did not report the exact named refusal with zero file, directory, and video calls'; }
+  fi
+fi
+result runner-process.libretro.null-path-refusal
+[ -z "$null_path_token" ] || printf '# %s\n' "$null_path_token" >> "$tmp/results"
+
+# The unchanged dynamic module must drive the shared Lamp Tone judge through ordinary project content, unload, then
+# directly attempt exact NULL in the same initialized probe session. That second observation is unregistered and
+# fail-first until Plan 55-02 enables it.
+: > "$tmp/why"
+ok=1
+lamp_tone_token=
+reload_baseline_token=
+null_fail_first_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  ok=0; why libretro-demo-lamp-tone 'the dynamic probe or module argument is missing'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-demo-lamp-tone "no $images/lamp-tone.ivsc: the ordinary live oracle has no content"
+elif ! modes_prepare; then
+  ok=0; why libretro-demo-lamp-tone 'the ordinary live oracle system directory could not be prepared'
+else
+  run_one "$tmp" libretro-demo-reload-baseline "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" --mode demo-reload
+  _lo="$tmp/runs/libretro-demo-reload-baseline.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-lamp-tone 'the ordinary plus exact-NULL reload probe did not complete under the watchdog'
+  elif [ "$rc" -eq 0 ]; then
+    ok=0; why libretro-demo-lamp-tone 'the exact-NULL baseline unexpectedly succeeded before Plan 55-02'
+  else
+    _ordinary_line=$(grep -x -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$_lo" | head -n 1)
+    if [ -z "$_ordinary_line" ]; then
+      ok=0; why libretro-demo-lamp-tone 'the ordinary module run did not yield the complete exact Lamp Tone witness through the shared judge'
+    elif ! grep -q -F -e 'grom.bin' "$_lo"; then
+      ok=0; why libretro-demo-lamp-tone 'the ordinary path did not visibly retain the established missing-GROM substitution'
+    elif ! grep -q -F -- '-- FAIL libretro-demo-reload-lifecycle: load=0 directory-queries=0 content-path-logs=0 firmware-logs=0 video-callbacks=0 reason=retro_init has not created an instance' "$_lo"; then
+      ok=0; why libretro-demo-lamp-tone 'the direct post-unload load did not preserve its observed current lifecycle refusal'
+    else
+      lamp_tone_token="# ${_ordinary_line}"
+      reload_baseline_token='# -- libretro-demo-reload lifecycle-fail-first=refused directory-queries=0 content-path-logs=0 firmware-logs=0 video-callbacks=0 reason=retro_init has not created an instance'
+    fi
+  fi
+
+  run_one "$tmp" libretro-demo-null-baseline "$frame_probe" "$module" --mode demo-null
+  _dn="$tmp/runs/libretro-demo-null-baseline.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-lamp-tone 'the fresh exact-NULL baseline did not complete under the watchdog'
+  elif [ "$rc" -eq 0 ]; then
+    ok=0; why libretro-demo-lamp-tone 'the fresh exact-NULL baseline unexpectedly succeeded before Plan 55-02'
+  elif ! grep -q -F -- '-- FAIL libretro-demo-null-refusal: load=0 directory-queries=0 content-path-logs=1 firmware-logs=0 video-callbacks=0 reason=no content path was named' "$_dn"; then
+    ok=0; why libretro-demo-lamp-tone 'a fresh exact-NULL launch did not reach the named refusal with zero directory queries or video'
+  else
+    null_fail_first_token='# -- libretro-demo-null fail-first=refused directory-queries=0 content-path-logs=1 firmware-logs=0 video-callbacks=0 reason=no content path was named'
+  fi
+fi
+result runner-process.libretro.lamp-tone-oracle
+[ -z "$lamp_tone_token" ] || printf '%s\n' "$lamp_tone_token" >> "$tmp/results"
+[ -z "$reload_baseline_token" ] || printf '%s\n' "$reload_baseline_token" >> "$tmp/results"
+[ -z "$null_fail_first_token" ] || printf '%s\n' "$null_fail_first_token" >> "$tmp/results"
+
 # pos_num <value>: 0 when the value is a finite, STRICTLY POSITIVE decimal. fps and sample rate have no second reader
 # in this tree, so the case can only require that the number the module filled is a usable one - a nan, an inf, a
 # zero or a negative would all be refused here, and docs/libretro.md's unmeasured list names the gap.

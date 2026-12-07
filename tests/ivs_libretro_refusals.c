@@ -88,6 +88,7 @@
 static unsigned calls_planted;
 static unsigned calls_total;
 static unsigned system_directory_queries;
+static unsigned video_callbacks;
 
 /* The path this case planted, and the stream state the wrappers share. The adapter reads one file at a time, so
  * a single `f_is_planted` flag is enough to attribute a `fread`/`fclose` to the planted path: `wrap_fopen` is
@@ -252,6 +253,7 @@ static int on_environment(unsigned cmd, void *data)
 
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
+  video_callbacks++;
   (void)data;
   (void)width;
   (void)height;
@@ -546,6 +548,61 @@ static int run_demo_access(const char *mode, const char *scratch)
   return demo_access_judge(calls_total - before_files, system_directory_queries - before_queries) ? 0 : 1;
 }
 
+static int run_null_path_refusal(void)
+{
+  ivs_retro_game_info game;
+  unsigned content_path_logs = 0u;
+  unsigned firmware_logs = 0u;
+  unsigned i;
+  int named = 0;
+  int load_rc;
+
+  calls_planted = 0u;
+  calls_total = 0u;
+  system_directory_queries = 0u;
+  video_callbacks = 0u;
+  case_log_n = 0u;
+  planted_path = NULL;
+  f_is_planted = 0;
+  memset(&game, 0, sizeof game);
+  game.path = NULL;
+
+  retro_init();
+  retro_set_environment(on_environment);
+  retro_set_video_refresh(on_video);
+  retro_set_audio_sample(on_audio);
+  retro_set_audio_sample_batch(on_audio_batch);
+  retro_set_input_poll(on_poll);
+  retro_set_input_state(on_state);
+  load_rc = retro_load_game(&game);
+  retro_unload_game();
+  retro_deinit();
+
+  for (i = 0u; i < case_log_n; i++) {
+    if (strstr(case_log[i], "no content path was named") != NULL) {
+      named++;
+    }
+    if (strstr(case_log[i], "content path") != NULL) {
+      content_path_logs++;
+    }
+    if (strstr(case_log[i], "exec.bin") != NULL || strstr(case_log[i], "grom.bin") != NULL) {
+      firmware_logs++;
+    }
+  }
+  if (load_rc != 0 || named != 1 || calls_total != 0u || system_directory_queries != 0u ||
+      video_callbacks != 0u || firmware_logs != 0u) {
+    printf("-- FAIL libretro-null-path: load=%d file-calls=%u directory-queries=%u video=%u "
+           "content-path-logs=%u firmware-logs=%u exact-refusal=%d\n",
+           load_rc, calls_total, system_directory_queries, video_callbacks, content_path_logs, firmware_logs,
+           named == 1);
+    return 1;
+  }
+  printf("-- libretro-null-path result=pass load=%d file-calls=%u directory-queries=%u video=%u "
+         "content-path-logs=%u firmware-logs=%u reason=no content path was named\n",
+         load_rc, calls_total, system_directory_queries, video_callbacks, content_path_logs, firmware_logs);
+  return 0;
+}
+
 int main(int argc, char **argv)
 {
   const char *sysdir;
@@ -555,12 +612,13 @@ int main(int argc, char **argv)
   char exec_path[4096];
   struct stat sb;
   int misplant = 0;
+  int null_path_refusal = 0;
   const char *demo_access_mode = NULL;
   int failures = 0;
   size_t i;
 
   if (argc < 3 || argc > 4) {
-    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query]\n");
+    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path]\n");
     return 2;
   }
   if (argc == 4) {
@@ -572,8 +630,10 @@ int main(int argc, char **argv)
       demo_access_mode = "stat";
     } else if (strcmp(argv[3], "--demo-access-query") == 0) {
       demo_access_mode = "query";
+    } else if (strcmp(argv[3], "--null-path") == 0) {
+      null_path_refusal = 1;
     } else {
-      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query]\n");
+      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path]\n");
       return 2;
     }
   }
@@ -587,6 +647,9 @@ int main(int argc, char **argv)
     system_directory_queries = 0u;
     planted_path = NULL;
     return run_demo_access(demo_access_mode, scratch);
+  }
+  if (null_path_refusal != 0) {
+    return run_null_path_refusal();
   }
 
   if ((size_t)snprintf(exec_path, sizeof exec_path, "%s/exec.bin", sysdir) >= sizeof exec_path) {
