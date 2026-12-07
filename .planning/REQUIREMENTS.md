@@ -7,17 +7,17 @@
 
 ## Active requirements
 
-- [ ] **DEMO-01 — Start a project-authored demo without content.** A frontend
+- [x] **DEMO-01 — Start a project-authored demo without content.** A frontend
   can load the build-only module without a content path and receive a bounded
   Lamp Tone demonstration through the normal video and input callbacks. The
   result shows live output from the project-owned generated fixture; it makes
   no real-game, EXEC/GROM or hardware claim.
-- [ ] **DEMO-02 — Keep no-content mode independent of user files.** The demo
+- [x] **DEMO-02 — Keep no-content mode independent of user files.** The demo
   path runs from generated `FX-boot-stub-2` and `FX-demo-lamp-tone-1` assets,
   uses the existing in-memory zero-GROM setup, and performs no content or
   system-directory file access. Its file-access negative control fails the
   same judge if an access is attempted.
-- [ ] **DEMO-03 — Preserve the actual-content contract.** The ordinary IVSC
+- [x] **DEMO-03 — Preserve the actual-content contract.** The ordinary IVSC
   path retains its existing firmware and content requirements, named
   refusals, lifecycle behavior and metadata pins other than the truthful
   `supports_no_game` value. Existing refusal cases remain covered.
@@ -50,6 +50,6 @@ and planning status are in the [roadmap](ROADMAP.md#phase-55-launch-a-project-ow
 
 | Requirement | Phase | Status |
 |---|---|---|
-| DEMO-01 | Phase 55 | Pending |
-| DEMO-02 | Phase 55 | Pending |
-| DEMO-03 | Phase 55 | Pending |
+| DEMO-01 | Phase 55 | Complete |
+| DEMO-02 | Phase 55 | Complete |
+| DEMO-03 | Phase 55 | Complete |
