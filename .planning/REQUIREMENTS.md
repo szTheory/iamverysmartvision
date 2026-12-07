@@ -7,6 +7,11 @@
 
 ## Active requirements
 
+None. Phase 56 has no active requirement after the recorded feasibility
+no-go.
+
+## Deferred requirements
+
 - [ ] **PLAY-04 — Drive and observe one project-authored objective through the
   dynamically loaded module.** Through the build-only libretro module's
   ordinary content route, a bounded frame-aligned logical-input schedule must
@@ -17,10 +22,9 @@
   suppressed-action run, a scratch-only objective-progress stall that freezes
   beacon movement, and video/audio observation omissions while reporting
   offered input, callback delivery, video content, and PCM content separately.
-  If the existing public module
-  cannot meet this contract without a RAM/debug API or weakened oracle, record
-  the precise feasibility no-go and drop this requirement before
-  implementation.
+  If the existing public module cannot meet this contract without a RAM/debug
+  API or weakened oracle, retain the precise feasibility no-go and require a
+  new reviewed plan before any re-entry.
 
 ## Future requirements
 
@@ -52,8 +56,10 @@
 
 | Requirement | Phase | Status |
 |---|---|---|
-| PLAY-04 | Phase 56 | Pending |
+| PLAY-04 | Phase 56 (de-scoped) | Deferred — no-go |
 
-PLAY-04 is queued behind safe v0.16 integration and conditional on the Phase
-56 test-only feasibility gate. If feasibility fails, the no-go records the
-missing witness and reopening evidence before the requirement is dropped.
+The bounded positive evidence and reopening conditions are recorded in
+[Phase 56 no-go](phases/56-prove-beacon-catch-through-the-dynamically-loaded-module/56-NO-GO.md).
+PLAY-04 is not active or queued. Re-entry requires a new reviewed plan and a
+corrected source-derived public output witness; this no-go does not complete
+the requirement.

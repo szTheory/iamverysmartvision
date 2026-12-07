@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v0.17.0
 milestone_name: Libretro Gameplay Integration
 status: planning
-last_updated: "2026-12-07T16:14:55.000Z"
+last_updated: "2026-12-07T19:45:42Z"
 last_activity: 2026-12-07
 progress:
-  total_phases: 1
+  total_phases: 0
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,8 +20,8 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-07)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 56, Prove Beacon Catch Through the Dynamically Loaded Module, is queued behind safe v0.16 integration to green `main` and a recorded push run.
-**Current milestone scope:** v0.17.0 covers one project-authored catch/score objective through ordinary module content loading. Phase 56 has a test-only feasibility gate before implementation. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
+**Current focus:** v0.17.0 has no active phase. Phase 56 was de-scoped after its frozen public-output positive failed; PLAY-04 is deferred. [Phase 56 no-go](phases/56-prove-beacon-catch-through-the-dynamically-loaded-module/56-NO-GO.md)
+**Current milestone scope:** v0.17.0 retains a proposed one-objective scope, but Phase 56 did not pass its test-only feasibility gate. No implementation or recurring coverage is queued. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
 **Last closed milestone:** v0.16.0 verified the build-only no-content Libretro demo and preserved the ordinary content contract. [Phase 55 verification](milestones/v0.16.0-phases/55-launch-a-project-owned-demo-without-content/55-VERIFICATION.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md)
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.16.0 is build-only scope.
 **Claim ledger:** `claims=29 provisional=28`; v0.16.0 evidence is limited to the synthetic integration path.
@@ -1255,8 +1255,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-07T16:14:55.000Z
-Stopped at: v0.17.0 roadmapped with Phase 56 behind the v0.16 sanitized integration prerequisite
+Last session: 2026-12-07T19:45:42Z
+Stopped at: Phase 56 Plan 01 feasibility no-go; PLAY-04 deferred and no active phase remains
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1344,7 +1344,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Complete the [v0.16 sanitized integration](milestones/v0.16.0-MILESTONE-CLOSE.md) and record the green `main` push run before starting Phase 56 with `$gsd-autonomous`.
+- No v0.17 phase is active. Reopen PLAY-04 only through a new reviewed plan after the authored source supports a corrected public XRGB witness and a frozen positive/control contract; see [Phase 56 no-go](phases/56-prove-beacon-catch-through-the-dynamically-loaded-module/56-NO-GO.md).
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1436,9 +1436,9 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 56 (Prove Beacon Catch Through the Dynamically Loaded Module)
-Plan: 0 of TBD in current phase
-Status: Queued pending safe v0.16 integration
-Last activity: 2026-12-07 — v0.17.0 roadmap created and PLAY-04 mapped to Phase 56
+Phase: None — Phase 56 is de-scoped after its feasibility no-go
+Plan: 56-01 disposition recorded; Plan 56-02 not started
+Status: No active phase; PLAY-04 deferred and unfulfilled
+Last activity: 2026-12-07 — frozen public-output positive missed the slot-1 catcher-top marker; no-go recorded
 
 Progress: [░░░░░░░░░░] 0%
