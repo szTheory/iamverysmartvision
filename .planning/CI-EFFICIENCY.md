@@ -2742,4 +2742,20 @@ Both hosted runs passed 38 steps and 420 controls, with totals below the 300-sec
 
 - PR #83's initial head gate [run 47690213963](https://github.com/szTheory/iamverysmartvision/actions/runs/47690213963) completed in 204 seconds. The gate measured 194 seconds; c-faults and c-tests each took 82s, c-build 43s, controls 35s, and runner-selftest 13s.
 
-The run passed 38 steps and 420 controls, and its total is below the 300-second review trigger. The existing c-faults/c-tests overlap remains intact; no distinct recurring failure or evidence-preserving scheduling change is indicated. The final local Ubuntu replay of the close-record amendment stopped in `c-build`: Docker Desktop's amd64 Rosetta translator left `ivs_pack` in a ptrace stop with zero container CPU for over eight minutes. I terminated only the named task container, preserved the partial log, and confirmed its volume and build artifacts were removed; this replay has no pass verdict. The earlier Ubuntu replay passed in 632 seconds, and the final hosted PR gate provides the amended-tree check. The last-five window is `47586368340`, `47592078990`, `47686118442`, `47686820398`, and `47690213963`; recomputed medians are `queue_s=3`, `setup_s=3`, `build_s=42`, `test_s=151`, `gate_s=194`, `total_s=204`, and `cpu_s=568`. No gate or scheduling change is indicated. PR #83's final head gate and exact main-push row follow the established next-records-boundary convention.
+The run passed 38 steps and 420 controls, and its total is below the 300-second review trigger. The existing c-faults/c-tests overlap remains intact; no distinct recurring failure or evidence-preserving scheduling change is indicated. The final local Ubuntu replay of the close-record amendment stopped in `c-build`: Docker Desktop's amd64 Rosetta translator left `ivs_pack` in a ptrace stop with zero container CPU for over eight minutes. I terminated only the named task container, preserved the partial log, and confirmed its volume and build artifacts were removed; this replay has no pass verdict. The earlier Ubuntu replay passed in 632 seconds, and the final hosted PR gate provides the amended-tree check. The last-five window is `47586368340`, `47592078990`, `47686118442`, `47686820398`, and `47690213963`; recomputed medians are `queue_s=3`, `setup_s=3`, `build_s=42`, `test_s=151`, `gate_s=194`, `total_s=204`, and `cpu_s=568`. No gate or scheduling change is indicated. PR #83's final head gate and exact main-push row were reconciled at the v0.16.0 records boundary in the following section.
+
+### 2026-12-07 — v0.15.0 close-record reconciliation and v0.16.0 artifact PR #84
+
+- PR #83 final head gate [run 47694138789](https://github.com/szTheory/iamverysmartvision/actions/runs/47694138789) completed in 169 seconds. The gate measured 155 seconds; c-build took 36s, c-faults and c-tests 67s each, controls 25s, runner-selftest 9s, and c-purity 8s.
+- PR #83 exact main push [run 47694527347](https://github.com/szTheory/iamverysmartvision/actions/runs/47694527347) completed in 252 seconds on 79e068ec. The gate measured 242 seconds; c-build took 54s, c-faults and c-tests 106s each, controls 38s, runner-selftest 14s, and c-purity 9s.
+- PR #84 gate [run 47764208523](https://github.com/szTheory/iamverysmartvision/actions/runs/47764208523) completed in 179 seconds. The gate measured 162 seconds; c-build took 37s, c-faults and c-tests 67s each, controls 32s, runner-selftest 8s, and c-purity 15s.
+- PR #84 exact main push [run 47764692787](https://github.com/szTheory/iamverysmartvision/actions/runs/47764692787) completed in 199 seconds on e9af328b. The gate measured 191 seconds; c-build took 40s, c-faults and c-tests 81s each, controls 37s, runner-selftest 12s, and c-purity 11s.
+
+All four gates passed 38 steps and 420 controls; their total times are below
+the 300-second review trigger. The last-five window is runs 47690213963,
+47694138789, 47694527347, 47764208523, and 47764692787. Recomputed medians are
+queue 2s, setup 3s, build 40s, tests 151s, gate 191s, total 199s, and CPU 561s.
+The grouped c-faults/c-tests overlap remains intact; no distinct recurring
+failure or useful evidence-preserving scheduling change appeared. No scheduling
+or coverage change is indicated. The close-record PR's own gate and main-push
+rows follow the established next-records-boundary convention.
