@@ -25,8 +25,8 @@
  *   - no hand-written input table: the binding table is GENERATED at build time from
  *     data/expected/libretro-input.ids, so the table the artifact uses and the table the case checks are
  *     the same bytes (I17). This file has one reader of it and no second copy.
- * The four environment commands it issues are the only four: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
- * GET_LOG_INTERFACE and GET_CAN_DUPE. Everything else on that channel is left alone.
+ * The five environment commands it issues are the only five: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
+ * GET_LOG_INTERFACE, GET_CAN_DUPE and SET_SUPPORT_NO_GAME. Everything else on that channel is left alone.
  *
  * Three statements this file owes a reader since plan 32-01 (FE-02, W25):
  *   - the whole-file reader returns a TYPED outcome (lr_read) and every call site is a switch on it, because an
@@ -41,6 +41,7 @@
  */
 #include "libretro/ivs_libretro.h"
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -596,6 +597,7 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
 {
   unsigned char can_dupe = 0u;
   ivs_retro_log_callback log_cb;
+  bool supports_no_game = true;
 
   libretro.env = cb;
   libretro.have_pixel_format = 0;
@@ -612,6 +614,9 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
   if (cb(IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &log_cb) != 0 && log_cb.log != NULL) {
     libretro.log = log_cb.log;
   }
+  /* This ABI capability is set only from retro_set_environment. The exact-NULL demo is the sole
+   * supported content-free launch path; the frontend must see the real bool before init or load. */
+  (void)cb(IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME, &supports_no_game);
   /* Exactly one pixel format is accepted. A frontend that will not take XRGB8888 gets a named refusal
    * here and a named refusal when it loads, never a frame in a format it did not ask for. */
   {

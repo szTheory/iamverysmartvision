@@ -39,15 +39,15 @@ block_extract = "false"
 
 # The capability block: every value below is what this build can actually do, and no word here is a
 # compatibility claim. `savestate_features` is `deterministic` and not a portability word, because a
-# snapshot from another build is refused at the params digest. `supports_no_game` is false because a
-# zero-length cartridge is refused at the core's content reader.
+# snapshot from another build is refused at the params digest. `supports_no_game` is true because an
+# exact NULL request loads the project-authored demo from generated build-tree bytes.
 savestate = "true"
 savestate_features = "deterministic"
 libretro_saves = "false"
 memory_descriptors = "false"
 core_options = "false"
 disk_control = "false"
-supports_no_game = "false"
+supports_no_game = "true"
 is_experimental = "true"
 
 # The version the build produced, cross-checked by the checker against the header AND against the
