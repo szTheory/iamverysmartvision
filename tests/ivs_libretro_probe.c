@@ -1436,7 +1436,7 @@ static int demo_run_unloaded(probe_api *api)
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path>] [--mode frame|av|input|state|demo-output|demo-ordinary|demo-null|demo-reload]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|state|demo-output|demo-ordinary|demo-null|demo-reload]\n"
          "       [--standin pass|blank|missing|stuck-idle] [--refuse-format] [--input-table <path>]\n"
          "       [--state-ids <path>] [--ivsn-literals <path>]\n");
 }
@@ -1467,7 +1467,16 @@ int main(int argc, char **argv)
     return 1;
   }
   module = argv[1];
-  if (argc >= 3 && argv[2][0] != '-') {
+  if (argc >= 3 && strcmp(argv[2], "--") == 0) {
+    if (argc < 5) {
+      usage();
+      return 1;
+    }
+    system_dir = argv[3];
+    cart = argv[4];
+    option_start = 5;
+    have_paths = 1;
+  } else if (argc >= 3 && argv[2][0] != '-') {
     if (argc < 4 || argv[3][0] == '-') {
       usage();
       return 1;

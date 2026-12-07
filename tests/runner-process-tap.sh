@@ -4241,6 +4241,42 @@ fi
 result runner-process.libretro.frame
 [ -z "$frame_token" ] || printf '%s\n' "$frame_token" >> "$tmp/results"
 
+# runner-process.libretro.dash-paths (Phase 55 code review WR-02): the probe is launched from scratch with both
+# relative paths beginning with `-`. The explicit `--` keeps those positional paths out of option parsing; a live
+# frame from the copied cartridge proves the pair was parsed and consumed, not just accepted as non-usage input.
+: > "$tmp/why"
+ok=1
+dash_paths_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-dash-paths 'the thirteenth argument (ivs_libretro_probe) is missing: the dash-path case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-dash-paths 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/boot-stub-2.exec" ] || [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-dash-paths 'the project-generated boot stub or cartridge is missing'
+else
+  _dash_sys="$tmp/-libretro-path-sys"
+  _dash_cart="$tmp/-libretro-path-cart.ivsc"
+  if ! mkdir -p "$_dash_sys" || ! cp "$images/boot-stub-2.exec" "$_dash_sys/exec.bin" ||
+     ! cp "$images/lamp-tone.ivsc" "$_dash_cart"; then
+    ok=0; why libretro-dash-paths 'the dash-prefixed relative path fixtures could not be prepared'
+  else
+    run_one "$tmp" libretro-dash-paths "$frame_probe" "$module" -- "-libretro-path-sys" "-libretro-path-cart.ivsc"
+    _dpf="$tmp/runs/libretro-dash-paths.out"
+    if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-dash-paths "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_dpf" | head -n 1)"
+    else
+      _dash_frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=1 reload=0 distinct=[0-9][0-9]*$/\1/p' "$_dpf" | head -n 1)
+      if [ -z "$_dash_frames" ] || [ "$_dash_frames" -lt 2 ]; then
+        ok=0; why libretro-dash-paths 'the real probe printed no passing frame line from the dash-prefixed cartridge path'
+      else
+        dash_paths_token="# -- libretro-dash-paths system=1 content=1 frames=$_dash_frames"
+      fi
+    fi
+  fi
+fi
+result runner-process.libretro.dash-paths
+[ -z "$dash_paths_token" ] || printf '%s\n' "$dash_paths_token" >> "$tmp/results"
+
 # runner-process.libretro.refusals (Phase 31 code review WR-02, W21, W25, T-31-04): a frontend hands the module a
 # PATH and has no watchdog, so the module must refuse a path that is not a regular file BY NAME, before it opens
 # anything. The recorded acceptance (T-31-04) rested on this suite's own watchdog, which says nothing about the

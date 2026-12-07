@@ -364,6 +364,9 @@ runner-process.judge.libretro-symbols
 runner-process.libretro.shape
 runner-process.judge.libretro-shape-stale
 runner-process.libretro.frame
+# Phase 55 code review WR-02: both relative paths begin with `-`; `--` ends option parsing, and the live frame
+# proves the real probe loaded the project-generated cartridge from those paths.
+runner-process.libretro.dash-paths
 # Plan 31-02 (FE-01, I17, W19, I15): the input table's totality, and the bit that is neither. Seven ids in this
 # plan and no eighth: the four pin cases and three judge stand-ins ride the existing suite, so steps=38,
 # controls=420, faults=238 and goldens=29 are unmoved (I15) and only tests-expected moves.
