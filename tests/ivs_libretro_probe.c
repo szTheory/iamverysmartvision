@@ -66,6 +66,7 @@
 
 #include <dlfcn.h>
 #include <inttypes.h>
+#include <stdbool.h>
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -84,6 +85,9 @@ typedef struct probe_counts {
   unsigned system_directory_queries;
   const char *system_dir;
   int pixel_format;     /* the format the module asked for, 0 when it asked for none */
+  unsigned support_no_game_announcements;
+  int support_no_game_valid;
+  bool supports_no_game;
   int log_lines;        /* lines the module wrote on the log channel */
   int named_grom;       /* 1 when a log line named grom.bin */
   int grom_level;       /* the level the grom.bin substitution arrived at, -1 when no such line */
@@ -345,6 +349,15 @@ static void print_levels(void)
 static int on_environment(unsigned cmd, void *data)
 {
   switch (cmd) {
+    case IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME:
+      counts.support_no_game_announcements++;
+      if (data == NULL) {
+        counts.support_no_game_valid = 0;
+        return 0;
+      }
+      counts.support_no_game_valid = 1;
+      counts.supports_no_game = *(const bool *)data;
+      return 1;
     case IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT:
       if (data == NULL) {
         return 0;
@@ -1583,8 +1596,19 @@ int main(int argc, char **argv)
   *(void **)(&api.get_memory_size) = resolve(handle, "retro_get_memory_size");
 
   version = api.api_version();
-  api.init();
   api.set_environment(on_environment);
+  if (strcmp(mode, "demo-null") == 0 || strcmp(mode, "demo-reload") == 0) {
+    if (counts.support_no_game_announcements != 1u || counts.support_no_game_valid == 0 ||
+        counts.supports_no_game == false) {
+      printf("-- FAIL libretro-support-no-game: announcements=%u valid=%d value=%d before-init=1\n",
+             counts.support_no_game_announcements, counts.support_no_game_valid,
+             counts.supports_no_game ? 1 : 0);
+      (void)dlclose(handle);
+      return 1;
+    }
+    printf("-- libretro-support-no-game result=pass value=true before-init=1\n");
+  }
+  api.init();
   api.set_video_refresh(on_video);
   api.set_audio_sample(on_audio);
   api.set_audio_sample_batch(on_audio_batch);

@@ -120,12 +120,13 @@ extern "C" {
 
 /* ---- Environment commands the adapter answers ---------------------------------------- */
 
-/* The FOUR environment commands this module answers. Every other command returns 0, which is a
+/* The FIVE environment commands this module answers. Every other command returns 0, which is a
  * frontend's normal "not supported" answer and not a refusal. The numbers belong to the interface: a
  * frontend passes them to the callback it installed through retro_set_environment. */
 #define IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE 3       /* answered true: retro_run may pass NULL for a repeated frame */
 #define IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY 9 /* answered with the frontend's own directory, never a default */
 #define IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT 10  /* answered true for XRGB8888 alone; 0RGB1555 and RGB565 are refused */
+#define IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME 18 /* advertised true: exact NULL requests launch the project demo */
 #define IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE 27 /* answered with this module's log writer, so a substitution is named */
 
 /* ---- Log levels --------------------------------------------------------------------- */
