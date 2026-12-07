@@ -89,6 +89,39 @@ GROM is built in memory and the substitution is logged by name on the frontend's
 default nobody can see never happens. An `exec.bin` that is absent, unreadable or the wrong length is a
 refusal, because a machine with no EXEC has nothing to execute. [nc]
 
+## The build-only no-content demo
+
+The module also supports the exact `retro_load_game(NULL)` request and starts the project-authored [nc]
+synthetic **Lamp Tone** demo without a content path. Build it from this checkout with:
+
+```sh
+cmake --preset dev
+cmake --build --preset dev
+```
+
+In this macOS `dev` build, the frontend pair is
+`build/dev/host/ivs_retro_libretro.dylib` and
+`build/dev/host/ivs_retro_libretro.info`; CMake places the generated metadata beside the module. A
+Linux build uses the platform module suffix in the same `build/<preset>/host/` directory. Select that
+module in a libretro frontend and launch it without choosing content. The module advertises no-content
+support from `retro_set_environment` and loads the generated demo bytes only for an exact NULL request.
+
+The demo uses generated `FX-boot-stub-2` bytes and `FX-demo-lamp-tone-1` bytes, plus the existing
+zero-filled in-memory GROM. The boot fixture is a **project test stub, not Mattel EXEC firmware**;
+neither generated image nor GROM is read from a user's content or system directory. The fixture
+provenance is recorded in the [boot stub manifest](../fixtures/FX-boot-stub-2/manifest.json) and the
+[Lamp Tone manifest](../fixtures/FX-demo-lamp-tone-1/manifest.json).
+
+Use the frontend's first joypad and its mapped directional controls to change the Lamp Tone display;
+the adapter reads the first controller port, while the frontend owns the physical button mapping. The
+project's bounded fake-frontend checks observe callback geometry, named Lamp Tone samples and an input
+response for this synthetic demo. They do not establish independent emulator accuracy, actual EXEC or
+GROM validation, commercial-title support, hardware qualification, host presentation or audio accuracy.
+
+The ordinary IVSC content route remains separate: it still needs a content file and `exec.bin` in the
+frontend's system directory. A missing `grom.bin` follows the visible, in-memory zero-GROM substitution
+described in [The content story](#the-content-story); missing or invalid EXEC is still refused by name.
+
 ## Refusals
 
 Every absence is refused **by name**, on the frontend's log channel, under the channel name
@@ -122,12 +155,11 @@ disagree with the reason table.
 
 ## The metadata file
 
-`host/libretro/ivs_retro_libretro.info` is the file a libretro frontend's own parser reads to learn what
-this module calls itself and what it can do. It is **tracked in the source tree and copied beside the
-module** by the person setting the frontend up; no build rule writes that copy, because the module and this
-file are non-members (no install rule, no release asset). Its **stem equals the module's output name**,
-which is the agreement a frontend relies on to pair the two files. Like the module it is build-only and
-never installed, and it is never a release asset.
+`host/libretro/ivs_retro_libretro.info.in` is the tracked source template for the file a libretro
+frontend's own parser reads. CMake generates `ivs_retro_libretro.info` beside the module under
+`build/<preset>/host/`; that generated copy and the module have matching stems. The frontend consumes
+the build-tree pair. Both remain build-only: no install rule, package inventory or release asset includes
+either one.
 
 Every value in it is a fact this tree can print, and every value is a double-quoted string — the spelling
 a frontend's parser reads. The keys are pinned in `data/expected/libretro-info.ids`: one row per key,

@@ -298,6 +298,15 @@ Run this before the first push and before every release:
   Local third-party material (ROMs, system images, manuals) lives only under the
   ignored `refs/` tree and is never named by an absolute path.
 
+**Branch-history check before push (added 2026-12-07):** In addition to the
+tracked-tree and identity checks, run `sh tools/hygiene.sh --history --since
+<merge-base>` on every unpublished feature or records branch before its first
+push. Resolve the base with `gsd_run query git.base-branch`; do not assume a
+branch name. A clean current tree cannot detect private paths already removed
+by later commits. If the range has findings, do not push it as-is. Correct the
+working tree and prepare a separately audited sanitized branch if that can
+preserve the existing history; never force-push or rewrite published history.
+
 ## 7. GSD config mapping
 
 `mode: yolo`, `workflow.auto_advance: true`, `workflow.human_verify_mode:

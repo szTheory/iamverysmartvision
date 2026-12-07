@@ -4241,6 +4241,42 @@ fi
 result runner-process.libretro.frame
 [ -z "$frame_token" ] || printf '%s\n' "$frame_token" >> "$tmp/results"
 
+# runner-process.libretro.dash-paths (Phase 55 code review WR-02): the probe is launched from scratch with both
+# relative paths beginning with `-`. The explicit `--` keeps those positional paths out of option parsing; a live
+# frame from the copied cartridge proves the pair was parsed and consumed, not just accepted as non-usage input.
+: > "$tmp/why"
+ok=1
+dash_paths_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-dash-paths 'the thirteenth argument (ivs_libretro_probe) is missing: the dash-path case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-dash-paths 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/boot-stub-2.exec" ] || [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-dash-paths 'the project-generated boot stub or cartridge is missing'
+else
+  _dash_sys="$tmp/-libretro-path-sys"
+  _dash_cart="$tmp/-libretro-path-cart.ivsc"
+  if ! mkdir -p "$_dash_sys" || ! cp "$images/boot-stub-2.exec" "$_dash_sys/exec.bin" ||
+     ! cp "$images/lamp-tone.ivsc" "$_dash_cart"; then
+    ok=0; why libretro-dash-paths 'the dash-prefixed relative path fixtures could not be prepared'
+  else
+    run_one "$tmp" libretro-dash-paths "$frame_probe" "$module" -- "-libretro-path-sys" "-libretro-path-cart.ivsc"
+    _dpf="$tmp/runs/libretro-dash-paths.out"
+    if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-dash-paths "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_dpf" | head -n 1)"
+    else
+      _dash_frames=$(sed -n 's/^-- libretro-frame frames=\([0-9][0-9]*\) audio=[0-9][0-9]* api=1 reload=0 distinct=[0-9][0-9]*$/\1/p' "$_dpf" | head -n 1)
+      if [ -z "$_dash_frames" ] || [ "$_dash_frames" -lt 2 ]; then
+        ok=0; why libretro-dash-paths 'the real probe printed no passing frame line from the dash-prefixed cartridge path'
+      else
+        dash_paths_token="# -- libretro-dash-paths system=1 content=1 frames=$_dash_frames"
+      fi
+    fi
+  fi
+fi
+result runner-process.libretro.dash-paths
+[ -z "$dash_paths_token" ] || printf '%s\n' "$dash_paths_token" >> "$tmp/results"
+
 # runner-process.libretro.refusals (Phase 31 code review WR-02, W21, W25, T-31-04): a frontend hands the module a
 # PATH and has no watchdog, so the module must refuse a path that is not a regular file BY NAME, before it opens
 # anything. The recorded acceptance (T-31-04) rested on this suite's own watchdog, which says nothing about the
@@ -4841,6 +4877,92 @@ fi
 result runner-process.judge.libretro-refusal-matrix
 [ -z "$refusal_judge_token" ] || printf '%s\n' "$refusal_judge_token" >> "$tmp/results"
 
+# Phase 55's entry gate: the same bounded output judge accepts the demo-shaped NULL-load stand-in and rejects
+# blank, missing, stuck-idle and undersized bad-geometry streams through named reasons. Keep each child on
+# run_one's watchdog path; the bad-geometry control also requires clean stderr so a sanitizer/crash cannot
+# count as the expected refusal.
+: > "$tmp/why"
+ok=1
+demo_output_token=
+demo_output_line=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  ok=0; why libretro-demo-output 'the dynamic probe or module argument is missing'
+elif ! refusals_prepare; then
+  ok=0; why libretro-demo-output 'the phase-55 scratch trees could not be prepared'
+else
+  run_one "$tmp" libretro-demo-output-pass "$frame_probe" "$module" "$tmp" "$tmp" --mode demo-output --standin pass
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-output 'the positive output stand-in did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-output "the positive output stand-in exited $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)"
+  else
+    demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
+    [ -n "$demo_output_line" ] || { ok=0; why libretro-demo-output 'the positive output stand-in produced no complete observed witness'; }
+  fi
+  for demo_kind in blank missing stuck-idle bad-geometry; do
+    case "$demo_kind" in
+      blank) demo_expected=libretro-demo-output-blank ;;
+      missing) demo_expected=libretro-demo-output-missing ;;
+      stuck-idle) demo_expected=libretro-demo-output-input-transition ;;
+      bad-geometry) demo_expected=libretro-demo-output-geometry ;;
+    esac
+    run_one "$tmp" "libretro-demo-output-$demo_kind" "$frame_probe" "$module" "$tmp" "$tmp" --mode demo-output --standin "$demo_kind"
+    if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+      ok=0; why libretro-demo-output "the $demo_kind output control did not complete under the watchdog"
+    elif [ "$rc" -eq 0 ]; then
+      ok=0; why libretro-demo-output "the $demo_kind output control unexpectedly passed the shared judge"
+    elif [ "$demo_kind" = bad-geometry ] && [ -s "$tmp/runs/libretro-demo-output-$demo_kind.err" ]; then
+      ok=0; why libretro-demo-output 'the bad-geometry control wrote stderr (possible sanitizer or crash evidence)'
+    elif ! grep -q -E -- "^-- FAIL $demo_expected:" "$tmp/runs/libretro-demo-output-$demo_kind.out"; then
+      ok=0; why libretro-demo-output "the $demo_kind output control did not fail for $demo_expected"
+    fi
+  done
+  if [ "$ok" -eq 1 ]; then demo_output_token="# ${demo_output_line#-- }"; fi
+fi
+result runner-process.judge.libretro-demo-output
+[ -z "$demo_output_token" ] || printf '%s\n' "$demo_output_token" >> "$tmp/results"
+
+# The source-included access judge uses the same zero-access comparator for its no-call stand-in, a real wrapped
+# stat attempt against a disposable missing path, and an independent frontend system-directory query.
+: > "$tmp/why"
+ok=1
+demo_access_token=
+demo_access_pass=
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-demo-access 'the source-included refusal probe argument is missing'
+elif ! refusals_prepare; then
+  ok=0; why libretro-demo-access 'the phase-55 access scratch trees could not be prepared'
+else
+  run_one "$tmp" libretro-demo-access-standin "$refusals_probe" "$refusal_sys" "$refusal_scratch" --demo-access-standin
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-access 'the no-call access stand-in did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-access "the no-call access stand-in exited $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-demo-access-standin.out" | head -n 1)"
+  else
+    demo_access_pass=$(grep -x -E -- '^-- libretro-demo-access result=pass file-calls=0 system-directory-queries=0$' "$tmp/runs/libretro-demo-access-standin.out" | head -n 1)
+    [ -n "$demo_access_pass" ] || { ok=0; why libretro-demo-access 'the no-call access stand-in printed no zero-access result'; }
+  fi
+  run_one "$tmp" libretro-demo-access-stat "$refusals_probe" "$refusal_sys" "$refusal_scratch" --demo-access-stat
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-access 'the injected stat attempt did not complete under the watchdog'
+  elif [ "$rc" -eq 0 ] || ! grep -q -E -- '^-- FAIL libretro-demo-access-file: file-calls=[1-9][0-9]* system-directory-queries=0$' "$tmp/runs/libretro-demo-access-stat.out"; then
+    ok=0; why libretro-demo-access 'the shared access judge did not reject the intercepted stat attempt by file-call count'
+  fi
+  run_one "$tmp" libretro-demo-access-query "$refusals_probe" "$refusal_sys" "$refusal_scratch" --demo-access-query
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-access 'the injected system-directory query did not complete under the watchdog'
+  elif [ "$rc" -eq 0 ] || ! grep -q -E -- '^-- FAIL libretro-demo-access-query: file-calls=0 system-directory-queries=[1-9][0-9]*$' "$tmp/runs/libretro-demo-access-query.out"; then
+    ok=0; why libretro-demo-access 'the shared access judge did not reject the frontend query by its independent count'
+  fi
+  if [ "$ok" -eq 1 ]; then
+    demo_access_stat=$(sed -n 's/^-- FAIL libretro-demo-access-file: file-calls=\([0-9][0-9]*\) system-directory-queries=0$/\1/p' "$tmp/runs/libretro-demo-access-stat.out" | head -n 1)
+    demo_access_query=$(sed -n 's/^-- FAIL libretro-demo-access-query: file-calls=0 system-directory-queries=\([0-9][0-9]*\)$/\1/p' "$tmp/runs/libretro-demo-access-query.out" | head -n 1)
+    demo_access_token="# -- libretro-demo-access file-calls=0 system-directory-queries=0 injected-stat=$demo_access_stat injected-query=$demo_access_query"
+  fi
+fi
+result runner-process.judge.libretro-demo-access
+[ -z "$demo_access_token" ] || printf '%s\n' "$demo_access_token" >> "$tmp/results"
+
 # ---- The fake frontend's three modes (plan 32-01, FE-02, T-32-04) -------------------------------------------
 # The SAME dlopen probe extended with `--mode av|input|state`, default `frame`, so today's invocation and
 # --refuse-format stay byte-identical and no second binary splits the artifact evidence. It still links no core
@@ -4866,6 +4988,118 @@ modes_prepare() {
   modes_ready=1
   return 0
 }
+
+# Phase 55 preserves the ordinary path's named null-path refusal and proves it touches no files or frontend directory.
+: > "$tmp/why"
+ok=1
+null_path_token=
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-null-path 'the source-included refusal probe argument is missing'
+elif ! refusals_prepare; then
+  ok=0; why libretro-null-path 'the phase-55 access scratch trees could not be prepared'
+else
+  run_one "$tmp" libretro-null-path "$refusals_probe" "$refusal_sys" "$refusal_scratch" --null-path
+  _np="$tmp/runs/libretro-null-path.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-null-path 'the non-null game with a null path did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-null-path "exit $rc: $(sed -n 's/^-- FAIL //p' "$_np" | head -n 1)"
+  else
+    null_path_token=$(grep -x -F -- '-- libretro-null-path result=pass load=0 file-calls=0 directory-queries=0 video=0 content-path-logs=1 firmware-logs=0 reason=no content path was named' "$_np" | head -n 1)
+    [ -n "$null_path_token" ] || { ok=0; why libretro-null-path 'the source-included harness did not report the exact named refusal with zero file, directory, and video calls'; }
+  fi
+fi
+result runner-process.libretro.null-path-refusal
+[ -z "$null_path_token" ] || printf '# %s\n' "$null_path_token" >> "$tmp/results"
+
+# Phase 55: the dynamic module unloads ordinary content, rejects an unloaded run, then loads exact NULL twice in the
+# same init session. Both null sessions use the shared output judge and report zero path observations.
+: > "$tmp/why"
+ok=1
+null_demo_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  ok=0; why libretro-demo-null-lifecycle 'the dynamic probe or module argument is missing'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-demo-null-lifecycle "no $images/lamp-tone.ivsc: the lifecycle probe has no ordinary transition"
+elif ! modes_prepare; then
+  ok=0; why libretro-demo-null-lifecycle 'the lifecycle probe system directory could not be prepared'
+else
+  run_one "$tmp" libretro-demo-null-lifecycle "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" --mode demo-reload
+  _nl="$tmp/runs/libretro-demo-null-lifecycle.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-null-lifecycle 'the direct unload and exact-NULL reloads did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-null-lifecycle "exit $rc: $(sed -n 's/^-- FAIL //p' "$_nl" | head -n 1)"
+  else
+    _null_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=null callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=0 content-path-logs=0 firmware-logs=0 idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$_nl" || true)
+    _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_nl" || true)
+    _cycle=$(grep -c -F -- '-- libretro-demo-null-lifecycle result=pass launches=2 one-init=1 unloaded-video=0' "$_nl" || true)
+    if [ "$_null_outputs" -ne 2 ] || [ "$_unloaded" -ne 2 ] || [ "$_cycle" -ne 1 ]; then
+      ok=0; why libretro-demo-null-lifecycle "null-judges=$_null_outputs unloaded-runs=$_unloaded cycle=$_cycle"
+    else
+      null_demo_token='# -- libretro-demo-null-lifecycle launches=2 one-init=1 output-judges=2 unloaded-video=0'
+    fi
+  fi
+fi
+result runner-process.libretro.lamp-tone-no-content
+[ -z "$null_demo_token" ] || printf '%s\n' "$null_demo_token" >> "$tmp/results"
+
+# The source-included adapter measures the actual null sessions' total file calls and independent frontend directory
+# queries. Its existing comparator controls remain in the adjacent judge case.
+: > "$tmp/why"
+ok=1
+null_access_token=
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-demo-null-access 'the source-included refusal probe argument is missing'
+elif ! refusals_prepare; then
+  ok=0; why libretro-demo-null-access 'the null lifecycle scratch trees could not be prepared'
+else
+  run_one "$tmp" libretro-demo-null-access "$refusals_probe" "$refusal_sys" "$refusal_scratch" --demo-null-lifecycle
+  _na="$tmp/runs/libretro-demo-null-access.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-null-access 'the source-included null lifecycle did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-null-access "exit $rc: $(sed -n 's/^-- FAIL //p' "$_na" | head -n 1)"
+  else
+    null_access_token=$(grep -x -E -- '^-- libretro-demo-no-files result=pass launches=2 runs-per-launch=11 file-calls=0 system-directory-queries=0 content-path-logs=0 firmware-logs=0 callbacks=[1-9][0-9]*,[1-9][0-9]*$' "$_na" | head -n 1)
+    [ -n "$null_access_token" ] || { ok=0; why libretro-demo-null-access 'the source-included adapter did not report two bounded, zero-access null sessions'; }
+  fi
+fi
+result runner-process.libretro.lamp-tone-no-files
+[ -z "$null_access_token" ] || printf '# %s\n' "$null_access_token" >> "$tmp/results"
+
+# The ordinary project IVSC path unloads and reloads after one init. Both runs use the same output judge and retain the
+# established visible zero-GROM substitution.
+: > "$tmp/why"
+ok=1
+content_reload_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  ok=0; why libretro-demo-content-reload 'the dynamic probe or module argument is missing'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-demo-content-reload "no $images/lamp-tone.ivsc: the ordinary lifecycle probe has no content"
+elif ! modes_prepare; then
+  ok=0; why libretro-demo-content-reload 'the ordinary lifecycle system directory could not be prepared'
+else
+  run_one "$tmp" libretro-demo-content-reload "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" --mode demo-ordinary
+  _cr="$tmp/runs/libretro-demo-content-reload.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-content-reload 'the direct ordinary unload/reload did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-content-reload "exit $rc: $(sed -n 's/^-- FAIL //p' "$_cr" | head -n 1)"
+  else
+    _ordinary_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$_cr" || true)
+    _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_cr" || true)
+    _cycle=$(grep -c -F -- '-- libretro-demo-content-reload result=pass sessions=2 one-init=1' "$_cr" || true)
+    _grom=$(grep -c -F -- 'grom.bin' "$_cr" || true)
+    if [ "$_ordinary_outputs" -ne 2 ] || [ "$_unloaded" -ne 1 ] || [ "$_cycle" -ne 1 ] || [ "$_grom" -lt 2 ]; then
+      ok=0; why libretro-demo-content-reload "output-judges=$_ordinary_outputs unloaded-runs=$_unloaded cycle=$_cycle grom-logs=$_grom"
+    else
+      content_reload_token='# -- libretro-demo-content-reload sessions=2 one-init=1 output-judges=2 unloaded-video=0'
+    fi
+  fi
+fi
+result runner-process.libretro.lamp-tone-content-reload
+[ -z "$content_reload_token" ] || printf '%s\n' "$content_reload_token" >> "$tmp/results"
 
 # pos_num <value>: 0 when the value is a finite, STRICTLY POSITIVE decimal. fps and sample rate have no second reader
 # in this tree, so the case can only require that the number the module filled is a usable one - a nan, an inf, a
@@ -5143,23 +5377,23 @@ result runner-process.libretro.state
 
 # ---- The metadata file and the cases view (plan 32-02, FE-02) -----------------------------------------------
 # runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7, T-32-07, T-32-08): the frontend-facing
-# metadata file, judged key by key. The .info is TRACKED, NEVER INSTALLED AND NEVER A RELEASE ASSET (I16): no
-# install rule names it, no pkg-install-files.ids row lists it and no release asset carries it, so nothing in
-# this case may make it a member. WHAT IS PRINTED, and where each figure comes from: `keys=<n>/<m>` is the
+# metadata artifact, judged key by key. The tracked `.info.in` template produces this build-tree `.info`; neither
+# module nor metadata is installed or released (I16). WHAT IS PRINTED, and where each figure comes from: `keys=<n>/<m>` is the
 # checker's OWN pair count - <m> is data/expected/libretro-info.ids's own data-row count and <n> the rows that
 # matched - so a pin that lost a row fails the pair instead of shrinking quietly. `unknown=0` is printed only
 # after the checker exited 0, which is the only way that token can be printed at all.
 # THREE READERS, so the run cannot agree with itself: `_iv` is the BUILT ARTIFACT's own answer, read out of the
 # frame case's probe output ($tmp/runs/libretro-frame.out) - same run, same program, no extra child; the pin's
-# `@version` cell is substituted from core/include/ivs/ivs.h; and the tracked file's cell is the third. The
+# `@version` cell is substituted from core/include/ivs/ivs.h; and the generated file's cell is the third. The
 # checker compares all three.
 # C7's "core/info stems agree": the .info's stem is compared to the MODULE's own built filename, prefix and
 # suffix stripped, so the comparison is against the artifact and never against a typed string. The probe's
 # `name=<n>` is compared to the pin's `display_name` cell by ONE awk, and the pin is the only place a value
 # enters, so this case transcribes nothing.
-# A missing probe output, a missing line in it, a missing .info, pin or checker is `not ok` with that reason,
+# A missing probe output, a missing line in it, a missing build copy or template, pin or checker is `not ok` with that reason,
 # never a skip: the same rule the sixth, seventh and eighth arguments follow.
-info_file="$root/host/libretro/ivs_retro_libretro.info"
+info_file="${module%.*}.info"
+info_template="$root/host/libretro/ivs_retro_libretro.info.in"
 info_ids="$root/data/expected/libretro-info.ids"
 info_header="$root/core/include/ivs/ivs.h"
 info_check="$root/tools/check/libretro-info.sh"
@@ -5190,6 +5424,12 @@ if [ -z "$module" ]; then
   ok=0; why libretro-info 'the eleventh argument (ivs_retro_libretro) is missing: the .info stem cannot be compared to the artifact'
 elif [ ! -f "$info_file" ]; then
   ok=0; why libretro-info "no $info_file"
+elif [ -L "$info_file" ]; then
+  ok=0; why libretro-info "the build-tree metadata path is not a regular file: $info_file"
+elif [ ! -f "$info_template" ] || [ -L "$info_template" ]; then
+  ok=0; why libretro-info "the tracked metadata template is missing or not a regular file: $info_template"
+elif ! cmp -s "$info_file" "$info_template"; then
+  ok=0; why libretro-info 'the generated build-tree .info differs byte for byte from its tracked template'
 elif [ ! -f "$info_ids" ]; then
   ok=0; why libretro-info "no $info_ids"
 elif [ ! -f "$info_check" ]; then

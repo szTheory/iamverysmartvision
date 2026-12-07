@@ -1261,3 +1261,10 @@ stic-windows fault STIC_WINDOW_OFF_BY_ONE BOOT-02
 runner-process mutant runner-process.judge.picture-nonblank BOOT-04
 release-posture control release-assets-source-binary BOOT-05
 runner-process mutant runner-process.judge.mob-collision-objective PLAY-03
+# Phase 55 (DEMO-01 through DEMO-03): the output and access self-controls are named by the existing
+# runner-process tokens `libretro-demo-output` and `libretro-demo-access`; the existing refusal and
+# metadata judge limbs register the ordinary-content and generated-info contract.
+libretro-demo-output mutant runner-process.judge.libretro-demo-output DEMO-01
+libretro-demo-access mutant runner-process.judge.libretro-demo-access DEMO-02
+libretro-refusals mutant runner-process.judge.libretro-refusal-matrix DEMO-03
+libretro-info mutant runner-process.judge.libretro-info DEMO-03
