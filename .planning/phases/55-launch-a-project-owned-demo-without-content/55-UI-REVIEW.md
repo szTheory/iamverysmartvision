@@ -39,15 +39,15 @@ These are future evidence and product recommendations, not changes required by P
 
 ### Pillar 1: Copywriting (3/4)
 
-**WARNING.** [docs/libretro.md:94](~/projects/iamverysmartvision/docs/libretro.md:94) explains the exact `retro_load_game(NULL)` behavior, build commands, generated module/metadata pair, fixture provenance, controls, and evidence limits. [docs/libretro.md:127](~/projects/iamverysmartvision/docs/libretro.md:127) documents named refusals and distinguishes absent content from read errors. This copy is precise for a consumer guide. There is no rendered UI, so CTA labels, inline validation, empty-state copy, and visible error messages cannot be assessed.
+**WARNING.** [docs/libretro.md:94](../../../docs/libretro.md#L94) explains the exact `retro_load_game(NULL)` behavior, build commands, generated module/metadata pair, fixture provenance, controls, and evidence limits. [docs/libretro.md:127](../../../docs/libretro.md#L127) documents named refusals and distinguishes absent content from read errors. This copy is precise for a consumer guide. There is no rendered UI, so CTA labels, inline validation, empty-state copy, and visible error messages cannot be assessed.
 
 ### Pillar 2: Visuals (2/4)
 
-**WARNING.** No `src/` tree or `.tsx`, `.jsx`, `.css`, or `.scss` files were found. The delivered module accepts/returns libretro ABI data; it does not define page hierarchy, controls, or icon buttons. The phase's probe checks 159×96 callback geometry and named lamp/background samples ([tests/ivs_libretro_probe.c:112](~/projects/iamverysmartvision/tests/ivs_libretro_probe.c:112), [tests/ivs_libretro_probe.c:1280](~/projects/iamverysmartvision/tests/ivs_libretro_probe.c:1280)); those checks establish raw demo output, not screen composition. No screenshots were available because all three CLI captures failed.
+**WARNING.** No `src/` tree or `.tsx`, `.jsx`, `.css`, or `.scss` files were found. The delivered module accepts/returns libretro ABI data; it does not define page hierarchy, controls, or icon buttons. The phase's probe checks 159×96 callback geometry and named lamp/background samples ([tests/ivs_libretro_probe.c:112](../../../tests/ivs_libretro_probe.c#L112), [tests/ivs_libretro_probe.c:1280](../../../tests/ivs_libretro_probe.c#L1280)); those checks establish raw demo output, not screen composition. No screenshots were available because all three CLI captures failed.
 
 ### Pillar 3: Color (2/4)
 
-**WARNING.** The implementation exposes an XRGB8888 frame format and the probe pins exact synthetic demo samples ([host/libretro/ivs_libretro.c:1029](~/projects/iamverysmartvision/host/libretro/ivs_libretro.c:1029), [tests/ivs_libretro_probe.c:1303](~/projects/iamverysmartvision/tests/ivs_libretro_probe.c:1303)). Those values belong to emulated content, not a UI color system. No UI color tokens, accent usage, or 60/30/10 balance can be assessed; no frontend stylesheet or component color classes were found.
+**WARNING.** The implementation exposes an XRGB8888 frame format and the probe pins exact synthetic demo samples ([host/libretro/ivs_libretro.c:1029](../../../host/libretro/ivs_libretro.c#L1029), [tests/ivs_libretro_probe.c:1303](../../../tests/ivs_libretro_probe.c#L1303)). Those values belong to emulated content, not a UI color system. No UI color tokens, accent usage, or 60/30/10 balance can be assessed; no frontend stylesheet or component color classes were found.
 
 ### Pillar 4: Typography (2/4)
 
@@ -59,7 +59,11 @@ These are future evidence and product recommendations, not changes required by P
 
 ### Pillar 6: Experience Design (3/4)
 
-**WARNING.** The adapter advertises no-content support with a true boolean from `retro_set_environment` ([host/libretro/ivs_libretro.c:596](~/projects/iamverysmartvision/host/libretro/ivs_libretro.c:596), [host/libretro/ivs_libretro.c:617](~/projects/iamverysmartvision/host/libretro/ivs_libretro.c:617)); exact `NULL` dispatch loads the generated demo before content-path lookup, while non-null/null-path input retains a named refusal ([host/libretro/ivs_libretro.c:1029](~/projects/iamverysmartvision/host/libretro/ivs_libretro.c:1029), [host/libretro/ivs_libretro.c:1033](~/projects/iamverysmartvision/host/libretro/ivs_libretro.c:1033)). Unload rebuilds the machine for another load ([host/libretro/ivs_libretro.c:1154](~/projects/iamverysmartvision/host/libretro/ivs_libretro.c:1154)). The shared output judge bounds callbacks and requires the KEY_1 lamp transition ([tests/ivs_libretro_probe.c:1281](~/projects/iamverysmartvision/tests/ivs_libretro_probe.c:1281), [tests/ivs_libretro_probe.c:1308](~/projects/iamverysmartvision/tests/ivs_libretro_probe.c:1308)). Phase summaries report passing integration checks; they were not rerun for this visual review. No host frontend was captured, so loading, disabled, and visible error states remain outside the evidence.
+**WARNING.** The adapter advertises no-content support with a true boolean from `retro_set_environment` ([host/libretro/ivs_libretro.c:596](../../../host/libretro/ivs_libretro.c#L596), [host/libretro/ivs_libretro.c:617](../../../host/libretro/ivs_libretro.c#L617)); exact `NULL` dispatch loads the generated demo before content-path lookup, while non-null/null-path input retains a named refusal ([host/libretro/ivs_libretro.c:1029](../../../host/libretro/ivs_libretro.c#L1029), [host/libretro/ivs_libretro.c:1033](../../../host/libretro/ivs_libretro.c#L1033)). Unload rebuilds the machine for another load ([host/libretro/ivs_libretro.c:1154](../../../host/libretro/ivs_libretro.c#L1154)). The shared output judge bounds callbacks and requires the KEY_1 lamp transition ([tests/ivs_libretro_probe.c:1281](../../../tests/ivs_libretro_probe.c#L1281), [tests/ivs_libretro_probe.c:1308](../../../tests/ivs_libretro_probe.c#L1308)). Phase summaries report passing integration checks; they were not rerun for this visual review. No host frontend was captured, so loading, disabled, and visible error states remain outside the evidence.
+
+## Hygiene Follow-Up
+
+Repository-relative links keep this review portable. The phase plans also use `$HOME`-based GSD workflow references so local hygiene checks do not record a developer-specific workspace path.
 
 ---
 
