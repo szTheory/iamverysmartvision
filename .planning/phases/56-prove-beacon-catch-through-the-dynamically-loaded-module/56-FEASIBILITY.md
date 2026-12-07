@@ -29,6 +29,15 @@ flags. The wrapper passed `sh -n`. Its watchdog self-control passed a quick
 quiet stop and a one-second expiry, observing the timeout marker before TERM
 and reaping both children.
 
+The exact disposable driver inputs and executable were frozen before launch:
+
+| Item | SHA-256 |
+|---|---|
+| Scratch copy with feasibility dispatch | `dc2e2180147c942400660cd91fdec4e6cc5d67ce2ae37df138578f6198b74712` |
+| Callback capture implementation | `6b3180e73b62eb96b2216a0a61167ec8a5abca7cd18fa08fc11745986c73c254` |
+| Watchdog and command wrapper | `198890577f6db94b2f291babc64304933fbb58c9c6346289549c21bd53b6a04a` |
+| Sanitized driver executable | `d6e801a87e1823a2b257c461f215b7ddadd537c2de5683c900142e400efa924a` |
+
 The only allowed next command is the positive session:
 
 ```sh
