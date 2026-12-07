@@ -1404,6 +1404,21 @@ static const char *demo_live_run(probe_api *api, int require_no_path_observation
   return NULL;
 }
 
+/* A run after unload must stay silent. Keep capture enabled for this one call so a stale guest frame cannot hide. */
+static int demo_run_unloaded(probe_api *api)
+{
+  demo_reset();
+  drive_active = 0;
+  api->run();
+  demo_capture = 0;
+  if (demo.callbacks != 0u || demo.run_calls != 0u) {
+    printf("-- FAIL libretro-demo-unloaded: video-callbacks=%u\n", demo.callbacks);
+    return 0;
+  }
+  printf("-- libretro-demo-unloaded result=pass video-callbacks=0\n");
+  return 1;
+}
+
 /* ---- main ---------------------------------------------------------------------------- */
 
 static void usage(void)
@@ -1619,6 +1634,11 @@ int main(int argc, char **argv)
       return 1;
     }
     api.unload_game();
+    if (demo_run_unloaded(&api) == 0) {
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
 
     query_base = counts.system_directory_queries;
     content_log_base = counts.content_path_log_lines;
@@ -1672,6 +1692,42 @@ int main(int argc, char **argv)
       (void)dlclose(handle);
       return 1;
     }
+    api.unload_game();
+    if (demo_run_unloaded(&api) == 0) {
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+
+    query_base = counts.system_directory_queries;
+    content_log_base = counts.content_path_log_lines;
+    firmware_log_base = counts.firmware_log_lines;
+    last_log[0] = '\0';
+    demo_reset();
+    load_t0 = now_ms();
+    load_rc = api.load_game(NULL);
+    printf("-- libretro-demo-reload null-reload=%d ms=%lld\n", load_rc, now_ms() - load_t0);
+    if (load_rc != 1) {
+      printf("-- FAIL libretro-demo-reload-null-reload: load=%d directory-queries=%u content-path-logs=%u "
+             "firmware-logs=%u reason=%s\n",
+             load_rc, counts.system_directory_queries - query_base, counts.content_path_log_lines - content_log_base,
+             counts.firmware_log_lines - firmware_log_base, last_log[0] == '\0' ? "unexpected" : last_log);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    reason = demo_live_run(&api, 1, query_base, content_log_base, firmware_log_base);
+    if (reason != NULL) {
+      printf("-- FAIL %s: directory-queries=%u content-path-logs=%u firmware-logs=%u callbacks=%u runs=%u\n", reason,
+             counts.system_directory_queries - query_base, counts.content_path_log_lines - content_log_base,
+             counts.firmware_log_lines - firmware_log_base, demo.callbacks, demo.run_calls);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    printf("-- libretro-demo-null-lifecycle result=pass launches=2 one-init=1 unloaded-video=0\n");
     api.unload_game();
     api.deinit();
     (void)dlclose(handle);
@@ -1749,6 +1805,37 @@ int main(int argc, char **argv)
       (void)dlclose(handle);
       return 1;
     }
+    api.unload_game();
+    if (demo_run_unloaded(&api) == 0) {
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    demo_reset();
+    game.path = cart;
+    load_t0 = now_ms();
+    load_rc = api.load_game(&game);
+    printf("-- libretro-demo-content-reload ordinary-reload=%d ms=%lld\n", load_rc, now_ms() - load_t0);
+    if (load_rc != 1) {
+      printf("-- FAIL libretro-demo-content-reload-load: load=%d directory-queries=%u content-path-logs=%u "
+             "firmware-logs=%u reason=%s\n",
+             load_rc, counts.system_directory_queries, counts.content_path_log_lines, counts.firmware_log_lines,
+             last_log[0] == '\0' ? "unexpected" : last_log);
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    reason = demo_live_run(&api, 0, 0u, 0u, 0u);
+    if (reason != NULL) {
+      printf("-- FAIL %s: directory-queries=%u content-path-logs=%u firmware-logs=%u callbacks=%u runs=%u\n", reason,
+             counts.system_directory_queries, counts.content_path_log_lines, counts.firmware_log_lines,
+             demo.callbacks, demo.run_calls);
+      api.unload_game();
+      api.deinit();
+      (void)dlclose(handle);
+      return 1;
+    }
+    printf("-- libretro-demo-content-reload result=pass sessions=2 one-init=1\n");
     api.unload_game();
     api.deinit();
     (void)dlclose(handle);

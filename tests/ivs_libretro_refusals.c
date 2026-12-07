@@ -603,6 +603,100 @@ static int run_null_path_refusal(void)
   return 0;
 }
 
+/* Exercises two exact-NULL demo sessions through the source-included adapter so every file call is interposed. */
+static int run_demo_null_lifecycle(void)
+{
+  unsigned content_path_logs = 0u;
+  unsigned firmware_logs = 0u;
+  unsigned before_video;
+  unsigned callbacks[2] = {0u, 0u};
+  unsigned i;
+  unsigned session;
+  int load_rc = 0;
+
+  calls_planted = 0u;
+  calls_total = 0u;
+  system_directory_queries = 0u;
+  video_callbacks = 0u;
+  case_log_n = 0u;
+  planted_path = NULL;
+  f_is_planted = 0;
+
+  retro_unload_game();
+  retro_init();
+  retro_set_environment(on_environment);
+  retro_set_video_refresh(on_video);
+  retro_set_audio_sample(on_audio);
+  retro_set_audio_sample_batch(on_audio_batch);
+  retro_set_input_poll(on_poll);
+  retro_set_input_state(on_state);
+
+  for (session = 0u; session < 2u; session++) {
+    load_rc = retro_load_game(NULL);
+    if (load_rc != 1) {
+      const char *reason = "unexpected";
+      for (i = 0u; i < case_log_n; i++) {
+        if (strstr(case_log[i], "no content path was named") != NULL) {
+          reason = "no content path was named";
+        }
+      }
+      printf("-- FAIL libretro-demo-null-live: session=%u exact-NULL-load=%d file-calls=%u "
+             "system-directory-queries=%u reason=%s\n",
+             session + 1u, load_rc, calls_total, system_directory_queries, reason);
+      retro_unload_game();
+      retro_deinit();
+      return 1;
+    }
+
+    before_video = video_callbacks;
+    for (i = 0u; i < 11u; i++) {
+      retro_run();
+    }
+    callbacks[session] = video_callbacks - before_video;
+    if (callbacks[session] == 0u || callbacks[session] > 22u) {
+      printf("-- FAIL libretro-demo-null-live: session=%u callbacks=%u runs=11\n", session + 1u,
+             callbacks[session]);
+      retro_unload_game();
+      retro_deinit();
+      return 1;
+    }
+    retro_unload_game();
+    if (session == 0u) {
+      before_video = video_callbacks;
+      retro_run();
+      if (video_callbacks != before_video) {
+        printf("-- FAIL libretro-demo-null-live: unloaded-run-video=%u\n", video_callbacks - before_video);
+        retro_unload_game();
+        retro_deinit();
+        return 1;
+      }
+      retro_unload_game();
+    }
+  }
+  retro_deinit();
+
+  for (i = 0u; i < case_log_n; i++) {
+    if (strstr(case_log[i], "content path") != NULL) {
+      content_path_logs++;
+    }
+    if (strstr(case_log[i], "exec.bin") != NULL || strstr(case_log[i], "grom.bin") != NULL) {
+      firmware_logs++;
+    }
+  }
+  if (content_path_logs != 0u || firmware_logs != 0u) {
+    printf("-- FAIL libretro-demo-null-live: content-path-logs=%u firmware-logs=%u\n", content_path_logs,
+           firmware_logs);
+    return 1;
+  }
+  if (!demo_access_judge(calls_total, system_directory_queries)) {
+    return 1;
+  }
+  printf("-- libretro-demo-no-files result=pass launches=2 runs-per-launch=11 file-calls=%u "
+         "system-directory-queries=%u content-path-logs=%u firmware-logs=%u callbacks=%u,%u\n",
+         calls_total, system_directory_queries, content_path_logs, firmware_logs, callbacks[0], callbacks[1]);
+  return 0;
+}
+
 int main(int argc, char **argv)
 {
   const char *sysdir;
@@ -613,12 +707,13 @@ int main(int argc, char **argv)
   struct stat sb;
   int misplant = 0;
   int null_path_refusal = 0;
+  int demo_null_lifecycle = 0;
   const char *demo_access_mode = NULL;
   int failures = 0;
   size_t i;
 
   if (argc < 3 || argc > 4) {
-    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path]\n");
+    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle]\n");
     return 2;
   }
   if (argc == 4) {
@@ -632,8 +727,10 @@ int main(int argc, char **argv)
       demo_access_mode = "query";
     } else if (strcmp(argv[3], "--null-path") == 0) {
       null_path_refusal = 1;
+    } else if (strcmp(argv[3], "--demo-null-lifecycle") == 0) {
+      demo_null_lifecycle = 1;
     } else {
-      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path]\n");
+      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle]\n");
       return 2;
     }
   }
@@ -650,6 +747,9 @@ int main(int argc, char **argv)
   }
   if (null_path_refusal != 0) {
     return run_null_path_refusal();
+  }
+  if (demo_null_lifecycle != 0) {
+    return run_demo_null_lifecycle();
   }
 
   if ((size_t)snprintf(exec_path, sizeof exec_path, "%s/exec.bin", sysdir) >= sizeof exec_path) {

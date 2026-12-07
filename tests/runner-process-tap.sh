@@ -4971,57 +4971,94 @@ fi
 result runner-process.libretro.null-path-refusal
 [ -z "$null_path_token" ] || printf '# %s\n' "$null_path_token" >> "$tmp/results"
 
-# The unchanged dynamic module must drive the shared Lamp Tone judge through ordinary project content, unload, then
-# directly attempt exact NULL in the same initialized probe session. That second observation is unregistered and
-# fail-first until Plan 55-02 enables it.
+# Phase 55: the dynamic module unloads ordinary content, rejects an unloaded run, then loads exact NULL twice in the
+# same init session. Both null sessions use the shared output judge and report zero path observations.
 : > "$tmp/why"
 ok=1
-lamp_tone_token=
-reload_baseline_token=
-null_fail_first_token=
+null_demo_token=
 if [ -z "$frame_probe" ] || [ -z "$module" ]; then
-  ok=0; why libretro-demo-lamp-tone 'the dynamic probe or module argument is missing'
+  ok=0; why libretro-demo-null-lifecycle 'the dynamic probe or module argument is missing'
 elif [ ! -f "$images/lamp-tone.ivsc" ]; then
-  ok=0; why libretro-demo-lamp-tone "no $images/lamp-tone.ivsc: the ordinary live oracle has no content"
+  ok=0; why libretro-demo-null-lifecycle "no $images/lamp-tone.ivsc: the lifecycle probe has no ordinary transition"
 elif ! modes_prepare; then
-  ok=0; why libretro-demo-lamp-tone 'the ordinary live oracle system directory could not be prepared'
+  ok=0; why libretro-demo-null-lifecycle 'the lifecycle probe system directory could not be prepared'
 else
-  run_one "$tmp" libretro-demo-reload-baseline "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" --mode demo-reload
-  _lo="$tmp/runs/libretro-demo-reload-baseline.out"
+  run_one "$tmp" libretro-demo-null-lifecycle "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" --mode demo-reload
+  _nl="$tmp/runs/libretro-demo-null-lifecycle.out"
   if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
-    ok=0; why libretro-demo-lamp-tone 'the ordinary plus exact-NULL reload probe did not complete under the watchdog'
-  elif [ "$rc" -eq 0 ]; then
-    ok=0; why libretro-demo-lamp-tone 'the exact-NULL baseline unexpectedly succeeded before Plan 55-02'
+    ok=0; why libretro-demo-null-lifecycle 'the direct unload and exact-NULL reloads did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-null-lifecycle "exit $rc: $(sed -n 's/^-- FAIL //p' "$_nl" | head -n 1)"
   else
-    _ordinary_line=$(grep -x -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$_lo" | head -n 1)
-    if [ -z "$_ordinary_line" ]; then
-      ok=0; why libretro-demo-lamp-tone 'the ordinary module run did not yield the complete exact Lamp Tone witness through the shared judge'
-    elif ! grep -q -F -e 'grom.bin' "$_lo"; then
-      ok=0; why libretro-demo-lamp-tone 'the ordinary path did not visibly retain the established missing-GROM substitution'
-    elif ! grep -q -F -- '-- FAIL libretro-demo-reload-lifecycle: load=0 directory-queries=0 content-path-logs=0 firmware-logs=0 video-callbacks=0 reason=retro_init has not created an instance' "$_lo"; then
-      ok=0; why libretro-demo-lamp-tone 'the direct post-unload load did not preserve its observed current lifecycle refusal'
+    _null_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=null callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=0 content-path-logs=0 firmware-logs=0 idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$_nl" || true)
+    _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_nl" || true)
+    _cycle=$(grep -c -F -- '-- libretro-demo-null-lifecycle result=pass launches=2 one-init=1 unloaded-video=0' "$_nl" || true)
+    if [ "$_null_outputs" -ne 2 ] || [ "$_unloaded" -ne 2 ] || [ "$_cycle" -ne 1 ]; then
+      ok=0; why libretro-demo-null-lifecycle "null-judges=$_null_outputs unloaded-runs=$_unloaded cycle=$_cycle"
     else
-      lamp_tone_token="# ${_ordinary_line}"
-      reload_baseline_token='# -- libretro-demo-reload lifecycle-fail-first=refused directory-queries=0 content-path-logs=0 firmware-logs=0 video-callbacks=0 reason=retro_init has not created an instance'
+      null_demo_token='# -- libretro-demo-null-lifecycle launches=2 one-init=1 output-judges=2 unloaded-video=0'
     fi
   fi
+fi
+result runner-process.libretro.lamp-tone-no-content
+[ -z "$null_demo_token" ] || printf '%s\n' "$null_demo_token" >> "$tmp/results"
 
-  run_one "$tmp" libretro-demo-null-baseline "$frame_probe" "$module" --mode demo-null
-  _dn="$tmp/runs/libretro-demo-null-baseline.out"
+# The source-included adapter measures the actual null sessions' total file calls and independent frontend directory
+# queries. Its existing comparator controls remain in the adjacent judge case.
+: > "$tmp/why"
+ok=1
+null_access_token=
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-demo-null-access 'the source-included refusal probe argument is missing'
+elif ! refusals_prepare; then
+  ok=0; why libretro-demo-null-access 'the null lifecycle scratch trees could not be prepared'
+else
+  run_one "$tmp" libretro-demo-null-access "$refusals_probe" "$refusal_sys" "$refusal_scratch" --demo-null-lifecycle
+  _na="$tmp/runs/libretro-demo-null-access.out"
   if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
-    ok=0; why libretro-demo-lamp-tone 'the fresh exact-NULL baseline did not complete under the watchdog'
-  elif [ "$rc" -eq 0 ]; then
-    ok=0; why libretro-demo-lamp-tone 'the fresh exact-NULL baseline unexpectedly succeeded before Plan 55-02'
-  elif ! grep -q -F -- '-- FAIL libretro-demo-null-refusal: load=0 directory-queries=0 content-path-logs=1 firmware-logs=0 video-callbacks=0 reason=no content path was named' "$_dn"; then
-    ok=0; why libretro-demo-lamp-tone 'a fresh exact-NULL launch did not reach the named refusal with zero directory queries or video'
+    ok=0; why libretro-demo-null-access 'the source-included null lifecycle did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-null-access "exit $rc: $(sed -n 's/^-- FAIL //p' "$_na" | head -n 1)"
   else
-    null_fail_first_token='# -- libretro-demo-null fail-first=refused directory-queries=0 content-path-logs=1 firmware-logs=0 video-callbacks=0 reason=no content path was named'
+    null_access_token=$(grep -x -E -- '^-- libretro-demo-no-files result=pass launches=2 runs-per-launch=11 file-calls=0 system-directory-queries=0 content-path-logs=0 firmware-logs=0 callbacks=[1-9][0-9]*,[1-9][0-9]*$' "$_na" | head -n 1)
+    [ -n "$null_access_token" ] || { ok=0; why libretro-demo-null-access 'the source-included adapter did not report two bounded, zero-access null sessions'; }
   fi
 fi
-result runner-process.libretro.lamp-tone-oracle
-[ -z "$lamp_tone_token" ] || printf '%s\n' "$lamp_tone_token" >> "$tmp/results"
-[ -z "$reload_baseline_token" ] || printf '%s\n' "$reload_baseline_token" >> "$tmp/results"
-[ -z "$null_fail_first_token" ] || printf '%s\n' "$null_fail_first_token" >> "$tmp/results"
+result runner-process.libretro.lamp-tone-no-files
+[ -z "$null_access_token" ] || printf '# %s\n' "$null_access_token" >> "$tmp/results"
+
+# The ordinary project IVSC path unloads and reloads after one init. Both runs use the same output judge and retain the
+# established visible zero-GROM substitution.
+: > "$tmp/why"
+ok=1
+content_reload_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  ok=0; why libretro-demo-content-reload 'the dynamic probe or module argument is missing'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-demo-content-reload "no $images/lamp-tone.ivsc: the ordinary lifecycle probe has no content"
+elif ! modes_prepare; then
+  ok=0; why libretro-demo-content-reload 'the ordinary lifecycle system directory could not be prepared'
+else
+  run_one "$tmp" libretro-demo-content-reload "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" --mode demo-ordinary
+  _cr="$tmp/runs/libretro-demo-content-reload.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-content-reload 'the direct ordinary unload/reload did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-content-reload "exit $rc: $(sed -n 's/^-- FAIL //p' "$_cr" | head -n 1)"
+  else
+    _ordinary_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$_cr" || true)
+    _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_cr" || true)
+    _cycle=$(grep -c -F -- '-- libretro-demo-content-reload result=pass sessions=2 one-init=1' "$_cr" || true)
+    _grom=$(grep -c -F -- 'grom.bin' "$_cr" || true)
+    if [ "$_ordinary_outputs" -ne 2 ] || [ "$_unloaded" -ne 1 ] || [ "$_cycle" -ne 1 ] || [ "$_grom" -lt 2 ]; then
+      ok=0; why libretro-demo-content-reload "output-judges=$_ordinary_outputs unloaded-runs=$_unloaded cycle=$_cycle grom-logs=$_grom"
+    else
+      content_reload_token='# -- libretro-demo-content-reload sessions=2 one-init=1 output-judges=2 unloaded-video=0'
+    fi
+  fi
+fi
+result runner-process.libretro.lamp-tone-content-reload
+[ -z "$content_reload_token" ] || printf '%s\n' "$content_reload_token" >> "$tmp/results"
 
 # pos_num <value>: 0 when the value is a finite, STRICTLY POSITIVE decimal. fps and sample rate have no second reader
 # in this tree, so the case can only require that the number the module filled is a usable one - a nan, an inf, a
