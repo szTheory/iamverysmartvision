@@ -111,6 +111,44 @@ Keep the future recurring case with `tests/ivs_libretro_probe.c`, invoke it from
 - **Using the demo test as the objective oracle:** Phase 55’s bounded judge observes Lamp Tone’s pixels and input transition; it does not prove Beacon Catch movement, catch, or score tone. Add that semantic judge only after feasibility succeeds. [VERIFIED: `tests/ivs_libretro_probe.c:1287-1321`; `tests/ivs_libretro_probe.c:1830-1889`]
 - **Adding a production observation API:** memory callbacks intentionally expose no region. A RAM/debug API or weakened oracle would change the boundary instead of proving the existing public seam. [VERIFIED: `host/libretro/ivs_libretro.c:1175-1193`; `56-CONTEXT.md:24-26`]
 
+## Validation Architecture
+
+### Test framework
+
+| Property | Value |
+|----------|-------|
+| Framework | Existing CMake + CTest registration; no new framework or dependency |
+| Config file | `tests/CMakeLists.txt` |
+| Focused command | `ctest --test-dir build/<preset> -R '^runner-process$' --output-on-failure` (proposed; not run) |
+| Fast local gate | `sh tools/gate.sh` and `dash tools/gate.sh` after the focused case (proposed; not run) |
+
+CMake already registers one `runner-process` CTest that receives the built module and `ivs_libretro_probe` as target paths; the probe target uses the dynamic loader and remains separate from the module. Reuse that registration for the recurring case rather than adding another CTest suite. [VERIFIED: `tests/CMakeLists.txt:758-800`]
+
+### PLAY-04 test map
+
+| Requirement | Behavior | Test type | Planned command / file |
+|-------------|----------|-----------|------------------------|
+| PLAY-04 | Through a fresh dynamically loaded session and ordinary content load, accept the frozen movement/catch/score pixel and converted PCM predicates, then reject all frozen live controls with separate named findings. | Integration, positive plus negative controls | Scratch feasibility driver first; after feasibility passes, `runner-process` via `tests/runner-process-tap.sh` and the existing `ivs_libretro_probe` target. |
+| Phase 55 preservation | Existing exact-null, no-file-access, ordinary-content lifecycle and refusal checks remain covered. | Integration regression | Existing `runner-process` CTest. |
+
+The probe currently supplies the dynamic module callbacks and ordinary content entry path, while its audio callbacks only count frames and its demo judge only checks Lamp Tone output. Add Beacon Catch PCM capture and its objective-specific judge only after the scratch gate succeeds. [VERIFIED: `tests/ivs_libretro_probe.c:242-254`; `tests/ivs_libretro_probe.c:1287-1321`; `56-CONTEXT.md:39-51`]
+
+### Test-first and fail-first order
+
+1. Freeze the frame-call schedule, objective-specific converted XRGB and PCM expectations, tolerances, and frame/process bounds before the first positive run. The current tick-based IVSS events are not the module schedule. [VERIFIED: `56-CONTEXT.md:20-22`; `56-CONTEXT.md:55-58`]
+2. Use a disposable test-only driver for feasibility. Keep the positive and suppressed-action, guest-progress-stall, video-omission/blanking, and audio-omission/blanking sessions fresh and under the same judge. Require each negative to reach its named failure while callbacks and the required other output lane stay live. [VERIFIED: `56-CONTEXT.md:20-25`]
+3. If the feasibility gate passes, add the recurring test-first case to the existing `runner-process` path; retain live stand-ins so each predicate demonstrates it can fail before relying on the positive. Do not edit production code to establish feasibility. If the gate fails, record `56-NO-GO.md` and stop. [VERIFIED: `56-CONTEXT.md:24-26`; `tests/CMakeLists.txt:758-800`]
+
+Keep the existing process watchdog and its self-control for bounded executions. The research pass did not run the focused CTest, either shell gate, a build, or an emulator. [VERIFIED: `56-CONTEXT.md:55-58`]
+
+### Wave 0 gaps
+
+- A disposable feasibility driver and frozen callback oracle are not part of this research artifact; derive and exercise them only after the phase starts from the approved base.
+- No new framework installation is indicated.
+- No recurring Beacon Catch module case should be registered until the feasibility gate passes.
+
+No new CI lane is warranted by default. Promote the case only after measuring it and the full `runner-process` cost in matched conditions, without weakening the objective predicate, liveness checks, or controls. [VERIFIED: `56-CONTEXT.md:62-65`; `ROADMAP.md:80-87`]
+
 ## Assumptions Log
 
 | # | Claim | Risk if wrong |
