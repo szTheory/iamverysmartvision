@@ -1,5 +1,29 @@
 # Milestones
 
+## v0.17.0 Libretro Gameplay Integration (Scoped: 2026-12-07)
+
+**Status:** Scoped; Phase 56 is queued, but execution is blocked until the
+separate safe v0.16 sanitized integration prerequisite reaches green `main`.
+The phase also has a test-only frame-schedule and callback-oracle feasibility
+gate before implementation.
+
+**Goal:** Prove one project-authored Beacon Catch objective through the
+dynamically loaded build-only libretro module with a separately derived
+frame-aligned input schedule, predeclared video and audio callback content, a
+finite bound and same-judge live controls.
+
+**Requirements:** PLAY-04 is active and conditional on the public-module
+feasibility gate. No accuracy/title claim, claim-tier movement, package change,
+software version, tag, release, or CI lane is selected by default.
+
+**Records:** [context](milestones/v0.17.0-CONTEXT.md),
+[choice](milestones/v0.17.0-DISCUSSION-LOG.md),
+[requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.17.md),
+[roadmap](ROADMAP.md), and
+[upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md).
+
+---
+
 ## v0.16.0 No-Content Libretro Demo (Closed: 2026-12-07)
 
 **Phases completed:** 1 phases, 3 plans, 7 tasks
@@ -15,7 +39,7 @@
 
 **Known verification overrides:** 2 newly acknowledged, 3 carried forward from prior closes (see STATE.md Deferred Items).
 
-**Release decision:** READY, NOT PUBLISHED: blocked by P2. The incremental history scan found 25 new path findings in 169 commits after the recorded scan baseline; 21 were in the 31 commits unique to the phase branch. D10/D11 authority, content rights and package readiness also remain unresolved. No software tag or release was created.
+**Release decision:** READY, NOT PUBLISHED: blocked by P2. The close's final history scan found 25 new path findings in 173 commits after its recorded scan baseline; 21 were in the 36 commits unique to the phase branch. These are the close-time scan figures, not a fresh scan of the later local branch. D10/D11 authority, content rights and package readiness also remain unresolved. No software tag or release was created.
 
 ---
 
