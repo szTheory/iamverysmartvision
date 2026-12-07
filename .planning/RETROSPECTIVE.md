@@ -218,6 +218,37 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 - No project tests, builds, or runtime checks were run during the phase; no test inventory, gate step, or CI lane changed. No CI cost is attributed to the documentary phase.
 - Model mix and session cost were not separately measured. Milestone-close CI measurements, if any, belong to the close record and CI efficiency log.
 
+## Milestone: v0.16.0 — No-Content Libretro Demo (closed 2026-12-07)
+
+**Phases:** 1 | **Plans:** 3 | **Tasks:** 7
+**Outcome:** DEMO-01..03 passed verification (7/7). The build-only module advertises and launches a project-authored Lamp Tone demo from exact NULL, with bounded input-sensitive output and zero content/system-file access. Ordinary content reload and named refusals remain covered. No package, release, version or compatibility claim changed.
+
+### What Worked
+
+- The feasibility gate and same-judge negative controls ran before the adapter change. Existing runner-process and registry mechanisms covered the new path without a gate step or CI lane.
+- A fresh dynamic probe covered the actual module capability, reload lifecycle and generated metadata; the synthetic demo remained separate from game compatibility evidence.
+- The close audit found no integration or end-to-end gaps. Two hygiene notes were acknowledged and recorded; the phase verification was refreshed after its tracked deferred-items file changed.
+
+### What Cost Time
+
+- The focused runner measured 34.90 seconds against a 30-second feedback target. Keep this as a measured optimization opportunity; do not trade away the callback, liveness or access controls.
+- The incremental actual-history scan found 25 path findings after the recorded baseline; a range scan found 21 in the unpublished phase branch. Current-tree hygiene did not reveal the commit-history issue early enough.
+
+### Key Lessons
+
+- Run history-range hygiene before the first push of every unpublished branch. A later clean file cannot erase a private path already committed earlier in the branch.
+- Keep the existing phase branch intact when findings appear. A separately created and independently scanned branch may carry only a sanitized final tree; do not push a failing branch or rewrite published history.
+- Continue to separate the GSD milestone close from software versioning and release readiness. P2, D10/D11 authority, rights and package checks remain independent gates.
+
+### Carried Into the Next Milestone
+
+| Item | Owner / next action |
+|---|---|
+| P2 history hygiene | The next release attempt must run the full actual-history check and match the approved pin. Current phase branch history is not safe to push as-is; see `v0.16.0-ACCEPTED-DEBT.md`. |
+| Focused runner latency | Recompute during a later measured cost review; current 34.90-second result is complete but above the 30-second feedback target. |
+| VIS-02/VIS-03, ORACLE-04 and controller usability | Re-triage under their existing permission, independent-expectation, progress and control gates. No scope was selected for the next milestone. |
+| D10/D11, content rights and package readiness | Preserve the existing owner and release boundaries; no v0.16.0 evidence changes their status. |
+
 ## Cross-Milestone Trends
 
 ### Selected process reference points
@@ -229,6 +260,7 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 | v0.9.0 | 3 | 4 | 38 | 420 | 238 | 5,178 | D-86: no budget; five reviewed hosted runs were all below 300 seconds |
 | v0.13.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | Last-five hosted medians: 212s gate, 221s total; all five totals below 300s |
 | v0.14.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | No code or gate delta; exact-tree Ubuntu gate passed in 782s under amd64 emulation |
+| v0.16.0 | 1 | 3 | 38 | 420 | 238 | 5,202 | Final local `sh`/`dash` gates: 143s/139s; focused runner: 34.90s; no hosted result yet |
 
 ### Recurring Failure Classes
 

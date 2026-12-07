@@ -1,8 +1,8 @@
 # The frontend core information file for the conforming MODULE (plan 32-02, FE-02, W26, C7, I16, R13).
-# TRACKED, NEVER INSTALLED AND NEVER A RELEASE ASSET (I16): no install rule names it, no
-# data/expected/pkg-install-files.ids row lists it and no release asset carries it, so the absence of
-# those three IS the non-membership and the way to check it is that no non-comment line of
-# host/CMakeLists.txt names one. Its stem equals the module's OUTPUT_NAME `ivs_retro_libretro`
+# TRACKED TEMPLATE; CMake intentionally copies it beside the MODULE in the build tree
+# (host/CMakeLists.txt). The generated .info stays build-only: no install rule names it, no
+# data/expected/pkg-install-files.ids row lists it and no release asset carries it, so those inventories
+# establish that it is not distributed. Its stem equals the module's OUTPUT_NAME `ivs_retro_libretro`
 # (host/CMakeLists.txt), which is C7's "core/info stems agree".
 #
 # EVERY VALUE IS A FACT THIS TREE CAN PRINT, and the vocabulary is CLOSED in
@@ -39,15 +39,15 @@ block_extract = "false"
 
 # The capability block: every value below is what this build can actually do, and no word here is a
 # compatibility claim. `savestate_features` is `deterministic` and not a portability word, because a
-# snapshot from another build is refused at the params digest. `supports_no_game` is false because a
-# zero-length cartridge is refused at the core's content reader.
+# snapshot from another build is refused at the params digest. `supports_no_game` is true because an
+# exact NULL request loads the project-authored demo from generated build-tree bytes.
 savestate = "true"
 savestate_features = "deterministic"
 libretro_saves = "false"
 memory_descriptors = "false"
 core_options = "false"
 disk_control = "false"
-supports_no_game = "false"
+supports_no_game = "true"
 is_experimental = "true"
 
 # The version the build produced, cross-checked by the checker against the header AND against the

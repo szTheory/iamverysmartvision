@@ -821,6 +821,7 @@ target_include_directories(ivs_libretro_input PRIVATE
   "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 target_compile_definitions(ivs_libretro_input PRIVATE "IVS_RETRO_BUILD_VERSION=\"${PROJECT_VERSION}\"")
 target_link_libraries(ivs_libretro_input PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)
+add_dependencies(ivs_libretro_input ivs_libretro_demo_images)
 
 # The named refusal matrix (plan 32-01, FE-02, W25, T-32-01, T-32-02): the source-level half of "each fault case
 # prints the number of calls it actually interposed". It INCLUDES host/libretro/ivs_libretro.c behind four
@@ -837,3 +838,4 @@ target_include_directories(ivs_libretro_refusals PRIVATE
   "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 target_compile_definitions(ivs_libretro_refusals PRIVATE "IVS_RETRO_BUILD_VERSION=\"${PROJECT_VERSION}\"")
 target_link_libraries(ivs_libretro_refusals PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)
+add_dependencies(ivs_libretro_refusals ivs_libretro_demo_images)
