@@ -4841,6 +4841,87 @@ fi
 result runner-process.judge.libretro-refusal-matrix
 [ -z "$refusal_judge_token" ] || printf '%s\n' "$refusal_judge_token" >> "$tmp/results"
 
+# Phase 55's entry gate: the same bounded output judge accepts the demo-shaped NULL-load stand-in and rejects
+# blank, missing and stuck-idle output through named reasons. Keep each child on run_one's watchdog path.
+: > "$tmp/why"
+ok=1
+demo_output_token=
+demo_output_line=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  ok=0; why libretro-demo-output 'the dynamic probe or module argument is missing'
+elif ! refusals_prepare; then
+  ok=0; why libretro-demo-output 'the phase-55 scratch trees could not be prepared'
+else
+  run_one "$tmp" libretro-demo-output-pass "$frame_probe" "$module" "$tmp" "$tmp" --mode demo-output --standin pass
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-output 'the positive output stand-in did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-output "the positive output stand-in exited $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)"
+  else
+    demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
+    [ -n "$demo_output_line" ] || { ok=0; why libretro-demo-output 'the positive output stand-in produced no complete observed witness'; }
+  fi
+  for demo_kind in blank missing stuck-idle; do
+    case "$demo_kind" in
+      blank) demo_expected=libretro-demo-output-blank ;;
+      missing) demo_expected=libretro-demo-output-missing ;;
+      stuck-idle) demo_expected=libretro-demo-output-input-transition ;;
+    esac
+    run_one "$tmp" "libretro-demo-output-$demo_kind" "$frame_probe" "$module" "$tmp" "$tmp" --mode demo-output --standin "$demo_kind"
+    if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+      ok=0; why libretro-demo-output "the $demo_kind output control did not complete under the watchdog"
+    elif [ "$rc" -eq 0 ]; then
+      ok=0; why libretro-demo-output "the $demo_kind output control unexpectedly passed the shared judge"
+    elif ! grep -q -E -- "^-- FAIL $demo_expected:" "$tmp/runs/libretro-demo-output-$demo_kind.out"; then
+      ok=0; why libretro-demo-output "the $demo_kind output control did not fail for $demo_expected"
+    fi
+  done
+  if [ "$ok" -eq 1 ]; then demo_output_token="# ${demo_output_line#-- }"; fi
+fi
+result runner-process.judge.libretro-demo-output
+[ -z "$demo_output_token" ] || printf '%s\n' "$demo_output_token" >> "$tmp/results"
+
+# The source-included access judge uses the same zero-access comparator for its no-call stand-in, a real wrapped
+# stat attempt against a disposable missing path, and an independent frontend system-directory query.
+: > "$tmp/why"
+ok=1
+demo_access_token=
+demo_access_pass=
+if [ -z "$refusals_probe" ]; then
+  ok=0; why libretro-demo-access 'the source-included refusal probe argument is missing'
+elif ! refusals_prepare; then
+  ok=0; why libretro-demo-access 'the phase-55 access scratch trees could not be prepared'
+else
+  run_one "$tmp" libretro-demo-access-standin "$refusals_probe" "$refusal_sys" "$refusal_scratch" --demo-access-standin
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-access 'the no-call access stand-in did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-demo-access "the no-call access stand-in exited $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-demo-access-standin.out" | head -n 1)"
+  else
+    demo_access_pass=$(grep -x -E -- '^-- libretro-demo-access result=pass file-calls=0 system-directory-queries=0$' "$tmp/runs/libretro-demo-access-standin.out" | head -n 1)
+    [ -n "$demo_access_pass" ] || { ok=0; why libretro-demo-access 'the no-call access stand-in printed no zero-access result'; }
+  fi
+  run_one "$tmp" libretro-demo-access-stat "$refusals_probe" "$refusal_sys" "$refusal_scratch" --demo-access-stat
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-access 'the injected stat attempt did not complete under the watchdog'
+  elif [ "$rc" -eq 0 ] || ! grep -q -E -- '^-- FAIL libretro-demo-access-file: file-calls=[1-9][0-9]* system-directory-queries=0$' "$tmp/runs/libretro-demo-access-stat.out"; then
+    ok=0; why libretro-demo-access 'the shared access judge did not reject the intercepted stat attempt by file-call count'
+  fi
+  run_one "$tmp" libretro-demo-access-query "$refusals_probe" "$refusal_sys" "$refusal_scratch" --demo-access-query
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-demo-access 'the injected system-directory query did not complete under the watchdog'
+  elif [ "$rc" -eq 0 ] || ! grep -q -E -- '^-- FAIL libretro-demo-access-query: file-calls=0 system-directory-queries=[1-9][0-9]*$' "$tmp/runs/libretro-demo-access-query.out"; then
+    ok=0; why libretro-demo-access 'the shared access judge did not reject the frontend query by its independent count'
+  fi
+  if [ "$ok" -eq 1 ]; then
+    demo_access_stat=$(sed -n 's/^-- FAIL libretro-demo-access-file: file-calls=\([0-9][0-9]*\) system-directory-queries=0$/\1/p' "$tmp/runs/libretro-demo-access-stat.out" | head -n 1)
+    demo_access_query=$(sed -n 's/^-- FAIL libretro-demo-access-query: file-calls=0 system-directory-queries=\([0-9][0-9]*\)$/\1/p' "$tmp/runs/libretro-demo-access-query.out" | head -n 1)
+    demo_access_token="# -- libretro-demo-access file-calls=0 system-directory-queries=0 injected-stat=$demo_access_stat injected-query=$demo_access_query"
+  fi
+fi
+result runner-process.judge.libretro-demo-access
+[ -z "$demo_access_token" ] || printf '%s\n' "$demo_access_token" >> "$tmp/results"
+
 # ---- The fake frontend's three modes (plan 32-01, FE-02, T-32-04) -------------------------------------------
 # The SAME dlopen probe extended with `--mode av|input|state`, default `frame`, so today's invocation and
 # --refuse-format stay byte-identical and no second binary splits the artifact evidence. It still links no core

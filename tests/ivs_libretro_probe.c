@@ -65,6 +65,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include <dlfcn.h>
+#include <inttypes.h>
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -98,6 +99,34 @@ static unsigned seen_n;
 
 static probe_counts counts;
 
+/* Phase 55's output judge is shared by its in-process callback stand-in and the live module probe. The
+ * callback ordinal is tied to the retro_run call that produced it, so NULL frames and callbacks outside a
+ * run still count toward the finite bound instead of disappearing from the observation. */
+#define DEMO_WIDTH 159u
+#define DEMO_HEIGHT 96u
+#define DEMO_IDLE_CALL 7u
+#define DEMO_HELD_CALL 11u
+typedef struct demo_observation {
+  unsigned callbacks;
+  unsigned run_calls;
+  unsigned per_call[DEMO_HELD_CALL + 1u];
+  unsigned outside_callbacks;
+  unsigned bad_geometry;
+  unsigned null_frames;
+  unsigned idle_witness;
+  unsigned held_witness;
+  unsigned key1_samples;
+  uint32_t idle_lamp0;
+  uint32_t idle_port1;
+  uint32_t idle_background;
+  uint32_t held_lamp0;
+  uint32_t held_port1;
+  uint32_t held_background;
+} demo_observation;
+static demo_observation demo;
+static unsigned demo_current_call;
+static int demo_capture;
+
 /* The last line the module wrote, kept whole so a mode can read the REASON the adapter named. The adapter prints
  * `the core refused the snapshot (IVS_REASON_<n>)`, which is the only channel a frontend has for it, and reading
  * it here is what makes a pinned reason an observation instead of an assertion. */
@@ -121,6 +150,41 @@ static int drive_y;
  * is a number and not an impression. */
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
+  if (demo_capture != 0) {
+    const unsigned ordinal = demo_current_call;
+    demo.callbacks++;
+    if (ordinal == 0u || ordinal > DEMO_HELD_CALL) {
+      demo.outside_callbacks++;
+    } else {
+      demo.per_call[ordinal]++;
+    }
+    if (data == NULL) {
+      demo.null_frames++;
+    } else {
+      const uint8_t *base = (const uint8_t *)data;
+      uint32_t lamp0 = 0u;
+      uint32_t port1 = 0u;
+      uint32_t background = 0u;
+      if (width != DEMO_WIDTH || height != DEMO_HEIGHT || pitch < (size_t)width * sizeof(uint32_t)) {
+        demo.bad_geometry++;
+      } else if (ordinal == DEMO_IDLE_CALL || ordinal == DEMO_HELD_CALL) {
+        memcpy(&lamp0, base + 35u * pitch + 51u * sizeof(uint32_t), sizeof lamp0);
+        memcpy(&port1, base + 59u * pitch + 107u * sizeof(uint32_t), sizeof port1);
+        memcpy(&background, base + 45u * pitch + 50u * sizeof(uint32_t), sizeof background);
+        if (ordinal == DEMO_IDLE_CALL) {
+          demo.idle_witness++;
+          demo.idle_lamp0 = lamp0;
+          demo.idle_port1 = port1;
+          demo.idle_background = background;
+        } else {
+          demo.held_witness++;
+          demo.held_lamp0 = lamp0;
+          demo.held_port1 = port1;
+          demo.held_background = background;
+        }
+      }
+    }
+  }
   if (width != 0u && height != 0u) {
     counts.frames++;
   }
@@ -184,6 +248,10 @@ static void on_poll(void)
  * modes see exactly what they saw before. */
 static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned id)
 {
+  if (demo_capture != 0 && demo_current_call > DEMO_IDLE_CALL && port == 0u &&
+      device == IVS_RETRO_DEVICE_JOYPAD && index == 0u && id == IVS_RETRO_DEVICE_ID_JOYPAD_B) {
+    demo.key1_samples++;
+  }
   if (drive_active == 0) {
     return (int16_t)0;
   }
@@ -1169,12 +1237,130 @@ out:
   return ok == 1 ? 0 : 1;
 }
 
+static void demo_reset(void)
+{
+  memset(&demo, 0, sizeof demo);
+  demo_current_call = 0u;
+  demo_capture = 1;
+  drive_active = 1;
+  drive_joypad = 1;
+  drive_port = 0u;
+  drive_id = IVS_RETRO_DEVICE_ID_JOYPAD_B;
+  drive_x = 0;
+  drive_y = 0;
+}
+
+/* One comparator owns the expected callback words for both the test stand-in and the live module probe. */
+static const char *demo_output_refusal(void)
+{
+  unsigned i;
+  if (demo.run_calls != DEMO_HELD_CALL || demo.callbacks > DEMO_HELD_CALL || demo.outside_callbacks != 0u) {
+    return "libretro-demo-output-bound";
+  }
+  for (i = 1u; i <= DEMO_HELD_CALL; i++) {
+    if (demo.per_call[i] > 1u) {
+      return "libretro-demo-output-bound";
+    }
+  }
+  if (demo.bad_geometry != 0u) {
+    return "libretro-demo-output-geometry";
+  }
+  if (demo.per_call[DEMO_IDLE_CALL] != 1u || demo.per_call[DEMO_HELD_CALL] != 1u ||
+      demo.idle_witness != 1u || demo.held_witness != 1u) {
+    return "libretro-demo-output-missing";
+  }
+  if (demo.idle_lamp0 == 0u && demo.idle_port1 == 0u && demo.idle_background == 0u && demo.held_lamp0 == 0u &&
+      demo.held_port1 == 0u && demo.held_background == 0u) {
+    return "libretro-demo-output-blank";
+  }
+  if (demo.idle_lamp0 != UINT32_C(0x002222AA) || demo.idle_port1 != UINT32_C(0x002222AA) ||
+      demo.idle_background != UINT32_C(0x00000000) || demo.held_port1 != UINT32_C(0x002222AA) ||
+      demo.held_background != UINT32_C(0x00000000)) {
+    return "libretro-demo-output-pixels";
+  }
+  if (demo.key1_samples == 0u) {
+    return "libretro-demo-output-input-sampling";
+  }
+  if (demo.held_lamp0 != UINT32_C(0x00AA2222)) {
+    return "libretro-demo-output-input-transition";
+  }
+  return NULL;
+}
+
+static void demo_write_word(unsigned char *frame, size_t pitch, unsigned x, unsigned y, uint32_t word)
+{
+  memcpy(frame + (size_t)y * pitch + (size_t)x * sizeof word, &word, sizeof word);
+}
+
+static int demo_standin_load(const ivs_retro_game_info *game)
+{
+  /* The stand-in has the same launch shape as retro_load_game, and accepts only the exact no-content request. */
+  return game == NULL ? 1 : 0;
+}
+
+static int demo_standin(const char *kind)
+{
+  const size_t pitch = (size_t)DEMO_WIDTH * sizeof(uint32_t) + sizeof(uint32_t);
+  unsigned char frame[(size_t)DEMO_HEIGHT * ((size_t)DEMO_WIDTH * sizeof(uint32_t) + sizeof(uint32_t))];
+  unsigned call;
+  int stuck = strcmp(kind, "stuck-idle") == 0;
+  int blank = strcmp(kind, "blank") == 0;
+  int missing = strcmp(kind, "missing") == 0;
+  if (!stuck && !blank && !missing && strcmp(kind, "pass") != 0) {
+    printf("-- FAIL libretro-demo-output-usage: unknown stand-in '%s'\n", kind);
+    return 1;
+  }
+  if (demo_standin_load(NULL) != 1) {
+    printf("-- FAIL libretro-demo-output-null-load: stand-in rejected the exact NULL launch\n");
+    return 1;
+  }
+  demo_reset();
+  for (call = 1u; call <= DEMO_HELD_CALL; call++) {
+    int pressed = call > DEMO_IDLE_CALL;
+    uint32_t lamp0 = 0u;
+    demo.run_calls++;
+    demo_current_call = call;
+    on_poll();
+    if (pressed) {
+      lamp0 = (uint32_t)on_state(0u, IVS_RETRO_DEVICE_JOYPAD, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_B);
+    }
+    if (missing) {
+      continue;
+    }
+    memset(frame, 0, sizeof frame);
+    if (!blank) {
+      demo_write_word(frame, pitch, 51u, 35u,
+                      pressed && !stuck && lamp0 != 0u ? UINT32_C(0x00AA2222) : UINT32_C(0x002222AA));
+      demo_write_word(frame, pitch, 107u, 59u, UINT32_C(0x002222AA));
+    }
+    on_video(frame, DEMO_WIDTH, DEMO_HEIGHT, pitch);
+  }
+  demo_capture = 0;
+  drive_active = 0;
+  {
+    const char *refusal = demo_output_refusal();
+    if (refusal != NULL) {
+      printf("-- FAIL %s: callbacks=%u runs=%u null=%u key1-samples=%u idle=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32
+             " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
+             refusal, demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.idle_lamp0,
+             demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
+      return 1;
+    }
+    printf("-- libretro-demo-output result=pass callbacks=%u runs=%u null=%u key1-samples=%u idle=%08" PRIX32 ",%08" PRIX32
+           ",%08" PRIX32 " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
+           demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.idle_lamp0, demo.idle_port1,
+           demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
+  }
+  return 0;
+}
+
 /* ---- main ---------------------------------------------------------------------------- */
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> <system dir> <cart path> [--mode frame|av|input|state]\n"
-         "       [--refuse-format] [--input-table <path>] [--state-ids <path>] [--ivsn-literals <path>]\n");
+  printf("usage: ivs_libretro_probe <module> <system dir> <cart path> [--mode frame|av|input|state|demo-output]\n"
+         "       [--standin pass|blank|missing|stuck-idle] [--refuse-format] [--input-table <path>]\n"
+         "       [--state-ids <path>] [--ivsn-literals <path>]\n");
 }
 
 int main(int argc, char **argv)
@@ -1186,6 +1372,7 @@ int main(int argc, char **argv)
   const char *input_table = NULL;
   const char *state_ids = NULL;
   const char *ivsn_literals = NULL;
+  const char *demo_standin_kind = NULL;
   void *handle;
   probe_api api;
   ivs_retro_game_info game;
@@ -1233,14 +1420,26 @@ int main(int argc, char **argv)
       }
       i++;
       ivsn_literals = argv[i];
+    } else if (strcmp(argv[i], "--standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      demo_standin_kind = argv[i];
     } else {
       usage();
       return 1;
     }
   }
-  /* A mode that is not one of the four is a usage error, never a silent `frame`. */
+  /* A mode that is not one of the known modes is a usage error, never a silent `frame`. */
   if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
-      strcmp(mode, "state") != 0) {
+      strcmp(mode, "state") != 0 && strcmp(mode, "demo-output") != 0) {
+    usage();
+    return 1;
+  }
+  if ((strcmp(mode, "demo-output") == 0) != (demo_standin_kind != NULL)) {
+    printf("-- FAIL libretro-probe-usage: --mode demo-output and --standin must be used together\n");
     usage();
     return 1;
   }
@@ -1261,6 +1460,10 @@ int main(int argc, char **argv)
   memset(&api, 0, sizeof api);
   memset(&game, 0, sizeof game);
   counts.system_dir = system_dir;
+
+  if (strcmp(mode, "demo-output") == 0) {
+    return demo_standin(demo_standin_kind);
+  }
 
   handle = dlopen(module, RTLD_NOW | RTLD_LOCAL);
   if (handle == NULL) {

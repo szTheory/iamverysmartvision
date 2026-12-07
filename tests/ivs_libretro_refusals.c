@@ -87,6 +87,7 @@
  * can see the difference between "this case drew one call on its own path" and "this case drew one call". */
 static unsigned calls_planted;
 static unsigned calls_total;
+static unsigned system_directory_queries;
 
 /* The path this case planted, and the stream state the wrappers share. The adapter reads one file at a time, so
  * a single `f_is_planted` flag is enough to attribute a `fread`/`fclose` to the planted path: `wrap_fopen` is
@@ -223,6 +224,8 @@ static int on_environment(unsigned cmd, void *data)
       }
       return *(const int *)data == (int)IVS_RETRO_PIXEL_FORMAT_XRGB8888 ? 1 : 0;
     case IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
+      /* Count the request before validating its response pointer: the query itself crosses this seam. */
+      system_directory_queries++;
       if (data == NULL) {
         return 0;
       }
@@ -462,6 +465,7 @@ static int run_case(const rf_case *c, const char *content, const char *adapter_p
 
   calls_planted = 0u;
   calls_total = 0u;
+  system_directory_queries = 0u;
   case_log_n = 0u;
   planted_path = content;
   f_is_planted = 0;
@@ -501,6 +505,47 @@ static int run_case(const rf_case *c, const char *content, const char *adapter_p
   return named;
 }
 
+/* The one comparator is exercised by a no-call stand-in and by independent file and frontend-query controls. */
+static int demo_access_judge(unsigned file_calls, unsigned directory_queries)
+{
+  if (file_calls != 0u) {
+    printf("-- FAIL libretro-demo-access-file: file-calls=%u system-directory-queries=%u\n", file_calls,
+           directory_queries);
+    return 0;
+  }
+  if (directory_queries != 0u) {
+    printf("-- FAIL libretro-demo-access-query: file-calls=%u system-directory-queries=%u\n", file_calls,
+           directory_queries);
+    return 0;
+  }
+  printf("-- libretro-demo-access result=pass file-calls=%u system-directory-queries=%u\n", file_calls,
+         directory_queries);
+  return 1;
+}
+
+static int run_demo_access(const char *mode, const char *scratch)
+{
+  unsigned before_files = calls_total;
+  unsigned before_queries = system_directory_queries;
+  if (strcmp(mode, "stat") == 0) {
+    char missing[4096];
+    int is_regular = 0;
+    if ((size_t)snprintf(missing, sizeof missing, "%s/ivs-phase55-no-such-file", scratch) >= sizeof missing ||
+        access(missing, F_OK) == 0) {
+      printf("-- FAIL libretro-demo-access-setup: could not reserve a missing scratch path\n");
+      return 1;
+    }
+    (void)lr_stat_kind(missing, &is_regular);
+  } else if (strcmp(mode, "query") == 0) {
+    const char *response = NULL;
+    (void)on_environment(IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &response);
+  } else if (strcmp(mode, "standin") != 0) {
+    printf("-- FAIL libretro-demo-access-usage: unknown stand-in '%s'\n", mode);
+    return 1;
+  }
+  return demo_access_judge(calls_total - before_files, system_directory_queries - before_queries) ? 0 : 1;
+}
+
 int main(int argc, char **argv)
 {
   const char *sysdir;
@@ -510,23 +555,39 @@ int main(int argc, char **argv)
   char exec_path[4096];
   struct stat sb;
   int misplant = 0;
+  const char *demo_access_mode = NULL;
   int failures = 0;
   size_t i;
 
   if (argc < 3 || argc > 4) {
-    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant]\n");
+    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query]\n");
     return 2;
   }
   if (argc == 4) {
-    if (strcmp(argv[3], "--misplant") != 0) {
-      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant]\n");
+    if (strcmp(argv[3], "--misplant") == 0) {
+      misplant = 1;
+    } else if (strcmp(argv[3], "--demo-access-standin") == 0) {
+      demo_access_mode = "standin";
+    } else if (strcmp(argv[3], "--demo-access-stat") == 0) {
+      demo_access_mode = "stat";
+    } else if (strcmp(argv[3], "--demo-access-query") == 0) {
+      demo_access_mode = "query";
+    } else {
+      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query]\n");
       return 2;
     }
-    misplant = 1;
   }
   sysdir = argv[1];
   scratch = argv[2];
   system_dir_arg = sysdir;
+
+  if (demo_access_mode != NULL) {
+    calls_total = 0u;
+    calls_planted = 0u;
+    system_directory_queries = 0u;
+    planted_path = NULL;
+    return run_demo_access(demo_access_mode, scratch);
+  }
 
   if ((size_t)snprintf(exec_path, sizeof exec_path, "%s/exec.bin", sysdir) >= sizeof exec_path) {
     printf("-- FAIL libretro-refusals-fixture: the system directory path is too long\n");

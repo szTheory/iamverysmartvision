@@ -423,6 +423,17 @@ runner-process.libretro.refusals
 #   (WR-02). Prints `# -- libretro-refusals-judge limbs=<k> nothing=1`.
 runner-process.libretro.refusal-matrix
 runner-process.judge.libretro-refusal-matrix
+# Phase 55's test-only entry gate. Each ID is emitted by the existing run_one/watchdog path and is absent unless
+# its positive stand-in passes the shared judge and every negative reaches its own exact refusal.
+# runner-process.judge.libretro-demo-output: an ABI-shaped exact-NULL load drives the shared bounded callback
+#   monitor through a padded-pitch positive stream; its seven-idle/four-held witness requires 159x96, the derived
+#   idle and held XRGB samples, a sampled KEY_1 transition and <=11 callbacks. The same comparator must reject
+#   all-blank, suppressed-video and stuck-idle streams for separate named reasons. Prints the actual accepted words.
+runner-process.judge.libretro-demo-output
+# runner-process.judge.libretro-demo-access: the source-included no-file comparator accepts a no-call stand-in,
+#   rejects an intercepted stat attempt on a disposable missing path, and independently rejects a frontend
+#   GET_SYSTEM_DIRECTORY query. The two nonzero observations are printed separately.
+runner-process.judge.libretro-demo-access
 # Plan 32-01 Task 3 (FE-02, W25, W19, T-32-04, I15): the fake frontend's three modes, plus the token the two ids
 # Phase 31 left token-less now carry. Three ids and no fourth: the modes ride the existing probe and the existing
 # suite, so steps=38, controls=420, faults=238 and goldens=29 are unmoved (I15) and only tests-expected moves,
