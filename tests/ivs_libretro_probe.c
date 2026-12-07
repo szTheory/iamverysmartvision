@@ -344,8 +344,8 @@ static void print_levels(void)
   }
 }
 
-/* The environment channel, answered the way a frontend answers it: exactly the four commands the module
- * issues, and 0 for everything else. */
+/* The environment channel, answered the way a frontend answers it: all five commands the module issues,
+ * including SET_SUPPORT_NO_GAME, and 0 for everything else. */
 static int on_environment(unsigned cmd, void *data)
 {
   switch (cmd) {

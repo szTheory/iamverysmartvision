@@ -214,8 +214,9 @@ static void on_log(int level, const char *fmt, ...)
   }
 }
 
-/* The environment channel, answered the way a frontend answers it: the four commands the module issues and 0 for
- * everything else. XRGB8888 is accepted, because a refused pixel format is the probe's limb and not this one. */
+/* This refusal frontend answers the four commands its cases need and returns 0 for the module's
+ * SET_SUPPORT_NO_GAME capability announcement and everything else. XRGB8888 is accepted, because a refused pixel
+ * format is the probe's limb and not this one. */
 static int on_environment(unsigned cmd, void *data)
 {
   switch (cmd) {
