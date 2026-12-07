@@ -19,20 +19,34 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.16.0 No-Content Libretro Demo closed on 2026-12-07 after Phase 55 verified
-DEMO-01 through DEMO-03. The project-authored demonstration remains build-only;
-the ordinary content path, package membership, software version and claim
-ledger did not change. Software publication remains withheld: the incremental
-history check found 25 new path findings across 169 commits since its recorded
-baseline, and D10/D11 authority, rights and package-readiness gates remain
-unresolved. No next milestone is selected; run the standing milestone ritual
-before opening new requirements or phase work.
+v0.17.0 Libretro Gameplay Integration was scoped on 2026-12-07. Phase 56 is
+queued behind the separate safe v0.16 integration prerequisite and a test-only
+frame-schedule/output feasibility gate. The v0.16 close records 25 path
+findings across 173 scanned commits and 21 findings in the 36 commits unique
+to that phase branch; the local branch has advanced beyond that scan, so those
+figures are historical and no fresh scan is claimed here. Software release
+remains blocked by P2; D10/D11 authority, rights and package-readiness gates
+remain unresolved.
 
-## Next Milestone Goals
+## Current Milestone
 
-No next milestone goals are selected. Follow the standing milestone ritual to
-re-triage the roadmap and freeze upstream scope. Preserve the existing source,
-rights, hardware, package and release gates when reconsidering deferred work.
+**v0.17.0 Libretro Gameplay Integration (scoped 2026-12-07).** Prove one
+project-authored Beacon Catch objective through the dynamically loaded,
+build-only libretro module using a separately derived frame-aligned schedule
+and predeclared video/audio callback content. Phase 56 is the only selected
+phase; it starts only from green `main` after safe sanitized integration of
+v0.16 and may be dropped before implementation if the public module cannot
+reach and expose the objective under bounded live controls. See the
+[context](milestones/v0.17.0-CONTEXT.md),
+[choice](milestones/v0.17.0-DISCUSSION-LOG.md),
+[upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md), and
+[execution guardrails](ops/GUARDRAILS-v0.17.md).
+
+The dormant playability-feedback seed is surfaced for this opening. The new
+scope advances only the module-consumer seam; it does not advance BurgerTime
+visual evidence, independent accuracy, hardware qualification, title support,
+packaging, or release readiness. Preserve the existing VIS-02/VIS-03,
+ORACLE-04, D10/D11 and P2 gates.
 
 ## Last Closed Milestone: v0.16.0 No-Content Libretro Demo (2026-12-07)
 
@@ -508,9 +522,11 @@ the opening state; they do not remain active in v0.9.0.
   project-authored Libretro no-content demo, its no-file-access behavior, and
   preservation of the ordinary content contract. The module, metadata and
   generated fixtures remain outside installed and release packages. The
-  incremental actual-history scan found 25 new path findings in 169 commits
-  since its recorded baseline, so P2 remains blocked; no history rewrite or
-  software release was made. See the [milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md),
+  close-time actual-history scan found 25 new path findings in 173 commits
+  since its recorded baseline, including 21 findings in the 36 commits unique
+  to the phase branch, so P2 remains blocked; no history rewrite or software
+  release was made. These are historical scan figures, not a fresh check. See
+  the [milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md),
   [accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md), and
   [close record](milestones/v0.16.0-MILESTONE-CLOSE.md).
 - **v0.14.0 close (2026-12-05):** Phase 53 verified the first supported
@@ -720,6 +736,7 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-105 | **Select v0.13.0 “BurgerTime Visual Recheck and Localization,” with Phase 50 as its only active phase.** Phase 50 decides whether a permitted independent title witness can be frozen or records a bounded no-go and exact reopening condition. Keep VIS-02 repair and VIS-03 transition work conditional. The owner's requested local RetroArch install/retry remains separate informal feedback; do not attach it to H16-2 or H31-1. Auto-selected under the standing milestone ritual and owner delegation (2026-12-05). **Outcome:** Phase 50 recorded and verified the bounded no-go; VIS-02/VIS-03 remain gated, with no title runtime or owner media used. | A new permitted deterministic witness with independent expected geometry and live falsifiers available before planning changes the phase gate; a demonstrated localized defect can open VIS-02 only after Phase 50. |
 | D-106 | **Select v0.14.0 “MAME Playability Reference.”** Phase 53 is the required feasibility decision for official MAME 0.289 using only the project-authored Beacon Catch fixture and schedule; Phase 54 is conditional on a verified Phase 53 go. Review exact source, notice and dependency terms before checkout/build. Keep all candidate material task-local. Do not use third-party or owner media, a fallback emulator, core changes, claims, persistent CI, package changes, tags or releases. This auto-selection follows the split four-lens fan-out: the title-specific visual priority remains on the roadmap behind its permission and independent-witness gates; the authored comparison route is selected to avoid another records-only pass and to advance the playability seed. No public BurgerTime reuse grant was found and no external permission request was sent. Delegated under owner authorization and the standing milestone ritual (2026-12-05). | A source/license/dependency, firmware, media, mapping, guest-input, observation, repeatability or control blocker produces a candidate-specific no-go and reversal condition; it does not authorize another emulator. A separately permitted BurgerTime witness may retarget later title work. A different candidate or implementation phase requires a recorded scope amendment. |
 | D-107 | **Select v0.15.0 “Project-Owned Diagnostic Coverage.”** First map existing diagnostic coverage to compatibility discrepancies and claims. Add a minimal project-authored case only if an uncovered behavior has an independent permitted expectation and a live same-judge falsifier; otherwise record a bounded no-go and the exact source or hardware evidence that would reopen it. Use the current fixture/IVSC/IVSS path. The four-lens fan-out and separate five-point scoping pass found no cleared third-party fixture or external emulator route that should be a prerequisite. Keep owner smoke optional and supplemental. No title or owner media, new dependency, compatibility claim, persistent CI lane, release, tag, or hardware qualification is selected. Auto-selected under the owner-authorized milestone ritual (2026-12-05). | A qualifying case requires a reviewable coverage gap, an independently derived expected result, a bounded observation and a must-fail live control. If absent, do not encode an implementation's current behavior as an oracle. Reopen external/title routes only after their specific rights, format, schedule, observation, and control gates clear; preserve D10/D11 and P2. |
+| D-108 | **Select v0.17.0 “Libretro Gameplay Integration,” with Phase 56 as its only value-bearing phase.** Prove one project-authored Beacon Catch objective through the dynamically loaded build-only module, using a separately derived frame-aligned schedule and predeclared video/audio callback content. Start only after safe v0.16 sanitized integration to green `main`; drop Phase 56 before implementation if the bounded public-module feasibility gate cannot reach and judge the objective with live same-judge controls. No RAM/debug API, independent-accuracy claim, package/release change, or new CI lane by default. Auto-selected after the milestone-choice fan-out and separate five-point upstream scoping pass under the owner-authorized ritual (2026-12-07). | A deterministic frame schedule and distinct objective callback oracle with positive and live negative controls are required before implementation. If unavailable, record the exact missing schedule/oracle in `56-NO-GO.md`, remove the phase from the active queue, and retain reopening evidence; do not weaken the oracle or widen rights/packaging scope. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch

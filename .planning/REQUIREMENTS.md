@@ -1,0 +1,58 @@
+# Requirements: iamverysmartvision
+
+**Milestone:** v0.17.0 Libretro Gameplay Integration  
+**Defined:** 2026-12-07  
+**Scope:** [Frozen context](milestones/v0.17.0-CONTEXT.md) and
+[execution guardrails](ops/GUARDRAILS-v0.17.md)
+
+## Active requirements
+
+- [ ] **PLAY-04 — Drive and observe one project-authored objective through the
+  dynamically loaded module.** Through the build-only libretro module's
+  ordinary content route, a bounded frame-aligned logical-input schedule must
+  reach one Beacon Catch catch/score objective and expose its predeclared
+  movement/score marker through video callback pixels and a separately judged
+  score-tone PCM signature. The schedule and output contract must be frozen
+  before the first positive run. The same bounded judge must reject a live
+  suppressed-action run, a guest-progress-stall stand-in, and video/audio
+  observation omissions while reporting offered input, callback delivery,
+  video content, and PCM content separately. If the existing public module
+  cannot meet this contract without a RAM/debug API or weakened oracle, record
+  the precise feasibility no-go and drop this requirement before
+  implementation.
+
+## Future requirements
+
+- A permitted independent emulator comparison for the Beacon Catch objective
+  (ORACLE-04), only after its existing source, rights, schedule, observation,
+  and live-control gates clear.
+- BurgerTime geometry and transition-flicker evidence or repair (VIS-02 and
+  VIS-03), only after each has its own permitted independent witness and live
+  falsifiers.
+- Controller usability after representative gameplay is readable and a
+  permitted exact profile/title can verify effective frontend inputs.
+- Software release readiness after P2 history, rights, D10/D11, package, and
+  all other applicable release gates clear.
+
+## Out of scope
+
+- Changing the existing Beacon Catch IVSS scenario or using a live-derived
+  callback capture as the expected oracle.
+- Adding a production memory/debug API, changing module exports, or altering
+  the exact-null Lamp Tone/no-content behavior.
+- Using owner, commercial, third-party, or external-emulator media or code;
+  running a real title; or presenting the project boot stub as firmware.
+- Independent accuracy, retail title support, raw hardware behavior,
+  physical display/audio, GUI, owner-media, or D10/D11 qualification results.
+- Module installation, package changes, release assets, version changes,
+  tags, release publication, claim-ledger changes, or a new CI lane by default.
+
+## Traceability
+
+| Requirement | Phase | Status |
+|---|---|---|
+| PLAY-04 | Phase 56 | Pending |
+
+PLAY-04 is queued behind safe v0.16 integration and conditional on the Phase
+56 test-only feasibility gate. If feasibility fails, the no-go records the
+missing witness and reopening evidence before the requirement is dropped.
