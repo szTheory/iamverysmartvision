@@ -281,12 +281,10 @@ For liveness, prefer an input-sensitive frame observation: the checked table map
 |---|-------|---------|---------------|
 | A1 | A test-only ABI stand-in can be routed through the existing dynamic probe and same output judge without changing the production adapter. [ASSUMED] | Architecture Patterns / feasibility gate | The first gate may need a smaller harness-only extension or show this route is not judgeable; do not begin adapter work until there is a concrete positive/negative result. |
 
-## Open Questions
+## Resolved Input Observation
 
-1. **Which input-sensitive output point should the dynamic probe pin?**
-   - What we know: Lamp Tone derivation provides static sample positions and the input pin maps IVS_CTRL_KEY_1 to joypad 0:B. [VERIFIED: docs/video/demo-lamp-tone-1-derivation.md:20,419-421; data/expected/libretro-input.ids:36]
-   - What's unclear: The most useful finite frame and pixel pair for an input transition must be selected from the reference sequence when implementing the probe.
-   - Recommendation: Prefer an input-sensitive video pixel transition over a separate progress/audio heuristic; derive frame and expected before/after values from the existing authored oracle. No audio-accuracy gate is needed. [REC; boundary: 55-CONTEXT.md:25-29]
+- The dynamic probe pins Lamp Tone's first port-0 lamp at `(51,35)`. The authored `demo-lamp-tone-idle` frame 6 puts palette index 1 there, which maps to XRGB `0x002222AA`. The authored `demo-lamp-tone-pass` frame 3, following port-0 `KEY_1`, puts index 2 there, which maps to `0x00AA2222`. Joypad port 0 button `B` maps to `KEY_1`, which clears bits 0 and 7. The lamp at `(51,35)` observes bit 7. [SOURCE: docs/video/demo-lamp-tone-1-derivation.md:18-20,328,375,419; data/expected/libretro-input.ids:36; data/input/intv-2609-ntsc-family-p1.literal.txt:50; runner/frame_export.c:12-15]
+- Plan 55-01 samples at the 11th callback after seven idle and four held-input calls. This is a bounded harness scheduling choice. The authored oracle supplies the before and after values under its own schedule. Task 55-01-02 measures the harness checkpoint through the unchanged adapter on ordinary content before any adapter edits. [PLANNED]
 
 ## Environment Availability
 
