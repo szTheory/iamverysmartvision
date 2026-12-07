@@ -55,9 +55,9 @@ CI use automated checks. [Execution guardrails](ops/GUARDRAILS-v0.16.md)
 4. The module advertises no-content support and its pinned `.info` reports `supports_no_game = true` in agreement with the tested null-content launch. All other metadata pins hold.
 5. A consumer can find the synthetic demo and its project test boot stub documented with fixture provenance and scope. Evidence covers this project-authored demo only. The module and `.info` are available in the build tree and absent from the install inventory and release assets.
 
-**Plans**: 0/3 plans executed
+**Plans**: 1/3 plans executed
 **Wave 1**
-- [ ] 55-01-PLAN.md
+- [x] 55-01-PLAN.md
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 55-02-PLAN.md
@@ -69,7 +69,7 @@ CI use automated checks. [Execution guardrails](ops/GUARDRAILS-v0.16.md)
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 55. Launch a Project-Owned Demo Without Content | 0/3 | Planned     | - |
+| 55. Launch a Project-Owned Demo Without Content | 1/3 | In Progress | - |
 
 ### Rolling roadmap [REC]
 
