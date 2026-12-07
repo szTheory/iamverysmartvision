@@ -78,8 +78,8 @@ endif()
 #     core/include/ivs/ivs.h's own macros through project() (W10's chain), never a hand-typed literal.
 # The palette is reached by compiling runner/frame_export.c IN rather than copying it (one palette in the
 # tree, never in core/), and the one PCM converter is linked as ivs_refpcm (never a second one).
-# NO INSTALL RULE for this target either, and none may be added: the absence IS the non-membership
-# (I16). The way to check it is that no non-comment line of this file names one.
+# NO INSTALL RULE for this target or its metadata artifact, and none may be added: the absence IS the
+# non-membership (I16). The metadata is copied only into the preset's build tree for a frontend pair.
 set(IVS_LIBRETRO_SYMBOLS_FILE "${PROJECT_SOURCE_DIR}/data/expected/libretro-symbols.ids")
 # The reader cannot see a comment: every comment line begins with '#' and so cannot match this regex.
 file(STRINGS "${IVS_LIBRETRO_SYMBOLS_FILE}" IVS_LIBRETRO_SYMBOLS REGEX "^[A-Za-z_][A-Za-z0-9_]*$")
@@ -98,6 +98,10 @@ if(APPLE)
 else()
   set_target_properties(ivs_retro_libretro PROPERTIES SUFFIX ".so")
 endif()
+
+# The frontend metadata stays beside its module in this preset's build tree. Only the .info.in template is tracked.
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/libretro/ivs_retro_libretro.info.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/ivs_retro_libretro.info" COPYONLY)
 
 # Project-owned demo bytes are generated once into the build tree from the two manifested inputs. Both the artifact
 # and source-included adapter tests compile these exact bytes; no runtime image read or committed binary is involved.

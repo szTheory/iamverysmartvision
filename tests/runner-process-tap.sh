@@ -5336,23 +5336,23 @@ result runner-process.libretro.state
 
 # ---- The metadata file and the cases view (plan 32-02, FE-02) -----------------------------------------------
 # runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7, T-32-07, T-32-08): the frontend-facing
-# metadata file, judged key by key. The .info is TRACKED, NEVER INSTALLED AND NEVER A RELEASE ASSET (I16): no
-# install rule names it, no pkg-install-files.ids row lists it and no release asset carries it, so nothing in
-# this case may make it a member. WHAT IS PRINTED, and where each figure comes from: `keys=<n>/<m>` is the
+# metadata artifact, judged key by key. The tracked `.info.in` template produces this build-tree `.info`; neither
+# module nor metadata is installed or released (I16). WHAT IS PRINTED, and where each figure comes from: `keys=<n>/<m>` is the
 # checker's OWN pair count - <m> is data/expected/libretro-info.ids's own data-row count and <n> the rows that
 # matched - so a pin that lost a row fails the pair instead of shrinking quietly. `unknown=0` is printed only
 # after the checker exited 0, which is the only way that token can be printed at all.
 # THREE READERS, so the run cannot agree with itself: `_iv` is the BUILT ARTIFACT's own answer, read out of the
 # frame case's probe output ($tmp/runs/libretro-frame.out) - same run, same program, no extra child; the pin's
-# `@version` cell is substituted from core/include/ivs/ivs.h; and the tracked file's cell is the third. The
+# `@version` cell is substituted from core/include/ivs/ivs.h; and the generated file's cell is the third. The
 # checker compares all three.
 # C7's "core/info stems agree": the .info's stem is compared to the MODULE's own built filename, prefix and
 # suffix stripped, so the comparison is against the artifact and never against a typed string. The probe's
 # `name=<n>` is compared to the pin's `display_name` cell by ONE awk, and the pin is the only place a value
 # enters, so this case transcribes nothing.
-# A missing probe output, a missing line in it, a missing .info, pin or checker is `not ok` with that reason,
+# A missing probe output, a missing line in it, a missing build copy or template, pin or checker is `not ok` with that reason,
 # never a skip: the same rule the sixth, seventh and eighth arguments follow.
-info_file="$root/host/libretro/ivs_retro_libretro.info"
+info_file="${module%.*}.info"
+info_template="$root/host/libretro/ivs_retro_libretro.info.in"
 info_ids="$root/data/expected/libretro-info.ids"
 info_header="$root/core/include/ivs/ivs.h"
 info_check="$root/tools/check/libretro-info.sh"
@@ -5383,6 +5383,12 @@ if [ -z "$module" ]; then
   ok=0; why libretro-info 'the eleventh argument (ivs_retro_libretro) is missing: the .info stem cannot be compared to the artifact'
 elif [ ! -f "$info_file" ]; then
   ok=0; why libretro-info "no $info_file"
+elif [ -L "$info_file" ]; then
+  ok=0; why libretro-info "the build-tree metadata path is not a regular file: $info_file"
+elif [ ! -f "$info_template" ] || [ -L "$info_template" ]; then
+  ok=0; why libretro-info "the tracked metadata template is missing or not a regular file: $info_template"
+elif ! cmp -s "$info_file" "$info_template"; then
+  ok=0; why libretro-info 'the generated build-tree .info differs byte for byte from its tracked template'
 elif [ ! -f "$info_ids" ]; then
   ok=0; why libretro-info "no $info_ids"
 elif [ ! -f "$info_check" ]; then
