@@ -61,7 +61,10 @@ starting phase execution. [v0.16 milestone close](milestones/v0.16.0-MILESTONE-C
 3. The same judge rejects independent video and audio observation omissions or blanking at their respective content predicates while the other objective output remains live.
 4. Phase 55's exact-null Lamp Tone launch, no-file-access proof, ordinary-content lifecycle, and refusal checks continue to pass. The module and `.info` stay build-only and outside installation and release assets.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+- [ ] 56-01-PLAN.md — Freeze the callback oracle and resolve test-only feasibility with live controls.
+- [ ] 56-02-PLAN.md — After a recorded pass, integrate the recurring runner and verify regressions and cost.
 
 **Test-only feasibility gate.** Retarget against the actual merged module.
 Keep the committed Beacon Catch IVSS unchanged. Before the first positive run,
@@ -90,7 +93,7 @@ fast gate. A new CI lane is outside the default scope.
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 56. Prove Beacon Catch Through the Dynamically Loaded Module | 0/TBD | Not started | - |
+| 56. Prove Beacon Catch Through the Dynamically Loaded Module | 0/2 | Not started | - |
 
 ## Rolling Roadmap [REC]
 
