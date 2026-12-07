@@ -1,9 +1,12 @@
 # Phase 55 — UI Review
 
-**Audited:** 2026-12-06  
-**Baseline:** Abstract 6-pillar standards; no `UI-SPEC.md` exists.  
-**Review scope:** Phase 55 changes a build-only libretro module, its frontend capability metadata, and consumer documentation. It does not add a rendered frontend UI. Scores below describe the evidence available for the delivered interface, and do not imply that the phase was meant to add a desktop/web UI.  
-**Screenshots:** Not captured — `localhost:8080` answered, but Playwright failed for desktop, mobile, and tablet captures; code-only review.  
+**Audited:** 2026-12-06
+
+**Baseline:** Abstract 6-pillar standards; no `UI-SPEC.md` exists.
+
+**Review scope:** Phase 55 changes a build-only libretro module, its frontend capability metadata, and consumer documentation. It does not add a rendered frontend UI. Scores below describe the evidence available for the delivered interface, and do not imply that the phase was meant to add a desktop/web UI.
+
+**Screenshots:** Not captured — `localhost:8080` answered, but Playwright failed for desktop, mobile, and tablet captures; code-only review.
 **Interaction captures:** off (workflow.ui_interaction_capture is false)
 
 ---
