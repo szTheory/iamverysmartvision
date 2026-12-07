@@ -116,6 +116,8 @@ static const ivs_libretro_binding ivs_bindings[] = {
 #include "ivs_libretro_bindings.inc"
 };
 
+#include "ivs_libretro_demo_images.inc"
+
 static const size_t ivs_binding_count = sizeof ivs_bindings / sizeof ivs_bindings[0];
 
 typedef struct ivs_libretro_state {
@@ -880,7 +882,7 @@ IVS_API void retro_cheat_set(unsigned index, unsigned char enabled, const char *
 /* The rollback of a refused load that got as far as the power-on reset: after the reset the machine is
  * POWERED, where ivs_machine_unload refuses BAD_STATE, so the undo is a fresh, image-less instance over
  * the same storage. */
-static void lr_rebuild_machine(void)
+static int lr_rebuild_machine(void)
 {
   ivs_create_options co;
   if (libretro.machine != NULL) {
@@ -890,7 +892,7 @@ static void lr_rebuild_machine(void)
   memset(&co, 0, sizeof co);
   co.struct_size = (uint32_t)sizeof co;
   co.profile_id = IVS_LIBRETRO_PROFILE;
-  if (libretro.storage != NULL &&
+  if (libretro.storage == NULL ||
       ivs_machine_create(&co, libretro.storage, libretro.storage_bytes, &libretro.machine) != IVS_OK) {
     libretro.machine = NULL;
   }
@@ -903,13 +905,93 @@ static void lr_rebuild_machine(void)
   if (libretro.machine != NULL) {
     (void)lr_read_info();
   }
+  return libretro.machine != NULL;
 }
 
-IVS_API int retro_load_game(const ivs_retro_game_info *game)
+/* Loads all three validated images and commits the powered game state. The byte owners stay with the caller, so
+ * ordinary file buffers can be freed while the generated demo constants remain read-only for the process lifetime. */
+static int lr_load_images(const uint8_t *exec, size_t exec_len, const uint8_t *grom, size_t grom_len,
+                          const uint8_t *cart, size_t cart_len)
 {
   ivs_load_report rep;
   ivs_status st;
   unsigned committed = 0u;
+
+  memset(&rep, 0, sizeof rep);
+  rep.struct_size = (uint32_t)sizeof rep;
+  rep.image.struct_size = (uint32_t)sizeof rep.image;
+  st = ivs_machine_load(libretro.machine, IVS_KIND_EXEC, exec, exec_len, NULL, &rep);
+  if (st != IVS_OK) {
+    goto refuse;
+  }
+  committed |= 1u;
+  st = ivs_machine_load(libretro.machine, IVS_KIND_GROM, grom, grom_len, NULL, &rep);
+  if (st != IVS_OK) {
+    goto refuse;
+  }
+  committed |= 2u;
+  st = ivs_machine_load(libretro.machine, IVS_KIND_CARTRIDGE, cart, cart_len, NULL, &rep);
+  if (st != IVS_OK) {
+    goto refuse;
+  }
+  committed |= 4u;
+  st = ivs_machine_reset(libretro.machine, IVS_RESET_POWER_ON);
+  if (st != IVS_OK) {
+    goto refuse_powered;
+  }
+  if (!lr_read_info()) {
+    goto refuse_powered;
+  }
+  if (ivs_refpcm_init(&libretro.rp, libretro.info.crystal_hz_num, libretro.info.crystal_hz_den,
+                      libretro.info.audio_sample_ticks, IVS_LIBRETRO_SAMPLE_RATE) != IVS_REFPCM_OK) {
+    goto refuse_powered;
+  }
+  libretro.rp_ready = 1;
+  libretro.loaded = 1;
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  memset(libretro.words, 0, sizeof libretro.words);
+  return 1;
+
+refuse:
+  /* Validate-then-commit loads leave the machine OFF here, so committed roles can be unloaded in reverse order. */
+  if ((committed & 4u) != 0u) {
+    (void)ivs_machine_unload(libretro.machine, IVS_KIND_CARTRIDGE);
+  }
+  if ((committed & 2u) != 0u) {
+    (void)ivs_machine_unload(libretro.machine, IVS_KIND_GROM);
+  }
+  if ((committed & 1u) != 0u) {
+    (void)ivs_machine_unload(libretro.machine, IVS_KIND_EXEC);
+  }
+  libretro.loaded = 0;
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  libretro.rp_ready = 0;
+  memset(libretro.words, 0, sizeof libretro.words);
+  (void)lr_read_info();
+  {
+    char detail[96];
+    (void)snprintf(detail, sizeof detail, "the core refused one of the three images (IVS_REASON_%u)",
+                   (unsigned)rep.reason);
+    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", detail);
+  }
+  return 0;
+
+refuse_powered:
+  (void)lr_rebuild_machine();
+  libretro.loaded = 0;
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  libretro.rp_ready = 0;
+  memset(libretro.words, 0, sizeof libretro.words);
+  lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the core refused the power-on reset");
+  return 0;
+}
+
+IVS_API int retro_load_game(const ivs_retro_game_info *game)
+{
+  static const uint8_t demo_grom[IVS_LIBRETRO_GROM_BYTES] = {0u};
   uint8_t *cart = NULL;
   uint8_t *exec = NULL;
   uint8_t *grom = NULL;
@@ -939,7 +1021,11 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
     lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the frontend did not accept XRGB8888");
     return 0;
   }
-  if (game == NULL || game->path == NULL) {
+  if (game == NULL) {
+    return lr_load_images(ivs_img_boot_stub_2, sizeof ivs_img_boot_stub_2, demo_grom, sizeof demo_grom,
+                          ivs_img_lamp_tone, sizeof ivs_img_lamp_tone);
+  }
+  if (game->path == NULL) {
     lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "no content path was named");
     return 0;
   }
@@ -1041,73 +1127,7 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
       goto done;
   }
 
-  memset(&rep, 0, sizeof rep);
-  rep.struct_size = (uint32_t)sizeof rep;
-  rep.image.struct_size = (uint32_t)sizeof rep.image;
-  st = ivs_machine_load(libretro.machine, IVS_KIND_EXEC, exec, exec_len, NULL, &rep);
-  if (st != IVS_OK) {
-    goto refuse;
-  }
-  committed |= 1u;
-  st = ivs_machine_load(libretro.machine, IVS_KIND_GROM, grom, grom_len, NULL, &rep);
-  if (st != IVS_OK) {
-    goto refuse;
-  }
-  committed |= 2u;
-  st = ivs_machine_load(libretro.machine, IVS_KIND_CARTRIDGE, cart, cart_len, NULL, &rep);
-  if (st != IVS_OK) {
-    goto refuse;
-  }
-  committed |= 4u;
-  st = ivs_machine_reset(libretro.machine, IVS_RESET_POWER_ON);
-  if (st != IVS_OK) {
-    goto refuse_powered;
-  }
-  if (!lr_read_info()) {
-    goto refuse_powered;
-  }
-  if (ivs_refpcm_init(&libretro.rp, libretro.info.crystal_hz_num, libretro.info.crystal_hz_den,
-                      libretro.info.audio_sample_ticks, IVS_LIBRETRO_SAMPLE_RATE) != IVS_REFPCM_OK) {
-    goto refuse_powered;
-  }
-  libretro.rp_ready = 1;
-  libretro.loaded = 1;
-  libretro.sched_n = 0u;
-  libretro.consumed = 0u;
-  memset(libretro.words, 0, sizeof libretro.words);
-  ok = 1;
-  goto done;
-
-refuse:
-  /* ivs_machine_load is validate-then-commit per kind and refuses a load into a powered machine, so the
-   * phase is OFF here and every unload below is legal. Unloading an absent kind is a no-op. */
-  if ((committed & 4u) != 0u) {
-    (void)ivs_machine_unload(libretro.machine, IVS_KIND_CARTRIDGE);
-  }
-  if ((committed & 2u) != 0u) {
-    (void)ivs_machine_unload(libretro.machine, IVS_KIND_GROM);
-  }
-  if ((committed & 1u) != 0u) {
-    (void)ivs_machine_unload(libretro.machine, IVS_KIND_EXEC);
-  }
-  libretro.loaded = 0;
-  libretro.sched_n = 0u;
-  libretro.consumed = 0u;
-  libretro.rp_ready = 0;
-  (void)lr_read_info();
-  /* The core's OWN number, never a name this adapter invents (T-32-03): the frontend resolves the number
-   * through data/expected/api-reasons.ids, and a reason this adapter cannot produce is never printed. */
-  {
-    char detail[96];
-    (void)snprintf(detail, sizeof detail, "the core refused one of the three images (IVS_REASON_%u)",
-                   (unsigned)rep.reason);
-    lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", detail);
-  }
-  goto done;
-
-refuse_powered:
-  lr_rebuild_machine();
-  lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the core refused the power-on reset");
+  ok = lr_load_images(exec, exec_len, grom, grom_len, cart, cart_len);
   goto done;
 
 done:
@@ -1128,7 +1148,18 @@ IVS_API int retro_load_game_special(unsigned game_type, const ivs_retro_game_inf
 
 IVS_API void retro_unload_game(void)
 {
-  lr_teardown_machine();
+  if (libretro.machine != NULL && libretro.loaded) {
+    (void)lr_rebuild_machine();
+    return;
+  }
+  libretro.loaded = 0;
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  libretro.rp_ready = 0;
+  memset(libretro.words, 0, sizeof libretro.words);
+  if (libretro.machine == NULL) {
+    libretro.have_info = 0;
+  }
 }
 
 IVS_API unsigned retro_get_region(void)

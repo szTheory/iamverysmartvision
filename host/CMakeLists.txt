@@ -99,6 +99,19 @@ else()
   set_target_properties(ivs_retro_libretro PROPERTIES SUFFIX ".so")
 endif()
 
+# Project-owned demo bytes are generated once into the build tree from the two manifested inputs. Both the artifact
+# and source-included adapter tests compile these exact bytes; no runtime image read or committed binary is involved.
+set(IVS_LIBRETRO_DEMO_IMAGES_INC "${CMAKE_CURRENT_BINARY_DIR}/ivs_libretro_demo_images.inc")
+add_custom_command(
+  OUTPUT "${IVS_LIBRETRO_DEMO_IMAGES_INC}"
+  COMMAND "$<TARGET_FILE:ivs_pack>" --c-include "${IVS_LIBRETRO_DEMO_IMAGES_INC}"
+          "boot_stub_2=${IVS_BOOT_STUB_2_EXEC}" "lamp_tone=${IVS_LAMP_TONE_IVSC}"
+  DEPENDS ivs_pack ivs_images "${IVS_BOOT_STUB_2_EXEC}" "${IVS_LAMP_TONE_IVSC}"
+  COMMENT "Generating the build-only libretro demo image include"
+  VERBATIM)
+add_custom_target(ivs_libretro_demo_images DEPENDS "${IVS_LIBRETRO_DEMO_IMAGES_INC}")
+add_dependencies(ivs_retro_libretro ivs_libretro_demo_images)
+
 # The export list, one contract file read by the linker here and by tools/check/host-symbols.sh there, in
 # both directions. Apple's ld adds the leading underscore itself, so the generated list carries it and
 # the check's norm() recipe strips it again; GNU's version script names the symbol as written.
