@@ -232,7 +232,7 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 ### What Cost Time
 
 - The focused runner measured 34.90 seconds against a 30-second feedback target. Keep this as a measured optimization opportunity; do not trade away the callback, liveness or access controls.
-- The incremental actual-history scan found 25 path findings after the recorded baseline; a range scan found 21 in the unpublished phase branch. Current-tree hygiene did not reveal the commit-history issue early enough.
+- The incremental actual-history scan found 25 path findings after the recorded baseline; a range scan found 21 in the unpublished phase branch. Current-tree hygiene did not reveal the commit-history issue early enough. The sanitized PR and exact main-push gates passed in 179 and 199 seconds; neither reached the 300-second review trigger, and the existing gate layout stayed unchanged.
 
 ### Key Lessons
 
@@ -244,7 +244,7 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 
 | Item | Owner / next action |
 |---|---|
-| P2 history hygiene | The next release attempt must run the full actual-history check and match the approved pin. Current phase branch history is not safe to push as-is; see `v0.16.0-ACCEPTED-DEBT.md`. |
+| P2 history hygiene | The original phase branch remains unsafe to publish; the sanitized snapshot merged through PR #84. The next release attempt must still run the full actual-history check and match the approved pin; see v0.16.0-ACCEPTED-DEBT.md. |
 | Focused runner latency | Recompute during a later measured cost review; current 34.90-second result is complete but above the 30-second feedback target. |
 | VIS-02/VIS-03, ORACLE-04 and controller usability | Re-triage under their existing permission, independent-expectation, progress and control gates. No scope was selected for the next milestone. |
 | D10/D11, content rights and package readiness | Preserve the existing owner and release boundaries; no v0.16.0 evidence changes their status. |
@@ -260,7 +260,7 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 | v0.9.0 | 3 | 4 | 38 | 420 | 238 | 5,178 | D-86: no budget; five reviewed hosted runs were all below 300 seconds |
 | v0.13.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | Last-five hosted medians: 212s gate, 221s total; all five totals below 300s |
 | v0.14.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | No code or gate delta; exact-tree Ubuntu gate passed in 782s under amd64 emulation |
-| v0.16.0 | 1 | 3 | 38 | 420 | 238 | 5,202 | Final snapshot `sh`/`dash`: 141s/137s; Ubuntu emulation: 575s; focused runner: 34.90s; no hosted result yet |
+| v0.16.0 | 1 | 3 | 38 | 420 | 238 | 5,202 | Final snapshot sh/dash: 141s/137s; Ubuntu emulation: 575s; hosted PR/main gates: 162s/191s; focused runner: 34.90s |
 
 ### Recurring Failure Classes
 
@@ -576,6 +576,8 @@ runtime comparison, compatibility claim, or third-party media was introduced.
 - Archiving the phase and milestone records through the protected PR flow
   preserved the owner boundary: project-owned records can be published while
   software output and a release remain withheld.
+- A sanitized snapshot branch passed tree and range hygiene, then merged
+  through protected PR #84; the original phase branch stayed local.
 
 ### What Was Inefficient
 
