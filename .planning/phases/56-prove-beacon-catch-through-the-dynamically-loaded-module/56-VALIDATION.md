@@ -19,18 +19,19 @@ created: "2026-12-07"
 |----------|-------|
 | **Framework** | Existing CMake + CTest; no new framework or dependency |
 | **Config file** | `tests/CMakeLists.txt` |
-| **Quick run command** | `ctest --preset dev -R '^runner-process$' --output-on-failure` |
+| **Quick run command** | `sh "$phase56_scratch/beacon-catch-smoke.sh" positive` on the warmed dev build after the feasibility pass. The scratch driver accepts an individual control mode or `all` for the positive and all four controls. |
+| **Full runner-process command** | `ctest --preset dev -R '^runner-process$' --output-on-failure` |
 | **Full suite command** | `sh tools/gate.sh` followed by `dash tools/gate.sh` |
-| **Estimated runtime** | Focused runner-process baseline was 34.90 seconds; remeasure after changes |
+| **Feedback targets** | Measure warmed probe rebuild plus direct smoke against the 30-second iteration target. The historical full runner-process baseline was 34.90 seconds. Measure baseline and candidate again in matched conditions. |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run the focused command for changes to the module probe or runner-process path; for planning-only commits, run the relevant GSD consistency checks.
-- **After every plan wave:** Run `ctest --preset dev -R '^runner-process$' --output-on-failure`; after implementation, run both shell forms of the local fast gate.
-- **Before `$gsd-verify-work`:** Focused integration and both local gate forms must be green; run the approved workflow-shape and Ubuntu-substance checks before any hosted push.
-- **Max feedback latency:** Keep the positive and each control under the existing process watchdog; measure the full focused runner after changes and review any increase against the recorded 34.90-second baseline.
+- **During implementation:** After a recorded feasibility pass, use `sh -n` and the inventory check for shell changes, rebuild only `ivs_libretro_probe` when its source changes, and run the direct positive smoke plus any controls affected by the edit. Use the ordinary dynamic load and the frozen judge in each fresh watchdog-bounded process. Record actual iteration time and investigate infrastructure overhead if it exceeds 30 seconds. Remove the scratch driver and outputs at handoff.
+- **At wave and task boundaries:** Wave 1 ends with the disposable feasibility verdict. A no-go ends execution. After a pass, run the full runner-process before changing recurring code as the wave-transition baseline, again with all candidate cases, and on the final selected tree. Use the GSD consistency checks for planning-only commits.
+- **Before `$gsd-verify-work`:** Full runner-process and both local gate forms must be green. Require the named rejection and unaffected-lane evidence for all four candidate controls. Run the approved workflow-shape and Ubuntu-substance checks before any hosted push.
+- **Cost measurement:** Time the direct smoke, the positive plus all four controls as a case group, and the whole runner-process suite separately. Compare the newly matched full-suite baseline and candidate measurements. Preserve the distinct 34.90-second historical full-suite baseline as context.
 
 ---
 
@@ -40,7 +41,7 @@ created: "2026-12-07"
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | 56-01-01 | 01 | 1 | PLAY-04 | T-56-01 / — | Generated project content only; no hidden memory/debug observation | Static derivation | Source/profile review; no positive run until the schedule and callback predicates are frozen | ❌ W0 | ⬜ pending |
 | 56-01-02 | 01 | 1 | PLAY-04 | T-56-01 / — | Bounded ordinary-content session with separately recorded input, callback delivery, XRGB and PCM | Integration feasibility | Disposable task-scratch probe; positive plus same-judge live controls; each session watchdog-bounded | ❌ W0 | ⬜ pending |
-| 56-02-01 | 02 | 2 | PLAY-04 | T-56-01 / — | Recurring checks use manifested project fixtures and retain a live falsifier for every acceptance predicate | Integration / negative control | `ctest --preset dev -R '^runner-process$' --output-on-failure` | ❌ W0 | ⬜ pending |
+| 56-02-01 | 02 | 2 | PLAY-04 | T-56-05 / T-56-06 / T-56-07 | Recurring checks use manifested project fixtures and retain a live falsifier for every acceptance predicate | Direct smoke / integration / negative control | `sh "$phase56_scratch/beacon-catch-smoke.sh" positive` for iteration, `all` for the candidate group, and `ctest --preset dev -R '^runner-process$' --output-on-failure` at the boundary | ❌ W0 | ⬜ pending |
 | 56-02-02 | 02 | 2 | PLAY-04 | T-56-01 / — | Phase 55 contracts and build-only packaging remain intact | Regression / consistency | `sh tools/gate.sh` and `dash tools/gate.sh` | ✅ existing | ⬜ pending |
 
 ---
