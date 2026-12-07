@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 9
+open_count: 10
 waived_count: 10
 fixed_count: 2
-total_count: 21
-last_updated: 2026-12-04T06:21:22.876Z
+total_count: 22
+last_updated: 2026-12-07T01:19:42.314Z
 ---
 
 # Broken Windows Ledger
@@ -36,6 +36,7 @@ last_updated: 2026-12-04T06:21:22.876Z
 | 19 | 29 | deviation | .planning/phases/29-count-defer-and-lookup/29-02-PLAN.md |  | 29-02 plan defect (Task 2 verify): the limb 'git status --porcelain -- .planning/STATE.md .planning/PROJECT.md .planning/ops/ data/ > /tmp/x && test "$(wc -l < /tmp/x)" = 0' anchors the comparison to the bare string 0, but on macOS wc -l reading from a stdin redirect right-pads its count, so the substitution yields '       0' and test fails on a CLEAN result. Verified with test -z "$(cat /tmp/x)" instead; the status output is empty, so the limb's intent holds. No tree change. Recorded so 29-03 does not copy the wc -l form. | open |  | 2026-11-29T22:10:19.293Z |  |
 | 20 | 43 | deviation | data/expected/listings.ids |  | Added existing asm and pack inventory entries for the generated objective listing after integrated tests found missing fixtures. | fixed |  | 2026-12-04T06:19:28.323Z | 2026-12-04T06:21:22.788Z |
 | 21 | 43 | deviation | .planning/phases/43-make-a-moving-object-measurable/43-01-SUMMARY.md |  | Removed temporary-directory examples from prior summaries after integrated hygiene rejected those literal paths. | fixed |  | 2026-12-04T06:19:31.525Z | 2026-12-04T06:21:22.876Z |
+| 22 | 55 | deviation | .planning/phases/55-launch-a-project-owned-demo-without-content/55-01-SUMMARY.md |  | Task 55-01-01 creates the judge/stand-in harness itself, so no pre-implementation behavioral assertion existed; setup and usage failures were excluded from RED evidence, and acceptance controls supplied the gate. | open |  | 2026-12-07T01:19:42.314Z |  |
 
 ````json
 [
@@ -311,6 +312,19 @@ last_updated: 2026-12-04T06:21:22.876Z
     "recorded_at": "2026-12-04T06:19:31.525Z",
     "resolved_at": "2026-12-04T06:21:22.876Z",
     "milestone": "v0.10.0"
+  },
+  {
+    "id": 22,
+    "kind": "deviation",
+    "phase": "55",
+    "file": ".planning/phases/55-launch-a-project-owned-demo-without-content/55-01-SUMMARY.md",
+    "line": null,
+    "description": "Task 55-01-01 creates the judge/stand-in harness itself, so no pre-implementation behavioral assertion existed; setup and usage failures were excluded from RED evidence, and acceptance controls supplied the gate.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-12-07T01:19:42.314Z",
+    "resolved_at": null,
+    "milestone": "v0.16.0"
   }
 ]
 ````

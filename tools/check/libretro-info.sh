@@ -5,7 +5,7 @@
 # four-limb stand-in runner-process.judge.libretro-info and by a plan's own verify, exactly as
 # tools/check/libretro-input.sh and tools/check/libretro-shape.sh are.
 # Usage: sh libretro-info.sh <info> <pin> <header> <built-version>
-#   <info>    the tracked .info to judge (host/libretro/ivs_retro_libretro.info)
+#   <info>    the generated build-tree .info sibling beside the module target
 #   <pin>     the key pin (data/expected/libretro-info.ids)
 #   <header>  the header the build reads its version from (core/include/ivs/ivs.h)
 #   <built-version> the version the built artifact answers on `-- libretro-system-info version=<v>`
@@ -36,7 +36,7 @@
 # trimmed. So `key =` and `key = ""` are BOTH `libretro-info-blank`, and a blank middle cell is visible
 # rather than being silently dropped by a field split that would see fewer fields and skip the row.
 #
-# THE QUOTING RULE: the tracked file spells every value as a double-quoted string, the pin spells every
+# THE QUOTING RULE: the generated file spells every value as a double-quoted string, the pin spells every
 # expected value unquoted, and this script strips EXACTLY one leading and one trailing `"` before
 # comparing. A cell quoted on only one side is a value refusal, so the two spellings can never agree by
 # accident.
@@ -44,7 +44,7 @@
 # THE VERSION IS THREE READERS. `@version` is substituted from the <header> argument (the
 # IVS_API_VERSION_{MAJOR,MINOR,PATCH} macros, the same chain CMakeLists.txt's project() reads), and the
 # substituted value must equal BOTH the file's cell and the <built-version> argument, which is the probe's
-# own `-- libretro-system-info version=<v>`. An awk over a header, the tracked file and the built artifact
+# own `-- libretro-system-info version=<v>`. An awk over a header, the generated file and the built artifact
 # - so a run cannot agree with itself.
 #
 # The vocabulary check runs BEFORE the expected-cell check, so both branches are reachable: a value that

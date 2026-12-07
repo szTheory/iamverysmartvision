@@ -1,32 +1,34 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.15.0
-milestone_name: Project-Owned Diagnostic Coverage
+milestone: v0.16.0
+milestone_name: No-Content Libretro Demo
 status: Awaiting next milestone
-stopped_at: Phase 54 complete — all phases complete
-last_updated: "2026-12-06T17:16:06.439Z"
-last_activity: 2026-12-06
-last_activity_desc: Milestone v0.15.0 completed and archived
-state_head: 9c6df507aec1e6dd19d4e8960a9133289caefa5b
+stopped_at: Phase 55 complete — all phases complete
+last_updated: "2026-12-07T05:43:25.873Z"
+last_activity: 2026-12-07
+last_activity_desc: Milestone v0.16.0 completed and archived
+state_head: c3645f2f6fa33f88ecf2df9439874568766dc5e9
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-current_phase: 54
+  total_plans: 3
+  completed_plans: 3
+  percent: 100
+current_phase: 55
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-06)
+See: .planning/PROJECT.md (updated 2026-12-07)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.15.0 is closed and archived. Phase 54 passed its documentation-only verification 10/10; DIAG-01 is complete as a bounded no-go, and Phase 55 / DIAG-02 was dropped before planning. No implementation, new test, or runtime result was added. No next milestone is selected; run the standing milestone ritual before opening one. See the [coverage map](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-COVERAGE-MAP.json), [bounded no-go](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-NO-GO.md), [milestone audit](milestones/v0.15.0-MILESTONE-AUDIT.md), and [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md).
-**Current archived milestone scope:** `.planning/milestones/v0.15.0-CONTEXT.md`; guardrails: `.planning/ops/GUARDRAILS-v0.15.md`. See `.planning/milestones/v0.15.0-MILESTONE-AUDIT.md` and `.planning/milestones/v0.15.0-ACCEPTED-DEBT.md`.
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene; D10/D11 authority, rights, and package-readiness gates remain unresolved. v0.15.0 selects no software-version change or release.
-**Claim ledger:** `claims=29 provisional=28`; no v0.15.0 claim is planned.
+**Current focus:** No next milestone is selected; run the standing milestone ritual before opening requirements or phase work.
+**Current milestone scope:** v0.16.0 is complete and archived. See the [milestone close](milestones/v0.16.0-MILESTONE-CLOSE.md), [audit](milestones/v0.16.0-MILESTONE-AUDIT.md) and [accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md).
+**Last closed milestone:** v0.16.0 verified the build-only no-content Libretro demo and preserved the ordinary content contract. [Phase 55 verification](milestones/v0.16.0-phases/55-launch-a-project-owned-demo-without-content/55-VERIFICATION.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md)
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.16.0 is build-only scope.
+**Claim ledger:** `claims=29 provisional=28`; v0.16.0 evidence is limited to the synthetic integration path.
 
 ## Pre-start State Snapshot
 
@@ -402,7 +404,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 196
+- Total plans completed: 199
 - Average duration: -
 - Total execution time: -
 
@@ -452,6 +454,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 50 | 1 | - | - |
 | 53 | 1 | - | - |
 | 54 | 2 | - | - |
+| 55 | 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -658,6 +661,9 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 53 P01 | 15 min | 3 tasks | 6 files |
 | Phase 54 P01 | 38m | 2 tasks | 2 files |
 | Phase 54 P2 | 11m+ | 2 tasks | 6 files |
+| Phase 55 P01 | 43m 26s | 2 tasks | 4 files |
+| Phase 55 P02 | 27min | 2 tasks | 12 files |
+| Phase 55 P03 | 35m 35s | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -1104,6 +1110,13 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 54]: Keep DIAG-01 completion pending normal phase verification.
 - [Phase 54]: Normal verification passed on 2026-12-06; DIAG-01 is complete and Phase 55 / DIAG-02 remains dropped before planning.
 - [Phase 54]: D-107 resolves as a bounded no-go; keep Phase 55 / DIAG-02 dropped until permitted independent source evidence and live same-judge controls qualify a target.
+- [Phase 55]: Keep adapter source and module metadata unchanged until the test-only feasibility gate passes.
+- [Phase 55]: Record exact-NULL after-unload lifecycle behavior separately from the fresh-load named refusal.
+- [Phase 55]: Share validation, machine load, rollback, reset, and runtime initialization between generated demo bytes and ordinary content buffers while retaining distinct ownership.
+- [Phase 55]: Keep the tracked libretro metadata as a template and generate the runtime same-stem .info beside the module in the build tree.
+- [Phase 55]: Advertise true no-content support through retro_set_environment and verify it before retro_init.
+- [Phase 55]: Keep the module and generated metadata build-only; the source archive carries only the metadata template.
+- [Phase 55]: Reuse existing runner judges and gates without changing install/release membership, version, tags, claims, or CI.
 
 ### Pending Todos
 
@@ -1246,8 +1259,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-06T15:54:36.347Z
-Stopped at: Phase 54 complete — all phases complete
+Last session: 2026-12-07T02:43:42.357Z
+Stopped at: Phase 55 complete — all phases complete
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1416,9 +1429,18 @@ condition.
 | seeds | SEED-261204-pqj — Make Intellivision games pick-up-and-play | dormant; reopen when representative gameplay geometry is visible and controller usability can be scoped | 2026-12-05 | v0.12.0 |
 | seeds | SEED-261204-q8m — Investigate BurgerTime scene rendering and flicker | dormant; reopen on a permitted deterministic geometry witness or a distinct transition sequence with independent expected frames | 2026-12-05 | v0.12.0 |
 
+**Acknowledged at the v0.16.0 close (2026-12-07).** Phase 55 fixed the current tracked
+references that caused the initial path findings. The actual-history scan remains a release gate;
+historical commits are not rewritten.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| Hygiene | Initial `hygiene-home-path` and `hygiene-history-home-path` findings from phase-owned text | acknowledged; current tracked references corrected | Phase 55 | v0.16.0 close |
+| Hygiene | Publication-only history scan of actual repository commits | acknowledged; review separately before release, with no history rewrite | Phase 55 | v0.16.0 close |
+
 ## Current Position
 
-Phase: Milestone v0.15.0 complete
+Phase: Milestone v0.16.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-12-06 — Milestone v0.15.0 completed and archived
+Last activity: 2026-12-07 — Milestone v0.16.0 completed and archived

@@ -364,6 +364,9 @@ runner-process.judge.libretro-symbols
 runner-process.libretro.shape
 runner-process.judge.libretro-shape-stale
 runner-process.libretro.frame
+# Phase 55 code review WR-02: both relative paths begin with `-`; `--` ends option parsing, and the live frame
+# proves the real probe loaded the project-generated cartridge from those paths.
+runner-process.libretro.dash-paths
 # Plan 31-02 (FE-01, I17, W19, I15): the input table's totality, and the bit that is neither. Seven ids in this
 # plan and no eighth: the four pin cases and three judge stand-ins ride the existing suite, so steps=38,
 # controls=420, faults=238 and goldens=29 are unmoved (I15) and only tests-expected moves.
@@ -423,6 +426,34 @@ runner-process.libretro.refusals
 #   (WR-02). Prints `# -- libretro-refusals-judge limbs=<k> nothing=1`.
 runner-process.libretro.refusal-matrix
 runner-process.judge.libretro-refusal-matrix
+# Phase 55's test-only entry gate. Each ID is emitted by the existing run_one/watchdog path and is absent unless
+# its positive stand-in passes the shared judge and every negative reaches its own exact refusal.
+# runner-process.judge.libretro-demo-output: an ABI-shaped exact-NULL load drives the shared bounded callback
+#   monitor through a padded-pitch positive stream; its seven-idle/four-held witness requires 159x96, the derived
+#   idle and held XRGB samples, a sampled KEY_1 transition and <=11 callbacks. The same comparator must reject
+#   all-blank, suppressed-video, stuck-idle and undersized invalid-geometry streams for separate named reasons.
+#   The bad-geometry control requires its exact geometry refusal and empty stderr under the watchdog, so a scan
+#   caught by the sanitizer or a crash cannot count as the expected refusal. Prints the actual accepted words.
+runner-process.judge.libretro-demo-output
+# runner-process.judge.libretro-demo-access: the source-included no-file comparator accepts a no-call stand-in,
+#   rejects an intercepted stat attempt on a disposable missing path, and independently rejects a frontend
+#   GET_SYSTEM_DIRECTORY query. The two nonzero observations are printed separately.
+runner-process.judge.libretro-demo-access
+# Phase 55's unchanged-module baseline. Both cases use existing runner-process watchdogs and project-generated
+# fixture inputs. The fail-first exact-NULL observation is nested in the Lamp Tone case and is intentionally not
+# registered as an independently passing ID until Plan 55-02 enables the runtime path.
+# runner-process.libretro.null-path-refusal: a non-null game with a null path reaches the existing exact named
+#   refusal before any intercepted file call, frontend directory query, or video callback. Prints the observed zeroes.
+runner-process.libretro.null-path-refusal
+# Phase 55: exact-NULL demo load, unload, and reload in one initialized fake frontend; each session passes the shared
+# bounded Lamp Tone output judge, and an unloaded run yields no video.
+runner-process.libretro.lamp-tone-no-content
+# Phase 55: the source-included adapter reports zero file accesses and system-directory queries across both exact-NULL
+# sessions, with no firmware/content path logs; the access judge's negative controls still refuse by reason.
+runner-process.libretro.lamp-tone-no-files
+# Phase 55: ordinary project IVSC loads, unloads, reloads and renders through the shared output judge after one init;
+# missing-GROM substitution remains visible on both loads.
+runner-process.libretro.lamp-tone-content-reload
 # Plan 32-01 Task 3 (FE-02, W25, W19, T-32-04, I15): the fake frontend's three modes, plus the token the two ids
 # Phase 31 left token-less now carry. Three ids and no fourth: the modes ride the existing probe and the existing
 # suite, so steps=38, controls=420, faults=238 and goldens=29 are unmoved (I15) and only tests-expected moves,

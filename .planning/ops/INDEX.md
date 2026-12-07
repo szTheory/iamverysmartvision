@@ -10,11 +10,12 @@ this index first.**
 | File | Holds |
 |---|---|
 | `AGENTS.md` | Project instructions: owner direction, workflow, engineering and evidence rules, the milestone ritual pointer |
-| `.planning/AUTONOMY.md` | Owner delegation, the discuss fan-out protocol, the verification protocol (shift left), the CI-efficiency rule, **green-locally-before-push**, **process/container/resource cleanup (`ivs-<purpose>`)**, the release/CD flow, the hygiene check, the milestone ritual, local CI replay (`act`, `tools/gate-linux.sh`) |
+| `.planning/AUTONOMY.md` | Owner delegation, the discuss fan-out protocol, the verification protocol (shift left), the CI-efficiency rule, **green-locally-before-push**, **branch-history hygiene before first push**, **process/container/resource cleanup (`ivs-<purpose>`)**, the release/CD flow, the hygiene check, the milestone ritual, local CI replay (`act`, `tools/gate-linux.sh`) |
 | `.planning/ops/MILESTONE-RITUAL.md` | The six-step ritual every new milestone runs: refresh rolling roadmap → inspect → fan out → upstream scoping pass → freeze and run → one command; plus the mandatory clean-state close |
 | [Playfield visual guardrails](GUARDRAILS-v0.12-visual.md) | Archived v0.12.0 evidence, rights, consumer checks, and conditional-repair gates. |
-| [v0.14.0 execution guardrails](GUARDRAILS-v0.14.md) | Active MAME 0.289 source/rights preflight, authored Beacon Catch boundary, Phase 53/54 activation, guest-evidence controls, cleanup, and preserved P2/D10/D11/VIS/controller gates. |
-| [v0.15.0 execution guardrails](GUARDRAILS-v0.15.md) | Project-owned diagnostic coverage audit, Phase 54/conditional 55 activation, source-derived oracle and live-falsifier requirements, IVSC/IVSS boundary, optional owner smoke, rights and cleanup. |
+| [v0.16.0 execution guardrails](GUARDRAILS-v0.16.md) | Active no-content synthetic demo boundary, test-only entry gate, project-fixture rights, no-filesystem rule, liveness and negative controls, preserved ordinary-content contract, build-only packaging, and close conditions. |
+| [v0.14.0 execution guardrails](GUARDRAILS-v0.14.md) | Archived MAME 0.289 source/rights preflight, authored Beacon Catch boundary, Phase 53/54 activation, guest-evidence controls, cleanup, and preserved P2/D10/D11/VIS/controller gates. |
+| [v0.15.0 execution guardrails](GUARDRAILS-v0.15.md) | Archived project-owned diagnostic coverage audit, Phase 54/conditional 55 activation, source-derived oracle and live-falsifier requirements, IVSC/IVSS boundary, optional owner smoke, rights and cleanup. |
 | [v0.13.0 execution guardrails](GUARDRAILS-v0.13.md) | Archived visual-witness gate, phase activation, owner-feedback boundary, rights and closeout rules. |
 | `.planning/ops/GUARDRAILS-v0.12.md` | Preserved guardrails for the displaced MAME proposal. |
 | `.planning/ops/GUARDRAILS-v0.11.md` | Superseded by v0.12.0; carries prior evidence, rights, fixture, live-falsifier and D-86 rules by citation, with its candidate decision retained as history. |
@@ -37,7 +38,8 @@ this index first.**
 | File | Holds |
 |---|---|
 | `.planning/PROJECT.md` | What this is, Core Value, requirements by state, constraints, the Decision Register (owner decisions, delegated decisions, recommendations, open questions) |
-| `.planning/REQUIREMENTS.md` | Active v0.14.0 requirements ORACLE-05 and conditional ORACLE-04 for Phase 53/54; VIS-02/VIS-03 and controller work remain gated. |
+| `.planning/REQUIREMENTS.md` | Active v0.16.0 requirements DEMO-01 to DEMO-03 for Phase 55; VIS-02/VIS-03, independent comparison, controller work, and release remain separately gated. |
+| `.planning/milestones/v0.16.0-CONTEXT.md`, `v0.16.0-DISCUSSION-LOG.md`, and `v0.16.0-UPSTREAM-SCOPE.md` | Frozen no-content demo choice and five-point upstream scoping pass; exact phase boundary, entry gate, evidence, rights, packaging, and downstream rules. |
 | `.planning/milestones/v0.14.0-CONTEXT.md` | Frozen v0.14.0 MAME Playability Reference choice, opening evidence, Phase 53/54 contracts, rights and verification boundaries. |
 | `.planning/milestones/v0.14.0-DISCUSSION-LOG.md` | Four-lens choice synthesis, split recommendation and auto-selection rationale for v0.14.0. |
 | `.planning/milestones/v0.12.0-REQUIREMENTS.md` | Closed v0.12.0 traceability: VIS-01 complete as an evidence-gap result; VIS-02 and VIS-03 deferred under their activation conditions. |
@@ -53,8 +55,8 @@ this index first.**
 | [BurgerTime graphics fidelity](../seeds/SEED-261204-q8m-burgertime-graphics-fidelity.md) | Owner report and local frontend observation of missing ladders/platforms, separate report of transition flicker, and owner priority for visual repairs. |
 | [Controller defaults](../seeds/SEED-261204-pqj-intellivision-pick-up-and-play-controls.md) | Owner-confirmed vertical D-pad movement, unresolved player selection, and the verified remap format. Reopen game profiles once gameplay visuals are materially better. |
 | `.planning/milestones/<version>-*/` | Archived phases, requirements, roadmap, context and close record for a closed milestone |
-| [v0.15.0 milestone context](../milestones/v0.15.0-CONTEXT.md) and [choice log](../milestones/v0.15.0-DISCUSSION-LOG.md) | Current selected scope, exact blockers, opening evidence, phase sequence, and auto-selected recommendation. |
-| `.planning/research/v0.15.0-choice-*.md` and `v0.15.0-scoping-*.md` | Four choice lenses and five distinct upstream scoping decisions for the active milestone. |
+| [v0.15.0 milestone context](../milestones/v0.15.0-CONTEXT.md) and [choice log](../milestones/v0.15.0-DISCUSSION-LOG.md) | Closed v0.15.0 diagnostic-audit scope, exact blockers, opening evidence, phase sequence, and auto-selected recommendation. |
+| `.planning/research/v0.15.0-choice-*.md` and `v0.15.0-scoping-*.md` | Four choice lenses and five distinct upstream scoping decisions for the closed v0.15.0 milestone. |
 | `.planning/research/v0.15.0-coverage-to-oracle-audit.md` | Bounded audit of candidate test gaps, existing fixture coverage, and why Phase 54 must perform the systematic pass. |
 | [Playfield Visual Fidelity scope](../milestones/v0.12.0-visual-CONTEXT.md) | Closed v0.12.0 upstream scope, with the [choice synthesis](../milestones/v0.12.0-visual-DISCUSSION-LOG.md). |
 | [Displaced MAME proposal](../milestones/v0.12.0-CONTEXT.md) | Historical v0.12.0 proposal, source/license boundaries and deferred reversal rules. Its discussion and five scoping records retain their original paths. |
@@ -64,7 +66,10 @@ this index first.**
 | `.planning/milestones/v0.10.0-CONTEXT.md` | Frozen upstream artifact for the closed milestone: phase shape, decisions, verification, opening counts, risks and refusals. |
 | `.planning/milestones/v0.10.0-DISCUSSION-LOG.md` | v0.10.0 milestone-choice fan-out, alternatives, adversarial lens findings and auto-selected recommendation. |
 | `.planning/milestones/v0.10.0-scoping-*.md` | The five frozen v0.10.0 upstream scoping outputs (phase decomposition, gate cost, rights/format/packaging, verification, guardrails/autonomy). |
-| `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md` | Close record for the latest milestone, including its known gaps and the `NOT READY, NOT PUBLISHED` software-release decision. |
+| `.planning/milestones/v0.16.0-MILESTONE-CLOSE.md` | Latest GSD close, Phase 55 evidence, incremental P2 findings, and the release decision; public integration remains pending the sanitized branch check. |
+| `.planning/milestones/v0.16.0-ACCEPTED-DEBT.md` | v0.16.0 P2 history findings, focused-runner latency, and carried D10/D11, rights and package gates. |
+| `.planning/milestones/v0.15.0-MILESTONE-CLOSE.md` | v0.15.0 close record, including the bounded diagnostic no-go, reconciled debt, and `READY, NOT PUBLISHED: blocked by P2` release decision. |
+| `.planning/milestones/v0.12.0-MILESTONE-CLOSE.md` | v0.12.0 close record and its `NOT READY, NOT PUBLISHED` software-release decision. |
 | `.planning/milestones/v0.12.0-ACCEPTED-DEBT.md` | VIS-02/VIS-03 activation gates, unverified BurgerTime/GUI observations, and preserved ORACLE-04/05 reversal conditions. |
 | `.planning/milestones/v0.13.0-CONTEXT.md` and `v0.13.0-DISCUSSION-LOG.md` | Frozen milestone goal, opening evidence, auto-selected scope, phase shape, and decision rationale. |
 | `.planning/research/v0.13.0-scoping-*.md` | Five frozen upstream notes: phase decomposition, gate/evidence, rights/format, verification, and downstream guardrails. |

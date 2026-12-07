@@ -118,12 +118,14 @@ int main(void)
   row_enum("IVS_RETRO_MEMORY_SYSTEM_RAM", (unsigned long long)IVS_RETRO_MEMORY_SYSTEM_RAM);
   row_enum("IVS_RETRO_MEMORY_VIDEO_RAM", (unsigned long long)IVS_RETRO_MEMORY_VIDEO_RAM);
 
-  /* The four environment commands the module issues. */
+  /* The five environment commands the module issues. */
   row_enum("IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE", (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE);
   row_enum("IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY",
            (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY);
   row_enum("IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT", (unsigned long long)IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT);
   row_enum("IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE", (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE);
+  row_enum("IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME",
+           (unsigned long long)IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME);
 
   /* The analog selectors the disc predicate reads. */
   row_enum("IVS_RETRO_DEVICE_ID_ANALOG_X", (unsigned long long)IVS_RETRO_DEVICE_ID_ANALOG_X);

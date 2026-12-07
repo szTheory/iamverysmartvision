@@ -1,5 +1,24 @@
 # Milestones
 
+## v0.16.0 No-Content Libretro Demo (Closed: 2026-12-07)
+
+**Phases completed:** 1 phases, 3 plans, 7 tasks
+
+**Key accomplishments:**
+- The existing fake frontend and source-included harness distinguish Lamp Tone output, input response, and no-file refusals without production edits.
+- The real build-only libretro module now launches the project-authored Lamp Tone demo from exact NULL, safely reloads demo and ordinary content after one init, and generates its frontend metadata beside the module.
+- The build-only libretro module now advertises true no-content support, pins its generated frontend metadata to that behavior, and documents the synthetic Lamp Tone launch.
+
+**Audit:** 3/3 requirements satisfied; 1/1 phase verified (7/7); 11/11 integration links and 4/4 end-to-end flows complete, with no critical gaps. Audit status is `tech_debt`: focused runner time was 34.90 seconds against a 30-second target, and release gates remain open.
+
+**Closeout:** `override_closeout`; two deferred hygiene items were acknowledged at this close, with three acknowledgments carried forward.
+
+**Known verification overrides:** 2 newly acknowledged, 3 carried forward from prior closes (see STATE.md Deferred Items).
+
+**Release decision:** READY, NOT PUBLISHED: blocked by P2. The incremental history scan found 25 new path findings in 169 commits after the recorded scan baseline; 21 were in the 31 commits unique to the phase branch. D10/D11 authority, content rights and package readiness also remain unresolved. No software tag or release was created.
+
+---
+
 ## v0.15.0 Project-Owned Diagnostic Coverage (Shipped: 2026-12-06)
 
 **Phases completed:** 1 phases, 2 plans, 4 tasks

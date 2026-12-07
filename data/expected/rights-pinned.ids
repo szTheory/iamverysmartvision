@@ -19,7 +19,7 @@ exec-image tools/owner-run.sh
 grom-image docs/owner-images.md
 grom-image tools/owner-run.sh
 # Appended 2026-12-02 (plan 32-02, FE-02, T-32-09, W26): the FIFTH pair, and the first that is not an
-# operator argument placeholder. host/libretro/ivs_retro_libretro.info carries `savestate = "true"` as a
+# operator argument placeholder. host/libretro/ivs_retro_libretro.info.in carries `savestate = "true"` as a
 # REQUIRED key of the frontend's core-information file, and `savestate` is an `owner-local-only` token of
 # data/rights/save-state.json whose row refuses the token inside the `host/` code prefix this file sits
 # in. The occurrence is a SCHEMA KEY the frontend's own parser requires, not a name this project chose
@@ -31,4 +31,4 @@ grom-image tools/owner-run.sh
 # the sentence is left as written because records are appended to, never rewritten. A pair that stops
 # occurring is `rights-pinned-stale`, a FAILURE, so deleting this line later is a behaviour change with
 # its own diff and not a tidy-up.
-savestate host/libretro/ivs_retro_libretro.info
+savestate host/libretro/ivs_retro_libretro.info.in
