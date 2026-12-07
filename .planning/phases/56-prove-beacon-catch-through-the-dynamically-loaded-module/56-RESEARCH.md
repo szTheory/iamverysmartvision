@@ -155,11 +155,15 @@ No new CI lane is warranted by default. Promote the case only after measuring it
 |---|-------|---------------|
 | A1 | A disposable probe can drive the existing public module and record enough per-call observations to run the feasibility judge without production changes. [ASSUMED] | If the seam is insufficient, stop and write the no-go; do not add a debug API or commit recurring coverage. |
 
-## Open Questions
+## Execution-Time Questions Assigned to the Feasibility Gate
 
-1. Which `retro_run` call first samples input at the intended guest service point after the ordinary load/reset path? Derive from the current entry path, frame semantics, boot-stub contract and guest source before freezing.
-2. Which exact converted XRGB pixel(s) and PCM window distinguish the score, and what block/carry behavior applies at those call boundaries? Derive from the shared palette and PCM converter before any positive run; do not use a live capture to define the oracle.
-3. Can the same bounded judge reject each required control while callbacks remain live and the other output lane remains valid? Answer only in the test-only feasibility gate; a failed control is a no-go, not a reason to weaken the predicate.
+These values are intentionally not claimed as known at planning time. The planning decision is complete: Plan 56-01 must resolve them from the current source and public callback semantics before any positive execution, and must record a no-go before implementation if any cannot be resolved or distinguished. The three uncertainties are therefore executable gate checks, not unanswered planning choices.
+
+| Question | Planned resolution | Stop condition |
+|----------|-------------------|----------------|
+| Which `retro_run` call first samples input at the intended guest service point after ordinary load/reset? | Derive the call-to-guest-service alignment from the actual load/reset path, frame semantics, boot-stub contract and guest source; freeze the input table in `56-ORACLE.md`. | If the alignment cannot be derived before a positive run, record no-go and the missing source evidence. |
+| Which exact converted XRGB pixel(s) and PCM window distinguish score, and what callback block/carry behavior applies? | Derive expected words, sample window, tolerance and last allowed call from the shared palette, PCM converter and authored guest timing; do not use captures to define expectations. | If the callback representation cannot be predicted before a positive run, record no-go with the missing conversion rule or observable. |
+| Can one bounded judge reject every required control while callbacks remain live and the other output lane remains valid? | Use the frozen predicate matrix for suppressed action, guest-progress stall, video blanking and audio blanking in fresh sessions. | Any control that cannot fail its named predicate for the expected reason is a no-go; do not weaken the oracle. |
 
 ## Sources
 
