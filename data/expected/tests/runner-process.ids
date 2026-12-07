@@ -431,7 +431,9 @@ runner-process.judge.libretro-refusal-matrix
 # runner-process.judge.libretro-demo-output: an ABI-shaped exact-NULL load drives the shared bounded callback
 #   monitor through a padded-pitch positive stream; its seven-idle/four-held witness requires 159x96, the derived
 #   idle and held XRGB samples, a sampled KEY_1 transition and <=11 callbacks. The same comparator must reject
-#   all-blank, suppressed-video and stuck-idle streams for separate named reasons. Prints the actual accepted words.
+#   all-blank, suppressed-video, stuck-idle and undersized invalid-geometry streams for separate named reasons.
+#   The bad-geometry control requires its exact geometry refusal and empty stderr under the watchdog, so a scan
+#   caught by the sanitizer or a crash cannot count as the expected refusal. Prints the actual accepted words.
 runner-process.judge.libretro-demo-output
 # runner-process.judge.libretro-demo-access: the source-included no-file comparator accepts a no-call stand-in,
 #   rejects an intercepted stat attempt on a disposable missing path, and independently rejects a frontend

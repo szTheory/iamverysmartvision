@@ -157,6 +157,7 @@ static int drive_y;
  * is a number and not an impression. */
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
+  int invalid_demo_geometry = 0;
   if (demo_capture != 0) {
     const unsigned ordinal = demo_current_call;
     demo.callbacks++;
@@ -174,6 +175,7 @@ static void on_video(const void *data, unsigned width, unsigned height, size_t p
       uint32_t background = 0u;
       if (width != DEMO_WIDTH || height != DEMO_HEIGHT || pitch < (size_t)width * sizeof(uint32_t)) {
         demo.bad_geometry++;
+        invalid_demo_geometry = 1;
       } else if (ordinal == DEMO_IDLE_CALL || ordinal == DEMO_HELD_CALL) {
         memcpy(&lamp0, base + 35u * pitch + 51u * sizeof(uint32_t), sizeof lamp0);
         memcpy(&port1, base + 59u * pitch + 107u * sizeof(uint32_t), sizeof port1);
@@ -200,6 +202,11 @@ static void on_video(const void *data, unsigned width, unsigned height, size_t p
    * so an unaligned row base is not undefined behaviour under the sanitizers. */
   if (data == NULL) {
     counts.null_frames++;
+    return;
+  }
+  /* The demo observer has already counted this callback and recorded the geometry refusal. Keep the
+   * generic frame count above, but do not let its wider pixel scan trust an invalid callback buffer. */
+  if (invalid_demo_geometry != 0) {
     return;
   }
   /* Distinct words over EVERY frame the run delivered, capped. Counting across the run rather than inside
@@ -1329,11 +1336,13 @@ static int demo_standin(const char *kind)
 {
   const size_t pitch = (size_t)DEMO_WIDTH * sizeof(uint32_t) + sizeof(uint32_t);
   unsigned char frame[(size_t)DEMO_HEIGHT * ((size_t)DEMO_WIDTH * sizeof(uint32_t) + sizeof(uint32_t))];
+  unsigned char undersized[sizeof(uint32_t)] = {0u};
   unsigned call;
   int stuck = strcmp(kind, "stuck-idle") == 0;
   int blank = strcmp(kind, "blank") == 0;
   int missing = strcmp(kind, "missing") == 0;
-  if (!stuck && !blank && !missing && strcmp(kind, "pass") != 0) {
+  int bad_geometry = strcmp(kind, "bad-geometry") == 0;
+  if (!stuck && !blank && !missing && !bad_geometry && strcmp(kind, "pass") != 0) {
     printf("-- FAIL libretro-demo-output-usage: unknown stand-in '%s'\n", kind);
     return 1;
   }
@@ -1352,6 +1361,12 @@ static int demo_standin(const char *kind)
       lamp0 = (uint32_t)on_state(0u, IVS_RETRO_DEVICE_JOYPAD, 0u, IVS_RETRO_DEVICE_ID_JOYPAD_B);
     }
     if (missing) {
+      continue;
+    }
+    if (bad_geometry && call == 1u) {
+      /* A bug that reaches the generic scan reads beyond this one-word buffer. In the sanitized build
+       * that must terminate the child before the shared judge can print its expected refusal. */
+      on_video(undersized, DEMO_WIDTH + 1u, DEMO_HEIGHT, sizeof(uint32_t));
       continue;
     }
     memset(frame, 0, sizeof frame);
@@ -1437,7 +1452,7 @@ static int demo_run_unloaded(probe_api *api)
 static void usage(void)
 {
   printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|state|demo-output|demo-ordinary|demo-null|demo-reload]\n"
-         "       [--standin pass|blank|missing|stuck-idle] [--refuse-format] [--input-table <path>]\n"
+         "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
          "       [--state-ids <path>] [--ivsn-literals <path>]\n");
 }
 

@@ -4878,7 +4878,9 @@ result runner-process.judge.libretro-refusal-matrix
 [ -z "$refusal_judge_token" ] || printf '%s\n' "$refusal_judge_token" >> "$tmp/results"
 
 # Phase 55's entry gate: the same bounded output judge accepts the demo-shaped NULL-load stand-in and rejects
-# blank, missing and stuck-idle output through named reasons. Keep each child on run_one's watchdog path.
+# blank, missing, stuck-idle and undersized bad-geometry streams through named reasons. Keep each child on
+# run_one's watchdog path; the bad-geometry control also requires clean stderr so a sanitizer/crash cannot
+# count as the expected refusal.
 : > "$tmp/why"
 ok=1
 demo_output_token=
@@ -4897,17 +4899,20 @@ else
     demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
     [ -n "$demo_output_line" ] || { ok=0; why libretro-demo-output 'the positive output stand-in produced no complete observed witness'; }
   fi
-  for demo_kind in blank missing stuck-idle; do
+  for demo_kind in blank missing stuck-idle bad-geometry; do
     case "$demo_kind" in
       blank) demo_expected=libretro-demo-output-blank ;;
       missing) demo_expected=libretro-demo-output-missing ;;
       stuck-idle) demo_expected=libretro-demo-output-input-transition ;;
+      bad-geometry) demo_expected=libretro-demo-output-geometry ;;
     esac
     run_one "$tmp" "libretro-demo-output-$demo_kind" "$frame_probe" "$module" "$tmp" "$tmp" --mode demo-output --standin "$demo_kind"
     if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
       ok=0; why libretro-demo-output "the $demo_kind output control did not complete under the watchdog"
     elif [ "$rc" -eq 0 ]; then
       ok=0; why libretro-demo-output "the $demo_kind output control unexpectedly passed the shared judge"
+    elif [ "$demo_kind" = bad-geometry ] && [ -s "$tmp/runs/libretro-demo-output-$demo_kind.err" ]; then
+      ok=0; why libretro-demo-output 'the bad-geometry control wrote stderr (possible sanitizer or crash evidence)'
     elif ! grep -q -E -- "^-- FAIL $demo_expected:" "$tmp/runs/libretro-demo-output-$demo_kind.out"; then
       ok=0; why libretro-demo-output "the $demo_kind output control did not fail for $demo_expected"
     fi
