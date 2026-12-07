@@ -1,8 +1,8 @@
 ---
 phase: 55-launch-a-project-owned-demo-without-content
-reviewed: 2026-12-07T03:10:45Z
+reviewed: 2026-12-07T04:14:30Z
 depth: standard
-files_reviewed: 16
+files_reviewed: 18
 files_reviewed_list:
   - data/expected/tests/runner-process.ids
   - tests/ivs_libretro_probe.c
@@ -20,62 +20,36 @@ files_reviewed_list:
   - docs/libretro.md
   - data/expected/important-gates.ids
   - data/expected/important-gates-count.ids
+  - tests/ivs_libretro_shape.c
+  - data/expected/libretro-abi-shape.ids
 findings:
   critical: 0
-  warning: 2
-  info: 2
-  total: 4
+  warning: 0
+  info: 0
+  total: 0
   necessity: 0
-status: issues_found
+status: clean
 ---
 
 # Phase 55: Code Review Report
 
-**Reviewed:** 2026-12-07T03:10:45Z  
-**Depth:** standard  
-**Files Reviewed:** 16  
-**Status:** issues_found
+**Reviewed:** 2026-12-07T04:14:30Z
+**Depth:** standard
+**Files Reviewed:** 18
+**Status:** clean
 
 ## Summary
 
-The adapter's exact-NULL branch, ordinary content path, reload lifecycle, generated fixture wiring, metadata handoff, and runner observations were reviewed against the Phase 55 contract. I found two warnings: the new environment command is not covered by the ABI value pin, and the probe's argument parsing rejects valid paths beginning with `-`. Two stale comments also need correction. No critical issue was found; no tests were run during this read-only review.
+All 18 scoped source and evidence files were reviewed against the Phase 55 plans, summaries, context, previous review and fix report. The previously reported findings are fixed: the ABI command value is independently pinned, the dash-prefixed path control exercises the explicit `--` form, and the adapter comments match their behavior. The demo callback now returns before scanning pixels when geometry is invalid; its watchdog-bounded runner control requires the exact `libretro-demo-output-geometry` refusal and empty stderr. No new defects were found. The full test suite and project gate had passed after the latest code fix; this read-only review did not rerun them.
+
+All reviewed files meet quality standards. No issues found.
 
 ## Narrative Findings (AI reviewer)
 
-### Warnings
-
-#### WR-01: No-game environment command is missing from the ABI shape pin
-
-**Severity:** WARNING  
-**File:** `host/libretro/ivs_libretro.h:129`  
-**Issue:** `IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME` is a new ABI value, but `tests/ivs_libretro_shape.c:121-126` and `data/expected/libretro-abi-shape.ids:77-80` still cover only four environment commands. The dynamic fake frontend switches on the same header constant as the module, so that integration check would still pass if the numeric value drifted away from the frontend ABI value. The current value is 18, but this newly exposed ABI boundary is not independently pinned.  
-**Fix:** Add the command to the shape probe and its expected rows with the independent expected value `18`; update the command-count comments and keep the shape comparison live.
-
-#### WR-02: Probe cannot accept dash-prefixed relative paths
-
-**Severity:** WARNING  
-**File:** `tests/ivs_libretro_probe.c:1470-1477`  
-**Issue:** The parser decides that `argv[2]` is an option whenever it starts with `-`, and separately rejects a dash-prefixed `argv[3]`. A valid relative system directory or content filename such as `-fixtures` or `-cart.ivsc` is therefore parsed as an option and cannot be passed to the live probe. Current runner invocations use absolute paths, so they avoid this edge case.  
-**Fix:** Add an explicit `--` path delimiter or parse the positional path pair by mode without using the first character of a path to distinguish it from an option.
-
-### Info
-
-#### IN-01: Metadata template claims CMake does not name the runtime file
-
-**Severity:** INFO  
-**File:** `host/libretro/ivs_retro_libretro.info.in:2-6`  
-**Issue:** The comment says non-membership can be checked because no non-comment line in `host/CMakeLists.txt` names the `.info`. The new `configure_file` call names the template and generated `.info` at `host/CMakeLists.txt:103-104`, so that stated check is now false even though the generated file remains build-only.  
-**Fix:** Clarify that CMake intentionally names the build-tree copy, while install/package and release inventories prove the artifact is not distributed.
-
-#### IN-02: Environment callback comments still say the module issues four commands
-
-**Severity:** INFO  
-**File:** `tests/ivs_libretro_probe.c:347`; `tests/ivs_libretro_refusals.c:217-218`  
-**Issue:** The module now issues five environment commands, including `SET_SUPPORT_NO_GAME`, but both callback comments still describe four. The probe handles the fifth command, while the source-included access harness intentionally returns unsupported for it, so the comments no longer accurately describe either callback's behavior.  
-**Fix:** Update the probe comment to say five commands; describe the refusal harness as handling the subset it needs and explicitly note that it ignores the capability command.
+No findings.
 
 ---
 
-_Reviewed: 2026-12-07T03:10:45Z_  
-_Reviewer: the agent (gsd-code-reviewer)_  
+_Reviewed: 2026-12-07T04:14:30Z_
+_Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
