@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- ⏸ **v0.17.0 Libretro Gameplay Integration** — Phase 57's corrected public-witness gate passed on 2026-12-08; PLAY-04 is fulfilled and the preservation verification (57-02) is pending. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
+- ⏸ **v0.17.0 Libretro Gameplay Integration** — Phase 57's corrected public-witness gate passed on 2026-12-08; PLAY-04 is fulfilled and the preservation verification (57-02) is complete. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
 - ✅ **v0.16.0 No-Content Libretro Demo** — Closed 2026-12-07; Phase 55 verified all three requirements. Software release remains withheld by P2 and other release gates. [Archive](milestones/v0.16.0-ROADMAP.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Audit](milestones/v0.16.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md) · [Close](milestones/v0.16.0-MILESTONE-CLOSE.md) · [Phase records](milestones/v0.16.0-phases/)
 - ✅ **v0.15.0 Project-Owned Diagnostic Coverage** — Closed 2026-12-06 with a bounded documentation-only no-go. [Archive](milestones/v0.15.0-ROADMAP.md) · [Requirements](milestones/v0.15.0-REQUIREMENTS.md) · [Audit](milestones/v0.15.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md) · [Phase records](milestones/v0.15.0-phases/)
 - ✅ **v0.14.0 MAME Playability Reference** — Closed 2026-12-05 with a candidate-specific bounded no-go. [Archive](milestones/v0.14.0-ROADMAP.md) · [Close](milestones/v0.14.0-MILESTONE-CLOSE.md)
@@ -83,7 +83,7 @@ every XRGB/PCM predicate, and the four same-judge controls each rejected exactly
 predicate with liveness and the unaffected lane live. The disposition is
 `feasibility_status: passed` in
 [57-FEASIBILITY.md](phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-FEASIBILITY.md).
-Phase 57 remains in progress until 57-02 records Phase 55 preservation and repo hygiene.
+Plan 57-02 records Phase 55 preservation (200 executed, 3 skipped, 0 failed) and repo hygiene; the phase-level verification passed 11/11 must-haves.
 
 Plans:
 **Wave 1**
