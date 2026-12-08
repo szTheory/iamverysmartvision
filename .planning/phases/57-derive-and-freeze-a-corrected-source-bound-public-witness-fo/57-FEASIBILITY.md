@@ -6,7 +6,7 @@ driver_source_sha256: 8f38febf7af7d7bff43d35b9415692becc0ffa132dfa4a697ab11f450a
 capture_impl_sha256: 8f38febf7af7d7bff43d35b9415692becc0ffa132dfa4a697ab11f450a1d09bc
 wrapper_sha256: 7d1178756a0e311635289f9bb4f1fc1e9d04cf1c83300fa0508e0746dd10b868
 driver_executable_sha256: dee5a3bf45b0e2e39bd9f085055271f5064d35e4a688ac8096230f79d2aee799
-positive_run: pending
+positive_run: passed
 controls_run: pending
 ---
 
@@ -58,6 +58,38 @@ documented in-memory zero GROM.
 
 ## Positive result and disposition
 
-Pending: one bounded ordinary-content positive (8 `retro_run` calls, armed 15-second watchdog)
-has not run. `feasibility_status` stays `pending` until the positive is decided and, only on a
-positive pass, the four controls resolve it.
+Exactly one bounded ordinary-content positive ran: `sh "$SCRATCH/feasibility.sh" positive`, a
+single child process, eight `retro_run` calls, armed 15-second watchdog (no timeout marker
+written). The driver loaded the ordinary non-null Beacon Catch path and returned a **full
+acceptance** of every frozen predicate:
+
+```text
+-- feasibility mode=positive result=pass first=none liveness=1 delivery=1 offered=key3@2,key9@4
+   initial=1 catcher_move=1 beacon_move=1 score=1 pcm_prescore=1 pcm_tone=1 pcm_stereo=1
+   video=1 pcm=1 runs=8 polls=8 video_callbacks=8 audio_batches=8 audio_frames=6408
+   pcm_samples=6408 slot0=00000000 memory_view=0
+-- feasibility-detail slot1_catcher_top=00228822 slot1_beacon_top=0022AAAA
+   slot2_catcher_top=00000000 slot2_catcher_bottom=00228822 slot3_beacon_top=00000000
+   slot3_beacon_bottom=0022AAAA slot4_score=00AA22AA slot7_score=00AA22AA
+   pcm3190=0 pcm4292=8858 pcm4295=-1147
+```
+
+Every observed value is inside the frozen witness: slot-1 initial catcher/beacon
+`0x00228822`/`0x0022AAAA`; slot-2 catcher-move with the top cell erased; slot-3 beacon-move
+with the top cell erased; slot-4 and slot-7 score `0x00AA22AA`; PCM 3,190 = 0, 4,292 = 8,858
+in [8,738, 8,958], 4,295 = -1,147 in [-1,267, -1,047]; stereo equal; slot 0 is the
+display-off border fill `0x00000000` (diagnostic only). Liveness and delivery are independent
+of the content predicates: 8 polls, 8 runs, 8 video callbacks, 8 audio batches of 801 frames
+(6,408 total), no malformed geometry, no NULL frame, no callback outside a run, and the module
+exposed no memory view.
+
+The single positive run is the one permitted session; it was not retried. The frozen wrapper's
+`positive` subcommand printed the passing verdict above and then hit a `set -u` defect in its
+own exit-code path (`hung` is set inside the command-substitution subshell and is unbound in
+the parent), so the wrapper itself exited 1. That is a defect in the disposable shell wrapper's
+plumbing, not a content-predicate failure: the driver's verdict line is a full acceptance and
+no timeout marker was written. The wrapper file and its frozen SHA-256 are unchanged; the
+`controls` subcommand does not read that variable and runs against the same frozen driver.
+
+`feasibility_status` stays `pending`: the pass latch is not closed until the four controls are
+run and resolve in Task 3.
