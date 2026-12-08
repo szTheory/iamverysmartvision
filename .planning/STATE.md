@@ -5,17 +5,17 @@ milestone_name: Libretro Gameplay Integration
 current_phase: 57
 current_phase_name: Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch
 status: executing
-stopped_at: Phase 57 Plan 01 complete — corrected positive and four same-judge controls passed; feasibility_status: passed; PLAY-04 fulfilled. Next: execute 57-02 (Phase 55 preservation and repo hygiene).
-last_updated: "2026-12-08T00:00:00.000Z"
+stopped_at: "Phase 57 Plan 01 complete; gate passed; PLAY-04 fulfilled. Next: 57-02 preservation and repo hygiene."
+last_updated: "2026-12-08T22:36:36.936Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 57 Plan 01 gate passed; PLAY-04 fulfilled
-state_head: 1aac193d
+state_head: b31e4a39f5c84c6f1d1ccd4e583460b8b2502352
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 4
   completed_plans: 2
-  percent: 50
+  percent: 0
 ---
 
 # Project State
@@ -665,6 +665,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 55 P01 | 43m 26s | 2 tasks | 4 files |
 | Phase 55 P02 | 27min | 2 tasks | 12 files |
 | Phase 55 P03 | 35m 35s | 3 tasks | 10 files |
+| Phase 57 P01 | 8m | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -1122,6 +1123,10 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 55]: Advertise true no-content support through retro_set_environment and verify it before retro_init.
 - [Phase 55]: Keep the module and generated metadata build-only; the source archive carries only the metadata template.
 - [Phase 55]: Reuse existing runner judges and gates without changing install/release membership, version, tags, claims, or CI.
+- [Phase 57]: Phase 56 failed by an input-timing off-by-one-frame; the corrected schedule offers KEY_3 at run 2 and KEY_9 at run 4
+- [Phase 57]: Frozen witness: slot-1 initial catcher/beacon, slot-2 catcher-move, slot-3 beacon-move, slot-4/7 score, PCM 3190=0 / 4292 in [8738,8958] / 4295 in [-1267,-1047] stereo equal
+- [Phase 57]: One bounded positive passed every predicate and four same-judge controls each rejected exactly their named predicate with liveness live; feasibility_status: passed, PLAY-04 fulfilled
+- [Phase 57]: Phase 57 left in progress at 1/2 because 57-02 preservation/hygiene remains; the gate outcome and PLAY-04 fulfillment are recorded without falsely marking the phase complete
 
 ### Pending Todos
 
@@ -1264,8 +1269,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-08
-Stopped at: Phase 57 Plan 01 complete — corrected source-bound positive and four same-judge controls passed; feasibility_status: passed; PLAY-04 fulfilled. Next: execute 57-02 (Phase 55 preservation and repo hygiene).
+Last session: 2026-12-08T22:36:36.906Z
+Stopped at: Phase 57 Plan 01 complete; gate passed; PLAY-04 fulfilled. Next: 57-02 preservation and repo hygiene.
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1446,8 +1451,8 @@ historical commits are not rewritten.
 ## Current Position
 
 Phase: 57 (Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch) — IN PROGRESS (gate passed)
-Plan: 1 of 2 (57-01 complete; 57-02 preservation/hygiene pending)
+Plan: 2 of 2 (57-01 complete; 57-02 preservation/hygiene pending)
 Status: 57-01 gate passed — PLAY-04 fulfilled (feasibility_status: passed)
 Last activity: 2026-12-08 — corrected positive and four same-judge controls passed
 
-Progress: [█████░░░░░] 50%
+Progress: [░░░░░░░░░░] 0%
