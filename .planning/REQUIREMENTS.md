@@ -7,12 +7,13 @@
 
 ## Active requirements
 
-None. Phase 56 has no active requirement after the recorded feasibility
-no-go.
+None. PLAY-04 was fulfilled by Phase 57 on 2026-12-08 and is no longer deferred; the
+evidence is [57-FEASIBILITY.md](phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-FEASIBILITY.md)
+and [57-ORACLE.md](phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-ORACLE.md).
 
-## Deferred requirements
+## Fulfilled requirements
 
-- [ ] **PLAY-04 — Drive and observe one project-authored objective through the
+- [x] **PLAY-04 — Drive and observe one project-authored objective through the
   dynamically loaded module.** Through the build-only libretro module's
   ordinary content route, a bounded frame-aligned logical-input schedule must
   reach one Beacon Catch catch/score objective and expose its predeclared
@@ -24,7 +25,15 @@ no-go.
   offered input, callback delivery, video content, and PCM content separately.
   If the existing public module cannot meet this contract without a RAM/debug
   API or weakened oracle, retain the precise feasibility no-go and require a
-  new reviewed plan before any re-entry.
+  new reviewed plan before any re-entry. **Fulfilled 2026-12-08:** the corrected
+  source-bound oracle was frozen and digest-bound before the run; one bounded
+  ordinary-content positive passed every predicate; the four same-judge
+  controls each rejected exactly their named predicate with liveness and the
+  unaffected lane live.
+
+## Deferred requirements
+
+None.
 
 ## Future requirements
 
@@ -56,10 +65,10 @@ no-go.
 
 | Requirement | Phase | Status |
 |---|---|---|
-| PLAY-04 | Phase 56 (de-scoped) | Deferred — no-go |
+| PLAY-04 | Phase 57 | Fulfilled — 2026-12-08 (positive + four controls) |
 
-The bounded positive evidence and reopening conditions are recorded in
-[Phase 56 no-go](phases/56-prove-beacon-catch-through-the-dynamically-loaded-module/56-NO-GO.md).
-PLAY-04 is not active or queued. Re-entry requires a new reviewed plan and a
-corrected source-derived public output witness; this no-go does not complete
-the requirement.
+The bounded positive evidence, the frozen oracle and the control results are recorded in
+[Phase 57 feasibility](phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-FEASIBILITY.md)
+and [Phase 57 oracle](phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-ORACLE.md).
+The earlier Phase 56 no-go is preserved as history; it does not complete the requirement, and the
+corrected Phase 57 derivation supersedes it without deleting its evidence.

@@ -4,18 +4,18 @@ milestone: v0.17.0
 milestone_name: Libretro Gameplay Integration
 current_phase: 57
 current_phase_name: Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch
-status: planning
-stopped_at: Paused after Phase 56 Plan 01 feasibility no-go; PLAY-04 remains deferred, no active phase, and resumption requires a new reviewed plan.
-last_updated: "2026-12-08T22:22:00.683Z"
-last_activity: 2026-12-07
-last_activity_desc: frozen public-output positive missed the slot-1 catcher-top marker; no-go recorded
-state_head: 999f77a70383296da2a5b092d8cc642bde8f9348
+status: executing
+stopped_at: Phase 57 Plan 01 complete — corrected positive and four same-judge controls passed; feasibility_status: passed; PLAY-04 fulfilled. Next: execute 57-02 (Phase 55 preservation and repo hygiene).
+last_updated: "2026-12-08T00:00:00.000Z"
+last_activity: 2026-12-08
+last_activity_desc: Phase 57 Plan 01 gate passed; PLAY-04 fulfilled
+state_head: 1aac193d
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
-  percent: 0
+  completed_plans: 2
+  percent: 50
 ---
 
 # Project State
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-07)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** v0.17.0 has no active phase. Phase 56 was de-scoped after its frozen public-output positive failed; PLAY-04 is deferred. [Phase 56 no-go](phases/56-prove-beacon-catch-through-the-dynamically-loaded-module/56-NO-GO.md)
+**Current focus:** Phase 57 — Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch
 **Current milestone scope:** v0.17.0 retains a proposed one-objective scope, but Phase 56 did not pass its test-only feasibility gate. No implementation or recurring coverage is queued. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
 **Last closed milestone:** v0.16.0 verified the build-only no-content Libretro demo and preserved the ordinary content contract. [Phase 55 verification](milestones/v0.16.0-phases/55-launch-a-project-owned-demo-without-content/55-VERIFICATION.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md)
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.16.0 is build-only scope.
@@ -1265,7 +1265,7 @@ The row itself is left as recorded and this note sits under it.
 ## Session Continuity
 
 Last session: 2026-12-08
-Stopped at: Session resumed; added Phase 57 (corrected source-bound public witness) to v0.17.0, superseding the de-scoped Phase 56. Next: discuss/plan Phase 57.
+Stopped at: Phase 57 Plan 01 complete — corrected source-bound positive and four same-judge controls passed; feasibility_status: passed; PLAY-04 fulfilled. Next: execute 57-02 (Phase 55 preservation and repo hygiene).
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1445,9 +1445,9 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 57 (Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch) — READY TO EXECUTE
-Plan: 56-01 disposition recorded; Plan 56-02 not started
-Status: No active phase; PLAY-04 deferred and unfulfilled
-Last activity: 2026-12-07 — frozen public-output positive missed the slot-1 catcher-top marker; no-go recorded
+Phase: 57 (Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch) — IN PROGRESS (gate passed)
+Plan: 1 of 2 (57-01 complete; 57-02 preservation/hygiene pending)
+Status: 57-01 gate passed — PLAY-04 fulfilled (feasibility_status: passed)
+Last activity: 2026-12-08 — corrected positive and four same-judge controls passed
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█████░░░░░] 50%

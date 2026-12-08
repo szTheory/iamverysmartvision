@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- ⏸ **v0.17.0 Libretro Gameplay Integration** — no active phases; PLAY-04 is deferred after Phase 56's bounded public-output no-go. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
+- ⏸ **v0.17.0 Libretro Gameplay Integration** — Phase 57's corrected public-witness gate passed on 2026-12-08; PLAY-04 is fulfilled and the preservation verification (57-02) is pending. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
 - ✅ **v0.16.0 No-Content Libretro Demo** — Closed 2026-12-07; Phase 55 verified all three requirements. Software release remains withheld by P2 and other release gates. [Archive](milestones/v0.16.0-ROADMAP.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Audit](milestones/v0.16.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md) · [Close](milestones/v0.16.0-MILESTONE-CLOSE.md) · [Phase records](milestones/v0.16.0-phases/)
 - ✅ **v0.15.0 Project-Owned Diagnostic Coverage** — Closed 2026-12-06 with a bounded documentation-only no-go. [Archive](milestones/v0.15.0-ROADMAP.md) · [Requirements](milestones/v0.15.0-REQUIREMENTS.md) · [Audit](milestones/v0.15.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md) · [Phase records](milestones/v0.15.0-phases/)
 - ✅ **v0.14.0 MAME Playability Reference** — Closed 2026-12-05 with a candidate-specific bounded no-go. [Archive](milestones/v0.14.0-ROADMAP.md) · [Close](milestones/v0.14.0-MILESTONE-CLOSE.md)
@@ -52,7 +52,7 @@ preserves the prior plan and evidence; it is not queued for execution.
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 57. Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch | 0/0 | Not started | - |
+| 57. Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch | 1/2 | In progress — gate passed, PLAY-04 fulfilled | 57-01 on 2026-12-08 |
 
 ### Phase 57: Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch
 
@@ -72,13 +72,22 @@ while unaffected outputs and the run/callback liveness checks pass. No RAM/debug
 API or hidden-counter observation is allowed. Reopens deferred PLAY-04 only if the
 positive passes; otherwise record a new bounded no-go. Supersedes the de-scoped
 Phase 56 and preserves its evidence.
-**Requirements**: PLAY-04 (deferred; reopens only if this phase's positive passes)
+**Requirements**: PLAY-04 — fulfilled 2026-12-08 by 57-01 (positive plus four controls)
 **Depends on:** Nothing
 **Plans:** 2 plans
 
+**Gate outcome (57-01, 2026-12-08):** passed. The corrected source-derived oracle
+([57-ORACLE.md](phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-ORACLE.md))
+was committed and digest-bound before any run; one bounded ordinary-content positive accepted
+every XRGB/PCM predicate, and the four same-judge controls each rejected exactly their named
+predicate with liveness and the unaffected lane live. The disposition is
+`feasibility_status: passed` in
+[57-FEASIBILITY.md](phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-FEASIBILITY.md).
+Phase 57 remains in progress until 57-02 records Phase 55 preservation and repo hygiene.
+
 Plans:
 **Wave 1**
-- [ ] 57-01-PLAN.md — Freeze the corrected source-bound witness and run one bounded positive plus, only on pass, the four same-judge controls
+- [x] 57-01-PLAN.md — Freeze the corrected source-bound witness and run one bounded positive plus, only on pass, the four same-judge controls — completed 2026-12-08 (gate passed)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 57-02-PLAN.md — Confirm Phase 55 preservation and repo hygiene and finalize the verification record

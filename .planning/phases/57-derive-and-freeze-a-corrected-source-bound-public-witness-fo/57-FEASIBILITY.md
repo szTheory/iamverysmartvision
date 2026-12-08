@@ -1,5 +1,5 @@
 ---
-feasibility_status: pending
+feasibility_status: passed
 oracle_commit: 06a960d1c0755a64e90f9b620b0cac3c200cd546
 oracle_sha256: 5cd404eedf5a386a517fbd7f3f704ee96b7d7049d1eb98e3abae5794ba46b2d5
 driver_source_sha256: 8f38febf7af7d7bff43d35b9415692becc0ffa132dfa4a697ab11f450a1d09bc
@@ -7,7 +7,7 @@ capture_impl_sha256: 8f38febf7af7d7bff43d35b9415692becc0ffa132dfa4a697ab11f450a1
 wrapper_sha256: 7d1178756a0e311635289f9bb4f1fc1e9d04cf1c83300fa0508e0746dd10b868
 driver_executable_sha256: dee5a3bf45b0e2e39bd9f085055271f5064d35e4a688ac8096230f79d2aee799
 positive_run: passed
-controls_run: pending
+controls_run: passed
 ---
 
 # Phase 57 feasibility receipt
@@ -91,5 +91,36 @@ plumbing, not a content-predicate failure: the driver's verdict line is a full a
 no timeout marker was written. The wrapper file and its frozen SHA-256 are unchanged; the
 `controls` subcommand does not read that variable and runs against the same frozen driver.
 
-`feasibility_status` stays `pending`: the pass latch is not closed until the four controls are
-run and resolve in Task 3.
+`feasibility_status` stayed `pending` until the four controls ran and resolved.
+
+## Controls result and final disposition
+
+Because the positive was a full acceptance, the four controls ran through the same frozen driver
+and judge, each in a fresh child process with a fresh module handle, machine load,
+input/callback state, the same eight-call bound and the same armed 15-second watchdog. Each
+rejected exactly its named predicate while liveness and delivery stayed live and the unaffected
+output lane passed:
+
+| Control | First predicate | Liveness | Delivery | Unaffected lane | Verdict |
+|---|---|---|---|---|---|
+| `suppressed-action` (KEY_9 withheld) | `score` | live | live | slot-1/2/3 movement all pass | rejected at score |
+| `beacon-stall` (scratch `beacon-frozen` variant) | `beacon-move` | live | live | slot-2 catcher-move passes | rejected at movement |
+| `video-blank` (observer video payload zeroed) | `initial` | live | live | PCM score signature passes | rejected at video only |
+| `audio-blank` (observer PCM payload zeroed) | `pcm-tone` | live | live | video movement/score passes | rejected at audio only |
+
+Observed control lines:
+
+```text
+-- feasibility mode=suppressed-action result=reject first=score liveness=1 delivery=1 initial=1 catcher_move=1 beacon_move=1 score=0 video=0 pcm=0
+-- feasibility mode=beacon-stall result=reject first=beacon-move liveness=1 delivery=1 initial=1 catcher_move=1 beacon_move=0 score=0
+-- feasibility mode=video-blank result=reject first=initial liveness=1 delivery=1 video=0 pcm=1
+-- feasibility mode=audio-blank result=reject first=pcm-tone liveness=1 delivery=1 video=1 pcm=0
+```
+
+The `beacon-frozen` mutation changed only the scratch copy at the `beacon_to_bottom:`
+`MVII #1, R2` line (to `CLRR R2`); the authored fixture was not modified. The wrapper's
+`controls` subcommand exited 0 only after all four matched. The positive plus all four controls
+therefore close the feasibility latch as **`feasibility_status: passed`**: PLAY-04 is fulfilled
+and Phase 57's gate objective is met. The scratch tree, generated images, captures and logs are
+removed at handoff; no production, authored-source, IVSS, profile, palette, converter or
+recurring-test file was modified.
