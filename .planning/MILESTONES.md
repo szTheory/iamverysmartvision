@@ -1,5 +1,49 @@
 # Milestones
 
+## v0.17.0 Libretro Gameplay Integration (Closed: 2026-12-08)
+
+**Phases completed:** 1 in-scope phase, 2 plans, 5 tasks. Phase 56 is a
+de-scoped bounded no-go preserved as history and is not counted.
+
+**Key accomplishments:**
+- Phase 57's corrected, source-derived public witness was frozen and digest-bound before any run; one bounded ordinary-content positive accepted every XRGB/PCM predicate.
+- The four same-judge controls each rejected exactly their named predicate (suppressed action, beacon stall, video blank, audio blank) while liveness and the unaffected lane stayed live.
+- PLAY-04 is fulfilled and the earlier Phase 56 no-go is preserved without deletion; Phase 55's ordinary-content regression stayed green (200 executed, 3 skipped, 0 failed).
+
+**Audit:** 1/1 requirement satisfied; 1/1 in-scope phase verified (11/11); 6/6 integration links and 1/1 end-to-end flow complete, with no critical gaps. Audit status is `tech_debt`: the disposable gate is intentionally not reproducible from the tree, one disposable-harness defect and two documentation observations remain, and release gates stay open.
+
+**Closeout:** `verified_closeout`; all artifact types clear, with 5 previously acknowledged items still suppressed from prior closes (see STATE.md Deferred Items). Phase 56's unverified de-scoped state is recorded as an explicit scope exclusion, not a verification gap.
+
+**Known verification overrides:** 0 newly acknowledged, 5 carried forward from prior closes (see STATE.md Deferred Items).
+
+**Release decision:** READY, NOT PUBLISHED: blocked by P2. The v0.17.0 work is planning-only and adds no software version, tag, package member or release asset. D10/D11 authority, content rights and package readiness also remain unresolved.
+
+---
+
+## v0.17.0 Libretro Gameplay Integration (Scoped: 2026-12-07)
+
+**Status:** Scoped; Phase 56 is queued, but execution is blocked until the
+separate safe v0.16 sanitized integration prerequisite reaches green `main`.
+The phase also has a test-only frame-schedule and callback-oracle feasibility
+gate before implementation.
+
+**Goal:** Prove one project-authored Beacon Catch objective through the
+dynamically loaded build-only libretro module with a separately derived
+frame-aligned input schedule, predeclared video and audio callback content, a
+finite bound and same-judge live controls.
+
+**Requirements:** PLAY-04 is active and conditional on the public-module
+feasibility gate. No accuracy/title claim, claim-tier movement, package change,
+software version, tag, release, or CI lane is selected by default.
+
+**Records:** [context](milestones/v0.17.0-CONTEXT.md),
+[choice](milestones/v0.17.0-DISCUSSION-LOG.md),
+[requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.17.md),
+[roadmap](ROADMAP.md), and
+[upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md).
+
+---
+
 ## v0.16.0 No-Content Libretro Demo (Closed: 2026-12-07)
 
 **Phases completed:** 1 phases, 3 plans, 7 tasks
@@ -15,7 +59,7 @@
 
 **Known verification overrides:** 2 newly acknowledged, 3 carried forward from prior closes (see STATE.md Deferred Items).
 
-**Release decision:** READY, NOT PUBLISHED: blocked by P2. The incremental history scan found 25 new path findings in 169 commits after the recorded scan baseline; 21 were in the 31 commits unique to the phase branch. D10/D11 authority, content rights and package readiness also remain unresolved. No software tag or release was created.
+**Release decision:** READY, NOT PUBLISHED: blocked by P2. The close's final history scan found 25 new path findings in 173 commits after its recorded scan baseline; 21 were in the 36 commits unique to the phase branch. These are the close-time scan figures, not a fresh scan of the later local branch. D10/D11 authority, content rights and package readiness also remain unresolved. No software tag or release was created.
 
 ---
 
