@@ -19,22 +19,42 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.16.0 No-Content Libretro Demo closed on 2026-12-07 after Phase 55 verified
-DEMO-01 through DEMO-03. The project-authored demonstration remains build-only;
-the ordinary content path, package membership, software version and claim
-ledger did not change. Software publication remains withheld: the incremental
-history check found 25 new path findings across 169 commits since its recorded
-baseline, and D10/D11 authority, rights and package-readiness gates remain
-unresolved. No next milestone is selected; run the standing milestone ritual
-before opening new requirements or phase work.
+v0.17.0 Libretro Gameplay Integration closed on 2026-12-08. Phase 56 was
+de-scoped after its bounded public-callback positive missed the frozen slot-1
+catcher-top witness; Phase 57 derived the corrected source-bound oracle,
+re-ran one bounded positive and four same-judge controls, and fulfilled
+PLAY-04. The milestone changed no production source or package member. The
+tree is planning-only; the original phase branch remains local because its
+history carries private-path findings, so publication uses a sanitized
+snapshot. Software release remains blocked by P2; D10/D11 authority, rights and
+package-readiness gates remain unresolved.
 
-## Next Milestone Goals
+## Last Closed Milestone: v0.17.0 Libretro Gameplay Integration (2026-12-08)
 
-No next milestone goals are selected. Follow the standing milestone ritual to
-re-triage the roadmap and freeze upstream scope. Preserve the existing source,
-rights, hardware, package and release gates when reconsidering deferred work.
+**Goal:** Drive and observe one project-authored Beacon Catch objective through
+the dynamically loaded, build-only libretro module using a separately derived
+frame-aligned schedule and predeclared video/audio callback content.
 
-## Last Closed Milestone: v0.16.0 No-Content Libretro Demo (2026-12-07)
+**Outcome:** Phase 56 was de-scoped after its bounded positive missed the frozen
+slot-1 catcher-top XRGB witness. Phase 57 explained the failure as an
+input-timing off-by-one-frame, froze a corrected source-derived oracle by commit
+and digest before any run, and passed one bounded ordinary-content positive
+(every XRGB/PCM predicate) plus four same-judge controls that each rejected
+exactly their named predicate with liveness and the unaffected lane live.
+PLAY-04 is fulfilled. No production source, package member, compatibility claim,
+version, tag or release was changed. See the
+[audit](milestones/v0.17.0-MILESTONE-AUDIT.md),
+[accepted debt](milestones/v0.17.0-ACCEPTED-DEBT.md),
+[close record](milestones/v0.17.0-MILESTONE-CLOSE.md), and
+[phase records](milestones/v0.17.0-phases/).
+
+The playability-feedback seed remains an input for the next milestone. The
+milestone advanced only the module-consumer seam; it did not advance BurgerTime
+visual evidence, independent accuracy, hardware qualification, title support,
+packaging or release readiness. Preserve the existing VIS-02/VIS-03, ORACLE-04,
+D10/D11 and P2 gates.
+
+## Previous Closed Milestone: v0.16.0 No-Content Libretro Demo (2026-12-07)
 
 **Goal:** Let a frontend launch the build-only libretro adapter without content
 or system files and receive a bounded project-authored Lamp Tone demonstration.
@@ -48,7 +68,7 @@ package change, software version, tag or release was added. See the milestone
 [audit](milestones/v0.16.0-MILESTONE-AUDIT.md), [accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md),
 and [close record](milestones/v0.16.0-MILESTONE-CLOSE.md).
 
-## Previous Closed Milestone: v0.15.0 Project-Owned Diagnostic Coverage (2026-12-06)
+## Earlier Closed Milestone: v0.15.0 Project-Owned Diagnostic Coverage (2026-12-06)
 
 **Goal:** Establish a pinned, reviewable map of existing diagnostic coverage
 and either select a defensible uncovered behavior or record a bounded no-go.
@@ -63,7 +83,7 @@ release was added. DIAG-02 and release-readiness gates remain deferred. See the
 [accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md), and
 [Phase 54 verification](milestones/v0.15.0-phases/54-audit-diagnostic-coverage-and-independent-oracles/54-VERIFICATION.md).
 
-## Previous Closed Milestone: v0.14.0 MAME Playability Reference (2026-12-05)
+## Earlier Closed Milestone: v0.14.0 MAME Playability Reference (2026-12-05)
 
 **Goal:** Decide whether the pinned MAME 0.289 candidate offers a permitted,
 bounded route for the project-authored Beacon Catch objective, or record its
@@ -318,6 +338,15 @@ archived in `milestones/v0.12.0-REQUIREMENTS.md` and
   compatibility claim, package or software-release change. See the
   [v0.16.0 audit](milestones/v0.16.0-MILESTONE-AUDIT.md) and
   [Phase 55 verification](milestones/v0.16.0-phases/55-launch-a-project-owned-demo-without-content/55-VERIFICATION.md).
+- Module-driven Beacon Catch objective (PLAY-04, Phase 57): complete on
+  documented terms through the build-only libretro module's ordinary-content
+  route. A corrected source-derived oracle was frozen and digest-bound before
+  the run; one bounded positive accepted every XRGB/PCM predicate and four
+  same-judge controls rejected their named predicates with liveness live. The
+  disposable gate is intentionally not reproducible from the tree; no
+  production, package or release change was made. See the
+  [v0.17.0 audit](milestones/v0.17.0-MILESTONE-AUDIT.md) and
+  [Phase 57 verification](milestones/v0.17.0-phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-VERIFICATION.md).
 - Hand controllers (INP-01..03, Phase 5): complete on documented terms, claims
   provisional, nothing measured.
 - PSG sound (AUD-01, AUD-02, Phase 5): complete on documented terms, claims
@@ -504,13 +533,27 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.17.0 close (2026-12-08):** Phase 56 was de-scoped after its bounded
+  public-callback positive missed the frozen slot-1 catcher-top XRGB witness.
+  Phase 57 explained the miss as an input-timing off-by-one-frame, froze a
+  corrected source-derived oracle and comparator digests before the run, and
+  passed one bounded ordinary-content positive plus four same-judge controls.
+  PLAY-04 is fulfilled. The milestone changed no production source or package
+  member; the original phase branch remains local because its history carries
+  private-path findings, so publication uses a sanitized snapshot. Software
+  release remains blocked by P2. See the
+  [audit](milestones/v0.17.0-MILESTONE-AUDIT.md),
+  [accepted debt](milestones/v0.17.0-ACCEPTED-DEBT.md), and
+  [close record](milestones/v0.17.0-MILESTONE-CLOSE.md).
 - **v0.16.0 close (2026-12-07):** Phase 55 verified the build-only
   project-authored Libretro no-content demo, its no-file-access behavior, and
   preservation of the ordinary content contract. The module, metadata and
   generated fixtures remain outside installed and release packages. The
-  incremental actual-history scan found 25 new path findings in 169 commits
-  since its recorded baseline, so P2 remains blocked; no history rewrite or
-  software release was made. See the [milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md),
+  close-time actual-history scan found 25 new path findings in 173 commits
+  since its recorded baseline, including 21 findings in the 36 commits unique
+  to the phase branch, so P2 remains blocked; no history rewrite or software
+  release was made. These are historical scan figures, not a fresh check. See
+  the [milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md),
   [accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md), and
   [close record](milestones/v0.16.0-MILESTONE-CLOSE.md).
 - **v0.14.0 close (2026-12-05):** Phase 53 verified the first supported
@@ -626,6 +669,8 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 
 | Gate | Decision | Would reverse it |
 |------|----------|------------------|
+| v0.17.0 milestone selection | **Select a module-driven Beacon Catch gameplay witness** through the build-only libretro module, with a corrected source-derived oracle, one bounded positive and four same-judge controls. Phase 56's no-go is preserved and superseded by Phase 57; no production, package, release or claim change. This is a delegated milestone choice under owner authorization 2026-11-09. | Reverse before implementation if the public module cannot reach and expose the objective without a RAM/debug API or a weakened oracle, or if the frozen witness cannot be derived from the authored source. See `.planning/milestones/v0.17.0-DISCUSSION-LOG.md`. |
+| D57-01..06 | **The Phase 56 miss was input timing, not a pixel/palette/slot/emulator defect**; the corrected schedule offers KEY_3 at run 2 and KEY_9 at run 4. The frozen witness is slot-1 `(35,48)=0x00228822` and `(91,48)=0x0022AAAA`; slot-2 catcher-move; slot-3 beacon-move; slot-4/7 score `0x00AA22AA`; PCM 3,190=0, 4,292 in [8738,8958], 4,295 in [-1267,-1047], stereo equal. One bounded positive passed every predicate and four same-judge controls rejected exactly their named predicates; PLAY-04 is fulfilled. Phase 57 stays local-only and disposable (guardrail 12). | A second source-derived witness that contradicts the frozen values, or a public-module change that removes the ordinary-content callback seam. |
 | v0.16.0 milestone selection | **Select a build-only no-content libretro demo** using only generated, manifested project boot-stub and Lamp Tone assets. Keep the ordinary IVSC/firmware path and package/release boundary unchanged; make no game or EXEC claim. This is a delegated milestone choice under owner authorization 2026-11-09. | Reverse before implementation if the existing adapter harness cannot prove null-content liveness and visible output, no filesystem access, and unchanged ordinary-content refusals, or if the fixture manifests no longer authorize the selected uses. See `.planning/milestones/v0.16.0-DISCUSSION-LOG.md`. |
 | D1 | C17 + CMake 3.25+/Presets/Ninja/CTest, in-repo test harness, no runtime deps (~75%) | Recurring UB despite integer rules; stable Rust sanitizers; Rust-first consumer |
 | D2 | Canonical machine time = master tick (one crystal period), `uint64_t` from reset; CPU cycle = profile ratio (NTSC 4); core never reads Hz. Details: `docs/time-base.md`. | Evidence of a device clock not an integer divisor of the crystal |
@@ -720,6 +765,7 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-105 | **Select v0.13.0 “BurgerTime Visual Recheck and Localization,” with Phase 50 as its only active phase.** Phase 50 decides whether a permitted independent title witness can be frozen or records a bounded no-go and exact reopening condition. Keep VIS-02 repair and VIS-03 transition work conditional. The owner's requested local RetroArch install/retry remains separate informal feedback; do not attach it to H16-2 or H31-1. Auto-selected under the standing milestone ritual and owner delegation (2026-12-05). **Outcome:** Phase 50 recorded and verified the bounded no-go; VIS-02/VIS-03 remain gated, with no title runtime or owner media used. | A new permitted deterministic witness with independent expected geometry and live falsifiers available before planning changes the phase gate; a demonstrated localized defect can open VIS-02 only after Phase 50. |
 | D-106 | **Select v0.14.0 “MAME Playability Reference.”** Phase 53 is the required feasibility decision for official MAME 0.289 using only the project-authored Beacon Catch fixture and schedule; Phase 54 is conditional on a verified Phase 53 go. Review exact source, notice and dependency terms before checkout/build. Keep all candidate material task-local. Do not use third-party or owner media, a fallback emulator, core changes, claims, persistent CI, package changes, tags or releases. This auto-selection follows the split four-lens fan-out: the title-specific visual priority remains on the roadmap behind its permission and independent-witness gates; the authored comparison route is selected to avoid another records-only pass and to advance the playability seed. No public BurgerTime reuse grant was found and no external permission request was sent. Delegated under owner authorization and the standing milestone ritual (2026-12-05). | A source/license/dependency, firmware, media, mapping, guest-input, observation, repeatability or control blocker produces a candidate-specific no-go and reversal condition; it does not authorize another emulator. A separately permitted BurgerTime witness may retarget later title work. A different candidate or implementation phase requires a recorded scope amendment. |
 | D-107 | **Select v0.15.0 “Project-Owned Diagnostic Coverage.”** First map existing diagnostic coverage to compatibility discrepancies and claims. Add a minimal project-authored case only if an uncovered behavior has an independent permitted expectation and a live same-judge falsifier; otherwise record a bounded no-go and the exact source or hardware evidence that would reopen it. Use the current fixture/IVSC/IVSS path. The four-lens fan-out and separate five-point scoping pass found no cleared third-party fixture or external emulator route that should be a prerequisite. Keep owner smoke optional and supplemental. No title or owner media, new dependency, compatibility claim, persistent CI lane, release, tag, or hardware qualification is selected. Auto-selected under the owner-authorized milestone ritual (2026-12-05). | A qualifying case requires a reviewable coverage gap, an independently derived expected result, a bounded observation and a must-fail live control. If absent, do not encode an implementation's current behavior as an oracle. Reopen external/title routes only after their specific rights, format, schedule, observation, and control gates clear; preserve D10/D11 and P2. |
+| D-108 | **Select v0.17.0 “Libretro Gameplay Integration,” with Phase 56 as its only value-bearing phase.** Prove one project-authored Beacon Catch objective through the dynamically loaded build-only module, using a separately derived frame-aligned schedule and predeclared video/audio callback content. Start only after safe v0.16 sanitized integration to green `main`; drop Phase 56 before implementation if the bounded public-module feasibility gate cannot reach and judge the objective with live same-judge controls. No RAM/debug API, independent-accuracy claim, package/release change, or new CI lane by default. Auto-selected after the milestone-choice fan-out and separate five-point upstream scoping pass under the owner-authorized ritual (2026-12-07). | A deterministic frame schedule and distinct objective callback oracle with positive and live negative controls are required before implementation. If unavailable, record the exact missing schedule/oracle in `56-NO-GO.md`, remove the phase from the active queue, and retain reopening evidence; do not weaken the oracle or widen rights/packaging scope. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -843,4 +889,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-07 after v0.16.0 closed.*
+*Last updated: 2026-12-08 after v0.17.0 closed.*
