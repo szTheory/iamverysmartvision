@@ -667,6 +667,10 @@ The release is a **pre-release**: the first 0.x release, published through the d
 
 ## Accumulated Context
 
+### Roadmap Evolution
+
+- Phase 57 added: Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch — supersedes the de-scoped Phase 56 and preserves its evidence; reopens deferred PLAY-04 only if its bounded positive passes.
+
 ### Decisions
 
 Decisions live in the PROJECT.md Decision Register (owner decisions /
@@ -1259,8 +1263,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-07T20:00:10.944Z
-Stopped at: Paused after Phase 56 Plan 01 feasibility no-go; PLAY-04 remains deferred, no active phase, and resumption requires a new reviewed plan.
+Last session: 2026-12-08
+Stopped at: Session resumed; added Phase 57 (corrected source-bound public witness) to v0.17.0, superseding the de-scoped Phase 56. Next: discuss/plan Phase 57.
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31

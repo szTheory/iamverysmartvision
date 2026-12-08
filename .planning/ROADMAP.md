@@ -52,6 +52,32 @@ preserves the prior plan and evidence; it is not queued for execution.
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
+| 57. Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch | 0/0 | Not started | - |
+
+### Phase 57: Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch
+
+**Goal:** Starting from the authored Beacon Catch source and listing, the unchanged
+IVSS, the selected profile `intv-2609-ntsc-family-p1`, the frame-export palette and
+the module call/slot boundaries, derive and explain why Phase 56's slot-1
+catcher-top pixel `(35,48)` read `0x00000000` instead of `0x00228822`. Freeze a
+corrected public XRGB/PCM witness that the unchanged objective can satisfy — an
+exact pixel coordinate, palette word and bounded callback slot for initial catcher
+and beacon movement, plus re-frozen later score pixels and PCM samples — and bind
+the frozen oracle and disposable comparator by commit and digest before any run.
+Then run one bounded ordinary-content positive with separate offered-input,
+callback, XRGB and PCM observations. Only if it passes, run the four controls
+(suppressed action, source-authored beacon-lane freeze at the earlier movement
+witness, video blanking, audio blanking) and show the same judge rejecting each
+while unaffected outputs and the run/callback liveness checks pass. No RAM/debug
+API or hidden-counter observation is allowed. Reopens deferred PLAY-04 only if the
+positive passes; otherwise record a new bounded no-go. Supersedes the de-scoped
+Phase 56 and preserves its evidence.
+**Requirements**: PLAY-04 (deferred; reopens only if this phase's positive passes)
+**Depends on:** Nothing
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 57 to break down)
 
 ## Rolling Roadmap [REC]
 
