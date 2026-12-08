@@ -52,7 +52,7 @@ preserves the prior plan and evidence; it is not queued for execution.
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 57. Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch | 1/2 | In Progress — gate passed, PLAY-04 fulfilled | 57-01 on 2026-12-08 |
+| 57. Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch | 2/2 | Complete — gate passed, PLAY-04 fulfilled | 2026-12-08 |
 
 ### Phase 57: Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch
 
@@ -74,7 +74,7 @@ positive passes; otherwise record a new bounded no-go. Supersedes the de-scoped
 Phase 56 and preserves its evidence.
 **Requirements**: PLAY-04 — fulfilled 2026-12-08 by 57-01 (positive plus four controls)
 **Depends on:** Nothing
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 
 **Gate outcome (57-01, 2026-12-08):** passed. The corrected source-derived oracle
 ([57-ORACLE.md](phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-ORACLE.md))
@@ -90,7 +90,7 @@ Plans:
 - [x] 57-01-PLAN.md — Freeze the corrected source-bound witness and run one bounded positive plus, only on pass, the four same-judge controls — completed 2026-12-08 (gate passed)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 57-02-PLAN.md — Confirm Phase 55 preservation and repo hygiene and finalize the verification record
+- [x] 57-02-PLAN.md — Confirm Phase 55 preservation and repo hygiene and finalize the verification record
 
 ## Rolling Roadmap [REC]
 
