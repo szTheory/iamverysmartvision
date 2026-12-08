@@ -74,10 +74,11 @@ positive passes; otherwise record a new bounded no-go. Supersedes the de-scoped
 Phase 56 and preserves its evidence.
 **Requirements**: PLAY-04 (deferred; reopens only if this phase's positive passes)
 **Depends on:** Nothing
-**Plans:** 0 plans
+**Plans:** 2 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 57 to break down)
+- [ ] 57-01-PLAN.md — Freeze the corrected source-bound witness and run one bounded positive plus, only on pass, the four same-judge controls
+- [ ] 57-02-PLAN.md — Confirm Phase 55 preservation and repo hygiene and finalize the verification record
 
 ## Rolling Roadmap [REC]
 
