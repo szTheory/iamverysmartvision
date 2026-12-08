@@ -9,11 +9,11 @@ last_activity: 2026-12-08
 last_activity_desc: Milestone v0.17.0 completed and archived
 state_head: 4a83ad42128dd3c50ea8b68a37975c1169e91b7c
 progress:
-  total_phases: 2
+  total_phases: 1
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 3
-  percent: 50
+  total_plans: 2
+  completed_plans: 2
+  percent: 100
 current_phase: 57
 ---
 
@@ -21,14 +21,14 @@ current_phase: 57
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-07)
+See: .planning/PROJECT.md (updated 2026-12-08)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 57 — Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch
-**Current milestone scope:** v0.17.0 retains a proposed one-objective scope, but Phase 56 did not pass its test-only feasibility gate. No implementation or recurring coverage is queued. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
-**Last closed milestone:** v0.16.0 verified the build-only no-content Libretro demo and preserved the ordinary content contract. [Phase 55 verification](milestones/v0.16.0-phases/55-launch-a-project-owned-demo-without-content/55-VERIFICATION.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md)
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.16.0 is build-only scope.
-**Claim ledger:** `claims=29 provisional=28`; v0.16.0 evidence is limited to the synthetic integration path.
+**Current focus:** Awaiting the next milestone — run the milestone ritual before opening new scope.
+**Current milestone scope:** v0.17.0 closed on 2026-12-08; Phase 57 fulfilled PLAY-04 and Phase 56 is a preserved de-scoped no-go. No implementation or recurring coverage is queued. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
+**Last closed milestone:** v0.17.0 verified the module-driven Beacon Catch objective through the build-only libretro module (PLAY-04) and preserved the Phase 56 no-go. [Phase 57 verification](milestones/v0.17.0-phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-VERIFICATION.md) · [Requirements](milestones/v0.17.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.17.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.17.0-MILESTONE-CLOSE.md)
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.17.0 is planning-only.
+**Claim ledger:** `claims=29 provisional=28`; v0.17.0 evidence is limited to the module-driven authored-objective gate and mints no claim.
 
 ## Pre-start State Snapshot
 
@@ -679,6 +679,8 @@ The release is a **pre-release**: the first 0.x release, published through the d
 Decisions live in the PROJECT.md Decision Register (owner decisions /
 recommendations / GSD defaults / open questions are kept separate).
 
+- [v0.17.0]: Phase 56 was de-scoped after its bounded positive missed the frozen slot-1 catcher-top witness; Phase 57 corrected the schedule (KEY_3 at run 2, KEY_9 at run 4), froze the oracle and comparator digests before the run, and passed one positive plus four same-judge controls. PLAY-04 fulfilled; no production, package or release change.
+- [v0.17.0]: The original phase branch is not published because its range history carries private-path findings; two files were renamed to relative paths and a sanitized snapshot is the publication route. The cited commit SHAs remain local evidence.
 - [Init]: Roadmap order follows research (foundations → CPU → memory/refusal → Slice 0 runner+consumer → controllers+PSG → STIC first pass → visible scenario → STIC completion+state+perf). GSD default, reversible.
 - [Init]: Visible scenario (Phase 7) placed directly after the first STIC pass, ahead of full STIC coverage (conflict C26). GSD default, reversible.
 - [Init]: Variant profiles and peripherals (the research summary's proposed variants stage) are v2 and are not in this roadmap.
