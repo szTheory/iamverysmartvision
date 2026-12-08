@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.17.0
 milestone_name: Libretro Gameplay Integration
-current_phase: 57
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 57 complete — all phases complete
-last_updated: "2026-12-08T22:51:20.694Z"
+last_updated: "2026-12-08T23:08:17.673Z"
 last_activity: 2026-12-08
-last_activity_desc: Phase 57 complete
-state_head: f63bb7b3bdbf796a81ea72078348f298d49f989c
+last_activity_desc: Milestone v0.17.0 completed and archived
+state_head: 4a83ad42128dd3c50ea8b68a37975c1169e91b7c
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 4
   completed_plans: 3
   percent: 50
+current_phase: 57
 ---
 
 # Project State
@@ -1361,7 +1361,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- No v0.17 phase is active. Reopen PLAY-04 only through a new reviewed plan after the authored source supports a corrected public XRGB witness and a frozen positive/control contract; see [Phase 56 no-go](phases/56-prove-beacon-catch-through-the-dynamically-loaded-module/56-NO-GO.md).
+- Start the next milestone with /gsd-new-milestone
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1453,9 +1453,7 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 57
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-08 — Phase 57 complete
-
-Progress: [█████░░░░░] 50%
+Phase: Milestone v0.17.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-08 — Milestone v0.17.0 completed and archived

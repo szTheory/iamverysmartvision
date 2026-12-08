@@ -1,5 +1,25 @@
 # Milestones
 
+## v0.17.0 Libretro Gameplay Integration (Closed: 2026-12-08)
+
+**Phases completed:** 1 in-scope phase, 2 plans, 5 tasks. Phase 56 is a
+de-scoped bounded no-go preserved as history and is not counted.
+
+**Key accomplishments:**
+- Phase 57's corrected, source-derived public witness was frozen and digest-bound before any run; one bounded ordinary-content positive accepted every XRGB/PCM predicate.
+- The four same-judge controls each rejected exactly their named predicate (suppressed action, beacon stall, video blank, audio blank) while liveness and the unaffected lane stayed live.
+- PLAY-04 is fulfilled and the earlier Phase 56 no-go is preserved without deletion; Phase 55's ordinary-content regression stayed green (200 executed, 3 skipped, 0 failed).
+
+**Audit:** 1/1 requirement satisfied; 1/1 in-scope phase verified (11/11); 6/6 integration links and 1/1 end-to-end flow complete, with no critical gaps. Audit status is `tech_debt`: the disposable gate is intentionally not reproducible from the tree, one disposable-harness defect and two documentation observations remain, and release gates stay open.
+
+**Closeout:** `verified_closeout`; all artifact types clear, with 5 previously acknowledged items still suppressed from prior closes (see STATE.md Deferred Items). Phase 56's unverified de-scoped state is recorded as an explicit scope exclusion, not a verification gap.
+
+**Known verification overrides:** 0 newly acknowledged, 5 carried forward from prior closes (see STATE.md Deferred Items).
+
+**Release decision:** READY, NOT PUBLISHED: blocked by P2. The v0.17.0 work is planning-only and adds no software version, tag, package member or release asset. D10/D11 authority, content rights and package readiness also remain unresolved.
+
+---
+
 ## v0.17.0 Libretro Gameplay Integration (Scoped: 2026-12-07)
 
 **Status:** Scoped; Phase 56 is queued, but execution is blocked until the
