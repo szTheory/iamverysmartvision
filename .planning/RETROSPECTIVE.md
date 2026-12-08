@@ -249,6 +249,40 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 | VIS-02/VIS-03, ORACLE-04 and controller usability | Re-triage under their existing permission, independent-expectation, progress and control gates. No scope was selected for the next milestone. |
 | D10/D11, content rights and package readiness | Preserve the existing owner and release boundaries; no v0.16.0 evidence changes their status. |
 
+## Milestone: v0.17.0 — Libretro Gameplay Integration (closed 2026-12-08)
+
+**Phases:** 1 in-scope (Phase 56 de-scoped) | **Plans:** 2 | **Tasks:** 5
+**Outcome:** PLAY-04 passed verification (11/11). Phase 56's bounded positive missed the frozen slot-1 catcher-top XRGB witness and was de-scoped. Phase 57 explained the miss as an input-timing off-by-one-frame, froze a corrected source-derived oracle and comparator digests before the run, and passed one bounded ordinary-content positive plus four same-judge controls. No production source, package, release, version or compatibility claim changed.
+
+### What Worked
+
+- Freezing the corrected oracle and its digest before any run made the verdict auditable even though the disposable comparator was removed at handoff.
+- The same judge rejected all four controls at exactly their named predicates (`score`, `beacon-move`, `initial`, `pcm-tone`) while liveness and the unaffected lane stayed live.
+- Plan 57-02 independently re-ran the Phase 55 `runner-process` regression (200 executed, 3 skipped, 0 failed) and re-hashed every production input the oracle cites.
+
+### What Cost Time
+
+- Phase 56's single positive was live but missed the witness by one frame: KEY_3 at run 1 was consumed by the frame-1 ISR, erasing the catcher top. The corrected schedule offers KEY_3 at run 2 and KEY_9 at run 4.
+- The disposable wrapper's `positive` subcommand exits 1 after printing `result=pass` because of a `set -u`/subshell defect. The verdict is valid and was not retried, but a wrapper that lies about its exit status costs confidence.
+- The original phase branch accumulated private-path findings in two files. Range hygiene caught them only at close; the fix was a two-file relative rename plus a sanitized snapshot, not a history rewrite that would invalidate the cited commit SHAs.
+
+### Key Lessons
+
+- A live positive can still miss a frozen witness by a single frame boundary. Derive the input schedule from the ISR's actual consumption order, not from a plausible run ordinal.
+- Freeze the oracle and the comparator hashes before the run; the receipt then remains checkable after the disposable harness is gone.
+- Run range hygiene before the first push. When a leaked path is cited as evidence, prefer a sanitized snapshot over rewriting history: a rewrite changes every cited commit SHA.
+- Keep a de-scoped phase out of the milestone's completed-phase count, and state the exclusion explicitly in the close record.
+
+### Carried Into the Next Milestone
+
+| Item | Owner / next action |
+|---|---|
+| Recurring Beacon Catch coverage | A later phase may promote the passed gate into recurring coverage only from `feasibility_status: passed`; preserve the objective predicate, liveness bound and four controls (guardrail 12, D57-06). |
+| Disposable-harness exit-code defect | Fix the `set -u`/subshell defect before reusing the wrapper pattern; it does not affect the recorded verdict. |
+| `57-ORACLE.md` citation range | Correct the profile line citation (`ticks_per_cpu_cycle` is at lines 87-95, not 80-82) during the next documentation pass. |
+| P2 history hygiene, D10/D11, rights and package readiness | Preserve the existing release boundaries; no v0.17.0 evidence changes their status. |
+| VIS-02/VIS-03, ORACLE-04 and controller usability | Re-triage under their existing gates; no scope was selected for the next milestone. |
+
 ## Cross-Milestone Trends
 
 ### Selected process reference points
@@ -261,6 +295,7 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 | v0.13.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | Last-five hosted medians: 212s gate, 221s total; all five totals below 300s |
 | v0.14.0 | 1 | 1 | 38 | 420 | 238 | 5,188 | No code or gate delta; exact-tree Ubuntu gate passed in 782s under amd64 emulation |
 | v0.16.0 | 1 | 3 | 38 | 420 | 238 | 5,202 | Final snapshot sh/dash: 141s/137s; Ubuntu emulation: 575s; hosted PR/main gates: 162s/191s; focused runner: 34.90s |
+| v0.17.0 | 1 in-scope | 2 | 38 | 420 | 238 | 5,202 | Planning-only: no code or gate delta. Phase 55 runner-process re-run: 200 executed, 3 skipped, 0 failed. No hosted run recorded at close. |
 
 ### Recurring Failure Classes
 
