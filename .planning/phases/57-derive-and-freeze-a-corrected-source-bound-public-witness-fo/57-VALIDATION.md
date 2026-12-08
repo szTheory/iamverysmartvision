@@ -45,8 +45,8 @@ created: "2026-12-08"
 | 57-01-01 | 01 | 1 | PLAY-04 | T-57-01 | Every oracle value traces to source; schedule maps to the IVSS consumer | static derivation review | inspect `57-ORACLE.md` against cited lines; `git diff --check` | ❌ W0 | ⬜ pending |
 | 57-01-02 | 01 | 1 | PLAY-04 | T-57-02 / T-57-05 | Frozen schedule reaches the objective; digest binding precedes the run | integration feasibility | `sh "$phase57_scratch/feasibility.sh" positive` | ❌ W0 (scratch) | ⬜ pending |
 | 57-01-03 | 01 | 1 | PLAY-04 | T-57-03 / T-57-04 | Same judge rejects suppressed action, beacon stall, video blank, audio blank with liveness live | integration feasibility | `sh "$phase57_scratch/feasibility.sh" controls` | ❌ W0 (scratch) | ⬜ pending |
-| 57-02-01 | 02 | 2 | Phase 55 preservation | T-57-06 | Exact-null Lamp Tone, no-file-access, ordinary-content lifecycle/refusal | integration regression | `ctest --preset dev -R '^runner-process$' --output-on-failure` | ✅ existing | ⬜ pending |
-| 57-02-02 | 02 | 2 | Repo hygiene | T-57-07 | No production/recurring-test edits; scratch removed | static | `git status --porcelain`; `sh -n` on wrapper; verdict record non-empty | ✅ existing | ⬜ pending |
+| 57-02-01 | 02 | 2 | Phase 55 preservation | T-57-08 | Exact-null Lamp Tone, no-file-access, ordinary-content lifecycle/refusal | integration regression | `ctest --preset dev -R '^runner-process$' --output-on-failure` | ✅ existing | ⬜ pending |
+| 57-02-02 | 02 | 2 | Repo hygiene | T-57-09 | No production/recurring-test edits; scratch removed | static | `git status --porcelain`; `sh -n` on wrapper; verdict record non-empty | ✅ existing | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
