@@ -77,7 +77,10 @@ Phase 56 and preserves its evidence.
 **Plans:** 2 plans
 
 Plans:
+**Wave 1**
 - [ ] 57-01-PLAN.md — Freeze the corrected source-bound witness and run one bounded positive plus, only on pass, the four same-judge controls
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 57-02-PLAN.md — Confirm Phase 55 preservation and repo hygiene and finalize the verification record
 
 ## Rolling Roadmap [REC]
