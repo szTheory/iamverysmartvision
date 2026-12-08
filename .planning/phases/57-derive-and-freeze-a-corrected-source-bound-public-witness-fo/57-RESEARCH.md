@@ -635,7 +635,7 @@ removed before handoff (guardrail 10).
 | A3 | The four controls behave as the matrix predicts in fresh sessions. | Control Matrix | If a control cannot fail its named predicate while liveness passes, record a no-go; do not weaken the judge. |
 | A4 | The Phase 56 "held-input masks 02/08" are bit indices, not controller masks. | Derivation §6 | Low: the new oracle records both the bit index and the actual `0x04`/`0x100` word and `$DE`/`$DB` port byte, so the ambiguity is removed. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Will the corrected positive pass?**
    - What we know: every derived value is consistent with the source, the unchanged IVSS, the palette and the
@@ -643,6 +643,9 @@ removed before handoff (guardrail 10).
    - What is unclear: only a fresh run decides; the module could still have an unrelated defect.
    - Recommendation: freeze and run the positive exactly as derived; if it fails, record the first failed predicate
      and a new no-go, do not retrofit the expectation.
+   - Resolution: decided by the bounded run. The plan freezes the source-derived oracle and runs exactly one
+     ordinary-content positive through public callbacks; a full acceptance fulfills PLAY-04, and any failed predicate
+     records a new bounded no-go with no oracle retrofit. Nothing remains open here.
 
 2. **Exact score-write tick within the sweep.**
    - What we know: the ISR path to `MVO R2, SCORE_CELL` is ~300 cycles (~1,200 ticks) after the frame-4 start, so
@@ -651,11 +654,15 @@ removed before handoff (guardrail 10).
      tolerance covers it.
    - Recommendation: keep the frozen ranges; optionally record the observed score tick as a diagnostic, not as an
      oracle input.
+   - Resolution: resolved by the frozen ±100 PCM tolerance, which covers the entire sweep `[238944, 240584]`, so the
+     exact tick need not be pinned. The observed score tick is recorded as a diagnostic only, never as an oracle input.
 
 3. **Whether to record the slot-0 content.**
    - What we know: slot 0 is the display-off border fill; it is not an objective witness.
    - What is unclear: whether the comparator should assert it is all-zero as a startup sanity check.
    - Recommendation: record it as a diagnostic only; do not make it a positive predicate.
+   - Resolution: resolved. Slot 0 is recorded as a diagnostic border-fill note only and is never an objective
+     predicate.
 
 ## Sources
 

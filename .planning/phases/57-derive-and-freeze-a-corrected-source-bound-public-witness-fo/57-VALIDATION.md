@@ -22,7 +22,7 @@ created: "2026-12-08"
 | **Quick run command** | `sh "$phase57_scratch/feasibility.sh" positive` (scratch driver; created and frozen before the run) |
 | **Controls command** | `sh "$phase57_scratch/feasibility.sh" controls` (only after a positive pass) |
 | **Full suite command** | `ctest --preset dev -R '^runner-process$' --output-on-failure` |
-| **Full gate** | `sh tools/gate.sh` followed by `dash tools/gate.sh` |
+| **Full gate** | Not required for Phase 57 (local-only feasibility gate, no production edit): narrowed to the `runner-process` regression above — see guardrail 12. |
 | **Estimated runtime** | Positive/controls: ≤ 15 s per child (armed watchdog); full `runner-process`: existing baseline |
 
 ---
@@ -33,7 +33,7 @@ created: "2026-12-08"
   watchdog self-control (quiet stop + one-second expiry with marker-before-TERM and reap).
 - **Positive:** one child, 8 calls, 15-second bound. On failure, record the first failed predicate and stop.
 - **Controls:** only after the positive; four fresh children, same judge, 15-second bound each.
-- **Before `/gsd-verify-work`:** full `runner-process` and both gate forms green; the Phase 55 cases unchanged.
+- **Before `/gsd-verify-work`:** the `runner-process` regression green with the Phase 55 cases unchanged. The full `sh tools/gate.sh` + `dash tools/gate.sh` gate is explicitly out of scope for Phase 57: the phase makes no production edit (guardrails 5, 10, 11) and adds no CI lane or gate step by default (guardrail 12), so exercising the entire suite and both shell dialects is disproportionate to confirming one preserved test group.
 - **Max feedback latency:** 15 s per child.
 
 ---
