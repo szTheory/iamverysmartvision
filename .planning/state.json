@@ -1,28 +1,18 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.12.0 — Playfield Visual Fidelity",
+  "milestone": "v0.17.0 — Libretro Gameplay Integration",
   "phases": [
     {
-      "number": "47",
-      "name": "Localize Missing Playfield Geometry",
+      "number": "57",
+      "name": "Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch",
       "status": "complete"
-    },
-    {
-      "number": "48",
-      "name": "Restore and Verify Playfield Geometry",
-      "status": "pending"
-    },
-    {
-      "number": "49",
-      "name": "Resolve Transition Flicker",
-      "status": "pending"
     }
   ],
   "next": {
-    "command": "$gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-12-05T06:30:57.598Z"
+  "updated_at": "2026-12-08T22:51:20.712Z"
 }

@@ -732,7 +732,7 @@ run/input seam or authored source changes.
 - No emulator defect is implicated; the beacon's correct palette word and the later movement pixels rule out a
   coordinate/palette/slot/converter error.
 
-**File created:** `~/projects/iamverysmartvision/.planning/phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-RESEARCH.md`
+**File created:** `.planning/phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-RESEARCH.md`
 
 **Ready for planning:** Yes. The planner can freeze `57-ORACLE.md` from the tables above, then create the disposable
 comparator and the positive/controls sequence.
