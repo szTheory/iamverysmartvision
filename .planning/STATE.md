@@ -1,34 +1,34 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.16.0
-milestone_name: No-Content Libretro Demo
+milestone: v0.17.0
+milestone_name: Libretro Gameplay Integration
 status: Awaiting next milestone
-stopped_at: Phase 55 complete — all phases complete
-last_updated: "2026-12-07T05:43:25.873Z"
-last_activity: 2026-12-07
-last_activity_desc: Milestone v0.16.0 completed and archived
-state_head: c3645f2f6fa33f88ecf2df9439874568766dc5e9
+stopped_at: Phase 57 complete — all phases complete
+last_updated: "2026-12-08T23:08:17.673Z"
+last_activity: 2026-12-08
+last_activity_desc: Milestone v0.17.0 completed and archived
+state_head: 4a83ad42128dd3c50ea8b68a37975c1169e91b7c
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 2
+  completed_plans: 2
   percent: 100
-current_phase: 55
+current_phase: 57
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-07)
+See: .planning/PROJECT.md (updated 2026-12-08)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** No next milestone is selected; run the standing milestone ritual before opening requirements or phase work.
-**Current milestone scope:** v0.16.0 is complete and archived. See the [milestone close](milestones/v0.16.0-MILESTONE-CLOSE.md), [audit](milestones/v0.16.0-MILESTONE-AUDIT.md) and [accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md).
-**Last closed milestone:** v0.16.0 verified the build-only no-content Libretro demo and preserved the ordinary content contract. [Phase 55 verification](milestones/v0.16.0-phases/55-launch-a-project-owned-demo-without-content/55-VERIFICATION.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.16.0-MILESTONE-AUDIT.md)
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.16.0 is build-only scope.
-**Claim ledger:** `claims=29 provisional=28`; v0.16.0 evidence is limited to the synthetic integration path.
+**Current focus:** Awaiting the next milestone — run the milestone ritual before opening new scope.
+**Current milestone scope:** v0.17.0 closed on 2026-12-08; Phase 57 fulfilled PLAY-04 and Phase 56 is a preserved de-scoped no-go. No implementation or recurring coverage is queued. [Frozen context](milestones/v0.17.0-CONTEXT.md) · [Upstream scope](milestones/v0.17.0-UPSTREAM-SCOPE.md) · [Execution guardrails](ops/GUARDRAILS-v0.17.md)
+**Last closed milestone:** v0.17.0 verified the module-driven Beacon Catch objective through the build-only libretro module (PLAY-04) and preserved the Phase 56 no-go. [Phase 57 verification](milestones/v0.17.0-phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-VERIFICATION.md) · [Requirements](milestones/v0.17.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.17.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.17.0-MILESTONE-CLOSE.md)
+**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.17.0 is planning-only.
+**Claim ledger:** `claims=29 provisional=28`; v0.17.0 evidence is limited to the module-driven authored-objective gate and mints no claim.
 
 ## Pre-start State Snapshot
 
@@ -404,7 +404,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 199
+- Total plans completed: 201
 - Average duration: -
 - Total execution time: -
 
@@ -455,6 +455,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 53 | 1 | - | - |
 | 54 | 2 | - | - |
 | 55 | 3 | - | - |
+| 57 | 2 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -664,14 +665,22 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 55 P01 | 43m 26s | 2 tasks | 4 files |
 | Phase 55 P02 | 27min | 2 tasks | 12 files |
 | Phase 55 P03 | 35m 35s | 3 tasks | 10 files |
+| Phase 57 P01 | 8m | 3 tasks | 5 files |
+| Phase 57 P02 | ~12m | 2 tasks | 1 files |
 
 ## Accumulated Context
+
+### Roadmap Evolution
+
+- Phase 57 added: Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch — supersedes the de-scoped Phase 56 and preserves its evidence; reopens deferred PLAY-04 only if its bounded positive passes.
 
 ### Decisions
 
 Decisions live in the PROJECT.md Decision Register (owner decisions /
 recommendations / GSD defaults / open questions are kept separate).
 
+- [v0.17.0]: Phase 56 was de-scoped after its bounded positive missed the frozen slot-1 catcher-top witness; Phase 57 corrected the schedule (KEY_3 at run 2, KEY_9 at run 4), froze the oracle and comparator digests before the run, and passed one positive plus four same-judge controls. PLAY-04 fulfilled; no production, package or release change.
+- [v0.17.0]: The original phase branch is not published because its range history carries private-path findings; two files were renamed to relative paths and a sanitized snapshot is the publication route. The cited commit SHAs remain local evidence.
 - [Init]: Roadmap order follows research (foundations → CPU → memory/refusal → Slice 0 runner+consumer → controllers+PSG → STIC first pass → visible scenario → STIC completion+state+perf). GSD default, reversible.
 - [Init]: Visible scenario (Phase 7) placed directly after the first STIC pass, ahead of full STIC coverage (conflict C26). GSD default, reversible.
 - [Init]: Variant profiles and peripherals (the research summary's proposed variants stage) are v2 and are not in this roadmap.
@@ -1117,6 +1126,12 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 55]: Advertise true no-content support through retro_set_environment and verify it before retro_init.
 - [Phase 55]: Keep the module and generated metadata build-only; the source archive carries only the metadata template.
 - [Phase 55]: Reuse existing runner judges and gates without changing install/release membership, version, tags, claims, or CI.
+- [Phase 57]: Phase 56 failed by an input-timing off-by-one-frame; the corrected schedule offers KEY_3 at run 2 and KEY_9 at run 4
+- [Phase 57]: Frozen witness: slot-1 initial catcher/beacon, slot-2 catcher-move, slot-3 beacon-move, slot-4/7 score, PCM 3190=0 / 4292 in [8738,8958] / 4295 in [-1267,-1047] stereo equal
+- [Phase 57]: One bounded positive passed every predicate and four same-judge controls each rejected exactly their named predicate with liveness live; feasibility_status: passed, PLAY-04 fulfilled
+- [Phase 57]: Phase 57 left in progress at 1/2 because 57-02 preservation/hygiene remains; the gate outcome and PLAY-04 fulfillment are recorded without falsely marking the phase complete
+- [Phase 57]: Phase 55 ordinary-content behavior preserved; runner-process green (200 executed, 3 skipped, 0 failed) with the gate's IVS_TEST_OUT_DIR, no test or production edit.
+- [Phase 57]: Phase 57 stays local-only and disposable (guardrail 12); no CI lane or gate step; recurring coverage deferred to a later phase from the passed verdict.
 
 ### Pending Todos
 
@@ -1259,8 +1274,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-07T02:43:42.357Z
-Stopped at: Phase 55 complete — all phases complete
+Last session: 2026-12-08T22:44:33.180Z
+Stopped at: Phase 57 complete — all phases complete
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1348,7 +1363,7 @@ ritual writes the set that binds it.
 
 ## Operator Next Steps
 
-- Start the next milestone with $gsd-new-milestone
+- Start the next milestone with /gsd-new-milestone
 
 ### v0.7.0 phase checkpoints (appended, newest last)
 
@@ -1440,7 +1455,7 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: Milestone v0.16.0 complete
+Phase: Milestone v0.17.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-12-07 — Milestone v0.16.0 completed and archived
+Last activity: 2026-12-08 — Milestone v0.17.0 completed and archived
