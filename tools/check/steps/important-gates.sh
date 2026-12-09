@@ -178,7 +178,10 @@ reg="$exp/important-gates.ids"
 : > "$tmp/complete"
 for f in "$ROOT/.planning/REQUIREMENTS.md" "$ROOT"/.planning/milestones/*-REQUIREMENTS.md; do
   [ -f "$f" ] || continue
-  awk -F'|' '/^\| *[A-Z]+-[0-9]+ *\|/ {
+  # The id grammar allows an embedded digit before the hyphen (P2-01), matching the ledger's own
+  # malformed-row grammar `^[A-Z][A-Z0-9]*-[0-9][0-9]*$`; `[A-Z]+` silently dropped P2-* requirements
+  # so a Complete P2 row could be neither covered nor recorded as excluded (plan 58-03, Rule 1).
+  awk -F'|' '/^\| *[A-Z][A-Z0-9]*-[0-9]+ *\|/ {
       id = $2; st = $4
       gsub(/^ +| +$/, "", id); gsub(/^ +| +$/, "", st)
       if (st ~ /^Complete/) print id

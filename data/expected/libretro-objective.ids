@@ -1,0 +1,73 @@
+# Phase 58 module objective witness: the source-derived expected values for the
+# `--mode objective` Beacon Catch case (COV-01, 58-CONTEXT "Re-derivation").
+# Every value below is derived from the authored fixture/listing, the unchanged IVSS,
+# the profile, the palette or the converter, and cites the line it comes from. No value
+# is taken from a Phase 57 receipt or from a live observation; this file is the only
+# expectation source the committed probe reads.
+#
+# Groups and their citations:
+#   schedule      fixtures/FX-beacon-catch-1/beacon-catch.asm:90-124 (KEY_3 lane 1, KEY_9
+#                 fresh-press score), beacon-catch.listing.txt:163-165 (beacon turn), and
+#                 data/scenarios/beacon-catch-objective.ivss:74-77 (authored mid-frame
+#                 inputs mapped to runs 2-5); data/expected/input-bits.ids:7,13 (KEY_3 bit
+#                 2, KEY_9 bit 8); data/expected/libretro-input.ids:38,44 (KEY_3 -> joypad
+#                 A, KEY_9 -> joypad L3).
+#   counts        host/libretro/ivs_libretro.c:735-800 (one retro_run delivers one frame and
+#                 one video callback and one audio batch); data/profiles/
+#                 intv-2609-ntsc-family-p1.json:116,126 (262 scanlines x 57 cycles = 14,934
+#                 CPU cycles = 59,736 master ticks/frame); tools/pcm/ivs_refpcm.c:125-141 and
+#                 tools/pcm/ivs_refpcm.h:22-47 (16-tick cells, 48,000 Hz, 801 frames/call).
+#   geometry      data/profiles/intv-2609-ntsc-family-p1.json:1454-1504 (20 x 12 cards of
+#                 8 x 8 px, 159 of 167 columns visible) and host/libretro/ivs_libretro.c:440-481
+#                 (XRGB8888 pack, stride = width, 4 bytes/pixel).
+#   pixels        fixtures/FX-beacon-catch-1/beacon-catch.asm:27-32 (cell addresses), :168-185
+#                 (catcher draw $084C), :145-166 (beacon draw $0855), :116 (score $085E),
+#                 :259-272 (glyph rows); runner/frame_export.c:12-15 (the one palette);
+#                 data/scenarios/beacon-catch-objective.ivss:104-146 (the same scene).
+#   pcm           tools/pcm/ivs_refpcm.c:9-18 (DC coefficient and DAC table), :78-93 (emit),
+#                 :125-141 (feed); data/scenarios/beacon-catch-objective.ivss:29-40 (PSG tone
+#                 onset, amplitude 15 at frame 4, amplitude 0 at frame 7).
+#   memory        host/libretro/ivs_libretro.c:1175-1193 (get_memory_data/size return NULL/0
+#                 for the four recognised ids 0-3).
+#
+# Row shape: `<key> <value>`. Values are strict decimals, strict signed decimals, strict
+# `0x`-prefixed 32-bit hex, or `x,y,0xWORD` tuples. The probe refuses a missing or malformed
+# row by name; it embeds no expected value of its own.
+frames 8
+runs 8
+polls 8
+video-callbacks 8
+audio-batches 8
+audio-frames 6408
+audio-batch-frames 801
+width 159
+height 96
+pitch-min 636
+memory-view-ids 4
+distinct-words-min 2
+slot1-catcher-top 35,48,0x00228822
+slot1-beacon-top 91,48,0x0022AAAA
+slot2-catcher-top 35,48,0x00000000
+slot2-catcher-bottom 35,64,0x00228822
+slot2-beacon-top 91,48,0x0022AAAA
+slot3-beacon-top 91,48,0x00000000
+slot3-beacon-bottom 91,64,0x0022AAAA
+slot3-score 123,24,0x00000000
+slot4-score 123,24,0x00AA22AA
+slot4-beacon-bottom 91,64,0x0022AAAA
+slot7-score 123,24,0x00AA22AA
+slot7-beacon-top 91,48,0x0022AAAA
+slot7-catcher-bottom 35,64,0x00228822
+slot7-title 120,8,0x00CC8822
+pcm-prescore-index 3190
+pcm-prescore-value 0
+pcm-tone-high-index 4292
+pcm-tone-high-min 8738
+pcm-tone-high-max 8958
+pcm-tone-low-index 4295
+pcm-tone-low-min -1267
+pcm-tone-low-max -1047
+pcm-call5-first 4005
+pcm-call5-last 4805
+key3-run 2
+key9-run 4

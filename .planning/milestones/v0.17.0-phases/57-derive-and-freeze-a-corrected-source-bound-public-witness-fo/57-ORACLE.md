@@ -261,3 +261,12 @@ machine; the schedule begins immediately after ordinary load.
   `tools/pcm/ivs_refpcm.h`.
 - Disposable build recipe and mutation: `tests/runner-process-tap.sh` (`beacon-frozen` at
   `beacon_to_bottom:`); module/probe targets `host/CMakeLists.txt`, `tests/CMakeLists.txt`.
+
+## Correction note (appended 2026-12-09, Phase 58)
+
+The `ticks_per_cpu_cycle` value 4 used above is cited to
+`data/profiles/intv-2609-ntsc-family-p1.json:87-95` (value 4, `tag: inference`,
+conflict C8, decision D2). This note is appended, not an edit: the original
+frozen bytes of this oracle remain exactly as frozen before the first positive
+module session, and the Phase 57 receipt's `oracle_sha256` in `57-FEASIBILITY.md`
+refers to the pre-append content, so this file's digest is not claimed unchanged.

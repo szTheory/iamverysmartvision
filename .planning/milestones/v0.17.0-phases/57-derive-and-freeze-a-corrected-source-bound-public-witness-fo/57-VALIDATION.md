@@ -109,3 +109,13 @@ gate; the positive and controls are machine-judged through public callbacks only
 - [ ] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
+
+---
+
+## Closing note (appended 2026-12-09, Phase 58)
+
+The frozen `feasibility_status: passed` verdict from Phase 57 stands. Phase 58's
+committed case (`tests/ivs_libretro_probe.c` `--mode objective`, the source-cited
+`data/expected/libretro-objective.ids` and `tests/libretro-objective.sh`)
+supersedes this disposable validation. This draft record is not rewritten; the
+note is appended.

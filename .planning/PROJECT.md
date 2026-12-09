@@ -19,15 +19,21 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.17.0 Libretro Gameplay Integration closed on 2026-12-08. Phase 56 was
-de-scoped after its bounded public-callback positive missed the frozen slot-1
-catcher-top witness; Phase 57 derived the corrected source-bound oracle,
-re-ran one bounded positive and four same-judge controls, and fulfilled
-PLAY-04. The milestone changed no production source or package member. The
-tree is planning-only; the original phase branch remains local because its
-history carries private-path findings, so publication uses a sanitized
-snapshot. Software release remains blocked by P2; D10/D11 authority, rights and
-package-readiness gates remain unresolved.
+v0.18.0 Durable Objective Coverage closed on 2026-12-09. Phase 58 converted the
+passed Phase 57 module-driven Beacon Catch witness into a committed,
+source-derived case (the opening records act, the P2 census and owner packet,
+the source-cited witness ids, the `--mode objective` probe and the fixed
+wrapper; one positive, four controls and two corrupted stand-ins). Phase 59
+measured the case and the full `runner-process` suite in 7+7 alternating pairs
+across both presets, applied the frozen placement rule and recorded `D59-01`
+superseding D57-06 as **`declared-not-run`** — the value and cost gates failed,
+so the case stays local/scheduled and nothing is registered in the fast gate.
+The milestone changed no production source, package member, version or claim.
+The owner-authorized history rewrite was executed on 2026-12-09: all branches
+and `main` were rewritten to remove the four published `/Users/<name>` findings
+and force-pushed, with the ruleset and classic protection lifted for the push
+and restored. Software release remains blocked by a fresh post-rewrite P2
+check; D10/D11 authority, rights and package-readiness gates remain unresolved.
 
 ## Last Closed Milestone: v0.17.0 Libretro Gameplay Integration (2026-12-08)
 
@@ -559,6 +565,28 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.18.0 close (2026-12-09):** Phase 58 rebuilt the passed Phase 57 witness
+  as a committed, source-derived case — the opening records act (P2 census,
+  owner packet, `57-ORACLE.md` citation note, `57-VALIDATION.md` reconcile,
+  executed-rewrite record), the source-cited `data/expected/libretro-objective.ids`,
+  the `--mode objective` probe with an out-of-range-coordinate refusal, and the
+  committed `tests/libretro-objective.sh` whose parent-initialised exit path
+  fixes the Phase 57 `set -u` defect. One positive, four same-judge controls and
+  two corrupted-expectation stand-ins pass and discriminate; the receipt is
+  digest-bound with an appended post-review correction. Phase 59 measured the
+  case and the full `runner-process` suite in 7+7 alternating pairs across both
+  presets and applied the frozen placement rule. The value gate failed (the
+  prescribed adapter mutation is already caught by the suite) and the cost gate
+  failed on the max-pair Δ (3.24 s > 3.0 s under host jitter); durability passed.
+  `D59-01` supersedes D57-06 as **`declared-not-run`**: the case stays
+  local/scheduled and nothing is registered in the fast gate. No claim, package,
+  release, version, tag or dependency changed. The owner-authorized history
+  rewrite was executed; a fresh post-rewrite P2 check, D10/D11 authority, rights
+  and package readiness still block a release. See the
+  [audit](v0.18.0-MILESTONE-AUDIT.md) and the archived
+  [ROADMAP](milestones/v0.18.0-ROADMAP.md) /
+  [requirements](milestones/v0.18.0-REQUIREMENTS.md) /
+  [phase records](milestones/v0.18.0-phases/).
 - **v0.17.0 close (2026-12-08):** Phase 56 was de-scoped after its bounded
   public-callback positive missed the frozen slot-1 catcher-top XRGB witness.
   Phase 57 explained the miss as an input-timing off-by-one-frame, froze a
@@ -688,7 +716,7 @@ owner decision.
 | Discuss = per-decision subagent fan-out (multi-lens, adversarial, primary sources) → one coherent auto-selected recommendation; "another copy-paste is better than another dependency" | Owner, 2026-11-09 — `.planning/AUTONOMY.md` §2 |
 | Verification shifts left toward zero human UAT; CI only for checks with recurring value; review CI efficiency after every run | Owner, 2026-11-09 — `.planning/AUTONOMY.md` §3–4 |
 | Prioritize missing visible gameplay geometry and transition flicker before further controller usability. Retriage the unstarted MAME scope and run a new upstream fan-out. | Owner, 2026-12-04 — [graphics report and priority](seeds/SEED-261204-q8m-burgertime-graphics-fidelity.md) |
-| Authorize a history rewrite and force-push to remove the four published `/Users/<name>` path findings, after a local backup. The backup is a 15 MB full-refs bundle at `refs/backups/ivs-pre-rewrite-2026-12-08.bundle` plus a `/tmp` copy and a refs manifest. The rewrite is a separate owner act, not milestone work; it changes every cited SHA after the earliest finding and does not by itself purge GitHub PR refs. **Status 2026-12-08: authorized; execution pending.** The agent's `git filter-repo` call was blocked by the session's auto-mode classifier, so the owner must run the one-line command (or add a Bash permission rule). The prepared replacement is `/tmp/ivs-replace.txt`; the rewrite touches 81 commits on `main` and six published branches, and no release tag. | Owner, 2026-12-08 — direct instruction |
+| Authorize a history rewrite and force-push to remove the four published `/Users/<name>` path findings, after a local backup. The backup is a 15 MB full-refs bundle at `refs/backups/ivs-pre-rewrite-2026-12-08.bundle` plus a `/tmp` copy and a refs manifest. The rewrite is a separate owner act, not milestone work; it changes every cited SHA after the earliest finding and does not by itself purge GitHub PR refs. **Status 2026-12-09: executed.** The agent's `git filter-repo` call was blocked by the session's auto-mode classifier, so the owner must run the one-line command (or add a Bash permission rule). The prepared replacement is `/tmp/ivs-replace.txt`; the rewrite touches 81 commits on `main` and six published branches, and no release tag. **Executed 2026-12-09:** the rewrite ran locally with `git filter-repo --replace-text /tmp/ivs-replace.txt`; all branches and `main` were force-pushed after temporarily lifting ruleset `28169379` and the classic `main` protection, and both were restored. The post-rewrite tip recorded at the rewrite was `f7d934b2` (later records commits follow it). The pre-rewrite backups are `/tmp/ivs-pre-rewrite-2026-12-08.bundle` and `/tmp/ivs-pre-rewrite-final-2026-12-08.bundle`. | Owner, 2026-12-08 — direct instruction |
 
 ### Delegated decisions (owner authorization 2026-11-09, `.planning/AUTONOMY.md`)
 
@@ -795,6 +823,7 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-108 | **Select v0.17.0 “Libretro Gameplay Integration,” with Phase 56 as its only value-bearing phase.** Prove one project-authored Beacon Catch objective through the dynamically loaded build-only module, using a separately derived frame-aligned schedule and predeclared video/audio callback content. Start only after safe v0.16 sanitized integration to green `main`; drop Phase 56 before implementation if the bounded public-module feasibility gate cannot reach and judge the objective with live same-judge controls. No RAM/debug API, independent-accuracy claim, package/release change, or new CI lane by default. Auto-selected after the milestone-choice fan-out and separate five-point upstream scoping pass under the owner-authorized ritual (2026-12-07). | A deterministic frame schedule and distinct objective callback oracle with positive and live negative controls are required before implementation. If unavailable, record the exact missing schedule/oracle in `56-NO-GO.md`, remove the phase from the active queue, and retain reopening evidence; do not weaken the oracle or widen rights/packaging scope. |
 
 | D-109 | **Select v0.18.0 "Durable Objective Coverage."** Convert the passed v0.17 Phase 57 module-driven Beacon Catch witness into a committed, source-derived case with one positive and four same-judge controls, a corrupted-expectation control and a fixed wrapper; then measure its cost and decide its placement by a rule frozen before the measurement, with a new decision row that supersedes D57-06's local-only choice. Fold the exact P2 census (tokens, short SHAs and path reachability only) into the opening records act. Keep BurgerTime VIS-02/VIS-03, ORACLE-04, controller usability and release readiness behind their existing gates; mint no claim, add no package or release member, and perform no history action. Auto-selected after the four-lens milestone-choice fan-out and the five-point upstream scoping pass under the owner-authorized ritual (2026-12-08). | A rebuilt comparator that cannot reproduce the frozen four-control verdict within bound, or a measured cost that makes every placement unaffordable, produces a bounded no-go or a declared local-only line; a permitted independent BurgerTime witness or a cleared P2 release path re-opens the roadmap priority. |
+| D59-01 | **The Phase 58 module objective case is declared-not-run: it stays local/scheduled and nothing is registered.** This row supersedes D57-06's local-only placement. The pre-committed placement rule was applied threshold by threshold to the Plan 01 matched A/B in `59-MEASUREMENT.md`. Value gate not met: the named adapter input-sampling mutation is already caught by five existing `runner-process.libretro.*` cases (`mutated-suite-result failed=5`, `mutated-suite-exit 8`), and the new case's first failing predicate is `liveness`, not `initial`/`beacon-move`, so the mutation is not one the current suite fails to see. Cost gate not met: `max_d_real_pooled` is 3.24 s against the frozen 3.0 s ceiling (the dev max pair Δ), and the projected `gate_s`/`cpu_s` delta is 3.37 s against the 2.0 s ceiling; the median Δfocused-runner is 1.74 s (dev) and 0.40 s (release), both within bound. The 3.24 s excess is suite-runner jitter, not the case's own ~0.3–0.8 s cost, but the frozen rule is applied as written. Durability gate met: the case, oracle, receipt, ids and controls are committed and the case can fail. No inventory row, suite wiring, `# -- libretro-objective` token, provenance file or registry row was added; COV-05 is recorded Complete through the exclusion ledger. figures: median_d_real_dev=1.74 median_d_real_release=0.40 max_d_real_dev=3.24 max_d_real_release=0.85 median_d_cpu_dev=2.01 median_d_cpu_release=0.33 hosted_cpu_s_median=561.00 cpu_s_threshold=5.61 projected_gate_s=3.37 projected_cpu_s=3.37 projected_total_s=202.37 | A distinct mutation on a recurring path that the current `runner-process` suite does not fail and the new case rejects at `initial`/`beacon-move` (no existing case sees it), together with a matched A/B whose pooled max pair Δ is ≤ 3.0 s and projected `gate_s` ≤ 2.0 s — e.g. re-measured on an unloaded host — would admit it. A module or consumer change that removes the ordinary-content callback seam, or a witness that cannot be reproduced from source, re-opens this row by an appended note and never edits the frozen text. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
