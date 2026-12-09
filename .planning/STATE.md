@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.18.0
-milestone_name: Durable Objective Coverage — in progress</summary>
-status: Awaiting next milestone
-stopped_at: Phase 59 complete — all phases complete
-last_updated: "2026-12-09T18:12:35.039Z"
+milestone: v0.19.0
+milestone_name: Visible Playfield
+status: planning
+last_updated: "2026-12-09T19:32:15.455Z"
 last_activity: 2026-12-09
-last_activity_desc: Milestone v0.18.0 completed and archived
-state_head: 3a770debd238af60e06316b63ec1932fee1c6089
 progress:
-  total_phases: 2
-  completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
-current_phase: 59
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -1456,8 +1453,7 @@ historical commits are not rewritten.
 
 ## Current Position
 
-
-Phase: Milestone v0.18.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-09 — Milestone v0.18.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-09 — Milestone v0.19.0 started
