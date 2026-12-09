@@ -26,7 +26,7 @@
 <details open>
 <summary>🚧 v0.18.0 Durable Objective Coverage — in progress</summary>
 
-- [ ] Phase 58: Rebuild and Re-derive the Module Objective Case — commit the records act, then a committed source-derived case (one positive + four controls + a corrupted-expectation stand-in, with the `set -u` wrapper defect fixed)
+- [x] Phase 58: Rebuild and Re-derive the Module Objective Case — commit the records act, then a committed source-derived case (one positive + four controls + a corrupted-expectation stand-in, with the `set -u` wrapper defect fixed) (completed 2026-12-09)
 - [ ] Phase 59: Measure, Decide and Record Placement — matched alternated cost, the pre-committed rule, and a new decision row that supersedes D57-06
 
 ### Phase 58: Rebuild and Re-derive the Module Objective Case
@@ -40,16 +40,16 @@
   3. A printed receipt shows one bounded ordinary-content positive accepting every XRGB/PCM predicate, and four fresh-session controls (suppressed action, beacon stall, video blank, audio blank) each rejecting exactly its named predicate with liveness and the unaffected lane live.
   4. A corrupted-expectation stand-in (a scratch copy of the witness with one value changed) fails at exactly the named predicate while the remaining predicates pass, proving the comparator reads expectations rather than echoing observations.
   5. The wrapper exits zero on a synthetic all-pass report and non-zero on a forced rejection under `set -u`, fixing the Phase 57 exit-code defect.
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 Plans:
 **Wave 1**
-- [ ] 58-01-PLAN.md — Commit the opening records act, re-derive the witness ids from source, add `--mode objective`, and commit the standalone wrapper
+- [x] 58-01-PLAN.md — Commit the opening records act, re-derive the witness ids from source, add `--mode objective`, and commit the standalone wrapper
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 58-02-PLAN.md — Run the bounded positive, four fresh-session controls and two corrupted-expectation stand-ins, then finalize the digest-bound receipt
+- [x] 58-02-PLAN.md — Run the bounded positive, four fresh-session controls and two corrupted-expectation stand-ins, then finalize the digest-bound receipt
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 58-03-PLAN.md — Prove the wrapper exit code under `set -u` and confirm the existing suite and local gate stay green
+- [x] 58-03-PLAN.md — Prove the wrapper exit code under `set -u` and confirm the existing suite and local gate stay green
 
 ### Phase 59: Measure, Decide and Record Placement
 
