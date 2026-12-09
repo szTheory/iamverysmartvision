@@ -41,6 +41,8 @@ asm.regen-boot-stub-2
 asm.regen-ivs-demo-lamp-tone-1
 asm.regen-ivs-diag-stic-2
 asm.regen-ivs-beacon-catch-1
+asm.regen-diag-gram-1
+asm.regen-diag-gram-1-twin
 asm.pairs.move
 asm.pairs.alu
 asm.pairs.imm

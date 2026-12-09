@@ -16,6 +16,10 @@ pack.words-ivs-diag-stic-2
 pack.trailer-ivs-diag-stic-2
 pack.words-ivs-beacon-catch-1
 pack.trailer-ivs-beacon-catch-1
+pack.words-diag-gram-1
+pack.trailer-diag-gram-1
+pack.words-diag-gram-1-twin
+pack.trailer-diag-gram-1-twin
 # pack.judge.patched-word (plan 04-24, D-46): self-control of the words comparison; passes only when
 # the comparison fails on ivs_pack's dump of the first listing with its first word patched.
 pack.judge.patched-word

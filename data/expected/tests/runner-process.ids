@@ -148,6 +148,11 @@ runner-process.scenario.diag-stic2-border-pass
 runner-process.scenario.diag-stic2-hdelay-pass
 runner-process.scenario.diag-stic2-vdelay-pass
 runner-process.scenario.diag-stic2-collision-pass
+# Plan 60-02 (GRAM-01, GRAM-02): the display-off GRAM witness positive and its display-on twin, keyed to the
+# 60-01 Exit A determination (positive guest-fail 10 with the first failing assert named; twin pass 0 under the
+# recorded Exit A).
+runner-process.scenario.diag-gram-1-pass
+runner-process.scenario.diag-gram-1-twin-drop
 runner-process.scenario.bench-lamp-idle
 runner-process.scenario.bench-lamp-input
 runner-process.scenario.owner-exec-title skip-ok
@@ -190,6 +195,12 @@ runner-process.mutant.STIC2-FLIP-BIT
 runner-process.mutant.STIC2-BORDER-EXT-DROPPED
 runner-process.mutant.STIC2-DELAY-VALUE
 runner-process.mutant.STIC2-COLLIDE-APART
+# Plan 60-02 (GRAM-02, D60-03, T-60-04): the three named controls of the display-off GRAM witness, one per row of
+# data/expected/diag-mutations-gram.ids. Keyed to the 60-01 Exit A determination, each first fails `mem 38D0 == 0080`
+# (the split-gate drop dominates), while on Exit B they discriminate the mem, displayed and pixel assertions.
+runner-process.mutant.GRAM-DROPPED
+runner-process.mutant.GRAM-STALL
+runner-process.mutant.GRAM-WRONG-CARD
 runner-process.repeat.diag-boot-pass
 runner-process.slices.diag-boot-pass
 runner-process.repeat.diag-input-pass

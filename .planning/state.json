@@ -1,18 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.17.0 — Libretro Gameplay Integration",
-  "phases": [
-    {
-      "number": "57",
-      "name": "Derive and Freeze a Corrected Source-Bound Public Witness for Beacon Catch",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v0.19.0 — Visible Playfield",
+  "phases": [],
   "next": {
-    "command": "/gsd-new-milestone",
-    "label": "Start a new milestone",
-    "reason": "All phases complete — start a new milestone"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 61)",
+    "reason": "Phase 61 of 1 — needs a plan"
   },
-  "updated_at": "2026-12-08T23:08:17.691Z"
+  "updated_at": "2026-12-09T23:18:58.071Z"
 }

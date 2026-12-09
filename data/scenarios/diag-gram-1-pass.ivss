@@ -1,0 +1,28 @@
+# Scenario diag-gram-1-pass (plan 60-02, GRAM-01, GRAM-02, D60-02, D60-04, D60-06, D60-07): outcome guest-fail, exit 10.
+# The project-authored display-off graphics-RAM witness (fixtures/FX-diag-gram-1): in frame 0 with the display latch
+# clear the guest delays past the modeled graphics-memory window and writes GRAM card 26 row 0 ($38D0 = $0080), strobes
+# $0020 inside frame 1's register window, writes BACKTAB word 0 ($0200 = $08D1) referencing the card, then marks
+# $02F0 = $03C5 and halts. The frozen expectations and the layer order are docs/video/diag-gram-1-derivation.md
+# (committed before the first run): on the old core the out-of-window store is dropped, so the first failing assert
+# is `mem 38D0 == 0080` at 60,736 ticks with got 0000 (Exit A). The runner delivers every completed frame, display-off
+# included: slot 0 is the blank display-off frame 0 and slot 1 is the displayed frame 1, so the derivation's
+# "frame 1" is `frame 1` here. capture video holds frames in memory only; no raw output is written (D60-06).
+# expect-detail: assert=1 line=19 mem 38D0 == 0080 got 0000
+ivss 1
+id diag-gram-1-pass
+profile intv-2609-ntsc-family-p1
+content exec boot-stub
+content grom zero-grom
+content cart diag-gram-1.ivsc
+capture video 0 3
+run-to 60736 ticks
+assert mem 38D0 == 0080
+run-to 75000 ticks
+assert mem 38D0 == FFFF
+run-to 130000 ticks stop halted
+assert halted == yes
+assert mem 02F0 == 03C5
+assert frame 0 displayed == no
+assert frame 1 displayed == yes
+assert frame 1 pixel 0 0 == 1
+assert frame 1 pixel 1 0 == 0

@@ -128,3 +128,11 @@ stic.judge.disc-g4-dead
 # comparison accepts a guest that moves under two fields.
 stic.disc.sweep-diagonal
 stic.judge.disc-diagonal-two-fields
+# Plan 60-03 task 1 (GRAM-02, D60-08): the stored-word witness. A nonzero GRAM store is stamped past the graphics-memory
+# window with the display latch clear; the case reads BOTH the raw backing (`mem.gram[]`) and the blocked-write counter,
+# so the shipped both-drop policy and the open-while-blank alternate (counter open, store still dropped) are both recorded.
+stic.disc.gram-store
+# Plan 60-03 task 2 (GRAM-02): the stand-in that proves the stored-word guard is not vacuous. The write is stamped inside
+# the graphics-memory window, so the store is served (backing $0080) and no blocked write is counted (0); the judge is red
+# if the guard passes on it or fails for a reason other than both shipped limbs at once.
+stic.judge.disc-gram-store-dead

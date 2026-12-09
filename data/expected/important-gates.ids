@@ -1268,3 +1268,10 @@ libretro-demo-output mutant runner-process.judge.libretro-demo-output DEMO-01
 libretro-demo-access mutant runner-process.judge.libretro-demo-access DEMO-02
 libretro-refusals mutant runner-process.judge.libretro-refusal-matrix DEMO-03
 libretro-info mutant runner-process.judge.libretro-info DEMO-03
+# Phase 60 (GRAM-01, GRAM-02): the positive witness and its mutant controls are the recurring
+# evidence that a display-off out-of-window GRAM write is dropped; the in-process judge is the
+# stored-word/counter self-control (D60-08).
+runner-process mutant runner-process.mutant.GRAM-DROPPED GRAM-01
+runner-process mutant runner-process.mutant.GRAM-STALL GRAM-01
+runner-process mutant runner-process.mutant.GRAM-WRONG-CARD GRAM-01
+stic-disc mutant stic.judge.disc-gram-store-dead GRAM-02

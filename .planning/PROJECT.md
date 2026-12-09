@@ -19,6 +19,16 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
+v0.19.0 Visible Playfield opened on 2026-12-09. The owner reported BurgerTime
+still missing its ladders. A headless reproduction with the owner-local IVSC,
+EXEC and GROM localized it to dropped graphics-RAM writes while the display is
+blank: BACKTAB references GRAM cards whose contents are zero, and a diagnostic
+build that honors graphics-memory writes with the display latch clear fills
+GRAM and renders the ladders. The milestone proves the mechanism with a
+project-authored guest, fixes the proven layer, re-derives the two expectations
+that encode the old policy, and classifies the reported flicker. It mints no
+claim and changes no package, version or release member.
+
 v0.18.0 Durable Objective Coverage closed on 2026-12-09. Phase 58 converted the
 passed Phase 57 module-driven Beacon Catch witness into a committed,
 source-derived case (the opening records act, the P2 census and owner packet,
@@ -279,27 +289,36 @@ record honestly that no rival rule discriminates.
 **Audit:** `.planning/milestones/v0.4.0-MILESTONE-AUDIT.md` — `tech_debt`: 5/5
 requirements delivered and gate-covered, 4/4 phases, 11/11 plans, cost 4.93 of 21.
 
-## Current Milestone: v0.18.0 Durable Objective Coverage
+## Current Milestone: v0.19.0 Visible Playfield
 
-**Goal:** Convert the passed but disposable v0.17 Phase 57 module-driven Beacon
-Catch witness into a committed, source-derived, reproducible case with one
-positive and four same-judge controls, then measure its cost and decide its
-placement by a rule frozen before the measurement; record the exact P2 census
-in the opening records act.
+**Goal:** Prove and fix, with project-authored witnesses, the blank-display
+graphics-bus gating defect that hides playfield geometry, and classify the
+reported flicker as the same defect or a separate display-path cause — without
+a title claim, commercial content in the repository, or a release.
 
 **Target features:**
-- A committed `--mode objective` case in the existing fake frontend, driven by
-  `runner-process`, with a source-derived witness frozen before the first run.
-- One positive plus four same-judge controls (suppressed action, beacon stall,
-  video blank, audio blank), a corrupted-expectation control, and a fixed
-  `set -u`/subshell wrapper with a two-branch self-control.
-- A measured placement decision (fast gate, local or scheduled) with a new
-  decision row, and the exact P2 census with no matched text.
+- A reproduce-or-falsify authored guest: a GRAM write while the display is
+  blank, a display strobe, a BACKTAB card referencing the card, raw-frame and
+  memory observations, and a still-gated control. A guest that passes on the
+  old core exits a bounded no-reproduction.
+- A content-agnostic fix at the proven layer: one effective gate observed by
+  the blocked counter, the access effect and the memory store; graphics-memory
+  and register access owned by the CPU while the display is blank; an
+  `open-while-blank` policy value with D-88 reconciled. The two expectations
+  that encode the old policy are re-derived and a control keeps out-of-window
+  writes with the display on blocked.
+- State, snapshot and determinism integrity: INV-2 follows the new rule, the
+  `mem.gate_open` digest and affected goldens are regenerated and recorded, and
+  sliced-run, reset and snapshot checks pass with a liveness stand-in.
+- A bounded flicker classification phase: a local per-frame `displayed` table,
+  authored steady/skip/late/early strobes, core-vs-host delivery, and the three
+  named controls; the title verdict stays deferred under its existing gate.
+- Durable regressions in existing suites, no new CI lane or dependency, and the
+  digest-asserted benchmark and snapshot checks green.
 
-**Scope records:** [context](milestones/v0.18.0-CONTEXT.md),
-[choice](milestones/v0.18.0-DISCUSSION-LOG.md),
-[requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.18.md), and
-[upstream scope](milestones/v0.18.0-UPSTREAM-SCOPE.md).
+**Scope records:** [requirements](REQUIREMENTS.md) and the roadmap. No
+commercial bytes, digests, captures or title-specific expectations enter the
+tree; the owner-local BurgerTime run remains a lead, never evidence.
 
 ## Requirements
 
@@ -438,12 +457,13 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-v0.18.0 Durable Objective Coverage (defined 2026-12-08) is the current
-milestone. Its requirements are COV-01..05 and P2-01..02 in
+v0.19.0 Visible Playfield (defined 2026-12-09) is the current milestone. Its
+requirements are GRAM-01..06 and FLK-01..05 in
 [`REQUIREMENTS.md`](REQUIREMENTS.md); traceability is filled by the roadmap.
-The milestone converts the passed Phase 57 module witness into a committed,
-source-derived case, measures its placement, and records the exact P2 census.
-It mints no claim and changes no package or release member.
+The milestone proves the graphics-RAM write/render mechanism with a
+project-authored guest, fixes the proven layer content-agnostically, and
+classifies the reported flicker. It mints no claim and changes no package or
+release member. The owner-local BurgerTime run is a lead, never evidence.
 
 ### Deferred
 
@@ -456,9 +476,12 @@ It mints no claim and changes no package or release member.
   both live controls. See [v0.14.0 accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md).
 - [ ] **VIS-02** — Repair and verify localized geometry only after a permitted
   deterministic witness reproduces the failure under live progress and the
-  same judge rejects omission and stall controls.
+  same judge rejects omission and stall controls. v0.19.0 targets the
+  content-agnostic graphics-RAM mechanism behind the reported symptom; the
+  title-specific verdict stays deferred.
 - [ ] **VIS-03** — Resolve transition flicker only after a separate permitted
-  sequence has independent expected display state and frame behavior.
+  sequence has independent expected display state and frame behavior. v0.19.0
+  classifies the authored display path and keeps the title verdict deferred.
 - [ ] **Controller usability** — Reopen the
   [controller defaults seed](seeds/SEED-261204-pqj-intellivision-pick-up-and-play-controls.md)
   once gameplay geometry is readable.
@@ -947,4 +970,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-08 after opening v0.18.0.*
+*Last updated: 2026-12-09 after opening v0.19.0.*
