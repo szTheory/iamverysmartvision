@@ -291,19 +291,25 @@ requirements delivered and gate-covered, 4/4 phases, 11/11 plans, cost 4.93 of 2
 
 ## Current Milestone: v0.19.0 Visible Playfield
 
-**Goal:** Prove and fix, with project-authored witnesses, the graphics-RAM
-write/render defect that hides playfield geometry, and classify the reported
-flicker as the same defect or a separate display-path cause — without a title
-claim, commercial content in the repository, or a release.
+**Goal:** Prove and fix, with project-authored witnesses, the blank-display
+graphics-bus gating defect that hides playfield geometry, and classify the
+reported flicker as the same defect or a separate display-path cause — without
+a title claim, commercial content in the repository, or a release.
 
 **Target features:**
 - A reproduce-or-falsify authored guest: a GRAM write while the display is
   blank, a display strobe, a BACKTAB card referencing the card, raw-frame and
   memory observations, and a still-gated control. A guest that passes on the
   old core exits a bounded no-reproduction.
-- A content-agnostic fix at the proven layer (the access-gating policy and the
-  store path), with the two expectations that encode the old policy re-derived
-  and a control that keeps out-of-window writes with the display on blocked.
+- A content-agnostic fix at the proven layer: one effective gate observed by
+  the blocked counter, the access effect and the memory store; graphics-memory
+  and register access owned by the CPU while the display is blank; an
+  `open-while-blank` policy value with D-88 reconciled. The two expectations
+  that encode the old policy are re-derived and a control keeps out-of-window
+  writes with the display on blocked.
+- State, snapshot and determinism integrity: INV-2 follows the new rule, the
+  `mem.gate_open` digest and affected goldens are regenerated and recorded, and
+  sliced-run, reset and snapshot checks pass with a liveness stand-in.
 - A bounded flicker classification phase: a local per-frame `displayed` table,
   authored steady/skip/late/early strobes, core-vs-host delivery, and the three
   named controls; the title verdict stays deferred under its existing gate.
