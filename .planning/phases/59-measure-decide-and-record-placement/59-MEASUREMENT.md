@@ -197,3 +197,89 @@ projected_gate_s 3.37
 projected_cpu_s 3.37
 projected_total_s 202.37
 ```
+
+## Value mutation
+
+The named Phase 56-class mutation: shift the adapter's input-sampling tick in
+`host/libretro/ivs_libretro.c` (the `lr_sample_input` event-scheduling line) by one frame
+boundary, so a schedule offered at run `k` is consumed by the frame-(k-1) ISR. The original was
+copied to a per-task scratch directory, exactly one line was replaced (`occurrences: 1`, asserted
+with `grep -c` after the edit), and the dev module was rebuilt from the mutated source. The
+mutation was never committed; the source was restored byte-for-byte before this record was
+written.
+
+Exactly one replacement, asserted before building:
+
+```
+$ grep -c 'at_tick = (libretro.info.time_ticks >= libretro.info.nominal_frame_ticks)' host/libretro/ivs_libretro.c
+1
+```
+
+`diff -u` of the saved original and the mutated file:
+
+```diff
+--- ivs_libretro.c.orig
++++ host/libretro/ivs_libretro.c
+@@ -430,7 +430,7 @@
+     return;
+   }
+   memset(&libretro.sched[libretro.sched_n], 0, sizeof libretro.sched[0]);
+-  libretro.sched[libretro.sched_n].at_tick = libretro.info.time_ticks;
++  libretro.sched[libretro.sched_n].at_tick = (libretro.info.time_ticks >= libretro.info.nominal_frame_ticks) ? (libretro.info.time_ticks - libretro.info.nominal_frame_ticks) : 0u;
+   memcpy(libretro.sched[libretro.sched_n].controller, words, sizeof words);
+   libretro.sched_n++;
+ }
+```
+
+## Value-mutation evidence
+
+The mutated dev module did **not** leave the current `runner-process` suite passing, and the case
+did **not** fail at `initial`/`beacon-move`. The actual lines are recorded below. This is a value-
+gate finding: the named mutation is already caught by existing `runner-process.libretro.*` cases,
+and the case's first failing predicate is `liveness`, not `initial`/`beacon-move`. The mutation was
+not altered to find one the suite passes, and no predicate or control was weakened.
+
+Mutated suite (`IVS_TEST_OUT_DIR=$(mktemp -d) IVS_TEST_NONCE=none ctest --preset dev -R '^runner-process$' --output-on-failure`):
+
+```
+mutated-suite-result: # suite=runner-process executed=200 skipped=3 failed=5
+mutated-suite-exit: 8
+```
+
+The five failing current cases (all pre-existing, none from this phase):
+
+```
+not ok 160 runner-process.libretro.lamp-tone-no-content
+not ok 162 runner-process.libretro.lamp-tone-content-reload
+not ok 164 runner-process.libretro.input-drive
+not ok 165 runner-process.libretro.state
+not ok 168 runner-process.libretro.cases
+```
+
+Mutated case (wrapper `positive` against the mutated module; exit 1):
+
+```
+mutated-case-result: positive result=wrong case=runner-process.libretro.objective
+```
+
+Mutated case, judged line from the committed probe directly (fresh system dir holding
+`boot-stub-2.exec` as `exec.bin`); the first failing predicate is `liveness`, **not**
+`initial`/`beacon-move`:
+
+```
+mutated-case-probe: -- libretro-objective mode=positive result=reject first=liveness liveness=0 delivery=1 initial=1 catcher_move=0 beacon_move=0 score=0 pcm_prescore=0 pcm_tone=0 pcm_stereo=0 title=0 runs=8 polls=8 video_callbacks=2 audio_batches=2 audio_frames=1602 memory_view=0 distinct=4
+```
+
+Restore proof (the saved original copied back over `host/libretro/ivs_libretro.c`, the dev module
+rebuilt, the scratch directory removed):
+
+```
+restore-proof: git diff --exit-code -- host/libretro/ivs_libretro.c exit=0
+```
+
+**Value-gate outcome:** the frozen value gate requires a named mutation on a recurring path that
+the current `runner-process` suite passes and the new case fails, with both lines committed and
+"distinct" meaning no existing case fails it. Here the current suite already fails the mutation
+(five pre-existing `runner-process.libretro.*` cases) and the case's first predicate is
+`liveness`. The value gate is therefore **not met** by this mutation; it is recorded as
+`declared-not-run` evidence for Plan 59-02, not as a passing witness.
