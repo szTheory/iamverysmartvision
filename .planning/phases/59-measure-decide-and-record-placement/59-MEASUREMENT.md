@@ -331,3 +331,20 @@ gate is also not met because the named mutation is suite-covered and the case's 
 decision is `declared-not-run`: the case stays local/scheduled and nothing is registered — no
 inventory row, no `# -- libretro-objective` token, no suite wiring, no provenance file and no
 registry row. The delegated `D59-01` row below records this outcome and its reversal evidence.
+
+## Full gate
+
+The declared-not-run branch was gated under both shell dialects after the exclusion row and the
+COV-05 completion landed in one commit. Both ended `gate: PASS`.
+
+```
+sh   tools/gate.sh  (real 140.58 s): gate: PASS ... gates=175 lines=517 ... tests-expected=5202 tests-executed=5196 tests-skipped=6 tests-missing=0
+dash tools/gate.sh  (real 146.23 s): gate: PASS ... gates=175 lines=517 ... tests-expected=5202 tests-executed=5196 tests-skipped=6 tests-missing=0
+```
+
+The expected movement is zero: a declared-not-run registers nothing, so the important-gate counts
+stay at `gates=175 lines=517` and `tests-expected=5202`. Absence confirmed for this branch:
+`runner-process.libretro.objective` is not in `data/expected/tests/runner-process.ids`, no
+`# -- libretro-objective` token exists in `tests/runner-process-tap.sh`, and
+`data/expected/libretro-objective.provenance.ids` does not exist. The case stays local/scheduled with
+its COV-05 exclusion row in `data/expected/important-gates-excluded.ids`.

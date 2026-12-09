@@ -12,7 +12,7 @@
 - [x] **COV-02**: The same judge runs four fresh-session controls — suppressed action, beacon stall, video blank and audio blank — and each rejects exactly its named predicate while liveness and the unaffected lane stay live.
 - [x] **COV-03**: A corrupted-expectation stand-in (a scratch copy of the witness with one value changed) fails at exactly the named predicate, proving the comparator reads expectations rather than echoing observations.
 - [x] **COV-04**: The command wrapper exits zero on a forced all-pass positive and non-zero on a forced rejection under `set -u`, fixing the Phase 57 exit-code defect.
-- [ ] **COV-05**: The case's incremental cost is measured in matched conditions; a rule frozen before the measurement decides fast-gate, local or scheduled placement; the decision is recorded in a new decision row with its reversal evidence.
+- [x] **COV-05**: The case's incremental cost is measured in matched conditions; a rule frozen before the measurement decides fast-gate, local or scheduled placement; the decision is recorded in a new decision row with its reversal evidence.
 
 ### Records and P2
 
@@ -57,7 +57,7 @@ Deferred, not in this milestone's roadmap.
 | COV-04 | Phase 58 | Complete |
 | P2-01 | Phase 58 | Complete |
 | P2-02 | Phase 58 | Complete |
-| COV-05 | Phase 59 | Pending |
+| COV-05 | Phase 59 | Complete |
 
 **Coverage:**
 - v0.18.0 requirements: 7 total
