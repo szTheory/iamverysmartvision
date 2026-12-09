@@ -49,22 +49,22 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| GRAM-01 | TBD | Pending |
-| GRAM-02 | TBD | Pending |
-| GRAM-03 | TBD | Pending |
-| GRAM-04 | TBD | Pending |
-| GRAM-05 | TBD | Pending |
-| GRAM-06 | TBD | Pending |
-| FLK-01 | TBD | Pending |
-| FLK-02 | TBD | Pending |
-| FLK-03 | TBD | Pending |
-| FLK-04 | TBD | Pending |
-| FLK-05 | TBD | Pending |
+| GRAM-01 | Phase 60 | Pending |
+| GRAM-02 | Phase 60 | Pending |
+| GRAM-03 | Phase 61 | Pending |
+| GRAM-04 | Phase 61 | Pending |
+| GRAM-05 | Phase 61 | Pending |
+| GRAM-06 | Phase 62 | Pending |
+| FLK-01 | Phase 63 | Pending |
+| FLK-02 | Phase 63 | Pending |
+| FLK-03 | Phase 63 | Pending |
+| FLK-04 | Phase 63 | Pending |
+| FLK-05 | Phase 63 | Pending |
 
 **Coverage:**
 - v1 requirements: 11 total
-- Mapped to phases: 0 (filled by the roadmap)
-- Unmapped: 11 ⚠️
+- Mapped to phases: 11 (Phase 60 = 2, Phase 61 = 3, Phase 62 = 1, Phase 63 = 5)
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-12-09*
