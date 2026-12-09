@@ -4,17 +4,17 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 60
 current_phase_name: Freeze the Display-Off Graphics-RAM Witness
-status: planning
-stopped_at: Phase 59 complete — all phases complete
-last_updated: "2026-12-09T21:36:00.145Z"
+status: executing
+stopped_at: Completed 60-01-PLAN.md
+last_updated: "2026-12-09T22:06:32.104Z"
 last_activity: 2026-12-09
-last_activity_desc: Milestone v0.19.0 roadmap created (Phases 60-63)
-state_head: 046eeb90792ecdea8fde507020f42977ba107d2f
+last_activity_desc: Phase 60 execution started
+state_head: b7af14f06aaee35752116efd3dea0ff40efd1244
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
@@ -669,6 +669,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 55 P03 | 35m 35s | 3 tasks | 10 files |
 | Phase 57 P01 | 8m | 3 tasks | 5 files |
 | Phase 57 P02 | ~12m | 2 tasks | 1 files |
+| Phase 60 P01 | 14min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -1134,6 +1135,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 57]: Phase 57 left in progress at 1/2 because 57-02 preservation/hygiene remains; the gate outcome and PLAY-04 fulfillment are recorded without falsely marking the phase complete
 - [Phase 57]: Phase 55 ordinary-content behavior preserved; runner-process green (200 executed, 3 skipped, 0 failed) with the gate's IVS_TEST_OUT_DIR, no test or production edit.
 - [Phase 57]: Phase 57 stays local-only and disposable (guardrail 12); no CI lane or gate step; recurring coverage deferred to a later phase from the passed verdict.
+- [Phase 60]: Exit A: the old core drops the display-off out-of-window GRAM write; the positive fails the frozen mem 38D0 == 0080 with got 0000
+- [Phase 60]: The GRAM address is loaded with SDBD + MVII into R2 and stored with MVO@ because the direct address word is a 10-bit decle
+- [Phase 60]: The blocked-write counter expectation (1) is deferred to 60-03's in-process stic.disc.gram-store; the runner does not expose it
 
 ### Pending Todos
 
@@ -1276,8 +1280,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-08T22:44:33.180Z
-Stopped at: Phase 59 complete — all phases complete
+Last session: 2026-12-09T22:06:32.045Z
+Stopped at: Completed 60-01-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1457,7 +1461,7 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 60 (Freeze the Display-Off Graphics-RAM Witness) — READY TO EXECUTE
-Plan: —
-Status: Ready to execute (3 plans, 2 waves)
-Last activity: 2026-12-09 — Phase 60 planned (3 plans)
+Phase: 60 (Freeze the Display-Off Graphics-RAM Witness) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-12-09 — Phase 60 execution started

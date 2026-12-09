@@ -83,11 +83,11 @@ Closed 2026-12-09: the Phase 57 witness became a committed, source-derived case 
   4. The first disagreeing layer is recorded in order — gate state, blocked-write counter, GRAM word, row latch, then rendered pixel — showing the drop happens at the store path behind the split-open gate.
   5. The owner-local observation is recorded as a lead with `evidence: none`, never as project evidence.
 **Conditional**: If the authored guest passes on the old core, the phase records a bounded no-reproduction (test, controls and layer record only), changes no behavior, and Phases 61-63 do not run.
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 60-01-PLAN.md — Author the display-off Graphics-RAM witness (positive + display-on twin) with the hand-derived expectations frozen first, scratch-reproduce the dropped write on the old core, and register the rights-clean fixture in the build graph
+- [x] 60-01-PLAN.md — Author the display-off Graphics-RAM witness (positive + display-on twin) with the hand-derived expectations frozen first, scratch-reproduce the dropped write on the old core, and register the rights-clean fixture in the build graph
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 60-02-PLAN.md — Commit the positive and twin runner scenarios and the three named mutant controls (dropped-write, stall, wrong card)
