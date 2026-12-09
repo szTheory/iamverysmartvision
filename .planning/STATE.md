@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.17.0
-milestone_name: Libretro Gameplay Integration
-status: Awaiting next milestone
-stopped_at: Phase 57 complete — all phases complete
-last_updated: "2026-12-08T23:08:17.673Z"
+milestone: v0.18.0
+milestone_name: Durable Objective Coverage
+status: planning
+last_updated: "2026-12-09T00:07:12.979Z"
 last_activity: 2026-12-08
-last_activity_desc: Milestone v0.17.0 completed and archived
-state_head: 4a83ad42128dd3c50ea8b68a37975c1169e91b7c
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
-current_phase: 57
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -1455,7 +1451,7 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: Milestone v0.17.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-08 — Milestone v0.17.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-08 — Milestone v0.18.0 started

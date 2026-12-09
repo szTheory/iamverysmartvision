@@ -273,6 +273,28 @@ record honestly that no rival rule discriminates.
 **Audit:** `.planning/milestones/v0.4.0-MILESTONE-AUDIT.md` — `tech_debt`: 5/5
 requirements delivered and gate-covered, 4/4 phases, 11/11 plans, cost 4.93 of 21.
 
+## Current Milestone: v0.18.0 Durable Objective Coverage
+
+**Goal:** Convert the passed but disposable v0.17 Phase 57 module-driven Beacon
+Catch witness into a committed, source-derived, reproducible case with one
+positive and four same-judge controls, then measure its cost and decide its
+placement by a rule frozen before the measurement; record the exact P2 census
+in the opening records act.
+
+**Target features:**
+- A committed `--mode objective` case in the existing fake frontend, driven by
+  `runner-process`, with a source-derived witness frozen before the first run.
+- One positive plus four same-judge controls (suppressed action, beacon stall,
+  video blank, audio blank), a corrupted-expectation control, and a fixed
+  `set -u`/subshell wrapper with a two-branch self-control.
+- A measured placement decision (fast gate, local or scheduled) with a new
+  decision row, and the exact P2 census with no matched text.
+
+**Scope records:** [context](milestones/v0.18.0-CONTEXT.md),
+[choice](milestones/v0.18.0-DISCUSSION-LOG.md),
+[requirements](REQUIREMENTS.md), [guardrails](ops/GUARDRAILS-v0.18.md), and
+[upstream scope](milestones/v0.18.0-UPSTREAM-SCOPE.md).
+
 ## Requirements
 
 ### Validated
@@ -410,8 +432,12 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-No next-milestone requirements are selected. Run the standing milestone ritual
-before opening a new requirements set or planning another phase.
+v0.18.0 Durable Objective Coverage (defined 2026-12-08) is the current
+milestone. Its requirements are COV-01..05 and P2-01..02 in
+[`REQUIREMENTS.md`](REQUIREMENTS.md); traceability is filled by the roadmap.
+The milestone converts the passed Phase 57 module witness into a committed,
+source-derived case, measures its placement, and records the exact P2 census.
+It mints no claim and changes no package or release member.
 
 ### Deferred
 
@@ -662,6 +688,7 @@ owner decision.
 | Discuss = per-decision subagent fan-out (multi-lens, adversarial, primary sources) → one coherent auto-selected recommendation; "another copy-paste is better than another dependency" | Owner, 2026-11-09 — `.planning/AUTONOMY.md` §2 |
 | Verification shifts left toward zero human UAT; CI only for checks with recurring value; review CI efficiency after every run | Owner, 2026-11-09 — `.planning/AUTONOMY.md` §3–4 |
 | Prioritize missing visible gameplay geometry and transition flicker before further controller usability. Retriage the unstarted MAME scope and run a new upstream fan-out. | Owner, 2026-12-04 — [graphics report and priority](seeds/SEED-261204-q8m-burgertime-graphics-fidelity.md) |
+| Authorize a history rewrite and force-push to remove the four published `/Users/<name>` path findings, after a local backup. The backup is a 15 MB full-refs bundle at `refs/backups/ivs-pre-rewrite-2026-12-08.bundle` plus a `/tmp` copy and a refs manifest. The rewrite is a separate owner act, not milestone work; it changes every cited SHA after the earliest finding and does not by itself purge GitHub PR refs. | Owner, 2026-12-08 — direct instruction |
 
 ### Delegated decisions (owner authorization 2026-11-09, `.planning/AUTONOMY.md`)
 
@@ -766,6 +793,8 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-106 | **Select v0.14.0 “MAME Playability Reference.”** Phase 53 is the required feasibility decision for official MAME 0.289 using only the project-authored Beacon Catch fixture and schedule; Phase 54 is conditional on a verified Phase 53 go. Review exact source, notice and dependency terms before checkout/build. Keep all candidate material task-local. Do not use third-party or owner media, a fallback emulator, core changes, claims, persistent CI, package changes, tags or releases. This auto-selection follows the split four-lens fan-out: the title-specific visual priority remains on the roadmap behind its permission and independent-witness gates; the authored comparison route is selected to avoid another records-only pass and to advance the playability seed. No public BurgerTime reuse grant was found and no external permission request was sent. Delegated under owner authorization and the standing milestone ritual (2026-12-05). | A source/license/dependency, firmware, media, mapping, guest-input, observation, repeatability or control blocker produces a candidate-specific no-go and reversal condition; it does not authorize another emulator. A separately permitted BurgerTime witness may retarget later title work. A different candidate or implementation phase requires a recorded scope amendment. |
 | D-107 | **Select v0.15.0 “Project-Owned Diagnostic Coverage.”** First map existing diagnostic coverage to compatibility discrepancies and claims. Add a minimal project-authored case only if an uncovered behavior has an independent permitted expectation and a live same-judge falsifier; otherwise record a bounded no-go and the exact source or hardware evidence that would reopen it. Use the current fixture/IVSC/IVSS path. The four-lens fan-out and separate five-point scoping pass found no cleared third-party fixture or external emulator route that should be a prerequisite. Keep owner smoke optional and supplemental. No title or owner media, new dependency, compatibility claim, persistent CI lane, release, tag, or hardware qualification is selected. Auto-selected under the owner-authorized milestone ritual (2026-12-05). | A qualifying case requires a reviewable coverage gap, an independently derived expected result, a bounded observation and a must-fail live control. If absent, do not encode an implementation's current behavior as an oracle. Reopen external/title routes only after their specific rights, format, schedule, observation, and control gates clear; preserve D10/D11 and P2. |
 | D-108 | **Select v0.17.0 “Libretro Gameplay Integration,” with Phase 56 as its only value-bearing phase.** Prove one project-authored Beacon Catch objective through the dynamically loaded build-only module, using a separately derived frame-aligned schedule and predeclared video/audio callback content. Start only after safe v0.16 sanitized integration to green `main`; drop Phase 56 before implementation if the bounded public-module feasibility gate cannot reach and judge the objective with live same-judge controls. No RAM/debug API, independent-accuracy claim, package/release change, or new CI lane by default. Auto-selected after the milestone-choice fan-out and separate five-point upstream scoping pass under the owner-authorized ritual (2026-12-07). | A deterministic frame schedule and distinct objective callback oracle with positive and live negative controls are required before implementation. If unavailable, record the exact missing schedule/oracle in `56-NO-GO.md`, remove the phase from the active queue, and retain reopening evidence; do not weaken the oracle or widen rights/packaging scope. |
+
+| D-109 | **Select v0.18.0 "Durable Objective Coverage."** Convert the passed v0.17 Phase 57 module-driven Beacon Catch witness into a committed, source-derived case with one positive and four same-judge controls, a corrupted-expectation control and a fixed wrapper; then measure its cost and decide its placement by a rule frozen before the measurement, with a new decision row that supersedes D57-06's local-only choice. Fold the exact P2 census (tokens, short SHAs and path reachability only) into the opening records act. Keep BurgerTime VIS-02/VIS-03, ORACLE-04, controller usability and release readiness behind their existing gates; mint no claim, add no package or release member, and perform no history action. Auto-selected after the four-lens milestone-choice fan-out and the five-point upstream scoping pass under the owner-authorized ritual (2026-12-08). | A rebuilt comparator that cannot reproduce the frozen four-control verdict within bound, or a measured cost that makes every placement unaffordable, produces a bounded no-go or a declared local-only line; a permitted independent BurgerTime witness or a cleared P2 release path re-opens the roadmap priority. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -889,4 +918,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-08 after v0.17.0 closed.*
+*Last updated: 2026-12-08 after opening v0.18.0.*
