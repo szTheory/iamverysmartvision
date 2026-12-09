@@ -38,10 +38,12 @@ created: "2026-12-09"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 60-01-01 | 01 | 1 | GRAM-01 | — | N/A | fixture regeneration | `ivs_asm …; cmp` listing digest | ❌ W0 | ⬜ pending |
-| 60-01-02 | 01 | 1 | GRAM-01 | — | N/A | scenario (old core red) | `ivs-run … diag-gram-1-pass.ivss` | ❌ W0 | ⬜ pending |
-| 60-01-03 | 01 | 1 | GRAM-02 | — | N/A | in-process observation | `ctest --preset dev -R '^stic$'` | ✅ | ⬜ pending |
-| 60-01-04 | 01 | 1 | GRAM-01, GRAM-02 | — | N/A | controls | `ivs-run` on the mutant scenarios | ❌ W0 | ⬜ pending |
+| 60-01-01 | 01 | 1 | GRAM-01, GRAM-02 | T-60-01, T-60-02 | author the positive + twin guests, freeze the derivation (backing word, blocked-write counter, displayed flag, pixels) before the first run, record the scratch Exit A/B | fixture regeneration + scratch run | `ivs_asm fixtures/FX-diag-gram-1/diag-gram-1.asm … && ivs_pack --ivsc …` | ❌ W0 | ⬜ pending |
+| 60-01-02 | 01 | 1 | GRAM-01 | T-60-01 | freeze the two listings, the rights-clean manifest, and the build/inventory rows (fixtures.ids, listings.ids, asm.ids, pack.ids) | image build + inventory | `cmake --preset dev && cmake --build --preset dev && test -f build/dev/images/diag-gram-1.ivsc && test -f build/dev/images/diag-gram-1-twin.ivsc` | ❌ W0 | ⬜ pending |
+| 60-02-01 | 02 | 2 | GRAM-01, GRAM-02 | T-60-03 | commit the positive + twin scenarios (exit-keyed asserts; positive `# expect-detail:` on Exit A) and register them + the copy list | runner-process scenario | `ivs-run --content-dir build/dev/images data/scenarios/diag-gram-1-pass.ivss` | ❌ W0 | ⬜ pending |
+| 60-02-02 | 02 | 2 | GRAM-02 | T-60-03 | commit the three mutant controls (exit-keyed first-failing clauses) and the GRAM mutant loop | runner-process mutant | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$' --output-on-failure` | ❌ W0 | ⬜ pending |
+| 60-03-01 | 03 | 2 | GRAM-02 | T-60-03 | in-process `stic.disc.gram-store` case: nonzero GRAM write past `gmem_window_ticks`, observe backing and counter | stic case | `ctest --preset dev -R '^stic$' --output-on-failure` | ✅ | ⬜ pending |
+| 60-03-02 | 03 | 2 | GRAM-02 | T-60-03 | dead stand-in judge `stic.judge.disc-gram-store-dead` | stic case | `ctest --preset dev -R '^stic$' --output-on-failure` | ✅ | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
