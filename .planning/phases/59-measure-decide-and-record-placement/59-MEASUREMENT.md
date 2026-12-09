@@ -63,21 +63,61 @@ Seconds are as `time -p` printed them; `d_real` and `d_cpu` are computed with `a
 
 <!-- measurement-rows -->
 dev 1 base-first 35.76 12.63 19.80 38.87 13.17 22.29 3.11 3.03
+dev 2 case-first 36.91 12.84 20.68 36.81 13.01 20.48 -0.10 -0.03
+dev 3 base-first 38.84 12.97 22.68 42.08 13.66 25.46 3.24 3.47
+dev 4 case-first 39.71 13.27 23.09 41.39 13.45 24.92 1.68 2.01
+dev 5 base-first 39.21 13.17 22.80 42.26 13.61 25.61 3.05 3.25
+dev 6 case-first 41.42 13.37 25.08 43.16 13.72 26.48 1.74 1.75
+dev 7 base-first 41.63 13.37 25.11 41.85 13.55 25.13 0.22 0.20
+release 1 base-first 20.04 6.83 7.24 20.15 6.92 7.33 0.11 0.18
+release 2 case-first 20.51 7.02 7.52 20.91 7.00 7.87 0.40 0.33
+release 3 base-first 20.36 6.94 7.49 21.02 7.12 7.87 0.66 0.56
+release 4 case-first 19.96 6.86 7.40 20.15 6.95 7.25 0.19 -0.06
+release 5 base-first 19.93 6.92 7.63 20.74 7.43 8.16 0.81 1.04
+release 6 case-first 20.06 6.98 7.71 20.91 7.40 8.30 0.85 1.01
+release 7 base-first 20.46 7.15 8.01 20.67 7.19 8.27 0.21 0.30
 <!-- /measurement-rows -->
 
 ## Arm suite summaries and case verdicts
 
-Each arm's own suite summary line is read from `$IVS_TEST_OUT_DIR/runner-process.txt`; the case
-arm's verdict lines are read from its log. `dev` pair 1, base arm:
+Each arm's own suite summary line is read from `$IVS_TEST_OUT_DIR/runner-process.txt`. Every arm
+of every pair printed the same summary:
 
 ```
-# suite=runner-process executed=200 skipped=3 failed=0
+dev 1 base: # suite=runner-process executed=200 skipped=3 failed=0
+dev 1 case: # suite=runner-process executed=200 skipped=3 failed=0
+dev 2 base: # suite=runner-process executed=200 skipped=3 failed=0
+dev 2 case: # suite=runner-process executed=200 skipped=3 failed=0
+dev 3 base: # suite=runner-process executed=200 skipped=3 failed=0
+dev 3 case: # suite=runner-process executed=200 skipped=3 failed=0
+dev 4 base: # suite=runner-process executed=200 skipped=3 failed=0
+dev 4 case: # suite=runner-process executed=200 skipped=3 failed=0
+dev 5 base: # suite=runner-process executed=200 skipped=3 failed=0
+dev 5 case: # suite=runner-process executed=200 skipped=3 failed=0
+dev 6 base: # suite=runner-process executed=200 skipped=3 failed=0
+dev 6 case: # suite=runner-process executed=200 skipped=3 failed=0
+dev 7 base: # suite=runner-process executed=200 skipped=3 failed=0
+dev 7 case: # suite=runner-process executed=200 skipped=3 failed=0
+release 1 base: # suite=runner-process executed=200 skipped=3 failed=0
+release 1 case: # suite=runner-process executed=200 skipped=3 failed=0
+release 2 base: # suite=runner-process executed=200 skipped=3 failed=0
+release 2 case: # suite=runner-process executed=200 skipped=3 failed=0
+release 3 base: # suite=runner-process executed=200 skipped=3 failed=0
+release 3 case: # suite=runner-process executed=200 skipped=3 failed=0
+release 4 base: # suite=runner-process executed=200 skipped=3 failed=0
+release 4 case: # suite=runner-process executed=200 skipped=3 failed=0
+release 5 base: # suite=runner-process executed=200 skipped=3 failed=0
+release 5 case: # suite=runner-process executed=200 skipped=3 failed=0
+release 6 base: # suite=runner-process executed=200 skipped=3 failed=0
+release 6 case: # suite=runner-process executed=200 skipped=3 failed=0
+release 7 base: # suite=runner-process executed=200 skipped=3 failed=0
+release 7 case: # suite=runner-process executed=200 skipped=3 failed=0
 ```
 
-`dev` pair 1, base+case arm:
+Every one of the fourteen base+case arms printed the same seven verdict lines (all fourteen logs
+carried exactly these seven lines):
 
 ```
-# suite=runner-process executed=200 skipped=3 failed=0
 positive result=pass first=none case=runner-process.libretro.objective
 suppressed-action result=reject first=score case=runner-process.libretro.objective
 beacon-stall result=reject first=beacon-move case=runner-process.libretro.objective
@@ -85,4 +125,75 @@ video-blank result=reject first=initial case=runner-process.libretro.objective
 audio-blank result=reject first=pcm-tone case=runner-process.libretro.objective
 corrupted video-lane result=reject first=initial case=runner-process.libretro.objective
 corrupted pcm-lane result=reject first=pcm-tone case=runner-process.libretro.objective
+```
+
+## Derived values
+
+Every value below is printed by a command over the recorded rows, not typed. For each preset the
+median is the fourth smallest and the maximum the seventh of the seven sorted `d_real` (column 10)
+or `d_cpu` (column 11) values, formatted to two decimals.
+
+```
+# per preset:
+#   awk -v p=<preset> -v c=<10|11> '$1==p {printf "%.2f\n", $c}' rows | sort -n
+```
+<!-- measurement-derived -->
+median_d_real dev 1.74
+max_d_real dev 3.24
+median_d_real release 0.40
+max_d_real release 0.85
+median_d_cpu dev 2.01
+median_d_cpu release 0.33
+max_d_real_pooled 3.24
+<!-- /measurement-derived -->
+
+`max_d_real_pooled` is the larger of the two per-preset maxima:
+
+```
+# awk -v a=3.24 -v b=0.85 'BEGIN{m=(a>b?a:b); printf "%.2f", m}'
+```
+
+## Hosted window and threshold
+
+The hosted medians are derived from the last five data rows of `.planning/ci-runs.tsv`, not typed:
+
+```
+# gate_s: tail -n 5 .planning/ci-runs.tsv | cut -f10 | sort -n | sed -n 3p
+# cpu_s:  tail -n 5 .planning/ci-runs.tsv | cut -f13 | sort -n | sed -n 3p
+# total_s:tail -n 5 .planning/ci-runs.tsv | cut -f11 | sort -n | sed -n 3p
+# threshold: awk -v h=<cpu_s median> 'BEGIN{printf "%.2f", h*0.01}'
+```
+
+```
+hosted_gate_s_median 191.00
+hosted_cpu_s_median 561.00
+hosted_total_s_median 199.00
+cpu_s_threshold 5.61
+```
+
+**Supersession:** the CONTEXT's illustrative figures (`gate_s 179`, `cpu_s 466`, `total_s 169`,
+`cpu_s` threshold 4.66) were read from a different window. At execution time the last five data
+rows of `.planning/ci-runs.tsv` (ending run `48186405511`) derive `gate_s 191`, `cpu_s 561`,
+`total_s 199`, so the authoritative `cpu_s` threshold is `5.61` s. The derived values above
+supersede the illustrative ones.
+
+## Projection
+
+The project's documented local-to-hosted factor is 1.675.
+
+```
+factor 1.675
+projection_basis d_cpu x 1.675 (local gate cpu-s -> hosted gate_s and hosted cpu_s; CI-EFFICIENCY.md checkpoint C-C)
+```
+
+The larger per-preset median `d_cpu` is `2.01` (dev); `release` is `0.33`. Both projected deltas
+are that value times 1.675; `d_real` is used only for the two local wall thresholds.
+
+```
+# larger median d_cpu: max(2.01, 0.33) = 2.01
+# projected_gate_s = projected_cpu_s = 2.01 * 1.675 = 3.37
+# projected_total_s = hosted_total_s_median (199.00) + projected_gate_s (3.37) = 202.37
+projected_gate_s 3.37
+projected_cpu_s 3.37
+projected_total_s 202.37
 ```
