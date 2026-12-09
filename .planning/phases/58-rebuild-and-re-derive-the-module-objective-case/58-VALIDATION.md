@@ -44,7 +44,7 @@ created: "2026-12-09"
 | 58-02-01 | 02 | 2 | COV-02 | T-58-03 | Four controls each reject exactly their named predicate; liveness live | integration | `sh tests/libretro-objective.sh positive` then `sh tests/libretro-objective.sh controls` | ❌ W0 | ⬜ pending |
 | 58-02-02 | 02 | 2 | COV-03 | T-58-04 | Corrupted expectation fails at its named predicate; rest pass | integration | `sh tests/libretro-objective.sh corrupted` + `sh tests/libretro-objective.sh self-control` | ❌ W0 | ⬜ pending |
 | 58-03-01 | 03 | 3 | COV-04 | T-58-05 | Wrapper exits 0 on synthetic all-pass, non-zero on forced rejection under `set -u` | unit | `sh tests/libretro-objective.sh self-control` and `dash tests/libretro-objective.sh self-control` | ❌ W0 | ⬜ pending |
-| 58-03-02 | 03 | 3 | preservation | T-58-06 | Phase 55 ordinary-content cases unchanged and green; requirement flips and exclusion rows land together | integration | `ctest --preset dev -R '^runner-process$'` then `sh tools/gate.sh` and `dash tools/gate.sh` (phase boundary) | ✅ existing | ⬜ pending |
+| 58-03-02 | 03 | 3 | preservation | T-58-10 | Phase 55 ordinary-content cases unchanged and green; requirement flips and exclusion rows land together | integration | `ctest --preset dev -R '^runner-process$'` then `sh tools/gate.sh` and `dash tools/gate.sh` (phase boundary) | ✅ existing | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
