@@ -1,12 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.19.0",
+  "milestone": "v0.19.0 — Visible Playfield",
   "phases": [],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 60)",
+    "reason": "Phase 60 of 1 — needs a plan"
   },
-  "updated_at": "2026-12-09T19:32:15.462Z"
+  "updated_at": "2026-12-09T21:36:00.187Z"
 }
