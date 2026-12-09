@@ -1,7 +1,7 @@
 # Phase 58: Rebuild and Re-derive the Module Objective Case - Pattern Map
 
 **Mapped:** 2026-12-08
-**Files analyzed:** 9 (3 code/data, 6 records)
+**Files analyzed:** 15 (3 code/data, 6 records, the six ledger copies and the claims step)
 **Analogs found:** 9 / 9
 
 ## File Classification
@@ -16,7 +16,7 @@
 | `.planning/PROJECT.md` (decision row edit) | records/doc | static row edit | itself — rewrite row at `PROJECT.md:691` | exact |
 | `57-ORACLE.md` (append note) | records/doc | append-only | itself | exact |
 | `57-VALIDATION.md` (append note) | records/doc | append-only | itself | exact |
-| `data/expected/handoffs.ids` (add `H18-1` row) | config/data ledger | static rows | itself — existing rows | exact |
+| `data/expected/handoffs.ids` (add `H18-1` row) + `tools/check/steps/claims.sh` and the five control mirrors | config/data ledger + pinned lists | static rows | itself — existing rows; the `H30-1` commit `b930cd40` | exact |
 
 ## Pattern Assignments
 
@@ -355,7 +355,7 @@ touch any other row.
 ### `57-ORACLE.md` (append note)
 
 **Analog:** itself. Append a note only — never edit the frozen bytes or their digest (`58-CONTEXT.md:19`). The
-note cites `data/profiles/intv-2609-ntsc-family-p1.json:87-96` (value 4, `tag: inference`, conflict C8, decision
+note cites `data/profiles/intv-2609-ntsc-family-p1.json:87-95` (value 4, `tag: inference`, conflict C8, decision
 D2). The frozen oracle bytes and digest are unchanged.
 
 ### `57-VALIDATION.md` (append note)
@@ -364,7 +364,7 @@ D2). The frozen oracle bytes and digest are unchanged.
 this phase's committed case supersedes the disposable validation (`58-CONTEXT.md:20`). Do not rewrite the draft
 record.
 
-### `data/expected/handoffs.ids` (add `H18-1` row)
+### `data/expected/handoffs.ids` (add `H18-1` row) and its registration
 
 **Analog:** itself — existing rows at the tail:
 ```text
@@ -372,7 +372,23 @@ H30-1 handed-off evidence: none
 H31-1 not-performed evidence: none
 ```
 Add exactly one row: `H18-1 handed-off evidence: none` (`58-CONTEXT.md:18`). Four whitespace-separated tokens;
-never a verdict; the file is a ledger, not an evidence tier.
+never a verdict; the file is a ledger, not an evidence tier. The row makes the ledger twelve rows (it holds
+eleven today).
+
+**This is an eight-file change, not a one-file edit** (the `H30-1` commit `b930cd40` is the precedent, minus its
+`docs/handoffs.md` packet section, which lives in `58-P2-CENSUS.md` here):
+- `tools/check/steps/claims.sh` — append `H18-1` to `HANDOFF_IDS` and `H18-1=handed-off` to `HANDOFF_DISP`
+  (lines 44 and 48), and update the comment above them (it says "the set is ten rows").
+- `tools/check/controls/_good/tree/data/expected/handoffs.ids` — without the row, every control that runs
+  claims fails.
+- `tools/check/controls/claims-handoff-id-missing/overlay/data/expected/handoffs.ids` — add the row, or the
+  overlay prints two missing ids (its own `D11` plus `H18-1`) and its single-line EXPECT breaks.
+- `tools/check/controls/claims-handoff-disposition/overlay/data/expected/handoffs.ids` — add the row with
+  `handed-off`.
+- `tools/check/controls/claims-handoff-id-duplicate/overlay/data/expected/handoffs.ids` — add the row.
+- `tools/check/controls/claims-handoff-id-extra/overlay/data/expected/handoffs.ids` — add the row.
+- `claims-handoff-row/overlay` is untouched: it is a whole-file malformed replacement and the row-set check
+  never runs against it. No EXPECT moves.
 
 ## Shared Patterns
 
