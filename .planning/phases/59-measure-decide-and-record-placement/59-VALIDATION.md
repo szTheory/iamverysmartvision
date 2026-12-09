@@ -38,10 +38,12 @@ created: "2026-12-09"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 59-01-01 | 01 | 1 | COV-05 | T-59-01 | Matched A/B recorded with ≥7 alternating pairs per preset | measurement | shell `time` rows in `59-MEASUREMENT.md` | ❌ W0 | ⬜ pending |
-| 59-01-02 | 01 | 1 | COV-05 | T-59-02 | Value mutation: suite passes, case fails, both lines committed, source reverted | measurement | scratch build + suite + case | ❌ W0 | ⬜ pending |
-| 59-02-01 | 02 | 1 | COV-05 | T-59-03 | Rule applied; decision row supersedes D57-06; home named or `declared-not-run` | records | `59-MEASUREMENT.md` + `PROJECT.md` row | ❌ W0 | ⬜ pending |
-| 59-02-02 | 02 | 1 | COV-05 | T-59-04 | If admitted: registration + gate green; if not: nothing registered | integration | `sh tools/gate.sh` + inventory/token greps | ✅ existing | ⬜ pending |
+| 59-01-01 | 01 | 1 | COV-05 | T-59-02 | One dev matched pair recorded; protocol fixed; no suite edit | measurement | `59-MEASUREMENT.md` protocol + one 11-field dev row | ❌ W0 | ⬜ pending |
+| 59-01-02 | 01 | 1 | COV-05 | T-59-02, T-59-03 | 7+7 alternating pairs; medians/max and hosted window derived by command; d_cpu-based projection | measurement | derived-block and projection recompute in `59-MEASUREMENT.md` | ❌ W0 | ⬜ pending |
+| 59-01-03 | 01 | 1 | COV-05 | T-59-01 | Named mutation: mutated suite passes (`failed=0`, exit 0) and case fails at `initial`/`beacon-move`; adapter restored | measurement | labelled mutated-run lines + empty adapter diff | ❌ W0 | ⬜ pending |
+| 59-02-01 | 02 | 2 | COV-05 | T-59-04 | Rule applied threshold by threshold; D59-01 `figures:` recomputed and matched | records | recompute raw medians/hosted/threshold/projection vs derived lines and D59-01 figures | ❌ W0 | ⬜ pending |
+| 59-02-02 | 02 | 2 | COV-05 | T-59-05, T-59-06 | Admitted: case wired before the `libretro-cases` view and gate green; declared-not-run: nothing registered | integration | `sh tools/gate.sh` + `dash tools/gate.sh` + inventory/token/order greps | ✅ existing | ⬜ pending |
+| 59-02-03 | 02 | 2 | COV-05 | T-59-05, T-59-06 | Four promotion controls proven on the new id, or recorded not applicable | integration | token-drop scratch check + `libretro-cases=17/17` | ✅ existing | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
