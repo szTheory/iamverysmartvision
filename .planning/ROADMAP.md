@@ -86,7 +86,10 @@ Closed 2026-12-09: the Phase 57 witness became a committed, source-derived case 
 **Plans**: 3 plans
 
 Plans:
+**Wave 1**
 - [ ] 60-01-PLAN.md — Author the display-off Graphics-RAM witness (positive + display-on twin) with the hand-derived expectations frozen first, scratch-reproduce the dropped write on the old core, and register the rights-clean fixture in the build graph
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 60-02-PLAN.md — Commit the positive and twin runner scenarios and the three named mutant controls (dropped-write, stall, wrong card)
 - [ ] 60-03-PLAN.md — Add the in-process stic stored-word observation so the counter/store divergence (D60-08) is observable
 
