@@ -1686,7 +1686,7 @@ static const char *const obj_required_keys[] = {
     "slot4-score",          "slot4-beacon-bottom", "slot7-score",         "slot7-beacon-top",
     "slot7-catcher-bottom", "slot7-title"};
 
-static int obj_load_coords(const probe_ids *p)
+static int obj_load_coords(const probe_ids *p, unsigned width, unsigned height)
 {
   size_t i;
 
@@ -1702,6 +1702,13 @@ static int obj_load_coords(const probe_ids *p)
       return 0;
     }
     if (!obj_tuple(p, key, &x, &y, &w) || !obj_slot_of(key, &slot)) {
+      return 0;
+    }
+    /* Refuse BEFORE indexing: the coordinate is read from an ids file any caller can edit, so a
+     * row outside the frame is a finding, never a read past the callback buffer. */
+    if (x >= width || y >= height) {
+      printf("-- FAIL libretro-objective-ids: '%s' coordinate %u,%u is outside %ux%u\n", key, x, y,
+             width, height);
       return 0;
     }
     obj_coords[obj_coord_n].slot = slot;
@@ -1805,7 +1812,8 @@ static int mode_objective(const probe_api *api, const probe_ids *ids, const char
       !obj_int(ids, "pcm-tone-low-min", &tone_low_min) ||
       !obj_int(ids, "pcm-tone-low-max", &tone_low_max) ||
       !obj_uint(ids, "pcm-call5-first", &call5_first) ||
-      !obj_uint(ids, "pcm-call5-last", &call5_last) || !obj_load_coords(ids)) {
+      !obj_uint(ids, "pcm-call5-last", &call5_last) ||
+      !obj_load_coords(ids, (unsigned)width_v, (unsigned)height_v)) {
     return 1;
   }
   if (frames_v != runs_v) {
