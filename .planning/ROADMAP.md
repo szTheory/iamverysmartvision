@@ -42,8 +42,13 @@
   5. The wrapper exits zero on a synthetic all-pass report and non-zero on a forced rejection under `set -u`, fixing the Phase 57 exit-code defect.
 **Plans:** 3 plans
 Plans:
+**Wave 1**
 - [ ] 58-01-PLAN.md — Commit the opening records act, re-derive the witness ids from source, add `--mode objective`, and commit the standalone wrapper
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 58-02-PLAN.md — Run the bounded positive, four fresh-session controls and two corrupted-expectation stand-ins, then finalize the digest-bound receipt
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 58-03-PLAN.md — Prove the wrapper exit code under `set -u` and confirm the existing suite and local gate stay green
 
 ### Phase 59: Measure, Decide and Record Placement
