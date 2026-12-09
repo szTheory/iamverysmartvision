@@ -1,9 +1,9 @@
 ---
 phase: "59"
 slug: "measure-decide-and-record-placement"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-09"
 ---
 
@@ -38,12 +38,12 @@ created: "2026-12-09"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 59-01-01 | 01 | 1 | COV-05 | T-59-02 | One dev matched pair recorded; protocol fixed; no suite edit | measurement | `59-MEASUREMENT.md` protocol + one 11-field dev row | ❌ W0 | ⬜ pending |
-| 59-01-02 | 01 | 1 | COV-05 | T-59-02, T-59-03 | 7+7 alternating pairs; medians/max and hosted window derived by command; d_cpu-based projection | measurement | derived-block and projection recompute in `59-MEASUREMENT.md` | ❌ W0 | ⬜ pending |
-| 59-01-03 | 01 | 1 | COV-05 | T-59-01 | Named mutation: mutated suite passes (`failed=0`, exit 0) and case fails at `initial`/`beacon-move`; adapter restored | measurement | labelled mutated-run lines + empty adapter diff | ❌ W0 | ⬜ pending |
-| 59-02-01 | 02 | 2 | COV-05 | T-59-04 | Rule applied threshold by threshold; D59-01 `figures:` recomputed and matched | records | recompute raw medians/hosted/threshold/projection vs derived lines and D59-01 figures | ❌ W0 | ⬜ pending |
-| 59-02-02 | 02 | 2 | COV-05 | T-59-05, T-59-06 | Admitted: case wired before the `libretro-cases` view and gate green; declared-not-run: nothing registered | integration | `sh tools/gate.sh` + `dash tools/gate.sh` + inventory/token/order greps | ✅ existing | ⬜ pending |
-| 59-02-03 | 02 | 2 | COV-05 | T-59-05, T-59-06 | Four promotion controls proven on the new id, or recorded not applicable | integration | token-drop scratch check + `libretro-cases=17/17` | ✅ existing | ⬜ pending |
+| 59-01-01 | 01 | 1 | COV-05 | T-59-02 | One dev matched pair recorded; protocol fixed; no suite edit | measurement | `59-MEASUREMENT.md` protocol + one 11-field dev row | ❌ W0 | ✅ green |
+| 59-01-02 | 01 | 1 | COV-05 | T-59-02, T-59-03 | 7+7 alternating pairs; medians/max and hosted window derived by command; d_cpu-based projection | measurement | derived-block and projection recompute in `59-MEASUREMENT.md` | ❌ W0 | ✅ green |
+| 59-01-03 | 01 | 1 | COV-05 | T-59-01 | Named mutation: mutated suite passes (`failed=0`, exit 0) and case fails at `initial`/`beacon-move`; adapter restored | measurement | labelled mutated-run lines + empty adapter diff | ❌ W0 | ✅ green |
+| 59-02-01 | 02 | 2 | COV-05 | T-59-04 | Rule applied threshold by threshold; D59-01 `figures:` recomputed and matched | records | recompute raw medians/hosted/threshold/projection vs derived lines and D59-01 figures | ❌ W0 | ✅ green |
+| 59-02-02 | 02 | 2 | COV-05 | T-59-05, T-59-06 | Admitted: case wired before the `libretro-cases` view and gate green; declared-not-run: nothing registered | integration | `sh tools/gate.sh` + `dash tools/gate.sh` + inventory/token/order greps | ✅ existing | ✅ green |
+| 59-02-03 | 02 | 2 | COV-05 | T-59-05, T-59-06 | Four promotion controls proven on the new id, or recorded not applicable | integration | token-drop scratch check + `libretro-cases=17/17` | ✅ existing | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -66,9 +66,28 @@ created: "2026-12-09"
 
 ## Validation Sign-Off
 
-- [ ] All tasks have an automated verify or Wave 0 dependency
-- [ ] The rule's thresholds are each recorded met or not
-- [ ] Decision row present
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have an automated verify or Wave 0 dependency
+- [x] The rule's thresholds are each recorded met or not
+- [x] Decision row present
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-12-09
+
+---
+
+## Validation Audit 2026-12-09
+
+Every task's automated verify was executed by its executor and independently re-run by the phase
+verifier (`59-VERIFICATION.md`, 8/8 applicable must-haves verified):
+
+| Task | Verify executed | Observed |
+|------|-----------------|----------|
+| 59-01-01 | protocol + one 11-field dev row | recorded |
+| 59-01-02 | derived block and projection recompute | medians/max pooled 3.24; prototype 202.37, all recomputed |
+| 59-01-03 | labelled mutated-run lines + empty adapter diff | `failed=5`, exit 8; `git diff --exit-code` clean |
+| 59-02-01 | recompute raw medians/hosted/threshold/projection vs D59-01 figures | all match |
+| 59-02-02 | gate + inventory/token/order greps | `gate: PASS`; nothing registered |
+| 59-02-03 | promotion controls | recorded `not-applicable: no case is registered` |
+
+Gaps found 0 / Resolved n/a / Escalated 0. The phase is records-only (`declared-not-run`); no
+implementation code was added.

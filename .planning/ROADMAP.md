@@ -27,7 +27,7 @@
 <summary>🚧 v0.18.0 Durable Objective Coverage — in progress</summary>
 
 - [x] Phase 58: Rebuild and Re-derive the Module Objective Case — commit the records act, then a committed source-derived case (one positive + four controls + a corrupted-expectation stand-in, with the `set -u` wrapper defect fixed) (completed 2026-12-09)
-- [ ] Phase 59: Measure, Decide and Record Placement — matched alternated cost, the pre-committed rule, and a new decision row that supersedes D57-06
+- [x] Phase 59: Measure, Decide and Record Placement — matched alternated cost, the pre-committed rule, and a new decision row that supersedes D57-06 (completed 2026-12-09)
 
 ### Phase 58: Rebuild and Re-derive the Module Objective Case
 
@@ -60,13 +60,13 @@ Plans:
   1. A committed measurement table records the matched A/B cost (base vs base+case, both presets, warm trees, same shell and nonce, at least seven alternating pairs) for the new case and the full `runner-process` suite, reporting the focused-runner delta, `gate_s` and `cpu_s`.
   2. A committed decision row supersedes D57-06 and names the recurring home with the measured cost, the retained predicate and controls, and the reversal evidence — or records `declared-not-run` with its reason; either outcome is a named, valid exit.
   3. The pre-committed rule's three conditions are each recorded met or not — value (a named mutation the current suite passes and the case fails, with both lines committed), cost (within the stated thresholds), durability (committed, able to fail, source-derived, nothing dropped) — and the case is registered as a regression guard named to its XRGB/PCM callback-content boundary, or the non-promotion is recorded.
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 Plans:
 **Wave 1**
-- [ ] 59-01-PLAN.md — Measure the matched dev/release A/B and prove the named value mutation
+- [x] 59-01-PLAN.md — Measure the matched dev/release A/B and prove the named value mutation
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 59-02-PLAN.md — Apply the frozen rule, record D59-01, and register the case or record declared-not-run
+- [x] 59-02-PLAN.md — Apply the frozen rule, record D59-01, and register the case or record declared-not-run
 
 </details>
 
