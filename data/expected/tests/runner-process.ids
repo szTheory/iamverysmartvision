@@ -194,6 +194,12 @@ runner-process.mutant.STIC2-FLIP-BIT
 runner-process.mutant.STIC2-BORDER-EXT-DROPPED
 runner-process.mutant.STIC2-DELAY-VALUE
 runner-process.mutant.STIC2-COLLIDE-APART
+# Plan 60-02 (GRAM-02, D60-03, T-60-04): the three named controls of the display-off GRAM witness, one per row of
+# data/expected/diag-mutations-gram.ids. Keyed to the 60-01 Exit A determination, each first fails `mem 38D0 == 0080`
+# (the split-gate drop dominates), while on Exit B they discriminate the mem, displayed and pixel assertions.
+runner-process.mutant.GRAM-DROPPED
+runner-process.mutant.GRAM-STALL
+runner-process.mutant.GRAM-WRONG-CARD
 runner-process.repeat.diag-boot-pass
 runner-process.slices.diag-boot-pass
 runner-process.repeat.diag-input-pass

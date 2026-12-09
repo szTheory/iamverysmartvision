@@ -1560,6 +1560,49 @@ while read -r mid scn addrs froms tos rest; do
   result "runner-process.mutant.$mid"
 done < "$muts3"
 
+# Program mutations of the display-off GRAM witness (plan 60-02, GRAM-02, D60-03, T-60-04): per line
+# `<ID> <scenario> <addr list> <from list> <to list> <clause> <outcome> <exit>` of data/expected/diag-mutations-gram.ids (the lists are
+# comma-joined); the word at each <addr> of the unpatched listing (ivs_pack --dump-words) must be its <from>, and the stated outcome
+# (guest-fail 10, timeout 11 or pass 0) of the named scenario is judged. All three rows are keyed to the 60-01 Exit A determination: the
+# split-gate drop dominates the store/backing layer, so each first fails `mem 38D0 == 0080`; on Exit B (a landing core after the Phase 61
+# fix) they discriminate `mem 38D0 == 0080`, `frame 1 displayed == yes` and `frame 1 pixel 0 0 == 1` (GRAM-05).
+listing5="$root/fixtures/FX-diag-gram-1/diag-gram-1.listing.txt"
+muts5="$root/data/expected/diag-mutations-gram.ids"
+"$pack" --dump-words "$listing5" > "$tmp/words5" 2> /dev/null || : > "$tmp/words5"
+while read -r mid scn addrs froms tos rest; do
+  case $mid in '' | '#'*) continue ;; esac
+  ok=1
+  : > "$tmp/why"
+  mx=${rest##* }
+  rest=${rest% *}
+  mo=${rest##* }
+  clause=${rest% *}
+  # each address word of the unpatched listing equals its from word, and the three lists have one length
+  bad=$(awk -v a="$addrs" -v f="$froms" -v t="$tos" '
+    NR == FNR { w[$1] = $2; next }
+    END {
+      na = split(a, A, ","); nf = split(f, F, ","); nt = split(t, T, ",")
+      if (na != nf || na != nt) { print "lists of different lengths"; exit }
+      for (i = 1; i <= na; i++) if (w[A[i]] != F[i]) print "the word at " A[i] " is " w[A[i]] ", expected from " F[i]
+    }' "$tmp/words5" /dev/null)
+  if [ -z "$mx" ] || [ -z "$mo" ] || [ -z "$clause" ] || [ "$clause" = "$rest" ]; then
+    ok=0; why inventory "not <ID> <scenario> <addr list> <from list> <to list> <clause> <outcome> <exit>"
+  elif [ ! -f "$scen/$scn.ivss" ]; then
+    ok=0; why inventory "no scenario file data/scenarios/$scn.ivss"
+  elif [ -n "$bad" ]; then
+    ok=0; why listing "$bad"
+  else
+    case $mo in
+      guest-fail) mp="assert=* line=* $clause got *" ;;
+      timeout) mp="budget step=* line=* expected=halted got=target" ;;
+      pass) mp=- ;;
+      *) mp=; ok=0; why inventory "outcome '$mo' is not guest-fail, timeout or pass" ;;
+    esac
+    [ "$ok" -eq 1 ] && mutant_case "$mid" "$listing5" diag-gram-1.ivsc "$scn" "$addrs" "$tos" "$mx" "$mo" "$mp"
+  fi
+  result "runner-process.mutant.$mid"
+done < "$muts5"
+
 # Program mutations of the first original program (plan 07-08, D-25, D-10, D-13, A-14, A-17): per line
 # `<ID> <scenario> <addr list> <from list> <to list> <clause> <outcome> <exit> [fails=<k.j,...>]` of data/expected/diag-mutations-scn.ids
 # (the lists are comma-joined). The word at each <addr> of the unpatched listing (ivs_pack --dump-words) must be its <from>: of the Lamp Tone
