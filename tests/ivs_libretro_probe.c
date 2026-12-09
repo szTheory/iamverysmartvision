@@ -66,6 +66,7 @@
 
 #include <dlfcn.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -153,11 +154,60 @@ static unsigned drive_id;
 static int drive_x;
 static int drive_y;
 
+/* ---- Phase 58 objective observation (separate from the Phase 55 demo state) ----------- */
+/* --mode objective sets demo_capture = 0, so the demo callback branches stay inert, and this
+ * state records only what the objective judge reads: per-slot pixels at ids-named coordinates,
+ * the callback/run/audio counts, and the bounded PCM capture. */
+#define OBJ_RUNS 8u
+#define OBJ_COORD_MAX 16u
+#define OBJ_PCM_MAX 6408u
+#define OBJ_KEY_LEN 64u
+
+enum { OBJ_G_NONE = 0, OBJ_G_INITIAL, OBJ_G_CATCHER, OBJ_G_BEACON, OBJ_G_SCORE, OBJ_G_TITLE };
+
+typedef struct obj_coord {
+  unsigned slot;
+  unsigned x;
+  unsigned y;
+  uint32_t expected;
+  uint32_t got;
+  int group;
+  char key[OBJ_KEY_LEN];
+} obj_coord;
+
+typedef struct objective_observation {
+  unsigned run_calls;
+  unsigned video_callbacks;
+  unsigned per_call[OBJ_RUNS];
+  unsigned outside_callbacks;
+  unsigned bad_geometry;
+  unsigned null_frames;
+  unsigned audio_batches;
+  unsigned audio_frames;
+  unsigned bad_audio;
+  unsigned long batch_first[OBJ_RUNS];
+  unsigned long batch_last[OBJ_RUNS];
+  size_t pcm_frames;
+  int16_t pcm[OBJ_PCM_MAX * 2u];
+  unsigned memory_view;
+} objective_observation;
+
+static objective_observation obj;
+static unsigned obj_current_call;
+static int obj_capture;
+static unsigned obj_width;
+static unsigned obj_height;
+static size_t obj_pitch_min;
+static unsigned obj_batch_frames_max;
+static obj_coord obj_coords[OBJ_COORD_MAX];
+static unsigned obj_coord_n;
+
 /* The six callbacks a frontend installs. Each counts what reached it, so "the module delivered nothing"
  * is a number and not an impression. */
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
   int invalid_demo_geometry = 0;
+  int invalid_obj_geometry = 0;
   if (demo_capture != 0) {
     const unsigned ordinal = demo_current_call;
     demo.callbacks++;
@@ -194,6 +244,32 @@ static void on_video(const void *data, unsigned width, unsigned height, size_t p
       }
     }
   }
+  if (obj_capture != 0) {
+    const unsigned ordinal = obj_current_call;
+    obj.video_callbacks++;
+    if (ordinal >= OBJ_RUNS) {
+      obj.outside_callbacks++;
+    } else {
+      obj.per_call[ordinal]++;
+    }
+    if (data == NULL) {
+      obj.null_frames++;
+    } else if (width != obj_width || height != obj_height || pitch < obj_pitch_min) {
+      /* Refuse BEFORE indexing: a wrong width, height or pitch is a delivery finding, never a read. */
+      obj.bad_geometry++;
+      invalid_obj_geometry = 1;
+    } else {
+      const uint8_t *base = (const uint8_t *)data;
+      unsigned ci;
+      for (ci = 0u; ci < obj_coord_n; ci++) {
+        if (obj_coords[ci].slot == ordinal) {
+          memcpy(&obj_coords[ci].got,
+                 base + (size_t)obj_coords[ci].y * pitch + (size_t)obj_coords[ci].x * sizeof(uint32_t),
+                 sizeof(uint32_t));
+        }
+      }
+    }
+  }
   if (width != 0u && height != 0u) {
     counts.frames++;
   }
@@ -206,7 +282,7 @@ static void on_video(const void *data, unsigned width, unsigned height, size_t p
   }
   /* The demo observer has already counted this callback and recorded the geometry refusal. Keep the
    * generic frame count above, but do not let its wider pixel scan trust an invalid callback buffer. */
-  if (invalid_demo_geometry != 0) {
+  if (invalid_demo_geometry != 0 || invalid_obj_geometry != 0) {
     return;
   }
   /* Distinct words over EVERY frame the run delivered, capped. Counting across the run rather than inside
@@ -248,7 +324,25 @@ static void on_audio(int16_t left, int16_t right)
 
 static size_t on_audio_batch(const int16_t *data, size_t frames)
 {
-  (void)data;
+  if (obj_capture != 0) {
+    unsigned long first = (unsigned long)obj.audio_frames;
+    unsigned long b = (unsigned long)obj.audio_batches;
+    obj.audio_batches++;
+    /* Validate the data pointer, the frame count and the frames*2 extent BEFORE the stereo loop. A
+     * zero, oversized or over-cap batch is a delivery finding, never a read. */
+    if (data == NULL || frames == 0u || frames > (size_t)obj_batch_frames_max || frames > SIZE_MAX / 2u ||
+        obj.pcm_frames + frames > (size_t)OBJ_PCM_MAX) {
+      obj.bad_audio++;
+    } else {
+      if (b < (unsigned long)OBJ_RUNS) {
+        obj.batch_first[b] = first;
+        obj.batch_last[b] = first + (unsigned long)frames - 1u;
+      }
+      memcpy(&obj.pcm[obj.pcm_frames * 2u], data, frames * 2u * sizeof(int16_t));
+      obj.pcm_frames += frames;
+    }
+    obj.audio_frames += (unsigned)frames;
+  }
   counts.audio_frames += (unsigned)frames;
   return frames;
 }
@@ -1447,13 +1541,421 @@ static int demo_run_unloaded(probe_api *api)
   return 1;
 }
 
+/* ---- Phase 58 objective mode --------------------------------------------------------- */
+
+/* Strict readers for the objective ids rows. Each prints its own named finding for a missing or
+ * malformed row; the C embeds no expected value of its own. */
+static int obj_uint(const probe_ids *p, const char *key, unsigned long *out)
+{
+  const char *v = ids_get(p, key);
+  char *end = NULL;
+  unsigned long n;
+
+  if (v == NULL) {
+    printf("-- FAIL libretro-objective-ids: no '%s' row\n", key);
+    return 0;
+  }
+  if (v[0] == '\0' || v[0] == '-' || v[0] == '+') {
+    printf("-- FAIL libretro-objective-ids: '%s' is not an unsigned decimal: %s\n", key, v);
+    return 0;
+  }
+  n = strtoul(v, &end, 10);
+  if (end == v || end == NULL || *end != '\0') {
+    printf("-- FAIL libretro-objective-ids: '%s' is not an unsigned decimal: %s\n", key, v);
+    return 0;
+  }
+  *out = n;
+  return 1;
+}
+
+static int obj_int(const probe_ids *p, const char *key, long *out)
+{
+  const char *v = ids_get(p, key);
+  char *end = NULL;
+  long n;
+
+  if (v == NULL) {
+    printf("-- FAIL libretro-objective-ids: no '%s' row\n", key);
+    return 0;
+  }
+  n = strtol(v, &end, 10);
+  if (end == v || end == NULL || *end != '\0') {
+    printf("-- FAIL libretro-objective-ids: '%s' is not a signed decimal: %s\n", key, v);
+    return 0;
+  }
+  *out = n;
+  return 1;
+}
+
+/* A strict `0x`-prefixed unsigned 32-bit hex value, as the XRGB rows use. */
+static int obj_hex32(const char *key, const char *v, uint32_t *out)
+{
+  char *end = NULL;
+  unsigned long n;
+
+  if (v[0] != '0' || (v[1] != 'x' && v[1] != 'X')) {
+    printf("-- FAIL libretro-objective-ids: '%s' is not 0x-prefixed hex: %s\n", key, v);
+    return 0;
+  }
+  n = strtoul(v, &end, 16);
+  if (end == v || end == NULL || *end != '\0' || n > UINT32_MAX) {
+    printf("-- FAIL libretro-objective-ids: '%s' is not 0x-prefixed hex: %s\n", key, v);
+    return 0;
+  }
+  *out = (uint32_t)n;
+  return 1;
+}
+
+/* An `x,y,0xWORD` tuple row. */
+static int obj_tuple(const probe_ids *p, const char *key, unsigned *x, unsigned *y, uint32_t *word)
+{
+  const char *v = ids_get(p, key);
+  const char *q;
+  char *end = NULL;
+  unsigned long px;
+  unsigned long py;
+
+  if (v == NULL) {
+    printf("-- FAIL libretro-objective-ids: no '%s' row\n", key);
+    return 0;
+  }
+  px = strtoul(v, &end, 10);
+  if (end == v || end == NULL || *end != ',' || px > UINT_MAX) {
+    printf("-- FAIL libretro-objective-ids: '%s' is not an x,y,0xWORD tuple: %s\n", key, v);
+    return 0;
+  }
+  q = end + 1;
+  py = strtoul(q, &end, 10);
+  if (end == q || end == NULL || *end != ',' || py > UINT_MAX) {
+    printf("-- FAIL libretro-objective-ids: '%s' is not an x,y,0xWORD tuple: %s\n", key, v);
+    return 0;
+  }
+  q = end + 1;
+  if (!obj_hex32(key, q, word)) {
+    return 0;
+  }
+  *x = (unsigned)px;
+  *y = (unsigned)py;
+  return 1;
+}
+
+/* The predicate each slot row belongs to. Key names are embedded; values are not. */
+static int obj_group_of(const char *key)
+{
+  if (strcmp(key, "slot1-catcher-top") == 0 || strcmp(key, "slot1-beacon-top") == 0) {
+    return OBJ_G_INITIAL;
+  }
+  if (strcmp(key, "slot2-catcher-top") == 0 || strcmp(key, "slot2-catcher-bottom") == 0 ||
+      strcmp(key, "slot7-catcher-bottom") == 0) {
+    return OBJ_G_CATCHER;
+  }
+  if (strcmp(key, "slot2-beacon-top") == 0 || strcmp(key, "slot3-beacon-top") == 0 ||
+      strcmp(key, "slot3-beacon-bottom") == 0 || strcmp(key, "slot4-beacon-bottom") == 0 ||
+      strcmp(key, "slot7-beacon-top") == 0) {
+    return OBJ_G_BEACON;
+  }
+  if (strcmp(key, "slot3-score") == 0 || strcmp(key, "slot4-score") == 0 || strcmp(key, "slot7-score") == 0) {
+    return OBJ_G_SCORE;
+  }
+  if (strcmp(key, "slot7-title") == 0) {
+    return OBJ_G_TITLE;
+  }
+  return OBJ_G_NONE;
+}
+
+static int obj_slot_of(const char *key, unsigned *slot)
+{
+  char *end = NULL;
+  unsigned long n;
+
+  if (strncmp(key, "slot", 4u) != 0) {
+    return 0;
+  }
+  n = strtoul(key + 4, &end, 10);
+  if (end == key + 4 || end == NULL || *end != '-' || n >= (unsigned long)OBJ_RUNS) {
+    return 0;
+  }
+  *slot = (unsigned)n;
+  return 1;
+}
+
+/* The frozen coordinate set, in the order the ids file states it. A missing row is a finding. */
+static const char *const obj_required_keys[] = {
+    "slot1-catcher-top",    "slot1-beacon-top",    "slot2-catcher-top",   "slot2-catcher-bottom",
+    "slot2-beacon-top",     "slot3-beacon-top",    "slot3-beacon-bottom", "slot3-score",
+    "slot4-score",          "slot4-beacon-bottom", "slot7-score",         "slot7-beacon-top",
+    "slot7-catcher-bottom", "slot7-title"};
+
+static int obj_load_coords(const probe_ids *p)
+{
+  size_t i;
+
+  obj_coord_n = 0u;
+  for (i = 0u; i < sizeof obj_required_keys / sizeof obj_required_keys[0]; i++) {
+    const char *key = obj_required_keys[i];
+    unsigned x = 0u;
+    unsigned y = 0u;
+    unsigned slot = 0u;
+    uint32_t w = 0u;
+    if (obj_coord_n >= OBJ_COORD_MAX) {
+      printf("-- FAIL libretro-objective-ids: more slot rows than the coordinate cap\n");
+      return 0;
+    }
+    if (!obj_tuple(p, key, &x, &y, &w) || !obj_slot_of(key, &slot)) {
+      return 0;
+    }
+    obj_coords[obj_coord_n].slot = slot;
+    obj_coords[obj_coord_n].x = x;
+    obj_coords[obj_coord_n].y = y;
+    obj_coords[obj_coord_n].expected = w;
+    obj_coords[obj_coord_n].got = 0u;
+    obj_coords[obj_coord_n].group = obj_group_of(key);
+    (void)snprintf(obj_coords[obj_coord_n].key, sizeof obj_coords[obj_coord_n].key, "%s", key);
+    obj_coord_n++;
+  }
+  return 1;
+}
+
+/* 1 only when every row of the group matched AND the group is non-empty, so a missing group fails. */
+static int obj_group_pass(int group)
+{
+  unsigned i;
+  int seen = 0;
+
+  for (i = 0u; i < obj_coord_n; i++) {
+    if (obj_coords[i].group == group) {
+      seen = 1;
+      if (obj_coords[i].got != obj_coords[i].expected) {
+        return 0;
+      }
+    }
+  }
+  return seen;
+}
+
+/* Bounds-checked read of one interleaved stereo frame by its global sample index. */
+static int obj_pcm_at(size_t idx, int16_t *left, int16_t *right)
+{
+  if (idx >= obj.pcm_frames) {
+    return 0;
+  }
+  *left = obj.pcm[idx * 2u];
+  *right = obj.pcm[idx * 2u + 1u];
+  return 1;
+}
+
+/* --mode objective: drive the frozen eight-call schedule through the ordinary non-null module
+ * route, capture the ids-named pixels and PCM, and report every predicate in the frozen order. */
+static int mode_objective(const probe_api *api, const probe_ids *ids, const char *role)
+{
+  unsigned long frames_v = 0u;
+  unsigned long runs_v = 0u;
+  unsigned long polls_v = 0u;
+  unsigned long vcb_v = 0u;
+  unsigned long ab_v = 0u;
+  unsigned long af_v = 0u;
+  unsigned long abf_v = 0u;
+  unsigned long width_v = 0u;
+  unsigned long height_v = 0u;
+  unsigned long pitch_v = 0u;
+  unsigned long mvid_v = 0u;
+  unsigned long dwmin_v = 0u;
+  unsigned long key3_run = 0u;
+  unsigned long key9_run = 0u;
+  unsigned long call5_first = 0u;
+  unsigned long call5_last = 0u;
+  long prescore_index = 0;
+  long prescore_value = 0;
+  long tone_high_index = 0;
+  long tone_high_min = 0;
+  long tone_high_max = 0;
+  long tone_low_index = 0;
+  long tone_low_min = 0;
+  long tone_low_max = 0;
+  int withhold_key9;
+  unsigned k;
+  int liveness;
+  int delivery;
+  int initial;
+  int catcher_move;
+  int beacon_move;
+  int score;
+  int pcm_prescore = 0;
+  int pcm_tone = 0;
+  int pcm_stereo = 0;
+  int title;
+  const char *first;
+  const char *result;
+  int16_t l0 = 0;
+  int16_t r0 = 0;
+
+  if (!obj_uint(ids, "frames", &frames_v) || !obj_uint(ids, "runs", &runs_v) ||
+      !obj_uint(ids, "polls", &polls_v) || !obj_uint(ids, "video-callbacks", &vcb_v) ||
+      !obj_uint(ids, "audio-batches", &ab_v) || !obj_uint(ids, "audio-frames", &af_v) ||
+      !obj_uint(ids, "audio-batch-frames", &abf_v) || !obj_uint(ids, "width", &width_v) ||
+      !obj_uint(ids, "height", &height_v) || !obj_uint(ids, "pitch-min", &pitch_v) ||
+      !obj_uint(ids, "memory-view-ids", &mvid_v) || !obj_uint(ids, "distinct-words-min", &dwmin_v) ||
+      !obj_uint(ids, "key3-run", &key3_run) || !obj_uint(ids, "key9-run", &key9_run) ||
+      !obj_int(ids, "pcm-prescore-index", &prescore_index) ||
+      !obj_int(ids, "pcm-prescore-value", &prescore_value) ||
+      !obj_int(ids, "pcm-tone-high-index", &tone_high_index) ||
+      !obj_int(ids, "pcm-tone-high-min", &tone_high_min) ||
+      !obj_int(ids, "pcm-tone-high-max", &tone_high_max) ||
+      !obj_int(ids, "pcm-tone-low-index", &tone_low_index) ||
+      !obj_int(ids, "pcm-tone-low-min", &tone_low_min) ||
+      !obj_int(ids, "pcm-tone-low-max", &tone_low_max) ||
+      !obj_uint(ids, "pcm-call5-first", &call5_first) ||
+      !obj_uint(ids, "pcm-call5-last", &call5_last) || !obj_load_coords(ids)) {
+    return 1;
+  }
+  if (frames_v != runs_v) {
+    printf("-- FAIL libretro-objective-ids: frames=%lu runs=%lu disagree\n", frames_v, runs_v);
+    return 1;
+  }
+
+  memset(&obj, 0, sizeof obj);
+  obj_current_call = 0u;
+  obj_capture = 1;
+  demo_capture = 0;
+  drive_active = 0;
+  obj_width = (unsigned)width_v;
+  obj_height = (unsigned)height_v;
+  obj_pitch_min = (size_t)pitch_v;
+  obj_batch_frames_max = (unsigned)abf_v;
+
+  /* The module exposes no memory view: every recognised id (0-3) must answer NULL/0. */
+  {
+    unsigned long id;
+    for (id = 0u; id < mvid_v; id++) {
+      void *d = api->get_memory_data((unsigned)id);
+      size_t s = api->get_memory_size((unsigned)id);
+      if (d != NULL || s != 0u) {
+        obj.memory_view++;
+      }
+    }
+  }
+
+  /* The frozen schedule: KEY_3 (joypad A) at run 2, KEY_9 (joypad L3) at run 4, every other run
+   * neutral. suppressed-action withholds KEY_9; the other roles run the positive schedule. */
+  withhold_key9 = strcmp(role, "suppressed-action") == 0 ? 1 : 0;
+  for (k = 0u; k < OBJ_RUNS; k++) {
+    int offer_a = (unsigned long)k == key3_run;
+    int offer_l3 = (withhold_key9 == 0 && (unsigned long)k == key9_run);
+    obj.run_calls++;
+    obj_current_call = k;
+    if (offer_a || offer_l3) {
+      drive_active = 1;
+      drive_joypad = 1;
+      drive_port = 0u;
+      drive_id = offer_a ? (unsigned)IVS_RETRO_DEVICE_ID_JOYPAD_A : (unsigned)IVS_RETRO_DEVICE_ID_JOYPAD_L3;
+    } else {
+      drive_active = 0;
+    }
+    api->run();
+  }
+  obj_capture = 0;
+  drive_active = 0;
+
+  /* Blank only the observer's recorded payload, after all real validation and counting. */
+  if (strcmp(role, "video-blank") == 0) {
+    unsigned i;
+    for (i = 0u; i < obj_coord_n; i++) {
+      obj_coords[i].got = 0u;
+    }
+  } else if (strcmp(role, "audio-blank") == 0) {
+    memset(obj.pcm, 0, sizeof obj.pcm);
+  }
+
+  liveness = (obj.run_calls == (unsigned)runs_v && counts.polls == (unsigned)polls_v &&
+              obj.video_callbacks == (unsigned)vcb_v && obj.audio_batches == (unsigned)ab_v &&
+              obj.audio_frames == (unsigned)af_v && obj.outside_callbacks == 0u && obj.null_frames == 0u &&
+              obj.memory_view == 0u && counts.distinct >= (unsigned)dwmin_v)
+                 ? 1
+                 : 0;
+  for (k = 0u; k < OBJ_RUNS; k++) {
+    if (obj.per_call[k] != 1u) {
+      liveness = 0;
+    }
+  }
+  delivery = (obj.bad_geometry == 0u && obj.bad_audio == 0u) ? 1 : 0;
+  initial = obj_group_pass(OBJ_G_INITIAL);
+  catcher_move = obj_group_pass(OBJ_G_CATCHER);
+  beacon_move = obj_group_pass(OBJ_G_BEACON);
+  score = obj_group_pass(OBJ_G_SCORE);
+  title = obj_group_pass(OBJ_G_TITLE);
+
+  if (prescore_index >= 0 && obj_pcm_at((size_t)prescore_index, &l0, &r0)) {
+    pcm_prescore = ((long)l0 == prescore_value) ? 1 : 0;
+  }
+  if (tone_high_index >= 0 && tone_low_index >= 0 && obj_pcm_at((size_t)tone_high_index, &l0, &r0)) {
+    int hi_ok = ((long)l0 >= tone_high_min && (long)l0 <= tone_high_max) ? 1 : 0;
+    int hi_stereo = (l0 == r0) ? 1 : 0;
+    if (obj_pcm_at((size_t)tone_low_index, &l0, &r0)) {
+      int lo_ok = ((long)l0 >= tone_low_min && (long)l0 <= tone_low_max) ? 1 : 0;
+      int lo_stereo = (l0 == r0) ? 1 : 0;
+      pcm_tone = (hi_ok && lo_ok && obj.batch_first[5] == call5_first && obj.batch_last[5] == call5_last) ? 1 : 0;
+      pcm_stereo = (hi_stereo && lo_stereo) ? 1 : 0;
+    }
+  }
+
+  if (liveness == 0) {
+    first = "liveness";
+  } else if (delivery == 0) {
+    first = "delivery";
+  } else if (initial == 0) {
+    first = "initial";
+  } else if (catcher_move == 0) {
+    first = "catcher-move";
+  } else if (beacon_move == 0) {
+    first = "beacon-move";
+  } else if (score == 0) {
+    first = "score";
+  } else if (pcm_prescore == 0) {
+    first = "pcm-prescore";
+  } else if (pcm_tone == 0) {
+    first = "pcm-tone";
+  } else if (pcm_stereo == 0) {
+    first = "pcm-stereo";
+  } else {
+    first = "none";
+  }
+  result = strcmp(first, "none") == 0 ? "pass" : "reject";
+
+  printf("-- libretro-objective mode=%s result=%s first=%s liveness=%d delivery=%d initial=%d "
+         "catcher_move=%d beacon_move=%d score=%d pcm_prescore=%d pcm_tone=%d pcm_stereo=%d title=%d "
+         "runs=%u polls=%u video_callbacks=%u audio_batches=%u audio_frames=%u memory_view=%u distinct=%u\n",
+         role, result, first, liveness, delivery, initial, catcher_move, beacon_move, score, pcm_prescore,
+         pcm_tone, pcm_stereo, title, obj.run_calls, counts.polls, obj.video_callbacks, obj.audio_batches,
+         obj.audio_frames, obj.memory_view, counts.distinct);
+
+  {
+    unsigned i;
+    int16_t dl = 0;
+    int16_t dr = 0;
+    long pv;
+    printf("-- libretro-objective-detail");
+    for (i = 0u; i < obj_coord_n; i++) {
+      printf(" %s=%08" PRIX32, obj_coords[i].key, obj_coords[i].got);
+    }
+    pv = (prescore_index >= 0 && obj_pcm_at((size_t)prescore_index, &dl, &dr)) ? (long)dl : 0;
+    printf(" pcm-prescore=%ld", pv);
+    pv = (tone_high_index >= 0 && obj_pcm_at((size_t)tone_high_index, &dl, &dr)) ? (long)dl : 0;
+    printf(" pcm-tone-high=%ld", pv);
+    pv = (tone_low_index >= 0 && obj_pcm_at((size_t)tone_low_index, &dl, &dr)) ? (long)dl : 0;
+    printf(" pcm-tone-low=%ld", pv);
+    printf(" pcm-call5-first=%lu pcm-call5-last=%lu\n", obj.batch_first[5], obj.batch_last[5]);
+  }
+  return 0;
+}
+
 /* ---- main ---------------------------------------------------------------------------- */
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|state|demo-output|demo-ordinary|demo-null|demo-reload]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|state|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
-         "       [--state-ids <path>] [--ivsn-literals <path>]\n");
+         "       [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
+         "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n");
 }
 
 int main(int argc, char **argv)
@@ -1465,6 +1967,8 @@ int main(int argc, char **argv)
   const char *input_table = NULL;
   const char *state_ids = NULL;
   const char *ivsn_literals = NULL;
+  const char *objective_ids = NULL;
+  const char *objective_role = NULL;
   const char *demo_standin_kind = NULL;
   void *handle;
   probe_api api;
@@ -1532,6 +2036,20 @@ int main(int argc, char **argv)
       }
       i++;
       ivsn_literals = argv[i];
+    } else if (strcmp(argv[i], "--objective-ids") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      objective_ids = argv[i];
+    } else if (strcmp(argv[i], "--objective-role") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      objective_role = argv[i];
     } else if (strcmp(argv[i], "--standin") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -1546,8 +2064,8 @@ int main(int argc, char **argv)
   }
   /* A mode that is not one of the known modes is a usage error, never a silent `frame`. */
   if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
-      strcmp(mode, "state") != 0 && strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 &&
-      strcmp(mode, "demo-null") != 0 && strcmp(mode, "demo-reload") != 0) {
+      strcmp(mode, "state") != 0 && strcmp(mode, "objective") != 0 && strcmp(mode, "demo-output") != 0 &&
+      strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 && strcmp(mode, "demo-reload") != 0) {
     usage();
     return 1;
   }
@@ -1575,6 +2093,20 @@ int main(int argc, char **argv)
     printf("-- FAIL libretro-probe-usage: --mode state needs --state-ids, --ivsn-literals and --input-table\n");
     usage();
     return 1;
+  }
+  if (strcmp(mode, "objective") == 0) {
+    if (objective_ids == NULL || objective_role == NULL) {
+      printf("-- FAIL libretro-probe-usage: --mode objective needs --objective-ids and --objective-role\n");
+      usage();
+      return 1;
+    }
+    if (strcmp(objective_role, "positive") != 0 && strcmp(objective_role, "suppressed-action") != 0 &&
+        strcmp(objective_role, "beacon-stall") != 0 && strcmp(objective_role, "video-blank") != 0 &&
+        strcmp(objective_role, "audio-blank") != 0) {
+      printf("-- FAIL libretro-probe-usage: unknown --objective-role %s\n", objective_role);
+      usage();
+      return 1;
+    }
   }
 
   memset(&counts, 0, sizeof counts);
@@ -1915,6 +2447,15 @@ int main(int argc, char **argv)
         return 1;
       }
       rc = mode_input(&api, &lit, &table);
+    } else if (strcmp(mode, "objective") == 0) {
+      probe_ids ids;
+      if (!ids_load(objective_ids, &ids)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_objective(&api, &ids, objective_role);
     } else {
       probe_ids lit;
       probe_ids st;
