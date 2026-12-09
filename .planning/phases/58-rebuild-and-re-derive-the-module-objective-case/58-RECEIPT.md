@@ -312,3 +312,32 @@ matching the ledger's own malformed-row grammar `^[A-Z][A-Z0-9]*-[0-9][0-9]*$`; 
 controls each reject exactly their named first predicate with liveness, delivery and the
 unaffected lane live; the two corrupted-expectation stand-ins fail at exactly `initial`
 and `pcm-tone` while the rest pass; and the wrapper self-control passes under `set -u`.
+
+## Post-review hardening (appended 2026-12-09)
+
+The code review's CR-01 (`58-REVIEW.md`) found that `obj_load_coords` validated a frame's
+width/height/pitch but not the coordinate pair itself, so a malformed ids row could read past
+the 159x96 buffer. The fix (`7fdcd976`) makes `obj_load_coords` refuse any `x >= width` or
+`y >= height` at load time, before indexing, with a named
+`-- FAIL libretro-objective-ids: '<key>' coordinate X,Y is outside WxH` line.
+
+This changed the probe source **after** the evidence run. The pre-run binding above is left
+exactly as recorded, because it was true when the evidence ran (lesson 21: corrections are
+appended notes, never edits to the frozen record). The full evidence was then re-run with the
+fixed probe and reproduced every judged line byte-for-byte:
+
+```
+positive result=pass first=none case=runner-process.libretro.objective
+suppressed-action result=reject first=score case=runner-process.libretro.objective
+beacon-stall result=reject first=beacon-move case=runner-process.libretro.objective
+video-blank result=reject first=initial case=runner-process.libretro.objective
+audio-blank result=reject first=pcm-tone case=runner-process.libretro.objective
+corrupted video-lane result=reject first=initial case=runner-process.libretro.objective
+corrupted pcm-lane result=reject first=pcm-tone case=runner-process.libretro.objective
+```
+
+Current probe digests (post-fix): `tests/ivs_libretro_probe.c` =
+`57d3a2a39fcdd6d2e07c5608b7ea04b48e2475e0e028bc2acf54f4cfdc5d17ca`;
+`build/dev/tests/ivs_libretro_probe` =
+`67f514ef31aa9a205b2b9f2f8cb88dbd9a2afbdcda00fdb06884a89822c16c2f`. The ids
+(`a55f94a8…86a242`), wrapper, module and images are unchanged by the fix.
