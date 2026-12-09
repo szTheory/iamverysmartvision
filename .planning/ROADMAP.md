@@ -40,7 +40,11 @@
   3. A printed receipt shows one bounded ordinary-content positive accepting every XRGB/PCM predicate, and four fresh-session controls (suppressed action, beacon stall, video blank, audio blank) each rejecting exactly its named predicate with liveness and the unaffected lane live.
   4. A corrupted-expectation stand-in (a scratch copy of the witness with one value changed) fails at exactly the named predicate while the remaining predicates pass, proving the comparator reads expectations rather than echoing observations.
   5. The wrapper exits zero on a synthetic all-pass report and non-zero on a forced rejection under `set -u`, fixing the Phase 57 exit-code defect.
-**Plans:** TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 58-01-PLAN.md — Commit the opening records act, re-derive the witness ids from source, add `--mode objective`, and commit the standalone wrapper
+- [ ] 58-02-PLAN.md — Run the bounded positive, four fresh-session controls and two corrupted-expectation stand-ins, then finalize the digest-bound receipt
+- [ ] 58-03-PLAN.md — Prove the wrapper exit code under `set -u` and confirm the existing suite and local gate stay green
 
 ### Phase 59: Measure, Decide and Record Placement
 
