@@ -324,7 +324,7 @@ precheck() {
     fail precheck "derivation commit $IVS_OBJECTIVE_DERIVATION_COMMIT is not an ancestor of HEAD"
     return 1
   fi
-  _have=$(shasum -a 256 "$ids" | awk '{print $1}')
+  _have=$(cmake -E sha256sum "$ids" | awk '{print $1}')
   if [ "$_have" != "$IVS_OBJECTIVE_IDS_SHA256" ]; then
     fail precheck "ids digest $_have != $IVS_OBJECTIVE_IDS_SHA256"
     return 1
