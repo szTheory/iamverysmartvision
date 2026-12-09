@@ -348,3 +348,18 @@ stay at `gates=175 lines=517` and `tests-expected=5202`. Absence confirmed for t
 `# -- libretro-objective` token exists in `tests/runner-process-tap.sh`, and
 `data/expected/libretro-objective.provenance.ids` does not exist. The case stays local/scheduled with
 its COV-05 exclusion row in `data/expected/important-gates-excluded.ids`.
+
+## Promotion controls
+
+The decision is `declared-not-run`, so no case is registered and none of the four promotion
+controls can apply. Each is recorded honestly rather than claimed:
+
+- `tests-missing`: not-applicable: no case is registered.
+- `tests-unlisted`: not-applicable: no case is registered.
+- `judge-wrong-reason`: not-applicable: no case is registered.
+- `libretro-cases`: not-applicable: no case is registered.
+
+The non-promotion is cited by the `COV-05` exclusion row in
+`data/expected/important-gates-excluded.ids`, and the unchanged gate figures confirm nothing moved:
+`gates=175 lines=517` and `tests-expected=5202` under both `sh` and `dash`. No new control
+directory, gate step or CI lane was added.
