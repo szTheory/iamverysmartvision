@@ -1,5 +1,15 @@
 # Milestones
 
+## v0.18.0 Durable Objective Coverage (Shipped: 2026-12-09)
+
+**Phases completed:** 2 phases, 5 plans, 6 tasks
+
+**Key accomplishments:**
+- Fourteen alternating matched-A/B pairs across dev and release with command-derived medians, a file-derived hosted window, and a value-mutation run that found the prescribed mutation is already caught by the current suite.
+- Applied the pre-committed placement rule to the Phase 59 matched A/B and recorded declared-not-run: the value and cost gates failed, so the Phase 58 module objective case stays local/scheduled with nothing registered.
+
+---
+
 ## v0.17.0 Libretro Gameplay Integration (Closed: 2026-12-08)
 
 **Phases completed:** 1 in-scope phase, 2 plans, 5 tasks. Phase 56 is a

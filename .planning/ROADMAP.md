@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- ⏸ **v0.18.0 Durable Objective Coverage** — In progress; Phase 58 rebuilds and re-derives the module objective case (COV-01..04, P2-01..02) and Phase 59 measures and decides placement (COV-05). [Context](milestones/v0.18.0-CONTEXT.md) · [Upstream scope](milestones/v0.18.0-UPSTREAM-SCOPE.md) · [Guardrails](ops/GUARDRAILS-v0.18.md) · [Requirements](REQUIREMENTS.md)
+- ✅ **v0.18.0 Durable Objective Coverage** — Closed 2026-12-09; the Phase 57 witness became a committed, source-derived case, and the frozen placement rule recorded `declared-not-run` (the case stays local). No package, release or claim change. [Archive](milestones/v0.18.0-ROADMAP.md) · [Requirements](milestones/v0.18.0-REQUIREMENTS.md) · [Audit](milestones/v0.18.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v0.18.0-phases/)
 - ✅ **v0.17.0 Libretro Gameplay Integration** — Closed 2026-12-08; Phase 57's corrected public-witness gate passed and PLAY-04 is fulfilled. Phase 56 is a preserved bounded no-go. Software release remains withheld by P2 and the other release gates. [Archive](milestones/v0.17.0-ROADMAP.md) · [Requirements](milestones/v0.17.0-REQUIREMENTS.md) · [Audit](milestones/v0.17.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.17.0-MILESTONE-CLOSE.md) · [Accepted debt](milestones/v0.17.0-ACCEPTED-DEBT.md) · [Phase records](milestones/v0.17.0-phases/)
 - ✅ **v0.16.0 No-Content Libretro Demo** — Closed 2026-12-07; Phase 55 verified all three requirements. Software release remains withheld by P2 and other release gates. [Archive](milestones/v0.16.0-ROADMAP.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Audit](milestones/v0.16.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md) · [Close](milestones/v0.16.0-MILESTONE-CLOSE.md) · [Phase records](milestones/v0.16.0-phases/)
 - ✅ **v0.15.0 Project-Owned Diagnostic Coverage** — Closed 2026-12-06 with a bounded documentation-only no-go. [Archive](milestones/v0.15.0-ROADMAP.md) · [Requirements](milestones/v0.15.0-REQUIREMENTS.md) · [Audit](milestones/v0.15.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.15.0-ACCEPTED-DEBT.md) · [Phase records](milestones/v0.15.0-phases/)
@@ -23,50 +23,13 @@
 
 ## Phases
 
-<details open>
-<summary>🚧 v0.18.0 Durable Objective Coverage — in progress</summary>
+<details>
+<summary>✅ v0.18.0 Durable Objective Coverage — closed 2026-12-09</summary>
 
-- [x] Phase 58: Rebuild and Re-derive the Module Objective Case — commit the records act, then a committed source-derived case (one positive + four controls + a corrupted-expectation stand-in, with the `set -u` wrapper defect fixed) (completed 2026-12-09)
-- [x] Phase 59: Measure, Decide and Record Placement — matched alternated cost, the pre-committed rule, and a new decision row that supersedes D57-06 (completed 2026-12-09)
+- [x] Phase 58: Rebuild and Re-derive the Module Objective Case — completed 2026-12-09 (3/3 plans; verification 12/12; the case stays local)
+- [x] Phase 59: Measure, Decide and Record Placement — completed 2026-12-09 (2/2 plans; verification 8/8; `D59-01` declared-not-run)
 
-### Phase 58: Rebuild and Re-derive the Module Objective Case
-
-**Goal:** Convert the passed but disposable v0.17 Phase 57 module-driven Beacon Catch witness into a committed, source-derived, reproducible case: commit the opening records act (the P2 census, the `57-ORACLE.md` citation note, and the `57-VALIDATION.md` reconcile), reconstruct the driver and wrapper as committed reviewed test source, re-derive every expected value from project-authored source before the first run, run one positive and four fresh-session controls, add the corrupted-expectation stand-in, and fix the `set -u`/subshell wrapper defect.
-**Depends on:** Nothing
-**Requirements:** COV-01, COV-02, COV-03, COV-04, P2-01, P2-02
-**Success Criteria** (what must be TRUE):
-  1. Committed opening-records artifacts exist: a P2 census with tokens, short SHAs and path reachability only (no matched text, no absolute path) that distinguishes main-only from all-refs and names the four findings and their one archived file; an owner packet stating each finding's lawful disposition and exact consequence without performing a history action; and the appended `57-ORACLE.md` citation note and the `57-VALIDATION.md` reconcile.
-  2. A committed `--mode objective` case in the existing committed libretro probe, plus a committed witness ids file, re-derives every expected value from project-authored source (fixture/listing, unchanged IVSS, profile, palette, converter) with file:line citations, and the witness is frozen with a digest before the first run.
-  3. A printed receipt shows one bounded ordinary-content positive accepting every XRGB/PCM predicate, and four fresh-session controls (suppressed action, beacon stall, video blank, audio blank) each rejecting exactly its named predicate with liveness and the unaffected lane live.
-  4. A corrupted-expectation stand-in (a scratch copy of the witness with one value changed) fails at exactly the named predicate while the remaining predicates pass, proving the comparator reads expectations rather than echoing observations.
-  5. The wrapper exits zero on a synthetic all-pass report and non-zero on a forced rejection under `set -u`, fixing the Phase 57 exit-code defect.
-**Plans:** 3/3 plans complete
-Plans:
-**Wave 1**
-- [x] 58-01-PLAN.md — Commit the opening records act, re-derive the witness ids from source, add `--mode objective`, and commit the standalone wrapper
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 58-02-PLAN.md — Run the bounded positive, four fresh-session controls and two corrupted-expectation stand-ins, then finalize the digest-bound receipt
-
-**Wave 3** *(blocked on Wave 2 completion)*
-- [x] 58-03-PLAN.md — Prove the wrapper exit code under `set -u` and confirm the existing suite and local gate stay green
-
-### Phase 59: Measure, Decide and Record Placement
-
-**Goal:** Measure the case and the full `runner-process` suite in matched alternated conditions (both dev and release presets, warm trees, at least seven alternating pairs, including controls), apply the pre-committed placement rule in v0.18.0-CONTEXT.md, and commit a new decision row that supersedes D57-06's local-only choice — naming the recurring home or recording `declared-not-run` with its reason. A local-only outcome is a named, valid exit.
-**Depends on:** Phase 58
-**Requirements:** COV-05
-**Success Criteria** (what must be TRUE):
-  1. A committed measurement table records the matched A/B cost (base vs base+case, both presets, warm trees, same shell and nonce, at least seven alternating pairs) for the new case and the full `runner-process` suite, reporting the focused-runner delta, `gate_s` and `cpu_s`.
-  2. A committed decision row supersedes D57-06 and names the recurring home with the measured cost, the retained predicate and controls, and the reversal evidence — or records `declared-not-run` with its reason; either outcome is a named, valid exit.
-  3. The pre-committed rule's three conditions are each recorded met or not — value (a named mutation the current suite passes and the case fails, with both lines committed), cost (within the stated thresholds), durability (committed, able to fail, source-derived, nothing dropped) — and the case is registered as a regression guard named to its XRGB/PCM callback-content boundary, or the non-promotion is recorded.
-**Plans:** 2/2 plans complete
-Plans:
-**Wave 1**
-- [x] 59-01-PLAN.md — Measure the matched dev/release A/B and prove the named value mutation
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 59-02-PLAN.md — Apply the frozen rule, record D59-01, and register the case or record declared-not-run
+Closed 2026-12-09: the Phase 57 witness became a committed, source-derived case (one positive, four controls, two corrupted stand-ins, fixed wrapper), and the frozen placement rule recorded `declared-not-run` — the value and cost gates failed, so the case stays local. No package, release or claim change. [Archive](milestones/v0.18.0-ROADMAP.md) · [Requirements](milestones/v0.18.0-REQUIREMENTS.md) · [Audit](milestones/v0.18.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v0.18.0-phases/)
 
 </details>
 

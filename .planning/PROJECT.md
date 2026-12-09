@@ -19,15 +19,21 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.17.0 Libretro Gameplay Integration closed on 2026-12-08. Phase 56 was
-de-scoped after its bounded public-callback positive missed the frozen slot-1
-catcher-top witness; Phase 57 derived the corrected source-bound oracle,
-re-ran one bounded positive and four same-judge controls, and fulfilled
-PLAY-04. The milestone changed no production source or package member. The
-tree is planning-only; the original phase branch remains local because its
-history carries private-path findings, so publication uses a sanitized
-snapshot. Software release remains blocked by P2; D10/D11 authority, rights and
-package-readiness gates remain unresolved.
+v0.18.0 Durable Objective Coverage closed on 2026-12-09. Phase 58 converted the
+passed Phase 57 module-driven Beacon Catch witness into a committed,
+source-derived case (the opening records act, the P2 census and owner packet,
+the source-cited witness ids, the `--mode objective` probe and the fixed
+wrapper; one positive, four controls and two corrupted stand-ins). Phase 59
+measured the case and the full `runner-process` suite in 7+7 alternating pairs
+across both presets, applied the frozen placement rule and recorded `D59-01`
+superseding D57-06 as **`declared-not-run`** — the value and cost gates failed,
+so the case stays local/scheduled and nothing is registered in the fast gate.
+The milestone changed no production source, package member, version or claim.
+The owner-authorized history rewrite was executed on 2026-12-09: all branches
+and `main` were rewritten to remove the four published `/Users/<name>` findings
+and force-pushed, with the ruleset and classic protection lifted for the push
+and restored. Software release remains blocked by a fresh post-rewrite P2
+check; D10/D11 authority, rights and package-readiness gates remain unresolved.
 
 ## Last Closed Milestone: v0.17.0 Libretro Gameplay Integration (2026-12-08)
 
@@ -559,6 +565,28 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **v0.18.0 close (2026-12-09):** Phase 58 rebuilt the passed Phase 57 witness
+  as a committed, source-derived case — the opening records act (P2 census,
+  owner packet, `57-ORACLE.md` citation note, `57-VALIDATION.md` reconcile,
+  executed-rewrite record), the source-cited `data/expected/libretro-objective.ids`,
+  the `--mode objective` probe with an out-of-range-coordinate refusal, and the
+  committed `tests/libretro-objective.sh` whose parent-initialised exit path
+  fixes the Phase 57 `set -u` defect. One positive, four same-judge controls and
+  two corrupted-expectation stand-ins pass and discriminate; the receipt is
+  digest-bound with an appended post-review correction. Phase 59 measured the
+  case and the full `runner-process` suite in 7+7 alternating pairs across both
+  presets and applied the frozen placement rule. The value gate failed (the
+  prescribed adapter mutation is already caught by the suite) and the cost gate
+  failed on the max-pair Δ (3.24 s > 3.0 s under host jitter); durability passed.
+  `D59-01` supersedes D57-06 as **`declared-not-run`**: the case stays
+  local/scheduled and nothing is registered in the fast gate. No claim, package,
+  release, version, tag or dependency changed. The owner-authorized history
+  rewrite was executed; a fresh post-rewrite P2 check, D10/D11 authority, rights
+  and package readiness still block a release. See the
+  [audit](v0.18.0-MILESTONE-AUDIT.md) and the archived
+  [ROADMAP](milestones/v0.18.0-ROADMAP.md) /
+  [requirements](milestones/v0.18.0-REQUIREMENTS.md) /
+  [phase records](milestones/v0.18.0-phases/).
 - **v0.17.0 close (2026-12-08):** Phase 56 was de-scoped after its bounded
   public-callback positive missed the frozen slot-1 catcher-top XRGB witness.
   Phase 57 explained the miss as an input-timing off-by-one-frame, froze a
