@@ -283,3 +283,51 @@ the current `runner-process` suite passes and the new case fails, with both line
 (five pre-existing `runner-process.libretro.*` cases) and the case's first predicate is
 `liveness`. The value gate is therefore **not met** by this mutation; it is recorded as
 `declared-not-run` evidence for Plan 59-02, not as a passing witness.
+
+## Rule application
+
+The pre-committed placement rule (`v0.18.0-CONTEXT.md`, guardrail 7 of `GUARDRAILS-v0.18.md`) is
+applied threshold by threshold to the recorded Plan 01 measurement. Every figure below is read
+from the derived block above or from `.planning/ci-runs.tsv`; none is typed.
+
+Value: not-met
+  - `mutated-suite-result` is `failed=5`, not the required `failed=0`; `mutated-suite-exit` is `8`,
+    not the required `0`.
+  - `mutated-case-probe` shows `result=reject first=liveness`, not `first=initial` or
+    `first=beacon-move`.
+  - The chosen adapter input-sampling mutation is already caught by five existing
+    `runner-process.libretro.*` cases, so it is not a mutation the current suite fails to see.
+
+Cost: not-met
+  - `median_d_real_dev=1.74` (≤ 2.0) met; `median_d_real_release=0.40` (≤ 2.0) met.
+  - `max_d_real_pooled=3.24` (≤ 3.0) NOT met; the excess is the dev max pair Δ and is suite-runner
+    jitter, not the case's own ~0.3–0.8 s cost, but the frozen threshold is applied as written.
+  - `projected_gate_s=3.37` (≤ 2.0) NOT met; `projected_cpu_s=3.37` (≤ `cpu_s_threshold=5.61) met.
+  - `projected_total_s=202.37` (< 300) met.
+
+Durability: met
+  - The committed case `tests/libretro-objective.sh`, oracle `data/expected/libretro-objective.ids`,
+    receipt `58-RECEIPT.md`, witness ids and inventory rows exist; the case can fail (the Plan 01
+    mutation plus the two corrupted stand-ins); expected values are source-derived and frozen; and
+    no predicate, liveness bound, frame/sample window, tolerance or control was dropped.
+
+ci-efficiency: not-required (projected_total_s < 300)
+
+### Plan-assumption correction
+
+Plan 01 Task 3 assumed the chosen adapter input-sampling mutation would leave the current
+`runner-process` suite green and the new case red at `initial`/`beacon-move`. That assumption was
+wrong: the mutation is suite-covered (five existing `runner-process.libretro.*` cases fail it) and
+the case's first failing predicate is `liveness`. This is itself the value-gate finding, recorded as
+a plan-assumption correction and not as a hidden failure. The mutation was not altered, and no
+predicate, control or bound was weakened, to find one the suite passes.
+
+## Decision
+
+Outcome: declared-not-run
+Deciding gate: Cost (`max_d_real_pooled=3.24` > 3.0 and `projected_gate_s=3.37` > 2.0); the Value
+gate is also not met because the named mutation is suite-covered and the case's first predicate is
+`liveness`, not `initial`/`beacon-move`. Durability is met. Because not all three gates are met, the
+decision is `declared-not-run`: the case stays local/scheduled and nothing is registered — no
+inventory row, no `# -- libretro-objective` token, no suite wiring, no provenance file and no
+registry row. The delegated `D59-01` row below records this outcome and its reversal evidence.
