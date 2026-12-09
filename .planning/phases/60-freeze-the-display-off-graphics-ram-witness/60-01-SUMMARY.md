@@ -125,7 +125,7 @@ Each task was committed atomically:
 - `fixtures/FX-diag-gram-1/diag-gram-1.listing.txt`, `diag-gram-1-twin.listing.txt` - generated listings, committed unedited
 - `fixtures/FX-diag-gram-1/manifest.json` - rights-clean recipe (ivs_asm + ivs_pack, digests, MIT, author-attested)
 - `docs/video/diag-gram-1-derivation.md` - frozen expectations, timing, layer order, D60-08 limbs, observation
-- `data/expected/fixtures.ids`, `listings.ids`, `tests/asm.ids`, `tests/pack.ids` - exact inventory rows
+- `data/expected/fixtures.ids`, `data/expected/listings.ids`, `data/expected/tests/asm.ids`, `data/expected/tests/pack.ids` - exact inventory rows
 - `tools/pack/CMakeLists.txt` - both IVSC image rules and the `ivs_images` dependencies
 
 ## Decisions Made

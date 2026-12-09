@@ -27,7 +27,7 @@
 <details open>
 <summary>🚧 v0.19.0 Visible Playfield — active 2026-12-09</summary>
 
-- [ ] Phase 60: Freeze the Display-Off Graphics-RAM Witness — project-authored diagnostic ROM + scenario + manifest, display-on out-of-window twin control, frozen backing/counter (or a bounded no-reproduction)
+- [x] Phase 60: Freeze the Display-Off Graphics-RAM Witness — project-authored diagnostic ROM + scenario + manifest, display-on out-of-window twin control, frozen backing/counter (or a bounded no-reproduction) (completed 2026-12-09)
 - [ ] Phase 61: Unify the Gate and Implement Blank-Display Ownership — one effective gate, `open-while-blank` policy and profile field, re-derived expectations and controls (conditional on Phase 60 reproducing)
 - [ ] Phase 62: State, Snapshot and Determinism — INV-2, digests/goldens including `mem.gate_open`, sliced-run equality, benchmark, liveness stand-in
 - [ ] Phase 63: Classify the Reported Flicker — bounded per-frame `displayed` table and authored strobes; title verdict deferred under VIS-03
@@ -83,7 +83,7 @@ Closed 2026-12-09: the Phase 57 witness became a committed, source-derived case 
   4. The first disagreeing layer is recorded in order — gate state, blocked-write counter, GRAM word, row latch, then rendered pixel — showing the drop happens at the store path behind the split-open gate.
   5. The owner-local observation is recorded as a lead with `evidence: none`, never as project evidence.
 **Conditional**: If the authored guest passes on the old core, the phase records a bounded no-reproduction (test, controls and layer record only), changes no behavior, and Phases 61-63 do not run.
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
