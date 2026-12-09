@@ -149,7 +149,8 @@ runner-process.scenario.diag-stic2-hdelay-pass
 runner-process.scenario.diag-stic2-vdelay-pass
 runner-process.scenario.diag-stic2-collision-pass
 # Plan 60-02 (GRAM-01, GRAM-02): the display-off GRAM witness positive and its display-on twin, keyed to the
-# 60-01 Exit A determination (positive guest-fail 10 with the first failing assert named; twin pass 0 under both exits).
+# 60-01 Exit A determination (positive guest-fail 10 with the first failing assert named; twin pass 0 under the
+# recorded Exit A).
 runner-process.scenario.diag-gram-1-pass
 runner-process.scenario.diag-gram-1-twin-drop
 runner-process.scenario.bench-lamp-idle

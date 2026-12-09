@@ -22,6 +22,7 @@ assert mem 38D0 == FFFF
 run-to 130000 ticks stop halted
 assert halted == yes
 assert mem 02F0 == 03C5
+assert frame 0 displayed == no
 assert frame 1 displayed == yes
 assert frame 1 pixel 0 0 == 1
 assert frame 1 pixel 1 0 == 0

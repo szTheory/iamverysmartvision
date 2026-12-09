@@ -1,12 +1,11 @@
 # Scenario diag-gram-1-twin-drop (plan 60-02, GRAM-02, D60-03): outcome pass, exit 0.
 # The display-on twin (fixtures/FX-diag-gram-1) performs the same out-of-window card write with the display enabled
-# before it, isolating the display-off condition. Its asserts are keyed to the recorded old-core determination
-# (Exit A): the out-of-window write stays dropped, so $38D0 reads 0000 at 60,736 ticks and $FFFF at 75,000 ticks, the
-# card is absent and frame 1 pixel (0,0) is background 0. It strobes in frame 1 too, so slot 1 (frame 1) is the
-# displayed slot carrying the BACKTAB reference. Under Exit B (bounded no-reproduction on a landing core) the same
-# write lands with the positive and the two drop poles become `mem 38D0 == 0080` and `frame 1 pixel 0 0 == 1`; the
-# outcome stays pass under both exits and the pass is never asserted with the drop polarity under Exit B (D60-03).
-# capture video holds frames in memory only; no raw output is written (D60-06).
+# before it, isolating the display-off condition. The recorded old-core determination is Exit A: the out-of-window
+# write stays dropped, so $38D0 reads 0000 at 60,736 ticks and $FFFF at 75,000 ticks, the card is absent and frame 1
+# pixel (0,0) is background 0. It strobes in frame 0 (making the write display-on) and again in frame 1, so slot 0 is
+# displayed and slot 1 (frame 1) is the displayed slot carrying the BACKTAB reference. The committed asserts are
+# Exit A's expectations; a different exit would have produced a different committed scenario, never dual polarity
+# (D60-03). capture video holds frames in memory only; no raw output is written (D60-06).
 ivss 1
 id diag-gram-1-twin-drop
 profile intv-2609-ntsc-family-p1
@@ -15,11 +14,13 @@ content grom zero-grom
 content cart diag-gram-1-twin.ivsc
 capture video 0 3
 run-to 60736 ticks
-assert mem 38D0 != 0080
+assert mem 38D0 == 0000
 run-to 75000 ticks
 assert mem 38D0 == FFFF
 run-to 140000 ticks stop halted
 assert halted == yes
 assert mem 02F0 == 03C5
+assert frame 0 displayed == yes
 assert frame 1 displayed == yes
 assert frame 1 pixel 0 0 == 0
+assert frame 1 pixel 1 0 == 0
