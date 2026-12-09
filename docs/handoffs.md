@@ -280,3 +280,20 @@ Point the frontend to the operator's own system images. The owner can
 then judge the picture shown in their own frontend. The recorded
 precondition is the named frame above. The owner has yet to perform
 the visual check.
+
+## H18-1: the P2 published-occurrence disposition
+
+`H18-1 handed-off evidence: none`
+
+This row is the owner's choice among the three lawful dispositions for the P2
+published-occurrence record. Its procedure, the three options and each
+consequence live in the owner-packet section of
+`.planning/phases/58-rebuild-and-re-derive-the-module-objective-case/58-P2-CENSUS.md`;
+the executed-rewrite record in that same file states what was already done and
+what a fresh post-rewrite check shows.
+Unlike the rows above, this item is a decision rather than a measurement, so it
+names no command, artefact or digest: its identity is the recorded choice in the
+decision register, and that record carries no name, path or matched text. A later
+milestone opens the packet in `58-P2-CENSUS.md` and cites this row instead of
+re-asking the owner. The row stays `handed-off` with `evidence: none`, is never a
+pass, never evidence and never a criterion of any phase.
