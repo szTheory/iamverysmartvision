@@ -1282,6 +1282,17 @@ static size_t sd_prog_gram_store(uint16_t *w)
   return sc_w_loop(w, n);
 }
 
+/* The committed stand-in: the same nonzero store with the delay cut, so the write lands INSIDE the graphics-memory
+ * window and is served under both gate settings; the guard must then fail on both shipped limbs (the backing is the
+ * served $0080, and no blocked write is counted because the in-window write is not blocked). */
+static size_t sd_prog_gram_store_dead(uint16_t *w)
+{
+  size_t n = 0u;
+  n = sc_w_mvii(w, n, 0u, SD_GRAM_STORE_VALUE); /* $1000 MVII #$0080, R0 */
+  n = sc_w_mvo(w, n, 0u, SD_GRAM_STORE_ADDR);   /* in window: served, the gate is open at the frame start */
+  return sc_w_loop(w, n);
+}
+
 /* What one replay leaves behind: the raw GRAM backing word and the blocked-write counter, read at the same instant. */
 typedef struct sd_gram_obs {
   uint16_t word;   /* im->mem.gram[SD_GRAM_STORE_INDEX]: the pure backing, not the gate-sensitive assert-mem read path */
@@ -1381,6 +1392,36 @@ static int sd_gram_store_case(void)
   return IVS_TEST_PASS;
 }
 
+/* `stic.judge.disc-gram-store-dead`: the same guard on the committed in-window stand-in. The guard must fail, and it must
+ * fail on BOTH shipped limbs at once - the store limb (backing $0080, no longer the zeroed 0x0000) AND the counter limb
+ * (blocked 0, not 1) - because the in-window store is served under both settings. It is red if the guard passes (vacuous)
+ * or if the guest could not make its store (BROKEN, a wrong reason). */
+static int sd_judge_gram_store_dead(void)
+{
+  uint16_t w[SC_PROG_MAX];
+  size_t n = sd_prog_gram_store_dead(w);
+  sd_gram_obs shipped;
+  sd_gram_obs open;
+  uint32_t bad;
+  memset(&shipped, 0, sizeof shipped);
+  memset(&open, 0, sizeof open);
+  bad = sd_guard_gram_store(w, n, &shipped, &open);
+  if (bad == 0u) {
+    ivs_test_diag("judge-vacuous: the guard passed on the stand-in (shipped word %04X blocked %u, open word %04X "
+                  "blocked %u)",
+                  (unsigned)shipped.word, (unsigned)shipped.blocked, (unsigned)open.word, (unsigned)open.blocked);
+    return IVS_TEST_FAIL;
+  }
+  if ((bad & (SD_GRAM_STORE_WORD | SD_GRAM_STORE_COUNT)) != (SD_GRAM_STORE_WORD | SD_GRAM_STORE_COUNT) ||
+      (bad & SD_GRAM_STORE_BROKEN) != 0u) {
+    ivs_test_diag("judge-wrong-reason: limbs 0x%02X (shipped word %04X blocked %u, open word %04X blocked %u)",
+                  (unsigned)bad, (unsigned)shipped.word, (unsigned)shipped.blocked, (unsigned)open.word,
+                  (unsigned)open.blocked);
+    return IVS_TEST_FAIL;
+  }
+  return IVS_TEST_PASS;
+}
+
 /* ---- the family table ---- */
 
 const ivs_test_case ivs_stic_disc_cases[] = {
@@ -1397,6 +1438,7 @@ const ivs_test_case ivs_stic_disc_cases[] = {
     {"stic.disc.sweep-diagonal", sd_sweep_diagonal, NULL},
     {"stic.judge.disc-diagonal-two-fields", sd_judge_diagonal_two_fields, NULL},
     {"stic.disc.gram-store", sd_gram_store_case, NULL},
+    {"stic.judge.disc-gram-store-dead", sd_judge_gram_store_dead, NULL},
 };
 
 const size_t ivs_stic_disc_count = sizeof ivs_stic_disc_cases / sizeof ivs_stic_disc_cases[0];
