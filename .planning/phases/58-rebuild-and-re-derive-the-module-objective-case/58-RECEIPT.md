@@ -241,6 +241,71 @@ that this non-zero branch was exercised.
 Wrapper SHA-256: `6c0ab90e12c1367c5d59a3ce7a14a2203b4d13a67cf8e655f6bd973fc5f51181`
 (`tests/libretro-objective.sh`), unchanged from the plan 02 binding.
 
+## Preservation and local gate
+
+`runner-process` suite (the pre-phase baseline; the suite files are byte-identical to the
+pre-phase HEAD `81f745289d553107207da659d86257996424a6b7`, so the counts are the baseline by
+construction):
+
+```
+IVS_TEST_OUT_DIR=$(mktemp -d) IVS_TEST_NONCE=none ctest --preset dev -R '^runner-process$' --output-on-failure
+```
+
+Result: `100% tests passed out of 1`; the suite's own summary line was
+`# suite=runner-process executed=200 skipped=3 failed=0` (pre-phase baseline: 200/3/0). The
+four Phase 55 ordinary-content cases are unchanged and green:
+`ok 159 runner-process.libretro.null-path-refusal`,
+`ok 160 runner-process.libretro.lamp-tone-no-content`,
+`ok 161 runner-process.libretro.lamp-tone-no-files`,
+`ok 162 runner-process.libretro.lamp-tone-content-reload`; no `not ok` line. The reserved id
+`runner-process.libretro.objective` is absent from `data/expected/tests/runner-process.ids`, no
+`# -- libretro-objective` token exists in the suite, and `tests/CMakeLists.txt` has no new
+recurring case.
+
+Local gate, run on the to-be-committed tree in both dialects, measured wall-clock:
+
+| dialect | command | result | wall-clock | gate's own `gate-time total` |
+|---|---|---|---|---|
+| `sh` | `sh tools/gate.sh` | `gate: PASS` | 128 s | 128 |
+| `dash` | `dash tools/gate.sh` | `gate: PASS` | 130 s | 130 |
+
+Both dialects printed the identical summary line:
+
+```
+gate: PASS steps=38/38 controls=420/420 api-calls=19 api-statuses=15 api-rows=61 pinned-defines=120 cc=AppleClang c-presets=2 fault-runs=238 core-imports=7 purity-selftest=7/7 ctest-runs=2 ci-runs=196 ci-uses=2 ci-workflows=2 ci-summary-selftest=11/11 claims=29 provisional=28 handoffs=12 cp1610-rows=74 patterns=1024 unclaimed=0 ambiguous=0 coincidences=1 agree=71 resolved=3 vectors=413 source=292 policy=121 rows-pending=0 policies-pending=0 bus-figure-pages=35 blind-files=13 second-read=13/13 scanned=889 waived=0 discrepancies=110 pending-resolvers=20 open=101 d10-items=47 exit-negative=6/6 exit-negative-derived=110/20/101 discrepancies-selftest=2/2 faults=238/238 tracked=3783 binaries-listed=0 rights-pinned=5/5 terms=9 doc-files=68 profile-keys=155 goldens=29 reports=33 host-dependent=3 release-only=2 mode=tree hygiene-files=3783 hygiene-selftest=3/3 history-commits=1 gates=175 lines=517 input-rows=31 input-policies=11 input-profile-fields=31 files=3783 listings=9 listing-words=1997 manifests=15 effective-yes=12 effective-no=3 rights=24 rights-cleared=3 literal-rows=80 views=2 dump-lines=160 prefix-files=11 archive=members public-symbols=19 defined=142 hdr-alone=10/10 consumer-lines=164 cxx-link=ok pkg-selftest=22/22 records=155 fields=155 unknown-fields=48 classified=48 inert-gated=5 inert-adjudicated=1 policy-refused=13 measurable=29 deferred=0 deferred-named=19 lookup-rows=48 predicted=29 partition=48/48 inert-keys=6 policy-rows=13/13 inert-reads=0 class-join=48/48 discharge-rows=21 discharge-resolved=11/11 debt-sources=2 debt-rows=7 profile-selftest=68/68 covered=4/4 live=29 measured=29 differed=0 unmeasured=0 canary=not-run class-vocab=5 deferral-vocab=4 applicable-vocab=3 discharge-vocab=3 denotation=3/3 sweep=29 psg-rules=21 psg-vectors=120 psg-policies=12 release-selftest=15/15 runner-files=18 cases=14 sources=18 refs-verified=3/4 sources-candidates=9 admissible=2 source-verdict-rows=9 prints-rule=0 ledger-ids=9/9 verdict-second-read=8/8 verdict-ids=9/9 verdict-columns=9/9 ledger-freeze=9/9 ledger-columns=9/9 rights-joined=9 fifo-refused=0 classes-covered=5/6 ledger-vocab=7/7 corpus-no=6 forms=10 stic-read-rows=8 stic-read-agree=7 stic-read-resolved=1 sources-selftest=57/57 state-rows=88 state-cuts=18 tests-expected=5202 tests-executed=5196 tests-skipped=6 tests-missing=0 docs=69 claim-refs=27 stic-rules=67 stic-rows=64 video-frames=26 video-hash-ties=18 video-frame-pairs=9 tags=10 tiers=8
+```
+
+Count movement (unchanged except `handoffs`):
+
+| token | pre-phase | now | note |
+|---|---|---|---|
+| `steps` | 38/38 | 38/38 | unchanged |
+| `controls` | 420/420 | 420/420 | unchanged |
+| `faults` | 238/238 | 238/238 | unchanged |
+| `goldens` | 29 | 29 | unchanged |
+| `tests-expected` | 5202 | 5202 | unchanged (no inventory row added) |
+| `handoffs` | 11 | 12 | +1 for `H18-1`, added by plan 01 (the ledger held eleven rows at the pre-phase baseline) |
+| `docs` | 69 | 69 | unchanged by this plan |
+| `gates` / `lines` | 175 / 517 | 175 / 517 | registry unchanged |
+
+Requirement flips and exclusions (same commit): `COV-01`, `COV-02`, `COV-03`, `COV-04`,
+`P2-01` and `P2-02` are `Complete` in `.planning/REQUIREMENTS.md`, and each has one row in
+`data/expected/important-gates-excluded.ids` (the case is local-only and Phase 59 owns gate
+placement, so no recurring gate mechanism exists to register). The important-gates step passes at
+`-- important-gates pass gates=175 lines=517`.
+
+The case remains local: no inventory row, no `tests/CMakeLists.txt` recurring case, no
+`# -- libretro-objective` suite token, no CI lane, no package member, no release asset and no
+claim movement.
+
+One deviation (Rule 1 - bug) was required to keep the gate green with the P2 exclusion rows:
+`tools/check/steps/important-gates.sh` derived its `Complete` set with `[A-Z]+-[0-9]+`, which
+silently dropped `P2-NN` ids (a digit before the hyphen), so a Complete `P2-01`/`P2-02` could be
+neither covered nor recorded as excluded and each exclusion row read
+`important-gates-excluded-stale`. The derive regex was widened to `[A-Z][A-Z0-9]*-[0-9]+`,
+matching the ledger's own malformed-row grammar `^[A-Z][A-Z0-9]*-[0-9][0-9]*$`; every existing id
+(all letter-only prefixes) still matches, so no control changed and `gates`/`lines` stay 175/517.
+
 ## Status
 
 `passed`. One bounded positive accepts every XRGB and PCM predicate; four fresh-session

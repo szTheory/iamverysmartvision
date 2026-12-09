@@ -61,3 +61,15 @@ ORACLE-02 close_record_only_candidate_specific_no_go_report_and_reversal
 ORACLE-03 close_record_only_candidate_specific_no_go_report_and_reversal
 DIAG-01 close_record_only_pinned_audit_report_and_phase_verification
 EV-12 milestone_close_record_only
+# Phase 58 (plan 58-03, COV-01..04 and P2-01..02). The module objective case is deliberately LOCAL
+# in Phase 58: it has no inventory row, no tests/CMakeLists.txt recurring case and no
+# `# -- libretro-objective` token, so no `mutant` id resolves and no recurring gate mechanism exists
+# to register; Phase 59 owns the placement decision. COV-01..04's evidence is the committed case and
+# its digest-bound 58-RECEIPT.md (gate machinery, not a registerable fault/control/mutant row);
+# P2-01..02's evidence is the committed 58-P2-CENSUS.md census and owner packet (a close record).
+COV-01 gate_machinery_self_evidence_local_committed_case_and_digest_bound_receipt_phase_59_owns_gate_placement
+COV-02 gate_machinery_self_evidence_local_committed_case_and_digest_bound_receipt_phase_59_owns_gate_placement
+COV-03 gate_machinery_self_evidence_local_committed_case_and_digest_bound_receipt_phase_59_owns_gate_placement
+COV-04 gate_machinery_self_evidence_local_committed_case_and_digest_bound_receipt_phase_59_owns_gate_placement
+P2-01 close_record_only_p2_census_and_owner_packet_in_58_P2_CENSUS
+P2-02 close_record_only_p2_census_and_owner_packet_in_58_P2_CENSUS
