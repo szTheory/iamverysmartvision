@@ -283,6 +283,41 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 | P2 history hygiene, D10/D11, rights and package readiness | Preserve the existing release boundaries; no v0.17.0 evidence changes their status. |
 | VIS-02/VIS-03, ORACLE-04 and controller usability | Re-triage under their existing gates; no scope was selected for the next milestone. |
 
+## Milestone: v0.18.0 — Durable Objective Coverage (closed 2026-12-09)
+
+**Phases:** 2 | **Plans:** 5 | **Tasks:** 6
+**Outcome:** Phase 57's passed but disposable witness became a committed, source-derived case (the opening records act, the P2 census and owner packet, the source-cited ids, the `--mode objective` probe and the fixed wrapper; one positive, four controls, two corrupted stand-ins). Phase 59 measured the case and the full `runner-process` suite in 7+7 alternating pairs across both presets, applied the frozen placement rule and recorded `D59-01` superseding D57-06 as `declared-not-run`. The owner-authorized history rewrite was executed. No production source, package, release, version or claim changed.
+
+### What Worked
+
+- The 3-plan phase-58 split (records act + derivation + probe/wrapper; run + receipt; exit-code + preservation) kept each plan's verify independently runnable.
+- The frozen rule was applied honestly: the value gate failed because the prescribed adapter mutation is already caught by the suite, and the cost gate failed on the max-pair Δ. The honest outcome is `declared-not-run`, a named valid exit.
+- The code review found a real out-of-bounds read (CR-01) in the new objective coordinate reader; the fix, the re-review, the wrapper-digest correction and the appended receipt note are all recorded.
+- The history rewrite was completed with the ruleset and classic protection lifted for the force-push and restored immediately after.
+
+### What Cost Time
+
+- Phase 59's prescribed value mutation was the wrong witness: the existing suite covers the adapter input seam, so the mutation failed the suite instead of passing it. The plan's Task 3 assumption was falsified and recorded as the value-gate finding.
+- The matched A/B max-pair Δ (3.24 s) is dominated by host jitter on a loaded machine (~2.3 s between identical suite arms), not the case's ~0.3–0.8 s cost.
+- Several records-format mismatches surfaced (SUMMARY `requirements_completed` absent; handoff count stale in STATE; threat-ID duplicates; audit-move staging) and were corrected in flight.
+
+### Key Lessons
+
+- A value mutation must be chosen against what the suite actually covers. The adapter input seam is covered by the libretro cases; the case's unique value is the module XRGB/PCM delivery path.
+- Measure matched A/B on an unloaded host; a max-pair threshold is dominated by suite jitter, not the case.
+- Append corrections to frozen records; never rewrite the pre-run binding. The receipt's post-review note is the pattern.
+- The history rewrite changes every cited SHA; record evidence by content and digest.
+
+### Carried Into the Next Milestone
+
+| Item | Owner / next action |
+|---|---|
+| Recurring coverage of the objective case | A future phase may re-apply the frozen rule with a distinct mutation the suite misses and an unloaded-host max-pair Δ ≤ 3.0 s. The case stays local until then. |
+| P2 post-rewrite check | The findings are removed from published history; a fresh P2 check is needed before any release. |
+| REQ/guardrail wording | P2-01 "no absolute path" vs the census's `/tmp` backup record; P2-02 disposition labels — reconcile in a records pass. |
+| Five Info-level review items (IN-01..IN-05) | Open by scope; none affects a must-have. |
+| D10/D11, rights, package readiness | Unchanged release boundaries. |
+
 ## Cross-Milestone Trends
 
 ### Selected process reference points
