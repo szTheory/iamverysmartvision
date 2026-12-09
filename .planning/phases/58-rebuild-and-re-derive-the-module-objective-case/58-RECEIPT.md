@@ -339,5 +339,12 @@ corrupted pcm-lane result=reject first=pcm-tone case=runner-process.libretro.obj
 Current probe digests (post-fix): `tests/ivs_libretro_probe.c` =
 `57d3a2a39fcdd6d2e07c5608b7ea04b48e2475e0e028bc2acf54f4cfdc5d17ca`;
 `build/dev/tests/ivs_libretro_probe` =
-`67f514ef31aa9a205b2b9f2f8cb88dbd9a2afbdcda00fdb06884a89822c16c2f`. The ids
-(`a55f94a8…86a242`), wrapper, module and images are unchanged by the fix.
+`67f514ef31aa9a205b2b9f2f8cb88dbd9a2afbdcda00fdb06884a89822c16c2f`.
+
+The review's WR-01 also changed the wrapper after the evidence run: `tests/libretro-objective.sh`
+now computes the ids digest with `cmake -E sha256sum` instead of `shasum -a 256` (the tree's
+convention; identical digest output). The pre-run binding above records the wrapper as it was at
+the evidence run (`6c0ab90e…f51181`); the post-fix wrapper digest is
+`e354170910db7d1fe6baa61dbf4d28ebb78598c33aa3ea60d377f497f2cf6116`. The evidence was re-run
+with the fixed wrapper and reproduced every judged line above. The ids (`a55f94a8…86a242`), module
+and images are unchanged by the fixes.
