@@ -205,6 +205,42 @@ a missing report and an empty report.
 - No package, release, version, tag, dependency, compatibility claim or rights record was
   changed, and the case is not registered in the fast gate.
 
+## Wrapper self-control — exit-code proof (plan 03)
+
+Run from the repository root, in this order:
+
+```
+sh tests/libretro-objective.sh self-control
+dash tests/libretro-objective.sh self-control
+```
+
+Both exited `0` and printed the exact result line:
+
+```
+self-control result=pass forced-exit=1 case=runner-process.libretro.objective controls=4 stand-ins=4
+```
+
+| shell | exit value |
+|---|---|
+| `sh` | `0` |
+| `dash` | `0` |
+
+`run_one` was inspected (lines 102-125): `rc`, `hung` and `wdbad` are initialised in the
+parent (lines 103-105), and `run_one` assigns `wdbad`, `rc` and `hung` in its own body, never
+inside `$(...)` or another subshell; no variable the parent reads is assigned in a subshell.
+The Phase 57 `hung`-in-a-command-substitution defect is therefore absent, and no wrapper
+change was needed.
+
+The synthetic set exercises both forced-rejection directions and all four failing stand-ins,
+each of which makes the judge fail (the wrapper would exit `1` if any were accepted): the
+control that claims `result=pass` when its role expects a reject, the synthetic positive that
+claims `result=reject`, the `beacon-stall` stand-in that rejects at the wrong first predicate
+(`score`), and the missing/empty (zero-child) report. The `forced-exit=1` token is the record
+that this non-zero branch was exercised.
+
+Wrapper SHA-256: `6c0ab90e12c1367c5d59a3ce7a14a2203b4d13a67cf8e655f6bd973fc5f51181`
+(`tests/libretro-objective.sh`), unchanged from the plan 02 binding.
+
 ## Status
 
 `passed`. One bounded positive accepts every XRGB and PCM predicate; four fresh-session
