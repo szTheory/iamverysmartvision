@@ -61,22 +61,32 @@ the graphics-memory gate at tick 15,120 (cycle 3,780) and takes the row-0 latch 
 (cycle 3,848). A store's stamp is its unit start plus its access offset in cycles times 4 ticks; an
 access at or after a close tick is blocked (step first, then act).
 
-Base cycles used (the modeled counts; `MVO` direct writes at access offset 6 cycles):
+Base cycles used (the modeled counts; `MVO` direct writes at access offset 6 cycles, `MVO@` indirect
+writes at access offset 4 cycles):
 
 | Step | Cycles |
 |---|---|
 | Reset entry | 5 |
 | Boot stub `B`, `DIS`, `MVII`, `J` | 9 + 4 + 8 + 12 = 33 |
-| `MVO R0, $0021` / `$0020` / `$38D0` / `$0200` / `$02F0` (direct write) | 11 each |
+| `MVO R0, $0021` / `$0020` / `$0200` / `$02F0` (direct write) | 11 each |
 | `MVII #imm, R` | 8 |
 | `SDBD` then `MVII #imm, R` | 4 + 10 = 14 |
+| `MVO@ R0, R2` (indirect write) | 9 |
 | `DECR R` | 6 |
 | `BNZE` taken / not taken | 9 / 7 |
 | `B` taken | 9 |
 | `HLT` / `TSTR R0` | 4 / 6 |
 
-A counted delay `MVII #N, R1; loop: DECR R1; BNZE loop` takes `8 + 6N + 9(N-1) + 7 = 15N + 6`
-cycles. The guest reaches `init` after the boot stub (38 cycles) and `B init` (9), at cycle 47.
+The GRAM address `$38D0` is above the 10-bit direct-address field the direct rows carry, so the guest
+loads it with `SDBD; MVII #$38D0, R2` and stores with `MVO@ R0, R2` (stamp at unit start plus 4
+cycles), not with a direct `MVO`. A counted delay `MVII #N, R1; loop: DECR R1; BNZE loop` takes
+`8 + 6N + 9(N-1) + 7 = 15N + 6` cycles. The guest reaches `init` after the boot stub (38 cycles) and
+`B init` (9), at cycle 47.
+
+This section was corrected once, **before the first run and before any listing was committed**: the
+first commit had assumed a direct `MVO` to `$38D0`, which `ivs_asm` refuses because the direct
+address word is a 10-bit decle; the indirect form is now named above. No run, listing or test result
+informed the correction; the frozen expectation values of section (c) did not change.
 
 **Positive (`diag-gram-1`), cycle and tick stamps:**
 
@@ -84,27 +94,28 @@ cycles. The guest reaches `init` after the boot stub (38 cycles) and `B init` (9
 |---|---|---|---|
 | `MVO R0, $0021` | 47 | 53 | 212 |
 | delay N=300 (`4,506` cycles) ends | 66 | — | — |
-| `MVII #$0080, R0` ends | 4,572 | — | — |
-| `MVO R0, $38D0` (frame 0, display off) | 4,580 | **4,586** | **18,344** |
-| delay N=721 (`10,821`) ends | 4,599 | — | — |
-| `MVO R0, $0020` (frame 1 register window) | 15,420 | **15,426** | **61,704** |
-| `SDBD; MVII #$08D1, R0` ends | 15,431 | — | — |
-| `MVO R0, $0200` (BACKTAB word 0) | 15,445 | **15,451** | **61,804** |
-| delay N=963 (`14,451`) ends | 15,464 | — | — |
-| `MVII #$03C5, R0` ends | 29,915 | — | — |
-| `MVO R0, $02F0` (marker) | 29,923 | **29,929** | **119,716** |
-| `HLT`, `TSTR R0`, then stop | 29,934 | — | — |
+| `SDBD; MVII #$38D0, R2` ends | 4,572 | — | — |
+| `MVII #$0080, R0` ends | 4,586 | — | — |
+| `MVO@ R0, R2` (frame 0, display off) | 4,594 | **4,598** | **18,392** |
+| delay N=721 (`10,821`) ends | 4,603 | — | — |
+| `MVO R0, $0020` (frame 1 register window) | 15,432 | **15,438** | **61,752** |
+| `SDBD; MVII #$08D1, R0` ends | 15,443 | — | — |
+| `MVO R0, $0200` (BACKTAB word 0) | 15,457 | **15,463** | **61,852** |
+| delay N=963 (`14,451`) ends | 15,468 | — | — |
+| `MVII #$03C5, R0` ends | 29,927 | — | — |
+| `MVO R0, $02F0` (marker) | 29,935 | **29,941** | **119,764** |
+| `HLT`, `TSTR R0`, then stop | 29,946 | — | — |
 
-The out-of-window store at tick 18,344 is inside frame 0 and past the graphics-memory close at tick
+The out-of-window store at tick 18,392 is inside frame 0 and past the graphics-memory close at tick
 15,120 (the stamp is strictly greater), so under the shipped policy it is blocked and dropped. The
-display strobe at tick 61,704 is inside frame 1's register window `[59,736, 67,736)`. The BACKTAB
-store at tick 61,804 lands before frame 1's row-0 latch at tick 75,128. The marker at tick 119,716
+display strobe at tick 61,752 is inside frame 1's register window `[59,736, 67,736)`. The BACKTAB
+store at tick 61,852 lands before frame 1's row-0 latch at tick 75,128. The marker at tick 119,764
 lands after frame 1 ends at tick 119,472.
 
 **Twin (`diag-gram-1-twin`):** the extra `$0020` after `$0021` ends at cycle 69 (stamp cycle 64 =
 tick 256, register gate open) and shifts the rest by 11 cycles: the out-of-window card store at cycle
-4,597 = tick 18,388 (still blocked), the frame-1 strobe at cycle 15,437 = tick 61,748 (in window), the
-BACKTAB store at tick 61,848, and the marker at tick 119,760 (after frame 1). Frame 0 of the twin is
+4,609 = tick 18,436 (still blocked), the frame-1 strobe at cycle 15,449 = tick 61,796 (in window), the
+BACKTAB store at tick 61,896, and the marker at tick 119,808 (after frame 1). Frame 0 of the twin is
 displayed (latch set); frame 0 of the positive is not.
 
 ## (c) Frozen expectations (hand-derived before the first run)
@@ -168,3 +179,39 @@ and flags only: no bytes, digests, captures, paths or title-derived expectations
 the repository, CI or a release. VIS-02 and VIS-03 remain deferred under their existing gates.
 Nothing here is a claim about a console; the window lengths and the gating policy stay
 `unknown-default-chosen` (C94), and D10 measurement is the resolver.
+
+## (f) Scratch observation on the old core (appended after the first run)
+
+The two assembled images (`build/dev/images/diag-gram-1.ivsc`, `diag-gram-1-twin.ivsc`) were run once
+each through the in-tree dev runner with a throwaway, uncommitted scenario: boot stub contract 1, the
+zero graphics ROM, the cartridge, `capture video 0 10`, and run-to stops at 60,736 and 75,000 ticks
+followed by a run-to with `stop halted`. The observation is recorded here; it changed no guest, no
+delay and no address (D60-05), and no scenario or golden is committed.
+
+**Determination: Exit A (the drop is reproduced).** The positive case fails the frozen expectation
+`mem 38D0 == 0080` at 60,736 ticks with `got 0000`: the display-off out-of-window card write is
+dropped. The first runner-observable disagreeing layer is the GRAM word; the layer order observed is:
+
+1. **Gate state.** The store's computed stamp is tick 18,392, past the frame-0 graphics-memory close
+   at 15,120, with the display latch clear. This is the cause; it is not a runner value.
+2. **Blocked-write counter.** Not exposed by the runner. Deferred to 60-03's in-process
+   `stic.disc.gram-store`, which reads `blocked_writes` through `ivs_machine_stic_state`; the frozen
+   expectation is 1 (the only out-of-window store).
+3. **GRAM word.** `mem 38D0` at 60,736 ticks reads `0000` on the old core (expected `0080`). This is the
+   first measured disagreement. At 75,000 ticks it reads `FFFF` as expected (the closed-gate undriven
+   fill), so the gate-sensitivity limb is confirmed.
+4. **Row latch.** Frame 1's row-0 latch is taken at tick 75,128 with card 26 absent.
+5. **Rendered pixel.** Frame 1 pixel (0,0) reads 0 (background) and (1,0) reads 0, not the expected 1
+   and 0. Frame 0 is not displayed; frame 1 is displayed. The marker `mem 02F0 == 03C5` and
+   `halted == yes` are observed, so the guest is live and reaches its end.
+
+The twin (display on before the out-of-window write) shows the same drop on the old core, which is its
+frozen expectation: `mem 38D0` is `0000` at 60,736 and `FFFF` at 75,000, both probe pixels are 0, frame 0
+and frame 1 are displayed, the marker is `03C5` and the CPU halts. The display-off condition is therefore
+not yet a discriminator on the old core — both limbs drop — which is exactly the split-gate defect the
+later phases address. Because the twin's frame 0 is displayed, its frame-0 row fetches also take the
+STIC bus windows, so the twin's halt lands later (131,196 ticks) than the positive's (125,436 ticks);
+the observation bound was widened for that read only, and no guest value changed.
+
+No tuning was performed. Exit B (a bounded no-reproduction) was not taken: the positive guest does not
+pass on the old core.
