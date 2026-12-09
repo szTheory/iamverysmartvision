@@ -52,10 +52,14 @@ does not narrow them.
 10. **P2 census boundary.** The opening records act commits tokens, short SHAs
     and path reachability only — no matched text, no absolute path, no digest
     of owner material. It distinguishes main-only from all-refs and names the
-    four findings and their one archived file. The owner authorized a history
-    rewrite and force-push as a separate act on 2026-12-08; the milestone
-    performs no history action, moves no pin and does not claim the rewrite
-    clears P2 until a fresh check is recorded.
+    four findings and their one historical relative path. It records a
+    description, never a quotation, that the matched text is an absolute home
+    path containing a personal user name, and why D-33's delegated acceptance
+    does not apply. The owner packet is a tracked section plus one handoff row
+    (`H18-1 handed-off evidence: none`). The owner authorized a history rewrite
+    and force-push as a separate act on 2026-12-08; the milestone performs no
+    history action, moves no pin and does not claim the rewrite clears P2 until
+    a fresh check is recorded.
 11. **No packaging or claim expansion.** The module and `.info` stay
     build-only, uninstalled and outside release assets. Add no package member,
     version, tag, release asset, dependency, compatibility claim or
