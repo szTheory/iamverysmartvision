@@ -83,7 +83,7 @@ Closed 2026-12-09: the Phase 57 witness became a committed, source-derived case 
   4. The first disagreeing layer is recorded in order — gate state, blocked-write counter, GRAM word, row latch, then rendered pixel — showing the drop happens at the store path behind the split-open gate.
   5. The owner-local observation is recorded as a lead with `evidence: none`, never as project evidence.
 **Conditional**: If the authored guest passes on the old core, the phase records a bounded no-reproduction (test, controls and layer record only), changes no behavior, and Phases 61-63 do not run.
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -91,7 +91,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 60-02-PLAN.md — Commit the positive and twin runner scenarios and the three named mutant controls (dropped-write, stall, wrong card)
-- [ ] 60-03-PLAN.md — Add the in-process stic stored-word observation so the counter/store divergence (D60-08) is observable
+- [x] 60-03-PLAN.md — Add the in-process stic stored-word observation so the counter/store divergence (D60-08) is observable
 
 ### Phase 61: Unify the Gate and Implement Blank-Display Ownership
 **Goal**: Replace the split gate with one effective gate that the blocked-write counter, the effect and the store path all observe; close gates only when the display latch is set for the frame (or reflect `windows_active`), add the `open-while-blank` policy value and profile field, and regress the fix content-agnostically.

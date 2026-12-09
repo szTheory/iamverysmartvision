@@ -4,17 +4,17 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 60
 current_phase_name: Freeze the Display-Off Graphics-RAM Witness
-status: executing
-stopped_at: Completed 60-02-PLAN.md
-last_updated: "2026-12-09T22:19:47.576Z"
+status: verifying
+stopped_at: Completed 60-03-PLAN.md
+last_updated: "2026-12-09T22:34:35.650Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 60 execution started
-state_head: 6d4e63132ec31306ee0227d4d862fd8c0115a19f
+state_head: 04156c101df7cee1b59fbdcdb7930e81663cfb39
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State
@@ -671,6 +671,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 57 P02 | ~12m | 2 tasks | 1 files |
 | Phase 60 P01 | 14min | 2 tasks | 11 files |
 | Phase 60 P02 | 10min | 2 tasks | 6 files |
+| Phase 60 P03 | 7min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -1142,6 +1143,7 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 60]: Positive diag-gram-1-pass is keyed to Exit A (guest-fail 10) with the first failing assert pinned as assert=1 line=19 mem 38D0 == 0080 got 0000
 - [Phase 60]: All three GRAM mutants first fail mem 38D0 == 0080 on the old core (split-gate drop dominates); three-way discrimination deferred to the Phase 61 landing core (GRAM-05)
 - [Phase 60]: The twin's halted bound is 140000 ticks vs the positive's 130000, following the documented displayed-frame bus-window drift
+- [Phase 60]: The GRAM store carries $0080 (nonzero) so a served store is distinguishable from the zeroed dropped backing 0x0000; the guard reads both mem.gram[] and blocked_writes (D60-08)
 
 ### Pending Todos
 
@@ -1284,8 +1286,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-09T22:19:47.535Z
-Stopped at: Completed 60-02-PLAN.md
+Last session: 2026-12-09T22:34:35.618Z
+Stopped at: Completed 60-03-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1467,5 +1469,5 @@ historical commits are not rewritten.
 
 Phase: 60 (Freeze the Display-Off Graphics-RAM Witness) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-09 — Phase 60 execution started
