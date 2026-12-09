@@ -25,7 +25,7 @@ Scope rules carried from `60-CONTEXT.md` and the plan:
 The guest is an original CP1610 cartridge program, entered through the project boot stub **contract
 1** (`fixtures/FX-boot-stub/boot-stub.listing.txt`: reset at `$1000`, `J $5000`, interrupts disabled by
 `DIS`, stack pointer `R6 = $0340`, wall window `$1000-$101F`). It is entered at `$5000` with every
-register zero (the reset zero-fills the register file) and runs with the zero graphics ROM and profile
+register zero (the reset zero-fills the register file) and executes with the zero graphics ROM and profile
 `intv-2609-ntsc-family-p1`.
 
 1. **Mode.** A write of `R0` (zero) to `$0021` selects Foreground/Background mode. The value is
