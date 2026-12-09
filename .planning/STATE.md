@@ -5,16 +5,16 @@ milestone_name: Visible Playfield
 current_phase: 60
 current_phase_name: Freeze the Display-Off Graphics-RAM Witness
 status: executing
-stopped_at: Completed 60-01-PLAN.md
-last_updated: "2026-12-09T22:06:32.104Z"
+stopped_at: Completed 60-02-PLAN.md
+last_updated: "2026-12-09T22:19:47.576Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 60 execution started
-state_head: b7af14f06aaee35752116efd3dea0ff40efd1244
+state_head: 6d4e63132ec31306ee0227d4d862fd8c0115a19f
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -670,6 +670,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 57 P01 | 8m | 3 tasks | 5 files |
 | Phase 57 P02 | ~12m | 2 tasks | 1 files |
 | Phase 60 P01 | 14min | 2 tasks | 11 files |
+| Phase 60 P02 | 10min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -1138,6 +1139,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 60]: Exit A: the old core drops the display-off out-of-window GRAM write; the positive fails the frozen mem 38D0 == 0080 with got 0000
 - [Phase 60]: The GRAM address is loaded with SDBD + MVII into R2 and stored with MVO@ because the direct address word is a 10-bit decle
 - [Phase 60]: The blocked-write counter expectation (1) is deferred to 60-03's in-process stic.disc.gram-store; the runner does not expose it
+- [Phase 60]: Positive diag-gram-1-pass is keyed to Exit A (guest-fail 10) with the first failing assert pinned as assert=1 line=19 mem 38D0 == 0080 got 0000
+- [Phase 60]: All three GRAM mutants first fail mem 38D0 == 0080 on the old core (split-gate drop dominates); three-way discrimination deferred to the Phase 61 landing core (GRAM-05)
+- [Phase 60]: The twin's halted bound is 140000 ticks vs the positive's 130000, following the documented displayed-frame bus-window drift
 
 ### Pending Todos
 
@@ -1280,8 +1284,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-09T22:06:32.045Z
-Stopped at: Completed 60-01-PLAN.md
+Last session: 2026-12-09T22:19:47.535Z
+Stopped at: Completed 60-02-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1462,6 +1466,6 @@ historical commits are not rewritten.
 ## Current Position
 
 Phase: 60 (Freeze the Display-Off Graphics-RAM Witness) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-12-09 — Phase 60 execution started
