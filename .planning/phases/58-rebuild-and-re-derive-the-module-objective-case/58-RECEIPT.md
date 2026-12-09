@@ -2,7 +2,7 @@
 phase: 58-rebuild-and-re-derive-the-module-objective-case
 plan: '02'
 case: runner-process.libretro.objective
-status: pending
+status: passed
 created: 2026-12-09
 ---
 
@@ -133,6 +133,81 @@ audio-blank result=reject first=pcm-tone case=runner-process.libretro.objective
 The `audio-blank` control keeps every video predicate live (`initial=1 catcher_move=1
 beacon_move=1 score=1`); the `video-blank` control keeps `pcm_tone=1` live.
 
+## Two corrupted-expectation stand-ins
+
+Each stand-in is a scratch copy of the committed ids file with exactly one row changed.
+The committed ids file is unchanged (`a55f94a8…`). The wrapper verifies each copy differs
+from the committed file before running; the two scratch digests are
+`5c5c4206b67f869287a287c7309c94630bdffd38ecf13f749ce134ded8a9e493` (video lane) and
+`1b87677bd9a4b056c326a95bb7e28743d3050c51b96f8aaf95aef28a87fdd0b3` (PCM lane), both
+distinct from the committed digest. In each run every other predicate still passes, so
+the comparator reads expectations rather than echoing observations.
+
+### video-lane: `slot1-catcher-top 35,48,0x00228822` -> `0x00228823` — rejects at `initial`
+
+```
+corrupted video-lane result=reject first=initial case=runner-process.libretro.objective
+```
+
+```
+-- libretro-objective mode=positive result=reject first=initial liveness=1 delivery=1 initial=0 catcher_move=1 beacon_move=1 score=1 pcm_prescore=1 pcm_tone=1 pcm_stereo=1 title=1 runs=8 polls=8 video_callbacks=8 audio_batches=8 audio_frames=6408 memory_view=0 distinct=5
+```
+
+```
+-- libretro-objective-detail slot1-catcher-top=00228822 slot1-beacon-top=0022AAAA slot2-catcher-top=00000000 slot2-catcher-bottom=00228822 slot2-beacon-top=0022AAAA slot3-beacon-top=00000000 slot3-beacon-bottom=0022AAAA slot3-score=00000000 slot4-score=00AA22AA slot4-beacon-bottom=0022AAAA slot7-score=00AA22AA slot7-beacon-top=0022AAAA slot7-catcher-bottom=00228822 slot7-title=00CC8822 pcm-prescore=0 pcm-tone-high=8858 pcm-tone-low=-1147 pcm-call5-first=4005 pcm-call5-last=4805
+```
+
+Only `initial` is `0`; `liveness`, `delivery`, `catcher_move`, `beacon_move`, `score`
+and every PCM predicate remain `1`. The observed `slot1-catcher-top` is the unchanged
+`00228822`, so the rejection comes from the changed expectation, not the observation.
+
+### pcm-lane: `pcm-tone-high-max 8958` -> `8000` — rejects at `pcm-tone`
+
+```
+corrupted pcm-lane result=reject first=pcm-tone case=runner-process.libretro.objective
+```
+
+```
+-- libretro-objective mode=positive result=reject first=pcm-tone liveness=1 delivery=1 initial=1 catcher_move=1 beacon_move=1 score=1 pcm_prescore=1 pcm_tone=0 pcm_stereo=1 title=1 runs=8 polls=8 video_callbacks=8 audio_batches=8 audio_frames=6408 memory_view=0 distinct=5
+```
+
+```
+-- libretro-objective-detail slot1-catcher-top=00228822 slot1-beacon-top=0022AAAA slot2-catcher-top=00000000 slot2-catcher-bottom=00228822 slot2-beacon-top=0022AAAA slot3-beacon-top=00000000 slot3-beacon-bottom=0022AAAA slot3-score=00000000 slot4-score=00AA22AA slot4-beacon-bottom=0022AAAA slot7-score=00AA22AA slot7-beacon-top=0022AAAA slot7-catcher-bottom=00228822 slot7-title=00CC8822 pcm-prescore=0 pcm-tone-high=8858 pcm-tone-low=-1147 pcm-call5-first=4005 pcm-call5-last=4805
+```
+
+Only `pcm_tone` is `0`; the observed `pcm-tone-high=8858` is inside the original
+`8738..8958` window and outside the narrowed `8738..8000` window, so the rejection comes
+from the changed expectation. Every other predicate remains `1`.
+
+## Wrapper self-control
+
+```
+self-control result=pass forced-exit=1 case=runner-process.libretro.objective controls=4 stand-ins=4
+```
+
+It exits 0 under the script's `set -u` and shows both forced-rejection directions failing:
+the synthetic positive that claims a rejection and the control that rejects at the wrong
+first predicate (`beacon-stall` at `score`), alongside a control that claims `result=pass`,
+a missing report and an empty report.
+
+## Observation boundary and non-claim
+
+- The observation boundary is the XRGB and PCM callback content only. This case is a
+  regression guard, not a correctness oracle: the oracle and the observation share the
+  same fixture, profile, palette and converter, so agreement is not independent evidence
+  of hardware accuracy, title compatibility or raw STIC/PSG behaviour.
+- The frozen Phase 57 predicate, liveness bound, tolerances, frame/sample windows and all
+  four controls are preserved byte-for-byte; no predicate, bound, tolerance or control was
+  weakened to make a run pass.
+- Generated `.ivsc`/`.exec` images, captures, logs and the private system directory stayed
+  in the build tree or a per-task `mktemp -d` / `/tmp` scratch root. None is tracked or
+  packaged; `git ls-files -- '*.ivsc' '*.exec'` is empty.
+- No package, release, version, tag, dependency, compatibility claim or rights record was
+  changed, and the case is not registered in the fast gate.
+
 ## Status
 
-Pending the corrupted-expectation stand-ins and the wrapper self-control (next task).
+`passed`. One bounded positive accepts every XRGB and PCM predicate; four fresh-session
+controls each reject exactly their named first predicate with liveness, delivery and the
+unaffected lane live; the two corrupted-expectation stand-ins fail at exactly `initial`
+and `pcm-tone` while the rest pass; and the wrapper self-control passes under `set -u`.
