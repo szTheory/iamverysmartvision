@@ -537,3 +537,6 @@ runner-process.scenario.beacon-catch-objective
 runner-process.scenario.mob-collision-objective
 runner-process.judge.mob-collision-objective
 runner-process.scenario.diag-flicker-1-steady
+runner-process.scenario.diag-flicker-1-skip
+runner-process.scenario.diag-flicker-1-late
+runner-process.scenario.diag-flicker-1-early

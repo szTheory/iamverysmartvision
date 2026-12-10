@@ -16,11 +16,15 @@
     "tool_version": "ivs_asm 1",
     "tool_sha256": "0db882e42a44d43ca84e4cd65ebdc529da5eb5f0c1af67a76b17151f46bbe793",
     "tool_licence": "MIT",
-    "command": "ivs_asm fixtures/FX-diag-flicker-1/flicker-vbl.asm fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt; ivs_pack --ivsc fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt build/<preset>/images/flicker-vbl.ivsc",
+    "command": "ivs_asm fixtures/FX-diag-flicker-1/flicker-vbl.asm fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt; ivs_pack --ivsc fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt build/<preset>/images/flicker-vbl.ivsc; ivs_asm fixtures/FX-diag-flicker-1/flicker-edge.asm fixtures/FX-diag-flicker-1/flicker-edge.listing.txt; ivs_pack --ivsc fixtures/FX-diag-flicker-1/flicker-edge.listing.txt build/<preset>/images/flicker-edge.ivsc",
     "sources": [
       {
         "path": "fixtures/FX-diag-flicker-1/flicker-vbl.asm",
         "sha256": "90dbdd70eb4e3ba2e03a82629b0639cbc2762048d4f7ab4acb4ad9641ce06310"
+      },
+      {
+        "path": "fixtures/FX-diag-flicker-1/flicker-edge.asm",
+        "sha256": "9db68a05e2459e2d04d50080ba0d4e77df3fa60b037cdca3bdd4361b87ed2e0c"
       },
       {
         "path": "tools/asm/asm.c",
@@ -43,6 +47,16 @@
       "path": "fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt",
       "sha256": "461e6f5e94dbd6b76210d486f56317b5bd834581ae167bbaf654e79151b0934d",
       "size_bytes": 2747
+    },
+    {
+      "path": "fixtures/FX-diag-flicker-1/flicker-edge.asm",
+      "sha256": "9db68a05e2459e2d04d50080ba0d4e77df3fa60b037cdca3bdd4361b87ed2e0c",
+      "size_bytes": 5391
+    },
+    {
+      "path": "fixtures/FX-diag-flicker-1/flicker-edge.listing.txt",
+      "sha256": "b936ed3441b780488d24121a789e3220156d677be002c658c76c22c5624b76db",
+      "size_bytes": 5426
     }
   ],
   "licence": "MIT",
@@ -51,10 +65,17 @@
     "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
     "accessed": "2026-12-10"
   },
-  "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
+  "copyright": [
+    "Copyright (c) 2026 iamverysmartvision contributors"
+  ],
   "notices": [],
   "redistributable": "yes",
-  "allowed_use": ["local-test", "ci", "repo", "release"],
+  "allowed_use": [
+    "local-test",
+    "ci",
+    "repo",
+    "release"
+  ],
   "rights_review": {
     "status": "author-attested",
     "by": "project contributors",

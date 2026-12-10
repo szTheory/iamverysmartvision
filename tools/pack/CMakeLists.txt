@@ -174,10 +174,21 @@ add_custom_command(
   DEPENDS ivs_pack "${IVS_FLICKER_VBL_LISTING}"
   COMMENT "Packing the flicker-vbl listing into the build tree"
   VERBATIM)
+set(IVS_FLICKER_EDGE_LISTING "${PROJECT_SOURCE_DIR}/fixtures/FX-diag-flicker-1/flicker-edge.listing.txt")
+set(IVS_FLICKER_EDGE_IVSC "${IVS_IMAGES_DIR}/flicker-edge.ivsc")
+set(IVS_FLICKER_EDGE_IVSC "${IVS_FLICKER_EDGE_IVSC}" PARENT_SCOPE)
+
+add_custom_command(
+  OUTPUT "${IVS_FLICKER_EDGE_IVSC}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${IVS_IMAGES_DIR}"
+  COMMAND ivs_pack --ivsc "${IVS_FLICKER_EDGE_LISTING}" "${IVS_FLICKER_EDGE_IVSC}"
+  DEPENDS ivs_pack "${IVS_FLICKER_EDGE_LISTING}"
+  COMMENT "Packing the flicker-edge listing into the build tree"
+  VERBATIM)
 add_custom_target(ivs_images ALL DEPENDS "${IVS_BOOT_STUB_EXEC}" "${IVS_BOOT_STUB_2_EXEC}" "${IVS_DIAG_CPU_1_IVSC}"
   "${IVS_DIAG_CTRL_PSG_1_IVSC}" "${IVS_DIAG_STIC_1_IVSC}" "${IVS_LAMP_TONE_IVSC}" "${IVS_BEACON_CATCH_IVSC}" "${IVS_DIAG_STIC_2_IVSC}"
   "${IVS_DIAG_GRAM_1_IVSC}" "${IVS_DIAG_GRAM_1_TWIN_IVSC}"
-  "${IVS_MOB_COLLISION_IVSC}" "${IVS_FLICKER_VBL_IVSC}")
+  "${IVS_MOB_COLLISION_IVSC}" "${IVS_FLICKER_VBL_IVSC}" "${IVS_FLICKER_EDGE_IVSC}")
 
 set(listed "")
 foreach(src IN LISTS IVS_PACK_SOURCES)
