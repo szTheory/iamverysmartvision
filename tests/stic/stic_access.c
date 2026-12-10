@@ -9,9 +9,11 @@
  *   stic.alias.*   the write aliases at $4000, $8000 and $C000 reach the register file; the read alias at $0040 mirrors it;
  *                  a read of $4021 (decoded to the cartridge in the read view) selects Color Stack when the register window
  *                  is open, counts as a blocked read when it is closed, and returns exactly what the read view returns
- *   stic.window.*  the register window applies while blank; the graphics-memory edge at the table tick
+ *   stic.window.*  the register window applies while blank; the graphics-memory edge at the table tick under an armed
+ *                  display, while a blank frame under open-while-blank keeps the graphics gate open to the frame end
  *   stic.blocked.* a closed window drops a write or returns undriven fill and counts the refusal
- *   stic.boot.*    a loaded GROM read is served while blank, including after the graphics-memory edge (D-88)
+ *   stic.boot.*    a loaded GROM read is served while blank because the graphics gate is open under open-while-blank,
+ *                  not by a special case (the strict selector 2 keeps only the GROM read)
  *   stic.enable.*  the display-enable strobe and its latch
  *   stic.mode.*    the Foreground/Background write and the Color Stack read */
 #include <stdint.h>

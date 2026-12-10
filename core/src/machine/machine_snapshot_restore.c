@@ -487,8 +487,9 @@ static uint32_t ivs_snap_event_at(const ivs_stic_params *sp, uint64_t fi, uint32
  * the register gate unless the restored display latch is clear and the test-only broad alternate (selector 0) is selected; GMEM_CLOSE
  * closes the graphics gate when the display latch is set or the policy is neither open-while-blank (3) nor selector 0, so a blank frame
  * leaves it open; gate 0 is always open and gate 3 always closed). The latch at the close is the restored one: it only changes inside the
- * register window, so it is the same before and after every event below a mid-frame cursor. Requires the cursor below the event count
- * (INV-1). */
+ * register window, so it is the same before and after every event below a mid-frame cursor under the shipped selectors (2 and 3); the
+ * test-only broad selector 0 keeps the register gate open while blank, so its post-GMEM_CLOSE latch change is outside INV-2's reachable
+ * set (the probe selector comes from the registry profile, never 0). Requires the cursor below the event count (INV-1). */
 static uint32_t ivs_snap_inv2(const ivs_snap_probe *p, const ivs_snap_inv_ctx *c)
 {
   const ivs_stic_params *sp = c->sp;
