@@ -4,18 +4,18 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 62
 current_phase_name: State, Snapshot and Determinism
-current_plan: 1
+current_plan: 2
 status: executing
-stopped_at: Completed 62-01-PLAN.md; ready to execute 62-02
-last_updated: "2026-12-10T04:23:40.862Z"
+stopped_at: Completed 62-02-PLAN.md
+last_updated: "2026-12-10T04:40:22.957Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 62 execution started
-state_head: dee5fc4e0552783e85617939d412975fc4173634
+state_head: 9a50216d9f8afed359d5a8c51c762f3a3f01c42a
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 9
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # Project State
@@ -680,6 +680,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 61 P03 | ~45 minutes | 2 tasks | 9 files |
 | Phase 61 P04 | ~29 minutes | 1 tasks | 12 files |
 | Phase 62 P01 | 12min | 3 tasks | 5 files |
+| Phase 62 P02 | 12min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -1163,6 +1164,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 61]: Phase 61 ends gate-green: the three actually-moved runner goldens (diag-ctrl-psg-pass, diag-stic-cstack-pass, diag-stic-fgbg-pass) move only on digest.mem/digest.composite; the plan's predicted diag-cpu-1/diag-input-pass/timeout-budget did not move
 - [Phase 62]: 62-01: GRAM-06 evidence lands here but the requirement stays in progress; its Complete flip and the important-gates.ids row (lines 524→525) are 62-02 task 3, a two-way constraint.
 - [Phase 62]: 62-01: a selector-2 (IVS_STIC_BLANK_GROM_READ) stack-copy stand-in is the exact pre-Phase-61 policy, proving the open-while-blank fix non-vacuous without editing the shipped row.
+- [Phase 62]: State frame length is derived from ivs_profile_get primitives via sc_frame_ticks; sc_ends holds frames+tail so sc_cut_end computes frames * sc_frame_ticks() + tail at run time
+- [Phase 62]: Video frame/GRAM constants derive from vf_frame_ticks/vf_gram_base; the seven per-file inline frame literals stay as deliberate local restatements
 
 ### Pending Todos
 
@@ -1305,8 +1308,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T04:23:40.741Z
-Stopped at: Completed 62-01-PLAN.md; ready to execute 62-02
+Last session: 2026-12-10T04:39:45.804Z
+Stopped at: Completed 62-02-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1487,8 +1490,9 @@ historical commits are not rewritten.
 ## Current Position
 
 Phase: 62 (State, Snapshot and Determinism) — EXECUTING
-Current Plan: 1
-Status: Executing Phase 62
+Current Plan: 2
+Total Plans in Phase: 2
+Status: Ready to execute
 Last activity: 2026-12-09 — Phase 62 execution started
 
 ### Owner-visible checkpoint (D-110)
