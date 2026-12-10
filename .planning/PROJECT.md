@@ -588,6 +588,11 @@ the opening state; they do not remain active in v0.9.0.
 
 ## Context
 
+- **Second brain (2026-12-09):** [`LLMWIKI.md`](LLMWIKI.md) indexes the canonical
+  records; [`intel/EMULATOR-LESSONS.md`](intel/EMULATOR-LESSONS.md) records 78
+  cited lessons from a read-only survey of 20 sibling emulator projects
+  (determinism, API, rights, CI, release, footguns) with an adopt-now/next/defer
+  plan.
 - **v0.18.0 close (2026-12-09):** Phase 58 rebuilt the passed Phase 57 witness
   as a committed, source-derived case — the opening records act (P2 census,
   owner packet, `57-ORACLE.md` citation note, `57-VALIDATION.md` reconcile,
