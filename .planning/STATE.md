@@ -22,10 +22,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-08)
+See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 62 — State, Snapshot and Determinism
+**Current focus:** Phase 63 — Classify the Reported Flicker
 **Current milestone scope:** v0.19.0 Visible Playfield — freeze the display-off graphics-RAM witness (GRAM-01..02), unify the gate and implement blank-display ownership (GRAM-03..05), reconcile state/snapshot/determinism (GRAM-06), and classify the reported flicker (FLK-01..05). It mints no claim and changes no package or release member. [Requirements](REQUIREMENTS.md)
 **Last closed milestone:** v0.17.0 verified the module-driven Beacon Catch objective through the build-only libretro module (PLAY-04) and preserved the Phase 56 no-go. [Phase 57 verification](milestones/v0.17.0-phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-VERIFICATION.md) · [Requirements](milestones/v0.17.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.17.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.17.0-MILESTONE-CLOSE.md)
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.17.0 is planning-only.
@@ -695,6 +695,7 @@ Decisions live in the PROJECT.md Decision Register (owner decisions /
 recommendations / GSD defaults / open questions are kept separate).
 
 - [v0.17.0]: Phase 56 was de-scoped after its bounded positive missed the frozen slot-1 catcher-top witness; Phase 57 corrected the schedule (KEY_3 at run 2, KEY_9 at run 4), froze the oracle and comparator digests before the run, and passed one positive plus four same-judge controls. PLAY-04 fulfilled; no production, package or release change.
+- [v0.19.0]: Phase 62 verified the Phase 61 gate change end to end: the blank-cut snapshot round-trip asserts `mem.gate_open[GMEM] == 1` and refuses the old-close state with reason 79; the selector-2 `stic.judge.disc-gram-store-old-close` makes the fix non-vacuous; `machine.stic.params.shared-constants` derives the frame length and GRAM base from the registry/generated decode. No core, golden, dependency, claim or release change.
 - [v0.17.0]: The original phase branch is not published because its range history carries private-path findings; two files were renamed to relative paths and a sanitized snapshot is the publication route. The cited commit SHAs remain local evidence.
 - [Init]: Roadmap order follows research (foundations → CPU → memory/refusal → Slice 0 runner+consumer → controllers+PSG → STIC first pass → visible scenario → STIC completion+state+perf). GSD default, reversible.
 - [Init]: Visible scenario (Phase 7) placed directly after the first STIC pass, ahead of full STIC coverage (conflict C26). GSD default, reversible.

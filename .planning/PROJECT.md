@@ -976,4 +976,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-09 after opening v0.19.0.*
+*Last updated: 2026-12-10 after Phase 62 (state, snapshot and determinism verification).*
