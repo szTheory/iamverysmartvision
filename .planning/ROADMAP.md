@@ -129,11 +129,11 @@ Plans:
   2. Digests and goldens are regenerated and recorded including `mem.gate_open`; the digest-asserted benchmark and the snapshot/digest checks pass with no determinism regression.
   3. Sliced-run equality and reset/power-on behavior hold after the fix, and a liveness stand-in using the old unconditional close is committed so the fix's effect is not vacuous.
 **Planning note (2026-12-09)**: Phase 61's plans 02 and 04 already corrected INV-2, the top-of-clock replay and the policy-moved goldens/literals. Phase 62 verifies and extends that work; it must not redo it. Add one check that derives the duplicated frame length (`59736`) and GRAM base from the profile/core where tests hardcode them, or records why each literal is deliberate (`intel/EMULATOR-LESSONS.md` section 10.2 item 4).
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 62-01-PLAN.md — Extend the blank-frame snapshot round-trip with the gate-open guard and inline INV-2 must-fail, add the selector-2 old-close liveness judge, and add the shared-constants derivation check
+- [x] 62-01-PLAN.md — Extend the blank-frame snapshot round-trip with the gate-open guard and inline INV-2 must-fail, add the selector-2 old-close liveness judge, and add the shared-constants derivation check
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 62-02-PLAN.md — Derive the duplicated frame-length and GRAM-base literals, record the deliberate literals, register GRAM-06's gate row and run the full verification set

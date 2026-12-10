@@ -4,18 +4,18 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 62
 current_phase_name: State, Snapshot and Determinism
-current_plan: Not started
+current_plan: 1
 status: executing
-stopped_at: Phase 61 complete, ready to plan Phase 62
-last_updated: "2026-12-10T04:11:52.201Z"
+stopped_at: Completed 62-01-PLAN.md; ready to execute 62-02
+last_updated: "2026-12-10T04:23:40.862Z"
 last_activity: 2026-12-09
-last_activity_desc: Phase 61 complete, transitioned to Phase 62
-state_head: b35c1e0f02594ccb1948ee9750b93e4b7533fb9c
+last_activity_desc: Phase 62 execution started
+state_head: dee5fc4e0552783e85617939d412975fc4173634
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 9
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Project State
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-08)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 60 — Freeze the Display-Off Graphics-RAM Witness
+**Current focus:** Phase 62 — State, Snapshot and Determinism
 **Current milestone scope:** v0.19.0 Visible Playfield — freeze the display-off graphics-RAM witness (GRAM-01..02), unify the gate and implement blank-display ownership (GRAM-03..05), reconcile state/snapshot/determinism (GRAM-06), and classify the reported flicker (FLK-01..05). It mints no claim and changes no package or release member. [Requirements](REQUIREMENTS.md)
 **Last closed milestone:** v0.17.0 verified the module-driven Beacon Catch objective through the build-only libretro module (PLAY-04) and preserved the Phase 56 no-go. [Phase 57 verification](milestones/v0.17.0-phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-VERIFICATION.md) · [Requirements](milestones/v0.17.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.17.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.17.0-MILESTONE-CLOSE.md)
 **Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.17.0 is planning-only.
@@ -679,6 +679,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 61 P02 | ~45 min | 3 tasks | 9 files |
 | Phase 61 P03 | ~45 minutes | 2 tasks | 9 files |
 | Phase 61 P04 | ~29 minutes | 1 tasks | 12 files |
+| Phase 62 P01 | 12min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -1160,6 +1161,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 61]: IN-01 withdrawn: both gates are open at 60,736 (frame start 59,736, REG_CLOSE 67,736, GMEM_CLOSE 74,856)
 - [Phase 61]: D61-06 closed: the parameter digest moved by construction (only the STIC table body digest changed with selector 2 -> 3; memmap/PSG/controller bodies unchanged), the blank stand-in snapshot differs in header digest and gate bytes, and the display-on cuts differ in the header digest only
 - [Phase 61]: Phase 61 ends gate-green: the three actually-moved runner goldens (diag-ctrl-psg-pass, diag-stic-cstack-pass, diag-stic-fgbg-pass) move only on digest.mem/digest.composite; the plan's predicted diag-cpu-1/diag-input-pass/timeout-budget did not move
+- [Phase 62]: 62-01: GRAM-06 evidence lands here but the requirement stays in progress; its Complete flip and the important-gates.ids row (lines 524→525) are 62-02 task 3, a two-way constraint.
+- [Phase 62]: 62-01: a selector-2 (IVS_STIC_BLANK_GROM_READ) stack-copy stand-in is the exact pre-Phase-61 policy, proving the open-while-blank fix non-vacuous without editing the shipped row.
 
 ### Pending Todos
 
@@ -1302,8 +1305,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T02:08:08.296Z
-Stopped at: Phase 61 complete, ready to plan Phase 62
+Last session: 2026-12-10T04:23:40.741Z
+Stopped at: Completed 62-01-PLAN.md; ready to execute 62-02
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1483,10 +1486,10 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 62 (State, Snapshot and Determinism) — READY TO EXECUTE
-Current Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-09 — Phase 61 complete, transitioned to Phase 62
+Phase: 62 (State, Snapshot and Determinism) — EXECUTING
+Current Plan: 1
+Status: Executing Phase 62
+Last activity: 2026-12-09 — Phase 62 execution started
 
 ### Owner-visible checkpoint (D-110)
 
