@@ -4,18 +4,18 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 63
 current_phase_name: Classify the Reported Flicker
-current_plan: 3
+current_plan: 4
 status: executing
-stopped_at: Completed 63-04-PLAN.md
-last_updated: "2026-12-10T06:58:15.075Z"
+stopped_at: Completed 63-02-PLAN.md
+last_updated: "2026-12-10T07:08:39.299Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 63 execution started
-state_head: 458b60e48cfa3f7bd0e53fc8c1ba89df4bbeb652
+state_head: abe347192af64f76711900369cc2f41e73b4bd6d
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 14
-  completed_plans: 11
+  completed_plans: 12
 ---
 
 # Project State
@@ -695,6 +695,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 62 P02 | 12min | 3 tasks | 11 files |
 | Phase 63 P01 | 75 | 2 tasks | 18 files |
 | Phase 63 P04 | 25min | 2 tasks | 5 files |
+| Phase 63 P02 | 25min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -1186,6 +1187,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 63]: The flicker classifier rejects a count above 64 before any array read; bounded arrays plus the count guard close the out-of-range read path (T-63-10).
 - [Phase 63]: Each flicker judge asserts the uncorrupted steady vector reports flags none before judging its corrupted vector, making a passing classifier known to be live (T-63-11).
 - [Phase 63]: FLK-04 stays Pending until plan 63-05 adds the judge ids' important-gates rows; a Complete requirement with no row would fail the gate.
+- [Phase 63]: One shared five-limb helper (sa_window_reg_edges_observe) runs under either the generated row or a stack copy, so the register-window positive case and its judge cannot diverge.
+- [Phase 63]: The register-window judge re-reads the shipped row first and requires the shipped blocked/accepted sequence, so a stack copy leaking into the generated row is judge-wrong-reason.
+- [Phase 63]: stic.judge.reg-window-edges joined the allowed-failure prefixes of STIC_WINDOW_OFF_BY_ONE and STIC_MODE_SWITCH_OUTSIDE_WINDOW because it detects both faults legitimately.
 
 ### Pending Todos
 
@@ -1328,8 +1332,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T06:58:14.936Z
-Stopped at: Completed 63-04-PLAN.md
+Last session: 2026-12-10T07:08:39.185Z
+Stopped at: Completed 63-02-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1510,7 +1514,7 @@ historical commits are not rewritten.
 ## Current Position
 
 Phase: 63 (Classify the Reported Flicker) — EXECUTING
-Current Plan: 3
+Current Plan: 4
 Total Plans in Phase: 5
 Status: Ready to execute
 Last activity: 2026-12-10 — Phase 63 execution started
