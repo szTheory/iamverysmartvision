@@ -111,10 +111,10 @@ Plans:
 - [ ] 61-01-PLAN.md — Trace the blank-display GRAM store end to end: add the `open-while-blank` policy selector and profile value, realize the one policy-bearing gate at REG_CLOSE/GMEM_CLOSE, and remove the counter-only bypass so the counter, effect and store observe one gate
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 61-02-PLAN.md — Re-derive `stic.window.gmem-edges` and `stic.blocked.gram-write`, repair every access/event/peek case that encoded the old display-off gating, add the display-on drop control and the second-card/pattern case, and keep INV-2 true under the new gate
+- [ ] 61-02-PLAN.md — Re-derive `stic.window.gmem-edges` and `stic.blocked.gram-write`, repair every access/event/peek case that encoded the old display-off gating, and add the display-on drop control and the second-card/pattern case
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 61-03-PLAN.md — Flip the positive witness to pass, register the dropped/stall/wrong-card/still-gated controls, re-derive the oracle and policy records, and classify/reconcile the moved digests before the benchmark and full gate
+- [ ] 61-03-PLAN.md — Flip the positive witness to pass, register the dropped/stall/wrong-card/still-gated controls, re-derive the oracle and policy records, and classify/reconcile the moved runner digests before the benchmark and the Phase 61 suites, handing the state/snapshot literals and INV-2 to Phase 62
 
 ### Phase 62: State, Snapshot and Determinism
 **Goal**: Reconcile the machine's state invariants, snapshot/digest goldens and determinism regressions after the Gate change — including the now-live `mem.gate_open` — with no determinism or performance regression, and a liveness stand-in that the old unconditional close keeps honest.
