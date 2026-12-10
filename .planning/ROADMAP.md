@@ -104,7 +104,17 @@ Plans:
   4. `stic.window.gmem-edges` and `stic.blocked.gram-write` are re-derived with independent rationale; D-88 (`grom-read-while-blank`) is recorded as subsumed; and G2 in `stic_disc.c` is strengthened to observe the store, not only the counter.
   5. The authored witness and its controls — dropped write, stall, wrong card, still gated — are registered in an existing suite with measured runtime, and the owner-local re-run showing the ladders is recorded as the visible checkpoint with `evidence: none`.
 **Conditional**: Runs only if Phase 60 reproduces the dropped write (Exit A). On Phase 60's bounded no-reproduction (Exit B), this phase — and the phases after it — do not run.
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 61-01-PLAN.md — Trace the blank-display GRAM store end to end: add the `open-while-blank` policy selector and profile value, realize the one policy-bearing gate at REG_CLOSE/GMEM_CLOSE, and remove the counter-only bypass so the counter, effect and store observe one gate
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 61-02-PLAN.md — Re-derive `stic.window.gmem-edges` and `stic.blocked.gram-write`, repair every access/event/peek case that encoded the old display-off gating, add the display-on drop control and the second-card/pattern case, and keep INV-2 true under the new gate
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 61-03-PLAN.md — Flip the positive witness to pass, register the dropped/stall/wrong-card/still-gated controls, re-derive the oracle and policy records, and classify/reconcile the moved digests before the benchmark and full gate
 
 ### Phase 62: State, Snapshot and Determinism
 **Goal**: Reconcile the machine's state invariants, snapshot/digest goldens and determinism regressions after the Gate change — including the now-live `mem.gate_open` — with no determinism or performance regression, and a liveness stand-in that the old unconditional close keeps honest.
