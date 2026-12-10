@@ -20,6 +20,11 @@ stic.alias.read-4021-closed-gate-counts-blocked
 stic.alias.read-non-member-granule-neighbour-no-effect
 stic.window.applies-when-display-off
 stic.window.gmem-edges
+# Plan 63-02 task 1 (FLK-02): the register-window edge at frame 1. One $0020 write at each of the five limbs, every stamp a
+# relation to frame_ticks and reg_window_ticks: before open (blocked), at open (accepted), last inside (accepted), at close
+# (blocked by the tie rule) and after close (blocked). The blocked counter, which the runner report cannot carry, separates
+# the before-open early limb from the last-inside accepted twin.
+stic.window.reg-edges
 stic.blocked.reg-read
 stic.blocked.reg-write
 stic.blocked.gram-read
