@@ -4,7 +4,7 @@
 four-agent survey of the owner's sibling emulator projects. Every item is a
 lead or a pattern to evaluate against our own evidence rules; none is a
 compatibility claim or a hardware fact. Citations are `project/path` relative
-to `the owner projects directory`.
+to the owner's projects directory.
 
 **How to use:** scan the section that matches the decision in front of you;
 prefer the item's mechanism over its prose. When one of these becomes a rule,

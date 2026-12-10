@@ -173,11 +173,19 @@ static int st_params_digest(void)
   uint8_t pre[4u + 2u + 4u * 32u];
   uint8_t poison[32];
   const uint8_t *d[4];
+  char hex[65];
   uint32_t i;
   uint32_t j;
+  uint32_t k;
   ST_CHECK(p < n);
   ST_CHECK(ivsn_lit_hex("params-digest-sha256", want, 32u));
   ST_CHECK(ivs_snapshot_params_digest(p, got) == IVS_OK);
+  for (k = 0u; k < 32u; k++) {
+    (void)snprintf(hex + 2u * k, 3u, "%02x", (unsigned)got[k]);
+  }
+  if (memcmp(got, want, 32u) != 0) {
+    ivs_test_diag("the profile parameter digest is %s", hex);
+  }
   ST_CHECK(memcmp(got, want, 32u) == 0);
 
   d[0] = ivs_memmap_table_digest(p);

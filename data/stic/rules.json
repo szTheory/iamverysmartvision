@@ -306,8 +306,8 @@
       "tests": [
         "stic.window.",
         "stic.boot.",
-        "stic.blocked.gram-write",
-        "stic.disc.gram-store"
+        "stic.blocked.",
+        "stic.disc."
       ],
       "conflict": "C94",
       "note": "Phase 61 (D61-02, D61-05): open-while-blank (selector 3) is the shipped policy; D-88's narrow GROM-only rule is subsumed for the shipped profile and grom-read-while-blank (selector 2) is the strict test alternate. resolver: an owner power-on access probe (D10-VID-09). trigger: a STIC register description or a capture of gated accesses while blank."

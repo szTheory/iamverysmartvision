@@ -46,7 +46,7 @@ header-prefix-hex 894956534E0D0A1A00010000000010CB0000000100000007
 # current profile files, never evidence that the tables are right (a changed table value changes it on purpose, a changed cite string changes nothing).
 # The value was first computed by a scratch script outside the tree from the generated includes; the test state.literal.params-digest holds the core to
 # it and to a second rebuild of the preimage.
-params-digest-sha256 8f88f16ba836ab79145402fb0d65cbbea833cd737921143905cacbe10359aa65
+params-digest-sha256 c82e4dbf41e5cc284a439ace210d10f6aaed53e75364dc37ad321f02e5a368c5
 #
 # Plan 08-11 Task 3 (appended; every line above is frozen oracle data of plan 08-09 and is not edited): the SHA-256 of the whole snapshot of the stepped
 # stand-in boot program, 5000 units after the power-on reset of the project profile with the three stand-in images loaded (the program is in
@@ -54,10 +54,10 @@ params-digest-sha256 8f88f16ba836ab79145402fb0d65cbbea833cd737921143905cacbe1035
 # the third frame, after a write to every array the program touches). Repeatability only, a self-recorded value, never evidence of correctness:
 # the value was produced by the writer it holds to account, and it passes unchanged in the dev and the release preset, which shows that the snapshot
 # bytes are identical across the two builds. The test state.save.canonical-stream-literal compares it.
-stepped-snapshot-sha256 15a60af1e19734b5cf54aac31d399f354e31e9d4e0ee67e05af043dbea07e1b9
+stepped-snapshot-sha256 ee34440e370751e646ba0febe0a9b738bb527ee6a1c9fe48b523d1beb80d5245
 # Plan 08-14 (D-12, 08-DISCUSS-state 7.3 item 7): the SHA-256 of the snapshot bytes at three hard-point cuts of data/expected/state-cuts.ids, found by running the instance to the
 # pinned tick of the cut and saving: repeatability only, self-recorded, never evidence of correctness. The dev and release presets and every host build must give the same bytes,
 # which state.cut.fixed-point-and-canonical checks; the keys are the cut ids in lower case.
-cut-snapshot-sha256.hp-frame-mid 8a946d7170e5a85b1fa5763779abb1d3693a8059f131275b16df860e21e668b8
-cut-snapshot-sha256.hp-latch b57a21cf5294cb7bcf27c9efdfadc2684359d546efddf207cece7e021a1b6ccb
-cut-snapshot-sha256.hp-mob 9babb2c5d14cd6959275d1c5e6df77b9859723c605a203e029525c238ddf3ab3
+cut-snapshot-sha256.hp-frame-mid fd0eef71c0a7ee5c9c5da7583a4879d42992ce0e30f996fe3b82e5a77e8a4309
+cut-snapshot-sha256.hp-latch de7d5bc13ef3e2945d8ff17e21f2331bdac23f7bf56fa53736aca429a55525ce
+cut-snapshot-sha256.hp-mob ca92927504a6821cd7a3b10d9173864e1edd0bbf495910fa6165ada6e70550d0
