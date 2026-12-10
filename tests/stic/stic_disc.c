@@ -136,6 +136,7 @@ typedef struct sd_hits {
   size_t n;
   uint64_t stamp[SD_HIT_MAX];
   uint32_t cycle[SD_HIT_MAX];
+  uint16_t addr[SD_HIT_MAX]; /* the address the guest actually touched (sd_measure_any records every address) */
   uint8_t write[SD_HIT_MAX]; /* 1 for WRITE/DW, 0 for READ/FETCH: the kind the guest actually made */
 } sd_hits;
 
@@ -146,10 +147,11 @@ typedef struct sd_hits {
 #define SD_ANY 2u
 
 /* Runs the guest unit by unit to machine time `until` and records the composed stamp of every access of the wanted kind
- * at the wanted address. 1 when the guest reached `until`; the caller checks the count, because a guest that never
- * strobes is the dead guest this family must not accept. */
-static int sd_measure(const uint16_t *w, size_t n, uint32_t kind_filter, uint16_t addr, uint64_t until,
-                      sd_hits *h)
+ * (at the watched address, or at every address when any_addr is set). The composition lives here alone, so the
+ * address-any mode shares it rather than growing a second copy. 1 when the guest reached `until`; the caller checks the
+ * count, because a guest that never strobes is the dead guest this family must not accept. */
+static int sd_measure_at(const uint16_t *w, size_t n, uint32_t kind_filter, uint16_t addr, int any_addr,
+                         uint64_t until, sd_hits *h)
 {
   const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
   ivs_ms_inst x;
@@ -173,12 +175,14 @@ static int sd_measure(const uint16_t *w, size_t n, uint32_t kind_filter, uint16_
     }
     for (j = 0u; j < r.n_accesses && j < 8u; j++) {
       uint32_t write = acc[j].kind == IVS_ACC_WRITE || acc[j].kind == IVS_ACC_DW;
-      if ((kind_filter != SD_ANY && write != kind_filter) || acc[j].addr != addr || h->n >= SD_HIT_MAX) {
+      if ((kind_filter != SD_ANY && write != kind_filter) || (any_addr == 0 && acc[j].addr != addr) ||
+          h->n >= SD_HIT_MAX) {
         continue;
       }
       h->stamp[h->n] = start + (uint64_t)acc[j].offset_cpu_cycles * (uint64_t)p->ticks_per_cpu_cycle +
                        (uint64_t)p->access_strobe_ticks;
       h->cycle[h->n] = (uint32_t)(start / (uint64_t)p->ticks_per_cpu_cycle) + acc[j].offset_cpu_cycles;
+      h->addr[h->n] = acc[j].addr;
       h->write[h->n] = (uint8_t)(write != 0u ? 1u : 0u);
       h->n += 1u;
     }
@@ -187,6 +191,18 @@ static int sd_measure(const uint16_t *w, size_t n, uint32_t kind_filter, uint16_
 done:
   ivs_ms_free(&x);
   return ok;
+}
+
+static int sd_measure(const uint16_t *w, size_t n, uint32_t kind_filter, uint16_t addr, uint64_t until, sd_hits *h)
+{
+  return sd_measure_at(w, n, kind_filter, addr, 0, until, h);
+}
+
+/* Records every access of the wanted kind at its own address (no address filter), so a guard that must replay both the
+ * guest's arm and its tracked store does so in stamp order. */
+static int sd_measure_any(const uint16_t *w, size_t n, uint32_t kind_filter, uint64_t until, sd_hits *h)
+{
+  return sd_measure_at(w, n, kind_filter, 0u, 1, until, h);
 }
 
 /* ---- the observation: the same stamps re-driven through the bus wrapper under a chosen row ---- */
@@ -598,24 +614,29 @@ static int sd_judge_equivalence_dead(void)
  * past 2900 CPU cycles and still short of the graphics-memory close at 3780 - the criterion's "outside both window
  * candidates", asserted as a relation in the case and never written as a tick literal. */
 #define SD_G2_DELAY 200u
+/* G2 writes a stored register (not the write-only $0020 strobe) whose write mask keeps bits ($0018 keeps 03FF), so the
+ * observable can be the stored backing as well as the blocked counter. The value is nonzero to distinguish a served
+ * store from the power-on zero a refused one leaves. */
+#define SD_G2_ADDR 0x0018u
+#define SD_G2_VALUE 0x00A5u
 
-/* G2, the criterion's guest: one write to $0020 stamped past both window candidates, with the display latch clear. */
+/* G2, the criterion's guest: one write to a stored register stamped past both window candidates, with the latch clear. */
 static size_t sd_prog_g2(uint16_t *w)
 {
   size_t n = 0u;
-  n = sc_w_mvii(w, n, 0u, 0x0000u); /* $1000 MVII #0, R0        8 cycles */
-  n = sc_w_delay(w, n, SD_G2_DELAY); /* $1002 MVII #200,R1; DECR; BNZE   3006 cycles */
-  n = sc_w_mvo(w, n, 0u, 0x0020u);   /* $1007 MVO R0, $0020      11 cycles, past both candidates */
-  return sc_w_loop(w, n);            /* $1009 B self */
+  n = sc_w_mvii(w, n, 0u, SD_G2_VALUE); /* $1000 MVII #$00A5, R0     8 cycles */
+  n = sc_w_delay(w, n, SD_G2_DELAY);    /* $1002 MVII #200,R1; DECR; BNZE   3006 cycles */
+  n = sc_w_mvo(w, n, 0u, SD_G2_ADDR);   /* $1007 MVO R0, $0018      11 cycles, past both candidates */
+  return sc_w_loop(w, n);               /* $1009 B self */
 }
 
 /* G2's committed stand-in: the write lands inside the window, so it is served under both settings and the guard fails. */
 static size_t sd_prog_g2_dead(uint16_t *w)
 {
   size_t n = 0u;
-  n = sc_w_mvii(w, n, 0u, 0x0000u); /* $1000 MVII #0, R0        8 cycles */
-  n = sc_w_mvo(w, n, 0u, 0x0020u);  /* $1002 MVO R0, $0020      11 cycles, inside the window */
-  return sc_w_loop(w, n);           /* $1004 B self */
+  n = sc_w_mvii(w, n, 0u, SD_G2_VALUE); /* $1000 MVII #$00A5, R0     8 cycles */
+  n = sc_w_mvo(w, n, 0u, SD_G2_ADDR);   /* $1002 MVO R0, $0018      11 cycles, inside the window */
+  return sc_w_loop(w, n);               /* $1004 B self */
 }
 
 /* A stack copy with the gating member at 0: the windows are open while the display is off. */
@@ -625,12 +646,15 @@ static void sd_row_gating_open(const ivs_stic_params *p, ivs_stic_params *q)
   q->access_gating_when_off = 0u;
 }
 
-#define SD_G2_SHIPPED 0x01u /* the blocked count is not 1 at the shipped row */
-#define SD_G2_OPEN 0x02u    /* the blocked count is not 0 under the gating alternate */
-#define SD_G2_BROKEN 0x04u  /* the guest did not strobe $0020 exactly once */
+#define SD_G2_SHIPPED 0x01u /* the shipped row did not block the counter AND leave the backing 0 */
+#define SD_G2_OPEN 0x02u    /* the gating alternate did not serve the counter AND store the backing */
+#define SD_G2_BROKEN 0x04u  /* the guest did not write the tracked register exactly once */
 
-/* G2's guard: the blocked-write counter takes both values under the gating field alone. 0 means it passed. */
-static uint32_t sd_guard_g2(const uint16_t *guest, size_t guest_n, uint32_t *shipped, uint32_t *open_count)
+/* G2's guard: the blocked-write counter AND the stored backing take both values under the gating field alone. The
+ * backing is read from the report's register file, so a guard that watched only the counter would not catch a rule that
+ * unblocks the count while still dropping the store. 0 means it passed. */
+static uint32_t sd_guard_g2(const uint16_t *guest, size_t guest_n, uint32_t *shipped, uint32_t *open_count,
+                            uint16_t *shipped_backing, uint16_t *open_backing)
 {
   const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
   ivs_stic_params open;
@@ -638,29 +662,32 @@ static uint32_t sd_guard_g2(const uint16_t *guest, size_t guest_n, uint32_t *shi
   ivs_stic_report r;
   uint32_t bad = 0u;
   sd_row_gating_open(p, &open);
-  if (!sd_measure(guest, guest_n, SD_WRITES, 0x0020u, p->frame_ticks, &h) || h.n != 1u) {
+  if (!sd_measure(guest, guest_n, SD_WRITES, SD_G2_ADDR, p->frame_ticks, &h) || h.n != 1u) {
     return SD_G2_BROKEN;
   }
-  if (!sd_observe(p, &h, 1u, 0x0020u, &r)) {
+  if (!sd_observe_x(p, &h, 1u, SD_G2_ADDR, SD_G2_VALUE, &r, NULL)) {
     return SD_G2_BROKEN;
   }
   *shipped = r.blocked_writes;
-  if (r.blocked_writes != 1u) {
+  *shipped_backing = r.regs[SD_G2_ADDR];
+  if (r.blocked_writes != 1u || r.regs[SD_G2_ADDR] != 0x0000u) {
     bad |= SD_G2_SHIPPED;
   }
-  if (!sd_observe(&open, &h, 1u, 0x0020u, &r)) {
+  if (!sd_observe_x(&open, &h, 1u, SD_G2_ADDR, SD_G2_VALUE, &r, NULL)) {
     return SD_G2_BROKEN;
   }
   *open_count = r.blocked_writes;
-  if (r.blocked_writes != 0u) {
+  *open_backing = r.regs[SD_G2_ADDR];
+  if (r.blocked_writes != 0u || r.regs[SD_G2_ADDR] != SD_G2_VALUE) {
     bad |= SD_G2_OPEN;
   }
   return bad;
 }
 
 /* G2's case. The report's key table is closed and carries no STIC counter, so this observable has no report line at all -
- * it is read from `ivs_machine_stic_state` and nowhere else. The default is one blocked write: the write is outside the
- * window and the closed register gate drops it. */
+ * it is read from `ivs_machine_stic_state` and nowhere else. The default is one blocked write with the backing 0: the
+ * write is outside the window and the closed register gate drops it. With the test-only gating alternate (selector 0)
+ * the register gate stays open while blank, so the counter is 0 and the backing holds the value. */
 static int sd_g2_gating(void)
 {
   uint16_t w[SC_PROG_MAX];
@@ -668,11 +695,13 @@ static int sd_g2_gating(void)
   const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
   uint32_t shipped = 0u;
   uint32_t open_count = 0u;
+  uint16_t shipped_backing = 0u;
+  uint16_t open_backing = 0u;
   uint32_t bad;
   sd_hits h;
   /* the criterion's "outside both window candidates": past the alternate and short of the graphics-memory close, both
    * converted from the profile's own parameters */
-  SC_CHECK(sd_measure(w, n, SD_WRITES, 0x0020u, p->frame_ticks, &h) && h.n == 1u);
+  SC_CHECK(sd_measure(w, n, SD_WRITES, SD_G2_ADDR, p->frame_ticks, &h) && h.n == 1u);
   if (!(h.stamp[0] > (uint64_t)SD_WINDOW_WIDE_CYCLES * (uint64_t)p->ticks_per_cpu_cycle &&
         h.stamp[0] < (uint64_t)p->gmem_window_ticks)) {
     ivs_test_diag("G2 stamp %llu is not strictly inside (%llu, %llu)", (unsigned long long)h.stamp[0],
@@ -680,10 +709,11 @@ static int sd_g2_gating(void)
                   (unsigned long long)p->gmem_window_ticks);
     return IVS_TEST_FAIL;
   }
-  bad = sd_guard_g2(w, n, &shipped, &open_count);
+  bad = sd_guard_g2(w, n, &shipped, &open_count, &shipped_backing, &open_backing);
   if (bad != 0u) {
-    ivs_test_diag("G2 guard failed: limbs 0x%02X (shipped %u, gating alternate %u)", (unsigned)bad, (unsigned)shipped,
-                  (unsigned)open_count);
+    ivs_test_diag("G2 guard failed: limbs 0x%02X (shipped %u backing %04X, gating alternate %u backing %04X)",
+                  (unsigned)bad, (unsigned)shipped, (unsigned)shipped_backing, (unsigned)open_count,
+                  (unsigned)open_backing);
     return IVS_TEST_FAIL;
   }
   return IVS_TEST_PASS;
@@ -695,15 +725,19 @@ static int sd_judge_g2_dead(void)
   size_t n = sd_prog_g2_dead(w);
   uint32_t shipped = 0u;
   uint32_t open_count = 0u;
-  uint32_t bad = sd_guard_g2(w, n, &shipped, &open_count);
+  uint16_t shipped_backing = 0u;
+  uint16_t open_backing = 0u;
+  uint32_t bad = sd_guard_g2(w, n, &shipped, &open_count, &shipped_backing, &open_backing);
   if (bad == 0u) {
-    ivs_test_diag("judge-vacuous: the guard passed on the stand-in (shipped %u, gating alternate %u)",
-                  (unsigned)shipped, (unsigned)open_count);
+    ivs_test_diag("judge-vacuous: the guard passed on the stand-in (shipped %u backing %04X, gating alternate %u "
+                  "backing %04X)",
+                  (unsigned)shipped, (unsigned)shipped_backing, (unsigned)open_count, (unsigned)open_backing);
     return IVS_TEST_FAIL;
   }
   if ((bad & SD_G2_SHIPPED) == 0u || (bad & (SD_G2_OPEN | SD_G2_BROKEN)) != 0u) {
-    ivs_test_diag("judge-wrong-reason: limbs 0x%02X (shipped %u, gating alternate %u)", (unsigned)bad,
-                  (unsigned)shipped, (unsigned)open_count);
+    ivs_test_diag("judge-wrong-reason: limbs 0x%02X (shipped %u backing %04X, gating alternate %u backing %04X)",
+                  (unsigned)bad, (unsigned)shipped, (unsigned)shipped_backing, (unsigned)open_count,
+                  (unsigned)open_backing);
     return IVS_TEST_FAIL;
   }
   return IVS_TEST_PASS;
@@ -1080,15 +1114,16 @@ typedef struct sd_guest {
   uint32_t frames;
   size_t accesses;
   uint8_t obs;
+  uint16_t addr; /* the address the guest touches: measured and replayed here, never a fixed 0x0020 */
   uint32_t default_v;
   uint32_t alternate_v;
 } sd_guest;
 
 static const sd_guest sd_guests[] = {
-    {"G1", SD_FIELD_WINDOW, sd_prog_g1_witness, 1u, 1u, 2u, SD_OBS_BLOCKED, 1u, 0u},
-    {"G2", SD_FIELD_GATING, sd_prog_g2, 1u, 1u, 1u, SD_OBS_BLOCKED, 1u, 0u},
-    {"G3", SD_FIELD_READ, sd_prog_g3, 0u, 1u, 1u, SD_OBS_DISPLAYED, 0u, 1u},
-    {"G4", SD_FIELD_LATCH, sd_prog_g4, 1u, 3u, 1u, SD_OBS_DISPLAYED3, 4u, 7u},
+    {"G1", SD_FIELD_WINDOW, sd_prog_g1_witness, 1u, 1u, 2u, SD_OBS_BLOCKED, 0x0020u, 1u, 0u},
+    {"G2", SD_FIELD_GATING, sd_prog_g2, 1u, 1u, 1u, SD_OBS_BLOCKED, SD_G2_ADDR, 1u, 0u},
+    {"G3", SD_FIELD_READ, sd_prog_g3, 0u, 1u, 1u, SD_OBS_DISPLAYED, 0x0020u, 0u, 1u},
+    {"G4", SD_FIELD_LATCH, sd_prog_g4, 1u, 3u, 1u, SD_OBS_DISPLAYED3, 0x0020u, 4u, 7u},
 };
 
 /* Reads one guest's registered observable under the row q, encoded as one number. 0 on success. */
@@ -1098,13 +1133,13 @@ static int sd_observe_guest(const ivs_stic_params *q, const sd_guest *g, const s
   uint32_t vec[3];
   switch (g->obs) {
     case SD_OBS_BLOCKED:
-      if (!sd_observe(q, h, g->is_write != 0u ? 1u : 0u, 0x0020u, &r)) {
+      if (!sd_observe(q, h, g->is_write != 0u ? 1u : 0u, g->addr, &r)) {
         return 0;
       }
       *v = r.blocked_writes;
       return 1;
     case SD_OBS_DISPLAYED:
-      if (!sd_observe(q, h, g->is_write != 0u ? 1u : 0u, 0x0020u, &r)) {
+      if (!sd_observe(q, h, g->is_write != 0u ? 1u : 0u, g->addr, &r)) {
         return 0;
       }
       *v = r.windows_active;
@@ -1154,7 +1189,7 @@ static uint32_t sd_diagonal(const sd_guest *guests, size_t n_guests, uint16_t *m
     if (masks != NULL) {
       masks[g] = 0u;
     }
-    if (!sd_measure(prog, n, gs->is_write != 0u ? SD_WRITES : SD_READS, 0x0020u,
+    if (!sd_measure(prog, n, gs->is_write != 0u ? SD_WRITES : SD_READS, gs->addr,
                     (uint64_t)gs->frames * (uint64_t)p->frame_ticks, &h) ||
         h.n != gs->accesses) {
       d->reason = SD_DIAG_BROKEN;
@@ -1238,7 +1273,7 @@ static int sd_sweep_diagonal(void)
 static int sd_judge_diagonal_two_fields(void)
 {
   static const sd_guest entangled = {"G1-criterion", SD_FIELD_WINDOW, sd_prog_g1_criterion, 1u, 1u, 1u,
-                                     SD_OBS_DISPLAYED, 0u, 1u};
+                                     SD_OBS_DISPLAYED, 0x0020u, 0u, 1u};
   sd_diag d;
   uint32_t reason = sd_diagonal(&entangled, 1u, NULL, &d);
   if (reason == SD_DIAG_OK) {
@@ -1256,7 +1291,7 @@ static int sd_judge_diagonal_two_fields(void)
   return IVS_TEST_PASS;
 }
 
-/* ---- the stored-word witness (plan 60-03, GRAM-02, D60-08) ---- */
+/* ---- the stored-word witness (GRAM-02/03/04, D60-08, D61-03, D61-05) ---- */
 
 /* The GRAM card 26 row 0 word and the nonzero value written to it. The value must be nonzero so a served store
  * ($0080) can never be confused with the power-on-zeroed backing ($0000) that a dropped store leaves. */
@@ -1264,32 +1299,43 @@ static int sd_judge_diagonal_two_fields(void)
 #define SD_GRAM_STORE_INDEX (26u * 8u)
 #define SD_GRAM_STORE_VALUE 0x0080u
 
-/* The delay count. `sc_w_delay(count)` is 15 x count + 6 cycles; the leading MVII is 8 and the SDBD/MVII that loads
- * $38D0 into R3 is a dozen more, so count 300 puts the MVO@ well past the graphics-memory close (3780 CPU cycles on the
- * profile) and far short of the frame end (14934 cycles). The case asserts the relation against the profile's own
+/* The second, content-agnostic card: card 31 row 5 at $3800 + 31 * 8 + 5 = $38FD with a different byte pattern. The
+ * address and the backing index are both derived from the GRAM card formula, never from a title or a capture. */
+#define SD_GRAM_STORE2_CARD 31u
+#define SD_GRAM_STORE2_ROW 5u
+#define SD_GRAM_STORE2_ADDR ((uint16_t)(0x3800u + (SD_GRAM_STORE2_CARD * 8u) + SD_GRAM_STORE2_ROW))
+#define SD_GRAM_STORE2_INDEX ((uint32_t)(SD_GRAM_STORE2_CARD * 8u + SD_GRAM_STORE2_ROW))
+#define SD_GRAM_STORE2_VALUE 0x002Au
+
+/* The delay count. `sc_w_delay(count)` is 15 x count + 6 cycles; the leading MVII is 8 and the SDBD/MVII that loads the
+ * high address into R3 is a dozen more, so count 300 puts the MVO@ well past the graphics-memory close (3780 CPU cycles
+ * on the profile) and far short of the frame end (14934 cycles). The cases assert the relation against the profile's own
  * gmem_window_ticks, frame_ticks and ticks_per_cpu_cycle, never against a tick literal. */
 #define SD_GRAM_STORE_DELAY 300u
 
 /* The positive guest: load a NONZERO value into R0, delay until the graphics-memory window has closed (the display latch
- * is never strobed, so it is clear throughout), then store it to GRAM card 26 row 0. This is the OPPOSITE of G2, whose
- * write is stamped short of gmem_window_ticks: here the store is stamped past it. */
-static size_t sd_prog_gram_store(uint16_t *w)
+ * is never strobed, so it is clear throughout), then store it to the parameterised GRAM word. This is the OPPOSITE of G2,
+ * whose write is stamped short of gmem_window_ticks: here the store is stamped past it. */
+static size_t sd_prog_gram_store_to(uint16_t *w, uint16_t value, uint16_t addr)
 {
   size_t n = 0u;
-  n = sc_w_mvii(w, n, 0u, SD_GRAM_STORE_VALUE); /* $1000 MVII #$0080, R0     8 cycles */
-  n = sc_w_delay(w, n, SD_GRAM_STORE_DELAY);    /* 15 x 300 + 6 = 4506 cycles, past the gmem close */
-  n = sc_w_mvo(w, n, 0u, SD_GRAM_STORE_ADDR);   /* MVO@ R0, R3 into GRAM card 26 row 0, out of window */
+  n = sc_w_mvii(w, n, 0u, value);             /* $1000 MVII #value, R0     8 cycles */
+  n = sc_w_delay(w, n, SD_GRAM_STORE_DELAY);  /* 15 x 300 + 6 = 4506 cycles, past the gmem close */
+  n = sc_w_mvo(w, n, 0u, addr);               /* MVO@ R0, R3 into the GRAM word, out of window */
   return sc_w_loop(w, n);
 }
 
-/* The committed stand-in: the same nonzero store with the delay cut, so the write lands INSIDE the graphics-memory
- * window and is served under both gate settings; the guard must then fail on both shipped limbs (the backing is the
- * served $0080, and no blocked write is counted because the in-window write is not blocked). */
-static size_t sd_prog_gram_store_dead(uint16_t *w)
+/* The judge's stand-in: the guest arms the display itself (a $0020 write inside the register window) before the
+ * out-of-window store, so replaying the guest's own accesses makes the store drop on the blank limb as well. A guard that
+ * replayed only the store would lose the arm and accept this stand-in; the judge catches exactly that vacuity. */
+static size_t sd_prog_gram_store_armed(uint16_t *w)
 {
   size_t n = 0u;
-  n = sc_w_mvii(w, n, 0u, SD_GRAM_STORE_VALUE); /* $1000 MVII #$0080, R0 */
-  n = sc_w_mvo(w, n, 0u, SD_GRAM_STORE_ADDR);   /* in window: served, the gate is open at the frame start */
+  n = sc_w_mvii(w, n, 0u, 0x0000u);
+  n = sc_w_mvo(w, n, 0u, 0x0020u);            /* arm the display inside the register window */
+  n = sc_w_mvii(w, n, 0u, SD_GRAM_STORE_VALUE);
+  n = sc_w_delay(w, n, SD_GRAM_STORE_DELAY);
+  n = sc_w_mvo(w, n, 0u, SD_GRAM_STORE_ADDR); /* the same out-of-window store, now with the display on */
   return sc_w_loop(w, n);
 }
 
@@ -1299,80 +1345,115 @@ typedef struct sd_gram_obs {
   uint32_t blocked; /* im->stic.blocked_writes */
 } sd_gram_obs;
 
-/* Replays the recorded store at its measured stamp through the bus wrapper under the row q, carrying the nonzero value,
- * then reads BOTH the stored backing word and the blocked-write counter. The store path in memsys is gated by
- * `m->gate_open[r->gate]` and the counter path in machine_bus.c is gated by a separate local `open`, which is exactly
- * the divergence D60-08 records: under `access_gating_when_off == 0` the counter opens while the store still drops. */
-static int sd_observe_gram_store(const ivs_stic_params *q, const sd_hits *h, uint16_t value, sd_gram_obs *o)
+/* 1 when any recorded hit touched addr (used to tell whether the guest armed the display itself). */
+static int sd_hits_touch(const sd_hits *h, uint16_t addr)
+{
+  size_t i;
+  for (i = 0u; i < h->n; i++) {
+    if (h->addr[i] == addr) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/* Replays every recorded access at its own measured stamp and address, carrying store_value only to the tracked store
+ * and 0 to any other (the guest's arm). This is what makes the guard replay the guest's own $0020 arm instead of a
+ * caller-supplied address. */
+static void sd_replay_recorded(struct ivs_machine *im, const ivs_stic_params *q, const sd_hits *h,
+                               uint16_t store_addr, uint16_t store_value)
+{
+  size_t i;
+  for (i = 0u; i < h->n; i++) {
+    sd_replay_one(im, q, h, i, h->addr[i], h->addr[i] == store_addr ? store_value : 0u);
+  }
+}
+
+/* Replays the recorded accesses through the bus wrapper under the row q (optionally injecting a $0020 arm at a stamp
+ * inside the register window), then reads BOTH the stored backing word and the blocked-write counter. The blank limb
+ * replays the guest's own accesses only; the display-on limb injects an arm only when the guest did not arm itself. */
+static int sd_observe_gram_store(const ivs_stic_params *q, const sd_hits *h, uint16_t store_addr, uint16_t store_value,
+                                 uint32_t store_index, uint32_t inject_arm, sd_gram_obs *o)
 {
   ivs_ms_inst x;
   struct ivs_machine *im;
+  sd_hits arm;
   if (!sd_blank(&x)) {
     return 0;
   }
   im = ivs_machine_from_handle_mut(x.m);
-  sd_replay(im, q, h, h->n, SD_WRITES, SD_GRAM_STORE_ADDR, value);
-  o->word = im->mem.gram[SD_GRAM_STORE_INDEX];
+  if (inject_arm != 0u) {
+    memset(&arm, 0, sizeof arm);
+    arm.n = 1u;
+    arm.stamp[0] = q->access_strobe_ticks; /* unit 0: inside the register window */
+    arm.write[0] = 1u;
+    arm.addr[0] = 0x0020u;
+    sd_replay_one(im, q, &arm, 0u, 0x0020u, 0u);
+  }
+  sd_replay_recorded(im, q, h, store_addr, store_value);
+  o->word = im->mem.gram[store_index];
   o->blocked = im->stic.blocked_writes;
   ivs_ms_free(&x);
   return 1;
 }
 
 /* One bit per limb a stand-in may fail, so the judge can say whether the guard failed for the intended reason. */
-#define SD_GRAM_STORE_WORD 0x01u  /* shipped backing is not the zeroed 0x0000: the store was not dropped */
-#define SD_GRAM_STORE_COUNT 0x02u /* shipped blocked count is not 1: the refused store was not counted */
-#define SD_GRAM_STORE_OPEN 0x04u  /* alternate is not (counter 0 AND backing 0x0000): D60-08 divergence absent */
-#define SD_GRAM_STORE_BROKEN 0x08u /* the guest did not make exactly one store at the watched address */
+#define SD_GRAM_STORE_LANDS 0x01u  /* blank limb: the backing is not the stored value, or the counter is not 0 */
+#define SD_GRAM_STORE_DROPS 0x02u  /* display-on limb: the backing is not 0, or the counter is not 1 */
+#define SD_GRAM_STORE_BROKEN 0x04u /* the guest did not make exactly one store at the tracked address */
 
-/* The guard: 0 when the shipped row drops BOTH the store (backing stays 0x0000) and the counter (blocked == 1),
- * AND the open-while-blank alternate reports the counter open (blocked == 0) while the store STILL drops (backing
- * stays 0x0000) - the D60-08 divergence. It reads the stored backing and the counter, never the counter alone. */
-static uint32_t sd_guard_gram_store(const uint16_t *guest, size_t guest_n, sd_gram_obs *shipped, sd_gram_obs *open)
+/* The guard, 0 when it passed. Blank limb: under the shipped open-while-blank row the guest's own out-of-window store
+ * lands (backing == store_value) and nothing is counted. Display-on limb: the same store, with the display armed, drops
+ * (backing 0) and is counted (1). Both limbs replay the guest's own accesses, so the arm is observed, not assumed. */
+static uint32_t sd_guard_gram_store(const uint16_t *guest, size_t guest_n, uint16_t store_addr, uint16_t store_value,
+                                    uint32_t store_index, sd_gram_obs *blank, sd_gram_obs *on)
 {
   const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
-  ivs_stic_params gating_open;
   sd_hits h;
+  uint32_t stores = 0u;
   uint32_t bad = 0u;
-  sd_row_gating_open(p, &gating_open);
-  if (!sd_measure(guest, guest_n, SD_WRITES, SD_GRAM_STORE_ADDR, p->frame_ticks, &h) || h.n != 1u) {
+  size_t i;
+  if (!sd_measure_any(guest, guest_n, SD_WRITES, p->frame_ticks, &h)) {
     return SD_GRAM_STORE_BROKEN;
   }
-  if (!sd_observe_gram_store(p, &h, SD_GRAM_STORE_VALUE, shipped)) {
+  for (i = 0u; i < h.n; i++) {
+    if (h.addr[i] == store_addr) {
+      stores++;
+    }
+  }
+  if (stores != 1u) {
     return SD_GRAM_STORE_BROKEN;
   }
-  if (!sd_observe_gram_store(&gating_open, &h, SD_GRAM_STORE_VALUE, open)) {
+  if (!sd_observe_gram_store(p, &h, store_addr, store_value, store_index, 0u, blank)) {
     return SD_GRAM_STORE_BROKEN;
   }
-  /* shipped policy: the store drops (backing is the zeroed 0x0000) AND the counter counts it (blocked == 1) */
-  if (shipped->word != 0x0000u) {
-    bad |= SD_GRAM_STORE_WORD;
+  if (!sd_observe_gram_store(p, &h, store_addr, store_value, store_index,
+                             sd_hits_touch(&h, 0x0020u) != 0 ? 0u : 1u, on)) {
+    return SD_GRAM_STORE_BROKEN;
   }
-  if (shipped->blocked != 1u) {
-    bad |= SD_GRAM_STORE_COUNT;
+  if (!(blank->word == store_value && blank->blocked == 0u)) {
+    bad |= SD_GRAM_STORE_LANDS;
   }
-  /* open-while-blank alternate: the counter reports open (0) while the store still drops (backing 0x0000) */
-  if (!(open->blocked == 0u && open->word == 0x0000u)) {
-    bad |= SD_GRAM_STORE_OPEN;
+  if (!(on->word == 0u && on->blocked == 1u)) {
+    bad |= SD_GRAM_STORE_DROPS;
   }
   return bad;
 }
 
-/* `stic.disc.gram-store`: the positive guest stores a nonzero word past the graphics-memory window with the latch clear.
- * Under the shipped policy both the stored backing and the counter drop; under the open-while-blank alternate the counter
- * reports open while the store still drops. Both limbs are read from machine state (the raw `mem.gram[]` backing and
- * `stic.blocked_writes`), never from a pixel or a hash, and the stamp is checked against the profile's own parameters. */
-static int sd_gram_store_case(void)
+/* The positive case on one GRAM word: measure the store's stamp (past the graphics close, short of the frame), then run
+ * the guard. Both `stic.disc.gram-store` and the second-card case call this with different card-derived parameters. */
+static int sd_gram_store_check(uint16_t store_addr, uint32_t store_index, uint16_t store_value)
 {
   const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
   uint16_t w[SC_PROG_MAX];
-  size_t n = sd_prog_gram_store(w);
+  size_t n = sd_prog_gram_store_to(w, store_value, store_addr);
   sd_hits h;
-  sd_gram_obs shipped;
-  sd_gram_obs open;
+  sd_gram_obs blank;
+  sd_gram_obs on;
   uint32_t bad;
-  memset(&shipped, 0, sizeof shipped);
-  memset(&open, 0, sizeof open);
-  SC_CHECK(sd_measure(w, n, SD_WRITES, SD_GRAM_STORE_ADDR, p->frame_ticks, &h) && h.n == 1u);
+  memset(&blank, 0, sizeof blank);
+  memset(&on, 0, sizeof on);
+  SC_CHECK(sd_measure(w, n, SD_WRITES, store_addr, p->frame_ticks, &h) && h.n == 1u);
   /* the OPPOSITE of G2's `stamp < gmem_window_ticks`: here the store is stamped PAST the close and short of the frame */
   if (!(h.stamp[0] > (uint64_t)p->gmem_window_ticks && h.stamp[0] < (uint64_t)p->frame_ticks &&
         h.cycle[0] > (uint32_t)(p->gmem_window_ticks / p->ticks_per_cpu_cycle))) {
@@ -1382,41 +1463,64 @@ static int sd_gram_store_case(void)
                   (unsigned)(p->gmem_window_ticks / p->ticks_per_cpu_cycle), (unsigned long long)p->frame_ticks);
     return IVS_TEST_FAIL;
   }
-  bad = sd_guard_gram_store(w, n, &shipped, &open);
+  bad = sd_guard_gram_store(w, n, store_addr, store_value, store_index, &blank, &on);
   if (bad != 0u) {
-    ivs_test_diag("gram-store guard failed: limbs 0x%02X (shipped word %04X blocked %u, open word %04X blocked %u)",
-                  (unsigned)bad, (unsigned)shipped.word, (unsigned)shipped.blocked, (unsigned)open.word,
-                  (unsigned)open.blocked);
+    ivs_test_diag("gram-store guard failed at %04X: limbs 0x%02X (blank word %04X blocked %u, display-on word %04X "
+                  "blocked %u)",
+                  (unsigned)store_addr, (unsigned)bad, (unsigned)blank.word, (unsigned)blank.blocked, (unsigned)on.word,
+                  (unsigned)on.blocked);
+    return IVS_TEST_FAIL;
+  }
+  if (blank.word != store_value || blank.blocked != 0u) {
+    ivs_test_diag("gram-store blank limb did not land at %04X (word %04X blocked %u)", (unsigned)store_addr,
+                  (unsigned)blank.word, (unsigned)blank.blocked);
     return IVS_TEST_FAIL;
   }
   return IVS_TEST_PASS;
 }
 
-/* `stic.judge.disc-gram-store-dead`: the same guard on the committed in-window stand-in. The guard must fail, and it must
- * fail on BOTH shipped limbs at once - the store limb (backing $0080, no longer the zeroed 0x0000) AND the counter limb
- * (blocked 0, not 1) - because the in-window store is served under both settings. It is red if the guard passes (vacuous)
- * or if the guest could not make its store (BROKEN, a wrong reason). */
+/* `stic.disc.gram-store`: the positive guest stores a nonzero word past the graphics-memory window with the latch clear.
+ * Under the shipped open-while-blank row the store lands (backing $0080, counter 0); with the display armed the same
+ * store drops (backing $0000, counter 1). Both limbs are read from machine state (the raw `mem.gram[]` backing and
+ * `stic.blocked_writes`), never from a pixel or a hash, and the stamp is checked against the profile's own parameters. */
+static int sd_gram_store_case(void)
+{
+  return sd_gram_store_check(SD_GRAM_STORE_ADDR, (uint32_t)SD_GRAM_STORE_INDEX, SD_GRAM_STORE_VALUE);
+}
+
+/* `stic.disc.gram-store-second-card`: the same guard on a different card number and byte pattern, derived from the GRAM
+ * card formula (card 31 row 5 is $38FD, backing 253), never from a title. It proves the fix is content-agnostic. */
+static int sd_gram_store_second_card_case(void)
+{
+  SC_CHECK(SD_GRAM_STORE2_ADDR == (uint16_t)(0x3800u + SD_GRAM_STORE2_CARD * 8u + SD_GRAM_STORE2_ROW));
+  SC_CHECK(SD_GRAM_STORE2_INDEX == (uint32_t)(SD_GRAM_STORE2_CARD * 8u + SD_GRAM_STORE2_ROW));
+  SC_CHECK(SD_GRAM_STORE2_ADDR != SD_GRAM_STORE_ADDR && SD_GRAM_STORE2_VALUE != SD_GRAM_STORE_VALUE);
+  return sd_gram_store_check(SD_GRAM_STORE2_ADDR, SD_GRAM_STORE2_INDEX, SD_GRAM_STORE2_VALUE);
+}
+
+/* `stic.judge.disc-gram-store-dead`: the guard on a stand-in that arms the display itself before its out-of-window store.
+ * The blank limb replays that arm, so the store drops and the guard fails on the lands limb; the display-on limb holds.
+ * It is red if the guard passes (vacuous - exactly what a guard replaying only the store would do), fails on the wrong
+ * limb, or could not find the store (BROKEN). */
 static int sd_judge_gram_store_dead(void)
 {
   uint16_t w[SC_PROG_MAX];
-  size_t n = sd_prog_gram_store_dead(w);
-  sd_gram_obs shipped;
-  sd_gram_obs open;
+  size_t n = sd_prog_gram_store_armed(w);
+  sd_gram_obs blank;
+  sd_gram_obs on;
   uint32_t bad;
-  memset(&shipped, 0, sizeof shipped);
-  memset(&open, 0, sizeof open);
-  bad = sd_guard_gram_store(w, n, &shipped, &open);
+  memset(&blank, 0, sizeof blank);
+  memset(&on, 0, sizeof on);
+  bad = sd_guard_gram_store(w, n, SD_GRAM_STORE_ADDR, SD_GRAM_STORE_VALUE, (uint32_t)SD_GRAM_STORE_INDEX, &blank, &on);
   if (bad == 0u) {
-    ivs_test_diag("judge-vacuous: the guard passed on the stand-in (shipped word %04X blocked %u, open word %04X "
-                  "blocked %u)",
-                  (unsigned)shipped.word, (unsigned)shipped.blocked, (unsigned)open.word, (unsigned)open.blocked);
+    ivs_test_diag("judge-vacuous: the guard accepted a guest that armed the display itself (blank word %04X blocked %u, "
+                  "display-on word %04X blocked %u)",
+                  (unsigned)blank.word, (unsigned)blank.blocked, (unsigned)on.word, (unsigned)on.blocked);
     return IVS_TEST_FAIL;
   }
-  if ((bad & (SD_GRAM_STORE_WORD | SD_GRAM_STORE_COUNT)) != (SD_GRAM_STORE_WORD | SD_GRAM_STORE_COUNT) ||
-      (bad & SD_GRAM_STORE_BROKEN) != 0u) {
-    ivs_test_diag("judge-wrong-reason: limbs 0x%02X (shipped word %04X blocked %u, open word %04X blocked %u)",
-                  (unsigned)bad, (unsigned)shipped.word, (unsigned)shipped.blocked, (unsigned)open.word,
-                  (unsigned)open.blocked);
+  if ((bad & SD_GRAM_STORE_LANDS) == 0u || (bad & (SD_GRAM_STORE_DROPS | SD_GRAM_STORE_BROKEN)) != 0u) {
+    ivs_test_diag("judge-wrong-reason: limbs 0x%02X (blank word %04X blocked %u, display-on word %04X blocked %u)",
+                  (unsigned)bad, (unsigned)blank.word, (unsigned)blank.blocked, (unsigned)on.word, (unsigned)on.blocked);
     return IVS_TEST_FAIL;
   }
   return IVS_TEST_PASS;
@@ -1438,6 +1542,7 @@ const ivs_test_case ivs_stic_disc_cases[] = {
     {"stic.disc.sweep-diagonal", sd_sweep_diagonal, NULL},
     {"stic.judge.disc-diagonal-two-fields", sd_judge_diagonal_two_fields, NULL},
     {"stic.disc.gram-store", sd_gram_store_case, NULL},
+    {"stic.disc.gram-store-second-card", sd_gram_store_second_card_case, NULL},
     {"stic.judge.disc-gram-store-dead", sd_judge_gram_store_dead, NULL},
 };
 

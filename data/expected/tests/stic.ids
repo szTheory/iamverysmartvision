@@ -132,6 +132,9 @@ stic.judge.disc-diagonal-two-fields
 # window with the display latch clear; the case reads BOTH the raw backing (`mem.gram[]`) and the blocked-write counter,
 # so the shipped both-drop policy and the open-while-blank alternate (counter open, store still dropped) are both recorded.
 stic.disc.gram-store
+# Plan 61-02 task 2 (GRAM-03, D61-03): the same guard on a second card number and byte pattern derived from the GRAM card
+# formula (card 31 row 5 at $38FD, backing 253, value $002A), so the fix is content-agnostic and no title is special-cased.
+stic.disc.gram-store-second-card
 # Plan 60-03 task 2 (GRAM-02): the stand-in that proves the stored-word guard is not vacuous. The write is stamped inside
 # the graphics-memory window, so the store is served (backing $0080) and no blocked write is counted (0); the judge is red
 # if the guard passes on it or fails for a reason other than both shipped limbs at once.
