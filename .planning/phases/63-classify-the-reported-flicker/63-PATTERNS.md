@@ -364,9 +364,11 @@ new modes with arguments widen the arity, and the usage line is in the refusal:
   }
 ```
 
-Add `HARNESS_MODE_EXPECT 5u` (argc 5: `--expect-frame <path>`) and `HARNESS_MODE_FLIP 6u`
-(argc 7: `--flip-pixel <frame> <x> <y>`), and extend the usage string. Both run the same
-`--empty-poll` drive (line 534-535: one `api.run(HARNESS_LAST_TARGET)`).
+Add `HARNESS_MODE_EXPECT 5u` (argc 5: `--expect-frame <path>`) and `HARNESS_MODE_FLIP 8u`
+(argc 8: `--flip-pixel <path> <frame> <x> <y>`), and extend the usage string. Both run the same
+`--empty-poll` drive (line 534-535: one `api.run(HARNESS_LAST_TARGET)`). The flip mode takes the
+plane path for the same reason the expect mode does: the host cases run with a scratch cwd, so a
+repo-relative literal cannot resolve and the index at the flipped coordinate must come from the file.
 
 **Palette lookup the equality must use** (`runner/frame_export.h:21,28`):
 
@@ -400,11 +402,12 @@ helper at lines 133-139 and the `printf("fail %s %s\n", ...)` convention).
 rows, fail closed on anything else. `-` is the cut-off pixel and is not published; the grammar
 comment says so. Do not include a width of 160 in the comparison.
 
-**`--flip-pixel`** replaces one delivered word with `(expected_index + 1u) % 16u` at one
-coordinate, so palette membership still passes while equality fails. Recommended coordinate
-from RESEARCH Open Question 4: frame 6, x=51, y=35, compared against index 2 (the idle scenario
-asserts index 1 there, `demo-lamp-tone-idle.ivss:36`). The control proves the equality judge can
-fail; it is not a second expected plane.
+**`--flip-pixel <path> <frame> <x> <y>`** loads the F-S1 plane from `<path>` (the same path
+`--expect-frame` takes) and replaces one delivered word with `(plane_index_at(x,y) + 1u) % 16u`,
+so palette membership still passes while equality fails. Recommended coordinate from RESEARCH
+Open Question 4: frame 6, x=51, y=35, where the plane index is 1, compared against index 2 (the
+idle scenario asserts index 1 there, `demo-lamp-tone-idle.ivss:36`). The control proves the
+equality judge can fail; it is not a second expected plane.
 
 **Require 13 callbacks** before comparing (`host.frames == 13u`, printed as `frames %u` at line
 564) so a run that delivered nothing cannot pass on a comparison of nothing — the same
@@ -550,7 +553,9 @@ most 64 asserts. So cover `[16b, 16b+16)` per batch: write a temporary copy with
 `capture video <16b> 16`, `run-to <16(b+1)> frames`, and `assert frame k displayed == yes` for
 the window; repeat from power-on. The awk rewrite of the template (lines 133-137) is the idiom
 for producing the temporary scenario, and `--classify` reads a named synthetic report without an
-image (mode-scoped CI refusal: `run` mode refuses CI, `classify` mode does not).
+image (mode-scoped CI refusal: `run` mode refuses CI, `classify` mode does not). The temp report is
+trap-removed, so the durable artifact the owner keeps is the table under `refs/`; classify mode is
+for the committed synthetic reports only, never for an owner run.
 
 ---
 
@@ -572,7 +577,9 @@ report.end 3
 Rules the probe's `--classify` parser must enforce (fail closed, V5): first line `ivsr 3`, last
 line `report.end <n>` with `n` = lines before it, one `step.<k>.assert.<j> <pass|fail> ... got
 <word>` per line, and `got -` means the assert never ran (`not-run`). A malformed report is a
-`fail` line, never a guess.
+`fail` line, never a guess. This is the synthetic test grammar only: a real runner report carries
+`scenario.id`, `outcome`, `exit.code` and `digest.*` lines, so the owner never feeds one to classify
+mode; the owner applies the zero-blank drop rule to the durable table instead.
 
 Register these fixtures where test data normally lives (the `fixtures.ids` set is for
 manifest-bearing fixtures only; these are test inputs under `tests/`, so they need no manifest).
@@ -624,7 +631,8 @@ result runner-process.host.empty-poll
 
 For `runner-process.host.delivery-1to1` and `runner-process.judge.host-delivery-1to1`, run the
 harness with `--expect-frame "$root/data/video/frames/F-S1.frame"` and
-`--flip-pixel 6 51 35`, require exit 0 / nonzero respectively, and judge the printed lines with
+`--flip-pixel "$root/data/video/frames/F-S1.frame" 6 51 35`, require exit 0 / nonzero
+respectively, and judge the printed lines with
 `host_field` (`:3534-3542`):
 
 ```sh

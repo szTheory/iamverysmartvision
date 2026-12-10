@@ -59,7 +59,7 @@ The two highest planning risks are not code-feasibility but record-feasibility: 
 
 | ID | Description | Research Support |
 |----|-------------|------------------|
-| FLK-01 | A per-frame `displayed` table for each reported title, counts/flags only | The report has no per-frame key (`runner/report.c:1-130`), and `--video-raw` is refused for `content <role> user` (`runner/main.c:768`). Use a `disc-sweep.sh`-style owner-local probe that builds temporary scenarios in **batches of at most 16 frames** (`IVS_SCN_CAPTURE_VIDEO_MAX 16u`, `IVS_SCN_MAX_ASSERTS 64u`) with `capture video <first> 16` + one `assert frame k displayed` per frame and reads the assert `got` word; a `--classify` mode parses reports for synthetic tests. If the title needs controller input, forward an owner-local `--replay-input` log (allowed for user content; it holds no content byte) kept under `refs/`. It is committed, but the title run is H63-1 `not-performed`; FLK-01 stays Pending. |
+| FLK-01 | A per-frame `displayed` table for each reported title, counts/flags only | The report has no per-frame key (`runner/report.c:1-130`), and `--video-raw` is refused for `content <role> user` (`runner/main.c:768`). Use a `disc-sweep.sh`-style owner-local probe that builds temporary scenarios in **batches of at most 16 frames** (`IVS_SCN_CAPTURE_VIDEO_MAX 16u`, `IVS_SCN_MAX_ASSERTS 64u`) with `capture video <first> 16` + one `assert frame k displayed` per frame and reads the assert `got` word; a `--classify` mode parses the committed synthetic reports for the CI tests (synthetic only; an owner run is classified by applying the drop rule to the table). If the title needs controller input, forward an owner-local `--replay-input` log (allowed for user content; it holds no content byte) kept under `refs/`. It is committed, but the title run is H63-1 `not-performed`; FLK-01 stays Pending. |
 | FLK-02 | Authored steady/skip/late/early guests with hand-derived vectors, both register-window limbs | Add `stic.window.reg-edges` in `tests/stic/stic_access.c` using `sa_bus` at the five limbs; author `flicker-vbl`/`flicker-edge` selector images and four scenarios; derivation first. Add a `stic.judge.reg-window-edges` liveness judge (recommended) so FLK-02 has a registerable mechanism. |
 | FLK-03 | Authored steady guest proves core-to-host 1:1 delivery and pixel equality | Extend `ivs_host_harness.c` with `--expect-frame` over F-S1 and `--flip-pixel`; add `runner-process.host.delivery-1to1` and `runner-process.judge.host-delivery-1to1`. The existing idle runner case anchors the core side. |
 | FLK-04 | Three named controls committed with stand-ins and judges that reject them | Pure `tests/video/video_flicker.c` with `video.flicker.steady` + three `video.judge.flicker-*` ids; register in `video.ids` and three `video-judge mutant` rows. |
@@ -135,7 +135,7 @@ Owner-local lane (never CI, D11):
   ivs-run --exec --grom [--cart]  -> report with step.N.assert.M ... got yes|no|-
         |
         v
-  probe table (counts/flags only) + classify summary
+  probe table (counts/flags only, durable under refs/); classify mode runs only on committed synthetic reports
         |
         v
   docs/video/flicker-classification.md  (classification unknown until owner runs)
@@ -158,7 +158,7 @@ Host lane (gate):
   core video slot (flags bit 0) -> libretro shim (INDEX8 -> XRGB)
         -> ivs_host_harness --empty-poll --expect-frame F-S1.frame
         -> delivery.frames 13 / delivery.checked / delivery.equal 1
-        -> --flip-pixel f x y must fail equality with frame/x/y/index/expected/got
+        -> --flip-pixel F-S1.frame f x y must fail equality with frame/x/y/index/expected/got
 
 Classifier lane (gate):
   pure vectors -> video_flicker.c -> counts/flags/match
@@ -416,7 +416,7 @@ for (row = 0u; row < h; row++) {
   }
 }
 ```
-The new equality compares `px` against `ivs_frameppm_palette(expected_index, rgb)` at each `(col,row)`; `--flip-pixel` compares against `(expected_index + 1u) % 16u` at one coordinate.
+The new equality compares `px` against `ivs_frameppm_palette(expected_index, rgb)` at each `(col,row)`; `--flip-pixel <path> <frame> <x> <y>` loads the plane from the same path the `--expect-frame` mode takes and compares against `(plane_index_at(x,y) + 1u) % 16u` at one coordinate, so the coordinate's index is resolved from the file rather than a scratch-cwd-relative literal.
 
 ### The runner-report assert shape
 ```text
@@ -444,7 +444,7 @@ step.1.assert.6 pass frame 0 displayed == no got no
 | A1 | Idle frames 1-12 all equal F-S1, and frame 0 is all-zero | FLK-03 | The delivery equality would fail for the wrong reason; the idle derivation says no event occurs, and the scenario asserts F-S1 at frames 1, 6, 12. Verify with the `--expect-frame` positive run. |
 | A2 | The contract-2 ISR can place a strobe deterministically inside each frame's register window | FLK-02 | The steady/skip vectors could be off by a frame; derive the ISR entry/offset before authoring, and keep late/early in the non-interrupt image. |
 | A3 | "Early" means the before-open limb (`S_k - 4`) and the "accepted twin" is the last-inside limb (`S_k + 7996`) | FLK-02, FLK-05 | The CONTEXT's early text mixes the two; if wrong, the vector names and the census sentence are wrong. Name both limbs in the derivation. |
-| A4 | The probe's `--classify` mode may run in CI because it reads only a named synthetic report, not an image | FLK-01 | If the probe refuses CI globally, the synthetic tests need a copy with CI cleared; that is weaker evidence that classify mode reads no image. Prefer mode-scoped CI refusal. |
+| A4 | The probe's `--classify` mode may run in CI because it reads only a named synthetic report, not an image, and it is never applied to an owner run (the owner applies the drop rule to the table) | FLK-01 | If the probe refuses CI globally, the synthetic tests need a copy with CI cleared; that is weaker evidence that classify mode reads no image. Prefer mode-scoped CI refusal. |
 | A5 | F-S1 hex digits map directly to palette indices 0..15 | FLK-03 | The palette has 17 entries (0..15 + blank); F-S1 uses 0/1/2, so this holds for the idle plane. |
 | A6 | The reported frame-9 `$0020` strobes are display-on out-of-window writes | FLK-05 | This is the reported lead, not verified; the record must say "reported" and quantify only authored counts. |
 | A7 | No new named fault or golden is needed | FLK-04 | New test code without `IVS_FAULT_*` needs no `faults/*.ids` cell; deterministic scenarios need no golden, only dev/release report equality. |
@@ -464,11 +464,11 @@ step.1.assert.6 pass frame 0 displayed == no got no
 3. **Does the probe's classify mode duplicate the C classifier? — RESOLVED**
    - What we know: the CONTEXT wants a pure `video_flicker.c` and a probe with synthetic-report tests.
    - What's unclear: whether the probe should print only counts/runs or also the named flags.
-   - Resolution: have the probe print the same schema and flags, and add a synthetic report test that asserts the probe's flags equal the C judge's expected flag for the same vector. This keeps one rule with two implementations checked against each other; if duplication is unacceptable, the probe prints counts/runs only and the decision record applies the rule.
+   - Resolution: have the probe print the same schema and flags, and add a synthetic report test that asserts the probe's flags equal the C judge's expected flag for the same vector. This keeps one rule with two implementations checked against each other; if duplication is unacceptable, the probe prints counts/runs only and the decision record applies the rule. The probe's classify mode reads only the committed synthetic reports; a real runner report carries `scenario.id`/`outcome`/`digest.*` lines and is out of scope, so the owner applies the drop rule to the table.
 
 4. **Which palette entry is the flip target? — RESOLVED**
    - What we know: F-S1 uses indices 0/1/2 and `decision` palette entries are pinned distinct.
-   - Resolution: use frame 6, x=51, y=35 (the idle scenario already asserts index 1 there), and compare against index 2; the delivered pixel remains a valid palette entry, so the palette-membership check passes and the equality fails.
+   - Resolution: `--flip-pixel` takes the F-S1 path as its first argument (the host cases run with a scratch cwd, so a repo-relative literal cannot resolve), loads the same plane as `--expect-frame`, uses frame 6, x=51, y=35 (the idle scenario already asserts index 1 there), and compares against index 2; the delivered pixel remains a valid palette entry, so the palette-membership check passes and the equality fails.
 
 5. **Does `--expect-frame` compare frame 0? — RESOLVED**
    - What we know: frame 0 is display-off with border 0, so its plane is all zeros; F-S1 describes display-on frames.
