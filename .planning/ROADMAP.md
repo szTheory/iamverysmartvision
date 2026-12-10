@@ -28,7 +28,7 @@
 <summary>🚧 v0.19.0 Visible Playfield — active 2026-12-09</summary>
 
 - [x] Phase 60: Freeze the Display-Off Graphics-RAM Witness — project-authored diagnostic ROM + scenario + manifest, display-on out-of-window twin control, frozen backing/counter (or a bounded no-reproduction) (completed 2026-12-09)
-- [ ] Phase 61: Unify the Gate and Implement Blank-Display Ownership — one effective gate, `open-while-blank` policy and profile field, re-derived expectations and controls (conditional on Phase 60 reproducing)
+- [x] Phase 61: Unify the Gate and Implement Blank-Display Ownership — one effective gate, `open-while-blank` policy and profile field, re-derived expectations and controls (conditional on Phase 60 reproducing) (completed 2026-12-09)
 - [ ] Phase 62: State, Snapshot and Determinism — INV-2, digests/goldens including `mem.gate_open`, sliced-run equality, benchmark, liveness stand-in
 - [ ] Phase 63: Classify the Reported Flicker — bounded per-frame `displayed` table and authored strobes; title verdict deferred under VIS-03
 
@@ -104,7 +104,7 @@ Plans:
   4. `stic.window.gmem-edges` and `stic.blocked.gram-write` are re-derived with independent rationale; D-88 (`grom-read-while-blank`) is recorded as subsumed; and G2 in `stic_disc.c` is strengthened to observe the store, not only the counter.
   5. The authored witness and its controls — dropped write, stall, wrong card, still gated — are registered in an existing suite with measured runtime, and the owner-local re-run showing the ladders is recorded as the visible checkpoint with `evidence: none`.
 **Conditional**: Runs only if Phase 60 reproduces the dropped write (Exit A). On Phase 60's bounded no-reproduction (Exit B), this phase — and the phases after it — do not run.
-**Plans:** 4/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 **Wave 1**
