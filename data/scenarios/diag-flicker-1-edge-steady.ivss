@@ -1,0 +1,26 @@
+# Scenario diag-flicker-1-edge-steady (review WR-06, plan 63-01, FLK-02, D-111): outcome pass, exit 0. The
+# project-authored non-interrupt selector fixtures/FX-diag-flicker-1/flicker-edge through boot stub contract 1 with
+# the zero graphics ROM and no input, so the first read of 01FE returns the low byte FF, which is neither BE nor DE
+# and takes the steady limb. The steady limb writes its first $0020 inside frame 1's register window (stamp tick
+# 62,024, derivation section (b)), so frame 1 is displayed; a second in-window write in frame 2 (stamp tick 120,024)
+# displays frame 2 with foreground 2 at plane (0,0). This is the limb the late and early scenarios never reach: their
+# vectors are both no,no,yes, so nothing else proves the dispatch fall-through. The guest halts in frame 3, so the
+# run is bound at 4 frames with the expected stop halted and exactly three frames are captured. The asserts are the
+# frozen expectations of docs/video/diag-flicker-1-derivation.md section (c), hand-derived from section (b) before
+# the first run. No frame hash is an expectation and no raw output is written.
+ivss 1
+id diag-flicker-1-edge-steady
+profile intv-2609-ntsc-family-p1
+content exec boot-stub
+content grom zero-grom
+content cart flicker-edge.ivsc
+capture video 0 3
+run-to 4 frames stop halted
+assert halted == yes
+assert frame 0 displayed == no
+assert frame 1 displayed == yes
+assert frame 2 displayed == yes
+assert frame 0 pixel 0 0 == 0
+assert frame 1 pixel 0 0 == 2
+assert frame 2 pixel 0 0 == 2
+assert video count == 3

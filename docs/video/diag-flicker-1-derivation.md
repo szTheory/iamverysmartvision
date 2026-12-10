@@ -282,6 +282,19 @@ frames):
 - pixel `(0,0)`: frame 0 **0**, frame 1 **0**, frame 2 **2**
 - `halted == yes`; `video count == 3`
 
+**`diag-flicker-1-edge-steady`** (`flicker-edge`, no input, `$01FE` low byte `FF`, capture 0 3, run-to 4 frames
+stop halted):
+
+- the frame-1 `$0020` write is stamped inside the register window (tick 62,024, at `S_1 + 2,288`, accepted) and
+  the frame-2 write at tick 120,024 (inside `[S_2, S_2 + 8,000)`, accepted)
+- `displayed`: frame 0 **no**, frame 1 **yes**, frame 2 **yes**
+- pixel `(0,0)`: frame 0 **0**, frame 1 **2**, frame 2 **2**
+- `halted == yes`; `video count == 3`
+
+This steady limb is the dispatch fall-through the late and early scenarios never reach: a selector that is
+neither `BE` nor `DE` displays frames 1 and 2, so a regression that routed every selector to a blocked limb (or
+dropped the steady branch) is caught by a vector the edge scenarios cannot produce.
+
 The late and early vectors are identical; only the in-process `stic.window.reg-edges` blocked counter
 (plan 63-02) separates the at-close limb from the before-open limb. No scenario asserts a blocked
 count and no scenario asserts a frame hash.

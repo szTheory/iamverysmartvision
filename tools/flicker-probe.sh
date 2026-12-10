@@ -27,8 +27,9 @@
 #   scenario capture cap) and the report is read for each frame assert's `got` word: `yes`, `no`, or `-` (the frame was not
 #   delivered, so its assert never ran). The temporary scenario is made in a mktemp directory outside the work tree.
 #   Classify mode: the report is read fail-closed (first line `ivsr 3`, last line `report.end <n>` with n the lines before it,
-#   one `step.<k>.assert.<j> <pass|fail> ... got <yes|no|->` per intermediate line). With --expect the per-index rule prints a
-#   named flag; a malformed report prints one `fail report <reason>` line and exits 1.
+#   one `step.<k>.assert.<j> <pass|fail> ... got <yes|no|->` per intermediate line). With --expect the per-index rule prints
+#   the named flags, `+`-joined when more than one fires, and `match` is vector equality (an expected blank never matches a
+#   missing `-`); a malformed report prints one `fail report <reason>` line and exits 1.
 # Env: in RUN mode, CI and GITHUB_ACTIONS must be empty or unset (classify mode is CI-safe). TMPDIR is honoured for the temporary
 #   scenario and is refused inside the work tree.
 # Refuses (one stderr line `flicker-probe: <reason>`, exit 2), in this order in run mode: a CI environment; bad arguments; a
@@ -39,7 +40,8 @@
 #   directory inside the tree all get the same answer.
 # Skip: in run mode, when neither image exists it prints `SKIPPED flicker-probe: no operator images (D11)` on stdout and exits 77.
 # Exit: 0 the table was written (run) or the report was classified (classify); 1 the table could not be written or the report is
-#   malformed; 2 refusal; 77 no operator images.
+#   malformed; 2 refusal; 3 run mode did not perform the run (the runner produced no complete report, the machine never reached
+#   a stop, an outcome other than pass/guest-fail/harness-fail, or the total wall bound was reached); 77 no operator images.
 # Bounds: --frames is 1..4096 and a value above the bound is refused before any run or output; each batch captures at most 16
 #   frames and holds at most 16 asserts (well inside IVS_SCN_MAX_ASSERTS 64); every run carries the runner's own wall cap and the
 #   total wall bound is re-checked between batches, so a run that ends late cannot hold the probe open past it.
@@ -61,7 +63,21 @@ frames=
 replay=
 classify=
 expect=
-positionals=''
+# Positionals are kept in quoted variables, never round-tripped through a string: `set -- $str` under `sh` would split a
+# path with a space and expand `*`, `?` and `[` against the caller's cwd, passing a different file than the one named.
+np=0
+a1=
+a2=
+a3=
+add_positional() {
+  np=$((np + 1))
+  case $np in
+    1) a1=$1 ;;
+    2) a2=$1 ;;
+    3) a3=$1 ;;
+    *) die "$usage" ;;
+  esac
+}
 while [ "$#" -gt 0 ]; do
   case $1 in
     --preset) [ "$#" -ge 2 ] || die "$usage"; preset=$2; shift 2 ;;
@@ -70,14 +86,16 @@ while [ "$#" -gt 0 ]; do
     --replay-input) [ "$#" -ge 2 ] || die "$usage"; replay=$2; shift 2 ;;
     --classify) [ "$#" -ge 2 ] || die "$usage"; classify=$2; shift 2 ;;
     --expect) [ "$#" -ge 2 ] || die "$usage"; expect=$2; shift 2 ;;
-    --) shift; while [ "$#" -gt 0 ]; do positionals="$positionals $1"; shift; done ;;
+    --) shift; while [ "$#" -gt 0 ]; do add_positional "$1"; shift; done ;;
     -*) die "$usage" ;;
-    *) positionals="$positionals $1"; shift ;;
+    *) add_positional "$1"; shift ;;
   esac
 done
 case $preset in dev | release) ;; *) die "$usage" ;; esac
-# shellcheck disable=SC2086
-set -- $positionals
+set --
+[ "$np" -ge 1 ] && set -- "$a1"
+[ "$np" -ge 2 ] && set -- "$@" "$a2"
+[ "$np" -ge 3 ] && set -- "$@" "$a3"
 
 # The classify mode: one named synthetic report, no images, no output, CI-safe. It reuses the same per-index rule as the C
 # classifier and prints the same schema and named flag.
@@ -87,7 +105,7 @@ if [ -n "$classify" ]; then
   [ -f "$classify" ] || die "cannot read the report $classify"
   # Validate the synthetic grammar and compute the verdict in one pass. Fail closed: any deviation is one `fail report` line.
   awk -v expect="$expect" '
-    function flagset(f) { if (flag == "none") flag = f }
+    function flagset(f) { if (flag == "none") flag = f; else if (index(flag, f) == 0) flag = flag "+" f }
     BEGIN { n = 0; bad = ""; endseen = 0; decl = -1 }
     NR == 1 {
       if ($0 != "ivsr 3") { bad = "header"; exit }
@@ -136,13 +154,15 @@ if [ -n "$classify" ]; then
         matched = 1
         for (i = 0; i < n; i++) {
           e = (exv[i + 1] == "yes") ? 1 : 0
-          if (e == 1 && obs[i] == "-") { flagset("dropped-frame"); matched = 0 }
+          # match is vector equality, independent of the named flags: an expected blank
+          # never equals a missing observation (-), so a differing vector cannot report match.
+          if ((e == 1 && obs[i] != "yes") || (e == 0 && obs[i] != "no")) matched = 0
+          if (e == 1 && obs[i] == "-") flagset("dropped-frame")
           else if (e == 1 && obs[i] == "no") {
             later = 0
             for (j = i + 1; j < n; j++) if (exv[j + 1] == "yes") later = 1
             if (later) flagset("extra-blank"); else flagset("stalled-transition")
-            matched = 0
-          } else if (e == 0 && obs[i] == "yes") { flagset("unexpected-content"); matched = 0 }
+          } else if (e == 0 && obs[i] == "yes") flagset("unexpected-content")
         }
       }
       if (n == 0) pattern = "-"
@@ -180,6 +200,20 @@ case $od/ in
   "$root/refs/"*) ;;
   "$root/"*) die "the output $out is inside the work tree outside refs/" ;;
 esac
+# CR-01: the output must never name an input, and must never be a symlink. The header is written with `> "$out"` before any
+# run, so a same-path `--out` would truncate an owner image before the runner opens it; and a symlink at an allowed refs/
+# path would redirect that write onto its target. The final component is compared physically and by file identity (`-ef` also
+# covers a hard link), so a `..` spelling or a hard link to an image is refused too, all before a byte is written.
+outp=$od/${out##*/}
+[ ! -L "$out" ] || die "the output $out is a symlink: refusing to write through it"
+for p in "$ex" "$gr" ${cart:+"$cart"} ${replay:+"$replay"}; do
+  case $p in */*) pd=${p%/*} ;; *) pd=. ;; esac
+  pp=$(cd -P -- "${pd:-/}" 2> /dev/null && pwd -P) || continue
+  pp=$pp/${p##*/}
+  if [ "$outp" = "$pp" ] || { [ -e "$out" ] && [ -e "$p" ] && [ "$out" -ef "$p" ]; }; then
+    die "the output $out resolves to the input $p"
+  fi
+done
 # The helper's own skip, a different code from the scenario's exit 13 (docs/owner-images.md).
 if [ ! -e "$ex" ] && [ ! -e "$gr" ]; then
   printf 'SKIPPED flicker-probe: no operator images (D11)\n'
@@ -204,11 +238,11 @@ while [ "$made" -lt "$frames" ]; do
   count=$batch
   [ $((frames - first)) -lt "$count" ] && count=$((frames - first))
   end=$((first + count))
-  # The total wall bound is re-checked between batches: the remaining frames are recorded `-` and the table is closed.
+  # The total wall bound is re-checked between batches. A run that ends late is not an observation of the requested frames,
+  # so it exits not-performed (3) rather than closing the table with a prefix of `-` rows that reads as an all-missing table.
   if [ $(( $(date +%s) - started )) -ge "$wall_bound" ]; then
-    k=$first
-    while [ "$k" -lt "$end" ]; do printf 'frame %s displayed -\n' "$k" >> "$out"; k=$((k + 1)); done
-    made=$((made + count)); b=$((b + 1)); continue
+    printf 'flicker-probe: the total wall bound %ss was reached before frame %s; the run is not performed\n' "$wall_bound" "$first" >&2
+    exit 3
   fi
   {
     printf 'ivss 1\n'
@@ -224,14 +258,37 @@ while [ "$made" -lt "$frames" ]; do
   } > "$tmp/scn.ivss" || { printf 'flicker-probe: cannot write the temporary scenario\n' >&2; exit 1; }
   if [ -n "$cart" ]; then
     if [ -n "$replay" ]; then
-      "$run" --exec "$ex" --grom "$gr" --cart "$cart" --replay-input "$replay" --wall-timeout-ms "$run_wall_ms" "$tmp/scn.ivss" > "$tmp/report" 2> "$tmp/err" || true
+      "$run" --exec "$ex" --grom "$gr" --cart "$cart" --replay-input "$replay" --wall-timeout-ms "$run_wall_ms" "$tmp/scn.ivss" > "$tmp/report" 2> "$tmp/err"
     else
-      "$run" --exec "$ex" --grom "$gr" --cart "$cart" --wall-timeout-ms "$run_wall_ms" "$tmp/scn.ivss" > "$tmp/report" 2> "$tmp/err" || true
+      "$run" --exec "$ex" --grom "$gr" --cart "$cart" --wall-timeout-ms "$run_wall_ms" "$tmp/scn.ivss" > "$tmp/report" 2> "$tmp/err"
     fi
   elif [ -n "$replay" ]; then
-    "$run" --exec "$ex" --grom "$gr" --replay-input "$replay" --wall-timeout-ms "$run_wall_ms" "$tmp/scn.ivss" > "$tmp/report" 2> "$tmp/err" || true
+    "$run" --exec "$ex" --grom "$gr" --replay-input "$replay" --wall-timeout-ms "$run_wall_ms" "$tmp/scn.ivss" > "$tmp/report" 2> "$tmp/err"
   else
-    "$run" --exec "$ex" --grom "$gr" --wall-timeout-ms "$run_wall_ms" "$tmp/scn.ivss" > "$tmp/report" 2> "$tmp/err" || true
+    "$run" --exec "$ex" --grom "$gr" --wall-timeout-ms "$run_wall_ms" "$tmp/scn.ivss" > "$tmp/report" 2> "$tmp/err"
+  fi
+  rc=$?
+  # WR-02: distinguish "the runner produced a complete report" from "the report said not delivered". A missing image, a load
+  # refusal, a wall timeout or another refusal leaves either no report or a report whose machine never reached a stop
+  # (`step.1.stop_reason -`); guest-fail and harness-fail are legitimate, because the probe's own `displayed == yes` asserts
+  # fail on a blank frame and that is exactly what the probe records. A failed run exits not-performed (3), never an exit-0
+  # all-`-` table that could be mistaken for an observation.
+  if [ ! -s "$tmp/report" ] || ! grep -q '^ivsr 3$' "$tmp/report" || ! grep -q '^report\.end [0-9][0-9]*$' "$tmp/report"; then
+    printf 'flicker-probe: the runner did not produce a complete report (exit %s)\n' "$rc" >&2
+    exit 3
+  fi
+  outcome=$(awk '$1 == "outcome" { print $2; exit }' "$tmp/report")
+  case $outcome in
+    pass | guest-fail | harness-fail) ;;
+    *)
+      printf 'flicker-probe: the runner did not complete a run (outcome %s, exit %s)\n' "${outcome:-none}" "$rc" >&2
+      exit 3
+      ;;
+  esac
+  stop=$(awk '$1 == "step.1.stop_reason" { print $2; exit }' "$tmp/report")
+  if [ -z "$stop" ] || [ "$stop" = - ]; then
+    printf 'flicker-probe: the runner never ran the scenario to a stop (exit %s)\n' "$rc" >&2
+    exit 3
   fi
   k=$first
   while [ "$k" -lt "$end" ]; do

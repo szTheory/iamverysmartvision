@@ -3542,6 +3542,13 @@ grep -q -F '# flicker-probe: 20 frames in batches of at most 16' "$sr/refs/twent
 fp_run skip '' '' --frames 4 --out "$sr/refs/skip.tsv" "$sr/refs/absent-e.bin" "$sr/refs/absent-g.bin"
 fp_judge skip 77 'SKIPPED flicker-probe: no operator images (D11)' '' || ok=0
 [ ! -e "$sr/refs/skip.tsv" ] || { ok=0; why flicker-probe-skip-write "the skip created its output"; }
+# WR-03: a positional with a space is passed as one argument, never re-split. Both images are zero-filled and the EXEC name
+# carries a space; a re-split would turn it into two positionals (usage refusal, exit 2) or misassign the GROM (skip, exit
+# 77). The run must reach the runner and write a table (exit 0).
+cp "$sr/refs/e.bin" "$sr/refs/e space.bin" || exit 1
+fp_run space '' '' --frames 2 --out "$sr/refs/space.tsv" "$sr/refs/e space.bin" "$sr/refs/g.bin"
+fp_judge space 0 '' '' || ok=0
+[ -s "$sr/refs/space.tsv" ] || { ok=0; why flicker-probe-arg "the space-path run left no table"; }
 fp_end
 result runner-process.flicker-probe.bound
 
@@ -3569,6 +3576,13 @@ fp_run clf-malformed true '' --classify "$sr/tests/flicker/reports/malformed.rep
 [ "$rc" -eq 1 ] || { ok=0; why flicker-probe-malformed "exit $rc, expected 1"; }
 grep -q '^fail report ' "$tmp/runs/fp-clf-malformed.out" \
   || { ok=0; why flicker-probe-malformed "the malformed report did not print a 'fail report' line: $(sed -n '1p' "$tmp/runs/fp-clf-malformed.out")"; }
+# WR-01: match is vector equality, not "no flag fired". dropped-frame.report observes yes,-,yes; an expected blank at index 1
+# must not match a missing observation, and because expected-blank-vs-missing is not one of the four flag branches the flags
+# stay none - exactly the false agreement the old probe printed as match 1.
+fp_run clf-mismatch true '' --classify "$sr/tests/flicker/reports/dropped-frame.report" --expect yes,no,yes
+fp_judge_status clf-mismatch 0 || ok=0
+grep -q ' match 0 flags none$' "$tmp/runs/fp-clf-mismatch.out" \
+  || { ok=0; why flicker-probe-classify "the differing vector did not report match 0: $(sed -n '1p' "$tmp/runs/fp-clf-mismatch.out")"; }
 fp_end
 result runner-process.flicker-probe.classify
 
@@ -3595,6 +3609,88 @@ fi
 fp_classify_check "$tmp/fp-right.txt" extra-blank \
   || { ok=0; why flicker-probe-judge "the exact stand-in for extra-blank was refused: $fp_reason"; }
 result runner-process.judge.flicker-probe-wrong-reason
+
+# The output-vs-input guard (review CR-01): the header is written with `> "$out"` before any run, so an --out that names an
+# input image would truncate it first, and a symlink at an allowed refs/ path would redirect that write onto its target. The
+# guard refuses exit 2 before any write: a same-path output and a symlink to the image are each refused and the image byte
+# count is unchanged. The image is the scratch copy, so a guard failure would show the truncation here.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/e.bin" 8192
+fp_img "$sr/refs/g.bin" 2048
+fp_run samepath '' '' --frames 2 --out "$sr/refs/e.bin" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge samepath 2 '' "flicker-probe: the output $sr/refs/e.bin resolves to the input $sr/refs/e.bin" || ok=0
+[ "$(wc -c < "$sr/refs/e.bin" | tr -d ' ')" = 8192 ] \
+  || { ok=0; why flicker-probe-overwrite "the refused same-path output truncated the image to $(wc -c < "$sr/refs/e.bin" | tr -d ' ') bytes"; }
+ln -s "$sr/refs/e.bin" "$sr/refs/out.tsv" || exit 1
+fp_run symlink '' '' --frames 2 --out "$sr/refs/out.tsv" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge symlink 2 '' "flicker-probe: the output $sr/refs/out.tsv is a symlink: refusing to write through it" || ok=0
+[ "$(wc -c < "$sr/refs/e.bin" | tr -d ' ')" = 8192 ] \
+  || { ok=0; why flicker-probe-overwrite "the symlink output wrote through to the image ($(wc -c < "$sr/refs/e.bin" | tr -d ' ') bytes)"; }
+fp_end
+result runner-process.flicker-probe.same-path
+
+# The image-containment rule (review WR-04): an image whose physical directory is inside the scratch work tree but outside
+# refs/ is refused with exit 2 naming the rule, and no output is created. The output-tree case exercises only the output rule;
+# without this, the rule that keeps owner images out of the tracked tree could regress silently.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/g.bin" 2048
+fp_img "$sr/data/x.bin" 8192
+fp_run imgtree '' '' --frames 2 --out "$sr/refs/x.tsv" "$sr/data/x.bin" "$sr/refs/g.bin"
+fp_judge imgtree 2 '' "flicker-probe: an image is inside the work tree outside refs/: $sr/data/x.bin" || ok=0
+[ ! -e "$sr/refs/x.tsv" ] || { ok=0; why flicker-probe-blind-write "the refused image-tree run created its output"; }
+fp_end
+result runner-process.flicker-probe.image-tree
+
+# A run that never executed is not an observation (review WR-02): a missing GROM (the EXEC is present, so the skip is not
+# taken) and a bad-size GROM both exit 3/not-performed, never an exit-0 all-`-` table. The runner's own signals are a
+# missing-fixture outcome and a report whose machine never reached a stop (stop_reason -). A legitimate blank frame is NOT a
+# failure: it is pinned by the output-tree and run-parse cases.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/e.bin" 8192
+fp_img "$sr/refs/g.bin" 2048
+printf 'x' > "$sr/refs/bad.bin"
+fp_run missing '' '' --frames 2 --out "$sr/refs/missing.tsv" "$sr/refs/e.bin" "$sr/refs/absent.bin"
+fp_judge missing 3 '' "flicker-probe: the runner did not complete a run (outcome missing-fixture, exit 13)" || ok=0
+fp_run bad '' '' --frames 2 --out "$sr/refs/bad.tsv" "$sr/refs/e.bin" "$sr/refs/bad.bin"
+fp_judge bad 3 '' 'flicker-probe: the runner never ran the scenario to a stop (exit 14)' || ok=0
+fp_end
+result runner-process.flicker-probe.run-failure
+
+# The run-mode report parsing (review WR-05): the accepted-write case uses zero images, whose guest delivers one blank frame,
+# so it never exercises the `yes` extraction. A stand-in runner prints a crafted report with a known mix of got yes/no/-, and
+# the probe must write those exactly - both the yes and no arms and the not-delivered dash are pinned, so an awk extraction
+# that returned nothing (every row -) or mis-mapped yes cannot pass. The fake replaces the scratch copy's runner symlink only.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/e.bin" 8192
+fp_img "$sr/refs/g.bin" 2048
+rm -f "$sr/build/release/runner/ivs-run"
+{
+  printf '%s\n' '#!/bin/sh'
+  printf '%s\n' "printf 'ivsr 3\\n'"
+  printf '%s\n' "printf 'outcome guest-fail\\n'"
+  printf '%s\n' "printf 'step.1.stop_reason halted\\n'"
+  printf '%s\n' "printf 'step.1.assert.1 fail frame 0 displayed == yes got yes\\n'"
+  printf '%s\n' "printf 'step.1.assert.2 fail frame 1 displayed == yes got no\\n'"
+  printf '%s\n' "printf 'step.1.assert.3 not-run frame 2 displayed == yes got -\\n'"
+  printf '%s\n' "printf 'report.end 7\\n'"
+} > "$sr/build/release/runner/ivs-run"
+chmod +x "$sr/build/release/runner/ivs-run"
+fp_run parse '' '' --frames 3 --out "$sr/refs/parse.tsv" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge parse 0 '' '' || ok=0
+[ "$(sed -n 's/^frame \([0-9][0-9]*\) displayed .*/\1/p' "$sr/refs/parse.tsv" | tr '\n' ' ')" = '0 1 2 ' ] \
+  || { ok=0; why flicker-probe-parse 'the parsed table is not frames 0..2 in order'; }
+[ "$(sed -n 's/^frame [0-9][0-9]* displayed \(.*\)$/\1/p' "$sr/refs/parse.tsv" | tr '\n' ' ')" = 'yes no - ' ] \
+  || { ok=0; why flicker-probe-parse "the displayed words are not 'yes no -' (got: $(sed -n 's/^frame [0-9][0-9]* displayed \(.*\)$/\1/p' "$sr/refs/parse.tsv" | tr '\n' ' '))"; }
+fp_end
+result runner-process.flicker-probe.run-parse
 
 # ---- the host shim (plan 15-01, TOOL-08, D-48, D-35) ----
 # check_digest_lines <golden> <output>: exactly the two comparisons check_one_golden makes, applied to the fake
@@ -3930,8 +4026,8 @@ else
     ok=0; why host-delivery-malformed-plane 'hung on a malformed expected plane'
   elif [ "$rc" -eq 0 ]; then
     ok=0; why host-delivery-malformed-plane 'plane-accepted: the harness exited 0 on a malformed expected plane'
-  elif ! grep -q '^fail frame-plane ' "$_f"; then
-    ok=0; why host-delivery-malformed-plane "plane-wrong-reason: exit $rc without the named frame-plane line"
+  elif ! grep -q '^fail frame-plane a plane row does not hold 160 symbols$' "$_f"; then
+    ok=0; why host-delivery-malformed-plane "plane-wrong-reason: exit $rc without the short-row frame-plane line: $(sed -n 's/^fail //p' "$_f" | head -n 1)"
   fi
 fi
 result runner-process.judge.host-delivery-malformed-plane
