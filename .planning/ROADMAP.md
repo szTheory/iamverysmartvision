@@ -104,7 +104,7 @@ Plans:
   4. `stic.window.gmem-edges` and `stic.blocked.gram-write` are re-derived with independent rationale; D-88 (`grom-read-while-blank`) is recorded as subsumed; and G2 in `stic_disc.c` is strengthened to observe the store, not only the counter.
   5. The authored witness and its controls — dropped write, stall, wrong card, still gated — are registered in an existing suite with measured runtime, and the owner-local re-run showing the ladders is recorded as the visible checkpoint with `evidence: none`.
 **Conditional**: Runs only if Phase 60 reproduces the dropped write (Exit A). On Phase 60's bounded no-reproduction (Exit B), this phase — and the phases after it — do not run.
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans executed
 
 Plans:
 **Wave 1**
@@ -117,7 +117,7 @@ Plans:
 - [x] 61-03-PLAN.md — Flip the positive witness to pass, register the dropped/stall/wrong-card/still-gated controls, re-derive the oracle and policy records, and withdraw the mistaken IN-01 warning
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 61-04-PLAN.md — Regenerate the policy-moved runner goldens (using each golden's own `# scenario:` producer) and the parameter/snapshot literals with their independent classification, then make the benchmark and full gate green; Phase 62 retains the deeper state verification
+- [x] 61-04-PLAN.md — Regenerate the policy-moved runner goldens (using each golden's own `# scenario:` producer) and the parameter/snapshot literals with their independent classification, then make the benchmark and full gate green; Phase 62 retains the deeper state verification
 
 ### Phase 62: State, Snapshot and Determinism
 **Goal**: Reconcile the machine's state invariants, snapshot/digest goldens and determinism regressions after the Gate change — including the now-live `mem.gate_open` — with no determinism or performance regression, and a liveness stand-in that the old unconditional close keeps honest.

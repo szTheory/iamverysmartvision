@@ -4,18 +4,18 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 61
 current_phase_name: Unify the Gate and Implement Blank-Display Ownership
-current_plan: 3 of 4
+current_plan: 4 of 4
 status: executing
-stopped_at: Completed 61-03-PLAN.md
-last_updated: "2026-12-10T01:38:25.998Z"
+stopped_at: Completed 61-04-PLAN.md
+last_updated: "2026-12-10T02:08:08.355Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 60 complete, transitioned to Phase 61
-state_head: 9a5b5494025572a06ed2779fba233e2fa389590d
+state_head: dc613e4bb9a82cec56007a5becf1179f8a3fd2ec
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
@@ -677,6 +677,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 61 P01 | 25 | 2 tasks | 7 files |
 | Phase 61 P02 | ~45 min | 3 tasks | 9 files |
 | Phase 61 P03 | ~45 minutes | 2 tasks | 9 files |
+| Phase 61 P04 | ~29 minutes | 1 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -1156,6 +1157,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 61]: D61-05: diag-gram-1-pass is the post-fix positive witness (pass 0); the twin stays the display-on still-gated control
 - [Phase 61]: GRAM-STALL first fails mem 38D0 == FFFF (blank frame 1 keeps the graphics gate open); GRAM-WRONG-CARD first fails frame 1 pixel 0 0 == 1
 - [Phase 61]: IN-01 withdrawn: both gates are open at 60,736 (frame start 59,736, REG_CLOSE 67,736, GMEM_CLOSE 74,856)
+- [Phase 61]: D61-06 closed: the parameter digest moved by construction (only the STIC table body digest changed with selector 2 -> 3; memmap/PSG/controller bodies unchanged), the blank stand-in snapshot differs in header digest and gate bytes, and the display-on cuts differ in the header digest only
+- [Phase 61]: Phase 61 ends gate-green: the three actually-moved runner goldens (diag-ctrl-psg-pass, diag-stic-cstack-pass, diag-stic-fgbg-pass) move only on digest.mem/digest.composite; the plan's predicted diag-cpu-1/diag-input-pass/timeout-budget did not move
 
 ### Pending Todos
 
@@ -1298,8 +1301,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T01:38:25.943Z
-Stopped at: Completed 61-03-PLAN.md
+Last session: 2026-12-10T02:08:08.296Z
+Stopped at: Completed 61-04-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1480,6 +1483,6 @@ historical commits are not rewritten.
 ## Current Position
 
 Phase: 61 (Unify the Gate and Implement Blank-Display Ownership) — IN PROGRESS
-Current Plan: 3 of 4
+Current Plan: 4 of 4
 Status: In progress (61-02 complete)
 Last activity: 2026-12-09 — plan 61-02 complete: re-derived gate expectations, gram-store witness and INV-2 replay corrected
