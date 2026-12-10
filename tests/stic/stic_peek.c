@@ -368,8 +368,9 @@ done:
   return rc;
 }
 
-/* Past both windows: the blocked read of the register and of a GRAM word return the undriven fill to the CPU and to a peek. */
-static int sk_value_blocked(void)
+/* Past both windows with the display armed inside the register window first: the register read and the GRAM read return
+ * the undriven fill to the CPU and to a peek, and both are counted. */
+static int sk_value_blocked_armed(void)
 {
   uint16_t w[SC_PROG_MAX];
   size_t n = 0u;
@@ -378,6 +379,8 @@ static int sk_value_blocked(void)
   uint16_t pk[2];
   int rc = IVS_TEST_FAIL;
   x.storage = NULL;
+  n = sc_w_mvii(w, n, 0u, 0x0000u);
+  n = sc_w_mvo(w, n, 0u, 0x0020u); /* arm the display inside the register window */
   n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
   n = sc_w_mvi(w, n, 0x0018u, 1u);
   n = sc_w_mvo(w, n, 1u, 0x0200u);
@@ -400,11 +403,46 @@ done:
   return rc;
 }
 
+/* Past both windows with a blank frame: the register gate follows the timeline and blocks the register read, while the
+ * graphics gate stays open and serves the GRAM read from the raw backing. The CPU read and the peek agree on both. */
+static int sk_value_blocked_blank(void)
+{
+  uint16_t w[SC_PROG_MAX];
+  size_t n = 0u;
+  ivs_ms_inst x;
+  ivs_stic_report r;
+  uint16_t pk[2];
+  int rc = IVS_TEST_FAIL;
+  x.storage = NULL;
+  n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
+  n = sc_w_mvi(w, n, 0x0018u, 1u);
+  n = sc_w_mvo(w, n, 1u, 0x0200u);
+  n = sc_w_mvi(w, n, 0x3801u, 2u);
+  n = sc_w_mvo(w, n, 2u, 0x0201u);
+  n = sc_w_loop(w, n);
+  SK_CHECK(n <= SC_PROG_MAX);
+  SK_CHECK(sc_guest(&x, w, n, 0u));
+  SK_CHECK(sc_run_until(&x, 55000u));
+  SK_CHECK(sk_report(&x, &r) && r.regs_window_open == 0u && r.gmem_window_open == 1u && r.blocked_reads == 1u);
+  SK_CHECK(ivs_machine_peek(x.m, 0x0018u, 1u, &pk[0]) == IVS_OK);
+  SK_CHECK(ivs_machine_peek(x.m, 0x3801u, 1u, &pk[1]) == IVS_OK);
+  SK_CHECK(sk_im(&x)->mem.sysram[0] == pk[0] && sk_im(&x)->mem.sysram[1] == pk[1]);
+  SK_CHECK(pk[0] == SK_FILL);
+  SK_CHECK(pk[1] == sk_im(&x)->mem.gram[1]); /* the served GRAM word is the raw backing */
+  rc = IVS_TEST_PASS;
+done:
+  if (x.storage != NULL) {
+    ivs_ms_free(&x);
+  }
+  return rc;
+}
+
 static int sk_value_equals_cpu_value(void)
 {
   int a = sk_value_open();
-  int b = sk_value_blocked();
-  return (a == IVS_TEST_PASS && b == IVS_TEST_PASS) ? IVS_TEST_PASS : IVS_TEST_FAIL;
+  int b = sk_value_blocked_armed();
+  int c = sk_value_blocked_blank();
+  return (a == IVS_TEST_PASS && b == IVS_TEST_PASS && c == IVS_TEST_PASS) ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
 const ivs_test_case ivs_stic_peek_cases[] = {

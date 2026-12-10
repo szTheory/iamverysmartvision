@@ -74,6 +74,35 @@ static uint64_t sc_edge(const ivs_stic_params *p, uint32_t gate)
   return lo;
 }
 
+/* The first tick of [0, F) at which the gate is closed when the display is armed inside the register window, from a fresh
+ * catch-up (bisection: once closed it stays closed within the frame). The arm is made at the last tick before REG_CLOSE so
+ * the latch is set before the graphics-memory close decides the gate. F when it is never closed. */
+static uint64_t sc_edge_armed(const ivs_stic_params *p, uint32_t gate)
+{
+  uint64_t lo = 0u;
+  uint64_t hi = p->frame_ticks;
+  uint64_t pre = (uint64_t)p->reg_window_ticks - 1u;
+  while (lo < hi) {
+    uint64_t mid = lo + (hi - lo) / 2u;
+    ivs_stic_state s;
+    ivs_stic_state_reset(&s, p);
+    (void)ivs_memsys_init(&sc_mem, SC_PROFILE);
+    if (mid <= pre) {
+      ivs_stic_catch_up(p, &s, &sc_mem, mid, NULL, NULL);
+    } else {
+      ivs_stic_catch_up(p, &s, &sc_mem, pre, NULL, NULL);
+      s.display_latch = 1u;
+      ivs_stic_catch_up(p, &s, &sc_mem, mid, NULL, NULL);
+    }
+    if (sc_open(gate) == 0u) {
+      hi = mid;
+    } else {
+      lo = mid + 1u;
+    }
+  }
+  return lo;
+}
+
 /* The table is applied in order: after a catch-up to the tick of entry i (every entry at or below it applied) the
  * cursor is the number of entries at or below the tick, and one tick below the first entry nothing has moved. */
 static int sc_table_order(void)
@@ -113,46 +142,89 @@ static int sc_table_order(void)
   return IVS_TEST_PASS;
 }
 
-/* The gates close at exactly the table tick, are open one tick before, and a table moved by one CPU cycle moves the
- * observed edge by exactly that cycle (the profile field is a relation, not a literal). */
+/* The register gate closes at exactly its table tick and is open one tick before; the graphics gate obeys the same edge
+ * when the display is armed, but stays open to the end of a blank frame under the shipped open-while-blank policy (3)
+ * and closes there only under the strict alternate (2). A table moved by one CPU cycle moves the observed edge by that
+ * cycle. Every tick is a relation to the profile fields, never a literal. */
 static int sc_edges(void)
 {
-  static const uint32_t gates[2] = {IVS_MEMSYS_GATE_STIC_REGS, IVS_MEMSYS_GATE_GMEM};
-  static const uint32_t kinds[2] = {IVS_STIC_EV_REG_CLOSE, IVS_STIC_EV_GMEM_CLOSE};
-  uint32_t g;
-  for (g = 0u; g < 2u; g++) {
-    ivs_stic_params p;
-    ivs_stic_params q;
-    ivs_stic_state s;
-    uint32_t idx;
-    uint64_t at;
-    uint64_t edge;
-    uint64_t moved;
-    SC_CHECK(sc_init(&p, &s));
-    idx = sc_kind_index(&p, kinds[g]);
-    SC_CHECK(idx < p.event_count);
-    at = p.event_tick[idx];
-    SC_CHECK(at > 0u);
-    /* open one tick before, closed at the tick */
-    ivs_stic_catch_up(&p, &s, &sc_mem, at - 1u, NULL, NULL);
-    SC_CHECK(sc_open(gates[g]) == 1u);
-    SC_CHECK(sc_init(&p, &s));
-    ivs_stic_catch_up(&p, &s, &sc_mem, at, NULL, NULL);
-    SC_CHECK(sc_open(gates[g]) == 0u);
-    edge = sc_edge(&p, gates[g]);
-    SC_CHECK(edge == at);
-    /* the profile field of the window equals the table tick (the generator's own relation, pinned here) */
-    SC_CHECK(at == (g == 0u ? p.reg_window_ticks : p.gmem_window_ticks));
-    /* a table moved by one CPU cycle moves the observed edge by exactly one cycle */
-    q = p;
-    q.event_tick[idx] += q.ticks_per_cpu_cycle;
-    moved = sc_edge(&q, gates[g]);
-    SC_CHECK(moved == edge + q.ticks_per_cpu_cycle);
-    q = p;
-    q.event_tick[idx] -= q.ticks_per_cpu_cycle;
-    moved = sc_edge(&q, gates[g]);
-    SC_CHECK(moved + q.ticks_per_cpu_cycle == edge);
-  }
+  ivs_stic_params p;
+  ivs_stic_params q;
+  ivs_stic_state s;
+  uint32_t idx;
+  uint32_t gm;
+  uint64_t at;
+  uint64_t edge;
+  uint64_t moved;
+
+  /* The register gate keeps the timeline: open one tick before REG_CLOSE, closed at the tick, independent of the latch. */
+  SC_CHECK(sc_init(&p, &s));
+  idx = sc_kind_index(&p, IVS_STIC_EV_REG_CLOSE);
+  SC_CHECK(idx < p.event_count);
+  at = p.event_tick[idx];
+  SC_CHECK(at > 0u);
+  ivs_stic_catch_up(&p, &s, &sc_mem, at - 1u, NULL, NULL);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_STIC_REGS) == 1u);
+  SC_CHECK(sc_init(&p, &s));
+  ivs_stic_catch_up(&p, &s, &sc_mem, at, NULL, NULL);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_STIC_REGS) == 0u);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_GMEM) == 1u); /* blank frame: the graphics gate is still open at the register close */
+  edge = sc_edge(&p, IVS_MEMSYS_GATE_STIC_REGS);
+  SC_CHECK(edge == at);
+  /* the profile field of the window equals the table tick (the generator's own relation, pinned here) */
+  SC_CHECK(at == p.reg_window_ticks);
+  /* a table moved by one CPU cycle moves the observed edge by exactly one cycle */
+  q = p;
+  q.event_tick[idx] += q.ticks_per_cpu_cycle;
+  moved = sc_edge(&q, IVS_MEMSYS_GATE_STIC_REGS);
+  SC_CHECK(moved == edge + q.ticks_per_cpu_cycle);
+  q = p;
+  q.event_tick[idx] -= q.ticks_per_cpu_cycle;
+  moved = sc_edge(&q, IVS_MEMSYS_GATE_STIC_REGS);
+  SC_CHECK(moved + q.ticks_per_cpu_cycle == edge);
+
+  /* Display-on arm: arm the latch just before REG_CLOSE, then the graphics edge is exactly the table tick. */
+  SC_CHECK(sc_init(&p, &s));
+  gm = sc_kind_index(&p, IVS_STIC_EV_GMEM_CLOSE);
+  SC_CHECK(gm < p.event_count);
+  at = p.event_tick[gm];
+  SC_CHECK(at > 0u && at == p.gmem_window_ticks);
+  ivs_stic_catch_up(&p, &s, &sc_mem, (uint64_t)p.reg_window_ticks - 1u, NULL, NULL);
+  s.display_latch = 1u;
+  ivs_stic_catch_up(&p, &s, &sc_mem, at - 1u, NULL, NULL);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_GMEM) == 1u);
+  SC_CHECK(sc_init(&p, &s));
+  ivs_stic_catch_up(&p, &s, &sc_mem, (uint64_t)p.reg_window_ticks - 1u, NULL, NULL);
+  s.display_latch = 1u;
+  ivs_stic_catch_up(&p, &s, &sc_mem, at, NULL, NULL);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_GMEM) == 0u);
+  edge = sc_edge_armed(&p, IVS_MEMSYS_GATE_GMEM);
+  SC_CHECK(edge == at);
+  q = p;
+  q.event_tick[gm] += q.ticks_per_cpu_cycle;
+  moved = sc_edge_armed(&q, IVS_MEMSYS_GATE_GMEM);
+  SC_CHECK(moved == edge + q.ticks_per_cpu_cycle);
+  q = p;
+  q.event_tick[gm] -= q.ticks_per_cpu_cycle;
+  moved = sc_edge_armed(&q, IVS_MEMSYS_GATE_GMEM);
+  SC_CHECK(moved + q.ticks_per_cpu_cycle == edge);
+
+  /* Blank arm: under the shipped selector 3 the graphics gate stays open to the last tick of the frame while the
+   * register gate follows the timeline. */
+  SC_CHECK(sc_init(&p, &s));
+  SC_CHECK(p.access_gating_when_off == IVS_STIC_OPEN_WHILE_BLANK);
+  ivs_stic_catch_up(&p, &s, &sc_mem, at, NULL, NULL);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_GMEM) == 1u);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_STIC_REGS) == 0u);
+  SC_CHECK(sc_init(&p, &s));
+  ivs_stic_catch_up(&p, &s, &sc_mem, (uint64_t)p.frame_ticks - 1u, NULL, NULL);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_GMEM) == 1u);
+  SC_CHECK(sc_open(IVS_MEMSYS_GATE_STIC_REGS) == 0u);
+
+  /* The strict alternate (2) still closes at the tick with the latch clear, so that policy remains reachable. */
+  q = p;
+  q.access_gating_when_off = IVS_STIC_BLANK_GROM_READ;
+  SC_CHECK(sc_edge(&q, IVS_MEMSYS_GATE_GMEM) == at);
   return IVS_TEST_PASS;
 }
 
@@ -247,7 +319,9 @@ static int sc_latch_cleared_at_frame_start(void)
   return IVS_TEST_PASS;
 }
 
-/* A power-on reset returns the cursor and the gates of a machine that ran past both windows. */
+/* A power-on reset returns the cursor and the gates of a machine that ran past both windows. PROGRAM_A never strokes
+ * the display, so the frame is blank: past GMEM_CLOSE the register gate is closed but the graphics gate stays open
+ * under the shipped open-while-blank policy (the display-on closure is exercised by stic.events.edges). */
 static int sc_reset_cursor(void)
 {
   ivs_ms_inst x;
@@ -266,8 +340,10 @@ static int sc_reset_cursor(void)
     n++;
   }
   if (im->stic.event_index == 0u || im->mem.gate_open[IVS_MEMSYS_GATE_STIC_REGS] != 0u ||
-      im->mem.gate_open[IVS_MEMSYS_GATE_GMEM] != 0u) {
-    ivs_test_diag("the run did not close both gates (event_index %u)", (unsigned)im->stic.event_index);
+      im->mem.gate_open[IVS_MEMSYS_GATE_GMEM] != 1u) {
+    ivs_test_diag("the run did not leave the register gate closed and the graphics gate open on a blank frame "
+                  "(event_index %u)",
+                  (unsigned)im->stic.event_index);
     goto done;
   }
   if (ivs_machine_reset(x.m, IVS_RESET_POWER_ON) != IVS_OK) {
