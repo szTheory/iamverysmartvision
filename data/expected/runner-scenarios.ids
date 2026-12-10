@@ -57,10 +57,10 @@ owner-exec-title 13 missing-fixture deterministic skip-ok -
 disc-sweep-probe 13 missing-fixture deterministic skip-ok -
 beacon-catch-objective 0 pass deterministic run -
 mob-collision-objective 0 pass deterministic run -
-# Plan 60-02 (GRAM-01, GRAM-02, D60-05, D60-07): the display-off GRAM witness, keyed to the 60-01 old-core
-# determination Exit A (the out-of-window store is dropped). The positive fails the first frozen assert
-# `mem 38D0 == 0080` at 60,736 ticks with got 0000 (its # expect-detail names assert=1 line=19); its exit is
-# 10 under Exit A and would be 0 (pass) under Exit B. The display-on twin keeps its outcome pass under both
-# exits with exit-keyed asserts (drop polarity on Exit A, landing polarity on Exit B).
-diag-gram-1-pass 10 guest-fail deterministic run -
+# Plan 60-02/61-03 (GRAM-01, GRAM-02, GRAM-05, D60-05, D60-07, D61-05): the display-off GRAM witness and its
+# display-on twin. The Phase 61 fix landed: the blank-display out-of-window store is served under the shipped
+# `open-while-blank` policy, so the positive exits 0 with every frozen assert holding and is registered pass. The
+# display-on twin is the still-gated control: it keeps its drop pole (backing 0000 at 60,736, FFFF at 75,000, both
+# probe pixels background), so it stays pass as well.
+diag-gram-1-pass 0 pass deterministic run -
 diag-gram-1-twin-drop 0 pass deterministic run -

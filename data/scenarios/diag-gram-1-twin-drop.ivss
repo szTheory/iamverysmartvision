@@ -1,11 +1,11 @@
-# Scenario diag-gram-1-twin-drop (plan 60-02, GRAM-02, D60-03): outcome pass, exit 0.
-# The display-on twin (fixtures/FX-diag-gram-1) performs the same out-of-window card write with the display enabled
-# before it, isolating the display-off condition. The recorded old-core determination is Exit A: the out-of-window
-# write stays dropped, so $38D0 reads 0000 at 60,736 ticks and $FFFF at 75,000 ticks, the card is absent and frame 1
-# pixel (0,0) is background 0. It strobes in frame 0 (making the write display-on) and again in frame 1, so slot 0 is
-# displayed and slot 1 (frame 1) is the displayed slot carrying the BACKTAB reference. The committed asserts are
-# Exit A's expectations; a different exit would have produced a different committed scenario, never dual polarity
-# (D60-03). capture video holds frames in memory only; no raw output is written (D60-06).
+# Scenario diag-gram-1-twin-drop (plan 60-02/61-03, GRAM-02, GRAM-05, D60-03, D60-07, D61-05): outcome pass, exit 0.
+# The display-on still-gated control (fixtures/FX-diag-gram-1): the twin performs the same out-of-window card write with
+# the display enabled before it, isolating the display-on condition. On the fixed core the display latch is set for
+# frame 0, so the same out-of-window write is still blocked and counted: $38D0 reads 0000 at 60,736 ticks and $FFFF at
+# 75,000 ticks, the card is absent and frame 1 pixel (0,0) is background 0. It strobes in frame 0 (making the write
+# display-on) and again in frame 1, so slot 0 is displayed and slot 1 (frame 1) is the displayed slot carrying the
+# BACKTAB reference. This control proves the Phase 61 fix did not widen the display-on window; its asserts and outcome
+# are unchanged from Phase 60 (D60-03). capture video holds frames in memory only; no raw output is written (D60-06).
 ivss 1
 id diag-gram-1-twin-drop
 profile intv-2609-ntsc-family-p1
