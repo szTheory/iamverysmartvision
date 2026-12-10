@@ -205,7 +205,10 @@ uint32_t su_run_rows(su_run *u, const su_tab *t);
 
 #define SC_PENDING UINT64_C(18446744073709551615) /* the pinned tick of a cut that is not pinned yet */
 #define SC_NO_SCENARIO 0xFFFFFFFFu
-#define SC_FRAME 59736u /* one frame of the profile in master ticks (14,934 CPU cycles of 4 ticks) */
+/* One frame of the profile in master ticks (14,934 CPU cycles of 4 ticks), derived from the registry rather than copied: the product
+ * ticks_per_cpu_cycle * cpu_cycles_per_scanline * scanlines_per_frame read through ivs_profile_get. 0 when the profile is absent. */
+uint64_t sc_frame_ticks(void);
+#define SC_FRAME sc_frame_ticks()
 
 /* A program of the cuts (state_progs.c): the `program` column of data/expected/state-cuts.ids. A stand-in program is a list of decles at
  * $1000 (docs/state/hard-points.md); a scenario run is one of the SU_SC_* builders with its input events. */
