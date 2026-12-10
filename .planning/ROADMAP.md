@@ -158,7 +158,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 63-02-PLAN.md — Add `stic.window.reg-edges` and `stic.judge.reg-window-edges` for all five register-window limbs (FLK-02)
-- [ ] 63-03-PLAN.md — Add `--expect-frame`/`--flip-pixel` and the two host delivery cases over the idle stream (FLK-03)
+- [ ] 63-03-PLAN.md — Add `--expect-frame`/`--flip-pixel` and the three host delivery cases over the idle stream (FLK-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 63-05-PLAN.md — Commit the owner-local probe, synthetic-report tests, rights/handoff/decision records and the FLK registration and flips (FLK-01, FLK-05)
