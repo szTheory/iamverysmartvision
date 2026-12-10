@@ -27,10 +27,10 @@ created: "2026-12-10"
 
 ## Sampling Rate
 
-- **After every task commit:** `ctest --preset dev -R '^(stic|video|asm)$'` plus the focused runner-process case when the task touches it.
+- **After every task commit:** the targeted subset for the plan — `ctest --preset dev -R '^stic$'` (63-02), `ctest --preset dev -R '^video$'` (63-04), `ctest --preset dev -R '^asm$'` plus the named scenario (63-01), or the focused `runner-process` cases (63-03, 63-05).
 - **After every plan wave:** `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` and the release counterpart.
 - **Before `/gsd-verify-work`:** `sh tools/gate.sh` green.
-- **Max feedback latency:** ~240 s.
+- **Max feedback latency:** ~240 s for the full gate, which is reserved for the wave/phase boundary. The 63-05 record-only tasks (63-05-02/03) run it per task deliberately: the pinned claim/rights/handoff and important-gates/requirements checks have no sanctioned single-step entry point and no targeted ctest reads those records.
 
 ---
 
@@ -40,12 +40,17 @@ Task IDs are assigned by the planner; the requirement-level checks below bind ev
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| TBD | 63-01 | 1 | FLK-02 | V5 | Five register-window limbs: blocked counter and latch at each exact tick | unit | `ctest --preset dev -R '^stic$'` | ❌ Wave 0 `stic_access.c` | ⬜ pending |
-| TBD | 63-01 | 1 | FLK-02 | V5 | Four authored guests produce the hand-derived displayed vectors and pixels | integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 fixtures/scenarios | ⬜ pending |
-| TBD | 63-01 | 1 | FLK-03 | V8 | 13-frame XRGB equality; a flipped pixel fails at the named coordinate | integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 harness args | ⬜ pending |
-| TBD | 63-02 | 2 | FLK-04 | V5 | Steady vector passes; three corrupted vectors fail for exactly their flag | unit | `ctest --preset dev -R '^video$'` | ❌ Wave 0 `video_flicker.c` | ⬜ pending |
-| TBD | 63-02 | 2 | FLK-01 | V8 | Probe classifies synthetic reports; refuses CI and output outside `refs/`; owner table is H63-1 | unit/integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 probe/reports | ⬜ pending |
-| TBD | 63-02 | 2 | FLK-05 | V8 | Decision record exists; FLK-05 excluded; D-111 row; no title bytes | structural/gate | `sh tools/gate.sh` | ❌ Wave 0 docs/ledgers | ⬜ pending |
+| 63-01-01 | 63-01 | 1 | FLK-02 | T-63-01, T-63-02 | Derivation committed first; the steady tracer asserts the hand-derived vector `no,yes,yes,yes` and pixels 0/2 | integration | `ctest --preset dev -R '^asm$'` then `ivs-run … diag-flicker-1-steady.ivss` | ❌ Wave 0 `fixtures/FX-diag-flicker-1/` + scenarios | ⬜ pending |
+| 63-01-02 | 63-01 | 1 | FLK-02 | T-63-01, T-63-03 | `flicker-edge` plus the skip/late/early scenarios assert the frozen vectors and pixels | integration | `ivs-run … diag-flicker-1-{skip,late,early}.ivss` | ❌ Wave 0 fixtures/scenarios | ⬜ pending |
+| 63-02-01 | 63-02 | 2 | FLK-02 | T-63-04 | Five register-window limbs: blocked counter and latch at each exact tick | unit | `ctest --preset dev -R '^stic$'` | ❌ Wave 0 `stic_access.c` | ⬜ pending |
+| 63-02-02 | 63-02 | 2 | FLK-02 | T-63-05, T-63-06 | Judge moves before-open/at-close/after-close to accepted; at-open and last-inside stay accepted | unit (judge) | `ctest --preset dev -R '^stic$'` | ❌ same case | ⬜ pending |
+| 63-03-01 | 63-03 | 2 | FLK-03 | T-63-07, T-63-08 | 13-frame XRGB equality; bounded fail-closed F-S1 parser | integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 harness args | ⬜ pending |
+| 63-03-02 | 63-03 | 2 | FLK-03 | T-63-09 | `--flip-pixel` fails only at frame 6, x 51, y 35 | integration (judge) | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ same case | ⬜ pending |
+| 63-04-01 | 63-04 | 1 | FLK-04 | T-63-10, T-63-12 | Pure classifier; steady vector passes with flags none | unit | `ctest --preset dev -R '^video$'` | ❌ Wave 0 `video_flicker.c` | ⬜ pending |
+| 63-04-02 | 63-04 | 1 | FLK-04 | T-63-11 | Three corrupted vectors fail for exactly their named flag | unit (judge) | `ctest --preset dev -R '^video$'` | ❌ same case | ⬜ pending |
+| 63-05-01 | 63-05 | 3 | FLK-01 | T-63-13, T-63-15 | Probe refuses CI and output outside `refs/`, batches, and classifies synthetic reports | unit/integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 probe/reports | ⬜ pending |
+| 63-05-02 | 63-05 | 3 | FLK-05 | T-63-14, T-63-17 | Rights/handoff/decision records; D-111; no title bytes | structural/gate | `sh tools/gate.sh` (~240 s deliberate; record-only task) | ❌ Wave 0 docs/ledgers | ⬜ pending |
+| 63-05-03 | 63-05 | 3 | FLK-05 | T-63-16 | FLK-02..05 Complete; five gate rows; FLK-05 exclusion; count recomputed | structural/gate | `awk …` count check then `sh tools/gate.sh` (~240 s deliberate; phase boundary) | ❌ Wave 0 registries | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 

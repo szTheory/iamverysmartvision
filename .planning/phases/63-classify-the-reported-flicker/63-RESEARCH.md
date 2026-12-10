@@ -449,39 +449,39 @@ step.1.assert.6 pass frame 0 displayed == no got no
 | A6 | The reported frame-9 `$0020` strobes are display-on out-of-window writes | FLK-05 | This is the reported lead, not verified; the record must say "reported" and quantify only authored counts. |
 | A7 | No new named fault or golden is needed | FLK-04 | New test code without `IVS_FAULT_*` needs no `faults/*.ids` cell; deterministic scenarios need no golden, only dev/release report equality. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **How is FLK-02 registered in important-gates?**
+1. **How is FLK-02 registered in important-gates? — RESOLVED**
    - What we know: `stic.window.reg-edges` is suite-shaped, not judge/mutant-shaped; `important-gates.sh` resolves a `mutant` row only through `<suite>.judge.<slug>`/`<suite>.mutant.<slug>` (`important-gates.sh:142-143,234-237`). FLK-02 must be Complete or Pending; if Complete, it needs a row or an exclusion.
    - What's unclear: whether the CONTEXT's "FLK-02..05 Complete" intends an FLK-02 exclusion or a new judge.
-   - Recommendation: add `stic.judge.reg-window-edges` under the existing `stic-windows` gate name. It re-runs the edge helper under a stack copy of the params with `access_gating_when_off = 0` (the test-only broad alternate); the before-open limb must become accepted, so the shipped blocked pole is proved live. If that is judged out of scope, exclude FLK-02 as `gate_machinery_self_evidence_suite_test_stic_window_reg_edges_and_runner_scenarios` and say so explicitly.
+   - Resolution: add `stic.judge.reg-window-edges` under the existing `stic-windows` gate name. It re-runs the edge helper under a stack copy of the params with `access_gating_when_off = 0` (the test-only broad alternate). Under selector 0 `REG_CLOSE` does not close the register gate while the display latch is clear (`stic_events.c:77`), so the judge expects the before-open, at-close and after-close limbs to move to accepted while at-open and last-inside stay accepted, proving the shipped blocked pole live. If that is judged out of scope, exclude FLK-02 as `gate_machinery_self_evidence_suite_test_stic_window_reg_edges_and_runner_scenarios` and say so explicitly.
 
-2. **What exactly is the "early" limb?**
+2. **What exactly is the "early" limb? — RESOLVED**
    - What we know: the five limbs are before open, at open, last inside, at close, after close. The CONTEXT's early vector is `no,no,yes` but its census says the "early twin is accepted (`blocked_writes 0`, frame displayed)".
    - What's unclear: whether the early guest is the before-open blocked limb or the last-inside accepted twin.
-   - Recommendation: name them separately in `docs/video/diag-flicker-1-derivation.md`: `early` = before open (`S_k - 4`, blocked, vector `no,no,yes`), `last-inside twin` = `S_k + 7996` (accepted, vector `no,yes,yes`). The in-process test covers both; the census cites the twin as the accepted pole.
+   - Resolution: name them separately in `docs/video/diag-flicker-1-derivation.md`: `early` = before open (`S_k - 4`, blocked, vector `no,no,yes`), `last-inside twin` = `S_k + 7996` (accepted, vector `no,yes,yes`). The in-process test covers both; the census cites the twin as the accepted pole.
 
-3. **Does the probe's classify mode duplicate the C classifier?**
+3. **Does the probe's classify mode duplicate the C classifier? — RESOLVED**
    - What we know: the CONTEXT wants a pure `video_flicker.c` and a probe with synthetic-report tests.
    - What's unclear: whether the probe should print only counts/runs or also the named flags.
-   - Recommendation: have the probe print the same schema and flags, and add a synthetic report test that asserts the probe's flags equal the C judge's expected flag for the same vector. This keeps one rule with two implementations checked against each other; if duplication is unacceptable, the probe prints counts/runs only and the decision record applies the rule.
+   - Resolution: have the probe print the same schema and flags, and add a synthetic report test that asserts the probe's flags equal the C judge's expected flag for the same vector. This keeps one rule with two implementations checked against each other; if duplication is unacceptable, the probe prints counts/runs only and the decision record applies the rule.
 
-4. **Which palette entry is the flip target?**
+4. **Which palette entry is the flip target? — RESOLVED**
    - What we know: F-S1 uses indices 0/1/2 and `decision` palette entries are pinned distinct.
-   - Recommendation: use frame 6, x=51, y=35 (the idle scenario already asserts index 1 there), and compare against index 2; the delivered pixel remains a valid palette entry, so the palette-membership check passes and the equality fails.
+   - Resolution: use frame 6, x=51, y=35 (the idle scenario already asserts index 1 there), and compare against index 2; the delivered pixel remains a valid palette entry, so the palette-membership check passes and the equality fails.
 
-5. **Does `--expect-frame` compare frame 0?**
+5. **Does `--expect-frame` compare frame 0? — RESOLVED**
    - What we know: frame 0 is display-off with border 0, so its plane is all zeros; F-S1 describes display-on frames.
-   - Recommendation: compare frame 0 to all zeros and frames 1-12 to F-S1; require exactly 13 callbacks. Do not add an F-S0 literal.
+   - Resolution: compare frame 0 to all zeros and frames 1-12 to F-S1; require exactly 13 callbacks. Do not add an F-S0 literal.
 
-6. **Does the owner table need a title-name-free procedure page?**
+6. **Does the owner table need a title-name-free procedure page? — RESOLVED**
    - What we know: `docs/owner-images.md` is the operator page; `docs/handoffs.md` is the packet; both are in the rights naming scan.
-   - Recommendation: put the procedure in `docs/handoffs.md` under `## H63-1` and a short pointer in `docs/owner-images.md`; cite `SEED-261204-q8m`, never the title name.
+   - Resolution: put the procedure in `docs/handoffs.md` under `## H63-1` and a short pointer in `docs/owner-images.md`; cite `SEED-261204-q8m`, never the title name.
 
-7. **Does the reported title need controller input to reach the flicker?**
+7. **Does the reported title need controller input to reach the flicker? — RESOLVED**
    - What we know: `ivs-run` supports `--record-input`/`--replay-input` for an ivsl v1 log, and the log is not refused for `content <role> user` because it holds no content byte (`runner/main.c:22-24,126-129`).
    - What's unclear: whether the reported flicker occurs at the title screen (no input) or during gameplay.
-   - Recommendation: support an optional `--replay-input <owner-local log>` in the probe and keep the log under `refs/`; the committed record states only the method, never a title result. A gameplay input schedule is still VIS-03 territory.
+   - Resolution: support an optional `--replay-input <owner-local log>` in the probe and keep the log under `refs/`; the committed record states only the method, never a title result. A gameplay input schedule is still VIS-03 territory.
 
 ## Environment Availability
 
