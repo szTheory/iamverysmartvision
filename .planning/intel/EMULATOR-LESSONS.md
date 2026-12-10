@@ -423,6 +423,93 @@ turn it into a gate or a test — a lesson that stays prose will recur.
   a scheduled gitleaks advisory (owner pattern).
 - Any "cycle accurate" label without a timing tier and evidence (item 2).
 
+## 10. 2026-12-09 owner-supplied cross-project review — verified against this repo
+
+**Provenance:** dated owner-supplied input, distilled from a read-only review of
+about 20 sibling emulator projects. On 2026-12-09 five read-only lenses checked
+its claims against this repository's code, history and records. Verdicts below
+are about *this* project; they are not hardware facts or compatibility claims.
+
+### 10.1 Already satisfied
+
+- **The claim limit is written down.** `docs/evidence-tiers.md:45,97` define
+  `independent-implementation-comparison` and state that agreement between two
+  parts of this project is not independent evidence; `docs/diagnostics.md:142`
+  says the witness author also wrote the literals, rules and core, so a shared
+  misreading is possible.
+- **The witness was frozen before the run.** `docs/video/diag-gram-1-derivation.md:129`
+  is hand-derived from card rules and the GI CP-1600 tables; commit order is
+  freeze `a06c9559` → guest `6622f518` → scenario `f13ab2ad`.
+- **Negative controls prove a cause.** `data/expected/diag-mutations-gram.ids:37-40`
+  names four mutants and the expected first-failure value (`got …`), not just a
+  nonzero exit.
+- **The owner-local lane already exists.** `docs/owner-images.md` plus
+  `tools/owner-run.sh` and the ignored `refs/` tree: never committed, cached,
+  uploaded or loaded by CI.
+- **libfuturo is correctly deferred.** D-79 (`PROJECT.md:820`) and
+  `docs/time-base.md:99` are live; no adapter source exists.
+- **No attempt quotas, no single-use harness rules, and no current phase over
+  15 plans** (Phase 61 had 4).
+
+### 10.2 Adopted
+
+1. **A visible result is part of done (D-110).** The decisive measurement: all
+   Phase 61 gates were green, but the core installed in RetroArch was
+   `abd14afe…` from 14:01, while the post-fix release module `6dfad34d…` had
+   existed since 21:24 and was never installed. The post-fix core was installed
+   on 2026-12-09 and the owner re-run became the milestone's visible checkpoint.
+2. **Name and time-box the owner-local lane.** `docs/owner-images.md` now labels
+   it `evidence: none` and bounds it to a short run *before* witness authoring,
+   not after a defect has already cost milestones.
+3. **Measure process cost at close; do not import hard caps.** Measured
+   2026-12-09: 1,029 of 1,455 commits in 30 days touch `.planning`/docs (70.7%);
+   `STATE.md` is 1,488 lines; `tools/check` is 26,316 lines against `core/src`
+   11,202 (2.35:1); the real-host harness is 5,490 lines. The imported "10% of
+   source" and "300 lines" caps were rejected: here they would delete the
+   claim, rights and determinism machinery the Core Value depends on. Adopted
+   instead: report these figures at each milestone close, archive old STATE
+   history, keep current-phase plans small, and never spawn a prerequisite plan
+   for bookkeeping.
+4. **Check shared constants (for Phase 62 planning).** Frame length `59736u` is
+   duplicated at `tests/video/video_cases.h:193`, `tests/state/state_util.h:208`
+   and `tests/host/ivs_host_harness.c:70` against `core/src/machine/machine.c:374`;
+   opcode words at `tests/stic/stic_cases.h:134-139` mirror
+   `core/src/cpu/cp1610_decode.c:46,93,106,108`; GRAM base `0x3800u` appears at
+   `tests/video/video_cases.h:157` and `video_mob.c:169,923` while the mapping
+   comes from the profile. One test should derive these from the profile/core,
+   or record why a literal is deliberate.
+5. **Record the external-oracle gap; do not fake one.** None of the 29 claims
+   uses `public-vector`, `measured-hardware` or
+   `independent-implementation-comparison`. The hand-derived witness is the
+   strongest form available under current rights; a permitted public vector with
+   a hardware-verified verdict remains the named next step. Never encode our own
+   behavior as the oracle.
+6. **Hygiene is part of the close.** On 2026-12-09: 24 unpushed commits were
+   pushed, PR #91 merged, 19 merged local branches deleted, local `main` synced.
+   Kept: one worktree, no stashes, the 876 MB `build/` the gate needs. Four
+   unmerged branches remain for an owner decision (`backup-61-pre-rewrite`,
+   two de-scoped phase branches, `gsd/release-v0.7.2`).
+7. **A libfuturo adapter is the next integration step, not proof of play.**
+   API 0.7.1 (`core/include/ivs/ivs.h:23-27`) already exposes run-one-frame,
+   controller words, INDEX8 video, PSG levels and snapshots. A frame-granular
+   host still needs RGB24/GRAY8 and S16 conversion outside the core. Prototype a
+   thin adapter on a public fixture after the owner build; report contract gaps
+   as extension requests; a shared-contract change stays D13 owner-only.
+
+### 10.3 Stale or wrong for this machine
+
+- "Plans 02-04 and Phase 62 are not done" — stale as of 2026-12-09: Phase 61 is
+  complete (4/4, verifier 17/17) and merged as PR #91.
+- "STATE.md 1,476 lines; `total_phases: 2`" — length is now 1,488; the counter
+  was wrong and is corrected to 4 phases, 2 complete.
+- "1,521 commits / 94.6k lines" — measured 1,455 commits in 30 days; line counts
+  depend on scope (core/src 11,202; tests 82,848; tools 38,617). Treat as
+  approximate.
+- **Performance target** — OQ11/PRF-01 deliberately set none until a consumer
+  states a frame-rate need, and the owner's report is glitches, not slowness.
+  Do not import a target without that evidence; measure the real-time factor
+  during the owner build instead.
+
 ---
 
 *Last updated: 2026-12-09. Source surveys: four read-only agents over

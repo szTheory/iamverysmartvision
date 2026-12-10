@@ -1487,3 +1487,11 @@ Phase: 62 — State, Snapshot and Determinism
 Current Plan: Not started
 Status: Ready to plan
 Last activity: 2026-12-09 — Phase 61 complete, transitioned to Phase 62
+
+### Owner-visible checkpoint (D-110)
+
+The post-fix libretro core (`sha256 6dfad34d…`, built 2026-12-09 21:24) was
+installed into the owner's RetroArch on 2026-12-09; the previous core
+(`abd14afe…`) is preserved as `ivs_retro_libretro.dylib.bak-2026-12-09b`.
+The owner re-runs BurgerTime and reports whether the ladders render. Recorded
+as a lead with `evidence: none` (D61-07), never as a claim.
