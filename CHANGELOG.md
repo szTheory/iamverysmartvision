@@ -7,7 +7,7 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
-## [0.7.2]
+## [0.7.3]
 
 Prerelease player preview for Linux x86_64. A separate `ivs-<tag>-linux-x86_64-libretro.tar.gz` asset carries the build-only libretro module (`ivs_retro_libretro.so`), its matching `.info`, the `ivs_flatwrap` cartridge wrapper, a README with Steam Deck / ES-DE install and launch instructions, and the exact source revision. The library install archive and the installed API are unchanged; no compatibility claim or evidence tier is added.
 

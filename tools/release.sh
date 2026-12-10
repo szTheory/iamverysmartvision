@@ -272,7 +272,7 @@ else
 fi
 gzip -n -c "$work/lr.tar" > "$out/$lr_name" || fail "gzip of the libretro asset"
 printf '%s\n' README.txt SOURCE-REVISION.txt ivs_flatwrap "ivs_retro_libretro.$soext" ivs_retro_libretro.info | sort > "$work/lr.expected"
-tar -tzf "$out/$lr_name" | sed 's|^[^/]*/||' | grep -v '/$' | sort > "$work/lr.actual"
+tar -tzf "$out/$lr_name" | sed 's|^[^/]*/||' | grep -v '/$' | grep -v '^$' | sort > "$work/lr.actual"
 cmp -s "$work/lr.expected" "$work/lr.actual" || fail "the libretro archive members differ from the expected list"
 
 # (d) The content check of both archives, member by member.

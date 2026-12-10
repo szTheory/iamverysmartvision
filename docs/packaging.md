@@ -76,7 +76,7 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.2 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.3 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
@@ -222,4 +222,4 @@ version.
 
 ## Appended amendment A-39-01
 
-The software version is 0.7.2, the next patch after the last published 0.7.1. The v0.19.0 milestone adds the separate libretro player asset but no installed member, target or API, so D-30 and D-80 select a patch bump. The package member list remains at eleven. The current version figure, header, consumer expectation and build-only frontend metadata carry 0.7.2.
+The software version is 0.7.3, the next patch after the last published 0.7.1. The v0.19.0 milestone adds the separate libretro player asset but no installed member, target or API, so D-30 and D-80 select a patch bump. The package member list remains at eleven. The current version figure, header, consumer expectation and build-only frontend metadata carry 0.7.3.
