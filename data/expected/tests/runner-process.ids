@@ -94,6 +94,14 @@
 #   difference stays attributable to the input alone), and every non-input digest line the IDLE golden carries
 #   (eight today; its `# domains:` line reads input=none) equals that golden's, with digest.input differing from the
 #   pass golden's.
+# Plan 63-03 (FLK-03, D-103): the core-to-host seam delivered one-to-one. runner-process.host.delivery-1to1 drives the
+#   same steady Lamp Tone idle stream with `--expect-frame <F-S1>` and requires frames 13, delivery.frames 13,
+#   delivery.checked 13 and delivery.equal 1: every delivered XRGB word of all 13 frames equals the hand-derived F-S1
+#   plane through the one project palette (frame 0 all-zero, frames 1-12 F-S1), so a first mismatch reports
+#   frame/x/y/index/expected/got and exits nonzero. runner-process.judge.host-delivery-malformed-plane proves the F-S1
+#   parser fails closed: a copy of F-S1 with one plane-row symbol removed must exit 1 with the named `fail frame-plane`
+#   line, so an exit 0 is plane-accepted and a nonzero exit without that line is plane-wrong-reason. The check proves
+#   adapter fidelity (INDEX8 plane to callback XRGB), not rendering correctness.
 # Plan 15-04 (TOOL-08, review CR-01, WR-01 and WR-02): the two measured defects of the shim and the guard on the
 #   guard, each made observable through the frontend's own answers. runner-process.judge.host-schedule: the input schedule is bounded and REFUSES rather than
 #   truncates, in two limbs - `--schedule-full` (5000 events pending in one drain) requires `schedule.runs.ok 0`,
@@ -296,6 +304,8 @@ runner-process.host.api
 runner-process.host.frames
 runner-process.host.unload
 runner-process.host.empty-poll
+runner-process.host.delivery-1to1
+runner-process.judge.host-delivery-malformed-plane
 runner-process.judge.host-schedule
 runner-process.judge.host-load-refused
 runner-process.judge.host-vacuous

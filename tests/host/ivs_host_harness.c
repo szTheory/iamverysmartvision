@@ -8,7 +8,7 @@
  * check that every delivered pixel is exactly one palette entry.
  * It recomputes no digest: the nine lines are what ivs_retro_digest returned.
  * Usage: ivs_host_harness <shim-path> <content-dir> [--empty-poll | --schedule-full | --schedule-long |
- *        --refused-load]
+ *        --refused-load | --expect-frame <path> | --flip-pixel <path> <frame> <x> <y>]
  * Output: one `key value` line per observation on stdout; on a failed assertion one `fail <key> <detail>`
  * line and exit 1, so the suite can quote the reason. Exit 0 only when every assertion held.
  * The four alternate modes are the review's two measured defects, each made observable from the object's
@@ -42,6 +42,23 @@
 #define HARNESS_MODE_SCHEDULE_FULL 2u
 #define HARNESS_MODE_SCHEDULE_LONG 3u
 #define HARNESS_MODE_REFUSED_LOAD 4u
+/* The 1:1 delivery modes (plan 63-03, FLK-03): --expect-frame <path> compares every delivered XRGB word
+ * against the hand-derived F-S1 plane through the one project palette, and --flip-pixel <path> <frame> <x>
+ * <y> is the same judge shifted at exactly one coordinate so the equality must fail while palette
+ * membership still passes. Both take the plane PATH, not a repo-relative literal, because the host case
+ * runs with a scratch cwd. */
+#define HARNESS_MODE_EXPECT 5u
+#define HARNESS_MODE_FLIP 6u
+
+/* The published plane geometry and the F-S1 row grammar (data/video/frames/F-S1.frame): 96 rows of 20
+ * groups of 8 symbols, the 160th symbol being the cut-off pixel of the 7-pixel last column, so the
+ * published plane is the 159 columns to its left. */
+#define HARNESS_PLANE_COLS 159u
+#define HARNESS_PLANE_ROWS 96u
+#define HARNESS_PLANE_SYMBOLS 160u
+#define HARNESS_PLANE_BYTES (HARNESS_PLANE_COLS * HARNESS_PLANE_ROWS)
+/* A ceiling on the expected-plane file, so a hostile or wrong file is refused by size before it is read. */
+#define HARNESS_PLANE_FILE_MAX (1u << 20)
 
 /* The schedule modes' own scripts (review CR-01). Both counts are the HARNESS's, never the shim's cap: a
  * frontend says how much it has to say and the shim decides what it can hold. FULL exceeds the shim's
@@ -115,6 +132,22 @@ typedef struct harness_host {
   int pitch_bad;
   int palette_bad;
   int poll_backwards;
+  /* The 1:1 delivery state (plan 63-03, FLK-03): the expected plane, a flag that equality is being judged,
+   * the first mismatch and how many frames were compared. The plane is copied once, from the file the mode
+   * names, and never recomputed from a core table. */
+  uint8_t expected[HARNESS_PLANE_BYTES];
+  int expect_on;
+  int expect_bad;
+  uint64_t delivery_checked;
+  unsigned bad_frame;
+  unsigned bad_x;
+  unsigned bad_y;
+  unsigned bad_index;
+  uint32_t bad_expected;
+  uint32_t bad_got;
+  unsigned flip_frame;
+  unsigned flip_x;
+  unsigned flip_y;
 } harness_host;
 
 /* The nine entries, resolved by name exactly as data/expected/host-symbols.ids spells them. */
@@ -144,7 +177,9 @@ static void on_video(void *ctx, const uint32_t *xrgb, unsigned w, unsigned h, si
   size_t stride;
   unsigned row;
   unsigned col;
+  unsigned frame_no;
 
+  frame_no = c->frames;
   c->frames++;
   c->plane_bytes += (uint64_t)w * (uint64_t)h;
   if (w != c->expect_width || h != c->expect_height) {
@@ -188,6 +223,50 @@ static void on_video(void *ctx, const uint32_t *xrgb, unsigned w, unsigned h, si
       c->pixel_probes++;
     }
   }
+  /* The 1:1 delivery equality (plan 63-03, FLK-03): after membership holds at every position, compare each
+   * delivered word against the one project palette at the expected index - 0 for the display-off frame 0 and
+   * the hand-derived F-S1 symbol otherwise. The flip mode shifts exactly one coordinate's expected index by
+   * (index + 1) % 16, so membership still passes while this equality must fail there. The first mismatch is
+   * the only one reported, with the frame, coordinate, real plane index and both words, so a failure names
+   * the seam and the exact position; it is never a guess. */
+  if (c->expect_on && w == HARNESS_PLANE_COLS && h == HARNESS_PLANE_ROWS) {
+    for (row = 0u; row < h; row++) {
+      for (col = 0u; col < w; col++) {
+        uint32_t px = xrgb[(size_t)row * stride + (size_t)col];
+        uint32_t plane_index = 0u;
+        uint32_t expect_index;
+        uint8_t rgb[3];
+        uint32_t expect_word;
+        if (frame_no != 0u) {
+          plane_index = (uint32_t)c->expected[(size_t)row * HARNESS_PLANE_COLS + (size_t)col];
+        }
+        expect_index = plane_index;
+        if (c->mode == HARNESS_MODE_FLIP && frame_no == c->flip_frame && col == c->flip_x && row == c->flip_y) {
+          expect_index = (plane_index + 1u) % 16u;
+        }
+        if (ivs_frameppm_palette(expect_index, rgb) != 1) {
+          c->expect_bad = 1;
+          fail("frame-plane", "a palette entry could not be resolved");
+        }
+        expect_word = ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | (uint32_t)rgb[2];
+        if (px != expect_word) {
+          char detail[192];
+          c->expect_bad = 1;
+          c->bad_frame = frame_no;
+          c->bad_x = col;
+          c->bad_y = row;
+          c->bad_index = plane_index;
+          c->bad_expected = expect_word;
+          c->bad_got = px;
+          (void)snprintf(detail, sizeof detail,
+                         "frame %u x %u y %u index %u expected %06x got %06x", frame_no, col, row,
+                         (unsigned)plane_index, (unsigned)expect_word, (unsigned)px);
+          fail("delivery.mismatch", detail);
+        }
+      }
+    }
+    c->delivery_checked++;
+  }
 }
 
 static void on_audio(void *ctx, const int16_t *pcm, size_t frames)
@@ -200,7 +279,7 @@ static void on_audio(void *ctx, const int16_t *pcm, size_t frames)
 static int on_poll(void *ctx, uint64_t now_ticks, ivs_retro_input *ev)
 {
   harness_host *c = (harness_host *)ctx;
-  if (c->mode == HARNESS_MODE_EMPTY) {
+  if (c->mode == HARNESS_MODE_EMPTY || c->mode == HARNESS_MODE_EXPECT || c->mode == HARNESS_MODE_FLIP) {
     return 0;
   }
   if (c->mode == HARNESS_MODE_SCHEDULE_FULL || c->mode == HARNESS_MODE_SCHEDULE_LONG) {
@@ -256,19 +335,13 @@ static int on_poll(void *ctx, uint64_t now_ticks, ivs_retro_input *ev)
   return 1;
 }
 
-/* Reads one whole file into a fresh buffer. 1 on success. */
-static int read_span(const char *dir, const char *name, size_t max_bytes, uint8_t **out, size_t *out_len)
+/* Reads one whole file at PATH into a fresh buffer. 1 on success. */
+static int read_path(const char *path, size_t max_bytes, uint8_t **out, size_t *out_len)
 {
-  char path[4096];
   FILE *f;
   long size;
   size_t got;
-  int n;
 
-  n = snprintf(path, sizeof path, "%s/%s", dir, name);
-  if (n < 0 || (size_t)n >= sizeof path) {
-    return 0;
-  }
   f = fopen(path, "rb");
   if (f == NULL) {
     return 0;
@@ -299,6 +372,129 @@ static int read_span(const char *dir, const char *name, size_t max_bytes, uint8_
     return 0;
   }
   *out_len = got;
+  return 1;
+}
+
+/* Reads one whole file from DIR/NAME into a fresh buffer. 1 on success. */
+static int read_span(const char *dir, const char *name, size_t max_bytes, uint8_t **out, size_t *out_len)
+{
+  char path[4096];
+  int n;
+
+  n = snprintf(path, sizeof path, "%s/%s", dir, name);
+  if (n < 0 || (size_t)n >= sizeof path) {
+    return 0;
+  }
+  return read_path(path, max_bytes, out, out_len);
+}
+
+/* Parses the F-S1 plane grammar (data/video/frames/F-S1.frame) from PATH into PLANE: skip lines until one
+ * reads exactly "plane", then require exactly 96 rows, each 160 symbols of 0-9A-F with the final symbol a
+ * '-'; store the first 159 hex digits, row-major, as palette indices. Any deviation is the named frame-plane
+ * fail line and exit 1 - never a guess (T-63-07). */
+static void parse_expected_plane(const char *path, uint8_t plane[HARNESS_PLANE_BYTES])
+{
+  uint8_t *buf = NULL;
+  size_t len = 0u;
+  size_t i = 0u;
+  unsigned row = 0u;
+  int found = 0;
+
+  if (!read_path(path, HARNESS_PLANE_FILE_MAX, &buf, &len)) {
+    fail("frame-plane", "the expected plane could not be read");
+  }
+  while (i < len) {
+    size_t start = i;
+    size_t eol;
+    while (i < len && buf[i] != '\n') {
+      i++;
+    }
+    eol = i;
+    if (i < len) {
+      i++;
+    }
+    if (eol > start && buf[eol - 1u] == '\r') {
+      eol--;
+    }
+    if (eol - start == 5u && memcmp(buf + start, "plane", 5u) == 0) {
+      found = 1;
+      break;
+    }
+  }
+  if (!found) {
+    fail("frame-plane", "no plane line");
+  }
+  while (row < HARNESS_PLANE_ROWS) {
+    size_t start;
+    size_t eol;
+    size_t k;
+    unsigned sym = 0u;
+    if (i >= len) {
+      fail("frame-plane", "fewer than 96 plane rows");
+    }
+    start = i;
+    while (i < len && buf[i] != '\n') {
+      i++;
+    }
+    eol = i;
+    if (i < len) {
+      i++;
+    }
+    if (eol > start && buf[eol - 1u] == '\r') {
+      eol--;
+    }
+    if (eol == start) {
+      fail("frame-plane", "an empty plane row");
+    }
+    for (k = start; k < eol; k++) {
+      unsigned char ch = buf[k];
+      if (ch == ' ') {
+        continue;
+      }
+      if (sym >= HARNESS_PLANE_SYMBOLS) {
+        fail("frame-plane", "a plane row has more than 160 symbols");
+      }
+      if (sym == HARNESS_PLANE_COLS) {
+        if (ch != '-') {
+          fail("frame-plane", "the 160th symbol is not the cut-off -");
+        }
+      } else {
+        if (!((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'F'))) {
+          fail("frame-plane", "a plane symbol is not 0-9A-F or -");
+        }
+        plane[(size_t)row * HARNESS_PLANE_COLS + (size_t)sym] = (uint8_t)(ch <= '9' ? ch - '0' : ch - 'A' + 10);
+      }
+      sym++;
+    }
+    if (sym != HARNESS_PLANE_SYMBOLS) {
+      fail("frame-plane", "a plane row does not hold 160 symbols");
+    }
+    row++;
+  }
+  /* Only blank space may follow the 96th row: a 97th row, or any other content, is a refusal. */
+  while (i < len) {
+    unsigned char ch = buf[i];
+    if (ch != '\n' && ch != '\r' && ch != ' ') {
+      fail("frame-plane", "content after the 96th plane row");
+    }
+    i++;
+  }
+  free(buf);
+}
+
+/* Parses an unsigned decimal argument; 1 on success. */
+static int parse_unsigned(const char *s, unsigned *out)
+{
+  char *end;
+  unsigned long v;
+  if (s == NULL || *s == '\0') {
+    return 0;
+  }
+  v = strtoul(s, &end, 10);
+  if (end == s || *end != '\0' || v > 0xFFFFFFFFul) {
+    return 0;
+  }
+  *out = (unsigned)v;
   return 1;
 }
 
@@ -334,6 +530,10 @@ int main(int argc, char **argv)
   unsigned k;
   unsigned i;
   unsigned mode = HARNESS_MODE_PASS;
+  const char *expect_path = NULL;
+  unsigned flip_frame = 0u;
+  unsigned flip_x = 0u;
+  unsigned flip_y = 0u;
 
   if (argc == 4 && strcmp(argv[3], "--empty-poll") == 0) {
     mode = HARNESS_MODE_EMPTY;
@@ -343,9 +543,24 @@ int main(int argc, char **argv)
     mode = HARNESS_MODE_SCHEDULE_LONG;
   } else if (argc == 4 && strcmp(argv[3], "--refused-load") == 0) {
     mode = HARNESS_MODE_REFUSED_LOAD;
+  } else if (argc == 5 && strcmp(argv[3], "--expect-frame") == 0) {
+    mode = HARNESS_MODE_EXPECT;
+    expect_path = argv[4];
+  } else if (argc == 8 && strcmp(argv[3], "--flip-pixel") == 0) {
+    mode = HARNESS_MODE_FLIP;
+    expect_path = argv[4];
+    /* A coordinate outside the published plane is a usage refusal, never a comparison of a position the
+     * plane does not have; frame 0 is the display-off frame, so only frames 1-12 carry an F-S1 symbol. */
+    if (!parse_unsigned(argv[5], &flip_frame) || !parse_unsigned(argv[6], &flip_x) ||
+        !parse_unsigned(argv[7], &flip_y) || flip_frame < 1u || flip_frame > HARNESS_FRAME_CALLS - 1u ||
+        flip_x >= HARNESS_PLANE_COLS || flip_y >= HARNESS_PLANE_ROWS) {
+      printf("fail flip.coordinate the --flip-pixel coordinate is outside the plane or not a number\n");
+      return 1;
+    }
   } else if (argc != 3) {
     printf("usage: ivs_host_harness <shim-path> <content-dir> [--empty-poll | --schedule-full | "
-           "--schedule-long | --refused-load]\n");
+           "--schedule-long | --refused-load | --expect-frame <path> | "
+           "--flip-pixel <path> <frame> <x> <y>]\n");
     return 1;
   }
   shim_path = argv[1];
@@ -415,6 +630,17 @@ int main(int argc, char **argv)
   host.expect_width = av.base_width;
   host.expect_height = av.base_height;
   host.mode = mode;
+  /* The 1:1 delivery modes load the plane from the path the mode names, once, before the drive. */
+  host.expect_on = (mode == HARNESS_MODE_EXPECT || mode == HARNESS_MODE_FLIP) ? 1 : 0;
+  host.flip_frame = flip_frame;
+  host.flip_x = flip_x;
+  host.flip_y = flip_y;
+  if (host.expect_on) {
+    if (expect_path == NULL) {
+      fail("frame-plane", "no expected plane path");
+    }
+    parse_expected_plane(expect_path, host.expected);
+  }
   printf("av_info.base_width %u\n", av.base_width);
   printf("av_info.base_height %u\n", av.base_height);
   printf("av_info.max_width %u\n", av.max_width);
@@ -530,8 +756,10 @@ int main(int argc, char **argv)
   }
 
   /* The drive: one call per frame boundary, then the scenario's last bound. A frame-only stop ends at
-   * 776568 and moves seven of the nine lines, so the final call to 806568 is what makes them equal. */
-  if (mode == HARNESS_MODE_EMPTY) {
+   * 776568 and moves seven of the nine lines, so the final call to 806568 is what makes them equal. The
+   * three polling modes (empty, expect, flip) share one call to the last bound, so the pass script's six
+   * events never reach the idle stream. */
+  if (mode == HARNESS_MODE_EMPTY || mode == HARNESS_MODE_EXPECT || mode == HARNESS_MODE_FLIP) {
     (void)api.run((uint64_t)HARNESS_LAST_TARGET);
   } else {
     for (k = 1u; k <= HARNESS_FRAME_CALLS; k++) {
@@ -568,10 +796,22 @@ int main(int argc, char **argv)
   printf("audio.bytes %llu\n", (unsigned long long)(host.audio_frames * 2u));
   printf("pixel.probes ok %llu\n", (unsigned long long)host.pixel_probes);
 
+  /* The 1:1 delivery verdict (plan 63-03, FLK-03): exactly 13 callbacks are required before equality is
+   * judged, so a run that delivered nothing cannot pass on a comparison of nothing. A mismatch already
+   * exited in on_video; reaching here means every published position of all 13 frames equalled the plane. */
+  if (host.expect_on) {
+    if (host.frames != HARNESS_FRAME_CALLS) {
+      fail("delivery.frames", "the run did not deliver exactly 13 frames");
+    }
+    printf("delivery.frames %u\n", host.frames);
+    printf("delivery.checked %llu\n", (unsigned long long)host.delivery_checked);
+    printf("delivery.equal 1\n");
+  }
+
   /* The poll's six events, printed in order as the three values the object returned: a frame-quantized poll (the
    * failure research Pitfall 2 names) moves an at_tick and fails the suite's word comparison. The empty-poll run
    * carries no event by construction, so the assertion is made only on the scripted run. */
-  if (mode == HARNESS_MODE_EMPTY) {
+  if (mode == HARNESS_MODE_EMPTY || mode == HARNESS_MODE_EXPECT || mode == HARNESS_MODE_FLIP) {
     if (host.poll_events != 0u) {
       fail("input.words", "--empty-poll returned an event");
     }

@@ -3695,6 +3695,65 @@ else
 fi
 result runner-process.host.empty-poll
 
+# runner-process.host.delivery-1to1 (plan 63-03, FLK-03, D-103): the core-to-host seam delivered one-to-one.
+# Over the same steady Lamp Tone idle stream the empty-poll case drives, the harness compares every delivered
+# XRGB word for all 13 frames against the hand-derived F-S1 plane through the one project palette (frame 0
+# all-zero, frames 1-12 F-S1), and reports the first mismatch with frame/x/y/index/expected/got. A frame count
+# other than 13 or a missing delivery line is `not ok`, never a skip: the equality is judged only after the
+# count, so a run that delivered nothing cannot pass on a comparison of nothing. The check proves adapter
+# fidelity (INDEX8 plane to callback XRGB), not rendering correctness; the idle runner case anchors the core
+# side independently.
+: > "$tmp/why"
+ok=1
+if [ -z "$harness" ] || [ -z "$shim" ]; then
+  ok=0
+  why host-delivery-1to1 'the seventh or eighth argument (libivs_retro, ivs_host_harness) is missing: the 1:1 delivery case cannot be run'
+else
+  run_one "$tmp" host-delivery-1to1 "$harness" "$shim" "$content" \
+    --expect-frame "$root/data/video/frames/F-S1.frame"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why host-delivery-1to1 "exit $rc, hung $hung: $(sed -n 's/^fail //p' "$tmp/runs/host-delivery-1to1.out" | head -n 1)"
+  else
+    _f="$tmp/runs/host-delivery-1to1.out"
+    host_field "$_f" 'frames 13' host-delivery-1to1 || ok=0
+    host_field "$_f" 'delivery.frames 13' host-delivery-1to1 || ok=0
+    host_field "$_f" 'delivery.checked 13' host-delivery-1to1 || ok=0
+    host_field "$_f" 'delivery.equal 1' host-delivery-1to1 || ok=0
+  fi
+  if [ -n "${IVS_TEST_OUT_DIR:-}" ]; then
+    cp "$tmp/runs/host-delivery-1to1.out" "$IVS_TEST_OUT_DIR/host-delivery-1to1.out" || exit 1
+  fi
+fi
+result runner-process.host.delivery-1to1
+
+# runner-process.judge.host-delivery-malformed-plane (plan 63-03, FLK-03, T-63-07): the F-S1 parser fails
+# closed. A copy of F-S1 with one symbol removed from its first plane row (the cut-off '-' dropped, so the row
+# holds 159 symbols instead of 160) must be refused with the named frame-plane line and exit 1. An exit 0 is
+# plane-accepted; a nonzero exit without the frame-plane line is plane-wrong-reason, so the refusal cannot
+# come from some other assertion. The copy is written in the suite's scratch directory and passed by absolute
+# path, so neither the harness nor the case depends on the work-tree cwd.
+: > "$tmp/why"
+ok=1
+if [ -z "$harness" ] || [ -z "$shim" ]; then
+  ok=0
+  why host-delivery-malformed-plane 'the seventh or eighth argument (libivs_retro, ivs_host_harness) is missing: the malformed-plane case cannot be run'
+else
+  awk 'BEGIN { p = 0; n = 0 } /^plane$/ { print; p = 1; next } p == 1 && n == 0 { sub(/.$/, ""); n = 1 } { print }' \
+    "$root/data/video/frames/F-S1.frame" > "$tmp/plane-bad.frame"
+  run_one "$tmp" host-delivery-malformed-plane "$harness" "$shim" "$content" \
+    --expect-frame "$tmp/plane-bad.frame"
+  _f="$tmp/runs/host-delivery-malformed-plane.out"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why host-delivery-malformed-plane 'hung on a malformed expected plane'
+  elif [ "$rc" -eq 0 ]; then
+    ok=0; why host-delivery-malformed-plane 'plane-accepted: the harness exited 0 on a malformed expected plane'
+  elif ! grep -q '^fail frame-plane ' "$_f"; then
+    ok=0; why host-delivery-malformed-plane "plane-wrong-reason: exit $rc without the named frame-plane line"
+  fi
+fi
+result runner-process.judge.host-delivery-malformed-plane
+
 # runner-process.judge.host-schedule (plan 15-04, TOOL-08, review CR-01): the input schedule is bounded and REFUSES rather
 # than truncates. The pass drive's six events cannot reach the bound, so nothing else in the phase could notice a
 # regression here: the review measured a probe host returning 5000 events and getting `poll_calls=4096 run=1`, 904
