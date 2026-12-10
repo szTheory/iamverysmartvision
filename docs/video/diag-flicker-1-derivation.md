@@ -146,15 +146,16 @@ The two frame-0 stores are inside frame 0 with the display latch clear, so the s
 15,120; the gate stays open for the blank frame regardless) and the BACKTAB store is not gated. The two
 stores are complete before frame 0's row latch would matter, and frame 0 is never displayed.
 
-**Late limb (`BE`, at close).** Three `NOP` (18 cycles) pad from 149 to 167; `MVII #1117, R1` at 167;
-the delay is `15 * 1117 + 6 = 16,761` cycles, so the `MVO R0, $0020` unit starts at cycle **16,928**
-and its access stamp is `16,928 + 6 = 16,934` cycles = **tick 67,736 = S_1 + 8,000**. `REG_CLOSE`
+**Late limb (`BE`, at close).** Two `NOP` (12 cycles) reach 161 and the `SDBD` of the 16-bit count
+costs 4; `SDBD` then `MVII #1117, R1` plus the loop costs `15 * 1117 + 12 = 16,767` cycles from the
+`SDBD`, so the `MVO R0, $0020` unit starts at cycle **16,928** and its access stamp is
+`16,928 + 6 = 16,934` cycles = **tick 67,736 = S_1 + 8,000**. `REG_CLOSE`
 (frame 1's event at 67,736) is applied first by the tie rule, the register gate is closed at the stamp,
 the write is blocked, the display latch stays clear, and frame 1 is blank.
 
-**Early limb (`DE`, before open).** Two `NOP` (12 cycles) pad from 164 to 176; `MVII #983, R1` at 176;
-the delay is `15 * 983 + 6 = 14,751` cycles, so the `MVO R0, $0020` unit starts at cycle **14,927**
-and its stamp is `14,927 + 6 = 14,933` cycles = **tick 59,732 = S_1 - 4**. Frame 0's register gate
+**Early limb (`DE`, before open).** One `NOP` (6 cycles) reaches 170; `SDBD` then `MVII #983, R1` plus
+the loop costs `15 * 983 + 12 = 14,757` cycles from the `SDBD`, so the `MVO R0, $0020` unit starts at
+cycle **14,927** and its stamp is `14,927 + 6 = 14,933` cycles = **tick 59,732 = S_1 - 4**. Frame 0's register gate
 closed at tick 8,000, so the write is blocked; `FRAME_START` of frame 1 clears the latch at 59,736 and
 frame 1 is blank.
 
@@ -168,17 +169,17 @@ accepted `$0020` write inside frame 2's register window, then to `HLT`:
 
 | Path | From | Pad | `MVII` / delay | Frame-2 `MVO` start | Stamp (ticks) |
 |---|---|---|---|---|---|
-| late | cycle 16,939 | `B late2` (9) | `#927`, 13,911 | 30,859 | 123,460 (frame-2 cycle 991) |
-| early | cycle 14,938 | `B early2` (9) | `#1060`, 15,906 | 30,853 | 123,436 (frame-2 cycle 991) |
-| steady | cycle 15,511 | `MVII #0, R2` (8) | `#965`, 14,481 | 30,000 | 120,024 (frame-2 cycle 138) |
+| late | cycle 16,939 | `B late2` (9) | `#927`, 13,911 (plain) | 30,859 | 123,460 (frame-2 cycle 991) |
+| early | cycle 14,938 | `B early2` (9) | `#1060`, 15,912 (`SDBD`) | 30,859 | 123,460 (frame-2 cycle 991) |
+| steady | cycle 15,511 | `MVII #0, R2` (8) | `#965`, 14,481 (plain) | 30,000 | 120,024 (frame-2 cycle 138) |
 
 Each stamp is inside frame 2's register window `[119,472, 127,472)`; the write arms frame 2's display,
 which `GMEM_CLOSE` (tick 134,592) turns into `windows_active = 1`, so frame 2 is displayed at
 `S_3 = 179,208`.
 
 **The halt.** After the frame-2 write the guest delays to `HLT` at cycle **45,991** = tick **183,964**
-(late and early: `MVI $0200, R0` (10) or two `MVII #0, R` (16) plus `MVII #1007, R1` and a 15,111-cycle
-delay; steady: a 14-cycle pad, `MVII #1064, R1` and a 15,966-cycle delay). `HLT` sets the stop latch
+(late and early: `MVI $0200, R0` (10) plus `MVII #1007, R1` and a 15,111-cycle delay; steady: a
+`MVII #0, R2` (8) pad, then `SDBD; MVII #1064, R1` and a 15,972-cycle delay). `HLT` sets the stop latch
 and is not interruptible; `TSTR R0` runs and the CPU halts at the next open boundary. The pure stamp
 19,756 ticks into frame 3 is deliberately placed there, not at frame 2's end: in a **displayed** frame
 the STIC's bus windows (first at frame cycle 3,791, then every 912 cycles for 114 cycles, 13 per frame)
@@ -191,6 +192,14 @@ therefore run to **4 frames with `stop halted`** (the halt happens before `S_4`,
 delivered and exactly three frames are captured). A `run-to 3 frames` bound would exit on the target
 before the halt, which is a target stop and not the intended `CPU_HALTED`; the later bound is the
 correct form for a halt that cannot be placed at the target boundary itself under bus-grant stalls.
+
+**Correction, before the first run (D60-04).** A count above the 10-bit immediate range (`$03FF`)
+needs `SDBD`, which the assembler enforces; `SDBD; MVII #N` costs 6 more cycles than a plain `MVII #N`
+(`15N + 12` from the `SDBD` rather than `15N + 6` from the `MVII`). The first draft of this section used
+plain `MVII` for the three large counts (1117, 983 and 1064). This section was corrected once, before
+any edge source or listing was committed and before any run of `flicker-edge` (the steady `flicker-vbl`
+run is unaffected: its counts are below the range): the pads and one frame-2 stamp changed, and
+**no frozen value of section (c) changed**.
 
 ### `flicker-vbl` (contract 2) — the interrupt entry
 
