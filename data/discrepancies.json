@@ -937,10 +937,10 @@
       "topic": "Access-stamp instant and whether the windows apply while the display is off",
       "sources": "The community window figures are stated relative to the vertical blank, not to the display state; the same community text says access is unrestricted while the display is blank.",
       "status": "open",
-      "default_policy": "unknown-default-chosen: stic.access_strobe_ticks = 0 and stic.access_gating_when_off = grom-read-while-blank. With the latch clear, CPU reads of loaded GROM are served outside the graphics-memory window. Events at or below the stamp apply before the access.",
-      "resolver": "test: stic.boot.grom-read-while-blank, stic.window.* and stic.profile.window-* pin the selected software policy. A physical display-off access and window-edge probe is pending.",
-      "evidence": "Phase 34 traced a closed-window GROM read while blank to the Executive boot failure. Phase 36 implements the narrow D-88 exception and checks the result with an original guest and the operator route.",
-      "note": "Raised by plan 06-01 (D-22, A-11). Extends C78 to the STIC. The Phase 19 G2 experiment bypasses accounting and register effects while blank and remains test-only. The physical discrepancy remains open."
+      "default_policy": "unknown-default-chosen: stic.access_strobe_ticks = 0 and stic.access_gating_when_off = open-while-blank (Phase 61). With the display latch clear the graphics-memory gate stays open for the whole frame, so the CPU retains GROM and GRAM read/write access; when the display is enabled the existing windows apply unchanged and the register gate keeps the timeline. Events at or below the stamp apply before the access.",
+      "resolver": "test: stic.window.gmem-edges, stic.blocked.gram-write, stic.disc.gram-store, stic.boot.grom-read-while-blank and the diag-gram-1-pass witness with its display-on twin and four controls pin the selected policy. A physical display-off access and window-edge probe (D10-VID-08) is pending.",
+      "evidence": "Phase 34 traced a closed-window GROM read while blank to the Executive boot failure. Phase 36 implemented the narrow D-88 exception. Phase 61 selected open-while-blank as the shipped policy (selector 3), subsuming D-88's GROM-only rule for the shipped profile while keeping grom-read-while-blank (selector 2) as the strict test alternate; docs/video/diag-gram-1-derivation.md section (g) re-derives the witness and its controls from the policy.",
+      "note": "Raised by plan 06-01 (D-22, A-11). Extends C78 to the STIC. The Phase 19 G2 experiment bypasses accounting and register effects while blank and remains test-only. Phase 61 (GRAM-05, D61-05) re-derived the policy and withdrew the mistaken Phase 60 IN-01: both gates are open at 60,736 (frame 1 start 59,736, REG_CLOSE 67,736, GMEM_CLOSE 74,856). The physical discrepancy remains open."
     },
     {
       "id": "C95",
