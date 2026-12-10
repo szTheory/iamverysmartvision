@@ -84,3 +84,7 @@ P2-02 close_record_only_p2_census_and_owner_packet_in_58_P2_CENSUS
 # not a registerable fault/control/mutant row, so it belongs here as an exclusion.
 COV-05 value_gate_not_met_mutation_suite_covered_and_cost_gate_max_pair_delta_exceeds_threshold_case_stays_local_nothing_registered
 
+# Phase 63 (FLK-05, plan 63-05, D-111): the classification record is a close record, not a recurring gate mechanism. Its
+# evidence is the committed docs/video/flicker-classification.md and 63-DECISION.md and the PROJECT.md D-111 row; the
+# mechanism itself is registered through the FLK-02/FLK-03/FLK-04 rows above, so FLK-05 is excluded from coverage.
+FLK-05 close_record_only_flicker_classification_decision_record_and_project_decision_register_row

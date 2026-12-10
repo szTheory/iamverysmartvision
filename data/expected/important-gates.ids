@@ -1292,3 +1292,8 @@ stic-disc mutant stic.judge.disc-gram-store-old-close GRAM-06
 # the three FLK-04 `video-judge` rows with the FLK-04/FLK-05 flips.
 stic-windows mutant stic.judge.reg-window-edges FLK-02
 host mutant runner-process.judge.host-delivery-1to1 FLK-03
+# Phase 63 (FLK-04): the three named flicker controls, one `video-judge` mutant row per named flag. The gate name
+# `video-judge` already exists, so `gates` stays 175 and only `lines` moves 527 -> 530.
+video-judge mutant video.judge.flicker-extra-blank FLK-04
+video-judge mutant video.judge.flicker-dropped-frame FLK-04
+video-judge mutant video.judge.flicker-stalled-transition FLK-04
