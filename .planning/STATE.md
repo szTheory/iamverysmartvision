@@ -4,18 +4,18 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 63
 current_phase_name: Classify the Reported Flicker
-current_plan: 2
+current_plan: 3
 status: executing
-stopped_at: Completed 63-01-PLAN.md
-last_updated: "2026-12-10T06:50:55.287Z"
+stopped_at: Completed 63-04-PLAN.md
+last_updated: "2026-12-10T06:58:15.075Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 63 execution started
-state_head: 5d035bf77974a87cde1dacb6717dc792300f54f8
+state_head: 458b60e48cfa3f7bd0e53fc8c1ba89df4bbeb652
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 14
-  completed_plans: 10
+  completed_plans: 11
 ---
 
 # Project State
@@ -694,6 +694,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 62 P01 | 12min | 3 tasks | 5 files |
 | Phase 62 P02 | 12min | 3 tasks | 11 files |
 | Phase 63 P01 | 75 | 2 tasks | 18 files |
+| Phase 63 P04 | 25min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -1182,6 +1183,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 62]: Video frame/GRAM constants derive from vf_frame_ticks/vf_gram_base; the seven per-file inline frame literals stay as deliberate local restatements
 - [Phase 63]: 63-01: the flicker derivation freezes the five register-window limbs, the four displayed vectors and one pixel per frame before the first run; the early scenario is the before-open blocked limb and the last-inside accepted twin stays in-process in 63-02
 - [Phase 63]: 63-01: late and early run to 4 frames with stop halted because an exact halt boundary under bus-grant stalls is not robust; the halt is bracketed inside frame 3 and only frames 0-2 are delivered
+- [Phase 63]: The flicker classifier rejects a count above 64 before any array read; bounded arrays plus the count guard close the out-of-range read path (T-63-10).
+- [Phase 63]: Each flicker judge asserts the uncorrupted steady vector reports flags none before judging its corrupted vector, making a passing classifier known to be live (T-63-11).
+- [Phase 63]: FLK-04 stays Pending until plan 63-05 adds the judge ids' important-gates rows; a Complete requirement with no row would fail the gate.
 
 ### Pending Todos
 
@@ -1324,8 +1328,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T06:50:55.192Z
-Stopped at: Completed 63-01-PLAN.md
+Last session: 2026-12-10T06:58:14.936Z
+Stopped at: Completed 63-04-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1506,7 +1510,7 @@ historical commits are not rewritten.
 ## Current Position
 
 Phase: 63 (Classify the Reported Flicker) — EXECUTING
-Current Plan: 2
+Current Plan: 3
 Total Plans in Phase: 5
 Status: Ready to execute
 Last activity: 2026-12-10 — Phase 63 execution started

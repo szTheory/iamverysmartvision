@@ -149,12 +149,12 @@ Plans:
   4. The three named controls — extra blank frame, dropped frame, stalled transition — are committed with stand-ins and judges that reject them.
   5. A decision record classifies the reported flicker as the same defect, authentic guest intent, a policy default, host presentation, or unknown; it names the D10 resolver, quantifies the related display-on out-of-window write drop (the frame-9 `$0020` strobes), and claims no title behavior.
 **Drop rule**: If, after Phase 61, the reported titles show zero blank (`displayed == no`) frames, close as "same defect, no display-path change" and keep only the durable harness. The title verdict stays deferred under VIS-03.
-**Plans:** 1/5 plans executed
+**Plans:** 2/5 plans executed
 
 Plans:
 **Wave 1**
 - [x] 63-01-PLAN.md — Author the flicker derivation, the two selector images and the four scenarios; run the steady path end-to-end (FLK-02)
-- [ ] 63-04-PLAN.md — Add the pure flicker classifier, the steady positive and the three named judges to the video suite (FLK-04)
+- [x] 63-04-PLAN.md — Add the pure flicker classifier, the steady positive and the three named judges to the video suite (FLK-04)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 63-02-PLAN.md — Add `stic.window.reg-edges` and `stic.judge.reg-window-edges` for all five register-window limbs (FLK-02)
