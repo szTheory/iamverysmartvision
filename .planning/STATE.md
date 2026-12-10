@@ -4,17 +4,17 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 61
 current_phase_name: Unify the Gate and Implement Blank-Display Ownership
-status: planning
-stopped_at: Phase 60 complete, ready to plan Phase 61
-last_updated: "2026-12-09T23:18:58.049Z"
+status: executing
+stopped_at: Completed 61-01-PLAN.md
+last_updated: "2026-12-10T01:09:47.645Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 60 complete, transitioned to Phase 61
-state_head: 90c93b8d26329d2aa414c9c0d103ac2473c278f2
+state_head: 840893bee24516b7b963d9f96074dd9c3d19b343
 progress:
-  total_phases: 1
+  total_phases: 2
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 7
+  completed_plans: 4
 ---
 
 # Project State
@@ -673,6 +673,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 60 P01 | 14min | 2 tasks | 11 files |
 | Phase 60 P02 | 10min | 2 tasks | 6 files |
 | Phase 60 P03 | 7min | 2 tasks | 2 files |
+| Phase 61 P01 | 25 | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -1145,6 +1146,7 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 60]: All three GRAM mutants first fail mem 38D0 == 0080 on the old core (split-gate drop dominates); three-way discrimination deferred to the Phase 61 landing core (GRAM-05)
 - [Phase 60]: The twin's halted bound is 140000 ticks vs the positive's 130000, following the documented displayed-frame bus-window drift
 - [Phase 60]: The GRAM store carries $0080 (nonzero) so a served store is distinguishable from the zeroed dropped backing 0x0000; the guard reads both mem.gram[] and blocked_writes (D60-08)
+- [Phase 61]: open-while-blank (selector 3) is the shipped access-gating policy; the graphics gate stays open for a blank-display frame and D-88 grom-read-while-blank remains the strict test alternate
 
 ### Pending Todos
 
@@ -1287,8 +1289,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-09T22:34:35.618Z
-Stopped at: Phase 60 complete, ready to plan Phase 61
+Last session: 2026-12-10T01:09:47.587Z
+Stopped at: Completed 61-01-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1468,7 +1470,7 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 61 — Unify the Gate and Implement Blank-Display Ownership
+Phase: 61 (Unify the Gate and Implement Blank-Display Ownership) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-12-09 — Phase 60 complete, transitioned to Phase 61
