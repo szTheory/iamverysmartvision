@@ -7,6 +7,14 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
+## [0.7.2]
+
+Prerelease player preview for Linux x86_64. A separate `ivs-<tag>-linux-x86_64-libretro.tar.gz` asset carries the build-only libretro module (`ivs_retro_libretro.so`), its matching `.info`, the `ivs_flatwrap` cartridge wrapper, a README with Steam Deck / ES-DE install and launch instructions, and the exact source revision. The library install archive and the installed API are unchanged; no compatibility claim or evidence tier is added.
+
+### Rights
+
+No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or binary is included or required. The player needs the owner's own EXEC (`exec.bin`, 8192 bytes) and GROM (`grom.bin`, 2048 bytes) in the frontend's system directory, and the owner's own cartridges wrapped into IVSC v1 containers with the included `ivs_flatwrap`. The module is build-only and is not installed by the library package.
+
 ## [0.7.1]
 
 Prerelease source update for `intv-2609-ntsc-family-p1`. The source archive carries the project-authored fixture and validation updates from v0.9.0. The installed API and 11-member inventory are unchanged; no compatibility claim or evidence tier is added.

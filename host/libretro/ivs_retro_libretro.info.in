@@ -1,8 +1,8 @@
 # The frontend core information file for the conforming MODULE (plan 32-02, FE-02, W26, C7, I16, R13).
 # TRACKED TEMPLATE; CMake intentionally copies it beside the MODULE in the build tree
-# (host/CMakeLists.txt). The generated .info stays build-only: no install rule names it, no
-# data/expected/pkg-install-files.ids row lists it and no release asset carries it, so those inventories
-# establish that it is not distributed. Its stem equals the module's OUTPUT_NAME `ivs_retro_libretro`
+# (host/CMakeLists.txt). The generated .info stays build-only: no install rule names it and no
+# data/expected/pkg-install-files.ids row lists it; since v0.7.2 the module is published as a separate
+# release asset (see docs/libretro.md), never inside the library install archive. Its stem equals the module's OUTPUT_NAME `ivs_retro_libretro`
 # (host/CMakeLists.txt), which is C7's "core/info stems agree".
 #
 # EVERY VALUE IS A FACT THIS TREE CAN PRINT, and the vocabulary is CLOSED in
@@ -52,4 +52,4 @@ is_experimental = "true"
 
 # The version the build produced, cross-checked by the checker against the header AND against the
 # artifact's own answer.
-display_version = "0.7.1"
+display_version = "0.7.2"
