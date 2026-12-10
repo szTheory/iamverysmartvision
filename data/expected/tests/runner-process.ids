@@ -102,6 +102,9 @@
 #   parser fails closed: a copy of F-S1 with one plane-row symbol removed must exit 1 with the named `fail frame-plane`
 #   line, so an exit 0 is plane-accepted and a nonzero exit without that line is plane-wrong-reason. The check proves
 #   adapter fidelity (INDEX8 plane to callback XRGB), not rendering correctness.
+#   runner-process.judge.host-delivery-1to1: the same judge shifted at frame 6, x 51, y 35 (plane index 1), compared
+#   against index 2, must exit nonzero with `fail delivery.mismatch frame 6 x 51 y 35 index 1 expected <e> got <g>`;
+#   an exit 0 is judge-vacuous and a failure elsewhere is judge-wrong-reason.
 # Plan 15-04 (TOOL-08, review CR-01, WR-01 and WR-02): the two measured defects of the shim and the guard on the
 #   guard, each made observable through the frontend's own answers. runner-process.judge.host-schedule: the input schedule is bounded and REFUSES rather than
 #   truncates, in two limbs - `--schedule-full` (5000 events pending in one drain) requires `schedule.runs.ok 0`,
@@ -306,6 +309,7 @@ runner-process.host.unload
 runner-process.host.empty-poll
 runner-process.host.delivery-1to1
 runner-process.judge.host-delivery-malformed-plane
+runner-process.judge.host-delivery-1to1
 runner-process.judge.host-schedule
 runner-process.judge.host-load-refused
 runner-process.judge.host-vacuous

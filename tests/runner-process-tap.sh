@@ -3754,6 +3754,36 @@ else
 fi
 result runner-process.judge.host-delivery-malformed-plane
 
+# runner-process.judge.host-delivery-1to1 (plan 63-03, FLK-03, T-63-09): the equality judge has a live failure
+# control. The harness loads the SAME F-S1 plane from the SAME absolute path the positive case takes, then at
+# exactly frame 6, x 51, y 35 - where the idle plane index is 1 (demo-lamp-tone-idle.ivss asserts it) - compares
+# the delivered word against palette (1 + 1) % 16 = 2 instead of 1. Palette membership is still evaluated on the
+# real delivered word, so it passes; only the equality judge fails. The run must exit nonzero with a
+# `fail delivery.mismatch frame 6 x 51 y 35 index 1 expected <e> got <g>` line naming both words. An exit 0 is
+# judge-vacuous; a failure at any other frame or coordinate is judge-wrong-reason, so the control cannot pass on
+# a plane that was never resolved from the passed path.
+: > "$tmp/why"
+ok=1
+if [ -z "$harness" ] || [ -z "$shim" ]; then
+  ok=0
+  why host-delivery-1to1 'the seventh or eighth argument (libivs_retro, ivs_host_harness) is missing: the 1:1 judge case cannot be run'
+else
+  run_one "$tmp" host-delivery-flip "$harness" "$shim" "$content" \
+    --flip-pixel "$root/data/video/frames/F-S1.frame" 6 51 35
+  _f="$tmp/runs/host-delivery-flip.out"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why host-delivery-1to1 'hung on the flip run'
+  elif [ "$rc" -eq 0 ]; then
+    ok=0; why host-delivery-1to1 'judge-vacuous: the flip run exited 0, so the equality did not fail'
+  elif ! grep -Eq '^fail delivery[.]mismatch frame 6 x 51 y 35 index 1 expected [0-9a-f]+ got [0-9a-f]+$' "$_f"; then
+    ok=0; why host-delivery-1to1 "judge-wrong-reason: $(sed -n 's/^fail //p' "$_f" | head -n 1)"
+  fi
+  if [ -n "${IVS_TEST_OUT_DIR:-}" ]; then
+    cp "$_f" "$IVS_TEST_OUT_DIR/host-delivery-flip.out" || exit 1
+  fi
+fi
+result runner-process.judge.host-delivery-1to1
+
 # runner-process.judge.host-schedule (plan 15-04, TOOL-08, review CR-01): the input schedule is bounded and REFUSES rather
 # than truncates. The pass drive's six events cannot reach the bound, so nothing else in the phase could notice a
 # regression here: the review measured a probe host returning 5000 events and getting `poll_calls=4096 run=1`, 904
