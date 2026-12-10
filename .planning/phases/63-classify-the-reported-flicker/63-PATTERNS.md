@@ -364,9 +364,13 @@ new modes with arguments widen the arity, and the usage line is in the refusal:
   }
 ```
 
-Add `HARNESS_MODE_EXPECT 5u` (argc 5: `--expect-frame <path>`) and `HARNESS_MODE_FLIP 8u`
-(argc 8: `--flip-pixel <path> <frame> <x> <y>`), and extend the usage string. Both run the same
-`--empty-poll` drive (line 534-535: one `api.run(HARNESS_LAST_TARGET)`). The flip mode takes the
+Add `HARNESS_MODE_EXPECT 5u` (argc 5: `--expect-frame <path>`) and `HARNESS_MODE_FLIP 6u`
+(argc 8: `--flip-pixel <path> <frame> <x> <y>`), and extend the usage string. Both share the
+`--empty-poll` input behavior: `on_poll` (lines 200-257) must return 0 for both modes, exactly as
+for `HARNESS_MODE_EMPTY`, and both `HARNESS_MODE_EMPTY` conditionals - the drive (line 534-535:
+one `api.run(HARNESS_LAST_TARGET)`) and the post-drive poll check (line 574: require
+`host.poll_events == 0`) - must include the two modes, or the six-event `harness_script` perturbs
+the idle stream and the input-words limb reports a missing script. The flip mode takes the
 plane path for the same reason the expect mode does: the host cases run with a scratch cwd, so a
 repo-relative literal cannot resolve and the index at the flipped coordinate must come from the file.
 
@@ -438,7 +442,10 @@ typedef struct vfr_vector {
 
 **Verdict schema** (CONTEXT, exact key names): `frames`, `blank`, `content`, `missing`,
 `blank_runs`, `content_runs`, `transitions`, `first_blank`, `last_blank`, `terminal_blank`,
-`pattern`, `match`, `flags`. Emit them as one diag/print line per classification in authored mode.
+`pattern`, `match`, `flags`. `pattern` is a compact per-frame code string over the observed vector
+in a fixed 65-byte buffer: one character per index, `B` blank, `C` content, `M` missing,
+NUL-terminated at the count, so `blank,content,content,content` is `BCCC`. Emit them as one
+diag/print line per classification in authored mode.
 
 **Decision rule per index** (CONTEXT, implement in this order):
 
@@ -663,8 +670,10 @@ Three cases to mirror: `ci-refusal` (both env vars, then `GITHUB_ACTIONS` alone,
 line), `output-tree` (literal, `..` and symlink spellings refused, the `refs/` write accepted and
 non-empty, and no digest-shaped token: `! grep -q -E '[0-9a-f]{64}'`), `bound` (above-bound
 refused before any run and before output; a cap honoured in list order; skip 77). For the flicker
-probe add a fourth: `classify` mode on a synthetic report, with a stand-in report whose flags are
-wrong so the classifier must fail for its named reason.
+probe add a fourth: `classify` mode over every synthetic report (steady flags none; extra-blank,
+dropped-frame and stalled-transition each exactly their named flag; malformed refuses with `fail
+report` and exit 1), with a stand-in report whose flags are wrong so the classifier must fail for
+its named reason.
 
 **Helpers to reuse, do not duplicate:** `run_one` (`:351-368`), `why` (`:376`), `judge`
 (`:383-...`), `result` (`:716-730`), `check_host` (`:3498-3505`), `check_digest_lines`
