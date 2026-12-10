@@ -5,17 +5,17 @@ milestone_name: Visible Playfield
 current_phase: 63
 current_phase_name: Classify the Reported Flicker
 current_plan: 5
-status: executing
-stopped_at: Completed 63-03-PLAN.md
-last_updated: "2026-12-10T07:16:37.837Z"
+status: verifying
+stopped_at: Completed 63-05-PLAN.md
+last_updated: "2026-12-10T07:38:26.721Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 63 execution started
-state_head: 0d24ea09d3281914163b883e733aac95073c9a21
+state_head: 4eeabc5c840750c0960ab0e125592f882317f67e
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 14
-  completed_plans: 13
+  completed_plans: 14
 ---
 
 # Project State
@@ -697,6 +697,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 63 P04 | 25min | 2 tasks | 5 files |
 | Phase 63 P02 | 25min | 2 tasks | 3 files |
 | Phase 63 P03 | 8m | 2 tasks | 3 files |
+| Phase 63 P05 | 35m | 3 tasks | 28 files |
 
 ## Accumulated Context
 
@@ -1193,6 +1194,9 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 63]: stic.judge.reg-window-edges joined the allowed-failure prefixes of STIC_WINDOW_OFF_BY_ONE and STIC_MODE_SWITCH_OUTSIDE_WINDOW because it detects both faults legitimately.
 - [Phase 63]: Core-to-host delivery: --expect-frame and --flip-pixel share the empty-poll drive and one bounded F-S1 parser; both take the plane PATH so a scratch cwd resolves it.
 - [Phase 63]: The 1:1 judge is proven able to fail by shifting exactly one coordinate (frame 6, x 51, y 35, index 1 -> 2) so palette membership passes and only equality fails.
+- [Phase 63]: The probe's classify mode is a second implementation of the pure classifier, checked against it on the five synthetic reports and never applied to an owner run.
+- [Phase 63]: FLK-02/FLK-03 important-gates rows landed in the records commit because those requirements were already Complete; the final registry is gates 175 lines 530.
+- [Phase 63]: FLK-01 stays Pending with handoff H63-1 not-performed; the title verdict is unknown under a frozen drop rule.
 
 ### Pending Todos
 
@@ -1335,8 +1339,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T07:16:37.715Z
-Stopped at: Completed 63-03-PLAN.md
+Last session: 2026-12-10T07:38:26.598Z
+Stopped at: Completed 63-05-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1519,7 +1523,7 @@ historical commits are not rewritten.
 Phase: 63 (Classify the Reported Flicker) — EXECUTING
 Current Plan: 5
 Total Plans in Phase: 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-10 — Phase 63 execution started
 
 ### Owner-visible checkpoint (D-110)

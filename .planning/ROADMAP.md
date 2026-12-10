@@ -149,7 +149,7 @@ Plans:
   4. The three named controls — extra blank frame, dropped frame, stalled transition — are committed with stand-ins and judges that reject them.
   5. A decision record classifies the reported flicker as the same defect, authentic guest intent, a policy default, host presentation, or unknown; it names the D10 resolver, quantifies the related display-on out-of-window write drop (the frame-9 `$0020` strobes), and claims no title behavior.
 **Drop rule**: If, after Phase 61, the reported titles show zero blank (`displayed == no`) frames, close as "same defect, no display-path change" and keep only the durable harness. The title verdict stays deferred under VIS-03.
-**Plans:** 5/5 plans complete
+**Plans:** 5/5 plans executed
 
 Plans:
 **Wave 1**
