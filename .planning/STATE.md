@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-10)
 **Current focus:** Planning the next milestone (v0.19.0 is closed)
 **Current milestone scope:** None active. v0.19.0 Visible Playfield closed on 2026-12-10 with all 11 requirements Complete; its [requirements](milestones/v0.19.0-REQUIREMENTS.md) and [roadmap](milestones/v0.19.0-ROADMAP.md) are archived. Start the next milestone with `/gsd-new-milestone`.
 **Last closed milestone:** v0.19.0 Visible Playfield closed 2026-12-10: the display-off GRAM witness reproduced, the open-while-blank fix landed, state/snapshot/determinism reconciled, and the flicker classified `unknown` with the title verdict deferred under VIS-03. [Requirements](milestones/v0.19.0-REQUIREMENTS.md) · [Roadmap](milestones/v0.19.0-ROADMAP.md) · [Audit](milestones/v0.19.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v0.19.0-phases/)
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.17.0 is planning-only.
+**Release boundary:** Software v0.7.3 is the latest published prerelease (2026-12-10, tag `v0.7.3`, commit `3acc64ea`), carrying the Linux x86_64 libretro player asset beside the source and install archives. Release cadence is at each milestone close plus small patch prereleases as fixes land (D-112). D10/D11, content rights and package readiness remain unchanged; no compatibility claim is minted.
 **Claim ledger:** `claims=29 provisional=28`; v0.17.0 evidence is limited to the module-driven authored-objective gate and mints no claim.
 
 ## Pre-start State Snapshot
