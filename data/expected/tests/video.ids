@@ -170,3 +170,5 @@ video.hdelay.default-pinned.exposed-area
 video.vdelay.default-pinned.exposed-area
 video.vdelay.default-pinned.mob-in-exposed
 video.judge.delay-frame-corrupt
+# Plan 63-04 task 1 (FLK-04, D-103, D-111): the pure flicker classifier over a bounded displayed vector with the steady positive (blank,content,content,content -> pattern BCCC); the sixteenth and last family.
+video.flicker.steady
