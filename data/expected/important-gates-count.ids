@@ -164,7 +164,11 @@
 # file -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and
 # their DIFFERENCE stays 1: `lines (printed 63, expected 64)` becomes `lines (printed 64, expected 65)`.
 gates 175
-lines 521
+lines 524
+# Phase 61 (GRAM-03, GRAM-04, GRAM-05): three `mutant` rows move `lines` 521 -> 524 and `gates` STAYS 175,
+# because the two gate names they reuse (`stic-disc`, `runner-process`) already exist. Both figures were
+# recomputed from this registry itself after the append with the header's command, never incremented by
+# hand. No toy registry or toy count file moves: no toy row names a GRAM requirement.
 # Phase 60 (GRAM-01, GRAM-02): four rows move `lines` 517 -> 521 and `gates` STAYS 175, because the
 # two gate names they reuse (`runner-process`, `stic-disc`) already exist. The rows are the three
 # GRAM mutant controls and the in-process stored-word judge.

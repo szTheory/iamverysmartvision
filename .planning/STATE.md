@@ -2,19 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v0.19.0
 milestone_name: Visible Playfield
-current_phase: 61
-current_phase_name: Unify the Gate and Implement Blank-Display Ownership
+current_phase: 62
+current_phase_name: State, Snapshot and Determinism
+current_plan: Not started
 status: planning
-stopped_at: Phase 60 complete, ready to plan Phase 61
-last_updated: "2026-12-09T23:18:58.049Z"
+stopped_at: Phase 61 complete, ready to plan Phase 62
+last_updated: "2026-12-10T02:50:55.818Z"
 last_activity: 2026-12-09
-last_activity_desc: Phase 60 complete, transitioned to Phase 61
-state_head: 90c93b8d26329d2aa414c9c0d103ac2473c278f2
+last_activity_desc: Phase 61 complete, transitioned to Phase 62
+state_head: 033002402b0c4b20c327beef9fe58d97ad7afbc9
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_phases: 4
+  completed_phases: 2
+  total_plans: 7
+  completed_plans: 7
 ---
 
 # Project State
@@ -404,7 +405,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 209
+- Total plans completed: 213
 - Average duration: -
 - Total execution time: -
 
@@ -459,6 +460,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 58 | 3 | - | - |
 | 59 | 2 | - | - |
 | 60 | 3 | - | - |
+| 61 | 4 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -673,6 +675,10 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 60 P01 | 14min | 2 tasks | 11 files |
 | Phase 60 P02 | 10min | 2 tasks | 6 files |
 | Phase 60 P03 | 7min | 2 tasks | 2 files |
+| Phase 61 P01 | 25 | 2 tasks | 7 files |
+| Phase 61 P02 | ~45 min | 3 tasks | 9 files |
+| Phase 61 P03 | ~45 minutes | 2 tasks | 9 files |
+| Phase 61 P04 | ~29 minutes | 1 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -1145,6 +1151,15 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 60]: All three GRAM mutants first fail mem 38D0 == 0080 on the old core (split-gate drop dominates); three-way discrimination deferred to the Phase 61 landing core (GRAM-05)
 - [Phase 60]: The twin's halted bound is 140000 ticks vs the positive's 130000, following the documented displayed-frame bus-window drift
 - [Phase 60]: The GRAM store carries $0080 (nonzero) so a served store is distinguishable from the zeroed dropped backing 0x0000; the guard reads both mem.gram[] and blocked_writes (D60-08)
+- [Phase 61]: open-while-blank (selector 3) is the shipped access-gating policy; the graphics gate stays open for a blank-display frame and D-88 grom-read-while-blank remains the strict test alternate
+- [Phase 61]: 61-02: re-derived every STIC gate expectation with a blank limb and a display-on limb; a display-on out-of-window GRAM store remains a drop
+- [Phase 61]: 61-02: the gram-store guard replays the guest's own $0020 arm (address-any measurement), so a vacuous store-only replay fails the judge; a second card (31/5, $38FD, $002A) proves content-agnostic
+- [Phase 61]: 61-02: INV-2 and the top-of-clock replay consult the restored display latch and selector; snapshot literals remain plan 61-04
+- [Phase 61]: D61-05: diag-gram-1-pass is the post-fix positive witness (pass 0); the twin stays the display-on still-gated control
+- [Phase 61]: GRAM-STALL first fails mem 38D0 == FFFF (blank frame 1 keeps the graphics gate open); GRAM-WRONG-CARD first fails frame 1 pixel 0 0 == 1
+- [Phase 61]: IN-01 withdrawn: both gates are open at 60,736 (frame start 59,736, REG_CLOSE 67,736, GMEM_CLOSE 74,856)
+- [Phase 61]: D61-06 closed: the parameter digest moved by construction (only the STIC table body digest changed with selector 2 -> 3; memmap/PSG/controller bodies unchanged), the blank stand-in snapshot differs in header digest and gate bytes, and the display-on cuts differ in the header digest only
+- [Phase 61]: Phase 61 ends gate-green: the three actually-moved runner goldens (diag-ctrl-psg-pass, diag-stic-cstack-pass, diag-stic-fgbg-pass) move only on digest.mem/digest.composite; the plan's predicted diag-cpu-1/diag-input-pass/timeout-budget did not move
 
 ### Pending Todos
 
@@ -1287,8 +1302,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-09T22:34:35.618Z
-Stopped at: Phase 60 complete, ready to plan Phase 61
+Last session: 2026-12-10T02:08:08.296Z
+Stopped at: Phase 61 complete, ready to plan Phase 62
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1468,7 +1483,7 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 61 — Unify the Gate and Implement Blank-Display Ownership
-Plan: Not started
+Phase: 62 — State, Snapshot and Determinism
+Current Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-09 — Phase 60 complete, transitioned to Phase 61
+Last activity: 2026-12-09 — Phase 61 complete, transitioned to Phase 62

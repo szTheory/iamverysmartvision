@@ -1412,14 +1412,14 @@
       "note": "Master ticks added to the start of an access to give the stamp that is tested against the windows."
     },
     "stic.access_gating_when_off": {
-      "value": "grom-read-while-blank",
+      "value": "open-while-blank",
       "tag": "unknown-default-chosen",
       "cite": "none-found: no source says whether the windows apply while the display latch is clear",
       "conflict": "C94",
-      "resolving_evidence": "test: stic.boot.grom-read-while-blank and stic.window.*; measurement: D10-VID-08",
+      "resolving_evidence": "test: stic.window.gmem-edges, stic.blocked.gram-write and stic.disc.gram-store (plan 61-02); measurement: D10-VID-08",
       "revisit_trigger": "a D10 access probe with the display not enabled",
-      "decision": "D-88",
-      "note": "A clear display latch allows CPU reads of loaded GROM outside the graphics-memory window. All other gated accesses follow the windows."
+      "decision": "D-88 subsumed by open-while-blank (Phase 61); grom-read-while-blank stays the strict test alternate",
+      "note": "Shipped policy open-while-blank: with the display latch clear the graphics-memory gate stays open for the whole frame, so the CPU retains graphics-memory access; with the display enabled the existing windows apply unchanged. The register gate keeps the timeline (it closes at REG_CLOSE regardless of the display latch). A blank GROM read is served because the whole graphics gate is open, not by a special case; the narrow D-88 grom-read-while-blank policy remains the strict alternate the generator also accepts."
     },
     "stic.display_latch_cleared_each_frame": {
       "value": 1,

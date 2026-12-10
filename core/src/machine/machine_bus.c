@@ -28,7 +28,10 @@
  * act), and then the gate decides: a closed gate means the access is BLOCKED (the memory system's own closed-gate path
  * drops a write and returns the undriven fill for a read; here the saturating blocked counter of the access kind counts
  * it and no effect is applied). D-88 also serves a read of loaded GROM with the display latch clear, even at a closed
- * graphics-memory gate. An open gate applies the effects of stic.access_effects (the display-enable strobe sets
+ * graphics-memory gate; that branch applies only under the strict grom-read-while-blank selector (2), because under the
+ * shipped open-while-blank selector (3) the timeline leaves the graphics gate open while blank and the branch is
+ * unreachable. The gate decision is one value, `mem.gate_open[gate]` after catch-up: the timeline is its only owner and
+ * this wrapper applies no local override. An open gate applies the effects of stic.access_effects (the display-enable strobe sets
  * the latch, a mode-select write sets Foreground/Background) before the memory system serves the access. A READ or FETCH
  * whose ADDRESS is a member of stic.mode_select_addrs is a mode-select read, decided on the address before any decode: with
  * the register gate open the mode becomes Color Stack, with it closed the access counts as a blocked read (policy C84, the
@@ -83,16 +86,13 @@ ivs_bus_reply ivs_machine_bus(void *ctx, const ivs_cp1610_access *a)
       if (cls != IVS_MEMSYS_HOOK_BACKTAB && (is_read != 0u || is_write != 0u)) {
         uint32_t gate = cls == IVS_MEMSYS_HOOK_GMEM ? IVS_MEMSYS_GATE_GMEM : IVS_MEMSYS_GATE_STIC_REGS;
         uint32_t open = c->m->mem.gate_open[gate];
-        /* D-88: a served GROM read has no blocked count, STIC effect or bus wait. */
+        /* D-88: the strict grom-read-while-blank policy (selector 2) is its only applicable policy. Under the shipped
+         * open-while-blank policy (3) the graphics gate is already open while blank, so this branch is unreachable. */
         if (open == 0u && cls == IVS_MEMSYS_HOOK_GMEM && is_read != 0u && c->m->stic.display_latch == 0u &&
             c->stic->access_gating_when_off == IVS_STIC_BLANK_GROM_READ &&
             ivs_memsys_read_blank_grom(&c->m->mem, a->addr, &reply.data)) {
           reply.wait_cpu_cycles = 0u;
           return reply;
-        }
-        /* Phase 19's experimental selector only bypasses accounting and effect gating. */
-        if (open == 0u && c->stic->access_gating_when_off == 0u && c->m->stic.display_latch == 0u) {
-          open = 1u;
         }
         if (open == 0u) {
           ivs_stic_count_blocked(&c->m->stic, is_read);

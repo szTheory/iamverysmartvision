@@ -483,8 +483,13 @@ static uint32_t ivs_snap_event_at(const ivs_stic_params *sp, uint64_t fi, uint32
 
 /* INV-2, the STIC timeline: the cursor names the next event, whose tick is above machine time, and the event before it (the one before
  * the cursor in this frame, or the last of the frame before) is at or below it; the gate flags are what replaying the events below the
- * cursor from the open state gives (FRAME_START opens both gates, REG_CLOSE closes the registers, GMEM_CLOSE the graphics memory; gate 0
- * is always open and gate 3 always closed). Requires the cursor below the event count (INV-1). */
+ * cursor from the open state gives, under the same latch/selector rule the timeline uses (FRAME_START opens both gates; REG_CLOSE closes
+ * the register gate unless the restored display latch is clear and the test-only broad alternate (selector 0) is selected; GMEM_CLOSE
+ * closes the graphics gate when the display latch is set or the policy is neither open-while-blank (3) nor selector 0, so a blank frame
+ * leaves it open; gate 0 is always open and gate 3 always closed). The latch at the close is the restored one: it only changes inside the
+ * register window, so it is the same before and after every event below a mid-frame cursor under the shipped selectors (2 and 3); the
+ * test-only broad selector 0 keeps the register gate open while blank, so its post-GMEM_CLOSE latch change is outside INV-2's reachable
+ * set (the probe selector comes from the registry profile, never 0). Requires the cursor below the event count (INV-1). */
 static uint32_t ivs_snap_inv2(const ivs_snap_probe *p, const ivs_snap_inv_ctx *c)
 {
   const ivs_stic_params *sp = c->sp;
@@ -518,10 +523,17 @@ static uint32_t ivs_snap_inv2(const ivs_snap_probe *p, const ivs_snap_inv_ctx *c
       gmem = 1u;
       break;
     case IVS_STIC_EV_REG_CLOSE:
-      regs = 0u;
+      /* The register gate keeps the timeline; only the test-only broad alternate (selector 0) leaves it open while blank. */
+      if (!(p->stic.display_latch == 0u && sp->access_gating_when_off == 0u)) {
+        regs = 0u;
+      }
       break;
     case IVS_STIC_EV_GMEM_CLOSE:
-      gmem = 0u;
+      /* The graphics gate is open for a blank frame under open-while-blank (3) or selector 0, and closed otherwise. */
+      if (p->stic.display_latch != 0u ||
+          (sp->access_gating_when_off != IVS_STIC_OPEN_WHILE_BLANK && sp->access_gating_when_off != 0u)) {
+        gmem = 0u;
+      }
       break;
     default:
       break;

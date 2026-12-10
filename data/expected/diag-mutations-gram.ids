@@ -1,4 +1,4 @@
-# Program mutations of the display-off GRAM witness (plan 60-02, GRAM-02, D60-03, T-60-04):
+# Program mutations of the display-off GRAM witness (plan 60-02/61-03, GRAM-02, GRAM-05, D60-03, D61-05, T-60-04):
 # `<ID> <scenario> <addr list> <from list> <to list> <clause> <outcome> <exit>`; the three lists are comma-joined (a single word is a list
 # of one), the clause is everything between the fifth column and the last two (it may hold blanks). Suite runner-process
 # (id runner-process.mutant.<ID>) builds each mutant in its temp dir with
@@ -13,19 +13,23 @@
 #   ID               scenario           addr  from  to    what changes                                                        first clause it breaks
 #   GRAM-DROPPED     diag-gram-1-pass   500E  0080  0040  the card-26 row-0 byte written to GRAM ($38D0) moves its set pixel      mem 38D0 == 0080
 #                                                        from bit 7 to bit 6 (the guest still writes row 0, a wrong byte)
-#   GRAM-STALL       diag-gram-1-pass   5016  0020  0022  the frame-1 $0020 display strobe is retargeted to the reserved           mem 38D0 == 0080
-#                                                        register 0022, so the display is never armed but the guest keeps running
-#                                                        to its marker and HLT (a non-halting no-op)
-#   GRAM-WRONG-CARD  diag-gram-1-pass   5019  00D1  00D9  the BACKTAB word 0 immediate low byte $D1 becomes $D9: the guest still     mem 38D0 == 0080
+#   GRAM-STALL       diag-gram-1-pass   5016  0020  0022  the frame-1 $0020 display strobe is retargeted to the reserved           mem 38D0 == FFFF
+#                                                        register 0022, so the display is never armed; frame 1 stays blank and
+#                                                        its graphics gate open, so the 75,000-tick read is 0080, not FFFF
+#   GRAM-WRONG-CARD  diag-gram-1-pass   5019  00D1  00D9  the BACKTAB word 0 immediate low byte $D1 becomes $D9: the guest still     frame 1 pixel 0 0 == 1
 #                                                        writes card 26 but the reference names empty card 27 (bits 8..3 = 27)
+#   GRAM-STILL-GATED diag-gram-1-pass   5003  0021  0020  the frame-0 mode-select write becomes a display strobe inside the       mem 38D0 == 0080
+#                                                        register window, so the same out-of-window store is display-on and
+#                                                        still drops (backing 0000)
 #
-# These three controls are keyed to the 60-01 old-core determination Exit A (the display-off out-of-window store is dropped). On Exit A
-# the split-gate drop dominates the store/backing layer, so all three first fail `mem 38D0 == 0080` at the open 60,736 gate (the backing
-# reads the zeroed 0x0000, not the wrong byte or an absent card). They discriminate three DISTINCT assertions only on Exit B (a landing
-# core, after the Phase 61 fix): GRAM-DROPPED fails `mem 38D0 == 0080` (wrong byte $0040), GRAM-STALL fails `frame 1 displayed == yes`
-# (the store lands and the marker is written, but the display was never armed), and GRAM-WRONG-CARD fails `frame 1 pixel 0 0 == 1` (card
-# 26 lands but the BACKTAB references empty card 27, so the displayed pixel is background). That per-mutation discrimination is re-asserted
-# after the Phase 61 fix (GRAM-05); the Phase 60 controls prove the mem observation is non-vacuous for the drop on the old core.
+# These four controls are the fixed-core GRAM-05 discrimination, derived from the shipped `open-while-blank` policy and the
+# timeline by docs/video/diag-gram-1-derivation.md section (g), never copied from a run. GRAM-DROPPED first fails the wrong
+# byte (backing 0040 vs 0080); GRAM-STALL first fails the gate-sensitivity limb (a blank frame 1 keeps the graphics gate open,
+# so the 75,000-tick read is still 0080); GRAM-WRONG-CARD first fails the rendered pixel (card 26 lands but the BACKTAB names
+# empty card 27, so the probe pixel is background); GRAM-STILL-GATED first fails the mem assert (the store is display-on and
+# still dropped, backing 0000). The display-on twin diag-gram-1-twin-drop remains the standing proof that the fix did not
+# widen the display-on window.
 GRAM-DROPPED diag-gram-1-pass 500E 0080 0040 mem 38D0 == 0080 guest-fail 10
-GRAM-STALL diag-gram-1-pass 5016 0020 0022 mem 38D0 == 0080 guest-fail 10
-GRAM-WRONG-CARD diag-gram-1-pass 5019 00D1 00D9 mem 38D0 == 0080 guest-fail 10
+GRAM-STALL diag-gram-1-pass 5016 0020 0022 mem 38D0 == FFFF guest-fail 10
+GRAM-WRONG-CARD diag-gram-1-pass 5019 00D1 00D9 frame 1 pixel 0 0 == 1 guest-fail 10
+GRAM-STILL-GATED diag-gram-1-pass 5003 0021 0020 mem 38D0 == 0080 guest-fail 10

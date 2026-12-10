@@ -4,7 +4,9 @@ Plan 60-01 of Phase 60 ("Freeze the Display-Off Graphics-RAM Witness"). This fil
 the display-off Graphics-RAM witness. It is committed **before the first run** of the guest: the two
 expected values below and the layer order are hand-derived from the card rules and the modeled frame
 timeline, never read back from the core, a listing or a test result. The later scratch observation is
-appended as section (f) and changes no value of sections (a) to (e).
+appended as section (f) and changes no value of sections (a) to (e). Section (g) is the Phase 61
+re-derivation from the selected `open-while-blank` policy: it supersedes the pre-fix description in
+(a) to (f) without changing the frozen assert positions.
 
 Scope rules carried from `60-CONTEXT.md` and the plan:
 
@@ -146,7 +148,7 @@ Twin, expected behaviour before and after the fix (the display-on control must n
 
 The phase must name the first disagreeing layer in this fixed order, not the loudest symptom:
 
-1. **Gate state.** At the positive store's stamp (tick 18,344) the graphics-memory gate is closed
+1. **Gate state.** At the positive store's stamp (tick 18,392) the graphics-memory gate is closed
    (frame 0, past tick 15,120) while the display latch is clear. This is the condition, not a
    measured value.
 2. **Blocked-write counter.** Deferred to 60-03: the runner report does not expose
@@ -215,3 +217,70 @@ the observation bound was widened for that read only, and no guest value changed
 
 No tuning was performed. Exit B (a bounded no-reproduction) was not taken: the positive guest does not
 pass on the old core.
+
+## (g) Phase 61 re-derivation from the selected policy
+
+Sections (a) to (f) are the pre-fix record: they document the old-core drop (Exit A) and the narrow
+`grom-read-while-blank` policy that was shipped when they were written. Section (g) is the Phase 61
+re-derivation (GRAM-05, D61-05). It is derived from the selected policy and the frame timeline, not
+copied from a run. The frozen assert positions of section (c) do not change; section (g) explains
+why they now all hold.
+
+**Selected policy (D61-02; D-88 subsumed).** The profile `intv-2609-ntsc-family-p1` selects
+`stic.access_gating_when_off = open-while-blank` (the generator's selector 3). Under it the display
+latch owns the graphics gate: with the latch clear the graphics-memory gate stays open for the whole
+frame, so the CPU retains graphics-memory access (GROM reads, GRAM reads and GRAM writes) for a
+blank frame; with the display enabled the existing windows apply unchanged. The register gate keeps
+the timeline: it still closes at REG_CLOSE regardless of the display latch. The strict
+`grom-read-while-blank` selector (2) remains the test alternate; it closes the graphics gate at
+GMEM_CLOSE and serves a blank GROM read by the narrow D-88 branch, which is exactly the rule the
+shipped policy subsumes. Selector 0 (both gates open while blank) stays test-only.
+
+**Positive (`diag-gram-1-pass`).** Frame 0's display latch is clear, so the graphics-memory gate
+stays open for all of frame 0, and the store to `$38D0` stamped at tick **18,392** (unit start
+4,594 plus the 4-cycle `MVO@` access offset, times 4 ticks) is served; the backing reads `$0080`.
+At 60,736 ticks frame 1 is only 1,000 ticks old and still blank, and **both** gates are open: frame 1
+starts at 59,736, the register gate closes at REG_CLOSE 67,736 and the graphics gate at GMEM_CLOSE
+74,856. The backing therefore reads `$0080` at 60,736, as asserted. The frame-1 strobe at tick
+61,752 arms the display, so by 75,000 the graphics gate has closed and the backing reads the
+undriven fill `$FFFF`. The blocked-write counter is **0**: the single out-of-window store was served,
+and the `$0021` write, the in-window `$0020` strobe and the BACKTAB stores are not gated.
+
+**Twin (`diag-gram-1-twin-drop`, the still-gated control).** The twin arms the display in frame 0
+(the extra `$0020` at tick 256), so the display latch is set when the same out-of-window store is
+stamped at tick 18,436; the store is blocked and counted. The backing reads `$0000` at 60,736 and
+`$FFFF` at 75,000, both probe pixels are background, and the counter is **1**. This is the proof
+that the fix did not widen the display-on window: the policy changes only what a blank frame
+permits, and the twin's frame is not blank.
+
+**D-88 subsumption.** Because a blank frame now keeps the whole graphics gate open, a blank GROM
+read is served by the open gate rather than by D-88's special case. D-88's narrow GROM-only rule is
+therefore subsumed for the shipped profile; the strict selector 2 keeps that rule as the test
+alternate, and the re-derived cases `stic.window.gmem-edges`, `stic.blocked.gram-write`,
+`stic.disc.gram-store` and `stic.boot.grom-read-while-blank` exercise both limbs.
+
+**Content-agnostic.** The second card witness is derived from the card formula, not from content:
+card 31 row 5 is `$3800 + 31 * 8 + 5 = $38FD`, behaves as GRAM backing index 253, and stores
+`$002A`. No commercial title, byte, digest, capture or path enters this derivation.
+
+**Repairs to the pre-fix record (WR-03, WR-04, IN-01).**
+
+- **Store stamp (WR-04).** The store stamp is tick 18,392 in every section; section (d)'s "18,344"
+  is corrected here and in place. The small gaps in the section (b) table are the documented
+  bus-grant drift; the asserted gate boundaries are thousands of ticks away, so the frozen assert
+  positions are unaffected.
+- **Measurement seam (WR-03).** The in-process `stic.disc.gram-store` measures the raw
+  `im->mem.gram[]` backing and `im->stic.blocked_writes` directly; the runner's `assert mem` reads
+  the gate-sensitive `ivs_machine_peek` path. Both observe the same effective gate, but they are
+  different seams and the derivation should not describe the in-process counter as going through
+  `ivs_machine_stic_state`.
+- **IN-01 withdrawn.** The original section (c) parenthetical that both gates are open at 60,736 is
+  correct. The Phase 60 verification's claim that only the graphics-memory gate is open there is
+  mistaken: 60,736 is only 1,000 ticks into frame 1, before REG_CLOSE at 67,736, so the register
+  gate is still open too. This withdrawal annotates the record; the frozen value `$0080` is not
+  edited.
+
+**Owner-local lead unchanged (D60-09).** The Burgertime observation remains a lead with
+`evidence: none`: counts and flags only, no title, byte, digest, capture or path, and no claim about
+a console. The window lengths and the gating policy remain `unknown-default-chosen` (C94) until the
+D10 physical probe.

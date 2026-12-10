@@ -9,9 +9,11 @@
  *   stic.alias.*   the write aliases at $4000, $8000 and $C000 reach the register file; the read alias at $0040 mirrors it;
  *                  a read of $4021 (decoded to the cartridge in the read view) selects Color Stack when the register window
  *                  is open, counts as a blocked read when it is closed, and returns exactly what the read view returns
- *   stic.window.*  the register window applies while blank; the graphics-memory edge at the table tick
+ *   stic.window.*  the register window applies while blank; the graphics-memory edge at the table tick under an armed
+ *                  display, while a blank frame under open-while-blank keeps the graphics gate open to the frame end
  *   stic.blocked.* a closed window drops a write or returns undriven fill and counts the refusal
- *   stic.boot.*    a loaded GROM read is served while blank, including after the graphics-memory edge (D-88)
+ *   stic.boot.*    a loaded GROM read is served while blank because the graphics gate is open under open-while-blank,
+ *                  not by a special case (the strict selector 2 keeps only the GROM read)
  *   stic.enable.*  the display-enable strobe and its latch
  *   stic.mode.*    the Foreground/Background write and the Color Stack read */
 #include <stdint.h>
@@ -221,8 +223,12 @@ static int sa_window_applies_when_off(void)
   return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
-/* The graphics-memory edge: an access stamped one tick below the table tick is served, one stamped at it is blocked (the
- * tie rule A-06), for a GRAM write and a GROM read. */
+/* The graphics-memory edge under both display states. Blank limb: the latch is clear, so the graphics gate stays open
+ * for the whole frame under the shipped open-while-blank policy (3) and a GRAM store one tick below, exactly at and one
+ * tick after the graphics close all land (the tie rule A-06 still steps first, but the gate is open at every stamp); a
+ * loaded GROM read is served by the same open gate. Display-on limb: the display is armed inside the register window,
+ * then the timeline edge is unchanged - one tick below is served, exactly at the close is blocked and counted, and a GROM
+ * read at the edge returns the undriven fill. Every tick is a relation to p->gmem_window_ticks. */
 static int sa_window_gmem_edges(void)
 {
   uint16_t w[SC_PROG_MAX];
@@ -230,18 +236,37 @@ static int sa_window_gmem_edges(void)
   ivs_ms_inst x;
   const ivs_stic_params *p;
   struct ivs_machine *im;
-  uint32_t k;
   uint16_t want_grom;
+  uint32_t k;
   n = sc_w_loop(w, n);
   SC_CHECK(sc_guest(&x, w, n, 0u));
   im = sa_im(&x);
   p = ivs_stic_params_get(im->profile);
   want_grom = ivs_memsys_read(&im->mem, 0x3000u);
+
+  /* Blank limb: below, at and after the close all land with the latch clear and nothing is counted. */
+  for (k = 0u; k < 3u; k++) {
+    uint64_t at = (uint64_t)p->gmem_window_ticks + (uint64_t)k - 1u;
+    uint64_t start = at - p->access_strobe_ticks;
+    SC_CHECK(ivs_machine_reset(x.m, IVS_RESET_POWER_ON) == IVS_OK);
+    SC_CHECK(im->stic.display_latch == 0u);
+    (void)sa_bus(&x, start, IVS_ACC_WRITE, 0x3801u, 0x00ABu);
+    SC_CHECK(im->mem.gram[1] == 0x00ABu);
+    SC_CHECK(im->stic.blocked_writes == 0u);
+  }
+  /* A loaded GROM read while blank is served because the graphics gate is open, not by a D-88 special case. */
+  SC_CHECK(ivs_machine_reset(x.m, IVS_RESET_POWER_ON) == IVS_OK);
+  SC_CHECK(sa_bus(&x, (uint64_t)p->gmem_window_ticks - p->access_strobe_ticks, IVS_ACC_READ, 0x3000u, 0u).data == want_grom);
+  SC_CHECK(im->stic.blocked_reads == 0u);
+
+  /* Display-on limb: arm the display inside the register window, then the edge is exactly the table tick. */
   for (k = 0u; k < 2u; k++) {
     uint64_t at = (uint64_t)p->gmem_window_ticks - (k == 0u ? 1u : 0u);
     uint64_t start = at - p->access_strobe_ticks;
     uint16_t got;
     SC_CHECK(ivs_machine_reset(x.m, IVS_RESET_POWER_ON) == IVS_OK);
+    (void)sa_bus(&x, 0u, IVS_ACC_WRITE, 0x0020u, 0u);
+    SC_CHECK(im->stic.display_latch == 1u);
     (void)sa_bus(&x, start, IVS_ACC_WRITE, 0x3801u, 0x00ABu);
     SC_CHECK(im->mem.gram[1] == (k == 0u ? 0x00ABu : 0u));
     SC_CHECK(im->stic.blocked_writes == k);
@@ -296,54 +321,113 @@ static int sa_blocked_reg_write(void)
   return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
-/* A guest attempts a closed-window GRAM read, GRAM write or active-display GROM read. */
-static int sa_blocked_gmem(uint32_t which)
+/* A blank out-of-window GRAM read is served from the raw backing and counted by neither counter; with the display armed
+ * inside the register window first, the same read is refused and counted. */
+static int sa_blocked_gram_read(void)
 {
   uint16_t w[SC_PROG_MAX];
   size_t n = 0u;
   ivs_ms_inst x;
-  int ok = 0;
-  n = sc_w_mvii(w, n, 0u, 0x0055u);
-  if (which == 2u) {
-    n = sc_w_mvo(w, n, 0u, 0x0020u);
-  }
+  int ok;
+  /* blank limb */
   n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
-  if (which == 0u) {
-    n = sc_w_mvi(w, n, 0x3800u, 1u); /* GRAM read */
-  } else if (which == 1u) {
-    n = sc_w_mvo(w, n, 0u, 0x3800u); /* GRAM write */
-  } else {
-    n = sc_w_mvi(w, n, 0x3000u, 1u); /* GROM read */
-  }
+  n = sc_w_mvi(w, n, 0x3800u, 1u); /* GRAM read, past the graphics close with the latch clear */
   n = sc_w_mvo(w, n, 1u, 0x0200u);
   n = sc_w_loop(w, n);
   SC_CHECK(n <= SC_PROG_MAX);
   SC_CHECK(sa_run(&x, w, n, 0u, 55000u));
-  if (which == 1u) {
-    ok = sa_im(&x)->mem.gram[0] == 0u && sa_im(&x)->stic.blocked_writes == 1u && sa_im(&x)->stic.blocked_reads == 0u;
-  } else {
-    ok = sa_im(&x)->mem.sysram[0] == SA_FILL && sa_im(&x)->stic.blocked_reads == 1u && sa_im(&x)->stic.blocked_writes == 0u;
+  ok = sa_im(&x)->mem.sysram[0] == sa_im(&x)->mem.gram[0] && sa_im(&x)->stic.blocked_reads == 0u &&
+       sa_im(&x)->stic.blocked_writes == 0u;
+  ivs_ms_free(&x);
+  if (!ok) {
+    ivs_test_diag("blank GRAM read was not served from the raw backing");
+    return IVS_TEST_FAIL;
   }
+  /* display-on limb: the arm inside the register window, then the same read is blocked */
+  n = 0u;
+  n = sc_w_mvii(w, n, 0u, 0x0000u);
+  n = sc_w_mvo(w, n, 0u, 0x0020u);
+  n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
+  n = sc_w_mvi(w, n, 0x3800u, 1u);
+  n = sc_w_mvo(w, n, 1u, 0x0200u);
+  n = sc_w_loop(w, n);
+  SC_CHECK(n <= SC_PROG_MAX);
+  SC_CHECK(sa_run(&x, w, n, 0u, 55000u));
+  ok = sa_im(&x)->mem.sysram[0] == SA_FILL && sa_im(&x)->stic.blocked_reads == 1u &&
+       sa_im(&x)->stic.blocked_writes == 0u;
   ivs_ms_free(&x);
   return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
-static int sa_blocked_gram_read(void)
-{
-  return sa_blocked_gmem(0u);
-}
-
+/* A blank out-of-window nonzero GRAM store lands (backing holds the word, no count); the display-on control arms the
+ * display inside the register window first and the same store is dropped and counted (GRAM-04: the display-on window is
+ * never widened). */
 static int sa_blocked_gram_write(void)
 {
-  return sa_blocked_gmem(1u);
+  uint16_t w[SC_PROG_MAX];
+  size_t n = 0u;
+  ivs_ms_inst x;
+  int ok;
+  /* blank limb */
+  n = sc_w_mvii(w, n, 0u, 0x0055u);
+  n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
+  n = sc_w_mvo(w, n, 0u, 0x3800u); /* GRAM write, past the graphics close with the latch clear */
+  n = sc_w_loop(w, n);
+  SC_CHECK(n <= SC_PROG_MAX);
+  SC_CHECK(sa_run(&x, w, n, 0u, 55000u));
+  ok = sa_im(&x)->mem.gram[0] == 0x0055u && sa_im(&x)->stic.blocked_writes == 0u &&
+       sa_im(&x)->stic.blocked_reads == 0u;
+  if (!ok) {
+    ivs_test_diag("blank GRAM store did not land (backing %04X, blocked %u)", (unsigned)sa_im(&x)->mem.gram[0],
+                  (unsigned)sa_im(&x)->stic.blocked_writes);
+  }
+  ivs_ms_free(&x);
+  if (!ok) {
+    return IVS_TEST_FAIL;
+  }
+  /* display-on limb: the arm inside the register window, then the same store is dropped and counted */
+  n = 0u;
+  n = sc_w_mvii(w, n, 0u, 0x0000u);
+  n = sc_w_mvo(w, n, 0u, 0x0020u);
+  n = sc_w_mvii(w, n, 0u, 0x0055u);
+  n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
+  n = sc_w_mvo(w, n, 0u, 0x3800u);
+  n = sc_w_loop(w, n);
+  SC_CHECK(n <= SC_PROG_MAX);
+  SC_CHECK(sa_run(&x, w, n, 0u, 55000u));
+  ok = sa_im(&x)->mem.gram[0] == 0u && sa_im(&x)->stic.blocked_writes == 1u &&
+       sa_im(&x)->stic.blocked_reads == 0u;
+  ivs_ms_free(&x);
+  return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
+/* The active-display GROM read after the graphics close still returns the undriven fill. */
 static int sa_blocked_grom_read(void)
 {
-  return sa_blocked_gmem(2u);
+  uint16_t w[SC_PROG_MAX];
+  size_t n = 0u;
+  ivs_ms_inst x;
+  int ok;
+  n = sc_w_mvii(w, n, 0u, 0x0000u);
+  n = sc_w_mvo(w, n, 0u, 0x0020u);
+  n = sc_w_delay(w, n, SC_DELAY_PAST_GMEM);
+  n = sc_w_mvi(w, n, 0x3000u, 1u);
+  n = sc_w_mvo(w, n, 1u, 0x0200u);
+  n = sc_w_loop(w, n);
+  SC_CHECK(n <= SC_PROG_MAX);
+  SC_CHECK(sa_run(&x, w, n, 0u, 55000u));
+  ok = sa_im(&x)->mem.sysram[0] == SA_FILL && sa_im(&x)->stic.blocked_reads == 1u &&
+       sa_im(&x)->stic.blocked_writes == 0u;
+  ivs_ms_free(&x);
+  return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
-static int sa_boot_grom_read(uint32_t display_latch, uint16_t expected, uint32_t expected_blocked)
+/* A loaded GROM read after the graphics close. While blank the graphics gate is open under the shipped open-while-blank
+ * policy (gmem_window_open 1) and the word is served with no blocked count - the policy subsumes D-88 rather than
+ * special-casing a GROM read. With the display armed inside the register window the gate is closed and the read returns
+ * the undriven fill and is counted. */
+static int sa_boot_grom_read(uint32_t display_latch, uint32_t expected_gmem_open, uint16_t expected,
+                             uint32_t expected_blocked)
 {
   uint16_t w[SC_PROG_MAX];
   size_t n = 0u;
@@ -364,11 +448,12 @@ static int sa_boot_grom_read(uint32_t display_latch, uint16_t expected, uint32_t
   SC_CHECK(n <= SC_PROG_MAX);
   SC_CHECK(sa_run(&x, w, n, 0u, 55000u));
   ok = ivs_machine_stic_state(x.m, &report) == IVS_OK && report.frame_index == 0u &&
-       report.display_latch == display_latch && report.regs_window_open == 0u && report.gmem_window_open == 0u &&
+       report.display_latch == display_latch && report.regs_window_open == 0u &&
+       report.gmem_window_open == expected_gmem_open &&
        ss_snap_take(&before, &x) && ivs_machine_peek(x.m, 0x0200u, 1u, &copy) == IVS_OK &&
        ivs_machine_peek(x.m, 0x3000u, 1u, &grom) == IVS_OK && ss_snap_same(&before, &x);
-  ivs_test_diag("display=%u copy=%04X peek=%04X blocked=%u", (unsigned)report.display_latch, (unsigned)copy,
-                (unsigned)grom, (unsigned)report.blocked_reads);
+  ivs_test_diag("display=%u gmem_open=%u copy=%04X peek=%04X blocked=%u", (unsigned)report.display_latch,
+                (unsigned)report.gmem_window_open, (unsigned)copy, (unsigned)grom, (unsigned)report.blocked_reads);
   ok = ok && copy == expected && grom == expected && report.blocked_reads == expected_blocked;
   ss_snap_free(&before);
   ivs_ms_free(&x);
@@ -377,12 +462,14 @@ static int sa_boot_grom_read(uint32_t display_latch, uint16_t expected, uint32_t
 
 static int sa_boot_grom_read_while_blank(void)
 {
-  int blank = sa_boot_grom_read(0u, 0x0003u, 0u);
-  int active = sa_boot_grom_read(1u, SA_FILL, 1u);
+  int blank = sa_boot_grom_read(0u, 1u, 0x0003u, 0u);
+  int active = sa_boot_grom_read(1u, 0u, SA_FILL, 1u);
   return blank == IVS_TEST_PASS && active == IVS_TEST_PASS ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
-/* The counters count each refused access of their kind and saturate at 0xFFFFFFFF; GROM and GRAM count with the registers. */
+/* The counters count each refused access of their kind and saturate at 0xFFFFFFFF; GROM and GRAM count with the registers.
+ * The primary limb arms the display so every past-window access meets a closed gate and the same 2 read / 3 write counts
+ * are exercised; a blank limb proves that a served out-of-window GRAM access increments neither counter. */
 static int sa_blocked_counters(void)
 {
   uint16_t w[SC_PROG_MAX];
@@ -396,6 +483,15 @@ static int sa_blocked_counters(void)
   im = sa_im(&x);
   p = ivs_stic_params_get(im->profile);
   after = (uint64_t)p->gmem_window_ticks + 100u; /* past both windows */
+  /* Blank limb: a GRAM read and a GRAM store past the close are served and increment neither counter. */
+  (void)sa_bus(&x, after, IVS_ACC_READ, 0x3800u, 0u);
+  (void)sa_bus(&x, after, IVS_ACC_WRITE, 0x3800u, 0x0055u);
+  SC_CHECK(im->stic.blocked_reads == 0u && im->stic.blocked_writes == 0u);
+  SC_CHECK(im->mem.gram[0] == 0x0055u);
+  /* Primary limb: arm the display, then the past-window accesses meet closed gates. */
+  SC_CHECK(ivs_machine_reset(x.m, IVS_RESET_POWER_ON) == IVS_OK);
+  (void)sa_bus(&x, 0u, IVS_ACC_WRITE, 0x0020u, 0u);
+  SC_CHECK(im->stic.display_latch == 1u);
   (void)sa_bus(&x, after, IVS_ACC_READ, 0x0018u, 0u);
   (void)sa_bus(&x, after, IVS_ACC_READ, 0x3800u, 0u);
   (void)sa_bus(&x, after, IVS_ACC_WRITE, 0x0018u, 1u);

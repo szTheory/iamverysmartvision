@@ -21,7 +21,10 @@
 #define IVS_STIC_EVENT_MAX 16u    /* FRAME_START, REG_CLOSE, GMEM_CLOSE, ROW_FETCH x rows, FRAME_END */
 #define IVS_STIC_MODE_ADDR_MAX 8u /* stic.mode_select_addrs */
 #define IVS_STIC_EFFECT_MAX 8u    /* stic.access_effects rows */
-#define IVS_STIC_BLANK_GROM_READ 2u /* stic.access_gating_when_off: grom-read-while-blank */
+#define IVS_STIC_BLANK_GROM_READ 2u /* stic.access_gating_when_off: grom-read-while-blank (the strict historical policy) */
+#define IVS_STIC_OPEN_WHILE_BLANK 3u /* stic.access_gating_when_off: open-while-blank (the shipped policy; the graphics gate stays open for a frame whose display latch is clear) */
+/* Selector 0 is the test-only broad alternate (both gates stay open while the latch is clear). No profile selects it;
+ * it exists only as a stack copy of a generated row in a test. Every other value is refused by the generator. */
 
 /* Frame event kinds, in the order the table lists them within one tick (FRAME_END before the next frame's
  * FRAME_START is the machine's rule; the table itself is one frame, ascending). */
@@ -93,9 +96,13 @@ typedef struct ivs_stic_params {
   uint8_t effect_access[IVS_STIC_EFFECT_MAX];
   uint8_t effect_code[IVS_STIC_EFFECT_MAX];
   uint32_t alias_read_sensitive;
-  /* Display-path policy selectors (C82 and C94). D-88 serves loaded GROM reads with a clear latch (2). Phase 19's
-   * alternate (0) treats a clear latch as open for blocked counters and register effects in a test-only stack copy.
-   * The display latch clears at frame start (1). The Phase 19 alternate (0) persists across frame starts. */
+  /* Display-path policy selectors (C82 and C94). The access-gating policy is a closed set: open-while-blank (3, the
+   * shipped policy) keeps the graphics gate open for a frame whose display latch is clear and closes it when the
+   * display is enabled; grom-read-while-blank (2, the strict historical policy) closes it at GMEM_CLOSE and serves a
+   * blank GROM read through the D-88 special case; selector 0 is a test-only broad alternate (both gates stay open
+   * while the latch is clear) that no profile selects. The register gate keeps the timeline under 2 and 3 and only
+   * selector 0 leaves it open while blank. The display latch clears at frame start (1). The Phase 19 alternate (0)
+   * persists across frame starts. */
   uint32_t access_gating_when_off;
   uint32_t display_latch_cleared_each_frame;
   /* Background memory span (stic.backtab) and the power-on record (stic.power_on; registers are zero). */

@@ -11,9 +11,9 @@ Requirements for milestone v0.19.0 Visible Playfield. Each maps to one roadmap p
 
 - [x] **GRAM-01**: A project-authored guest writes a graphics-RAM card while the display is blank and past the graphics-memory window, then strobes the display and draws a BACKTAB card referencing it; the raw frame and a `mem` observation show the card. The case fails on the old core and passes on the fix.
 - [x] **GRAM-02**: The first disagreeing layer is recorded — gate state, blocked-write counter, GRAM word, row latch, then rendered pixel. If the authored guest passes on the old core, the milestone records a bounded no-reproduction and changes no behavior.
-- [ ] **GRAM-03**: The fix is content-agnostic. It changes the access-gating policy and the store path, never a card number, title, pattern or capture; a second card number and byte pattern pass.
-- [ ] **GRAM-04**: The two expectations that encode the old policy (`stic.window.gmem-edges` and `stic.blocked.gram-write`) are re-derived with independent rationale, and a control proves writes outside the window with the display on remain blocked.
-- [ ] **GRAM-05**: The authored witness and its controls (dropped write, stall, wrong card, still gated) are registered in an existing suite with measured runtime; no new CI lane and no new dependency.
+- [x] **GRAM-03**: The fix is content-agnostic. It changes the access-gating policy and the store path, never a card number, title, pattern or capture; a second card number and byte pattern pass.
+- [x] **GRAM-04**: The two expectations that encode the old policy (`stic.window.gmem-edges` and `stic.blocked.gram-write`) are re-derived with independent rationale, and a control proves writes outside the window with the display on remain blocked.
+- [x] **GRAM-05**: The authored witness and its controls (dropped write, stall, wrong card, still gated) are registered in an existing suite with measured runtime; no new CI lane and no new dependency.
 - [ ] **GRAM-06**: The digest-asserted benchmark and the snapshot/digest checks pass; no determinism or performance regression.
 
 ### Flicker
@@ -51,9 +51,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | GRAM-01 | Phase 60 | Complete |
 | GRAM-02 | Phase 60 | Complete |
-| GRAM-03 | Phase 61 | Pending |
-| GRAM-04 | Phase 61 | Pending |
-| GRAM-05 | Phase 61 | Pending |
+| GRAM-03 | Phase 61 | Complete |
+| GRAM-04 | Phase 61 | Complete |
+| GRAM-05 | Phase 61 | Complete |
 | GRAM-06 | Phase 62 | Pending |
 | FLK-01 | Phase 63 | Pending |
 | FLK-02 | Phase 63 | Pending |

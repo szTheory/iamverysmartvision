@@ -23,9 +23,11 @@
 #                  stic.mode_select_addrs (1..8 distinct $XXXX addresses, each inside a memmap.region.stic_*
 #                  range), stic.alias_read_sensitive (0 or 1), stic.power_on {registers "zero", mode "fgbg" or
 #                  "color-stack", display_latch 0 or 1}, stic.backtab {lo, words} and stic.bus_bits (14).
-#   policy         stic.irq_line "INTRM", stic.late_grant "fetch-at-schedule", stic.access_gating_when_off "grom-read-while-blank",
-#                  video.display_off_fill "border", video.last_card_column_drop "right": the only values the
-#                  engine implements; any other value is refused and names the missing implementation.
+#   policy         stic.irq_line "INTRM", stic.late_grant "fetch-at-schedule", stic.access_gating_when_off
+#                  "open-while-blank" (selector 3, the shipped policy) or "grom-read-while-blank" (selector 2, the strict
+#                  historical policy), video.display_off_fill "border", video.last_card_column_drop "right": the only
+#                  values the engine implements; any other value is refused and names both accepted gating values or the
+#                  missing implementation.
 #   video          video.card_columns, video.card_rows, video.card_size_px {w, h}, video.object_grid {w, h},
 #                  video.colors, video.last_card_column_px, video.row_lines, video.blank_value and
 #                  stic.video_slack_frames. The generator does NOT read data/video/geometry.literal.txt: the
@@ -372,14 +374,20 @@ foreach(rel IN LISTS st_profiles)
   # ---- policy selectors (only the implemented value)
   st_policy(irq_line stic.irq_line "INTRM" "no other interrupt line is implemented")
   st_policy(late_grant stic.late_grant "fetch-at-schedule" "no waiting-for-grant policy is implemented")
-  st_policy(gating_off stic.access_gating_when_off "grom-read-while-blank" "only the D-88 blank-display GROM read policy is implemented")
-  # C94: D-88 serves loaded GROM reads with the latch clear (2). The former apply selector (1) is superseded.
-  # The broad accounting and effects alternate (0) is only ever a stack copy in a Phase 19 test.
-  # Emit the numeric selector in the parameter body so the compatibility digest includes the policy.
-  if(gating_off STREQUAL "grom-read-while-blank")
+  # C94: the access-gating policy is a closed set of two values. `open-while-blank` (3) is the shipped policy: the
+  # graphics gate stays open for a frame whose display latch is clear, so a blank GROM read is served because the
+  # gate is open rather than by a special case. `grom-read-while-blank` (2) is the strict historical policy: the gate
+  # closes at GMEM_CLOSE and a blank GROM read is served by the D-88 branch. The broad selector 0 is test-only and no
+  # profile selects it. Emit the numeric selector in the parameter body so the compatibility digest includes the policy.
+  st_field("${doc}" stic.access_gating_when_off)
+  set(ST_CTX "${rel}: stic.access_gating_when_off")
+  st_str(gating_off "${doc}" "value" fields stic.access_gating_when_off value)
+  if(gating_off STREQUAL "open-while-blank")
+    set(gating_selector 3)
+  elseif(gating_off STREQUAL "grom-read-while-blank")
     set(gating_selector 2)
   else()
-    st_fail("no other access-gating policy is implemented")
+    st_fail("value '${gating_off}' is not 'open-while-blank' or 'grom-read-while-blank' (the only two access-gating policies implemented)")
   endif()
   st_policy(off_fill video.display_off_fill "border" "no other display-off fill is implemented")
   st_policy(drop video.last_card_column_drop "right" "no left clip of the 20th card column is implemented")

@@ -1275,3 +1275,11 @@ runner-process mutant runner-process.mutant.GRAM-DROPPED GRAM-01
 runner-process mutant runner-process.mutant.GRAM-STALL GRAM-01
 runner-process mutant runner-process.mutant.GRAM-WRONG-CARD GRAM-01
 stic-disc mutant stic.judge.disc-gram-store-dead GRAM-02
+# Phase 61 (GRAM-03, GRAM-04, GRAM-05): three rows, no new gate name (`stic-disc` and `runner-process`
+# already exist). GRAM-03's second-card witness reuses the stored-word guard, whose non-vacuity stand-in
+# is the same judge; GRAM-04's re-derived display-on drop limb is the armed limb of that same judge
+# (the stand-in is display-on and out-of-window, so the store drops and the counter counts), not the
+# register-gate blocked-write judge; GRAM-05's added fourth control is the still-gated mutant.
+stic-disc mutant stic.judge.disc-gram-store-dead GRAM-03
+stic-disc mutant stic.judge.disc-gram-store-dead GRAM-04
+runner-process mutant runner-process.mutant.GRAM-STILL-GATED GRAM-05
