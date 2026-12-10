@@ -166,7 +166,7 @@ static size_t vk_guest(uint16_t *w)
   uint32_t y;
   for (y = 0u; y < 8u; y++) {
     n = sc_w_mvii(w, n, 0u, 0xFFu);
-    n = sc_w_mvo(w, n, 0u, 0x3800u + y);
+    n = sc_w_mvo(w, n, 0u, vf_gram_base() + y);
   }
   n = sc_w_mvii16(w, n, 0u, 0x0726u);
   n = sc_w_mvo(w, n, 0u, 0x0000u);
@@ -771,7 +771,7 @@ static size_t vk_slice_guest(uint16_t *w)
   uint32_t y;
   for (y = 0u; y < 8u; y++) {
     n = sc_w_mvii(w, n, 0u, 0xFFu);
-    n = sc_w_mvo(w, n, 0u, 0x3800u + y);
+    n = sc_w_mvo(w, n, 0u, vf_gram_base() + y);
   }
   n = sc_w_mvii16(w, n, 0u, 0x0726u);
   n = sc_w_mvo(w, n, 0u, 0x0000u);

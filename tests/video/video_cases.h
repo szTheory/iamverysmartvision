@@ -154,7 +154,33 @@ typedef struct vm_role {
 #define VF_PLANE_W 160u
 #define VF_PLANE_H 96u
 #define VF_PLANE_BYTES (VF_PLANE_W * VF_PLANE_H)
-#define VF_GRAM_BASE 0x3800u /* the graphics RAM word of (card, row y) is VF_GRAM_BASE + 8 card + y (the raw poke seam) */
+/* The frame length and the guest GRAM base are relations, not copies. vf_frame_ticks is the profile's own frame_ticks through the generated
+ * STIC table; vf_gram_base is the first read-view address the generated memsys decode maps to physical GRAM. The GRAM scan caches its
+ * answer in a function-local static, so it runs once per translation unit (the video tests are not under c-purity, which is what lets the
+ * static live in a header). Both are called only from runtime expressions, never a static initializer. */
+static inline uint32_t vf_frame_ticks(void)
+{
+  const ivs_stic_params *p = ivs_stic_params_get(0u);
+  return p != NULL ? p->frame_ticks : 0u;
+}
+static inline uint32_t vf_gram_base(void)
+{
+  static uint32_t base = 0u;
+  static int scanned = 0;
+  if (scanned == 0) {
+    uint32_t addr;
+    for (addr = 0u; addr <= 0xFFFFu; addr++) {
+      ivs_memsys_desc d;
+      if (ivs_memsys_describe(0u, IVS_MEMSYS_VIEW_R, (uint16_t)addr, &d) == IVS_OK && d.phys == IVS_MEMSYS_PHYS_GRAM) {
+        base = addr;
+        break;
+      }
+    }
+    scanned = 1;
+  }
+  return base;
+}
+#define VF_GRAM_BASE vf_gram_base() /* the graphics RAM word of (card, row y) is VF_GRAM_BASE + 8 card + y (the raw poke seam) */
 #define VF_BACKTAB_BASE 0x0200u
 
 uint32_t vf_frame_count(void);
@@ -190,7 +216,7 @@ int vm_planes_differ(const uint8_t *a, const uint8_t *b);
  * the delivered slots appended to out (room for VM_CAP bytes); the byte count, or (uint64_t)-1 on a failure. vm_slice_one runs a second
  * instance in calls of `slice` ticks and compares the slots, the whole instance storage and the video chain with the reference (ref, a). */
 #define VM_SLOT_BYTES 15296u
-#define VM_F 59736u
+#define VM_F vf_frame_ticks()
 #define VM_TOTAL (3u * VM_F + 4000u)
 #define VM_CAP ((uint64_t)VM_SLOT_BYTES * 5u)
 uint64_t vm_run_sliced(ivs_ms_inst *x, const uint16_t *w, size_t n, uint64_t slice, uint8_t *out);

@@ -71,7 +71,7 @@
 #define HARNESS_FRAME_PHASE_TICKS 0u
 #define HARNESS_SAMPLE_RATE 48000u
 #define HARNESS_FPS_NUM 3579545u
-#define HARNESS_FPS_DEN 59736u
+#define HARNESS_FPS_DEN HARNESS_NOMINAL_FRAME_TICKS
 /* The nine digest domains in the golden's order (data/golden/demo-lamp-tone-pass.digests). */
 #define HARNESS_DOMAINS 9u
 /* Bytes of one XRGB pixel the shim delivers. */

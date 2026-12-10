@@ -18,6 +18,20 @@
 #include "memmap/memsys.h"
 #include "stic/stic_params.h"
 
+/* Deliberate literals (EMULATOR-LESSONS 10.2 item 4; plan 62-02). The frame length and the GRAM base are now derived relations
+ * (sc_frame_ticks, vf_frame_ticks, vf_gram_base, and machine.stic.params.shared-constants). The literals that remain are deliberate,
+ * each with its one-line reason:
+ *   - the state boundary-probe ticks 59735 / 59736 / 119472: unit-boundary tripwires at fixed points, not a copy of the frame length.
+ *   - the video_delay / video_slot assertion literals: tripwires that pin an exact boundary in those families.
+ *   - the hand-written memmap expected table: it judges the generated decode, so it must be independent of it.
+ *   - the STIC opcode words: the test's independent oracle for the instruction encodings.
+ *   - the runner / installed-consumer / psg / run literals: each carries its own stated derivation at its site.
+ *   - the seven per-file frame literals VT_E (video_stop.c:14), VS_F (video_slice.c:14), VK_F (video_collision.c:18),
+ *     VCS_E0 (video_cstack.c:23), VB_F (video_buffers.c:14), VF_E0 (video_fgbg.c:23) and the inline 59736u at
+ *     video_buffers.c:424: each is the family's local restatement of the 59,736-tick frame, kept adjacent to that family's own
+ *     frame-count arithmetic rather than threaded through a shared macro; the inline one is the frame length handed to the
+ *     delivered-frame call. */
+
 #define IVS_CHECK(cond)                                                                                \
   do {                                                                                                 \
     if (!(cond)) {                                                                                     \
