@@ -14,6 +14,10 @@
  * number and the idle byte come from ivs_psg_params, a store always keeps the latch.
  * Named fault CTRL_NO_INVERSION (plan 05-05): the input-mode read returns the pull-down mask itself.
  *
+ * Gate contract (D61-01): the STIC frame timeline owns the effective access gate. The memory system
+ * observes exactly that flag through ivs_mm_gate_open for both reads and stores and holds no second
+ * gating policy; the counter, the access effect and the store therefore agree by construction.
+ *
  * Read path: rd_region[addr >> 4] names a region, the cartridge span or nothing. A region of a
  * backed device reads its backing at (addr - lo) & (size_words - 1); the cartridge span scans
  * the committed segment table (at most 16 entries) and reads cart[addr - span lo] through the
@@ -195,6 +199,13 @@ static uint8_t ivs_mm_present(const ivs_memsys *m, uint8_t phys)
   }
 }
 
+/* The effective gate of a region (D61-01). The STIC frame timeline is its only owner; the memory system observes
+ * exactly this one flag for both reads and stores and holds no second gating policy of its own. */
+static uint8_t ivs_mm_gate_open(const ivs_memsys *m, uint32_t gate)
+{
+  return m->gate_open[gate];
+}
+
 /* Read of a region index (IVS_MM_UNDRIVEN or any index past the array: undriven). */
 static uint16_t ivs_mm_region_read(const ivs_memsys *m, uint8_t idx, uint16_t addr, uint8_t blank_grom)
 {
@@ -204,7 +215,7 @@ static uint16_t ivs_mm_region_read(const ivs_memsys *m, uint8_t idx, uint16_t ad
   if (idx < IVS_MM_REGION_COUNT) {
     const ivs_mm_region *r = &ivs_mm_regions[idx];
     const ivs_mm_device *d = &ivs_mm_devices[m->profile][r->device];
-    uint8_t open = m->gate_open[r->gate] | blank_grom;
+    uint8_t open = ivs_mm_gate_open(m, r->gate) | blank_grom;
 #ifdef IVS_FAULT_MEM_GATE_IGNORED
     open = 1u;
 #endif
@@ -296,7 +307,7 @@ void ivs_memsys_write(ivs_memsys *m, uint16_t addr, uint16_t value)
       v = IVS_U16((uint32_t)value & 0x00FFu);
     }
 #endif
-    if (d->keep != 0u && m->gate_open[r->gate] != 0u) {
+    if (d->keep != 0u && ivs_mm_gate_open(m, r->gate) != 0u) {
       ivs_mm_store(m, r->phys, ivs_mm_index(r, addr), v);
     }
   }
