@@ -339,18 +339,21 @@ Not applicable — this phase introduces no new technology or version. The relev
 | A4 | The `sc_ends[]` refactor can preserve exact values with a frames-plus-tail representation. | Pitfall 1 | If not, keep `sc_ends[]` literals and confine `SC_FRAME` derivation to the runtime uses (`state_fuzz.c`, `state_cut.c`) |
 | A5 | One informational measured release `ivs-bench` run is acceptable against a non-idle host and no baseline commit is needed. | CONTEXT locked | None — locked decision |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Exact `event_index` predicate for the pre-save assertion.**
    - What we know: `sp->event_kind[]` carries `IVS_STIC_EV_GMEM_CLOSE` and `event_tick[]` its offset; `im->stic.event_index` is the next event cursor.
    - What's unclear: whether the cleanest assertion is "the GMEM_CLOSE event index for this frame is `< event_index`" or "the GMEM_CLOSE tick offset `< (time_ticks % frame_ticks)`".
    - Recommendation: derive in-test from `sp` (find the GMEM_CLOSE event index, compare to `im->stic.event_index`) rather than hardcode a number; a mismatch is a diagnostic, not a re-blessed literal.
+   - **RESOLVED (62-01 task 1):** scan `sp->event_kind[]` for `IVS_STIC_EV_GMEM_CLOSE`, assert `im->stic.event_index` is past that index, and derive the frame-relative tick as `rem = ((im->time_ticks - sp->frame_phase_ticks) % sp->frame_ticks)` before comparing it to `sp->event_tick[gmem_idx]` — event ticks count from `S_k = frame_phase_ticks + k * frame_ticks` (`core/src/stic/stic_params.h:12-14`), so the phase subtraction mirrors `rs_roundtrip_top_of_clock` (`tests/state/state_restore.c:1172-1174`). No tick or event index is hardcoded.
 
 2. **Whether the optional `HP-FRAME-MID` display-on guard fits "a few lines".**
    - Recommendation: add only if it reuses the hard-point snapshot machinery without new structure; otherwise skip (CONTEXT permits).
+   - **RESOLVED (not required):** the plan omits the optional `HP-FRAME-MID` guard. CONTEXT's INV-2 decision makes it conditional on staying a few lines; the mandatory blank-cut guard plus inline must-fail already discharge SC1, so it is not added (62-01 task 1's scope).
 
 3. **How far the bounded input-literal derivation proceeds.**
    - Recommendation: do the mandatory `machine.stic.params.shared-constants` first; then `SC_FRAME`→`sc_frame_ticks()` (the only structural risk) and `HARNESS_FPS_DEN`; the per-file `59736` macros and `VF_GRAM_BASE`/raw `0x3800` are optional if the diff stays reviewable.
+   - **RESOLVED (62-02 task 2 bounds the derivations):** `machine.stic.params.shared-constants` (62-01 task 3) plus `SC_FRAME`→`sc_frame_ticks()` (62-02 task 1), `VM_F`→`vf_frame_ticks()`, `VF_GRAM_BASE`→`vf_gram_base()`, and `HARNESS_FPS_DEN`→`HARNESS_NOMINAL_FRAME_TICKS` (62-02 task 2). The named per-file `59736` macros (`VT_E`, `VS_F`, `VK_F`, `VCS_E0`, `VB_F`, `VF_E0`, and the inline value at `video_buffers.c:424`) are recorded as deliberate with a one-line reason rather than consolidated, and no literal outside the named sites is derived in this phase.
 
 ## Environment Availability
 
