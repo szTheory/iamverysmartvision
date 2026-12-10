@@ -164,7 +164,87 @@ static int vfr_steady(void)
   return IVS_TEST_PASS;
 }
 
+/* The uncorrupted control the judges run first: the steady vector blank,content,content,content must report flags none, so a
+ * judge is known to compare against a classifier that passes before its corruption is judged (T-63-11). */
+static int vfr_control_steady(void)
+{
+  static const uint8_t o[4] = {VFR_BLANK, VFR_CONTENT, VFR_CONTENT, VFR_CONTENT};
+  static const uint8_t e[4] = {VFR_BLANK, VFR_CONTENT, VFR_CONTENT, VFR_CONTENT};
+  vfr_vector v;
+  vfr_verdict r;
+  uint32_t i;
+  memset(&v, 0, sizeof v);
+  v.n = 4u;
+  v.has_expected = 1u;
+  for (i = 0u; i < 4u; i++) {
+    v.observed[i] = o[i];
+    v.expected[i] = e[i];
+  }
+  VC_CHECK(vfr_classify(&v, &r) == 1);
+  VC_CHECK(r.flags == 0u);
+  return IVS_TEST_PASS;
+}
+
+/* Classifies a corrupted observed vector against its expected vector and requires exactly the named flag. A corrupted vector
+ * that reports nothing is judge-vacuous; one that reports a different flag is judge-wrong-reason with the flags seen. */
+static int vfr_expect_flag(const uint8_t *obs, const uint8_t *exp, uint32_t n, uint32_t want)
+{
+  vfr_vector v;
+  vfr_verdict r;
+  uint32_t i;
+  memset(&v, 0, sizeof v);
+  v.n = n;
+  v.has_expected = 1u;
+  for (i = 0u; i < n; i++) {
+    v.observed[i] = obs[i];
+    v.expected[i] = exp[i];
+  }
+  if (vfr_classify(&v, &r) != 1) {
+    ivs_test_diag("judge-wrong-reason: classify rejected n %u", (unsigned)n);
+    return IVS_TEST_FAIL;
+  }
+  if (r.flags == 0u) {
+    ivs_test_diag("judge-vacuous: the corrupted vector reported no flag (pattern %s)", r.pattern);
+    return IVS_TEST_FAIL;
+  }
+  if (r.flags != want) {
+    ivs_test_diag("judge-wrong-reason: flags 0x%02X (pattern %s)", (unsigned)r.flags, r.pattern);
+    return IVS_TEST_FAIL;
+  }
+  return IVS_TEST_PASS;
+}
+
+/* extra-blank: an observed blank where content was expected and content comes later. */
+static int vfr_judge_extra_blank(void)
+{
+  static const uint8_t e[3] = {VFR_CONTENT, VFR_CONTENT, VFR_CONTENT};
+  static const uint8_t o[3] = {VFR_CONTENT, VFR_BLANK, VFR_CONTENT};
+  VC_CHECK(vfr_control_steady() == IVS_TEST_PASS);
+  return vfr_expect_flag(o, e, 3u, VFR_FLAG_EXTRA_BLANK);
+}
+
+/* dropped-frame: an observed missing frame where content was expected. */
+static int vfr_judge_dropped_frame(void)
+{
+  static const uint8_t e[3] = {VFR_CONTENT, VFR_CONTENT, VFR_CONTENT};
+  static const uint8_t o[3] = {VFR_CONTENT, VFR_MISSING, VFR_CONTENT};
+  VC_CHECK(vfr_control_steady() == IVS_TEST_PASS);
+  return vfr_expect_flag(o, e, 3u, VFR_FLAG_DROPPED_FRAME);
+}
+
+/* stalled-transition: an observed blank where content was expected and no content comes later. */
+static int vfr_judge_stalled_transition(void)
+{
+  static const uint8_t e[3] = {VFR_CONTENT, VFR_CONTENT, VFR_BLANK};
+  static const uint8_t o[3] = {VFR_CONTENT, VFR_BLANK, VFR_BLANK};
+  VC_CHECK(vfr_control_steady() == IVS_TEST_PASS);
+  return vfr_expect_flag(o, e, 3u, VFR_FLAG_STALLED_TRANSITION);
+}
+
 const ivs_test_case ivs_video_flicker_cases[] = {
     {"video.flicker.steady", vfr_steady, NULL},
+    {"video.judge.flicker-extra-blank", vfr_judge_extra_blank, NULL},
+    {"video.judge.flicker-dropped-frame", vfr_judge_dropped_frame, NULL},
+    {"video.judge.flicker-stalled-transition", vfr_judge_stalled_transition, NULL},
 };
 const size_t ivs_video_flicker_count = sizeof ivs_video_flicker_cases / sizeof ivs_video_flicker_cases[0];

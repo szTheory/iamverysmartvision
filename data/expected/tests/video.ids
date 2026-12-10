@@ -172,3 +172,7 @@ video.vdelay.default-pinned.mob-in-exposed
 video.judge.delay-frame-corrupt
 # Plan 63-04 task 1 (FLK-04, D-103, D-111): the pure flicker classifier over a bounded displayed vector with the steady positive (blank,content,content,content -> pattern BCCC); the sixteenth and last family.
 video.flicker.steady
+# Plan 63-04 task 2 (FLK-04, D-103, D-111, T-63-11): the three named controls, each rejecting exactly its flag after the uncorrupted steady control reports flags none.
+video.judge.flicker-extra-blank
+video.judge.flicker-dropped-frame
+video.judge.flicker-stalled-transition
