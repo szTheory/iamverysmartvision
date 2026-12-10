@@ -36,7 +36,7 @@ recorded: 2026-12-10T04:50:17.446Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | 62-REVIEW.md (fixed in this phase: nonzero guard) |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
