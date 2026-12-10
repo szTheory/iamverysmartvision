@@ -20,7 +20,7 @@ Requirements for milestone v0.19.0 Visible Playfield. Each maps to one roadmap p
 
 - [ ] **FLK-01**: A per-frame `displayed` table for each reported title is produced locally using counts and flags only (no bytes, digests or captures), classifying blank versus content, the pattern, and any transition cluster.
 - [x] **FLK-02**: Authored steady, skip, late-strobe and early-strobe guests produce hand-derived displayed vectors, with both limbs of the register-window boundary.
-- [ ] **FLK-03**: An authored steady guest proves core-to-host 1:1 delivery and pixel equality; a mismatch localizes the defect to the host adapter.
+- [x] **FLK-03**: An authored steady guest proves core-to-host 1:1 delivery and pixel equality; a mismatch localizes the defect to the host adapter.
 - [ ] **FLK-04**: The three named controls — extra blank frame, dropped frame, stalled transition — are committed with stand-ins and judges that reject them.
 - [ ] **FLK-05**: A decision record classifies the reported flicker as the same defect, authentic guest intent, a policy default, host presentation, or unknown; it names the D10 resolver and claims no title behavior.
 
@@ -57,7 +57,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GRAM-06 | Phase 62 | Complete |
 | FLK-01 | Phase 63 | Pending |
 | FLK-02 | Phase 63 | Complete |
-| FLK-03 | Phase 63 | Pending |
+| FLK-03 | Phase 63 | Complete |
 | FLK-04 | Phase 63 | Pending |
 | FLK-05 | Phase 63 | Pending |
 

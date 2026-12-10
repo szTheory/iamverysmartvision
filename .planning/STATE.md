@@ -4,18 +4,18 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 63
 current_phase_name: Classify the Reported Flicker
-current_plan: 4
+current_plan: 5
 status: executing
-stopped_at: Completed 63-02-PLAN.md
-last_updated: "2026-12-10T07:08:39.299Z"
+stopped_at: Completed 63-03-PLAN.md
+last_updated: "2026-12-10T07:16:37.837Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 63 execution started
-state_head: abe347192af64f76711900369cc2f41e73b4bd6d
+state_head: 0d24ea09d3281914163b883e733aac95073c9a21
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 14
-  completed_plans: 12
+  completed_plans: 13
 ---
 
 # Project State
@@ -696,6 +696,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 63 P01 | 75 | 2 tasks | 18 files |
 | Phase 63 P04 | 25min | 2 tasks | 5 files |
 | Phase 63 P02 | 25min | 2 tasks | 3 files |
+| Phase 63 P03 | 8m | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -1190,6 +1191,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 63]: One shared five-limb helper (sa_window_reg_edges_observe) runs under either the generated row or a stack copy, so the register-window positive case and its judge cannot diverge.
 - [Phase 63]: The register-window judge re-reads the shipped row first and requires the shipped blocked/accepted sequence, so a stack copy leaking into the generated row is judge-wrong-reason.
 - [Phase 63]: stic.judge.reg-window-edges joined the allowed-failure prefixes of STIC_WINDOW_OFF_BY_ONE and STIC_MODE_SWITCH_OUTSIDE_WINDOW because it detects both faults legitimately.
+- [Phase 63]: Core-to-host delivery: --expect-frame and --flip-pixel share the empty-poll drive and one bounded F-S1 parser; both take the plane PATH so a scratch cwd resolves it.
+- [Phase 63]: The 1:1 judge is proven able to fail by shifting exactly one coordinate (frame 6, x 51, y 35, index 1 -> 2) so palette membership passes and only equality fails.
 
 ### Pending Todos
 
@@ -1332,8 +1335,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T07:08:39.185Z
-Stopped at: Completed 63-02-PLAN.md
+Last session: 2026-12-10T07:16:37.715Z
+Stopped at: Completed 63-03-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1514,7 +1517,7 @@ historical commits are not rewritten.
 ## Current Position
 
 Phase: 63 (Classify the Reported Flicker) — EXECUTING
-Current Plan: 4
+Current Plan: 5
 Total Plans in Phase: 5
 Status: Ready to execute
 Last activity: 2026-12-10 — Phase 63 execution started
