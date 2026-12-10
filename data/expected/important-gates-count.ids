@@ -170,6 +170,7 @@ lines 531
 # registry itself after the append with the header's command, never incremented by hand:
 #   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
 # Plan 63-05 Task 3 adds the three FLK-04 `video-judge` rows with the FLK-04/FLK-05 flips, moving `lines` 527 -> 530;
+# the FLK-01 probe-judge row then moves `lines` 530 -> 531;
 # `gates` stays 175 because `video-judge` already exists. Both figures were recomputed from the registry after that
 # append with the same header command, never incremented by hand. FLK-05 is excluded from the coverage set by its own
 # close-record-only ledger row, so it adds no registry line.

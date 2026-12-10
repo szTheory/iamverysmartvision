@@ -1287,9 +1287,9 @@ runner-process mutant runner-process.mutant.GRAM-STILL-GATED GRAM-05
 # open-while-blank fix is non-vacuous. The gate name `stic-disc` already exists, so `gates` stays 175.
 stic-disc mutant stic.judge.disc-gram-store-old-close GRAM-06
 # Phase 63 (FLK-02, FLK-03): the in-process register-window judge and the core-to-host 1:1 judge. Both gate names
-# (`stic-windows`, `host`) already exist, so `gates` stays 175 and only `lines` moves. The five Phase 63 rows total
-# `lines` 525 -> 530: these two land with the records (FLK-02/FLK-03 are already Complete), and plan 63-05 Task 3 adds
-# the three FLK-04 `video-judge` rows with the FLK-04/FLK-05 flips.
+# (`stic-windows`, `host`) already exist, so `gates` stays 175 and only `lines` moves. The six Phase 63 rows total
+# `lines` 525 -> 531: these two land with the records (FLK-02/FLK-03 are already Complete), plan 63-05 Task 3 adds
+# the three FLK-04 `video-judge` rows, and the FLK-01 row below adds the sixth.
 stic-windows mutant stic.judge.reg-window-edges FLK-02
 host mutant runner-process.judge.host-delivery-1to1 FLK-03
 # Phase 63 (FLK-04): the three named flicker controls, one `video-judge` mutant row per named flag. The gate name

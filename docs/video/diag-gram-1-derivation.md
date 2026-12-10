@@ -280,7 +280,7 @@ card 31 row 5 is `$3800 + 31 * 8 + 5 = $38FD`, behaves as GRAM backing index 253
   gate is still open too. This withdrawal annotates the record; the frozen value `$0080` is not
   edited.
 
-**Owner-local lead unchanged (D60-09).** The Burgertime observation remains a lead with
+**Owner-local lead unchanged (D60-09).** The owner-local observation remains a lead with
 `evidence: none`: counts and flags only, no title, byte, digest, capture or path, and no claim about
 a console. The window lengths and the gating policy remain `unknown-default-chosen` (C94) until the
 D10 physical probe.
