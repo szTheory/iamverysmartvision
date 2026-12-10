@@ -4,6 +4,7 @@
  * data/expected/faults/video.ids; their sites are in core/src/stic and core/src/machine. The TAP header carries one `# source <path>
  * <sha256>` line per data file the families read (the geometry and chain-framing literals). */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "ivs_test.h"
@@ -23,7 +24,12 @@ static size_t video_total;
 
 static void video_add(const ivs_test_case *fixed, size_t n_fixed)
 {
-  video_section *s = &video_sections[video_n_sections++];
+  video_section *s;
+  if (video_n_sections >= VIDEO_MAX_SECTIONS) {
+    fprintf(stderr, "video: more than %u sections; raise VIDEO_MAX_SECTIONS\n", VIDEO_MAX_SECTIONS);
+    exit(1);
+  }
+  s = &video_sections[video_n_sections++];
   s->fixed = fixed;
   s->n_fixed = n_fixed;
   video_total += n_fixed;
