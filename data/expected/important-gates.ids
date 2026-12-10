@@ -1286,3 +1286,9 @@ runner-process mutant runner-process.mutant.GRAM-STILL-GATED GRAM-05
 # Phase 62 (GRAM-06): the selector-2 old-close stand-in (plan 62-01) is the mutant control proving the
 # open-while-blank fix is non-vacuous. The gate name `stic-disc` already exists, so `gates` stays 175.
 stic-disc mutant stic.judge.disc-gram-store-old-close GRAM-06
+# Phase 63 (FLK-02, FLK-03): the in-process register-window judge and the core-to-host 1:1 judge. Both gate names
+# (`stic-windows`, `host`) already exist, so `gates` stays 175 and only `lines` moves. The five Phase 63 rows total
+# `lines` 525 -> 530: these two land with the records (FLK-02/FLK-03 are already Complete), and plan 63-05 Task 3 adds
+# the three FLK-04 `video-judge` rows with the FLK-04/FLK-05 flips.
+stic-windows mutant stic.judge.reg-window-edges FLK-02
+host mutant runner-process.judge.host-delivery-1to1 FLK-03

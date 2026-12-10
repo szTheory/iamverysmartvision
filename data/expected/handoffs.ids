@@ -50,3 +50,8 @@ D10-VID-08 not-performed evidence: none
 H30-1 handed-off evidence: none
 H31-1 not-performed evidence: none
 H18-1 handed-off evidence: none
+# Phase 63 added H63-1: the owner-local per-frame displayed table for the reported flicker (SEED-261204-q8m). The
+# agent may not run an owner-local game (D11 hard stop), so no tool on this host can produce the table and the row is
+# `not-performed`. Its procedure is docs/owner-images.md `## The flicker probe` and its packet is `## H63-1` in
+# docs/handoffs.md. Like every row here it is never a pass, never evidence and never a criterion of any phase.
+H63-1 not-performed evidence: none

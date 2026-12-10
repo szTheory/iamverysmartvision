@@ -49,6 +49,7 @@ A disposition is a decision about naming and shipping, not a finding about behav
 | the frontend core information file | `cleared` | may be named; the file is authored here, states only facts this tree can print, and takes nothing. The basis is `D-78`. The row lands before the file it governs, which Phase 32 writes |
 | the second frontend's interface description and licence | `cleared` | may be named; the bounded read takes nothing, and nothing is copied, vendored or committed. The basis is `D-77`, the decision that answers the owner's conditional with a read rather than a second adapter. The row lands before the first page of the source is opened |
 | a presented picture or sound of an owner run | `owner-local-only` | written by the build-only presentation limb to a path the operator names, outside the work tree or under the ignored `refs/` directory, and never committed as a golden, a fixture, a CI artifact or a claim artifact |
+| a per-frame displayed table of an owner run | `owner-local-only` | written by the owner-local probe to a path the operator names under the ignored `refs/` directory; it holds counts and yes/no/dash flags only and no byte, digest, capture or pixel, and it is never committed as a golden, a fixture, a CI artifact or a claim artifact |
 
 ## The closed source list (2026-11-27)
 

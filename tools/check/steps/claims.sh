@@ -41,13 +41,15 @@ stats=$(printf '%s\n' "$out" | sed -n 's/^-- claim pass records=[0-9][0-9]* //p'
 # the item has been offered to the owner with the procedure it needs, and a GUI plus a real
 # frontend is neither hardware nor an owner-local image.
 # Phase 37 added the operator-local visual check H31-1 with disposition `not-performed`.
-# Phase 58 added H18-1, the owner-only P2 history-disposition handoff, with disposition `handed-off`;
-# the pinned set now holds twelve ids.
-HANDOFF_IDS='H7-1 H7-2 H8-3 D10 D11 H16-1 H16-2 H16-3 D10-VID-08 H30-1 H31-1 H18-1'
+# Phase 58 added H18-1, the owner-only P2 history-disposition handoff, with disposition `handed-off`.
+# Phase 63 added H63-1, the owner-local per-frame displayed table for the reported flicker, with disposition
+# `not-performed`: no tool on this host may run an owner-local game (D11), so the agent cannot produce the table.
+# the pinned set now holds thirteen ids.
+HANDOFF_IDS='H7-1 H7-2 H8-3 D10 D11 H16-1 H16-2 H16-3 D10-VID-08 H30-1 H31-1 H18-1 H63-1'
 # The disposition each id carries, pinned here for the same reason the id set is: a row with the
 # right id and the wrong disposition reads as a performed handoff that nobody performed, and the
 # ledger is the only place a later milestone looks. Edit both lists together or not at all.
-HANDOFF_DISP='H7-1=handed-off H7-2=handed-off H8-3=handed-off D10=not-performed D11=not-performed H16-1=handed-off H16-2=handed-off H16-3=handed-off D10-VID-08=not-performed H30-1=handed-off H31-1=not-performed H18-1=handed-off'
+HANDOFF_DISP='H7-1=handed-off H7-2=handed-off H8-3=handed-off D10=not-performed D11=not-performed H16-1=handed-off H16-2=handed-off H16-3=handed-off D10-VID-08=not-performed H30-1=handed-off H31-1=not-performed H18-1=handed-off H63-1=not-performed'
 hled="$ROOT/data/expected/handoffs.ids"
 
 hb=$(mktemp "${TMPDIR:-/tmp}/claims.XXXXXX") || exit 1

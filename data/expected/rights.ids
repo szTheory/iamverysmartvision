@@ -11,6 +11,8 @@ bank-modes
 cfg-container
 commercial-rom
 core-info-strings
+# Plan 63-05 (FLK-01, D-103, D-111): the owner-local per-frame displayed table, written before the probe that writes it lands.
+displayed-table
 exec-image
 flat-cartridge-image
 gi-1980-catalog
