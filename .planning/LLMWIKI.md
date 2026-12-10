@@ -52,12 +52,19 @@ recurring lesson into a gate or a test, not another paragraph.
   `no-change` decisions; annotate timeouts with measured samples.
 - **Lessons become gates.** If the same lesson appears twice in the
   retrospective, add the check.
+- **A green gate the owner cannot see is not a visible result.** End every
+  milestone with a build the owner can run and a named check (D-110). Measure
+  the installed artifact, not just the source tree.
 
 ## Recent additions
 
 - 2026-12-09 — [`intel/EMULATOR-LESSONS.md`](intel/EMULATOR-LESSONS.md): 78
   high-signal takeaways from a read-only survey of 20 sibling emulator projects,
   with citations and an adopt-now/next/defer plan.
+- 2026-12-09 — same page, section 10: the owner-supplied cross-project review
+  was checked against this repo by five read-only lenses. What was already
+  satisfied, what was adopted (visible result, process measurement, shared
+  constants), what was stale, and the confirmed external-oracle gap.
 
 ---
 

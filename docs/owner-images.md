@@ -6,6 +6,7 @@ They are kept in the ignored `refs/` directory, and they are never committed, ca
 The project makes no statement about what any real EXEC, GROM or commercial cartridge does on this core.
 Output of an owner-local run is the owner's private observation.
 It is not evidence for any claim in this repository, and it is published only if the owner decides to.
+The lane's label is `evidence: none`, and it is time-boxed: a short, uncommitted run used to localize a defect **before** a witness is authored, not after several milestones of authored evidence have already passed. It never substitutes for a committed, rights-clean witness and it changes no claim, package or release member.
 
 ## Label
 

@@ -31,6 +31,7 @@
 - [x] Phase 61: Unify the Gate and Implement Blank-Display Ownership — one effective gate, `open-while-blank` policy and profile field, re-derived expectations and controls (conditional on Phase 60 reproducing) (completed 2026-12-09)
 - [ ] Phase 62: State, Snapshot and Determinism — INV-2, digests/goldens including `mem.gate_open`, sliced-run equality, benchmark, liveness stand-in
 - [ ] Phase 63: Classify the Reported Flicker — bounded per-frame `displayed` table and authored strobes; title verdict deferred under VIS-03
+- [ ] Owner checkpoint (D-110): re-run BurgerTime on the installed post-fix core and record the observation as a lead with `evidence: none` (never a claim)
 
 **Conditional and drop rules (frozen):**
 - Phase 61 runs only if Phase 60 reproduces the dropped write. If the authored guest passes on the old core, Phase 60 records a bounded no-reproduction, changes no behavior, and Phases 61-63 do not run.
@@ -127,6 +128,7 @@ Plans:
   1. INV-2 in `machine_snapshot_restore.c` is updated so the gate-open state added by the fix survives a snapshot restore, and a snapshot round-trip equals the uninterrupted run.
   2. Digests and goldens are regenerated and recorded including `mem.gate_open`; the digest-asserted benchmark and the snapshot/digest checks pass with no determinism regression.
   3. Sliced-run equality and reset/power-on behavior hold after the fix, and a liveness stand-in using the old unconditional close is committed so the fix's effect is not vacuous.
+**Planning note (2026-12-09)**: Phase 61's plans 02 and 04 already corrected INV-2, the top-of-clock replay and the policy-moved goldens/literals. Phase 62 verifies and extends that work; it must not redo it. Add one check that derives the duplicated frame length (`59736`) and GRAM base from the profile/core where tests hardcode them, or records why each literal is deliberate (`intel/EMULATOR-LESSONS.md` section 10.2 item 4).
 **Plans**: TBD
 
 ### Phase 63: Classify the Reported Flicker
