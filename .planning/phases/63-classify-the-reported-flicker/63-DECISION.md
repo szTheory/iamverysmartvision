@@ -59,3 +59,7 @@ The mechanism is classified and quantified; the resolver and the owner procedure
 ---
 
 *Appended sections, if any, follow this line and are added only after the owner runs `H63-1`. Nothing above is edited by an appended section.*
+
+## The owner run (appended 2026-12-10)
+
+The owner performed `H63-1` on 2026-12-10 with the committed probe against their own images under `refs/`; the table is owner-local and uncommitted, and only its qualitative disposition is recorded here. The frozen drop rule was applied: the table shows blank frames, so the zero-blank **same-defect** close did not apply, and the blank/transition pattern is recorded for `VIS-03`. The label remains **unknown**; the register-window/`$0020` policy is the leading candidate rather than the graphics-RAM gate, but that is not asserted for the title without `D10-VID-08` and the `VIS-03` analysis. The handoff row is now `handed-off` with `evidence: none`, and `FLK-01` is Complete because the per-title table was produced locally, not because its result is evidence for any claim. No title count, byte, digest, capture or name is recorded.

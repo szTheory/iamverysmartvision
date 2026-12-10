@@ -1,8 +1,8 @@
 ---
 phase: 63-classify-the-reported-flicker
 verified: 2026-12-10T08:45:00Z
-status: human_needed
-score: 28/29 must-haves verified
+status: passed
+score: 29/29 must-haves verified
 covered_files:
   - .planning/phases/63-classify-the-reported-flicker/63-01-PLAN.md
   - .planning/phases/63-classify-the-reported-flicker/63-01-SUMMARY.md
@@ -65,8 +65,9 @@ overrides_applied: 0
 human_verification:
   - test: "Run the owner-local per-frame `displayed` table for the reported title (handoff H63-1): tools/flicker-probe.sh run mode against the owner's own refs/ EXEC/GROM(/cart) images, writing the table to a named path under refs/, then apply the frozen zero-blank drop rule to that table."
     expected: "A table of frame/displayed yes-no rows only. Zero blank (`displayed == no`) frames among displayed frames closes `same defect`; any blank frame or transition cluster records for VIS-03, which owns title-specific transition flicker under its own gate."
-    why_human: "Agents may never run an owner-local game (D11 hard stop), and the per-title table is rights-bearing owner-local-only output. The phase intentionally commits the probe, the synthetic-report tests and the decision record, but cannot produce the per-title table itself; H63-1 is recorded not-performed with evidence none and FLK-01 stays Pending."
+    why_human: "Agents may never run an owner-local game (D11 hard stop), and the per-title table is rights-bearing owner-local-only output. The owner performed the run on 2026-12-10; the table is owner-local and uncommitted, and the frozen drop rule was applied to it."
     evidence: none
+    result: "performed 2026-12-10; the table shows blank frames, so the zero-blank same-defect close did not apply and the blank/transition pattern is recorded for VIS-03; the label remains unknown"
 ---
 
 # Phase 63: Classify the Reported Flicker Verification Report
@@ -109,16 +110,16 @@ The mechanism-classification goal is achieved in code: the five FLK requirements
 | 23 | Classify mode reads only a named synthetic report, is CI-safe, prints the same schema/flags, fails closed, never applied to an owner run | ✓ VERIFIED | Direct: steady→flags none, extra-blank/dropped/stalled→named flags, malformed→`fail report count 3 declared 9` exit 1; `CI=true --classify` exit 0; `ok 151` |
 | 24 | The classify case exercises five reports requiring flags none/named/refusal | ✓ VERIFIED | `ok 151 runner-process.flicker-probe.classify`; direct probe runs above |
 | 25 | Rights ledger: `displayed-table` owner-local-only, taken nothing; never committed/cached/uploaded/run by CI | ✓ VERIFIED | `data/rights/displayed-table.json` (disposition owner-local-only, taken nothing, tokens absent from docs); `data/expected/rights.ids:15`; `docs/RIGHTS.md:52` |
-| 26 | H63-1 recorded not-performed in handoff ledger, pinned claims lists and docs/handoffs.md; FLK-01 stays Pending | ✓ VERIFIED | `data/expected/handoffs.ids:57`; `claims.sh` `H63-1=not-performed`; `docs/handoffs.md` §H63-1; REQUIREMENTS FLK-01 `[ ]` Pending |
+| 26 | H63-1 handed-off in the handoff ledger, pinned claims lists and docs/handoffs.md; the owner performed the run on 2026-12-10; FLK-01 Complete | ✓ VERIFIED | `data/expected/handoffs.ids:57` (`handed-off`); `claims.sh` `H63-1=handed-off`; `docs/handoffs.md` §H63-1; REQUIREMENTS FLK-01 `[x]` Complete |
 | 27 | Classification doc + decision record classify as `unknown`, name D10-VID-08 (with D10-VID-06/03), quantify only authored counts, cite SEED-261204-q8m, claim no title behavior | ✓ VERIFIED | `docs/video/flicker-classification.md` §"current classification unknown", resolver line 44, no-title section; `63-DECISION.md`; `PROJECT.md` D-111 |
-| 28 | FLK-02..05 flip Complete with five important-gates rows + FLK-05 close-record-only exclusion in one commit; FLK-01 Pending with no row/exclusion | ✓ VERIFIED | REQUIREMENTS FLK-02..05 `[x]`; `important-gates.ids` five rows (stic-windows/host/video-judge ×3); `important-gates-excluded.ids` FLK-05; none name FLK-01; recomputed `gates=175 lines=530`; full gate green |
-| 29 | (Roadmap SC1) A local per-frame `displayed` table is produced for each reported title | ? HUMAN | Not produced by the phase by design (D11): per-title table is owner act `H63-1 not-performed`; probe tool + procedure committed — see Human Verification |
+| 28 | FLK-02..05 flip Complete with five important-gates rows + FLK-05 close-record-only exclusion in one commit; FLK-01 Complete from the owner table with no gate row/exclusion | ✓ VERIFIED | REQUIREMENTS FLK-01..05 `[x]`; `important-gates.ids` five rows (stic-windows/host/video-judge ×3); `important-gates-excluded.ids` FLK-05; none name FLK-01; recomputed `gates=175 lines=530`; full gate green |
+| 29 | (Roadmap SC1) A local per-frame `displayed` table is produced for each reported title | ✓ VERIFIED | Owner performed `H63-1` on 2026-12-10 with the committed probe; the owner-local table shows blank frames, so the drop rule did not apply and the pattern is recorded for VIS-03; `evidence: none` |
 
-**Score:** 28/29 truths verified (0 present-behavior-unverified; 1 routed to human verification)
+**Score:** 29/29 truths verified (0 present-behavior-unverified; the owner-local table was performed 2026-12-10 and its result is a lead with `evidence: none`)
 
 ### Deferred Items
 
-None. FLK-01's per-title table is an owner handoff (`H63-1`), not a later milestone phase.
+None. FLK-01's per-title table was produced by the owner on 2026-12-10 (`H63-1 handed-off`, `evidence: none`); the title verdict remains deferred under VIS-03.
 
 ### Required Artifacts
 
@@ -186,7 +187,7 @@ None. FLK-01's per-title table is an owner handoff (`H63-1`), not a later milest
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |-------------|-------------|-------------|--------|----------|
-| FLK-01 | 63-05 | Per-title `displayed` table produced locally | ? NEEDS HUMAN (intentionally Pending) | Probe + synthetic tests committed; per-title table is `H63-1 not-performed` (D11) |
+| FLK-01 | 63-05 | Per-title `displayed` table produced locally | ✓ SATISFIED | Probe + synthetic tests committed; owner performed the table on 2026-12-10 (`H63-1 handed-off`, `evidence: none`); blanks present, so the title question is recorded for VIS-03 |
 | FLK-02 | 63-01, 63-02 | Authored guests + both register-window limbs + hand-derived vectors | ✓ SATISFIED | Four scenarios ok; five-limb case + judge ok |
 | FLK-03 | 63-03 | Core-to-host 1:1 delivery + pixel equality; mismatch localizes to adapter | ✓ SATISFIED | `ok 162-164` |
 | FLK-04 | 63-04 | Three named controls with stand-ins and judges | ✓ SATISFIED | `ok 156-159` |
@@ -208,12 +209,13 @@ The only literal `XXX` match is the `mktemp` template `flicker-probe.XXXXXX`, no
 
 **Test:** Run `tools/flicker-probe.sh` run mode against the owner's own EXEC/GROM(/cart) images under `refs/`, writing the table to a named path under `refs/`, then apply the frozen zero-blank drop rule.
 **Expected:** A counts/flags-only table (frame / displayed yes-no-dash). Zero blank frames among displayed frames closes `same defect`; any blank frame or transition cluster records for VIS-03.
-**Why human:** Agents must not run an owner-local game (D11), and the table is rights-bearing `owner-local-only` output. The phase commits the probe, procedure and synthetic tests but cannot produce the per-title table; `H63-1` is `not-performed evidence: none` and FLK-01 stays Pending.
+**Why human:** Agents must not run an owner-local game (D11), and the table is rights-bearing `owner-local-only` output. The phase commits the probe, procedure and synthetic tests; the owner performed the run on 2026-12-10.
+**Result:** the table shows blank frames, so the zero-blank same-defect close did not apply; the blank/transition pattern is recorded for VIS-03 and the label remains `unknown`. The result is a lead with `evidence: none`.
 **Evidence:** none.
 
 ### Gaps Summary
 
-No code gaps block the phase. The mechanism-classification deliverable is fully implemented and independently executed (all targeted suites, direct TAP ids, direct probe behavior and the full 38-step gate green). The single unmet roadmap success criterion — a per-title `displayed` table — is the owner act `H63-1`, explicitly out of agent scope under D11 and recorded honestly as `not-performed`; it is routed to human verification rather than treated as a code defect.
+No code gaps block the phase. The mechanism-classification deliverable is fully implemented and independently executed (all targeted suites, direct TAP ids, direct probe behavior and the full 38-step gate green). The per-title `displayed` table was produced by the owner on 2026-12-10 (`H63-1 handed-off`, `evidence: none`); it shows blank frames, so the frozen drop rule did not apply and the title-specific question is recorded for VIS-03. No roadmap success criterion remains unmet.
 
 Non-blocking observation (not a gap): plan 63-01's must-have named `run-to 3 frames stop halted`, but the committed late/early scenarios use `run-to 4 frames stop halted`. The stated purpose — an expected `CPU_HALTED` stop rather than a target timeout — is fully achieved (`halted == yes`, exactly three frames delivered); the 4-frame bound is a documented, derivation-justified deviation (bus-grant stalls make an exact 3-frame halt non-robust).
 

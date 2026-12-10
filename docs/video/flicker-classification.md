@@ -54,3 +54,9 @@ The title table itself is handoff `H63-1`, recorded `not-performed` in `data/exp
 ## No title counts, no title name
 
 This page carries no count of the reported title and no title name; it cites the title only as `SEED-261204-q8m`. Every figure above is an authored count of a project-owned guest. The rights posture is the `displayed-table` ledger row (`owner-local-only`, `taken: nothing`): the owner table is written only under `refs/`, is never committed, cached, uploaded or run by CI, and is counts and flags only.
+
+## The owner run (appended 2026-12-10)
+
+The owner performed `H63-1` on 2026-12-10 with `tools/flicker-probe.sh` against their own images under `refs/`. The table is owner-local and uncommitted; only its qualitative disposition is recorded here, with no title count, byte, digest, capture or name.
+
+The frozen drop rule was applied to the table: it shows blank frames, so the zero-blank **same-defect** close did not apply, and the observed blank/transition pattern is recorded for `VIS-03`, which owns title-specific transition flicker under its own gate. The classification label remains **unknown**: the authored mechanism and the owner observation together make the register-window/`$0020` policy the leading candidate rather than the graphics-RAM gate, but that is not asserted for the title without the D10 resolver and the `VIS-03` analysis. The result is a lead with `evidence: none`; it changes no claim, package or release member.

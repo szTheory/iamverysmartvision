@@ -1297,3 +1297,7 @@ host mutant runner-process.judge.host-delivery-1to1 FLK-03
 video-judge mutant video.judge.flicker-extra-blank FLK-04
 video-judge mutant video.judge.flicker-dropped-frame FLK-04
 video-judge mutant video.judge.flicker-stalled-transition FLK-04
+# Phase 63 (FLK-01): the owner-local probe's synthetic-report classifier and its wrong-reason judge are the durable
+# mechanism for the requirement; the owner table itself is H63-1. The gate name `runner-process` already exists, so
+# `gates` stays 175 and `lines` moves 530 -> 531.
+runner-process mutant runner-process.judge.flicker-probe-wrong-reason FLK-01

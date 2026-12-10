@@ -300,9 +300,9 @@ pass, never evidence and never a criterion of any phase.
 
 ## H63-1: the owner-local per-frame displayed table for the reported flicker
 
-`H63-1 not-performed evidence: none`
+`H63-1 handed-off evidence: none`
 
-This row is the owner's local act for the flicker reported against the title cited here only as `SEED-261204-q8m`. The project may never run an owner-local game (D11), so no tool on this host can produce the table, and the row stays `not-performed`; the title-specific classification is `unknown` until the owner runs it (see `docs/video/flicker-classification.md`). The row is never a pass, never evidence and never a criterion of any phase. [nc]
+This row is the owner's local act for the flicker reported against the title cited here only as `SEED-261204-q8m`. The project may never run an owner-local game (D11), so no tool on this host can produce the table; the owner performed the run on 2026-12-10 with `tools/flicker-probe.sh` and the table stays owner-local and uncommitted. The frozen drop rule was applied to it: the table shows blank frames, so the drop rule did not apply and the title-specific transition question is recorded for `VIS-03`; the classification label remains `unknown`. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
 
 The procedure is the section "The flicker probe" of `docs/owner-images.md`. The owner runs, on their own machine, from the unpacked tree or the checkout, with the release preset built: [nc]
 
