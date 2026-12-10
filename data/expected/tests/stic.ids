@@ -25,6 +25,12 @@ stic.window.gmem-edges
 # (blocked by the tie rule) and after close (blocked). The blocked counter, which the runner report cannot carry, separates
 # the before-open early limb from the last-inside accepted twin.
 stic.window.reg-edges
+# Plan 63-02 task 2 (FLK-02): the same-helper control for the register-window edges. It runs the five limbs again under a
+# stack copy of the generated row with access_gating_when_off = 0 (the test-only broad alternate), requires the before-open,
+# at-close and after-close limbs to move to accepted while at-open and last-inside stay accepted, and re-asserts the shipped
+# row unchanged. judge-vacuous when the alternate does not move the before-open pole; judge-wrong-reason otherwise. It is the
+# judge-shaped id the important-gates registry resolves for FLK-02.
+stic.judge.reg-window-edges
 stic.blocked.reg-read
 stic.blocked.reg-write
 stic.blocked.gram-read

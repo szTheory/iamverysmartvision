@@ -384,6 +384,61 @@ static int sa_window_reg_edges(void)
   return IVS_TEST_PASS;
 }
 
+/* The judge's same-helper control: run the five limbs again under a STACK COPY of the generated row with
+ * access_gating_when_off = 0, the test-only broad alternate (no profile selects it). REG_CLOSE does not close the register
+ * gate while the display latch is clear under selector 0, so the three limbs the shipped row blocks (before open, at close,
+ * after close) must move to accepted, while at open and last inside stay accepted. The shipped row is re-read and asserted
+ * unchanged first, so a copy that leaked into the generated row cannot pass. judge-vacuous when the broad alternate does not
+ * move the before-open limb; judge-wrong-reason when any other limb is wrong or the shipped row moved. */
+static int sa_judge_reg_window_edges(void)
+{
+  const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
+  ivs_stic_params alt;
+  static const char *const names[SA_REG_LIMBS] = {"before-open", "at-open", "last-inside", "at-close", "after-close"};
+  static const uint32_t want_blocked[SA_REG_LIMBS] = {1u, 0u, 0u, 1u, 1u};
+  static const uint32_t want_latch[SA_REG_LIMBS] = {0u, 1u, 1u, 0u, 0u};
+  sa_reg_limb shipped[SA_REG_LIMBS];
+  sa_reg_limb under[SA_REG_LIMBS];
+  uint32_t k;
+  if (!sa_window_reg_edges_observe(p, shipped)) {
+    ivs_test_diag("judge-wrong-reason: could not observe the shipped row");
+    return IVS_TEST_FAIL;
+  }
+  for (k = 0u; k < SA_REG_LIMBS; k++) {
+    if (shipped[k].blocked_writes != want_blocked[k] || shipped[k].display_latch != want_latch[k] ||
+        shipped[k].reg != 0u) {
+      ivs_test_diag("judge-wrong-reason: the shipped row moved at %s (blocked_writes %u, display_latch %u, reg %04X)",
+                    names[k], (unsigned)shipped[k].blocked_writes, (unsigned)shipped[k].display_latch,
+                    (unsigned)shipped[k].reg);
+      return IVS_TEST_FAIL;
+    }
+  }
+  alt = *p;
+  alt.access_gating_when_off = 0u; /* the test-only broad alternate */
+  if (!sa_window_reg_edges_observe(&alt, under)) {
+    ivs_test_diag("judge-wrong-reason: could not observe the broad alternate");
+    return IVS_TEST_FAIL;
+  }
+  /* before open: the blocked pole must move to accepted under the one moved field. */
+  if (under[0].display_latch != 1u || under[0].blocked_writes != 0u) {
+    ivs_test_diag("judge-vacuous: the broad alternate did not move the before-open limb (blocked_writes %u, "
+                  "display_latch %u)",
+                  (unsigned)under[0].blocked_writes, (unsigned)under[0].display_latch);
+    return IVS_TEST_FAIL;
+  }
+  /* at open and last inside stay accepted; at close and after close move to accepted. */
+  for (k = 1u; k < SA_REG_LIMBS; k++) {
+    if (under[k].display_latch != 1u || under[k].blocked_writes != 0u || under[k].reg != 0u) {
+      ivs_test_diag("judge-wrong-reason: the broad alternate did not reach accepted at %s (blocked_writes %u, "
+                    "display_latch %u, reg %04X)",
+                    names[k], (unsigned)under[k].blocked_writes, (unsigned)under[k].display_latch,
+                    (unsigned)under[k].reg);
+      return IVS_TEST_FAIL;
+    }
+  }
+  return IVS_TEST_PASS;
+}
+
 /* A guest that stores a collision register in the window and then touches the closed regions after the edges. */
 static int sa_blocked_reg_read(void)
 {
@@ -766,6 +821,7 @@ const ivs_test_case ivs_stic_access_cases[] = {
     {"stic.window.applies-when-display-off", sa_window_applies_when_off, NULL},
     {"stic.window.gmem-edges", sa_window_gmem_edges, NULL},
     {"stic.window.reg-edges", sa_window_reg_edges, NULL},
+    {"stic.judge.reg-window-edges", sa_judge_reg_window_edges, NULL},
     {"stic.blocked.reg-read", sa_blocked_reg_read, NULL},
     {"stic.blocked.reg-write", sa_blocked_reg_write, NULL},
     {"stic.blocked.gram-read", sa_blocked_gram_read, NULL},
