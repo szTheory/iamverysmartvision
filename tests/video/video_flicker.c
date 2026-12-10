@@ -142,8 +142,8 @@ static int vfr_steady(void)
   v.n = 4u;
   v.has_expected = 1u;
   for (i = 0u; i < 4u; i++) {
-    v.observed[i] = (i == 0u) ? VFR_BLANK : VFR_CONTENT;
-    v.expected[i] = (i == 0u) ? VFR_BLANK : VFR_CONTENT;
+    v.observed[i] = (uint8_t)((i == 0u) ? VFR_BLANK : VFR_CONTENT);
+    v.expected[i] = (uint8_t)((i == 0u) ? VFR_BLANK : VFR_CONTENT);
   }
   VC_CHECK(vfr_classify(&v, &r) == 1);
   VC_CHECK(r.frames == 4u);
