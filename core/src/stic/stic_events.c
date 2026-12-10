@@ -15,9 +15,15 @@
  *   FRAME_START  clears display_latch, windows_active and grants_in_frame and opens the register gate and the
  *                graphics-memory gate. cs_ptr is NOT cleared here: it keeps the final pointer of the last
  *                rendered frame and the renderer starts each frame at 0.
- *   REG_CLOSE    closes the register gate (the STIC registers can no longer be reached).
- *   GMEM_CLOSE   closes the graphics-memory gate (GROM and GRAM) and decides windows_active from the display
- *                latch: the last event before window 0 starts; the latch can only change inside the register window.
+ *   REG_CLOSE    closes the register gate (the STIC registers can no longer be reached). The register gate keeps the
+ *                timeline under the shipped policies; only the test-only broad alternate (selector 0) leaves it open
+ *                while the display latch is clear.
+ *   GMEM_CLOSE   decides the graphics-memory gate (GROM and GRAM) from the display latch under the selected policy,
+ *                and sets windows_active from the latch: the last event before window 0 starts; the latch can only
+ *                change inside the register window. With the latch set the display is on and the gate closes (the
+ *                existing windows apply unchanged). With the latch clear the CPU keeps graphics-memory access for the
+ *                whole frame under open-while-blank (3) and the test-only broad alternate (0); the strict
+ *                grom-read-while-blank policy (2) and every unrecognized selector close it (fail closed).
  *   ROW_FETCH(i) (plan 06-08, D-11, A-05) copies the 20 BACKTAB words of card row i into row_latch[i] through the memory system's pure
  *                backing accessor (never the CPU view, no gate) when windows_active is set; inert otherwise. A guest store stamped
  *                before the event's tick is seen by the row, one stamped at or after it is not (the machine bus catches the STIC up to
@@ -65,10 +71,22 @@ void ivs_stic_catch_up(const ivs_stic_params *p, ivs_stic_state *s, ivs_memsys *
       ivs_memsys_set_gate_internal(mem, IVS_MEMSYS_GATE_GMEM, 1u);
       break;
     case IVS_STIC_EV_REG_CLOSE:
-      ivs_memsys_set_gate_internal(mem, IVS_MEMSYS_GATE_STIC_REGS, 0u);
+      /* The register gate keeps the timeline under the shipped policies. Only the test-only broad alternate
+       * (selector 0) leaves it open while the display latch is clear; every other selector closes it exactly
+       * as before (D61-02). */
+      if (!(s->display_latch == 0u && p->access_gating_when_off == 0u)) {
+        ivs_memsys_set_gate_internal(mem, IVS_MEMSYS_GATE_STIC_REGS, 0u);
+      }
       break;
     case IVS_STIC_EV_GMEM_CLOSE:
-      ivs_memsys_set_gate_internal(mem, IVS_MEMSYS_GATE_GMEM, 0u);
+      /* The graphics gate is decided by the display latch under the selected policy (D61-02). With the latch
+       * set the display is on and the gate closes: the display-on window is never widened. With the latch clear
+       * the gate stays open for the whole frame under open-while-blank (3) and the test-only broad alternate
+       * (0); the strict grom-read-while-blank policy (2) and every unrecognized selector close it (fail closed). */
+      if (s->display_latch != 0u ||
+          (p->access_gating_when_off != IVS_STIC_OPEN_WHILE_BLANK && p->access_gating_when_off != 0u)) {
+        ivs_memsys_set_gate_internal(mem, IVS_MEMSYS_GATE_GMEM, 0u);
+      }
       s->windows_active = s->display_latch != 0u ? 1u : 0u;
       break;
     case IVS_STIC_EV_ROW_FETCH: {

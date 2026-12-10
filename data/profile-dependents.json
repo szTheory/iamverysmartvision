@@ -89,8 +89,8 @@
       "applies": "generator-read",
       "discharge": "gate",
       "reason": "policy-refused",
-      "evidence": "cmake/IvsSticTable.cmake:375 value=grom-read-while-blank",
-      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsSticTable.cmake:375, the line whose call performs the refusal the row names"
+      "evidence": "cmake/IvsSticTable.cmake:390 value=grom-read-while-blank",
+      "note": "policy-refused: the generator compares the value against a closed set and refuses any other member. Probe: the alternate was refused at cmake/IvsSticTable.cmake:390, the line whose call performs the refusal the row names; the line names both accepted values (open-while-blank and grom-read-while-blank)"
     },
     {
       "id": "stic.late_grant",
