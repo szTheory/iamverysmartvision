@@ -1,5 +1,16 @@
 # Milestones
 
+## v0.19.0 Visible Playfield (Shipped: 2026-12-10)
+
+**Phases completed:** 4 phases, 14 plans, 14 tasks
+
+**Key accomplishments:**
+- Authored the project-owned display-off GRAM witness and its display-on twin, froze the hand derivation before the first run, and reproduced the dropped out-of-window write on the old core (Exit A)
+- Committed the diag-gram-1 positive and display-on twin runner scenarios and the three named GRAM mutant controls, all keyed to the 60-01 Exit A determination and green in the runner-process suite
+- Added the in-process stored-word witness `stic.disc.gram-store` and its dead stand-in judge, closing the observation gap where `stic_disc.c` G2 asserted only the blocked-write counter and the D60-08 counter/store divergence was invisible
+
+---
+
 ## v0.18.0 Durable Objective Coverage (Shipped: 2026-12-09)
 
 **Phases completed:** 2 phases, 5 plans, 6 tasks

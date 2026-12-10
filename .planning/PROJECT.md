@@ -289,7 +289,9 @@ record honestly that no rival rule discriminates.
 **Audit:** `.planning/milestones/v0.4.0-MILESTONE-AUDIT.md` — `tech_debt`: 5/5
 requirements delivered and gate-covered, 4/4 phases, 11/11 plans, cost 4.93 of 21.
 
-## Current Milestone: v0.19.0 Visible Playfield
+## Completed Milestone: v0.19.0 Visible Playfield
+
+**Status:** Complete 2026-12-10. GRAM-01..06 and FLK-01..05 are all Complete; the owner-local per-title table was performed (H63-1, `evidence: none`) and the title verdict stays deferred under VIS-03. No claim, package or release member changed.
 
 **Goal:** Prove and fix, with project-authored witnesses, the blank-display
 graphics-bus gating defect that hides playfield geometry, and classify the
@@ -457,13 +459,14 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-v0.19.0 Visible Playfield (defined 2026-12-09) is the current milestone. Its
-requirements are GRAM-01..06 and FLK-01..05 in
-[`REQUIREMENTS.md`](REQUIREMENTS.md); traceability is filled by the roadmap.
-The milestone proves the graphics-RAM write/render mechanism with a
-project-authored guest, fixes the proven layer content-agnostically, and
-classifies the reported flicker. It mints no claim and changes no package or
-release member. The owner-local BurgerTime run is a lead, never evidence.
+v0.19.0 Visible Playfield closed on 2026-12-10. Its requirements GRAM-01..06
+and FLK-01..05 are Complete; the archived
+[`v0.19.0-REQUIREMENTS.md`](milestones/v0.19.0-REQUIREMENTS.md) holds the final
+traceability. The milestone proved the graphics-RAM write/render mechanism with
+a project-authored guest, fixed the proven layer content-agnostically, and
+classified the flicker mechanism. It minted no claim and changed no package or
+release member; the owner-local observation is a lead with `evidence: none`.
+No next milestone is defined yet; `/gsd-new-milestone` starts it.
 
 ### Deferred
 
@@ -977,4 +980,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-10 after Phase 62 (state, snapshot and determinism verification).*
+*Last updated: 2026-12-10 after the v0.19.0 milestone close.*
