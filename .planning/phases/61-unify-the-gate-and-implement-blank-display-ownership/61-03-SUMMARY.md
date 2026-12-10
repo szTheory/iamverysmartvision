@@ -33,7 +33,7 @@ decisions:
   - "IN-01 withdrawn: both gates are open at 60,736 (frame 1 start 59,736, REG_CLOSE 67,736, GMEM_CLOSE 74,856)"
   - "D-88 is subsumed for the shipped profile; grom-read-while-blank (selector 2) remains the strict test alternate"
 metrics:
-  duration: "~45 minutes"
+  duration: "~10 minutes"
   completed: 2026-12-09
 status: complete
 actuals:
