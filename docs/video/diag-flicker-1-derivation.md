@@ -14,7 +14,7 @@ Scope rules carried from `63-CONTEXT.md`, `63-RESEARCH.md` and D-111:
   picture or text, no EXEC call and no graphics-ROM read. Each reads the controller port `$01FE` once
   in its initialization: that is the only outside input, and it selects which limb to exercise.
 - **Expectations frozen first (D60-04).** The four `displayed` vectors and the four per-frame probe
-  pixels are written down here before any source is assembled or any scenario runs. No frame hash is
+  pixels are written down here before any source is assembled or any scenario is executed. No frame hash is
   an expectation; a hash would be repeatability only.
 - **Reproduce or falsify (D60-05).** The delays and addresses below are fixed by this arithmetic; they
   are never tuned against a run.
@@ -44,7 +44,7 @@ not armed shows the display-off border fill.
 4. **`flicker-vbl` (contract 2, interrupt-driven).** Reset entry at `$5000`, interrupt entry at
    `$5004`, interrupts re-armed, no `HLT`. Frame 0 writes the card and the BACKTAB word, stores the
    selector at `$02F2`, then arms after the counted wait described in (b); frame 0 is therefore not
-   displayed. From frame 1 on, one interrupt routine runs per frame, increments the frame counter at
+   displayed. From frame 1 on, one interrupt routine executes per frame, increments the frame counter at
    `$02F1`, and writes `$0020` inside the register window. In skip mode (`7E`) the routine omits the
    strobe on frame 2 only. One strobe arms one frame (`display_latch_cleared_each_frame = 1`).
 5. **`flicker-edge` (contract 1, non-interrupt).** Reset entry at `$5000`, no interrupt routine.
@@ -180,7 +180,7 @@ which `GMEM_CLOSE` (tick 134,592) turns into `windows_active = 1`, so frame 2 is
 **The halt.** After the frame-2 write the guest delays to `HLT` at cycle **45,991** = tick **183,964**
 (late and early: `MVI $0200, R0` (10) plus `MVII #1007, R1` and a 15,111-cycle delay; steady: a
 `MVII #0, R2` (8) pad, then `SDBD; MVII #1064, R1` and a 15,972-cycle delay). `HLT` sets the stop latch
-and is not interruptible; `TSTR R0` runs and the CPU halts at the next open boundary. The pure stamp
+and is not interruptible; `TSTR R0` executes and the CPU halts at the next open boundary. The pure stamp
 19,756 ticks into frame 3 is deliberately placed there, not at frame 2's end: in a **displayed** frame
 the STIC's bus windows (first at frame cycle 3,791, then every 912 cycles for 114 cycles, 13 per frame)
 stall the CPU by up to about 116 CPU cycles each, and grants only ever *add* machine time. The halt
@@ -203,7 +203,7 @@ run is unaffected: its counts are below the range): the pads and one frame-2 sta
 
 ### `flicker-vbl` (contract 2) — the interrupt entry
 
-The initialization reaches `init` at cycle 47 and runs to the arming wait:
+The initialization reaches `init` at cycle 47 and continues to the arming wait:
 
 | Step | Unit start | Cycles | Ends |
 |---|---|---|---|
@@ -227,7 +227,7 @@ level is held 3,791 cycles from the frame start) and far inside the documented r
 The idle loop is `B idle` (9 cycles), so unit starts repeat every 9 cycles. At frame 1 the level rises
 at cycle 14,934; the first open boundary whose line sample is in frame 1 accepts the interrupt (the
 exact boundary is the 9-cycle phase after cycle 14,934, about cycle 14,941), the entry unit is 9 cycles
-and the stub's `JD $5004` is 12, so the routine starts about **cycle 14,963**. The routine runs before
+and the stub's `JD $5004` is 12, so the routine starts about **cycle 14,963**. The routine executes before
 the first bus window of the frame (frame cycle 3,791), so the strobe is never stalled:
 
 | Routine step | Cycles | Frame-1 unit start / stamp |
