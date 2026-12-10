@@ -1,0 +1,4 @@
+ivsr 3
+step.1.assert.1 pass frame 0 displayed == yes got yes
+step.1.assert.2 pass frame 1 displayed == yes got yes
+report.end 9

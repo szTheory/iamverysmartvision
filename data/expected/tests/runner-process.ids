@@ -554,3 +554,15 @@ runner-process.scenario.diag-flicker-1-steady
 runner-process.scenario.diag-flicker-1-skip
 runner-process.scenario.diag-flicker-1-late
 runner-process.scenario.diag-flicker-1-early
+# Plan 63-05 (FLK-01, D-103, D-111): the owner-local per-frame displayed probe. The four containment/classification cases
+# run a COPY of tools/flicker-probe.sh in a scratch root outside the work tree with project-made zero-filled images, never an
+# owner image; the classify case runs with CI set and reads only the committed synthetic reports, and the malformed report is a
+# `fail report` line with exit 1. The judge case runs the SAME fp_classify_check the classify case runs over two stand-ins: one
+# that suppresses its named flag (judge-vacuous) and one that reports a different flag (judge-wrong-reason), with the exact
+# stand-in passing, so neither the helper nor the judge can be vacuous. The real title run is H63-1 not-performed; no case here
+# supplies owner content or the title table.
+runner-process.flicker-probe.ci-refusal
+runner-process.flicker-probe.output-tree
+runner-process.flicker-probe.bound
+runner-process.flicker-probe.classify
+runner-process.judge.flicker-probe-wrong-reason
