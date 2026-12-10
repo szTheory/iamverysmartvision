@@ -536,3 +536,4 @@ runner-process.judge.boot-transfer-missed
 runner-process.scenario.beacon-catch-objective
 runner-process.scenario.mob-collision-objective
 runner-process.judge.mob-collision-objective
+runner-process.scenario.diag-flicker-1-steady

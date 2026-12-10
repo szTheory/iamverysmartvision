@@ -13,3 +13,4 @@ diag-gram-1 cart fixtures/FX-diag-gram-1/diag-gram-1.listing.txt
 diag-gram-1-twin cart fixtures/FX-diag-gram-1/diag-gram-1-twin.listing.txt
 # Phase 43 authored fixture: generated into the dev build tree and kept out of the source archive.
 ivs-mob-collision-objective-1 cart build/dev/images/mob-collision-objective.listing.txt
+flicker-vbl cart fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt

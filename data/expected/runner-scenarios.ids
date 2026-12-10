@@ -64,3 +64,4 @@ mob-collision-objective 0 pass deterministic run -
 # probe pixels background), so it stays pass as well.
 diag-gram-1-pass 0 pass deterministic run -
 diag-gram-1-twin-drop 0 pass deterministic run -
+diag-flicker-1-steady 0 pass deterministic run -
