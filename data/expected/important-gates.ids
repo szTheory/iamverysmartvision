@@ -1283,3 +1283,6 @@ stic-disc mutant stic.judge.disc-gram-store-dead GRAM-02
 stic-disc mutant stic.judge.disc-gram-store-dead GRAM-03
 stic-disc mutant stic.judge.disc-gram-store-dead GRAM-04
 runner-process mutant runner-process.mutant.GRAM-STILL-GATED GRAM-05
+# Phase 62 (GRAM-06): the selector-2 old-close stand-in (plan 62-01) is the mutant control proving the
+# open-while-blank fix is non-vacuous. The gate name `stic-disc` already exists, so `gates` stays 175.
+stic-disc mutant stic.judge.disc-gram-store-old-close GRAM-06

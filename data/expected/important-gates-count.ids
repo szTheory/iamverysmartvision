@@ -164,7 +164,7 @@
 # file -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and
 # their DIFFERENCE stays 1: `lines (printed 63, expected 64)` becomes `lines (printed 64, expected 65)`.
 gates 175
-lines 524
+lines 525
 # Phase 61 (GRAM-03, GRAM-04, GRAM-05): three `mutant` rows move `lines` 521 -> 524 and `gates` STAYS 175,
 # because the two gate names they reuse (`stic-disc`, `runner-process`) already exist. Both figures were
 # recomputed from this registry itself after the append with the header's command, never incremented by
