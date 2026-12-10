@@ -45,7 +45,7 @@ The hardware-level question behind the mechanism is the display latch's persiste
 
 ## The handoff
 
-The title table itself is handoff `H63-1`, recorded `not-performed` in `data/expected/handoffs.ids` with its packet at `## H63-1` in `docs/handoffs.md`. The owner runs `tools/flicker-probe.sh` in run mode against their own images and applies the drop rule above to the durable table. Agents do not run owner-local games (D11), so this phase records the handoff honestly rather than claiming the title run. `VIS-03` stays deferred. [nc]
+The title table itself is handoff `H63-1`, recorded `handed-off` in `data/expected/handoffs.ids` with its packet at `## H63-1` in `docs/handoffs.md`. The owner performed the run on 2026-12-10 with `tools/flicker-probe.sh` in run mode against their own images and applied the drop rule above to the durable table; the result is a lead with `evidence: none`, and `VIS-03` stays deferred. Agents do not run owner-local games (D11), so this phase records the handoff honestly rather than claiming the title run. [nc]
 
 ## Current classification
 
