@@ -1158,10 +1158,14 @@ static int rs_roundtrip_top_of_clock(void)
   uint32_t ei;
   uint32_t regs = 1u;
   uint32_t gmem = 1u;
+  uint32_t latch;
   uint32_t consumed = 0u;
   int ok = 1;
   ST_CHECK(sp != NULL && pp != NULL && pp->sample_period_ticks != 0u);
   ST_CHECK(su_boot_stepped(&src, SU_BOOT_UNITS, 0x5Au) && su_snapshot(src.m, snap, sizeof snap, &n1));
+  /* The base snapshot's restored display latch: the synthetic gate replay below must consult it exactly as ivs_snap_inv2
+   * does, or the round-trip is refused by a rule the machine itself reaches. Read before the instance is freed. */
+  latch = ((const struct ivs_machine *)src.m)->stic.display_latch;
   ivs_ms_free(&src);
   /* The position of 2^63 - 1 on the timeline: the frame it falls in, the cursor at the first event above that offset (the next frame's
    * first event when no event of this frame is above it), and the gate flags the replay of the events below the cursor gives. */
@@ -1184,10 +1188,19 @@ static int rs_roundtrip_top_of_clock(void)
       gmem = 1u;
       break;
     case IVS_STIC_EV_REG_CLOSE:
-      regs = 0u;
+      /* Mirror ivs_snap_inv2: the register gate keeps the timeline unless the latch is clear under selector 0. */
+      if (!(latch == 0u && sp->access_gating_when_off == 0u)) {
+        regs = 0u;
+      }
       break;
     case IVS_STIC_EV_GMEM_CLOSE:
-      gmem = 0u;
+      /* Mirror ivs_snap_inv2: the graphics gate closes when the display is on, or stays open for a blank frame under
+       * open-while-blank (3) or selector 0. Without this mirror the synthetic snapshot carries gmem=0 while the corrected
+       * predicate expects 1, the restore is refused and this round-trip fails. */
+      if (latch != 0u ||
+          (sp->access_gating_when_off != IVS_STIC_OPEN_WHILE_BLANK && sp->access_gating_when_off != 0u)) {
+        gmem = 0u;
+      }
       break;
     default:
       break;
