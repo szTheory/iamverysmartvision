@@ -249,11 +249,40 @@ static int msp_power_on(void)
   return IVS_TEST_PASS;
 }
 
+/* machine.stic.params.shared-constants (GRAM-06): the frame length the tests hardcode is the registry product, and the GRAM
+ * base they hardcode is the first read-view address the generated decode maps to physical GRAM. The literals 59736 and
+ * 0x3800 are the independent expected values; the derivations come from ivs_profile_get (independent of the STIC generator)
+ * and ivs_memsys_describe (the generated decode). A decode that maps no address to GRAM fails the check rather than passing
+ * silently - the not-found fallback is the negative control. */
+static int msp_shared_constants(void)
+{
+  const ivs_profile_desc *d = ivs_profile_get(0u);
+  const ivs_stic_params *p = ivs_stic_params_get(0u);
+  uint64_t f;
+  uint32_t addr;
+  int found = 0;
+  IVS_CHECK(d != NULL && p != NULL);
+  f = (uint64_t)d->ticks_per_cpu_cycle * (uint64_t)d->cpu_cycles_per_scanline * (uint64_t)d->scanlines_per_frame;
+  IVS_CHECK(f == 59736u);
+  IVS_CHECK(p->frame_ticks == f);
+  for (addr = 0u; addr <= 0xFFFFu && found == 0; addr++) {
+    ivs_memsys_desc desc;
+    IVS_CHECK(ivs_memsys_describe(0u, IVS_MEMSYS_VIEW_R, (uint16_t)addr, &desc) == IVS_OK);
+    if (desc.phys == IVS_MEMSYS_PHYS_GRAM) {
+      IVS_CHECK(addr == 0x3800u);
+      found = 1;
+    }
+  }
+  IVS_CHECK(found); /* the negative control: a decode with no GRAM fails the check, not silently passes */
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_machine_stic_params_cases[] = {
     {"machine.stic.params.event-table", msp_event_table, NULL},
     {"machine.stic.params.geometry-derived", msp_geometry_derived, NULL},
     {"machine.stic.params.power-on", msp_power_on, NULL},
     {"machine.stic.params.regmap-shape", msp_regmap_shape, NULL},
+    {"machine.stic.params.shared-constants", msp_shared_constants, NULL},
     {"machine.stic.params.tiling-within-frame", msp_tiling_within_frame, NULL},
     {"machine.stic.params.unit-conversion", msp_unit_conversion, NULL},
     {"machine.stic.params.window-order", msp_window_order, NULL},
