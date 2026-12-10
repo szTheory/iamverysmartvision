@@ -4,18 +4,18 @@ milestone: v0.19.0
 milestone_name: Visible Playfield
 current_phase: 63
 current_phase_name: Classify the Reported Flicker
-current_plan: Not started
+current_plan: 2
 status: executing
-stopped_at: Phase 62 complete, ready to plan Phase 63
-last_updated: "2026-12-10T06:20:03.399Z"
-last_activity: 2026-12-09
-last_activity_desc: Phase 62 complete, transitioned to Phase 63
-state_head: 6b74490bdec94d697bd42beaf6f58d85606d73c3
+stopped_at: Completed 63-01-PLAN.md
+last_updated: "2026-12-10T06:50:55.287Z"
+last_activity: 2026-12-10
+last_activity_desc: Phase 63 execution started
+state_head: 5d035bf77974a87cde1dacb6717dc792300f54f8
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 14
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State
@@ -693,6 +693,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 61 P04 | ~29 minutes | 1 tasks | 12 files |
 | Phase 62 P01 | 12min | 3 tasks | 5 files |
 | Phase 62 P02 | 12min | 3 tasks | 11 files |
+| Phase 63 P01 | 75 | 2 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -1179,6 +1180,8 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 62]: 62-01: a selector-2 (IVS_STIC_BLANK_GROM_READ) stack-copy stand-in is the exact pre-Phase-61 policy, proving the open-while-blank fix non-vacuous without editing the shipped row.
 - [Phase 62]: State frame length is derived from ivs_profile_get primitives via sc_frame_ticks; sc_ends holds frames+tail so sc_cut_end computes frames * sc_frame_ticks() + tail at run time
 - [Phase 62]: Video frame/GRAM constants derive from vf_frame_ticks/vf_gram_base; the seven per-file inline frame literals stay as deliberate local restatements
+- [Phase 63]: 63-01: the flicker derivation freezes the five register-window limbs, the four displayed vectors and one pixel per frame before the first run; the early scenario is the before-open blocked limb and the last-inside accepted twin stays in-process in 63-02
+- [Phase 63]: 63-01: late and early run to 4 frames with stop halted because an exact halt boundary under bus-grant stalls is not robust; the halt is bracketed inside frame 3 and only frames 0-2 are delivered
 
 ### Pending Todos
 
@@ -1321,8 +1324,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T04:39:45.804Z
-Stopped at: Phase 62 complete, ready to plan Phase 63
+Last session: 2026-12-10T06:50:55.192Z
+Stopped at: Completed 63-01-PLAN.md
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1502,11 +1505,11 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 63 (Classify the Reported Flicker) — READY TO EXECUTE
-Current Plan: Not started
+Phase: 63 (Classify the Reported Flicker) — EXECUTING
+Current Plan: 2
 Total Plans in Phase: 5
 Status: Ready to execute
-Last activity: 2026-12-09 — Phase 62 complete, transitioned to Phase 63
+Last activity: 2026-12-10 — Phase 63 execution started
 
 ### Owner-visible checkpoint (D-110)
 
