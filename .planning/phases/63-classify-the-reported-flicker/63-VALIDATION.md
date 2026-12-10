@@ -1,9 +1,9 @@
 ---
 phase: "63"
 slug: "classify-the-reported-flicker"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-10"
 ---
 
@@ -40,17 +40,17 @@ Task IDs are assigned by the planner; the requirement-level checks below bind ev
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 63-01-01 | 63-01 | 1 | FLK-02 | T-63-01, T-63-02 | Derivation committed first; the steady tracer asserts the hand-derived vector `no,yes,yes,yes` and pixels 0/2 | integration | `ctest --preset dev -R '^asm$'` then `ivs-run … diag-flicker-1-steady.ivss` | ❌ Wave 0 `fixtures/FX-diag-flicker-1/` + scenarios | ⬜ pending |
-| 63-01-02 | 63-01 | 1 | FLK-02 | T-63-01, T-63-03 | `flicker-edge` plus the skip/late/early scenarios assert the frozen vectors and pixels | integration | `ivs-run … diag-flicker-1-{skip,late,early}.ivss` | ❌ Wave 0 fixtures/scenarios | ⬜ pending |
-| 63-02-01 | 63-02 | 2 | FLK-02 | T-63-04 | Five register-window limbs: blocked counter and latch at each exact tick | unit | `ctest --preset dev -R '^stic$'` | ❌ Wave 0 `stic_access.c` | ⬜ pending |
-| 63-02-02 | 63-02 | 2 | FLK-02 | T-63-05, T-63-06 | Judge moves before-open/at-close/after-close to accepted; at-open and last-inside stay accepted | unit (judge) | `ctest --preset dev -R '^stic$'` | ❌ same case | ⬜ pending |
-| 63-03-01 | 63-03 | 2 | FLK-03 | T-63-07, T-63-08 | 13-frame XRGB equality; bounded fail-closed F-S1 parser | integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 harness args | ⬜ pending |
-| 63-03-02 | 63-03 | 2 | FLK-03 | T-63-09 | `--flip-pixel` fails only at frame 6, x 51, y 35 | integration (judge) | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ same case | ⬜ pending |
-| 63-04-01 | 63-04 | 1 | FLK-04 | T-63-10, T-63-12 | Pure classifier; steady vector passes with flags none | unit | `ctest --preset dev -R '^video$'` | ❌ Wave 0 `video_flicker.c` | ⬜ pending |
-| 63-04-02 | 63-04 | 1 | FLK-04 | T-63-11 | Three corrupted vectors fail for exactly their named flag | unit (judge) | `ctest --preset dev -R '^video$'` | ❌ same case | ⬜ pending |
-| 63-05-01 | 63-05 | 3 | FLK-01 | T-63-13, T-63-15 | Probe refuses CI and output outside `refs/`, batches, and classifies synthetic reports | unit/integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 probe/reports | ⬜ pending |
-| 63-05-02 | 63-05 | 3 | FLK-05 | T-63-14, T-63-17 | Rights/handoff/decision records; D-111; no title bytes | structural/gate | `sh tools/gate.sh` (~240 s deliberate; record-only task) | ❌ Wave 0 docs/ledgers | ⬜ pending |
-| 63-05-03 | 63-05 | 3 | FLK-05 | T-63-16 | FLK-02..05 Complete; five gate rows; FLK-05 exclusion; count recomputed | structural/gate | `awk …` count check then `sh tools/gate.sh` (~240 s deliberate; phase boundary) | ❌ Wave 0 registries | ⬜ pending |
+| 63-01-01 | 63-01 | 1 | FLK-02 | T-63-01, T-63-02 | Derivation committed first; the steady tracer asserts the hand-derived vector `no,yes,yes,yes` and pixels 0/2 | integration | `ctest --preset dev -R '^asm$'` then `ivs-run … diag-flicker-1-steady.ivss` | ❌ Wave 0 `fixtures/FX-diag-flicker-1/` + scenarios | ✅ green |
+| 63-01-02 | 63-01 | 1 | FLK-02 | T-63-01, T-63-03 | `flicker-edge` plus the skip/late/early scenarios assert the frozen vectors and pixels | integration | `ivs-run … diag-flicker-1-{skip,late,early}.ivss` | ❌ Wave 0 fixtures/scenarios | ✅ green |
+| 63-02-01 | 63-02 | 2 | FLK-02 | T-63-04 | Five register-window limbs: blocked counter and latch at each exact tick | unit | `ctest --preset dev -R '^stic$'` | ❌ Wave 0 `stic_access.c` | ✅ green |
+| 63-02-02 | 63-02 | 2 | FLK-02 | T-63-05, T-63-06 | Judge moves before-open/at-close/after-close to accepted; at-open and last-inside stay accepted | unit (judge) | `ctest --preset dev -R '^stic$'` | ❌ same case | ✅ green |
+| 63-03-01 | 63-03 | 2 | FLK-03 | T-63-07, T-63-08 | 13-frame XRGB equality; bounded fail-closed F-S1 parser | integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 harness args | ✅ green |
+| 63-03-02 | 63-03 | 2 | FLK-03 | T-63-09 | `--flip-pixel` fails only at frame 6, x 51, y 35 | integration (judge) | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ same case | ✅ green |
+| 63-04-01 | 63-04 | 1 | FLK-04 | T-63-10, T-63-12 | Pure classifier; steady vector passes with flags none | unit | `ctest --preset dev -R '^video$'` | ❌ Wave 0 `video_flicker.c` | ✅ green |
+| 63-04-02 | 63-04 | 1 | FLK-04 | T-63-11 | Three corrupted vectors fail for exactly their named flag | unit (judge) | `ctest --preset dev -R '^video$'` | ❌ same case | ✅ green |
+| 63-05-01 | 63-05 | 3 | FLK-01 | T-63-13, T-63-15 | Probe refuses CI and output outside `refs/`, batches, and classifies synthetic reports | unit/integration | `IVS_TEST_OUT_DIR=build/gate/dev/runner ctest --preset dev -R '^runner-process$'` | ❌ Wave 0 probe/reports | ✅ green |
+| 63-05-02 | 63-05 | 3 | FLK-05 | T-63-14, T-63-17 | Rights/handoff/decision records; D-111; no title bytes | structural/gate | `sh tools/gate.sh` (~240 s deliberate; record-only task) | ❌ Wave 0 docs/ledgers | ✅ green |
+| 63-05-03 | 63-05 | 3 | FLK-05 | T-63-16 | FLK-02..05 Complete; five gate rows; FLK-05 exclusion; count recomputed | structural/gate | `awk …` count check then `sh tools/gate.sh` (~240 s deliberate; phase boundary) | ❌ Wave 0 registries | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -58,13 +58,13 @@ Task IDs are assigned by the planner; the requirement-level checks below bind ev
 
 ## Wave 0 Requirements
 
-- [ ] `tests/video/video_flicker.c` — FLK-04 positive + three judges.
-- [ ] `tests/stic/stic_access.c` `stic.window.reg-edges` + `stic.judge.reg-window-edges` — FLK-02.
-- [ ] `fixtures/FX-diag-flicker-1/{manifest.json,*.asm,*.listing.txt}` and the pack images — FLK-02.
-- [ ] Four `data/scenarios/diag-flicker-1-*.ivss` and their runner registrations — FLK-02.
-- [ ] `tests/host/ivs_host_harness.c` `--expect-frame`/`--flip-pixel` and two runner-process cases — FLK-03.
-- [ ] `tools/flicker-probe.sh` + `tests/flicker/reports/*` + runner-process cases — FLK-01 probe.
-- [ ] `data/rights/displayed-table.json`, `docs/RIGHTS.md`, `docs/handoffs.md`, `data/expected/handoffs.ids`, `claims.sh` pinned lists, `important-gates-excluded.ids`, `PROJECT.md` D-111 — FLK-05.
+- [x] `tests/video/video_flicker.c` — FLK-04 positive + three judges.
+- [x] `tests/stic/stic_access.c` `stic.window.reg-edges` + `stic.judge.reg-window-edges` — FLK-02.
+- [x] `fixtures/FX-diag-flicker-1/{manifest.json,*.asm,*.listing.txt}` and the pack images — FLK-02.
+- [x] Four `data/scenarios/diag-flicker-1-*.ivss` and their runner registrations — FLK-02.
+- [x] `tests/host/ivs_host_harness.c` `--expect-frame`/`--flip-pixel` and two runner-process cases — FLK-03.
+- [x] `tools/flicker-probe.sh` + `tests/flicker/reports/*` + runner-process cases — FLK-01 probe.
+- [x] `data/rights/displayed-table.json`, `docs/RIGHTS.md`, `docs/handoffs.md`, `data/expected/handoffs.ids`, `claims.sh` pinned lists, `important-gates-excluded.ids`, `PROJECT.md` D-111 — FLK-05.
 
 *Existing infrastructure covers the rest; no framework install, no new CI lane.*
 
@@ -82,11 +82,19 @@ Task IDs are assigned by the planner; the requirement-level checks below bind ev
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 300 s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 300 s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-12-10 (automated audit; all eleven tasks green; FLK-01 title table is the H63-1 owner handoff)
+
+## Validation Audit 2026-12-10
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
