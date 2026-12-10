@@ -385,6 +385,17 @@ milestone close").
   implement the two axes and supersede W11.3 by an **appended** line plus a
   mapping table, and land the `PROJECT.md` decision row in the same phase. This
   is a delegated decision under `.planning/AUTONOMY.md` §1, not an owner ask.
+- **[Phase 63] The decision-coverage gate is overridden as `could-not-parse` for
+  the same reason as Phases 13, 15 and 21** (measured on `63-CONTEXT.md`:
+  `reason: could-not-parse`, `total: null`, `covered: null`). Smart-discuss wrote
+  the phase's decisions with no `D-NN` prefix, so the gate extracts no bullet. The
+  five plans instead cite the durable ids directly — `D-111` (the new decision
+  row), `D-103` (flicker tracked separately behind its own gate), `D11` (the
+  owner-local hard stop and `H63-1 not-performed`), `D60-04` (derive before the
+  first run), and `D10-VID-08`/`D10-VID-06`/`D10-VID-03` (the resolver and its
+  support) — and each plan restates the discharged property in `must_haves`.
+  Re-writing the discuss record to quiet a scanner is the anti-pattern; the
+  override is recorded here instead.
 
 ## Releases
 
