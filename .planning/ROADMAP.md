@@ -28,10 +28,10 @@
 <details open>
 <summary>🚧 v0.20.0 Deck Player Preview — active 2026-12-10</summary>
 
-- [ ] Phase 64: ES-DE Launch Path — project-authored `es_systems.xml` custom-system fragment (`.ivsc`, `-L %CORE_RETROARCH%/ivs_retro_libretro.so`), idempotent installer, corrected asset README; four rights rows + D-113 land first
-- [ ] Phase 65: Host Self-Description — seven `.info` firmware keys, `RETRO_DEVICE_ANALOG` on the disc port (keep `JOYPAD`), `SET_INPUT_DESCRIPTORS` from the pinned table, derived display aspect under a pinned policy
-- [ ] Phase 66: Release Integrity — P2 pin re-baseline with fail-closed stale pairs, tag-on-green-`main` provenance, corrected asset README, root `SECURITY.md` and Phases 60–63 retro security records
-- [ ] Phase 67: Deck Controls for the First Two Titles — pinned action tables and per-title remaps, D-pad→disc spike with a pre-committed fallback (droppable)
+- [ ] **Phase 64: ES-DE Launch Path** — project-authored `es_systems.xml` custom-system fragment (`.ivsc`, `-L %CORE_RETROARCH%/ivs_retro_libretro.so`), idempotent installer, corrected asset README; four rights rows + D-113 land first
+- [ ] **Phase 65: Host Self-Description** — seven `.info` firmware keys, `RETRO_DEVICE_ANALOG` on the disc port (keep `JOYPAD`), `SET_INPUT_DESCRIPTORS` from the pinned table, derived display aspect under a pinned policy
+- [ ] **Phase 66: Release Integrity** — P2 pin re-baseline with fail-closed stale pairs, tag-on-green-`main` provenance, corrected asset README, root `SECURITY.md` and Phases 60–63 retro security records
+- [ ] **Phase 67: Deck Controls for the First Two Titles** — pinned action tables and per-title remaps, D-pad→disc spike with a pre-committed fallback (droppable)
 - [ ] Close checkpoint: owner Deck check (`evidence: none`), triage and next patch from `main` (never a phase exit criterion)
 
 **Frozen rules:**
@@ -40,6 +40,58 @@
 - Phase 66 is a release blocker under D-112 and is not droppable. Phase 67 is the only droppable phase; its fallback is a generic table plus `declared-not-run` title remaps.
 - `v0.7.3` is off-main and immutable; the forward fix is the next patch from `main` (`0.7.4`). The full P2 rescan stays release-time, never in the gate.
 - The close checkpoint depends on the owner's report and is never a phase exit criterion.
+
+### Phase 64: ES-DE Launch Path
+
+**Goal:** Make ES-DE list and launch the core's `.ivsc` cartridges through a project-authored custom-system fragment and an idempotent installer, with the rights rows landed first and the asset README corrected.
+**Depends on:** Nothing
+**Requirements:** ESDE-01, ESDE-02, ESDE-03
+**Success Criteria** (what must be TRUE):
+1. The four rights rows (`es-de-system-definitions`, `retroarch-interface`, `es-de-launch-fragment`, `player-install-script`) + D-113 + `data/expected/rights.ids` land in the first commit, before any ES-DE or RetroArch page is opened.
+2. The installer run twice against a fresh temp `HOME` leaves a byte-identical file set; `--dry-run` and `--uninstall` work; `HOME` unset or `/` is refused; no sudo, no network.
+3. The fragment parses with `<name>intellivision</name>`, `.ivsc` and `-L %CORE_RETROARCH%/ivs_retro_libretro.so %ROM%`; a malformed fixture (wrong extension, wrong core, foreign block) is refused by name.
+4. The asset README no longer claims ES-DE lists `.ivsc`; it states that the system comes from the project's custom-system fragment.
+5. Owner check H64-1 is recorded as a handoff with `evidence: none`; no claim cites it.
+**Plans:** TBD
+
+### Phase 65: Host Self-Description
+
+**Goal:** Make the frontend able to describe the core's controls, display and firmware — seven firmware keys, analog disc input, input descriptors and a derived display aspect — without a core or package change.
+**Depends on:** Phase 64 (best validated against a running frontend)
+**Requirements:** DESC-01, DESC-02, DESC-03, DESC-04
+**Success Criteria** (what must be TRUE):
+1. The `.info` carries the seven firmware keys (`exec.bin` required, `grom.bin` optional); the pin grows 17 → 24 and the checker prints `keys=24/24` with `m` read from the pin.
+2. All 16 disc directions read under `RETRO_DEVICE_ANALOG` and none under `JOYPAD`/none; every other device is refused by name.
+3. `SET_INPUT_DESCRIPTORS` answers one descriptor per `mapped` row with matching labels; `descriptors=<n>/<m>` with `m` derived from the pin.
+4. The aspect equals an independently derived literal and the old `159/96` (1.656) value is refused by name; the result is recorded as a presentation policy, not a claim.
+5. Each new check has a live must-fail stand-in; no file under `core/` changes and the install package stays 11 files.
+**Plans:** TBD
+
+### Phase 66: Release Integrity
+
+**Goal:** Make release provenance fail closed and the release records current after the history rewrite: a resolvable P2 pin, tag-on-green-`main` enforcement, a corrected asset README, and the missing security records.
+**Depends on:** Phase 64 (asset contents); green `main`
+**Requirements:** REL-01, REL-02, REL-03, REL-04
+**Success Criteria** (what must be TRUE):
+1. `history-scan=full` equals the regenerated pin in both directions; a stale or absent pair is refused by name (`history-scan-refused: …`), not exited 0.
+2. `release.sh` refuses a tag whose commit is not an ancestor of `origin/main`, by name, exit 2; a failed `main` fetch refuses; a synthetic off-main tag in a one-commit repo proves the refusal.
+3. The asset README is generated from a tracked template and covered by the claim/naming scans; the ten members and inner `SHA256SUMS` are pinned.
+4. Root `SECURITY.md` exists and Phases 60–63 have retro security records with `threats_open: 0` or a named accepted risk; the Phase 61 `VALIDATION.md` / Phase 60 Nyquist gap is reconciled without editing frozen records.
+5. `claims=29 provisional=28` is unmoved and the full gate is green.
+**Plans:** TBD
+
+### Phase 67: Deck Controls for the First Two Titles (droppable)
+
+**Goal:** Give the first two titles usable Deck controls through pinned action tables and per-title remaps, or record the pre-committed generic fallback — without a title claim or copied art.
+**Depends on:** Phase 64; ideally Phase 65 and owner-confirmed geometry
+**Requirements:** DECK-01, DECK-02
+**Success Criteria** (what must be TRUE):
+1. Both action tables are pinned with provenance; no manual or overlay art is copied and no title claim is minted.
+2. Every generated `.rmp` target exists in `data/expected/libretro-input.ids`; the parser check passes and prints `remaps=<n> targets=<n>`.
+3. The D-pad→disc spike result is recorded; if 16 directions are unreachable, the pre-committed generic table and `declared-not-run` title remaps are used; the spike is deleted.
+4. No file is named after a commercial title; title names stay in tracked prose only.
+5. Owner check H64-2 is recorded as a handoff with `evidence: none`; no claim cites it.
+**Plans:** TBD
 
 </details>
 
@@ -91,50 +143,6 @@ Closed 2026-12-09: the Phase 57 witness became a committed, source-derived case 
 </details>
 
 ## Phase Details
-
-### Phase 64: ES-DE Launch Path
-**Goal**: Make ES-DE list and launch the core's `.ivsc` cartridges through a project-authored custom-system fragment and an idempotent installer, with the rights rows landed first and the asset README corrected.
-**Depends on**: Nothing
-**Requirements**: ESDE-01, ESDE-02, ESDE-03
-**Success Criteria** (what must be TRUE):
-1. The four rights rows (`es-de-system-definitions`, `retroarch-interface`, `es-de-launch-fragment`, `player-install-script`) + D-113 + `data/expected/rights.ids` land in the first commit, before any ES-DE or RetroArch page is opened.
-2. The installer run twice against a fresh temp `HOME` leaves a byte-identical file set; `--dry-run` and `--uninstall` work; `HOME` unset or `/` is refused; no sudo, no network.
-3. The fragment parses with `<name>intellivision</name>`, `.ivsc` and `-L %CORE_RETROARCH%/ivs_retro_libretro.so %ROM%`; a malformed fixture (wrong extension, wrong core, foreign block) is refused by name.
-4. The asset README no longer claims ES-DE lists `.ivsc`; it states that the system comes from the project's custom-system fragment.
-5. Owner check H64-1 is recorded as a handoff with `evidence: none`; no claim cites it.
-
-### Phase 65: Host Self-Description
-**Goal**: Make the frontend able to describe the core's controls, display and firmware — seven firmware keys, analog disc input, input descriptors and a derived display aspect — without a core or package change.
-**Depends on**: Phase 64 (best validated against a running frontend)
-**Requirements**: DESC-01, DESC-02, DESC-03, DESC-04
-**Success Criteria** (what must be TRUE):
-1. The `.info` carries the seven firmware keys (`exec.bin` required, `grom.bin` optional); the pin grows 17 → 24 and the checker prints `keys=24/24` with `m` read from the pin.
-2. All 16 disc directions read under `RETRO_DEVICE_ANALOG` and none under `JOYPAD`/none; every other device is refused by name.
-3. `SET_INPUT_DESCRIPTORS` answers one descriptor per `mapped` row with matching labels; `descriptors=<n>/<m>` with `m` derived from the pin.
-4. The aspect equals an independently derived literal and the old `159/96` (1.656) value is refused by name; the result is recorded as a presentation policy, not a claim.
-5. Each new check has a live must-fail stand-in; no file under `core/` changes and the install package stays 11 files.
-
-### Phase 66: Release Integrity
-**Goal**: Make release provenance fail closed and the release records current after the history rewrite: a resolvable P2 pin, tag-on-green-`main` enforcement, a corrected asset README, and the missing security records.
-**Depends on**: Phase 64 (asset contents); green `main`
-**Requirements**: REL-01, REL-02, REL-03, REL-04
-**Success Criteria** (what must be TRUE):
-1. `history-scan=full` equals the regenerated pin in both directions; a stale or absent pair is refused by name (`history-scan-refused: …`), not exited 0.
-2. `release.sh` refuses a tag whose commit is not an ancestor of `origin/main`, by name, exit 2; a failed `main` fetch refuses; a synthetic off-main tag in a one-commit repo proves the refusal.
-3. The asset README is generated from a tracked template and covered by the claim/naming scans; the ten members and inner `SHA256SUMS` are pinned.
-4. Root `SECURITY.md` exists and Phases 60–63 have retro security records with `threats_open: 0` or a named accepted risk; the Phase 61 `VALIDATION.md` / Phase 60 Nyquist gap is reconciled without editing frozen records.
-5. `claims=29 provisional=28` is unmoved and the full gate is green.
-
-### Phase 67: Deck Controls for the First Two Titles (droppable)
-**Goal**: Give the first two titles usable Deck controls through pinned action tables and per-title remaps, or record the pre-committed generic fallback — without a title claim or copied art.
-**Depends on**: Phase 64; ideally Phase 65 and owner-confirmed geometry
-**Requirements**: DECK-01, DECK-02
-**Success Criteria** (what must be TRUE):
-1. Both action tables are pinned with provenance; no manual or overlay art is copied and no title claim is minted.
-2. Every generated `.rmp` target exists in `data/expected/libretro-input.ids`; the parser check passes and prints `remaps=<n> targets=<n>`.
-3. The D-pad→disc spike result is recorded; if 16 directions are unreachable, the pre-committed generic table and `declared-not-run` title remaps are used; the spike is deleted.
-4. No file is named after a commercial title; title names stay in tracked prose only.
-5. Owner check H64-2 is recorded as a handoff with `evidence: none`; no claim cites it.
 
 ### Phase 60: Freeze the Display-Off Graphics-RAM Witness
 **Goal**: Freeze a project-authored witness that reproduces, on the old core, the dropped graphics-RAM write that hides playfield geometry: a GRAM card written while the display latch is clear and past the modeled graphics-memory window, with its expected backing and blocked-write counter frozen before any run and a display-on out-of-window twin control; or record a bounded no-reproduction.
@@ -240,7 +248,5 @@ long keeps the standing intent. Every row names the gate that releases it.
 | Mid | 3 | Establish a permitted deterministic visual witness for the reported missing geometry and transition flicker (VIS-02/VIS-03). | Permission to use and retain the expectation, a privacy-safe exact profile and revision, a frozen operation/input schedule and frame ordinals, independent expected geometry/display state, bounded live guest progress and output, and one judge that accepts the live case and rejects omission and stall controls. [Witness result](milestones/v0.13.0-phases/50-gate-a-new-burgertime-witness/50-RESULT.md) · [Accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md) |
 | Mid | 4 | Compare the project-authored Beacon Catch objective with an independent emulator (ORACLE-04). | A permitted pinned candidate must accept the committed schedule and expose bounded guest observations on project-authored media, or an independently reproducible equivalent must fit the rights boundary. MAME 0.289 also needs exact source/object/link/SDL closure before checkout/build, then a verified go and both live controls. [Accepted debt](milestones/v0.14.0-ACCEPTED-DEBT.md) |
 | Long | 1 | Extend accurate, deterministic machine behavior. | New diagnostics need an independently supported uncovered behavior for the exact profile, a frozen bounded observation and a same-judge live failure control. D10 authority gates physical measurement. [Diagnostic debt](milestones/v0.15.0-ACCEPTED-DEBT.md) |
-| Long | 2 | Deliver reproducible host integration and exact-profile compatibility evidence. | A real consumer gates a second adapter. Installed-consumer evidence gates packaging. Title claims require independent evidence for the exact profile, applicable D11 authority and content rights. [Project decisions](PROJECT.md#decision-register) |
-| Long | 3 | Reassess software release readiness, currently blocked by P2 and the standing rights and qualification gates. | Require history findings equal the approved pin, clean tree/secrets/email checks, applicable D10/D11 authority, documented rights, exact package inventory and a green tested `main` commit. The owner authorized a one-time history rewrite and force-push on 2026-12-08; any further history action remains owner-only, and the release check must be re-run after the rewrite. [Release checks](ops/RELEASE-OPS.md) |
 | Long | 2 | Deliver reproducible host integration and exact-profile compatibility evidence. | A real consumer gates a second adapter. Installed-consumer evidence gates packaging. Title claims require independent evidence for the exact profile, applicable D11 authority and content rights. [Project decisions](PROJECT.md#decision-register) |
 | Long | 3 | Reassess software release readiness, currently blocked by P2 and the standing rights and qualification gates. | Require history findings equal the approved pin, clean tree/secrets/email checks, applicable D10/D11 authority, documented rights, exact package inventory and a green tested `main` commit. The owner authorized a one-time history rewrite and force-push on 2026-12-08; any further history action remains owner-only, and the release check must be re-run after the rewrite. [Release checks](ops/RELEASE-OPS.md) |

@@ -1,12 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v0.19.0 — Visible Playfield",
+  "milestone": "v0.20.0 — Deck Player Preview: ES-DE, Self-Description and Release Integrity",
   "phases": [],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-10T16:47:58.968Z"
+  "updated_at": "2026-12-11T01:17:04.642Z"
 }
