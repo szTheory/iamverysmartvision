@@ -136,6 +136,16 @@ int main(void)
   row_enum("IVS_RETRO_LOG_WARN", (unsigned long long)IVS_RETRO_LOG_WARN);
   row_enum("IVS_RETRO_LOG_ERROR", (unsigned long long)IVS_RETRO_LOG_ERROR);
 
+  /* The input descriptor struct and its environment command (plan 65-03, DESC-03), appended in the pin's order. */
+  row_size("ivs_retro_input_descriptor", sizeof(ivs_retro_input_descriptor));
+  row_offset("ivs_retro_input_descriptor.port", offsetof(ivs_retro_input_descriptor, port));
+  row_offset("ivs_retro_input_descriptor.device", offsetof(ivs_retro_input_descriptor, device));
+  row_offset("ivs_retro_input_descriptor.index", offsetof(ivs_retro_input_descriptor, index));
+  row_offset("ivs_retro_input_descriptor.id", offsetof(ivs_retro_input_descriptor, id));
+  row_offset("ivs_retro_input_descriptor.description", offsetof(ivs_retro_input_descriptor, description));
+  row_enum("IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS",
+           (unsigned long long)IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS);
+
   printf("-- libretro-shape rows=%u pointer=%llu\n", rows, (unsigned long long)sizeof(void *));
   return 0;
 }
