@@ -1301,3 +1301,19 @@ video-judge mutant video.judge.flicker-stalled-transition FLK-04
 # mechanism for the requirement; the owner table itself is H63-1. The gate name `runner-process` already exists, so
 # `gates` stays 175 and `lines` moves 530 -> 531.
 runner-process mutant runner-process.judge.flicker-probe-wrong-reason FLK-01
+# Phase 64 (ESDE-01, ESDE-02, ESDE-03): the ES-DE launch-path requirements. Their deliverable is the
+# seven-member player asset (the project-authored es_systems.xml fragment and the install.sh installer)
+# plus the four-row rights ledger. The mechanism the resolver accepts is the judge case
+# runner-process.judge.esde-install; ESDE-03's own evidence remains the manifests/sources/files steps
+# (the rights ledger has no judge/mutant id, so the judge is the documented mechanical stand-in). One new
+# gate name `esde-install` moves `gates` 175 -> 176 and `lines` 531 -> 534; both figures were recomputed
+# from this registry after the append with the header's command, never incremented by hand. The eleven toy
+# registries and the ten toy count files move in the same commit, each recomputed from its own tree: the
+# three `toy-libretro control toy-control ESDE-0n` rows reuse a gate name every toy tree already carries, so
+# every toy `gates` figure is UNMOVED and every toy `lines` figure moves by three (good 60/73 -> 60/76).
+# The `important-gates-count-stale` control carries NO count file, so BOTH sides of its EXPECT literal move
+# by three and their DIFFERENCE stays 1: `lines (printed 72, expected 73)` becomes
+# `lines (printed 75, expected 76)`. The two toy requirement records gain `| ESDE-0n | Phase 64 | Complete |`.
+esde-install mutant runner-process.judge.esde-install ESDE-01
+esde-install mutant runner-process.judge.esde-install ESDE-02
+esde-install mutant runner-process.judge.esde-install ESDE-03

@@ -163,8 +163,8 @@
 # does not accept is `important-gates-unknown-id`. The `important-gates-count-stale` control carries NO count
 # file -- its defect is the registry-vs-pin disagreement -- so BOTH sides of its EXPECT literal move by one and
 # their DIFFERENCE stays 1: `lines (printed 63, expected 64)` becomes `lines (printed 64, expected 65)`.
-gates 175
-lines 531
+gates 176
+lines 534
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:
