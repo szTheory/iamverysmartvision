@@ -53,14 +53,17 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs twelve cases on synthetic inputs and prints "selftest <ok>/12" as its last line: a
+# --selftest runs fourteen cases on synthetic inputs and prints "selftest <ok>/14" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
 # range's, so a clean range still prints new=0 -- the case that catches a limb scoping only its
 # per-commit rules to the range, CR-01; an empty range prints not-asserted; a blank scanned-through, an
-# unresolvable baseline and a reachable non-ancestor baseline are each refused by name), and the
-# off-main provenance case (a candidate off origin/main is refused by name; an unreadable origin too).
+# unresolvable baseline and a reachable non-ancestor baseline are each refused by name), the full-scan
+# both-directions cases (a pinned pair whose object does not resolve, and a pinned credential-shaped tree
+# or message secret, are refused by name rather than accepted; a pin with a pair but no scanned-through=
+# is refused as absent), and the off-main provenance case (a candidate off origin/main is refused by
+# name; an unreadable origin too).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -284,7 +287,7 @@ st_repo_new() {
   return 0
 }
 
-# selftest: twelve cases on synthetic inputs; every temporary path is under one mktemp directory.
+# selftest: fourteen cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -536,6 +539,93 @@ selftest() {
       "$st_name" "$st_s"
   fi
 
+  # history-scan-stale-pair: the full scan refuses a pinned pair it cannot reconcile, by name, in BOTH
+  # directions and for the credential class. Limb one: a pinned pair whose object does not resolve is
+  # `(unresolvable)`. Limb two: a pinned pair the scan DID produce, whose token is `hygiene-history-secret`,
+  # is `(credential-class, never accepted)` - the planted leak is refused, not accepted. Limb three: the
+  # same for a MESSAGE secret (`hygiene-message-secret`). The secret is assembled at run time from a
+  # format string and pieces, so this source, the plan and every commit message carry the halves and never
+  # the concatenated token (T-30-10); it exists only inside $st_tmp.
+  st_name=history-scan-stale-pair
+  st_s=1
+  if st_repo_new hs-stale \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && st_c1=$(stgit rev-parse HEAD) \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'hygiene-history-home-path 0123456789\nscanned-through=%s\n' "$st_c1" \
+      > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history --allow-dirty \
+      > "$st_tmp/hs-stale.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  st_secret=$(printf '%s%s_%s' gh p abcdefghijklmnopqrstuvwxyz0123456789)
+  st_short_tree=
+  st_s2=1
+  if st_repo_new hs-secret-tree \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && st_c1=$(stgit rev-parse HEAD) \
+    && printf '%s\n' "$st_secret" > "$st_repo/token.txt" \
+    && stgit add token.txt > /dev/null 2>&1 \
+    && stgit commit -q -m two > /dev/null 2>&1 \
+    && st_short_tree=$(printf '%s' "$(stgit rev-parse HEAD)" | cut -c1-10) \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'hygiene-history-secret %s\nscanned-through=%s\n' "$st_short_tree" "$st_c1" \
+      > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s2=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history --allow-dirty \
+      > "$st_tmp/hs-stale-tree.out" 2>&1 < /dev/null || st_s2=$?
+  fi
+  st_short_msg=
+  st_s3=1
+  if st_repo_new hs-secret-msg \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && st_c1=$(stgit rev-parse HEAD) \
+    && stgit commit -q --allow-empty -m "$st_secret" > /dev/null 2>&1 \
+    && st_short_msg=$(printf '%s' "$(stgit rev-parse HEAD)" | cut -c1-10) \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'hygiene-message-secret %s\nscanned-through=%s\n' "$st_short_msg" "$st_c1" \
+      > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s3=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history --allow-dirty \
+      > "$st_tmp/hs-stale-msg.out" 2>&1 < /dev/null || st_s3=$?
+  fi
+  if [ "$st_s" -eq 1 ] && [ -n "$st_short_tree" ] && [ -n "$st_short_msg" ] \
+    && grep -q -F 'history-scan-refused: pair hygiene-history-home-path 0123456789 (unresolvable)' \
+      "$st_tmp/hs-stale.out" 2> /dev/null \
+    && [ "$st_s2" -eq 1 ] \
+    && grep -q -F "history-scan-refused: pair hygiene-history-secret $st_short_tree (credential-class, never accepted)" \
+      "$st_tmp/hs-stale-tree.out" 2> /dev/null \
+    && [ "$st_s3" -eq 1 ] \
+    && grep -q -F "history-scan-refused: pair hygiene-message-secret $st_short_msg (credential-class, never accepted)" \
+      "$st_tmp/hs-stale-msg.out" 2> /dev/null; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: unresolvable exit %s, tree-secret exit %s, message-secret exit %s\n' \
+      "$st_name" "$st_s" "$st_s2" "$st_s3"
+  fi
+
+  # history-scan-baseline-absent: a pin that holds a pair but no `scanned-through=` line is refused by
+  # name before any range is scanned (`history-scan-refused: scanned-through (absent)`), never read as an
+  # empty range that exits 0.
+  st_name=history-scan-baseline-absent
+  st_s=1
+  if st_repo_new hs-baseline-absent \
+    && stgit commit -q --allow-empty -m one > /dev/null 2>&1 \
+    && mkdir -p "$st_repo/data/expected" \
+    && printf 'hygiene-history-home-path 0123456789\n' \
+      > "$st_repo/data/expected/hygiene-history-pinned.ids"; then
+    st_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --history-incremental --allow-dirty \
+      > "$st_tmp/hs-baseline-absent.out" 2>&1 < /dev/null || st_s=$?
+  fi
+  if [ "$st_s" -eq 1 ] \
+    && grep -q -x -F 'history-scan-refused: scanned-through (absent)' \
+      "$st_tmp/hs-baseline-absent.out" 2> /dev/null; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, an absent baseline was not refused by name\n' "$st_name" "$st_s"
+  fi
+
   # release-provenance-off-main: drive the REAL library, sourced from this script's own directory (never
   # copied), on a throwaway clone. One commit is pushed to the bare origin's main, so the positive
   # candidate is an ancestor and exits 0. A SECOND commit is made in the same clone and never pushed, so
@@ -587,8 +677,8 @@ selftest() {
     printf 'selftest %s FAIL: off-main exit %s, unreadable exit %s\n' "$st_name" "$st_s" "$st_pbad"
   fi
 
-  printf 'selftest %s/12\n' "$st_ok"
-  [ "$st_ok" -eq 12 ]
+  printf 'selftest %s/14\n' "$st_ok"
+  [ "$st_ok" -eq 14 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
