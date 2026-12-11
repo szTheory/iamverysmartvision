@@ -145,6 +145,12 @@ static char last_log[PROBE_LOG_LEN];
  * it installs the log writer can never reach the frontend, and this is the only way to see the difference. */
 static int refuse_format;
 
+/* SET_INPUT_DESCRIPTORS (plan 65-03, DESC-03): the array the module answered with before init, and how many
+ * descriptors it carried before the NULL `description` terminator. Captured in on_environment and read by
+ * --mode descriptors, which prints it before init because that is when a frontend reads it. */
+static const ivs_retro_input_descriptor *input_descriptors;
+static unsigned input_descriptor_n;
+
 /* The state callback's answer for --mode input. Inactive (all zeroes) for every other mode, so the frame, av and
  * state cases answer exactly what they answered before this mode existed. */
 static int drive_active;
@@ -515,6 +521,21 @@ static int on_environment(unsigned cmd, void *data)
         return 0;
       }
       *can_dupe = 1u;
+      return 1;
+    }
+    case IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS: {
+      const ivs_retro_input_descriptor *d = (const ivs_retro_input_descriptor *)data;
+      unsigned n = 0u;
+      if (d == NULL) {
+        return 0;
+      }
+      /* The array is NULL-terminated by `description`; the terminator is not a descriptor. Answer 1: this
+       * frontend took the command, which is what a module is entitled to know. */
+      while (d[n].description != NULL) {
+        n++;
+      }
+      input_descriptors = d;
+      input_descriptor_n = n;
       return 1;
     }
     default:
@@ -963,6 +984,27 @@ static int mode_av(const probe_api *api)
   printf("-- libretro-av base=%ux%u max=%ux%u aspect=%.6f fps=%.6f rate=%.6f\n", av.geometry.base_width,
          av.geometry.base_height, av.geometry.max_width, av.geometry.max_height,
          (double)av.geometry.aspect_ratio, av.timing.fps, av.timing.sample_rate);
+  return 0;
+}
+
+/* --mode descriptors (plan 65-03, DESC-03): print the SET_INPUT_DESCRIPTORS array the module answered with
+ * from retro_set_environment, BEFORE init. The `n=` line is the probe's own count (the NULL `description`
+ * terminator excluded); the runner reads both it and the pin's mapped-row count and requires them equal. */
+static int mode_descriptors(void)
+{
+  unsigned i;
+
+  printf("-- libretro-descriptors n=%u\n", input_descriptor_n);
+  if (input_descriptors != NULL) {
+    for (i = 0u; i < input_descriptor_n; i++) {
+      const ivs_retro_input_descriptor *d = &input_descriptors[i];
+      if (d->description == NULL) {
+        break;
+      }
+      printf("-- libretro-descriptor port=%u device=%u index=%u id=%u label=%s\n", d->port, d->device, d->index,
+             d->id, d->description);
+    }
+  }
   return 0;
 }
 
@@ -2135,7 +2177,7 @@ static int mode_objective(const probe_api *api, const probe_ids *ids, const char
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|state|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n");
@@ -2255,7 +2297,8 @@ int main(int argc, char **argv)
   }
   /* A mode that is not one of the known modes is a usage error, never a silent `frame`. */
   if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
-      strcmp(mode, "analog") != 0 && strcmp(mode, "state") != 0 && strcmp(mode, "objective") != 0 &&
+      strcmp(mode, "analog") != 0 && strcmp(mode, "state") != 0 && strcmp(mode, "descriptors") != 0 &&
+      strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
       strcmp(mode, "demo-reload") != 0) {
     usage();
@@ -2266,12 +2309,14 @@ int main(int argc, char **argv)
     usage();
     return 1;
   }
-  if (strcmp(mode, "demo-null") == 0 && have_paths != 0) {
-    printf("-- FAIL libretro-probe-usage: --mode demo-null takes only the module path\n");
+  /* The descriptor mode reads the array the module answered before init, so it takes only the module path -
+   * exactly the demo-null branch shape: no system directory, no content, no init. */
+  if ((strcmp(mode, "demo-null") == 0 || strcmp(mode, "descriptors") == 0) && have_paths != 0) {
+    printf("-- FAIL libretro-probe-usage: --mode %s takes only the module path\n", mode);
     usage();
     return 1;
   }
-  if (strcmp(mode, "demo-null") != 0 && have_paths == 0) {
+  if (strcmp(mode, "demo-null") != 0 && strcmp(mode, "descriptors") != 0 && have_paths == 0) {
     printf("-- FAIL libretro-probe-usage: this mode needs a system directory and content path\n");
     usage();
     return 1;
@@ -2377,6 +2422,13 @@ int main(int argc, char **argv)
       return 1;
     }
     printf("-- libretro-support-no-game result=pass value=true before-init=1\n");
+  }
+  /* The descriptors are answered from retro_set_environment, so they are printed HERE, before init: a
+   * frontend reads them at that point and a runtime-built array would be empty. */
+  if (strcmp(mode, "descriptors") == 0) {
+    int d_rc = mode_descriptors();
+    (void)dlclose(handle);
+    return d_rc;
   }
   api.init();
   api.set_video_refresh(on_video);

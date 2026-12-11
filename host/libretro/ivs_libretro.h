@@ -120,12 +120,13 @@ extern "C" {
 
 /* ---- Environment commands the adapter answers ---------------------------------------- */
 
-/* The FIVE environment commands this module answers. Every other command returns 0, which is a
+/* The SIX environment commands this module answers. Every other command returns 0, which is a
  * frontend's normal "not supported" answer and not a refusal. The numbers belong to the interface: a
  * frontend passes them to the callback it installed through retro_set_environment. */
 #define IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE 3       /* answered true: retro_run may pass NULL for a repeated frame */
 #define IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY 9 /* answered with the frontend's own directory, never a default */
 #define IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT 10  /* answered true for XRGB8888 alone; 0RGB1555 and RGB565 are refused */
+#define IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS 11 /* answered with one descriptor per mapped row, before init */
 #define IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME 18 /* advertised true: exact NULL requests launch the project demo */
 #define IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE 27 /* answered with this module's log writer, so a substitution is named */
 
@@ -217,6 +218,20 @@ typedef struct ivs_retro_system_av_info {
 typedef struct ivs_retro_log_callback {
   ivs_retro_log_printf_t log;
 } ivs_retro_log_callback;
+
+/* One input descriptor this module answers SET_INPUT_DESCRIPTORS with: `port` the frontend controller
+ * port, `device` an IVS_RETRO_DEVICE_* class, `index` an axis pair for the analog device, `id` a button
+ * or axis id, and `description` the user-facing label (NULL terminates the array). The struct is
+ * project-named and libretro-shaped; no upstream header is vendored (D-48). Its size is 24 on a 64-bit
+ * host - four 4-byte unsigned fields at 0, 4, 8 and 12 and one 8-byte pointer at 16 - and the offsets are
+ * pinned in data/expected/libretro-abi-shape.ids. */
+typedef struct ivs_retro_input_descriptor {
+  unsigned port;
+  unsigned device;
+  unsigned index;
+  unsigned id;
+  const char *description;
+} ivs_retro_input_descriptor;
 
 /* ---- The 25 entry points ------------------------------------------------------------ */
 

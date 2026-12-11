@@ -117,6 +117,15 @@ static const ivs_libretro_binding ivs_bindings[] = {
 #include "ivs_libretro_bindings.inc"
 };
 
+/* The input descriptors, GENERATED from the `mapped` rows of data/expected/libretro-input.ids by
+ * host/CMakeLists.txt (plan 65-03, DESC-03). A STATIC array, because SET_INPUT_DESCRIPTORS is answered from
+ * retro_set_environment BEFORE init, when no machine state exists and a runtime-built table would be empty.
+ * The array is NULL-terminated; a descriptor's label is its control name with IVS_CTRL_ stripped and `_`
+ * replaced by a space. */
+static const ivs_retro_input_descriptor ivs_descriptors[] = {
+#include "ivs_libretro_descriptors.inc"
+};
+
 #include "ivs_libretro_demo_images.inc"
 
 static const size_t ivs_binding_count = sizeof ivs_bindings / sizeof ivs_bindings[0];
@@ -640,6 +649,12 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
   if (cb(IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &log_cb) != 0 && log_cb.log != NULL) {
     libretro.log = log_cb.log;
   }
+  /* The input descriptors ARE ANSWERED HERE, before init and with no machine state: the array is static and
+   * NULL-terminated, generated from the pin, and a frontend reads it to show the user what each control does.
+   * The command needs nothing this module builds at run time. The interface's callback takes `void *`, so the
+   * read-only array is handed over through an integer round-trip rather than a cast that drops const-qualification
+   * (which -Wcast-qual refuses under -Werror). */
+  (void)cb(IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, (void *)(uintptr_t)ivs_descriptors);
   /* This ABI capability is set only from retro_set_environment. The exact-NULL demo is the sole
    * supported content-free launch path; the frontend must see the real bool before init or load. */
   (void)cb(IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME, &supports_no_game);
