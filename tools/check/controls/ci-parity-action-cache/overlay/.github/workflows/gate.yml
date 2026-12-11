@@ -22,4 +22,4 @@ jobs:
           path: build
           key: gate
       - run: cmake --version
-      - run: sh tools/gate.sh
+      - run: sh tools/gate.sh --public

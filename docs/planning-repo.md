@@ -15,11 +15,11 @@ git submodule update --init .planning
 ```
 
 The submodule needs access to the private repo (your GitHub credentials). Without it, `.planning`
-is empty and GSD cannot read its state; the public gate still runs with `--public`.
+is empty and GSD cannot read its state; the public gate still executes with `--public`.
 
 ## Committing planning changes
 
-GSD runs with `commit_docs: false` in `.planning/config.json`, so its own planning commits are
+GSD executes with `commit_docs: false` in `.planning/config.json`, so its own planning commits are
 skipped rather than failing. A tracked post-commit hook keeps the private repo and the public
 pointer in sync:
 
@@ -40,7 +40,7 @@ sh tools/planning-sync.sh "docs(planning): describe the change"
 CI does not check out the private submodule. The gate's seven planning-dependent steps (`files`,
 `manifests`, `important-gates`, `profile`, `glossary`, `denylist`, `ci-log`) are skipped in
 `sh tools/gate.sh --public` with a named `gate-planning: absent` line. The full gate (no flag)
-runs every step locally and must be green before a push.
+executes every step locally and must be green before a push.
 
 ## What this does not do
 
