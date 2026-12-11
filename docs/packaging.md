@@ -76,7 +76,7 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.3 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.4 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
@@ -271,3 +271,22 @@ staged fragment and installer.
 `data/expected/libretro-input.ids`; DOWN is absent because no control uses it. The per-title profiles
 live in the generator as neutral selectors and are `declared-not-run` with reason `action-set-pending`
 until an owner-confirmed pass. The analog disc is not expressible in a `.rmp`.
+
+## Appended amendment A-68-01 (Phase 68, 2026-12-11): the 0.7.4 patch bump
+
+**The version figure is 0.7.4.** The patch bump moves six files in one commit:
+`core/include/ivs/ivs.h` (`IVS_API_VERSION_PATCH` to `4u`),
+`tests/machine/machine_create.c` (`IVS_API_VERSION_PATCH == 4u`),
+`data/expected/pkg-consumer.golden` (`package=0.7.4 header=0.7.4 api=0x000704 library=0x000704`),
+`host/libretro/ivs_retro_libretro.info.in` (`display_version`), `docs/packaging.md` (this figure and
+this amendment) and `CHANGELOG.md` (the `## [0.7.4]` section). `tests/installed-consumer/CMakeLists.txt`
+requests the minor `0.7` and does not move for a patch. Every existing check derives the figure from the
+macros or the tag; no typed count is introduced. The only `core/` diff is the one version-macro line.
+
+**The release gate mode when `.planning` is absent.** `tools/release.sh` runs `sh tools/gate.sh --public`
+when the private `.planning` directory is absent and prints `gate-planning: absent`; with `.planning`
+present it runs the full gate and prints no such line.
+
+**The ten-member asset.** The player archive stays at ten members, pinned in
+`data/expected/libretro-asset-members.ids`; the inner `SHA256SUMS` holds nine lines and the library
+install archive stays at eleven paths with no shared object.
