@@ -24,7 +24,7 @@
 #   --tag T    the tag, strictly v<digits>.<digits>.<digits>; default GITHUB_REF_NAME, else v plus the
 #              three IVS_API_VERSION macros of core/include/ivs/ivs.h.
 #   --out DIR  asset directory; default build/release-assets (recreated); another DIR must be absent or
-#              empty. Assets: ivs-<tag>-source.tar.gz, ivs-<tag>-install-<os>-<arch>.tar.gz, SHA256SUMS.
+#              empty. Assets: ivs-<tag>-source.tar.gz, ivs-<tag>-install-<os>-<arch>.tar.gz, ivs-<tag>-<os>-<arch>-libretro.tar.gz, SHA256SUMS.
 # The release body is the matching section of CHANGELOG.md, headed with the version in square brackets;
 # --publish refuses, before any gh call, when that section is absent or empty.
 # Every temporary path is under one mktemp directory removed on exit. No absolute path of this host is
@@ -159,10 +159,16 @@ for i in $imgs; do
 done
 
 # (c) The assets.
-ct=$(git log -1 --format=%ct) || fail "git log"
-case $ct in '' | *[!0-9]*) fail "the commit time is not a number" ;; esac
 os=$(uname -s | tr 'A-Z' 'a-z')
 arch=$(uname -m | tr 'A-Z' 'a-z')
+ct=$(git log -1 --format=%ct) || fail "git log"
+rev=$(git rev-parse HEAD) || fail "git rev-parse HEAD"
+case $os in
+  linux) soext=so ;;
+  darwin) soext=dylib ;;
+  *) fail "unsupported host OS for the libretro asset: $os" ;;
+esac
+case $ct in '' | *[!0-9]*) fail "the commit time is not a number" ;; esac
 src_name=ivs-$tag-source.tar.gz
 inst_dir=ivs-$tag-install-$os-$arch
 inst_name=$inst_dir.tar.gz
@@ -196,6 +202,79 @@ fi
 printf 'release: install archive built with %s (members sorted, mtime of the commit)\n' "$tar_mode"
 gzip -n -c "$work/inst.tar" > "$out/$inst_name" || fail "gzip of the install archive"
 
+# (c2) The libretro player asset: the build-only module, its .info, the flatwrap tool, a README and the
+# exact source revision. It is a separate download; the library install archive never carries it.
+lr_mod="$rel/host/ivs_retro_libretro.$soext"
+lr_info="$rel/host/ivs_retro_libretro.info"
+lr_wrap="$rel/tools/flatwrap/ivs_flatwrap"
+for f in "$lr_mod" "$lr_info" "$lr_wrap"; do
+  [ -f "$f" ] || refuse "$f does not exist (the release preset must build the libretro module and flatwrap)"
+done
+lr_dir=ivs-$tag-$os-$arch-libretro
+lr_name=$lr_dir.tar.gz
+lrstage="$work/libretro"
+mkdir -p "$lrstage/$lr_dir" || exit 2
+cp "$lr_mod" "$lrstage/$lr_dir/ivs_retro_libretro.$soext" || fail "copy the libretro module"
+cp "$lr_info" "$lrstage/$lr_dir/ivs_retro_libretro.info" || fail "copy the libretro info"
+cp "$lr_wrap" "$lrstage/$lr_dir/ivs_flatwrap" || fail "copy flatwrap"
+printf 'tag=%s\ncommit=%s\n' "$tag" "$rev" > "$lrstage/$lr_dir/SOURCE-REVISION.txt" || fail "write SOURCE-REVISION.txt"
+cat > "$lrstage/$lr_dir/README.txt" <<EOF
+ivs libretro core preview ($tag, $os-$arch)
+Source revision: $rev
+
+Files
+  ivs_retro_libretro.$soext   the libretro core
+  ivs_retro_libretro.info     the core metadata (same stem)
+  ivs_flatwrap                the cartridge wrapper
+  SOURCE-REVISION.txt         the tag and commit this build came from
+
+Install (Steam Deck, RetroArch Flatpak)
+  Cores:  \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
+  Info:   \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
+  System: \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/
+  mkdir -p \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/{cores,info,system}
+  cp ivs_retro_libretro.$soext \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
+  cp ivs_retro_libretro.info \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
+
+Firmware (owner-supplied; none is included)
+  exec.bin  required, exactly 8192 bytes, in the system directory above
+  grom.bin  optional in the loader (an absent one is a zero GROM), but games need the real 2048-byte GROM
+  The module reads exec.bin and grom.bin from the frontend's system directory; it opens no other
+  firmware path.
+
+Cartridge format
+  The core reads IVSC v1 containers only (extension .ivsc), never a raw .int/.bin dump. Wrap each
+  owner cartridge with the included tool, stating the base address and the dump's word order:
+    ./ivs_flatwrap <flat-cartridge> 5000 <name>.ivsc --word-order hi-first
+  5000 is the usual Mattel cartridge base; use the base your cartridge uses. Use lo-first when each
+  pair starts with the low byte. The tool prints the container digest.
+
+ES-DE
+  ES-DE launches RetroArch with this core. Point the Intellivision system at RetroArch, or launch
+  RetroArch directly and choose the ivs core. The core advertises the .ivsc extension, so ES-DE lists
+  only wrapped cartridges. Controller mapping is RetroArch's remapping screen; the core maps the first
+  joypad port and reads the disc from the left analog axis pair.
+
+Checksum
+  sha256sum -c SHA256SUMS
+
+No EXEC, GROM, cartridge, manual, overlay or third-party emulator binary is included. Supply your own.
+EOF
+if tar --version 2> /dev/null | head -n 1 | grep -q 'GNU tar'; then
+  (cd "$lrstage" && tar --sort=name --mtime="@$ct" --owner=0 --group=0 --numeric-owner -cf "$work/lr.tar" "$lr_dir") \
+    || fail "tar of the libretro asset"
+else
+  iso=$(date -u -r "$ct" +"%Y-%m-%d %H:%M:%S UTC" 2> /dev/null || date -u -d "@$ct" +"%Y-%m-%d %H:%M:%S UTC" 2> /dev/null) \
+    || fail "cannot format the commit time"
+  (cd "$lrstage" && find "$lr_dir" ! -type d | sort > "$work/lr.members") || fail "listing the libretro asset"
+  (cd "$lrstage" && cmake -E tar cf "$work/lr.tar" "--mtime=$iso" --format=gnutar "--files-from=$work/lr.members") \
+    || fail "cmake -E tar of the libretro asset"
+fi
+gzip -n -c "$work/lr.tar" > "$out/$lr_name" || fail "gzip of the libretro asset"
+printf '%s\n' README.txt SOURCE-REVISION.txt ivs_flatwrap "ivs_retro_libretro.$soext" ivs_retro_libretro.info | sort > "$work/lr.expected"
+tar -tzf "$out/$lr_name" | sed 's|^[^/]*/||' | grep -v '/$' | grep -v '^$' | sort > "$work/lr.actual"
+cmp -s "$work/lr.expected" "$work/lr.actual" || fail "the libretro archive members differ from the expected list"
+
 # (d) The content check of both archives, member by member.
 git ls-files > "$work/src.list" || fail "git ls-files"
 CHECK_DIR="$ROOT/tools/check"; export CHECK_DIR
@@ -205,14 +284,14 @@ sh tools/check/release-assets.sh install "$out/$inst_name" "$inst_dir" data/expe
 unset CHECK_DIR
 
 # (e) SHA256SUMS over the assets, sorted by name, LF-terminated.
-printf '%s\n%s\n' "$inst_name" "$src_name" | sort > "$work/asset.names"
+printf '%s\n%s\n%s\n' "$inst_name" "$lr_name" "$src_name" | sort > "$work/asset.names"
 (
   cd "$out" || exit 1
   set --
   while IFS= read -r n; do set -- "$@" "$n"; done < "$work/asset.names"
   cmake -E sha256sum "$@"
 ) > "$work/SHA256SUMS" || fail "cmake -E sha256sum"
-[ "$(grep -c . "$work/SHA256SUMS")" -eq 2 ] || fail "SHA256SUMS does not hold two lines"
+[ "$(grep -c . "$work/SHA256SUMS")" -eq 3 ] || fail "SHA256SUMS does not hold three lines"
 cp "$work/SHA256SUMS" "$out/SHA256SUMS" || exit 2
 
 # (f) The installed consumer against the very install archive that ships.
@@ -258,14 +337,14 @@ printf 'release: consumer against %s: output equals data/expected/pkg-consumer.g
   "$inst_name" "$(grep -c . "$work/consumer.out")"
 
 printf 'release: assets in %s\n' "${out#"$ROOT"/}"
-for n in "$src_name" "$inst_name" SHA256SUMS; do
+for n in "$src_name" "$inst_name" "$lr_name" SHA256SUMS; do
   printf 'release:   %s %s bytes\n' "$n" "$(wc -c < "$out/$n" | tr -d ' ')"
 done
 sed 's/^/release:   sha256 /' "$out/SHA256SUMS"
 
 # (g) Publish: the draft pre-release, only inside GitHub Actions, only after every check above.
 if [ "$publish" -eq 1 ]; then
-  gh release create "$tag" "$out/$src_name" "$out/$inst_name" "$out/SHA256SUMS" \
+  gh release create "$tag" "$out/$src_name" "$out/$inst_name" "$out/$lr_name" "$out/SHA256SUMS" \
     --draft --prerelease --verify-tag --latest=false --title "$tag" --notes-file "$notes" \
     || fail "gh release create"
   printf 'release: draft pre-release %s created\n' "$tag"

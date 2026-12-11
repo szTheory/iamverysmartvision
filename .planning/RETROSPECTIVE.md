@@ -318,6 +318,44 @@ Do not promote an uncovered assertion to a diagnostic until its expected result 
 | Five Info-level review items (IN-01..IN-05) | Open by scope; none affects a must-have. |
 | D10/D11, rights, package readiness | Unchanged release boundaries. |
 
+## Milestone: v0.19.0 — Visible Playfield (closed 2026-12-10)
+
+**Phases:** 4 | **Plans:** 14 | **Tasks:** 14
+**Outcome:** Phase 60 authored a project-owned display-off GRAM witness, reproduced the dropped out-of-window write on the old core (Exit A), and froze its backing/counter and display-on twin before the first run. Phase 61 replaced the split gate with one effective gate, shipped the `open-while-blank` policy, re-derived the two old-policy expectations and kept the display-on drop. Phase 62 extended the blank-cut snapshot round-trip, made the fix non-vacuous with the selector-2 old-close judge, and derived the duplicated frame length/GRAM base from the registry. Phase 63 delivered the four authored strobe guests, the core-to-host 1:1 proof, the pure flicker classifier with three judges, the owner-local probe and the classification record: the owner performed the per-title table on 2026-12-10 (H63-1, `evidence: none`), it shows blank frames, so the drop rule did not apply and the title verdict stays deferred under VIS-03. No claim, package or release member changed.
+
+### What Worked
+
+- The fan-out discuss (one researcher per decision, multi-lens plus adversarial) produced a coherent, rights-safe plan; the owner-local lane was correctly identified as a hard stop rather than something an agent should run.
+- The plan checker caught real, load-bearing defects before execution: the selector-0 register-gate expectation, the missing expected-plane input for `--flip-pixel`, and the scenario stop semantics. Fixing them in planning was far cheaper than in execution.
+- The code review caught a data-loss risk in the new owner-facing probe (an `--out` equal to an input image truncated it); the fix and the same-path/symlink gate cases landed before close.
+- The full gate stayed the single source of truth: every plan re-ran it, and the final close is `gates=175 lines=531`, `tests-missing=0`.
+- The owner run was reduced to one command: the extraction and IVSC wrap were done in-session, and only the probe itself was left to the owner.
+
+### What Cost Time
+
+- The planner hit a provider rate limit once and was retried; the phase 63 plan loop took four checker passes, three of them on real model/interface defects rather than style.
+- The first owner-facing procedure asked the owner to run four commands; the user pushed back and it became one.
+- The post-owner-run record updates made the verification stale twice (the covered set includes the decision docs), so the verifier was re-run twice.
+- Two stale prose lines and one title name survived the first close pass and were caught by the integration checker and audit.
+
+### Key Lessons
+
+- For a test-only phase, the review is still worth it: the probe's output-path bug was a real data-loss defect that the green gate could not see.
+- A plan's "same-judge" control must be checked against the exact gate model before it is written. The selector-0 register-gate expectation was wrong in the first plan and the checker caught it.
+- Owner-local acts should be presented as one command. Do the mechanical prep (extract, wrap) in-session; leave only the run to the owner.
+- An append-only decision record needs its post-run append, and the live ledgers must be updated in the same change; otherwise the frozen body reads as the current state.
+- The drop rule worked as designed: the owner table showed blanks, so the record did not force `same-defect`; the title verdict stayed deferred.
+
+### Carried Into the Next Milestone
+
+| Item | Owner / next action |
+|---|---|
+| Nyquist coverage for Phases 60/61 | Run `/gsd-validate-phase 60` and `/gsd-validate-phase 61`; 62/63 are compliant. |
+| Security records for Phases 62/63 | No `SECURITY.md`; run `/gsd-secure-phase 62`/`63` if a retroactive record is wanted. |
+| Title verdict | Owner-local table shows blanks; the blank/transition pattern is recorded for VIS-03, and `D10-VID-08` remains the physical resolver. |
+| `63-DECISION.md` frozen body | The pre-append body still says `not-performed`/Pending; the append and the ledgers carry the performed state. Append-only by design. |
+| Release boundary | v0.7.1 remains the latest prerelease; P2/D10/D11/rights/package gates unchanged. |
+
 ## Cross-Milestone Trends
 
 ### Selected process reference points

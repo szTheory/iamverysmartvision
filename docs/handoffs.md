@@ -297,3 +297,36 @@ decision register, and that record carries no name, path or matched text. A late
 milestone opens the packet in `58-P2-CENSUS.md` and cites this row instead of
 re-asking the owner. The row stays `handed-off` with `evidence: none`, is never a
 pass, never evidence and never a criterion of any phase.
+
+## H63-1: the owner-local per-frame displayed table for the reported flicker
+
+`H63-1 handed-off evidence: none`
+
+This row is the owner's local act for the flicker reported against the title cited here only as `SEED-261204-q8m`. The project may never run an owner-local game (D11), so no tool on this host can produce the table; the owner performed the run on 2026-12-10 with `tools/flicker-probe.sh` and the table stays owner-local and uncommitted. The frozen drop rule was applied to it: the table shows blank frames, so the drop rule did not apply and the title-specific transition question is recorded for `VIS-03`; the classification label remains `unknown`. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
+
+The procedure is the section "The flicker probe" of `docs/owner-images.md`. The owner runs, on their own machine, from the unpacked tree or the checkout, with the release preset built: [nc]
+
+```sh
+sh tools/flicker-probe.sh --preset release --frames <n> --out refs/flicker-table.txt <exec> <grom> [<cart>]
+```
+
+where the two required positional files are the owner's own EXEC and GROM images and the optional third is an IVSC cartridge, all kept under the ignored `refs/` directory. If the title reaches the reported flicker only after input, the owner may add `--replay-input <owner-local ivsl log>`, also kept under `refs/`: the log holds input words and no content byte. `--frames` is bounded to 1 through 4096 and the probe runs in batches of at most 16 frames; the table holds one `frame <k> displayed <yes|no|->` row per frame and nothing else. [nc]
+
+### The drop rule
+
+The table is applied by hand, not by the tool: classify mode reads only the committed synthetic reports and is not part of this procedure. The owner counts the rows recorded `yes` (the display was on for the frame) and the rows recorded `no` (it was blank). The rule is stated before the measurement so it cannot be chosen after the result is seen:
+
+- **Zero blank frames** among the displayed frames closes same-defect: the title does not show the flicker the authored mechanism reproduces, and no further action is needed. The Phase 61 display-path fix alone is not evidence for this outcome.
+- **Any blank frame**, or an observed cluster of transition frames, is recorded for `VIS-03`, which owns title-specific transition flicker under its own gate. This record does not classify the flicker as a defect; it only says the table shows one.
+
+### The fields the owner keeps
+
+The owner keeps the table and a private note of the profile, the frame count and whether any blank frame appeared. Nothing derived from the images is kept in the repository. No digest, size, path, capture or pixel is part of this row.
+
+### What this packet does not carry
+
+It names the command, the procedure section and the drop rule, and it cites the reported title only by `SEED-261204-q8m`. It carries no digest, no size, no path and no name of any file, and no title name: a hash establishes identity and not rights, and this row is not about anyone's file.
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.

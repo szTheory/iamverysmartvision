@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- 🚧 **v0.19.0 Visible Playfield** — Active 2026-12-09; prove and fix the graphics-RAM write/render defect that hides playfield geometry with project-authored witnesses (Phases 60-63), and classify the reported flicker. No claim, package or release change. [Requirements](REQUIREMENTS.md)
+- ✅ **v0.19.0 Visible Playfield** — Closed 2026-12-10; the display-off GRAM witness reproduced, the open-while-blank fix landed content-agnostically, state/snapshot/determinism reconciled, and the flicker classified as `unknown` (owner table performed; title verdict deferred under VIS-03). No claim, package or release change. [Archive](milestones/v0.19.0-ROADMAP.md) · [Requirements](milestones/v0.19.0-REQUIREMENTS.md) · [Audit](milestones/v0.19.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v0.19.0-phases/)
 - ✅ **v0.18.0 Durable Objective Coverage** — Closed 2026-12-09; the Phase 57 witness became a committed, source-derived case, and the frozen placement rule recorded `declared-not-run` (the case stays local). No package, release or claim change. [Archive](milestones/v0.18.0-ROADMAP.md) · [Requirements](milestones/v0.18.0-REQUIREMENTS.md) · [Audit](milestones/v0.18.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v0.18.0-phases/)
 - ✅ **v0.17.0 Libretro Gameplay Integration** — Closed 2026-12-08; Phase 57's corrected public-witness gate passed and PLAY-04 is fulfilled. Phase 56 is a preserved bounded no-go. Software release remains withheld by P2 and the other release gates. [Archive](milestones/v0.17.0-ROADMAP.md) · [Requirements](milestones/v0.17.0-REQUIREMENTS.md) · [Audit](milestones/v0.17.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.17.0-MILESTONE-CLOSE.md) · [Accepted debt](milestones/v0.17.0-ACCEPTED-DEBT.md) · [Phase records](milestones/v0.17.0-phases/)
 - ✅ **v0.16.0 No-Content Libretro Demo** — Closed 2026-12-07; Phase 55 verified all three requirements. Software release remains withheld by P2 and other release gates. [Archive](milestones/v0.16.0-ROADMAP.md) · [Requirements](milestones/v0.16.0-REQUIREMENTS.md) · [Audit](milestones/v0.16.0-MILESTONE-AUDIT.md) · [Accepted debt](milestones/v0.16.0-ACCEPTED-DEBT.md) · [Close](milestones/v0.16.0-MILESTONE-CLOSE.md) · [Phase records](milestones/v0.16.0-phases/)
@@ -24,14 +24,14 @@
 
 ## Phases
 
-<details open>
-<summary>🚧 v0.19.0 Visible Playfield — active 2026-12-09</summary>
+<details>
+<summary>✅ v0.19.0 Visible Playfield — closed 2026-12-10</summary>
 
 - [x] Phase 60: Freeze the Display-Off Graphics-RAM Witness — project-authored diagnostic ROM + scenario + manifest, display-on out-of-window twin control, frozen backing/counter (or a bounded no-reproduction) (completed 2026-12-09)
 - [x] Phase 61: Unify the Gate and Implement Blank-Display Ownership — one effective gate, `open-while-blank` policy and profile field, re-derived expectations and controls (conditional on Phase 60 reproducing) (completed 2026-12-09)
-- [ ] Phase 62: State, Snapshot and Determinism — INV-2, digests/goldens including `mem.gate_open`, sliced-run equality, benchmark, liveness stand-in
-- [ ] Phase 63: Classify the Reported Flicker — bounded per-frame `displayed` table and authored strobes; title verdict deferred under VIS-03
-- [ ] Owner checkpoint (D-110): re-run BurgerTime on the installed post-fix core and record the observation as a lead with `evidence: none` (never a claim)
+- [x] Phase 62: State, Snapshot and Determinism — INV-2, digests/goldens including `mem.gate_open`, sliced-run equality, benchmark, liveness stand-in (completed 2026-12-09)
+- [x] Phase 63: Classify the Reported Flicker — bounded per-frame `displayed` table and authored strobes; title verdict deferred under VIS-03 (completed 2026-12-10)
+- [x] Owner checkpoint (D-110): the owner ran the post-fix core and the flicker probe on 2026-12-10; recorded as a lead with `evidence: none` (never a claim)
 
 **Conditional and drop rules (frozen):**
 - Phase 61 runs only if Phase 60 reproduces the dropped write. If the authored guest passes on the old core, Phase 60 records a bounded no-reproduction, changes no behavior, and Phases 61-63 do not run.
@@ -129,7 +129,14 @@ Plans:
   2. Digests and goldens are regenerated and recorded including `mem.gate_open`; the digest-asserted benchmark and the snapshot/digest checks pass with no determinism regression.
   3. Sliced-run equality and reset/power-on behavior hold after the fix, and a liveness stand-in using the old unconditional close is committed so the fix's effect is not vacuous.
 **Planning note (2026-12-09)**: Phase 61's plans 02 and 04 already corrected INV-2, the top-of-clock replay and the policy-moved goldens/literals. Phase 62 verifies and extends that work; it must not redo it. Add one check that derives the duplicated frame length (`59736`) and GRAM base from the profile/core where tests hardcode them, or records why each literal is deliberate (`intel/EMULATOR-LESSONS.md` section 10.2 item 4).
-**Plans**: TBD
+**Plans:** 2/2 plans complete
+
+Plans:
+**Wave 1**
+- [x] 62-01-PLAN.md — Extend the blank-frame snapshot round-trip with the gate-open guard and inline INV-2 must-fail, add the selector-2 old-close liveness judge, and add the shared-constants derivation check
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 62-02-PLAN.md — Derive the duplicated frame-length and GRAM-base literals, record the deliberate literals, register GRAM-06's gate row and run the full verification set
 
 ### Phase 63: Classify the Reported Flicker
 **Goal**: Boundedly classify the reported flicker as the same graphics-RAM defect or a separate display-path cause, using a local per-frame `displayed` table (counts/flags only), authored strobe guests and core-vs-host delivery; the title verdict stays deferred under VIS-03.
@@ -142,7 +149,19 @@ Plans:
   4. The three named controls — extra blank frame, dropped frame, stalled transition — are committed with stand-ins and judges that reject them.
   5. A decision record classifies the reported flicker as the same defect, authentic guest intent, a policy default, host presentation, or unknown; it names the D10 resolver, quantifies the related display-on out-of-window write drop (the frame-9 `$0020` strobes), and claims no title behavior.
 **Drop rule**: If, after Phase 61, the reported titles show zero blank (`displayed == no`) frames, close as "same defect, no display-path change" and keep only the durable harness. The title verdict stays deferred under VIS-03.
-**Plans**: TBD
+**Plans:** 5/5 plans complete
+
+Plans:
+**Wave 1**
+- [x] 63-01-PLAN.md — Author the flicker derivation, the two selector images and the four scenarios; run the steady path end-to-end (FLK-02)
+- [x] 63-04-PLAN.md — Add the pure flicker classifier, the steady positive and the three named judges to the video suite (FLK-04)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 63-02-PLAN.md — Add `stic.window.reg-edges` and `stic.judge.reg-window-edges` for all five register-window limbs (FLK-02)
+- [x] 63-03-PLAN.md — Add `--expect-frame`/`--flip-pixel` and the three host delivery cases over the idle stream (FLK-03)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 63-05-PLAN.md — Commit the owner-local probe, synthetic-report tests, rights/handoff/decision records and the FLK registration and flips (FLK-01, FLK-05)
 
 ## Rolling Roadmap [REC]
 

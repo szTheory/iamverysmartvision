@@ -1526,6 +1526,38 @@ static int sd_judge_gram_store_dead(void)
   return IVS_TEST_PASS;
 }
 
+/* `stic.judge.disc-gram-store-old-close` (GRAM-06): the selector-2 (pre-Phase-61 shipped) policy closes the graphics gate at
+ * GMEM_CLOSE, so the same authored out-of-window blank store that lands under the shipped open-while-blank policy
+ * (`stic.disc.gram-store`) must drop here (backing 0, counter 1). The row is a STACK COPY of the generated one; the shipped
+ * row is never edited. If the old close ever lands the store the judge is vacuous (`judge-vacuous`); any other unexpected
+ * limb is the wrong reason (`judge-wrong-reason`), so the positive blank-limb result above cannot be vacuous. */
+static int sd_judge_gram_store_old_close(void)
+{
+  const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
+  ivs_stic_params old;
+  uint16_t w[SC_PROG_MAX];
+  size_t n = sd_prog_gram_store_to(w, SD_GRAM_STORE_VALUE, SD_GRAM_STORE_ADDR);
+  sd_hits h;
+  sd_gram_obs o;
+  SC_CHECK(sd_measure(w, n, SD_WRITES, SD_GRAM_STORE_ADDR, p->frame_ticks, &h) && h.n == 1u);
+  /* the store is stamped PAST the graphics close and short of the frame, the same relation `stic.disc.gram-store` asserts */
+  SC_CHECK(h.stamp[0] > (uint64_t)p->gmem_window_ticks && h.stamp[0] < (uint64_t)p->frame_ticks);
+  old = *p;
+  old.access_gating_when_off = IVS_STIC_BLANK_GROM_READ; /* selector 2: the exact pre-Phase-61 shipped policy */
+  memset(&o, 0, sizeof o);
+  SC_CHECK(sd_observe_gram_store(&old, &h, SD_GRAM_STORE_ADDR, SD_GRAM_STORE_VALUE, (uint32_t)SD_GRAM_STORE_INDEX, 0u, &o));
+  if (o.word == SD_GRAM_STORE_VALUE && o.blocked == 0u) {
+    ivs_test_diag("judge-vacuous: the old close landed the store (word %04X blocked %u)", (unsigned)o.word,
+                  (unsigned)o.blocked);
+    return IVS_TEST_FAIL;
+  }
+  if (!(o.word == 0u && o.blocked == 1u)) {
+    ivs_test_diag("judge-wrong-reason: word %04X blocked %u", (unsigned)o.word, (unsigned)o.blocked);
+    return IVS_TEST_FAIL;
+  }
+  return IVS_TEST_PASS;
+}
+
 /* ---- the family table ---- */
 
 const ivs_test_case ivs_stic_disc_cases[] = {
@@ -1544,6 +1576,7 @@ const ivs_test_case ivs_stic_disc_cases[] = {
     {"stic.disc.gram-store", sd_gram_store_case, NULL},
     {"stic.disc.gram-store-second-card", sd_gram_store_second_card_case, NULL},
     {"stic.judge.disc-gram-store-dead", sd_judge_gram_store_dead, NULL},
+    {"stic.judge.disc-gram-store-old-close", sd_judge_gram_store_old_close, NULL},
 };
 
 const size_t ivs_stic_disc_count = sizeof ivs_stic_disc_cases / sizeof ivs_stic_disc_cases[0];

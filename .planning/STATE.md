@@ -1,34 +1,32 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.19.0
-milestone_name: Visible Playfield
-current_phase: 62
-current_phase_name: State, Snapshot and Determinism
-current_plan: Not started
-status: planning
-stopped_at: Phase 61 complete, ready to plan Phase 62
-last_updated: "2026-12-10T02:50:55.818Z"
-last_activity: 2026-12-09
-last_activity_desc: Phase 61 complete, transitioned to Phase 62
-state_head: 033002402b0c4b20c327beef9fe58d97ad7afbc9
+status: Awaiting next milestone
+stopped_at: context exhaustion at 76% (2026-12-10)
+last_updated: "2026-12-11T00:27:53.388Z"
+last_activity: 2026-12-10
+last_activity_desc: "v0.19.0 branch pushed; PR creation blocked by GitHub HTTP 500 (request ids E201:187C49:1A67C5C:4B4D12E:6B1ADC36 / D9EC:3F119D:1BA55BB:4F1E178:6B1ADBBA)"
+state_head: 66f9a7d2ca9ac7342bd2f2400775a2a82d7e7fae
 progress:
-  total_phases: 4
+  total_phases: 0
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 14
+  completed_plans: 14
+milestone_name: Visible Playfield
+current_phase: 63
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-08)
+See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Phase 60 — Freeze the Display-Off Graphics-RAM Witness
-**Current milestone scope:** v0.19.0 Visible Playfield — freeze the display-off graphics-RAM witness (GRAM-01..02), unify the gate and implement blank-display ownership (GRAM-03..05), reconcile state/snapshot/determinism (GRAM-06), and classify the reported flicker (FLK-01..05). It mints no claim and changes no package or release member. [Requirements](REQUIREMENTS.md)
-**Last closed milestone:** v0.17.0 verified the module-driven Beacon Catch objective through the build-only libretro module (PLAY-04) and preserved the Phase 56 no-go. [Phase 57 verification](milestones/v0.17.0-phases/57-derive-and-freeze-a-corrected-source-bound-public-witness-fo/57-VERIFICATION.md) · [Requirements](milestones/v0.17.0-REQUIREMENTS.md) · [Milestone audit](milestones/v0.17.0-MILESTONE-AUDIT.md) · [Close](milestones/v0.17.0-MILESTONE-CLOSE.md)
-**Release boundary:** Software v0.7.1 is the latest published prerelease. The proposed v0.7.2 remains blocked by P2 history hygiene, applicable D10/D11 authority, content rights and package readiness. v0.17.0 is planning-only.
+**Current focus:** Planning the next milestone (v0.19.0 is closed)
+**Current milestone scope:** None active. v0.19.0 Visible Playfield closed on 2026-12-10 with all 11 requirements Complete; its [requirements](milestones/v0.19.0-REQUIREMENTS.md) and [roadmap](milestones/v0.19.0-ROADMAP.md) are archived. Start the next milestone with `/gsd-new-milestone`.
+**Last closed milestone:** v0.19.0 Visible Playfield closed 2026-12-10: the display-off GRAM witness reproduced, the open-while-blank fix landed, state/snapshot/determinism reconciled, and the flicker classified `unknown` with the title verdict deferred under VIS-03. [Requirements](milestones/v0.19.0-REQUIREMENTS.md) · [Roadmap](milestones/v0.19.0-ROADMAP.md) · [Audit](milestones/v0.19.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v0.19.0-phases/)
+**Release boundary:** Software v0.7.3 is the latest published prerelease (2026-12-10, tag `v0.7.3`, commit `3acc64ea`), carrying the Linux x86_64 libretro player asset beside the source and install archives. Release cadence is at each milestone close plus small patch prereleases as fixes land (D-112). D10/D11, content rights and package readiness remain unchanged; no compatibility claim is minted.
 **Claim ledger:** `claims=29 provisional=28`; v0.17.0 evidence is limited to the module-driven authored-objective gate and mints no claim.
 
 ## Pre-start State Snapshot
@@ -385,6 +383,17 @@ milestone close").
   implement the two axes and supersede W11.3 by an **appended** line plus a
   mapping table, and land the `PROJECT.md` decision row in the same phase. This
   is a delegated decision under `.planning/AUTONOMY.md` §1, not an owner ask.
+- **[Phase 63] The decision-coverage gate is overridden as `could-not-parse` for
+  the same reason as Phases 13, 15 and 21** (measured on `63-CONTEXT.md`:
+  `reason: could-not-parse`, `total: null`, `covered: null`). Smart-discuss wrote
+  the phase's decisions with no `D-NN` prefix, so the gate extracts no bullet. The
+  five plans instead cite the durable ids directly — `D-111` (the new decision
+  row), `D-103` (flicker tracked separately behind its own gate), `D11` (the
+  owner-local hard stop and `H63-1 not-performed`), `D60-04` (derive before the
+  first run), and `D10-VID-08`/`D10-VID-06`/`D10-VID-03` (the resolver and its
+  support) — and each plan restates the discharged property in `must_haves`.
+  Re-writing the discuss record to quiet a scanner is the anti-pattern; the
+  override is recorded here instead.
 
 ## Releases
 
@@ -405,7 +414,7 @@ The release is a **pre-release**: the first 0.x release, published through the d
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 213
+- Total plans completed: 220
 - Average duration: -
 - Total execution time: -
 
@@ -461,6 +470,8 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | 59 | 2 | - | - |
 | 60 | 3 | - | - |
 | 61 | 4 | - | - |
+| 62 | 2 | - | - |
+| 63 | 5 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -679,6 +690,13 @@ The release is a **pre-release**: the first 0.x release, published through the d
 | Phase 61 P02 | ~45 min | 3 tasks | 9 files |
 | Phase 61 P03 | ~45 minutes | 2 tasks | 9 files |
 | Phase 61 P04 | ~29 minutes | 1 tasks | 12 files |
+| Phase 62 P01 | 12min | 3 tasks | 5 files |
+| Phase 62 P02 | 12min | 3 tasks | 11 files |
+| Phase 63 P01 | 75 | 2 tasks | 18 files |
+| Phase 63 P04 | 25min | 2 tasks | 5 files |
+| Phase 63 P02 | 25min | 2 tasks | 3 files |
+| Phase 63 P03 | 8m | 2 tasks | 3 files |
+| Phase 63 P05 | 35m | 3 tasks | 28 files |
 
 ## Accumulated Context
 
@@ -692,6 +710,7 @@ Decisions live in the PROJECT.md Decision Register (owner decisions /
 recommendations / GSD defaults / open questions are kept separate).
 
 - [v0.17.0]: Phase 56 was de-scoped after its bounded positive missed the frozen slot-1 catcher-top witness; Phase 57 corrected the schedule (KEY_3 at run 2, KEY_9 at run 4), froze the oracle and comparator digests before the run, and passed one positive plus four same-judge controls. PLAY-04 fulfilled; no production, package or release change.
+- [v0.19.0]: Phase 62 verified the Phase 61 gate change end to end: the blank-cut snapshot round-trip asserts `mem.gate_open[GMEM] == 1` and refuses the old-close state with reason 79; the selector-2 `stic.judge.disc-gram-store-old-close` makes the fix non-vacuous; `machine.stic.params.shared-constants` derives the frame length and GRAM base from the registry/generated decode. No core, golden, dependency, claim or release change.
 - [v0.17.0]: The original phase branch is not published because its range history carries private-path findings; two files were renamed to relative paths and a sanitized snapshot is the publication route. The cited commit SHAs remain local evidence.
 - [Init]: Roadmap order follows research (foundations → CPU → memory/refusal → Slice 0 runner+consumer → controllers+PSG → STIC first pass → visible scenario → STIC completion+state+perf). GSD default, reversible.
 - [Init]: Visible scenario (Phase 7) placed directly after the first STIC pass, ahead of full STIC coverage (conflict C26). GSD default, reversible.
@@ -1160,6 +1179,23 @@ recommendations / GSD defaults / open questions are kept separate).
 - [Phase 61]: IN-01 withdrawn: both gates are open at 60,736 (frame start 59,736, REG_CLOSE 67,736, GMEM_CLOSE 74,856)
 - [Phase 61]: D61-06 closed: the parameter digest moved by construction (only the STIC table body digest changed with selector 2 -> 3; memmap/PSG/controller bodies unchanged), the blank stand-in snapshot differs in header digest and gate bytes, and the display-on cuts differ in the header digest only
 - [Phase 61]: Phase 61 ends gate-green: the three actually-moved runner goldens (diag-ctrl-psg-pass, diag-stic-cstack-pass, diag-stic-fgbg-pass) move only on digest.mem/digest.composite; the plan's predicted diag-cpu-1/diag-input-pass/timeout-budget did not move
+- [Phase 62]: 62-01: GRAM-06 evidence lands here but the requirement stays in progress; its Complete flip and the important-gates.ids row (lines 524→525) are 62-02 task 3, a two-way constraint.
+- [Phase 62]: 62-01: a selector-2 (IVS_STIC_BLANK_GROM_READ) stack-copy stand-in is the exact pre-Phase-61 policy, proving the open-while-blank fix non-vacuous without editing the shipped row.
+- [Phase 62]: State frame length is derived from ivs_profile_get primitives via sc_frame_ticks; sc_ends holds frames+tail so sc_cut_end computes frames * sc_frame_ticks() + tail at run time
+- [Phase 62]: Video frame/GRAM constants derive from vf_frame_ticks/vf_gram_base; the seven per-file inline frame literals stay as deliberate local restatements
+- [Phase 63]: 63-01: the flicker derivation freezes the five register-window limbs, the four displayed vectors and one pixel per frame before the first run; the early scenario is the before-open blocked limb and the last-inside accepted twin stays in-process in 63-02
+- [Phase 63]: 63-01: late and early run to 4 frames with stop halted because an exact halt boundary under bus-grant stalls is not robust; the halt is bracketed inside frame 3 and only frames 0-2 are delivered
+- [Phase 63]: The flicker classifier rejects a count above 64 before any array read; bounded arrays plus the count guard close the out-of-range read path (T-63-10).
+- [Phase 63]: Each flicker judge asserts the uncorrupted steady vector reports flags none before judging its corrupted vector, making a passing classifier known to be live (T-63-11).
+- [Phase 63]: FLK-04 stays Pending until plan 63-05 adds the judge ids' important-gates rows; a Complete requirement with no row would fail the gate.
+- [Phase 63]: One shared five-limb helper (sa_window_reg_edges_observe) runs under either the generated row or a stack copy, so the register-window positive case and its judge cannot diverge.
+- [Phase 63]: The register-window judge re-reads the shipped row first and requires the shipped blocked/accepted sequence, so a stack copy leaking into the generated row is judge-wrong-reason.
+- [Phase 63]: stic.judge.reg-window-edges joined the allowed-failure prefixes of STIC_WINDOW_OFF_BY_ONE and STIC_MODE_SWITCH_OUTSIDE_WINDOW because it detects both faults legitimately.
+- [Phase 63]: Core-to-host delivery: --expect-frame and --flip-pixel share the empty-poll drive and one bounded F-S1 parser; both take the plane PATH so a scratch cwd resolves it.
+- [Phase 63]: The 1:1 judge is proven able to fail by shifting exactly one coordinate (frame 6, x 51, y 35, index 1 -> 2) so palette membership passes and only equality fails.
+- [Phase 63]: The probe's classify mode is a second implementation of the pure classifier, checked against it on the five synthetic reports and never applied to an owner run.
+- [Phase 63]: FLK-02/FLK-03 important-gates rows landed in the records commit because those requirements were already Complete; the final registry is gates 175 lines 530.
+- [Phase 63]: FLK-01 stays Pending with handoff H63-1 not-performed; the title verdict is unknown under a frozen drop rule.
 
 ### Pending Todos
 
@@ -1302,8 +1338,8 @@ The row itself is left as recorded and this note sits under it.
 
 ## Session Continuity
 
-Last session: 2026-12-10T02:08:08.296Z
-Stopped at: Phase 61 complete, ready to plan Phase 62
+Last session: 2026-12-11T00:27:53.334Z
+Stopped at: context exhaustion at 76% (2026-12-10)
 Resume file: None
 
 **Superseded, kept as recorded — the previous entry:** Phase 30 complete, ready to plan Phase 31
@@ -1483,10 +1519,12 @@ historical commits are not rewritten.
 
 ## Current Position
 
-Phase: 62 — State, Snapshot and Determinism
-Current Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-09 — Phase 61 complete, transitioned to Phase 62
+
+Phase: Milestone v0.19.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-10 -- v0.19.0 branch pushed; PR creation blocked by GitHub HTTP 500 (request ids E201:187C49:1A67C5C:4B4D12E:6B1ADC36 / D9EC:3F119D:1BA55BB:4F1E178:6B1ADBBA)
+
 
 ### Owner-visible checkpoint (D-110)
 

@@ -44,8 +44,10 @@ static int sa_run(ivs_ms_inst *x, const uint16_t *w, size_t n, uint32_t cart_add
 }
 
 /* An access through the machine's bus wrapper at a chosen stamp, without a guest: the unit starts at unit_start and the
- * access is offset 0 of it, so the stamp is unit_start + the profile's access strobe ticks. */
-static ivs_bus_reply sa_bus(ivs_ms_inst *x, uint64_t unit_start, uint8_t kind, uint16_t addr, uint16_t data)
+ * access is offset 0 of it, so the stamp is unit_start + the profile's access strobe ticks. The STIC parameters the wrapper
+ * reads are q, which is the generated row for every shipped case and a stack copy for a judge (sd_replay_one's shape). */
+static ivs_bus_reply sa_bus_params(ivs_ms_inst *x, const ivs_stic_params *q, uint64_t unit_start, uint8_t kind,
+                                   uint16_t addr, uint16_t data)
 {
   struct ivs_machine *im = sa_im(x);
   ivs_machine_bus_ctx c;
@@ -53,15 +55,20 @@ static ivs_bus_reply sa_bus(ivs_ms_inst *x, uint64_t unit_start, uint8_t kind, u
   memset(&c, 0, sizeof c);
   c.m = im;
   c.unit_start_tick = unit_start;
-  c.ticks_per_cpu_cycle = ivs_profile_get(im->profile)->ticks_per_cpu_cycle;
+  c.ticks_per_cpu_cycle = q->ticks_per_cpu_cycle;
   c.psg = ivs_psg_params_get(im->profile);
-  c.stic = ivs_stic_params_get(im->profile);
+  c.stic = q;
   c.sink = NULL;
   memset(&a, 0, sizeof a);
   a.kind = kind;
   a.addr = addr;
   a.data = data;
   return ivs_machine_bus(&c, &a);
+}
+
+static ivs_bus_reply sa_bus(ivs_ms_inst *x, uint64_t unit_start, uint8_t kind, uint16_t addr, uint16_t data)
+{
+  return sa_bus_params(x, ivs_stic_params_get(sa_im(x)->profile), unit_start, kind, addr, data);
 }
 
 /* ---- aliases ---- */
@@ -281,6 +288,154 @@ static int sa_window_gmem_edges(void)
     }
   }
   ivs_ms_free(&x);
+  return IVS_TEST_PASS;
+}
+
+/* The five register-window limbs of frame 1 (FLK-02; derivations docs/video/diag-flicker-1-derivation.md): before open,
+ * at open, last inside, at close and after close. Each is a relation to the params, never a tick literal: the only numeric
+ * constants are the 4-tick access stride and the $0020 write-only strobe address. */
+#define SA_REG_LIMBS 5u
+#define SA_REG_STRIDE 4u
+#define SA_REG_STROBE 0x0020u
+
+/* What one write leaves behind at its limb: the write-only strobe's blocked counter and the display latch it did or did not
+ * arm, plus the stored backing of $0020 (a strobe register keeps nothing). */
+typedef struct sa_reg_limb {
+  uint32_t blocked_writes;
+  uint32_t display_latch;
+  uint16_t reg;
+} sa_reg_limb;
+
+/* Drives one $0020 write of value 0 through sa_bus at each of the five limbs of frame 1 under the parameter row q, resetting
+ * the machine first so every limb is an independent observation (E-06). The stamps are S - 4, S, S + W - 4, S + W and
+ * S + W + 4, with S = q->frame_ticks and W = q->reg_window_ticks; the at-close limb is the tie rule (an event at or below the
+ * stamp applies first). 1 on success, the five readings in out[]. */
+static int sa_window_reg_edges_observe(const ivs_stic_params *q, sa_reg_limb out[SA_REG_LIMBS])
+{
+  uint16_t w[SC_PROG_MAX];
+  size_t n = 0u;
+  ivs_ms_inst x;
+  struct ivs_machine *im;
+  uint64_t s;
+  uint32_t k;
+  n = sc_w_loop(w, n);
+  if (!sc_guest(&x, w, n, 0u)) {
+    return 0;
+  }
+  im = sa_im(&x);
+  s = (uint64_t)q->frame_ticks;
+  for (k = 0u; k < SA_REG_LIMBS; k++) {
+    uint64_t at;
+    uint64_t start;
+    switch (k) {
+    case 0u:
+      at = s - SA_REG_STRIDE; /* before open */
+      break;
+    case 1u:
+      at = s; /* at open: FRAME_START of frame 1 at this tick */
+      break;
+    case 2u:
+      at = s + (uint64_t)q->reg_window_ticks - SA_REG_STRIDE; /* last inside */
+      break;
+    case 3u:
+      at = s + (uint64_t)q->reg_window_ticks; /* at close: REG_CLOSE at this tick applies first */
+      break;
+    default:
+      at = s + (uint64_t)q->reg_window_ticks + SA_REG_STRIDE; /* after close */
+      break;
+    }
+    start = at - q->access_strobe_ticks; /* the access is offset 0 of its unit */
+    if (ivs_machine_reset(x.m, IVS_RESET_POWER_ON) != IVS_OK) {
+      ivs_ms_free(&x);
+      return 0;
+    }
+    (void)sa_bus_params(&x, q, start, IVS_ACC_WRITE, SA_REG_STROBE, 0u);
+    out[k].blocked_writes = im->stic.blocked_writes;
+    out[k].display_latch = im->stic.display_latch;
+    out[k].reg = im->mem.stic_reg[SA_REG_STROBE & 0x3Fu];
+  }
+  ivs_ms_free(&x);
+  return 1;
+}
+
+/* The register-window edge case at frame 1. Under the shipped row the five limbs are blocked, accepted, accepted, blocked,
+ * blocked (blocked_writes 1,0,0,1,1; display_latch 0,1,1,0,0), and the write-only $0020 stores nothing at any limb: the
+ * blocked counter, which the runner report does not carry, separates the before-open early limb from the last-inside
+ * accepted twin. */
+static int sa_window_reg_edges(void)
+{
+  const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
+  static const uint32_t want_blocked[SA_REG_LIMBS] = {1u, 0u, 0u, 1u, 1u};
+  static const uint32_t want_latch[SA_REG_LIMBS] = {0u, 1u, 1u, 0u, 0u};
+  sa_reg_limb limbs[SA_REG_LIMBS];
+  uint32_t k;
+  if (!sa_window_reg_edges_observe(p, limbs)) {
+    ivs_test_diag("could not run the five register-window limbs");
+    return IVS_TEST_FAIL;
+  }
+  for (k = 0u; k < SA_REG_LIMBS; k++) {
+    if (limbs[k].blocked_writes != want_blocked[k] || limbs[k].display_latch != want_latch[k] || limbs[k].reg != 0u) {
+      ivs_test_diag("limb %u: blocked_writes %u (want %u), display_latch %u (want %u), reg %04X (want 0000)", (unsigned)k,
+                    (unsigned)limbs[k].blocked_writes, (unsigned)want_blocked[k], (unsigned)limbs[k].display_latch,
+                    (unsigned)want_latch[k], (unsigned)limbs[k].reg);
+      return IVS_TEST_FAIL;
+    }
+  }
+  return IVS_TEST_PASS;
+}
+
+/* The judge's same-helper control: run the five limbs again under a STACK COPY of the generated row with
+ * access_gating_when_off = 0, the test-only broad alternate (no profile selects it). REG_CLOSE does not close the register
+ * gate while the display latch is clear under selector 0, so the three limbs the shipped row blocks (before open, at close,
+ * after close) must move to accepted, while at open and last inside stay accepted. The shipped row is re-read and asserted
+ * unchanged first, so a copy that leaked into the generated row cannot pass. judge-vacuous when the broad alternate does not
+ * move the before-open limb; judge-wrong-reason when any other limb is wrong or the shipped row moved. */
+static int sa_judge_reg_window_edges(void)
+{
+  const ivs_stic_params *p = ivs_stic_params_get(SC_PROFILE);
+  ivs_stic_params alt;
+  static const char *const names[SA_REG_LIMBS] = {"before-open", "at-open", "last-inside", "at-close", "after-close"};
+  static const uint32_t want_blocked[SA_REG_LIMBS] = {1u, 0u, 0u, 1u, 1u};
+  static const uint32_t want_latch[SA_REG_LIMBS] = {0u, 1u, 1u, 0u, 0u};
+  sa_reg_limb shipped[SA_REG_LIMBS];
+  sa_reg_limb under[SA_REG_LIMBS];
+  uint32_t k;
+  if (!sa_window_reg_edges_observe(p, shipped)) {
+    ivs_test_diag("judge-wrong-reason: could not observe the shipped row");
+    return IVS_TEST_FAIL;
+  }
+  for (k = 0u; k < SA_REG_LIMBS; k++) {
+    if (shipped[k].blocked_writes != want_blocked[k] || shipped[k].display_latch != want_latch[k] ||
+        shipped[k].reg != 0u) {
+      ivs_test_diag("judge-wrong-reason: the shipped row moved at %s (blocked_writes %u, display_latch %u, reg %04X)",
+                    names[k], (unsigned)shipped[k].blocked_writes, (unsigned)shipped[k].display_latch,
+                    (unsigned)shipped[k].reg);
+      return IVS_TEST_FAIL;
+    }
+  }
+  alt = *p;
+  alt.access_gating_when_off = 0u; /* the test-only broad alternate */
+  if (!sa_window_reg_edges_observe(&alt, under)) {
+    ivs_test_diag("judge-wrong-reason: could not observe the broad alternate");
+    return IVS_TEST_FAIL;
+  }
+  /* before open: the blocked pole must move to accepted under the one moved field. */
+  if (under[0].display_latch != 1u || under[0].blocked_writes != 0u) {
+    ivs_test_diag("judge-vacuous: the broad alternate did not move the before-open limb (blocked_writes %u, "
+                  "display_latch %u)",
+                  (unsigned)under[0].blocked_writes, (unsigned)under[0].display_latch);
+    return IVS_TEST_FAIL;
+  }
+  /* at open and last inside stay accepted; at close and after close move to accepted. */
+  for (k = 1u; k < SA_REG_LIMBS; k++) {
+    if (under[k].display_latch != 1u || under[k].blocked_writes != 0u || under[k].reg != 0u) {
+      ivs_test_diag("judge-wrong-reason: the broad alternate did not reach accepted at %s (blocked_writes %u, "
+                    "display_latch %u, reg %04X)",
+                    names[k], (unsigned)under[k].blocked_writes, (unsigned)under[k].display_latch,
+                    (unsigned)under[k].reg);
+      return IVS_TEST_FAIL;
+    }
+  }
   return IVS_TEST_PASS;
 }
 
@@ -665,6 +820,8 @@ const ivs_test_case ivs_stic_access_cases[] = {
     {"stic.alias.read-non-member-granule-neighbour-no-effect", sa_alias_read_neighbour, NULL},
     {"stic.window.applies-when-display-off", sa_window_applies_when_off, NULL},
     {"stic.window.gmem-edges", sa_window_gmem_edges, NULL},
+    {"stic.window.reg-edges", sa_window_reg_edges, NULL},
+    {"stic.judge.reg-window-edges", sa_judge_reg_window_edges, NULL},
     {"stic.blocked.reg-read", sa_blocked_reg_read, NULL},
     {"stic.blocked.reg-write", sa_blocked_reg_write, NULL},
     {"stic.blocked.gram-read", sa_blocked_gram_read, NULL},

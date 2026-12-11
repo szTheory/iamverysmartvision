@@ -289,7 +289,9 @@ record honestly that no rival rule discriminates.
 **Audit:** `.planning/milestones/v0.4.0-MILESTONE-AUDIT.md` — `tech_debt`: 5/5
 requirements delivered and gate-covered, 4/4 phases, 11/11 plans, cost 4.93 of 21.
 
-## Current Milestone: v0.19.0 Visible Playfield
+## Completed Milestone: v0.19.0 Visible Playfield
+
+**Status:** Complete 2026-12-10. GRAM-01..06 and FLK-01..05 are all Complete; the owner-local per-title table was performed (H63-1, `evidence: none`) and the title verdict stays deferred under VIS-03. No claim, package or release member changed.
 
 **Goal:** Prove and fix, with project-authored witnesses, the blank-display
 graphics-bus gating defect that hides playfield geometry, and classify the
@@ -457,13 +459,14 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-v0.19.0 Visible Playfield (defined 2026-12-09) is the current milestone. Its
-requirements are GRAM-01..06 and FLK-01..05 in
-[`REQUIREMENTS.md`](REQUIREMENTS.md); traceability is filled by the roadmap.
-The milestone proves the graphics-RAM write/render mechanism with a
-project-authored guest, fixes the proven layer content-agnostically, and
-classifies the reported flicker. It mints no claim and changes no package or
-release member. The owner-local BurgerTime run is a lead, never evidence.
+v0.19.0 Visible Playfield closed on 2026-12-10. Its requirements GRAM-01..06
+and FLK-01..05 are Complete; the archived
+[`v0.19.0-REQUIREMENTS.md`](milestones/v0.19.0-REQUIREMENTS.md) holds the final
+traceability. The milestone proved the graphics-RAM write/render mechanism with
+a project-authored guest, fixed the proven layer content-agnostically, and
+classified the flicker mechanism. It minted no claim and changed no package or
+release member; the owner-local observation is a lead with `evidence: none`.
+No next milestone is defined yet; `/gsd-new-milestone` starts it.
 
 ### Deferred
 
@@ -853,6 +856,8 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-109 | **Select v0.18.0 "Durable Objective Coverage."** Convert the passed v0.17 Phase 57 module-driven Beacon Catch witness into a committed, source-derived case with one positive and four same-judge controls, a corrupted-expectation control and a fixed wrapper; then measure its cost and decide its placement by a rule frozen before the measurement, with a new decision row that supersedes D57-06's local-only choice. Fold the exact P2 census (tokens, short SHAs and path reachability only) into the opening records act. Keep BurgerTime VIS-02/VIS-03, ORACLE-04, controller usability and release readiness behind their existing gates; mint no claim, add no package or release member, and perform no history action. Auto-selected after the four-lens milestone-choice fan-out and the five-point upstream scoping pass under the owner-authorized ritual (2026-12-08). | A rebuilt comparator that cannot reproduce the frozen four-control verdict within bound, or a measured cost that makes every placement unaffordable, produces a bounded no-go or a declared local-only line; a permitted independent BurgerTime witness or a cleared P2 release path re-opens the roadmap priority. |
 | D59-01 | **The Phase 58 module objective case is declared-not-run: it stays local/scheduled and nothing is registered.** This row supersedes D57-06's local-only placement. The pre-committed placement rule was applied threshold by threshold to the Plan 01 matched A/B in `59-MEASUREMENT.md`. Value gate not met: the named adapter input-sampling mutation is already caught by five existing `runner-process.libretro.*` cases (`mutated-suite-result failed=5`, `mutated-suite-exit 8`), and the new case's first failing predicate is `liveness`, not `initial`/`beacon-move`, so the mutation is not one the current suite fails to see. Cost gate not met: `max_d_real_pooled` is 3.24 s against the frozen 3.0 s ceiling (the dev max pair Δ), and the projected `gate_s`/`cpu_s` delta is 3.37 s against the 2.0 s ceiling; the median Δfocused-runner is 1.74 s (dev) and 0.40 s (release), both within bound. The 3.24 s excess is suite-runner jitter, not the case's own ~0.3–0.8 s cost, but the frozen rule is applied as written. Durability gate met: the case, oracle, receipt, ids and controls are committed and the case can fail. No inventory row, suite wiring, `# -- libretro-objective` token, provenance file or registry row was added; COV-05 is recorded Complete through the exclusion ledger. figures: median_d_real_dev=1.74 median_d_real_release=0.40 max_d_real_dev=3.24 max_d_real_release=0.85 median_d_cpu_dev=2.01 median_d_cpu_release=0.33 hosted_cpu_s_median=561.00 cpu_s_threshold=5.61 projected_gate_s=3.37 projected_cpu_s=3.37 projected_total_s=202.37 | A distinct mutation on a recurring path that the current `runner-process` suite does not fail and the new case rejects at `initial`/`beacon-move` (no existing case sees it), together with a matched A/B whose pooled max pair Δ is ≤ 3.0 s and projected `gate_s` ≤ 2.0 s — e.g. re-measured on an unloaded host — would admit it. A module or consumer change that removes the ordinary-content callback seam, or a witness that cannot be reproduced from source, re-opens this row by an appended note and never edits the frozen text. |
 | D-110 | **Every milestone ends with an owner-runnable build and a named owner check** (owner-supplied cross-project advice, 2026-12-09; delegated adoption). The evidence is the installed-core gap: all Phase 61 gates were green and the post-fix module `6dfad34d…` existed at 21:24, but the core installed in the owner's RetroArch was the pre-fix `abd14afe…` from 14:01, so the owner could not see the fix. The close records the installed artifact's identity and the owner check as a lead with `evidence: none`; a milestone with no visible surface records why instead. This adds no claim, package or release member and does not relax the rights stops. | Reversal evidence: the owner states that a runnable build is not useful for a milestone, or the milestone has no owner-visible surface at all (then only the recorded reason is required). |
+| D-111 | **Classify the reported flicker as a mechanism, without a title claim; the title verdict remains `unknown` after the owner's 2026-12-10 run, and it is never inferred from the Phase 61 fix.** The four evidence limbs are the authored register-window guests with hand-derived vectors, the core-to-host 1:1 delivery proof, the pure classifier with its three named must-fail judges, and the owner-local counts-only probe with synthetic-report tests. The frame-9 `$0020` census is quantified only as authored counts (late write blocked, `blocked_writes 1`, frame blank; accepted last-inside twin, `blocked_writes 0`, frame displayed), and the record cites the reported title only as `SEED-261204-q8m`. The resolver is `D10-VID-08` (supported by `D10-VID-06` and `D10-VID-03`); D10 stays open. The owner act is handoff `H63-1`; the owner performed it on 2026-12-10, so FLK-01 is `Complete`, and the title verdict remains `unknown` with the result recorded as a lead (`evidence: none`). This adds no claim, no package or release member and no new dependency or CI lane, and it changes no rights disposition: the per-frame displayed table is `owner-local-only`, `taken: nothing`, written only under `refs/` and never committed. | Drop-rule reversal, frozen before the owner run: zero blank frames in the owner table among displayed frames closes same-defect; an observed blank frame or a cluster of transition frames re-opens VIS-03 under its own gate. A permitted owner table that shows the mechanism is the only path to a title-specific label, and it arrives by a later appended record, never by editing this row. |
+| D-112 | **Release cadence: publish a GitHub prerelease at each milestone close, from the verified commit, after the gate and hygiene; cut small patch prereleases between milestones as fixes land.** Each release carries the source and install archives and, since v0.7.2, the separate libretro player archive (`ivs_<tag>_<os>_<arch>_libretro` with the module, `.info`, `ivs_flatwrap`, README and source revision). The library install archive still carries no shared object. No claim, D10/D11, rights or package gate changes. (Owner instruction 2026-12-10.) | A release that cannot pass the gate or the asset checks is not published; a rights or hardware finding stops the specific asset and reopens the release decision. |
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
@@ -976,4 +981,4 @@ percent of the 5.6 hard ceiling. The v0.5.0 release run's row, appended after th
 to `cpu_s` 432 / `build_s` 36 / `gate_s` 144 over 129 data rows; the opening figure is kept as recorded
 and marked superseded by measurement.
 
-*Last updated: 2026-12-09 after opening v0.19.0.*
+*Last updated: 2026-12-10 after the v0.19.0 milestone close.*

@@ -920,7 +920,7 @@ static size_t vm_guest(uint16_t *w, int with_mobs)
     for (y = 0u; y < 8u; y++) {
       uint32_t b = c == 0u ? 0xFFu : (c == 1u ? vm_card_stairs[y] : block[y]);
       n = sc_w_mvii(w, n, 0u, b);
-      n = sc_w_mvo(w, n, 0u, 0x3800u + 8u * c + y);
+      n = sc_w_mvo(w, n, 0u, vf_gram_base() + 8u * c + y);
     }
   }
   for (c = 0u; with_mobs != 0 && c < 9u; c++) {

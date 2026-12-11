@@ -85,3 +85,5 @@ asm.var.sdbd-label
 asm.var.sdbd-label-alone
 asm.boundary.branch-03ff
 asm.regen-ivs-mob-collision-objective-1
+asm.regen-flicker-vbl
+asm.regen-flicker-edge

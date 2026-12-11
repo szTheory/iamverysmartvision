@@ -20,6 +20,17 @@ stic.alias.read-4021-closed-gate-counts-blocked
 stic.alias.read-non-member-granule-neighbour-no-effect
 stic.window.applies-when-display-off
 stic.window.gmem-edges
+# Plan 63-02 task 1 (FLK-02): the register-window edge at frame 1. One $0020 write at each of the five limbs, every stamp a
+# relation to frame_ticks and reg_window_ticks: before open (blocked), at open (accepted), last inside (accepted), at close
+# (blocked by the tie rule) and after close (blocked). The blocked counter, which the runner report cannot carry, separates
+# the before-open early limb from the last-inside accepted twin.
+stic.window.reg-edges
+# Plan 63-02 task 2 (FLK-02): the same-helper control for the register-window edges. It runs the five limbs again under a
+# stack copy of the generated row with access_gating_when_off = 0 (the test-only broad alternate), requires the before-open,
+# at-close and after-close limbs to move to accepted while at-open and last-inside stay accepted, and re-asserts the shipped
+# row unchanged. judge-vacuous when the alternate does not move the before-open pole; judge-wrong-reason otherwise. It is the
+# judge-shaped id the important-gates registry resolves for FLK-02.
+stic.judge.reg-window-edges
 stic.blocked.reg-read
 stic.blocked.reg-write
 stic.blocked.gram-read
@@ -140,3 +151,8 @@ stic.disc.gram-store-second-card
 # The stand-in arms the display before an out-of-window write, so the store drops (backing 0) and the counter counts 1;
 # the judge is red if the guard passes on it or fails for a reason other than the armed display-on limb.
 stic.judge.disc-gram-store-dead
+# Plan 62-01 task 2 (GRAM-06): the old unconditional close as a selector-2 stand-in. The same authored out-of-window blank
+# GRAM store that lands under the shipped open-while-blank policy (stic.disc.gram-store) drops here (backing 0, counter 1),
+# so the fix is non-vacuous. Selector 2 is the exact pre-Phase-61 shipped policy, applied to a stack copy of the generated
+# row. The judge is red (`judge-vacuous`) if the old close lands the store and `judge-wrong-reason` for any other outcome.
+stic.judge.disc-gram-store-old-close

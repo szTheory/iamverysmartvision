@@ -4,9 +4,9 @@
   "milestone": "v0.19.0 — Visible Playfield",
   "phases": [],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 62)",
-    "reason": "Phase 62 of 4 — needs a plan"
+    "command": "/gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-10T02:50:55.840Z"
+  "updated_at": "2026-12-10T16:47:58.968Z"
 }

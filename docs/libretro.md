@@ -2,9 +2,12 @@
 
 `host/libretro/ivs_libretro.c` is the project's libretro adapter: one shared module, built by the host
 preset, that a libretro frontend loads at run time and that speaks the `retro_*` surface and nothing else.
-The module is **build-only and never installed**: no install rule names it, no package-file inventory
-lists it and no release asset carries it, so the way to check that is that no non-comment line of
-`host/CMakeLists.txt` installs one. The metadata file beside it is a non-member for the same reason.
+The module is **build-only and never installed by the library package**: no install rule names it and no
+package-file inventory lists it, so the way to check that is that no non-comment line of
+`host/CMakeLists.txt` installs one. Since v0.7.2 it is published as a **separate release asset**
+(`ivs-<tag>-<os>-<arch>-libretro.tar.gz`) beside its `.info`, the `ivs_flatwrap` wrapper and a README;
+the library install archive still does not carry it. The metadata file is a non-member of the install
+package for the same reason.
 
 This page describes the module the tree builds. It states no count of anything: every figure it would
 otherwise quote is printed by a step that computes it, and each section below names the file that holds

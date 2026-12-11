@@ -285,7 +285,7 @@ fi
 listing="$root/fixtures/FX-diag-cpu-1/diag-cpu-1.listing.txt"
 content="$tmp/content"
 mkdir "$content" "$tmp/runs" "$tmp/build" || exit 1
-for f in boot-stub.exec boot-stub-2.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc lamp-tone.ivsc diag-stic-2.ivsc beacon-catch.ivsc mob-collision-objective.ivsc diag-gram-1.ivsc diag-gram-1-twin.ivsc; do
+for f in boot-stub.exec boot-stub-2.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc lamp-tone.ivsc diag-stic-2.ivsc beacon-catch.ivsc mob-collision-objective.ivsc diag-gram-1.ivsc diag-gram-1-twin.ivsc flicker-vbl.ivsc flicker-edge.ivsc; do
   cp "$images/$f" "$content/$f" || { printf 'runner-process-tap: no image %s/%s\n' "$images" "$f" >&2; exit 1; }
 done
 "$pack" --ivsc "$listing" "$tmp/build/full.ivsc" 2> "$tmp/build/pack.err" \
@@ -3414,6 +3414,284 @@ ds_judge skip 77 'SKIPPED disc-sweep: no operator images (D11)' '' || ok=0
 ds_end
 result runner-process.disc-sweep.bound
 
+# ---- the owner-local per-frame displayed probe (plan 63-05, FLK-01, D-103, D-111; docs/owner-images.md, docs/video/flicker-classification.md) ----
+# tools/flicker-probe.sh is the probe, and it is not a gate step: run mode needs the operator's own images, which the gate never
+# has, so the gate judges the probe's CONTAINMENT and CLASSIFICATION and never an owner run. Each case runs a COPY of the helper
+# in a fresh scratch root outside the work tree (its own tools/, build/release/runner/ivs-run, data/ and refs/), so the helper's
+# root, taken from its $0, is the scratch root and nothing of the repository can be read or written. The only images are
+# project-made zero-filled files of the exact shapes (EXEC 8192, GROM 2048). Four cases: ci-refusal (run mode refuses the
+# environment with exit 2, one stderr line, nothing on stdout, before the absent-images skip); output-tree (literal, `..` and
+# symlink spellings refused with exit 2 and no file, then the same write under refs/ accepted with a table of frame rows only and
+# no digest); bound (a --frames value above 4096 refused before any run and before the output exists, --frames 20 honoured in two
+# 16-frame batches, and the helper's own skip 77); classify (classify mode with CI set reads only the named synthetic reports and
+# prints the named flag, with the malformed report a `fail report` line and exit 1). A fifth id is the stand-in judge: a probe
+# output that suppresses its named flag is judge-vacuous and one that reports another flag is judge-wrong-reason.
+fp_tmpd="$tmp/fp-tmpdir"
+mkdir "$fp_tmpd" || exit 1
+fp_ci_msg='flicker-probe: refusing to run in CI (CI or GITHUB_ACTIONS is set): owner images are never used there'
+# fp_scratch: a fresh scratch root in $sr.
+fp_scratch() {
+  sr=$(mktemp -d "$tmp/flicker-probe-root.XXXXXX") || exit 1
+  mkdir -p "$sr/tools" "$sr/build/release/runner" "$sr/data" "$sr/refs" || exit 1
+  cp "$root/tools/flicker-probe.sh" "$sr/tools/flicker-probe.sh" || exit 1
+  ln -s "$ivs_run" "$sr/build/release/runner/ivs-run" || exit 1
+}
+# fp_img <path> <bytes>: a project-made zero-filled file.
+fp_img() { dd if=/dev/zero of="$1" bs="$2" count=1 2> /dev/null || exit 1; }
+# fp_run <name> <CI> <GITHUB_ACTIONS> <helper arguments...>: the scratch copy as run fp-<name>, TMPDIR outside every scratch root.
+fp_run() {
+  _fn=$1; _fc=$2; _fg=$3; shift 3
+  run_one "$tmp" "fp-$_fn" env "CI=$_fc" "GITHUB_ACTIONS=$_fg" "TMPDIR=$fp_tmpd" sh "$sr/tools/flicker-probe.sh" "$@"
+}
+# fp_judge <name> <exit> <stdout line> <stderr line>: the judgement ds_judge makes, for the probe's runs ('' for no line).
+fp_judge() {
+  found=0
+  [ "$hung" -eq 0 ] || why flicker-probe-hung "still running after ${limit}s, stopped by the watchdog"
+  [ "$rc" = "$2" ] || why flicker-probe-exit "exit $rc, expected $2"
+  or_same "$tmp/runs/fp-$1.out" "$3" || why flicker-probe-stdout "stdout is not exactly: $3 (got: $(sed -n '1,2p' "$tmp/runs/fp-$1.out"))"
+  or_same "$tmp/runs/fp-$1.err" "$4" || why flicker-probe-stderr "stderr is not exactly: $4 (got: $(sed -n '1,2p' "$tmp/runs/fp-$1.err"))"
+  [ "$found" -eq 0 ]
+}
+# fp_judge_status <name> <exit>: as fp_judge but for a run that legitimately prints output (classify mode): checks the exit code
+# and that the watchdog did not stop it, and says nothing about stdout.
+fp_judge_status() {
+  found=0
+  [ "$hung" -eq 0 ] || why flicker-probe-hung "still running after ${limit}s, stopped by the watchdog"
+  [ "$rc" = "$2" ] || why flicker-probe-exit "exit $rc, expected $2"
+  [ "$found" -eq 0 ]
+}
+# fp_end: ends a case: nothing may be left in the helper's TMPDIR, and the scratch root is removed.
+fp_end() {
+  if [ -n "$(ls -A "$fp_tmpd")" ]; then
+    ok=0; why flicker-probe-tmpdir "left in the helper's TMPDIR: $(ls -A "$fp_tmpd")"
+    rm -rf "$fp_tmpd"; mkdir "$fp_tmpd"
+  fi
+  rm -rf "$sr"
+}
+# fp_classify_check <output> <expected flag>: the ONE check the classify case and the stand-in judge share. 0 when the
+# output's `flags` word equals the expected word. On disagreement it sets fp_reason to `judge-vacuous` (the named flag never
+# fired: no word, or none) or `judge-wrong-reason` (a different flag), the same literal vocabulary the C judges print, and
+# returns 1. A judge that only ever passed, or a classifier that only ever printed `none`, cannot satisfy both branches.
+fp_classify_check() {
+  _fpf=$(awk '{ for (i = 1; i < NF; i++) if ($i == "flags") { print $(i + 1); exit } }' "$1")
+  if [ "$2" = none ]; then
+    if [ "$_fpf" = none ]; then return 0; fi
+    fp_reason=judge-wrong-reason; return 1
+  fi
+  if [ -z "$_fpf" ] || [ "$_fpf" = none ]; then fp_reason=judge-vacuous; return 1; fi
+  if [ "$_fpf" = "$2" ]; then return 0; fi
+  fp_reason=judge-wrong-reason; return 1
+}
+
+# The CI refusal: both variables at once, then GITHUB_ACTIONS alone. The two image paths do not exist, so an unchecked
+# environment would skip (77) instead of refusing (2): the refusal is what proves run mode is mode-scoped.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_run ci true true --frames 4 --out "$sr/refs/x.tsv" "$sr/refs/a" "$sr/refs/b"
+fp_judge ci 2 '' "$fp_ci_msg" || ok=0
+fp_run gha '' true --frames 4 --out "$sr/refs/x.tsv" "$sr/refs/a" "$sr/refs/b"
+fp_judge gha 2 '' "$fp_ci_msg" || ok=0
+fp_end
+result runner-process.flicker-probe.ci-refusal
+
+# The output-path rule, in the three spellings the flatwrap rule must answer the same way: the literal path inside the root
+# outside refs/, a spelling through `..`, and a path through a symlink to a directory inside the root. Each is refused with exit
+# 2, leaves no file, and names refs/. Then the same write under the scratch root's refs/ is ACCEPTED: the probe runs its 20
+# frames in two batches and writes its table, which holds frame rows only and no digest-shaped token.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/e.bin" 8192
+fp_img "$sr/refs/g.bin" 2048
+ln -s "$sr/data" "$sr/link" || exit 1
+for fp_sp in "$sr/data/probe.tsv" "$sr/refs/../data/probe.tsv" "$sr/link/probe.tsv"; do
+  fp_run tree '' '' --frames 20 --out "$fp_sp" "$sr/refs/e.bin" "$sr/refs/g.bin"
+  fp_judge tree 2 '' "flicker-probe: the output $fp_sp is inside the work tree outside refs/" || ok=0
+  [ ! -e "$sr/data/probe.tsv" ] || { ok=0; why flicker-probe-blind-write "the refused output $fp_sp was created"; }
+done
+fp_run treeok '' '' --frames 20 --out "$sr/refs/probe.tsv" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge treeok 0 '' '' || ok=0
+[ -s "$sr/refs/probe.tsv" ] || { ok=0; why flicker-probe-no-table "the accepted write left no table under refs/"; }
+[ "$(grep -c '^frame ' "$sr/refs/probe.tsv")" -eq 20 ] \
+  || { ok=0; why flicker-probe-table "the table holds $(grep -c '^frame ' "$sr/refs/probe.tsv") frame rows, expected 20"; }
+[ -z "$(grep -v '^#' "$sr/refs/probe.tsv" | grep -v '^frame [0-9][0-9]* displayed \(yes\|no\|-\)$')" ] \
+  || { ok=0; why flicker-probe-table "the table holds a line that is not a frame row"; }
+! grep -q -E '[0-9a-f]{64}' "$sr/refs/probe.tsv" || { ok=0; why flicker-probe-table "the table holds a digest"; }
+fp_end
+result runner-process.flicker-probe.output-tree
+
+# The bounds. A --frames value above 4096 is refused with exit 2 before any run and before the output exists (the refusal
+# names the bound, so the case and the helper cannot drift); --frames 20 is then honoured and writes frames 0..19 in two batches
+# (the header states the batch size); and the helper's own skip, exit 77 with the SKIPPED line and no output, is a different
+# code from the scenario's exit 13 and both are needed.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/e.bin" 8192
+fp_img "$sr/refs/g.bin" 2048
+fp_run bound '' '' --frames 100000 --out "$sr/refs/bound.tsv" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge bound 2 '' 'flicker-probe: the frame count 100000 is above the bound 4096' || ok=0
+[ ! -e "$sr/refs/bound.tsv" ] || { ok=0; why flicker-probe-bound-write "the refused frame count created its output"; }
+fp_run twenty '' '' --frames 20 --out "$sr/refs/twenty.tsv" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge twenty 0 '' '' || ok=0
+[ "$(sed -n 's/^frame \([0-9][0-9]*\) displayed .*/\1/p' "$sr/refs/twenty.tsv" | tr '\n' ' ')" = '0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 ' ] \
+  || { ok=0; why flicker-probe-bound "the twenty-frame table is not frames 0..19 in order: $(sed -n 's/^frame \([0-9][0-9]*\) displayed .*/\1/p' "$sr/refs/twenty.tsv" | tr '\n' ' ')"; }
+grep -q -F '# flicker-probe: 20 frames in batches of at most 16' "$sr/refs/twenty.tsv" \
+  || { ok=0; why flicker-probe-bound "the table header does not state the batch size: $(sed -n '1p' "$sr/refs/twenty.tsv")"; }
+fp_run skip '' '' --frames 4 --out "$sr/refs/skip.tsv" "$sr/refs/absent-e.bin" "$sr/refs/absent-g.bin"
+fp_judge skip 77 'SKIPPED flicker-probe: no operator images (D11)' '' || ok=0
+[ ! -e "$sr/refs/skip.tsv" ] || { ok=0; why flicker-probe-skip-write "the skip created its output"; }
+# WR-03: a positional with a space is passed as one argument, never re-split. Both images are zero-filled and the EXEC name
+# carries a space; a re-split would turn it into two positionals (usage refusal, exit 2) or misassign the GROM (skip, exit
+# 77). The run must reach the runner and write a table (exit 0).
+cp "$sr/refs/e.bin" "$sr/refs/e space.bin" || exit 1
+fp_run space '' '' --frames 2 --out "$sr/refs/space.tsv" "$sr/refs/e space.bin" "$sr/refs/g.bin"
+fp_judge space 0 '' '' || ok=0
+[ -s "$sr/refs/space.tsv" ] || { ok=0; why flicker-probe-arg "the space-path run left no table"; }
+fp_end
+result runner-process.flicker-probe.bound
+
+# The classify mode, with CI set: it reads only the named synthetic runner-format reports (project-authored test inputs, no
+# image byte) and applies the same per-index rule as the pure C classifier. steady prints none; extra-blank, dropped-frame and
+# stalled-transition each print exactly their named flag; the malformed report is refused with one `fail report` line and exit 1,
+# which is what makes the parser fail closed on a real runner report (its non-assert lines cannot satisfy this grammar).
+: > "$tmp/why"
+ok=1
+fp_scratch
+mkdir -p "$sr/tests/flicker/reports" || exit 1
+cp "$root"/tests/flicker/reports/*.report "$sr/tests/flicker/reports/" || exit 1
+fp_run clf-steady true '' --classify "$sr/tests/flicker/reports/steady.report" --expect yes,yes,yes,yes
+fp_judge_status clf-steady 0 || ok=0
+fp_classify_check "$tmp/runs/fp-clf-steady.out" none || { ok=0; why flicker-probe-classify "steady: $fp_reason"; }
+for fp_spec in 'extra-blank yes,yes,yes' 'dropped-frame yes,yes,yes' 'stalled-transition yes,yes,no'; do
+  _fk=${fp_spec% *}; _fe=${fp_spec#* }
+  fp_run "clf-$_fk" true '' --classify "$sr/tests/flicker/reports/$_fk.report" --expect "$_fe"
+  fp_judge_status "clf-$_fk" 0 || ok=0
+  fp_classify_check "$tmp/runs/fp-clf-$_fk.out" "$_fk" \
+    || { ok=0; why flicker-probe-classify "$_fk: $fp_reason"; }
+done
+fp_run clf-malformed true '' --classify "$sr/tests/flicker/reports/malformed.report" --expect yes,yes,no
+[ "$hung" -eq 0 ] || { ok=0; why flicker-probe-malformed "the malformed report hung the probe"; }
+[ "$rc" -eq 1 ] || { ok=0; why flicker-probe-malformed "exit $rc, expected 1"; }
+grep -q '^fail report ' "$tmp/runs/fp-clf-malformed.out" \
+  || { ok=0; why flicker-probe-malformed "the malformed report did not print a 'fail report' line: $(sed -n '1p' "$tmp/runs/fp-clf-malformed.out")"; }
+# WR-01: match is vector equality, not "no flag fired". dropped-frame.report observes yes,-,yes; an expected blank at index 1
+# must not match a missing observation, and because expected-blank-vs-missing is not one of the four flag branches the flags
+# stay none - exactly the false agreement the old probe printed as match 1.
+fp_run clf-mismatch true '' --classify "$sr/tests/flicker/reports/dropped-frame.report" --expect yes,no,yes
+fp_judge_status clf-mismatch 0 || ok=0
+grep -q ' match 0 flags none$' "$tmp/runs/fp-clf-mismatch.out" \
+  || { ok=0; why flicker-probe-classify "the differing vector did not report match 0: $(sed -n '1p' "$tmp/runs/fp-clf-mismatch.out")"; }
+fp_end
+result runner-process.flicker-probe.classify
+
+# The stand-in judge (FLK-01, the same fp_classify_check the classify case runs): a stand-in probe output that SUPPRESSES its
+# named flag must be rejected as judge-vacuous, and one that reports a DIFFERENT flag as judge-wrong-reason. The exact stand-in
+# for the named flag must pass, so the judge is not simply refusing everything.
+: > "$tmp/why"
+ok=1
+printf 'frames 3 blank 1 content 2 missing 0 blank-runs 1 content-runs 2 transitions 2 first-blank 1 last-blank 1 terminal-blank 0 pattern CBC match 0 flags none\n' > "$tmp/fp-vacuous.txt"
+printf 'frames 3 blank 0 content 2 missing 1 blank-runs 0 content-runs 2 transitions 2 first-blank -1 last-blank -1 terminal-blank 0 pattern CMC match 0 flags dropped-frame\n' > "$tmp/fp-wrong.txt"
+printf 'frames 3 blank 1 content 2 missing 0 blank-runs 1 content-runs 2 transitions 2 first-blank 1 last-blank 1 terminal-blank 0 pattern CBC match 0 flags extra-blank\n' > "$tmp/fp-right.txt"
+fp_reason=
+if fp_classify_check "$tmp/fp-vacuous.txt" extra-blank; then
+  ok=0; why flicker-probe-judge-vacuous 'a stand-in that suppresses its named flag was accepted'
+elif [ "$fp_reason" != judge-vacuous ]; then
+  ok=0; why flicker-probe-judge-vacuous "the suppressed stand-in was rejected as $fp_reason, expected judge-vacuous"
+fi
+fp_reason=
+if fp_classify_check "$tmp/fp-wrong.txt" extra-blank; then
+  ok=0; why flicker-probe-judge-wrong 'a stand-in reporting another flag was accepted'
+elif [ "$fp_reason" != judge-wrong-reason ]; then
+  ok=0; why flicker-probe-judge-wrong "the wrong-flag stand-in was rejected as $fp_reason, expected judge-wrong-reason"
+fi
+fp_classify_check "$tmp/fp-right.txt" extra-blank \
+  || { ok=0; why flicker-probe-judge "the exact stand-in for extra-blank was refused: $fp_reason"; }
+result runner-process.judge.flicker-probe-wrong-reason
+
+# The output-vs-input guard (review CR-01): the header is written with `> "$out"` before any run, so an --out that names an
+# input image would truncate it first, and a symlink at an allowed refs/ path would redirect that write onto its target. The
+# guard refuses exit 2 before any write: a same-path output and a symlink to the image are each refused and the image byte
+# count is unchanged. The image is the scratch copy, so a guard failure would show the truncation here.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/e.bin" 8192
+fp_img "$sr/refs/g.bin" 2048
+fp_run samepath '' '' --frames 2 --out "$sr/refs/e.bin" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge samepath 2 '' "flicker-probe: the output $sr/refs/e.bin resolves to the input $sr/refs/e.bin" || ok=0
+[ "$(wc -c < "$sr/refs/e.bin" | tr -d ' ')" = 8192 ] \
+  || { ok=0; why flicker-probe-overwrite "the refused same-path output truncated the image to $(wc -c < "$sr/refs/e.bin" | tr -d ' ') bytes"; }
+ln -s "$sr/refs/e.bin" "$sr/refs/out.tsv" || exit 1
+fp_run symlink '' '' --frames 2 --out "$sr/refs/out.tsv" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge symlink 2 '' "flicker-probe: the output $sr/refs/out.tsv is a symlink: refusing to write through it" || ok=0
+[ "$(wc -c < "$sr/refs/e.bin" | tr -d ' ')" = 8192 ] \
+  || { ok=0; why flicker-probe-overwrite "the symlink output wrote through to the image ($(wc -c < "$sr/refs/e.bin" | tr -d ' ') bytes)"; }
+fp_end
+result runner-process.flicker-probe.same-path
+
+# The image-containment rule (review WR-04): an image whose physical directory is inside the scratch work tree but outside
+# refs/ is refused with exit 2 naming the rule, and no output is created. The output-tree case exercises only the output rule;
+# without this, the rule that keeps owner images out of the tracked tree could regress silently.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/g.bin" 2048
+fp_img "$sr/data/x.bin" 8192
+fp_run imgtree '' '' --frames 2 --out "$sr/refs/x.tsv" "$sr/data/x.bin" "$sr/refs/g.bin"
+fp_judge imgtree 2 '' "flicker-probe: an image is inside the work tree outside refs/: $sr/data/x.bin" || ok=0
+[ ! -e "$sr/refs/x.tsv" ] || { ok=0; why flicker-probe-blind-write "the refused image-tree run created its output"; }
+fp_end
+result runner-process.flicker-probe.image-tree
+
+# A run that never executed is not an observation (review WR-02): a missing GROM (the EXEC is present, so the skip is not
+# taken) and a bad-size GROM both exit 3/not-performed, never an exit-0 all-`-` table. The runner's own signals are a
+# missing-fixture outcome and a report whose machine never reached a stop (stop_reason -). A legitimate blank frame is NOT a
+# failure: it is pinned by the output-tree and run-parse cases.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/e.bin" 8192
+fp_img "$sr/refs/g.bin" 2048
+printf 'x' > "$sr/refs/bad.bin"
+fp_run missing '' '' --frames 2 --out "$sr/refs/missing.tsv" "$sr/refs/e.bin" "$sr/refs/absent.bin"
+fp_judge missing 3 '' "flicker-probe: the runner did not complete a run (outcome missing-fixture, exit 13)" || ok=0
+fp_run bad '' '' --frames 2 --out "$sr/refs/bad.tsv" "$sr/refs/e.bin" "$sr/refs/bad.bin"
+fp_judge bad 3 '' 'flicker-probe: the runner never ran the scenario to a stop (exit 14)' || ok=0
+fp_end
+result runner-process.flicker-probe.run-failure
+
+# The run-mode report parsing (review WR-05): the accepted-write case uses zero images, whose guest delivers one blank frame,
+# so it never exercises the `yes` extraction. A stand-in runner prints a crafted report with a known mix of got yes/no/-, and
+# the probe must write those exactly - both the yes and no arms and the not-delivered dash are pinned, so an awk extraction
+# that returned nothing (every row -) or mis-mapped yes cannot pass. The fake replaces the scratch copy's runner symlink only.
+: > "$tmp/why"
+ok=1
+fp_scratch
+fp_img "$sr/refs/e.bin" 8192
+fp_img "$sr/refs/g.bin" 2048
+rm -f "$sr/build/release/runner/ivs-run"
+{
+  printf '%s\n' '#!/bin/sh'
+  printf '%s\n' "printf 'ivsr 3\\n'"
+  printf '%s\n' "printf 'outcome guest-fail\\n'"
+  printf '%s\n' "printf 'step.1.stop_reason halted\\n'"
+  printf '%s\n' "printf 'step.1.assert.1 fail frame 0 displayed == yes got yes\\n'"
+  printf '%s\n' "printf 'step.1.assert.2 fail frame 1 displayed == yes got no\\n'"
+  printf '%s\n' "printf 'step.1.assert.3 not-run frame 2 displayed == yes got -\\n'"
+  printf '%s\n' "printf 'report.end 7\\n'"
+} > "$sr/build/release/runner/ivs-run"
+chmod +x "$sr/build/release/runner/ivs-run"
+fp_run parse '' '' --frames 3 --out "$sr/refs/parse.tsv" "$sr/refs/e.bin" "$sr/refs/g.bin"
+fp_judge parse 0 '' '' || ok=0
+[ "$(sed -n 's/^frame \([0-9][0-9]*\) displayed .*/\1/p' "$sr/refs/parse.tsv" | tr '\n' ' ')" = '0 1 2 ' ] \
+  || { ok=0; why flicker-probe-parse 'the parsed table is not frames 0..2 in order'; }
+[ "$(sed -n 's/^frame [0-9][0-9]* displayed \(.*\)$/\1/p' "$sr/refs/parse.tsv" | tr '\n' ' ')" = 'yes no - ' ] \
+  || { ok=0; why flicker-probe-parse "the displayed words are not 'yes no -' (got: $(sed -n 's/^frame [0-9][0-9]* displayed \(.*\)$/\1/p' "$sr/refs/parse.tsv" | tr '\n' ' '))"; }
+fp_end
+result runner-process.flicker-probe.run-parse
+
 # ---- the host shim (plan 15-01, TOOL-08, D-48, D-35) ----
 # check_digest_lines <golden> <output>: exactly the two comparisons check_one_golden makes, applied to the fake
 # frontend's stdout - the sorted `digest.` line set is byte-equal (both non-empty), and the observed domain set the
@@ -3694,6 +3972,95 @@ else
   fi
 fi
 result runner-process.host.empty-poll
+
+# runner-process.host.delivery-1to1 (plan 63-03, FLK-03, D-103): the core-to-host seam delivered one-to-one.
+# Over the same steady Lamp Tone idle stream the empty-poll case drives, the harness compares every delivered
+# XRGB word for all 13 frames against the hand-derived F-S1 plane through the one project palette (frame 0
+# all-zero, frames 1-12 F-S1), and reports the first mismatch with frame/x/y/index/expected/got. A frame count
+# other than 13 or a missing delivery line is `not ok`, never a skip: the equality is judged only after the
+# count, so a run that delivered nothing cannot pass on a comparison of nothing. The check proves adapter
+# fidelity (INDEX8 plane to callback XRGB), not rendering correctness; the idle runner case anchors the core
+# side independently.
+: > "$tmp/why"
+ok=1
+if [ -z "$harness" ] || [ -z "$shim" ]; then
+  ok=0
+  why host-delivery-1to1 'the seventh or eighth argument (libivs_retro, ivs_host_harness) is missing: the 1:1 delivery case cannot be run'
+else
+  run_one "$tmp" host-delivery-1to1 "$harness" "$shim" "$content" \
+    --expect-frame "$root/data/video/frames/F-S1.frame"
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
+    ok=0
+    why host-delivery-1to1 "exit $rc, hung $hung: $(sed -n 's/^fail //p' "$tmp/runs/host-delivery-1to1.out" | head -n 1)"
+  else
+    _f="$tmp/runs/host-delivery-1to1.out"
+    host_field "$_f" 'frames 13' host-delivery-1to1 || ok=0
+    host_field "$_f" 'delivery.frames 13' host-delivery-1to1 || ok=0
+    host_field "$_f" 'delivery.checked 13' host-delivery-1to1 || ok=0
+    host_field "$_f" 'delivery.equal 1' host-delivery-1to1 || ok=0
+  fi
+  if [ -n "${IVS_TEST_OUT_DIR:-}" ]; then
+    cp "$tmp/runs/host-delivery-1to1.out" "$IVS_TEST_OUT_DIR/host-delivery-1to1.out" || exit 1
+  fi
+fi
+result runner-process.host.delivery-1to1
+
+# runner-process.judge.host-delivery-malformed-plane (plan 63-03, FLK-03, T-63-07): the F-S1 parser fails
+# closed. A copy of F-S1 with one symbol removed from its first plane row (the cut-off '-' dropped, so the row
+# holds 159 symbols instead of 160) must be refused with the named frame-plane line and exit 1. An exit 0 is
+# plane-accepted; a nonzero exit without the frame-plane line is plane-wrong-reason, so the refusal cannot
+# come from some other assertion. The copy is written in the suite's scratch directory and passed by absolute
+# path, so neither the harness nor the case depends on the work-tree cwd.
+: > "$tmp/why"
+ok=1
+if [ -z "$harness" ] || [ -z "$shim" ]; then
+  ok=0
+  why host-delivery-malformed-plane 'the seventh or eighth argument (libivs_retro, ivs_host_harness) is missing: the malformed-plane case cannot be run'
+else
+  awk 'BEGIN { p = 0; n = 0 } /^plane$/ { print; p = 1; next } p == 1 && n == 0 { sub(/.$/, ""); n = 1 } { print }' \
+    "$root/data/video/frames/F-S1.frame" > "$tmp/plane-bad.frame"
+  run_one "$tmp" host-delivery-malformed-plane "$harness" "$shim" "$content" \
+    --expect-frame "$tmp/plane-bad.frame"
+  _f="$tmp/runs/host-delivery-malformed-plane.out"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why host-delivery-malformed-plane 'hung on a malformed expected plane'
+  elif [ "$rc" -eq 0 ]; then
+    ok=0; why host-delivery-malformed-plane 'plane-accepted: the harness exited 0 on a malformed expected plane'
+  elif ! grep -q '^fail frame-plane a plane row does not hold 160 symbols$' "$_f"; then
+    ok=0; why host-delivery-malformed-plane "plane-wrong-reason: exit $rc without the short-row frame-plane line: $(sed -n 's/^fail //p' "$_f" | head -n 1)"
+  fi
+fi
+result runner-process.judge.host-delivery-malformed-plane
+
+# runner-process.judge.host-delivery-1to1 (plan 63-03, FLK-03, T-63-09): the equality judge has a live failure
+# control. The harness loads the SAME F-S1 plane from the SAME absolute path the positive case takes, then at
+# exactly frame 6, x 51, y 35 - where the idle plane index is 1 (demo-lamp-tone-idle.ivss asserts it) - compares
+# the delivered word against palette (1 + 1) % 16 = 2 instead of 1. Palette membership is still evaluated on the
+# real delivered word, so it passes; only the equality judge fails. The run must exit nonzero with a
+# `fail delivery.mismatch frame 6 x 51 y 35 index 1 expected <e> got <g>` line naming both words. An exit 0 is
+# judge-vacuous; a failure at any other frame or coordinate is judge-wrong-reason, so the control cannot pass on
+# a plane that was never resolved from the passed path.
+: > "$tmp/why"
+ok=1
+if [ -z "$harness" ] || [ -z "$shim" ]; then
+  ok=0
+  why host-delivery-1to1 'the seventh or eighth argument (libivs_retro, ivs_host_harness) is missing: the 1:1 judge case cannot be run'
+else
+  run_one "$tmp" host-delivery-flip "$harness" "$shim" "$content" \
+    --flip-pixel "$root/data/video/frames/F-S1.frame" 6 51 35
+  _f="$tmp/runs/host-delivery-flip.out"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why host-delivery-1to1 'hung on the flip run'
+  elif [ "$rc" -eq 0 ]; then
+    ok=0; why host-delivery-1to1 'judge-vacuous: the flip run exited 0, so the equality did not fail'
+  elif ! grep -Eq '^fail delivery[.]mismatch frame 6 x 51 y 35 index 1 expected [0-9a-f]+ got [0-9a-f]+$' "$_f"; then
+    ok=0; why host-delivery-1to1 "judge-wrong-reason: $(sed -n 's/^fail //p' "$_f" | head -n 1)"
+  fi
+  if [ -n "${IVS_TEST_OUT_DIR:-}" ]; then
+    cp "$_f" "$IVS_TEST_OUT_DIR/host-delivery-flip.out" || exit 1
+  fi
+fi
+result runner-process.judge.host-delivery-1to1
 
 # runner-process.judge.host-schedule (plan 15-04, TOOL-08, review CR-01): the input schedule is bounded and REFUSES rather
 # than truncates. The pass drive's six events cannot reach the bound, so nothing else in the phase could notice a

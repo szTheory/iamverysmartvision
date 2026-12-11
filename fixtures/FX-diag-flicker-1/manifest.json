@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "FX-diag-flicker-1",
+  "kind": "original-source",
+  "committed": true,
+  "path": "fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt",
+  "local_path": null,
+  "source": {
+    "origin": "project-authored programs flicker-vbl (the interrupt-driven register-window strobe selector) and flicker-edge (the non-interrupt edge selector), sources flicker-vbl.asm and flicker-edge.asm (plan 63-01, FLK-02, D-111)",
+    "pin": null,
+    "accessed": null,
+    "holder": "project contributors"
+  },
+  "recipe": {
+    "tool": "ivs_asm",
+    "tool_version": "ivs_asm 1",
+    "tool_sha256": "0db882e42a44d43ca84e4cd65ebdc529da5eb5f0c1af67a76b17151f46bbe793",
+    "tool_licence": "MIT",
+    "command": "ivs_asm fixtures/FX-diag-flicker-1/flicker-vbl.asm fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt; ivs_pack --ivsc fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt build/<preset>/images/flicker-vbl.ivsc; ivs_asm fixtures/FX-diag-flicker-1/flicker-edge.asm fixtures/FX-diag-flicker-1/flicker-edge.listing.txt; ivs_pack --ivsc fixtures/FX-diag-flicker-1/flicker-edge.listing.txt build/<preset>/images/flicker-edge.ivsc",
+    "sources": [
+      {
+        "path": "fixtures/FX-diag-flicker-1/flicker-vbl.asm",
+        "sha256": "90dbdd70eb4e3ba2e03a82629b0639cbc2762048d4f7ab4acb4ad9641ce06310"
+      },
+      {
+        "path": "fixtures/FX-diag-flicker-1/flicker-edge.asm",
+        "sha256": "9db68a05e2459e2d04d50080ba0d4e77df3fa60b037cdca3bdd4361b87ed2e0c"
+      },
+      {
+        "path": "tools/asm/asm.c",
+        "sha256": "0db882e42a44d43ca84e4cd65ebdc529da5eb5f0c1af67a76b17151f46bbe793"
+      },
+      {
+        "path": "tools/pack/pack.c",
+        "sha256": "f760d50eb6cb6f627bebc677ff08628b902253aa0712c9677576116885e56095"
+      }
+    ]
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "fixtures/FX-diag-flicker-1/flicker-vbl.asm",
+      "sha256": "90dbdd70eb4e3ba2e03a82629b0639cbc2762048d4f7ab4acb4ad9641ce06310",
+      "size_bytes": 4140
+    },
+    {
+      "path": "fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt",
+      "sha256": "461e6f5e94dbd6b76210d486f56317b5bd834581ae167bbaf654e79151b0934d",
+      "size_bytes": 2747
+    },
+    {
+      "path": "fixtures/FX-diag-flicker-1/flicker-edge.asm",
+      "sha256": "9db68a05e2459e2d04d50080ba0d4e77df3fa60b037cdca3bdd4361b87ed2e0c",
+      "size_bytes": 5391
+    },
+    {
+      "path": "fixtures/FX-diag-flicker-1/flicker-edge.listing.txt",
+      "sha256": "b936ed3441b780488d24121a789e3220156d677be002c658c76c22c5624b76db",
+      "size_bytes": 5426
+    }
+  ],
+  "licence": "MIT",
+  "licence_evidence": {
+    "url": "LICENSE",
+    "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
+    "accessed": "2026-12-10"
+  },
+  "copyright": [
+    "Copyright (c) 2026 iamverysmartvision contributors"
+  ],
+  "notices": [],
+  "redistributable": "yes",
+  "allowed_use": [
+    "local-test",
+    "ci",
+    "repo",
+    "release"
+  ],
+  "rights_review": {
+    "status": "author-attested",
+    "by": "project contributors",
+    "date": "2026-12-10"
+  },
+  "derived_from": [],
+  "note": "project-authored programs, the two selector guests of the register-window edges; built images live only in the build tree and are never committed. Both guests read the controller port $01FE once in the initialization and keep the low byte as a selector, so a scenario word chooses the limb: FF steady, 7E skip (flicker-vbl) and BE late, DE early with any other value steady (flicker-edge). The read is the only outside input and selects which authored edge to exercise; no controller content, glyph, font, tune, jingle or picture is used, there is no EXEC call and no graphics ROM read, and the only card data is the single row $0080 of graphics RAM card 0 (a geometric marker, not art), with the BACKTAB word $0802 a plain number. Order of the evidence (D60-04): the expected displayed vectors, probe pixels and the five register-window limbs were derived by hand in docs/video/diag-flicker-1-derivation.md and committed (eccafe12) before the first run, and the sources are written from that derivation only; the listings are generated from them by ivs_asm and committed unedited (a suite test regenerates each and requires byte equality). tools/pack builds the one-segment IVSC v1 images into build/<preset>/images/flicker-vbl.ivsc and flicker-edge.ivsc. Both run through the project boot stub (contract 2 for flicker-vbl, contract 1 for flicker-edge) with the zero graphics ROM; no measured-hardware claim, no owner EXEC, GROM or cartridge image, and no title behavior is claimed. recipe.sources and tool_sha256 are verified by the manifests step: any edit of a source, of tools/asm/asm.c or of tools/pack/pack.c refreshes the recipe digests, and any edit of a listing or a source refreshes the outputs entries (cmake -E sha256sum and size), in the same commit."
+}

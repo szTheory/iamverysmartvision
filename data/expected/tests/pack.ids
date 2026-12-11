@@ -73,3 +73,8 @@ pack.flatwrap.word-order
 pack.flatwrap.usage-word-order
 pack.words-ivs-mob-collision-objective-1
 pack.trailer-ivs-mob-collision-objective-1
+# Plan 63-01 (FLK-02, D-111): the two authored flicker selector listings.
+pack.words-flicker-vbl
+pack.trailer-flicker-vbl
+pack.words-flicker-edge
+pack.trailer-flicker-edge

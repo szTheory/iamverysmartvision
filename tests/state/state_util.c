@@ -143,6 +143,24 @@ void su_reseal(uint8_t *snap, size_t n)
   ivs_sha256_digest(snap, n - IVS_SNAP_TRAILER_BYTES, snap + n - IVS_SNAP_TRAILER_BYTES);
 }
 
+uint64_t sc_frame_ticks(void)
+{
+  const ivs_profile_desc *d = ivs_profile_get(st_profile_index());
+  uint64_t f;
+  /* This value is used as a divisor (state_cut.c, state_fuzz.c). The old SC_FRAME literal could not be zero; a missing or
+   * degenerate profile must fail loudly here rather than hand a zero to a division. */
+  if (d == NULL) {
+    ivs_test_diag("sc_frame_ticks: the profile is not registered; a nonzero frame length is required");
+    abort();
+  }
+  f = (uint64_t)d->ticks_per_cpu_cycle * (uint64_t)d->cpu_cycles_per_scanline * (uint64_t)d->scanlines_per_frame;
+  if (f == 0u) {
+    ivs_test_diag("sc_frame_ticks: the profile timebase product is zero; a nonzero frame length is required");
+    abort();
+  }
+  return f;
+}
+
 uint64_t su_get(const uint8_t *p, uint32_t width)
 {
   uint64_t v = 0u;

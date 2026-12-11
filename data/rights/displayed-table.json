@@ -1,0 +1,9 @@
+{
+  "id": "displayed-table",
+  "item": "a per-frame displayed table of an owner run",
+  "disposition": "owner-local-only",
+  "source": null,
+  "taken": "nothing",
+  "tokens": ["displayed-capture", "displayed-dump"],
+  "note": "Owner-local only: a per-frame displayed table is written by the owner-local probe of plan 63-05 (D-103, D-111) to a path the owner names under the ignored refs/ directory, and it is never committed - not as a golden, not as a fixture, not as a CI artifact and not as a claim artifact - whatever its content. It is counts and yes/no/dash flags only: it holds the frame index and the observed displayed word and nothing else, and the probe prints no byte, digest, capture or pixel. It is written only from the owner's own EXEC, GROM and optional cartridge images, so it is derived material of them and is covered by this one row. Nothing is taken by this phase: the probe reads only images the operator already holds, and the phase commits only the tool and its image-free synthetic-report tests."
+}

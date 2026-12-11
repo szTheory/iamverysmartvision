@@ -129,28 +129,29 @@ const sc_cut *sc_cut_find(const char *id)
 
 typedef struct sc_end {
   const char *cut;
-  uint64_t end;
+  uint32_t frames; /* whole frames of the profile, multiplied at run time by sc_frame_ticks() */
+  uint64_t tail;   /* the remainder in master ticks past those frames */
 } sc_end;
 
 static const sc_end sc_ends[] = {
-    {"HP-SDBD", 1000u},
-    {"HP-STEAL-A", 4u * SC_FRAME},
-    {"HP-STEAL-B", 4u * SC_FRAME},
-    {"HP-STEAL-C", 4u * SC_FRAME},
-    {"HP-OPEN", 4u * SC_FRAME},
-    {"HP-CLOSED", 4u * SC_FRAME},
-    {"HP-INT-ENTRY", 4u * SC_FRAME},
-    {"HP-HLT", 70000u},
-    {"HP-HALTED", 70000u},
-    {"HP-FAULTED", 1540u},
-    {"HP-RESETPEND", 2u * SC_FRAME},
-    {"HP-FRAME-MID", 4u * SC_FRAME},
-    {"HP-LATCH", 4u * SC_FRAME},
-    {"HP-MOB", 4u * SC_FRAME},
-    {"HP-PSG-MID", 4u * SC_FRAME},
-    {"HP-ENV-MID", 2u * SC_FRAME},
-    {"HP-INPUT", 4u * SC_FRAME},
-    {"HP-LOG", 2u * SC_FRAME},
+    {"HP-SDBD", 0u, 1000u},
+    {"HP-STEAL-A", 4u, 0u},
+    {"HP-STEAL-B", 4u, 0u},
+    {"HP-STEAL-C", 4u, 0u},
+    {"HP-OPEN", 4u, 0u},
+    {"HP-CLOSED", 4u, 0u},
+    {"HP-INT-ENTRY", 4u, 0u},
+    {"HP-HLT", 1u, 10264u},
+    {"HP-HALTED", 1u, 10264u},
+    {"HP-FAULTED", 0u, 1540u},
+    {"HP-RESETPEND", 2u, 0u},
+    {"HP-FRAME-MID", 4u, 0u},
+    {"HP-LATCH", 4u, 0u},
+    {"HP-MOB", 4u, 0u},
+    {"HP-PSG-MID", 4u, 0u},
+    {"HP-ENV-MID", 2u, 0u},
+    {"HP-INPUT", 4u, 0u},
+    {"HP-LOG", 2u, 0u},
 };
 
 uint64_t sc_cut_end(const sc_cut *c)
@@ -158,7 +159,7 @@ uint64_t sc_cut_end(const sc_cut *c)
   size_t i;
   for (i = 0u; i < SC_N(sc_ends); i++) {
     if (strcmp(sc_ends[i].cut, c->id) == 0) {
-      return sc_ends[i].end;
+      return (uint64_t)sc_ends[i].frames * sc_frame_ticks() + sc_ends[i].tail;
     }
   }
   return 0u;

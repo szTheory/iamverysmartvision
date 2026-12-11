@@ -1,0 +1,27 @@
+# Scenario diag-flicker-1-skip (plan 63-01, FLK-02, D-111): outcome pass, exit 0. The project-authored
+# interrupt-driven selector fixtures/FX-diag-flicker-1/flicker-vbl through boot stub contract 2 with the zero
+# graphics ROM and KEY_1 closed from tick 0: the first read of 01FE returns the low byte 7E, so the routine omits
+# the strobe on frame 2 only. Frame 0 is not displayed (the initialization arms after the frame-0 level); frame 1
+# is displayed; frame 2 is blank because it was not armed; frame 3 is displayed. The asserts are the frozen
+# expectations of docs/video/diag-flicker-1-derivation.md section (c), written before the first run: displayed
+# no,yes,no,yes and one content-versus-border pixel per frame (0,2,0,2). capture video holds frames in memory only;
+# no raw output is written and no frame hash is an expectation.
+ivss 1
+id diag-flicker-1-skip
+profile intv-2609-ntsc-family-p1
+content exec boot-stub-2
+content grom zero-grom
+content cart flicker-vbl.ivsc
+capture video 0 4
+input at_tick=0 c0=KEY_1 c1=0x0
+run-to 4 frames
+assert halted == no
+assert frame 0 displayed == no
+assert frame 1 displayed == yes
+assert frame 2 displayed == no
+assert frame 3 displayed == yes
+assert frame 0 pixel 0 0 == 0
+assert frame 1 pixel 0 0 == 2
+assert frame 2 pixel 0 0 == 0
+assert frame 3 pixel 0 0 == 2
+assert video count == 4

@@ -482,3 +482,4 @@ machine.stic.params.tiling-within-frame
 machine.stic.params.geometry-derived
 machine.stic.params.regmap-shape
 machine.stic.params.power-on
+machine.stic.params.shared-constants

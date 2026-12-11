@@ -1291,8 +1291,56 @@ static int rs_roundtrip_fixed_point(void)
       return IVS_TEST_FAIL;
     }
     if (cuts[c] == SU_BOOT_UNITS) {
+      const struct ivs_machine *im = (const struct ivs_machine *)src.m;
+      const ivs_stic_params *sp = ivs_stic_params_get(st_profile_index());
+      uint64_t rem;
+      uint32_t gmem_idx = 0u;
+      uint32_t ei;
+      /* The fix's added state at the blank cut (Phase 61 open-while-blank): the shipped policy, the display latch clear, the
+       * graphics gate open, and the event cursor past this frame's graphics-memory close. Each is a relation to the profile's
+       * own tables, never a copied tick or event index. */
+      ST_REQ(ok, sp != NULL && sp->access_gating_when_off == IVS_STIC_OPEN_WHILE_BLANK);
+      ST_REQ(ok, im->stic.display_latch == 0u);
+      ST_REQ(ok, im->mem.gate_open[IVS_MEMSYS_GATE_GMEM] == 1u);
+      if (sp != NULL) {
+        gmem_idx = sp->event_count;
+        for (ei = 0u; ei < sp->event_count; ei++) {
+          if (sp->event_kind[ei] == IVS_STIC_EV_GMEM_CLOSE) {
+            gmem_idx = ei;
+            break;
+          }
+        }
+        ST_REQ(ok, gmem_idx < sp->event_count);
+        if (gmem_idx < sp->event_count) {
+          /* event ticks count from S_k = frame_phase_ticks + k x frame_ticks; the phase is subtracted before the modulo exactly
+           * as rs_roundtrip_top_of_clock composes it. */
+          rem = (im->time_ticks - (uint64_t)sp->frame_phase_ticks) % (uint64_t)sp->frame_ticks;
+          ST_REQ(ok, rem > (uint64_t)sp->event_tick[gmem_idx]);
+          ST_REQ(ok, im->stic.event_index > gmem_idx);
+        }
+      }
       ivs_sha256_digest(s1, n1, got);
       ST_REQ(ok, memcmp(got, want, 32u) == 0);
+      /* The inline same-judge must-fail: the old unconditional-close state (graphics gate closed at the blank cut) is refused
+       * by the corrected INV-2 through the public restore, with IVS_E_MALFORMED and reason IVS_REASON_SNAP_INVARIANT (79). */
+      {
+        uint8_t bad[IVS_SNAPSHOT_MAX_BYTES];
+        ivs_ms_inst tgt;
+        su_rep bad_rep;
+        int built;
+        memcpy(bad, s1, n1);
+        ST_REQ(ok, rs_snap_put(bad, "mem.gate_open", IVS_MEMSYS_GATE_GMEM, 1u, 0u));
+        su_reseal(bad, n1);
+        built = su_boot_new(&tgt, SU_IMG_ALL, 1, 0x33u);
+        ST_REQ(ok, built);
+        if (built) {
+          memset(bad_rep.b, 0xA5, sizeof bad_rep.b);
+          bad_rep.r.struct_size = SU_CALLER;
+          ST_REQ(ok, ivs_machine_snapshot_restore(tgt.m, bad, n1, &bad_rep.r) == IVS_E_MALFORMED);
+          ST_REQ(ok, bad_rep.r.reason == IVS_REASON_SNAP_INVARIANT);
+          ivs_ms_free(&tgt);
+        }
+      }
     }
     memset(rep.b, 0xA5, sizeof rep.b);
     rep.r.struct_size = SU_CALLER;
@@ -1300,6 +1348,13 @@ static int rs_roundtrip_fixed_point(void)
     want_rep.r.struct_size = SU_CALLER;
     ST_REQ(ok, ivs_snapshot_describe(s1, n1, &want_rep.r) == IVS_OK);
     ST_REQ(ok, ivs_machine_snapshot_restore(dst.m, s1, n1, &rep.r) == IVS_OK);
+    if (cuts[c] == SU_BOOT_UNITS) {
+      const struct ivs_machine *imd = (const struct ivs_machine *)dst.m;
+      /* After the restore the fix's added state survives into the target: the graphics gate stays open and the display latch
+       * stays clear. The whole-instance comparison and the 400-unit continuation below prove equality with the source. */
+      ST_REQ(ok, imd->mem.gate_open[IVS_MEMSYS_GATE_GMEM] == 1u);
+      ST_REQ(ok, imd->stic.display_latch == 0u);
+    }
     ST_REQ(ok, memcmp(rep.b, want_rep.b, sizeof rep.b) == 0 && rep.r.struct_size == IVS_SNAPSHOT_REPORT_V1_SIZE);
     ST_REQ(ok, su_snapshot(dst.m, s2, sizeof s2, &n2) && n2 == n1 && memcmp(s1, s2, n1) == 0);
     ST_REQ(ok, rs_same_instance("after the restore", &src, &dst));
