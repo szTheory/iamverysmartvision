@@ -217,49 +217,17 @@ mkdir -p "$lrstage/$lr_dir" || exit 2
 cp "$lr_mod" "$lrstage/$lr_dir/ivs_retro_libretro.$soext" || fail "copy the libretro module"
 cp "$lr_info" "$lrstage/$lr_dir/ivs_retro_libretro.info" || fail "copy the libretro info"
 cp "$lr_wrap" "$lrstage/$lr_dir/ivs_flatwrap" || fail "copy flatwrap"
+git show "HEAD:host/libretro/es_systems.xml" > "$lrstage/$lr_dir/es_systems.xml" || fail "stage es_systems.xml"
+git show "HEAD:host/libretro/install.sh"     > "$lrstage/$lr_dir/install.sh"     || fail "stage install.sh"
+chmod 755 "$lrstage/$lr_dir/install.sh"
 printf 'tag=%s\ncommit=%s\n' "$tag" "$rev" > "$lrstage/$lr_dir/SOURCE-REVISION.txt" || fail "write SOURCE-REVISION.txt"
-cat > "$lrstage/$lr_dir/README.txt" <<EOF
-ivs libretro core preview ($tag, $os-$arch)
-Source revision: $rev
-
-Files
-  ivs_retro_libretro.$soext   the libretro core
-  ivs_retro_libretro.info     the core metadata (same stem)
-  ivs_flatwrap                the cartridge wrapper
-  SOURCE-REVISION.txt         the tag and commit this build came from
-
-Install (Steam Deck, RetroArch Flatpak)
-  Cores:  \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
-  Info:   \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
-  System: \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/
-  mkdir -p \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/{cores,info,system}
-  cp ivs_retro_libretro.$soext \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
-  cp ivs_retro_libretro.info \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
-
-Firmware (owner-supplied; none is included)
-  exec.bin  required, exactly 8192 bytes, in the system directory above
-  grom.bin  optional in the loader (an absent one is a zero GROM), but games need the real 2048-byte GROM
-  The module reads exec.bin and grom.bin from the frontend's system directory; it opens no other
-  firmware path.
-
-Cartridge format
-  The core reads IVSC v1 containers only (extension .ivsc), never a raw .int/.bin dump. Wrap each
-  owner cartridge with the included tool, stating the base address and the dump's word order:
-    ./ivs_flatwrap <flat-cartridge> 5000 <name>.ivsc --word-order hi-first
-  5000 is the usual Mattel cartridge base; use the base your cartridge uses. Use lo-first when each
-  pair starts with the low byte. The tool prints the container digest.
-
-ES-DE
-  ES-DE launches RetroArch with this core. Point the Intellivision system at RetroArch, or launch
-  RetroArch directly and choose the ivs core. The core advertises the .ivsc extension, so ES-DE lists
-  only wrapped cartridges. Controller mapping is RetroArch's remapping screen; the core maps the first
-  joypad port and reads the disc from the left analog axis pair.
-
-Checksum
-  sha256sum -c SHA256SUMS
-
-No EXEC, GROM, cartridge, manual, overlay or third-party emulator binary is included. Supply your own.
-EOF
+git show "HEAD:host/libretro/README.txt.in" > "$work/README.txt.in" || fail "read README template"
+sed -e "s|@TAG@|$tag|g" -e "s|@COMMIT@|$rev|g" -e "s|@OS@|$os|g" \
+    -e "s|@ARCH@|$arch|g" -e "s|@SOEXT@|$soext|g" \
+    "$work/README.txt.in" > "$lrstage/$lr_dir/README.txt" || fail "render README.txt"
+if grep -q '@[A-Z][A-Z_]*@' "$lrstage/$lr_dir/README.txt"; then
+  fail "README.txt has an unsubstituted @TOKEN@"
+fi
 if tar --version 2> /dev/null | head -n 1 | grep -q 'GNU tar'; then
   (cd "$lrstage" && tar --sort=name --mtime="@$ct" --owner=0 --group=0 --numeric-owner -cf "$work/lr.tar" "$lr_dir") \
     || fail "tar of the libretro asset"
@@ -271,7 +239,8 @@ else
     || fail "cmake -E tar of the libretro asset"
 fi
 gzip -n -c "$work/lr.tar" > "$out/$lr_name" || fail "gzip of the libretro asset"
-printf '%s\n' README.txt SOURCE-REVISION.txt ivs_flatwrap "ivs_retro_libretro.$soext" ivs_retro_libretro.info | sort > "$work/lr.expected"
+printf '%s\n' README.txt SOURCE-REVISION.txt es_systems.xml install.sh ivs_flatwrap \
+  "ivs_retro_libretro.$soext" ivs_retro_libretro.info | sort > "$work/lr.expected"
 tar -tzf "$out/$lr_name" | sed 's|^[^/]*/||' | grep -v '/$' | grep -v '^$' | sort > "$work/lr.actual"
 cmp -s "$work/lr.expected" "$work/lr.actual" || fail "the libretro archive members differ from the expected list"
 
