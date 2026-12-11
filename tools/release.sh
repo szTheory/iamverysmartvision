@@ -17,9 +17,12 @@
 #              every check, creates the release as a draft pre-release with the gh CLI
 #              (--draft --prerelease --verify-tag --latest=false). It is the only path that calls gh.
 #   --release  a dry run that also applies the release-only checks: first of all, before the gate or any
-#              asset, CHANGELOG.md must hold a section for the version of the header macros
-#              (tools/check/release-assets.sh changelog; the run halts with exit 1 when it does not).
-#              --publish implies --release. A plain dry run does not need the section.
+#              asset, tools/release-provenance.sh refuses a candidate commit that is not an ancestor of
+#              origin/main (release-provenance-off-main, exit 2; a failed fetch is
+#              release-provenance-main-unreadable). Then CHANGELOG.md must hold a section for the version
+#              of the header macros (tools/check/release-assets.sh changelog; the run halts with exit 1
+#              when it does not). --publish implies --release. A plain dry run writes
+#              provenance=not-checked and does not need the section.
 #   --no-gate  skip tools/gate.sh; needs build/release and its images (local rehearsal only).
 #   --tag T    the tag, strictly v<digits>.<digits>.<digits>; default GITHUB_REF_NAME, else v plus the
 #              three IVS_API_VERSION macros of core/include/ivs/ivs.h.
@@ -33,7 +36,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,32p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release: refused: %s\n' "$1" >&2; exit 2; }
 fail() { printf 'release: FAIL: %s\n' "$1" >&2; exit 1; }
@@ -88,10 +91,18 @@ vpat=$(sed -n 's/^#define IVS_API_VERSION_PATCH \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p
 hdrver=
 if [ -n "$vmaj" ] && [ -n "$vmin" ] && [ -n "$vpat" ]; then hdrver=$vmaj.$vmin.$vpat; fi
 
-# (0) The release-only check comes first, before the gate or any asset (--release, and --publish which
-# implies it): CHANGELOG.md must hold a section for the version of the header macros. A plain dry run
-# does not need it and stays green without it.
+# (0) The release-only checks come first, before the gate or any asset (--release, and --publish which
+# implies it). The provenance check is first: the candidate commit must be an ancestor of a freshly
+# fetched origin/main (tools/release-provenance.sh; a non-ancestor or a failed fetch refuses with exit 2).
+# Then CHANGELOG.md must hold a section for the version of the header macros. A plain dry run runs
+# neither: it writes provenance=not-checked and needs no section.
+prov_line=not-checked
+prov_main=
 if [ "$release" -eq 1 ]; then
+  . "$here/release-provenance.sh"
+  provenance_check "$(git rev-parse HEAD)"
+  prov_line=ancestor-of-main
+  prov_main=$PROVENANCE_MAIN_TIP
   [ -n "$hdrver" ] || refuse "cannot read the IVS_API_VERSION macros of $hdr"
   if ! sh tools/check/release-assets.sh changelog "$hdrver" CHANGELOG.md; then
     printf 'release halted: CHANGELOG.md has no section for %s\n' "$hdrver" >&2
@@ -220,7 +231,11 @@ cp "$lr_wrap" "$lrstage/$lr_dir/ivs_flatwrap" || fail "copy flatwrap"
 git show "HEAD:host/libretro/es_systems.xml" > "$lrstage/$lr_dir/es_systems.xml" || fail "stage es_systems.xml"
 git show "HEAD:host/libretro/install.sh"     > "$lrstage/$lr_dir/install.sh"     || fail "stage install.sh"
 chmod 755 "$lrstage/$lr_dir/install.sh"
-printf 'tag=%s\ncommit=%s\n' "$tag" "$rev" > "$lrstage/$lr_dir/SOURCE-REVISION.txt" || fail "write SOURCE-REVISION.txt"
+{
+  printf 'tag=%s\ncommit=%s\n' "$tag" "$rev"
+  if [ -n "$prov_main" ]; then printf 'main_tip=%s\n' "$prov_main"; fi
+  printf 'provenance=%s\n' "$prov_line"
+} > "$lrstage/$lr_dir/SOURCE-REVISION.txt" || fail "write SOURCE-REVISION.txt"
 git show "HEAD:host/libretro/README.txt.in" > "$work/README.txt.in" || fail "read README template"
 sed -e "s|@TAG@|$tag|g" -e "s|@COMMIT@|$rev|g" -e "s|@OS@|$os|g" \
     -e "s|@ARCH@|$arch|g" -e "s|@SOEXT@|$soext|g" \
