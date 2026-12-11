@@ -1,0 +1,10 @@
+{
+  "id": "es-de-launch-fragment",
+  "item": "the project-authored ES-DE launch fragment",
+  "disposition": "cleared",
+  "basis": "D-113",
+  "source": "SRC-es-de-system-definitions",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "The fragment this row governs is authored by this project from element names learned in the bounded ES-DE read; nothing third-party is copied into it. The source is the same reading the es-de-system-definitions row cites, because a cleared row must name a source that resolves in data/sources.json (rights-source-missing), so null here would be a refused row rather than a row that grants nothing. The row lands BEFORE the fragment it governs (GUARDRAILS W12.1). The empty token list is a RECORDED answer and not a missing one. A cleared disposition is a decision about naming and shipping, not a finding about behaviour."
+}

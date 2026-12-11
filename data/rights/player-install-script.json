@@ -1,0 +1,10 @@
+{
+  "id": "player-install-script",
+  "item": "the project-authored player install script",
+  "disposition": "cleared",
+  "basis": "D-113",
+  "source": "SRC-retroarch-docs",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "The install script this row governs is authored by this project as POSIX sh; nothing third-party is copied into it. The source is the same RetroArch documentation the retroarch-interface row cites, because the script's flags and target layout are authored against that documentation and a cleared row must name a resolving source (rights-source-missing). The row lands BEFORE the script it governs (GUARDRAILS W12.1). The empty token list is a RECORDED answer and not a missing one. A cleared disposition is a decision about naming and shipping, not a finding about behaviour."
+}

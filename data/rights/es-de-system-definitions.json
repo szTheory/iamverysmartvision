@@ -1,0 +1,10 @@
+{
+  "id": "es-de-system-definitions",
+  "item": "the ES-DE system-definition schema",
+  "disposition": "cleared",
+  "basis": "D-113",
+  "source": "SRC-es-de-system-definitions",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "The bounded read D-113 buys reads the ES-DE system-definition schema ONCE to learn element names and the <name> override key, and copies, vendors and commits nothing: no XML block, no comment, no header, no digest. This row lands BEFORE the read and before the fragment it governs (GUARDRAILS W12.1), so a read that happened before its rights row cannot be the shape of this phase. The empty token list is a RECORDED answer and not a missing one: a cleared row refuses no spelling, so it adds nothing to data/expected/rights-pinned.ids. A cleared disposition is a decision about naming and shipping, never a finding about behaviour: it says the schema may be named, not that anything in it is true."
+}

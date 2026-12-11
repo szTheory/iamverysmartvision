@@ -271,6 +271,36 @@
       "authority_tier": "tier5-emulator-hint",
       "local_path": null,
       "note": "Named by the plan 33-01 authorisation commit on 2026-12-01, BEFORE the first page of the source was opened (GUARDRAILS W12.1): the row authorises the bounded read D-77 buys, and it asserts nothing about what the read will find. Not hashed because nothing is taken: the read is bounded to the interface description and the licence, no build was run, no file was copied, vendored, digested or committed, and the material is a moving directory tree rather than a single document. The registry's `rights` cell is pinned to unknown on purpose - a hash would identify a copy, it would not grant rights, and the rights question is answered by the ledger row libfuturo-interface in data/rights/ and not here. This entry is reference-only by construction, so it carries no local_path, no sha256 and no size_bytes, and it is deliberately on no candidate line: a reference-only registry entry and an admissible candidate are mutually exclusive, so no candidate row and no verdict row accompanies it."
+    },
+    {
+      "id": "SRC-es-de-system-definitions",
+      "title": "ES-DE system-definition schema and custom_systems documentation",
+      "url": "the ES-DE resources/systems/linux/es_systems.xml and custom_systems documentation; not fetched, no URL checked in this commit",
+      "wayback": null,
+      "accessed": "2026-12-10",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier5-emulator-hint",
+      "local_path": null,
+      "note": "Named by the Phase 64 authorisation commit on 2026-12-10, BEFORE any page was opened (GUARDRAILS W12.1): the 2026-12-10 date is the authorisation date, not a fetch date. Not hashed because the read is bounded and nothing is taken: no copy, no vendor, no digest. The read learns element names and the <name> override key only. The registry rights cell stays unknown; the ledger row es-de-system-definitions records the disposition."
+    },
+    {
+      "id": "SRC-retroarch-docs",
+      "title": "RetroArch command-line, remap and core-info documentation",
+      "url": "the RetroArch -L command-line, .rmp remap and core-info documentation; not fetched, no URL checked in this commit",
+      "wayback": null,
+      "accessed": "2026-12-10",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier5-emulator-hint",
+      "local_path": null,
+      "note": "Named by the Phase 64 authorisation commit on 2026-12-10, BEFORE any page was opened (GUARDRAILS W12.1): the 2026-12-10 date is the authorisation date, not a fetch date. Not hashed because the read is bounded and nothing is taken: no copy, no vendor, no digest. The read learns flag, remap and core-info field names only. The registry rights cell stays unknown; the ledger row retroarch-interface records the disposition."
     }
   ]
 }
