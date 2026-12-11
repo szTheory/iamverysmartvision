@@ -242,6 +242,14 @@ cp "$lr_wrap" "$lrstage/$lr_dir/ivs_flatwrap" || fail "copy flatwrap"
 git show "HEAD:host/libretro/es_systems.xml" > "$lrstage/$lr_dir/es_systems.xml" || fail "stage es_systems.xml"
 git show "HEAD:host/libretro/install.sh"     > "$lrstage/$lr_dir/install.sh"     || fail "stage install.sh"
 chmod 755 "$lrstage/$lr_dir/install.sh"
+# The two remap members (plan 67-02, DECK-02): staged from HEAD beside the installer, the generator
+# executable so the owner can run it from the unpacked asset.
+mkdir -p "$lrstage/$lr_dir/remap" || fail "create the remap directory"
+git show "HEAD:host/libretro/remap/intellivision-core.rmp" > "$lrstage/$lr_dir/remap/intellivision-core.rmp" \
+  || fail "stage intellivision-core.rmp"
+git show "HEAD:host/libretro/remap/make-content-remap.sh" > "$lrstage/$lr_dir/remap/make-content-remap.sh" \
+  || fail "stage make-content-remap.sh"
+chmod 755 "$lrstage/$lr_dir/remap/make-content-remap.sh"
 {
   printf 'tag=%s\ncommit=%s\n' "$tag" "$rev"
   if [ -n "$prov_main" ]; then printf 'main_tip=%s\n' "$prov_main"; fi
@@ -288,6 +296,7 @@ sh tools/check/release-assets.sh inner "$out/$lr_name" "$lr_dir" "$work/lr.expec
   || fail "the libretro asset inner checksum"
 sh tools/check/release-assets.sh claims \
   "$lrstage/$lr_dir/README.txt" "$lrstage/$lr_dir/es_systems.xml" "$lrstage/$lr_dir/install.sh" \
+  "$lrstage/$lr_dir/remap/intellivision-core.rmp" "$lrstage/$lr_dir/remap/make-content-remap.sh" \
   || fail "a claim word in the generated libretro asset prose"
 unset CHECK_DIR
 

@@ -254,3 +254,20 @@ staged `install.sh` are the whole generated-prose surface. `tools/release.sh` ca
 `[nc]` is refused by file and line, so the rendered bytes are scanned where the tracked template
 alone cannot see them.
 
+## Appended amendment A-67-01 (Phase 67, 2026-12-11): the two remap members and the ten-member count
+
+**The member contract is now ten.** The player archive carries ten members. The two new members are
+`remap/intellivision-core.rmp` and `remap/make-content-remap.sh`, both project-authored and optional.
+`data/expected/libretro-asset-members.ids` carries ten data rows, and the printed `members=<n>` remains
+the non-comment, non-blank row count of that file, never a typed literal; no check encodes ten.
+
+**The inner checksum.** The inner `SHA256SUMS` covers the other members, so it holds nine lines.
+
+**The claim scan widens.** The release-time `claims` scan now covers the staged
+`remap/make-content-remap.sh` and `remap/intellivision-core.rmp`, beside the rendered README and the
+staged fragment and installer.
+
+**The target set.** Every assignment in the generic `.rmp` names a `mapped` joypad row of
+`data/expected/libretro-input.ids`; DOWN is absent because no control uses it. The per-title profiles
+live in the generator as neutral selectors and are `declared-not-run` with reason `action-set-pending`
+until an owner-confirmed pass. The analog disc is not expressible in a `.rmp`.
