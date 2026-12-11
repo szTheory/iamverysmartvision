@@ -378,7 +378,7 @@ It names the check the owner performs. It carries no digest, size or path of any
 
 A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
 
-**Amended 2026-12-11 (Phase 67, plan 03).** Per-title playability is now the Phase 67 remap surface: the generic `remap/intellivision-core.rmp` plus the content-stem generator `remap/make-content-remap.sh`. Both title profiles (`profile-a` and `profile-b`) are `declared-not-run` until the owner confirms an action set, so the generic fallback is what the owner tests. This row stays `not-performed evidence: none`: it is never a pass, never evidence, never a criterion and never a claim citation. [nc]
+**Amended 2026-12-11 (Phase 67, plan 03).** Per-title playability is now the Phase 67 remap surface: the generic `remap/ivs-core.rmp` plus the content-stem generator `remap/make-content-remap.sh`. Both title profiles (`profile-a` and `profile-b`) are `declared-not-run` until the owner confirms an action set, so the generic fallback is what the owner tests. This row stays `not-performed evidence: none`: it is never a pass, never evidence, never a criterion and never a claim citation. [nc]
 
 ## H64-3: the firmware-missing UX check in a real frontend
 

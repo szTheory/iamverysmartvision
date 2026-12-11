@@ -4,7 +4,7 @@
 # Project-authored. It writes a frontend remap named after the BASENAME of an owner content file into
 # the frontend's remaps directory. It never opens, stats or reads the content path: only `basename`
 # sees it, so a missing path, a FIFO or an owner image behave the same. The generic table is the
-# byte-identical content of intellivision-core.rmp. The per-title profiles are neutral selectors and
+# byte-identical content of ivs-core.rmp. The per-title profiles are neutral selectors and
 # are `declared-not-run` until an owner-confirmed pass, so asking for one refuses and writes nothing.
 # Usage: sh make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>]
 #                                 [--retroarch-dir <dir>] [--dry-run] [--help]

@@ -8,7 +8,7 @@
 #   <input-pin> data/expected/libretro-input.ids (the mapped joypad rows every target must name)
 #   Any other argument count is a usage error (exit 2).
 #
-# THE SURFACE IS EXACTLY TWO FILES: intellivision-core.rmp and make-content-remap.sh. Any other entry,
+# THE SURFACE IS EXACTLY TWO FILES: ivs-core.rmp and make-content-remap.sh. Any other entry,
 # or a `.rmp` under another name, is a surface finding. The directory is iterated, never assumed.
 #
 # THE ASSIGNMENT GRAMMAR is pinned from the one bounded read under the committed retroarch-interface
@@ -19,7 +19,7 @@
 # WHAT IT CHECKS:
 #   a missing <remap-dir>, the `.rmp`, the generator or <input-pin>,
 #     or a pin with no mapped joypad row                  -> libretro-remaps-inventory-missing
-#   a `.rmp` not named intellivision-core.rmp,
+#   a `.rmp` not named ivs-core.rmp,
 #     or any other entry in the directory                 -> libretro-remaps-surface
 #   a data line outside the assignment grammar, or a physical-button
 #     value outside the pinned 0..15 range                    -> libretro-remaps-key
@@ -70,7 +70,7 @@ have_gen=0
 while IFS= read -r _e; do
   _b=$(basename -- "$_e")
   case $_b in
-    intellivision-core.rmp)
+    ivs-core.rmp)
       if [ -f "$_e" ]; then have_rmp=1; else bad libretro-remaps-surface "$_b is not a regular file"; fi
       ;;
     make-content-remap.sh)
@@ -79,7 +79,7 @@ while IFS= read -r _e; do
     *) bad libretro-remaps-surface "unexpected entry $_b" ;;
   esac
 done < "$tmp/entries"
-[ "$have_rmp" -eq 1 ] || bad libretro-remaps-inventory-missing "$dir/intellivision-core.rmp"
+[ "$have_rmp" -eq 1 ] || bad libretro-remaps-inventory-missing "$dir/ivs-core.rmp"
 [ "$have_gen" -eq 1 ] || bad libretro-remaps-inventory-missing "$dir/make-content-remap.sh"
 
 remaps=0
@@ -89,7 +89,7 @@ if [ "$have_rmp" -eq 1 ]; then
   for _f in "$dir"/*.rmp; do
     [ -f "$_f" ] || continue
     _fb=$(basename -- "$_f")
-    [ "$_fb" = "intellivision-core.rmp" ] || continue
+    [ "$_fb" = "ivs-core.rmp" ] || continue
     remaps=$((remaps + 1))
     _file_targets=0
     while IFS= read -r _l || [ -n "$_l" ]; do

@@ -9,7 +9,7 @@ Nothing is unreleased yet.
 
 ## [0.7.4]
 
-Prerelease player preview for Linux x86_64. A separate `ivs-<tag>-linux-x86_64-libretro.tar.gz` asset carries the ten-member player package: the build-only libretro module (`ivs_retro_libretro.so`), its matching `.info`, the `ivs_flatwrap` cartridge wrapper, the two remap members (`remap/intellivision-core.rmp` and `remap/make-content-remap.sh`), a README with Steam Deck / ES-DE install and launch instructions, `es_systems.xml`, `install.sh`, `SOURCE-REVISION.txt` and the inner `SHA256SUMS`. The library install archive and the installed API are unchanged (eleven paths, no shared object); no compatibility claim or evidence tier is added.
+Prerelease player preview for Linux x86_64. A separate `ivs-<tag>-linux-x86_64-libretro.tar.gz` asset carries the ten-member player package: the build-only libretro module (`ivs_retro_libretro.so`), its matching `.info`, the `ivs_flatwrap` cartridge wrapper, the two remap members (`remap/ivs-core.rmp` and `remap/make-content-remap.sh`), a README with Steam Deck / ES-DE install and launch instructions, `es_systems.xml`, `install.sh`, `SOURCE-REVISION.txt` and the inner `SHA256SUMS`. The library install archive and the installed API are unchanged (eleven paths, no shared object); no compatibility claim or evidence tier is added.
 
 ### Rights
 
