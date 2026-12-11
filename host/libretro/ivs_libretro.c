@@ -360,6 +360,9 @@ static uint32_t lr_disc_word(int x, int y)
   int ax = x < 0 ? -x : x;
   int ay = y < 0 ? -y : y;
   int sx = (x > 0) - (x < 0);
+  /* libretro's RETRO_DEVICE_ID_ANALOG_Y is positive DOWNWARD (south), so a south push (y > 0) is sy = +1
+   * and a north push (y < 0) is sy = -1. The pin's sy column carries this same frontend sign, and the
+   * physical inversion between a real stick and this convention is handoff H64-2, never a gate assertion. */
   int sy = (y > 0) - (y < 0);
   int cls;
   uint32_t bit = 0u;
