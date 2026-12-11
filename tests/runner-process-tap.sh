@@ -6159,6 +6159,98 @@ fi
 result runner-process.judge.libretro-info
 [ -z "$info_judge_token" ] || printf '%s\n' "$info_judge_token" >> "$tmp/results"
 
+# ---- The input descriptors (plan 65-03, DESC-03) --------------------------------------------
+# runner-process.libretro.descriptors: the module answers SET_INPUT_DESCRIPTORS from a STATIC array generated
+# from the pin, BEFORE init (the probe prints it before api.init()). The shared checker derives every label from
+# the same `mapped` rows and reads every numeric id from the header, so no button number is typed; `<n>` is the
+# probe's own count and `<m>` the pin's mapped-row count, both read here and required equal. The token is printed
+# only after the checker accepts, so a failing case cannot also print a passing line (the libretro-cases view
+# requires an `ok` result followed by a `# -- libretro` line for every counted id).
+check_descriptors() {
+  _cd_out="$tmp/runs/libretro-descriptors-judge.out"
+  if ROOT="$root" sh "$root/tools/check/libretro-descriptors.sh" "$1" "$2" "$3" > "$_cd_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-descriptors-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why libretro-descriptors "${_l#-- FAIL }"
+  done < "$_cd_out"
+  return 1
+}
+: > "$tmp/why"
+ok=1
+descriptors_token=
+desc_header="$root/host/libretro/ivs_libretro.h"
+desc_check="$root/tools/check/libretro-descriptors.sh"
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-descriptors 'the thirteenth argument (ivs_libretro_probe) is missing: the descriptor case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-descriptors 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$input_table" ]; then
+  ok=0; why libretro-descriptors 'data/expected/libretro-input.ids is missing'
+elif [ ! -f "$desc_check" ]; then
+  ok=0; why libretro-descriptors "no $desc_check"
+elif [ ! -f "$desc_header" ]; then
+  ok=0; why libretro-descriptors "no $desc_header"
+else
+  _desc_m=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
+  if [ "$_desc_m" -eq 0 ]; then
+    ok=0; why libretro-descriptors 'the input pin names no mapped row, so the count would compare nothing'
+  else
+    run_one "$tmp" libretro-descriptors "$frame_probe" "$module" --mode descriptors
+    _df="$tmp/runs/libretro-descriptors.out"
+    _desc_n=$(sed -n 's/^-- libretro-descriptors n=\([0-9][0-9]*\)$/\1/p' "$_df" | head -n 1)
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-descriptors 'the descriptor case did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-descriptors "exit $rc: $(sed -n 's/^-- FAIL //p' "$_df" | head -n 1)"
+    elif [ -z "$_desc_n" ]; then
+      ok=0; why libretro-descriptors 'the probe printed no -- libretro-descriptors n= line'
+    elif [ "$_desc_n" -ne "$_desc_m" ]; then
+      ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s)"
+    elif check_descriptors "$_df" "$input_table" "$desc_header"; then
+      descriptors_token="# -- libretro-descriptors descriptors=$_desc_n/$_desc_m"
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.libretro.descriptors
+[ -z "$descriptors_token" ] || printf '%s\n' "$descriptors_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03): the descriptor checker's must-fail control.
+# One limb: a scratch copy of the committed probe output with ONE `id=` moved to a value the pin does not carry
+# (999). The copy is `cmp -s`-refused if the mutation changed nothing, then driven through the SAME
+# check_descriptors the accept case ran. check_descriptors turns every checker finding into one
+# `why libretro-descriptors <text>` line, so the judge's declared token is exactly `libretro-descriptors`; a limb
+# that passed (self_control_run reports judge-vacuous) or failed for a second reason (judge-wrong-reason) is a
+# finding, not a pass.
+: > "$tmp/why"
+ok=1
+descriptors_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ]; then
+  ok=0; why libretro-descriptors 'the probe, module, pin, checker or header is missing, so the limb cannot run'
+elif [ ! -f "$tmp/runs/libretro-descriptors.out" ]; then
+  ok=0; why libretro-descriptors 'the accept case left no probe output, so no id could be changed'
+else
+  awk '/^-- libretro-descriptor port=/ { n++; if (n == 1) sub(/ id=[0-9]+/, " id=999") } { print }' \
+    "$tmp/runs/libretro-descriptors.out" > "$tmp/descriptors-bad.out"
+  if cmp -s "$tmp/runs/libretro-descriptors.out" "$tmp/descriptors-bad.out"; then
+    ok=0; why libretro-descriptors 'changing one id to 999 changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$tmp/descriptors-bad.out" "$input_table" "$desc_header"
+    if [ "$_sc" = ok ]; then
+      descriptors_judge_token="# -- libretro-descriptors-judge limbs=1 bad-id=1"
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.judge.libretro-descriptors
+[ -z "$descriptors_judge_token" ] || printf '%s\n' "$descriptors_judge_token" >> "$tmp/results"
+
 # ---- The ES-DE fragment's judge (plan 64-02, ESDE-01, T-64-06) --------------------------------
 # runner-process.judge.esde-install: the fragment checker's stand-in, with FOUR limbs, each driven
 # through the SAME tools/check/esde-fragment.sh the accept case runs and each declaring its COMPLETE

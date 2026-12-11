@@ -33,6 +33,12 @@
 # twelve joypad buttons that are not the d-pad, the three side buttons take UP, LEFT and RIGHT, and the
 # sixteenth joypad id (DOWN) is used by no control. A frontend's own remapping decides which physical
 # control reaches each id; that is a handoff procedure (H30-1, Phase 33) and not a claim of this file.
+#
+# APPENDED 2026-12-11 (plan 65-03, DESC-03): a descriptor label is the row's control name with `IVS_CTRL_`
+# stripped and every `_` replaced by a space (`IVS_CTRL_KEY_1` -> `KEY 1`, `IVS_CTRL_DISC_N` -> `DISC N`,
+# `IVS_CTRL_SIDE_TOP` -> `SIDE TOP`). The rule is stated here, implemented once in host/CMakeLists.txt's
+# generator and once in tools/check/libretro-descriptors.sh, so the artifact and the checker derive the same
+# label. The three-column grammar and every data row are unchanged: this is a comment, not a fourth column.
 IVS_CTRL_KEY_1 joypad:0:B mapped
 IVS_CTRL_KEY_2 joypad:0:Y mapped
 IVS_CTRL_KEY_3 joypad:0:A mapped

@@ -63,6 +63,10 @@ library and computes no angle — and the thresholds are the tangents of the sec
 the angles themselves. The threshold-and-class table lives in `data/expected/libretro-input.ids`'s own
 header, which is where a reader should read it.
 
+The input descriptors the module answers `SET_INPUT_DESCRIPTORS` with are generated from the `mapped`
+rows of `data/expected/libretro-input.ids` — one descriptor per mapped row, at build time — and each
+label is its control name with `IVS_CTRL_` stripped and `_` replaced by a space. [nc]
+
 ## The device mapping
 
 One joypad port carries the machine's controller word. The module maps the frontend's first controller

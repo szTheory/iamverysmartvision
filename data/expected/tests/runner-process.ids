@@ -545,6 +545,20 @@ runner-process.libretro.state
 runner-process.libretro.info
 runner-process.judge.libretro-info
 runner-process.libretro.cases
+# Plan 65-03 (DESC-03): the input descriptors the module answers SET_INPUT_DESCRIPTORS with, from a STATIC
+#   array generated from the `mapped` rows of data/expected/libretro-input.ids and answered from
+#   retro_set_environment BEFORE init (the probe prints it before api.init()). The shared checker
+#   tools/check/libretro-descriptors.sh derives every label by stripping `IVS_CTRL_` and replacing `_` with a
+#   space (the same rule the generator implements), reads every numeric device/index/id from the header, and
+#   requires the probe's own `n=` to equal the pin's mapped-row count. `<m>` is the pin's mapped-row count,
+#   never typed. Prints `# -- libretro-descriptors descriptors=<n>/<m>`.
+# runner-process.judge.libretro-descriptors: the descriptor checker's must-fail control. A scratch copy of the
+#   probe output with ONE `id=` moved to a value the pin does not carry must be refused by exactly
+#   `libretro-descriptors-id`, through the SAME check_descriptors the accept case ran, and the limb refuses
+#   itself by name when the mutation changes nothing. Prints
+#   `# -- libretro-descriptors-judge limbs=1 bad-id=1`.
+runner-process.libretro.descriptors
+runner-process.judge.libretro-descriptors
 # Plan 65-02 (DESC-02): the widened device contract and the disc lane. libretro.analog sets
 #   port 0 to ANALOG, provokes the named refusal with an out-of-set id, and drives every `mapped` analog row:
 #   all must move the controller word under ANALOG, none under JOYPAD or NONE. `<m>` is the pin's mapped-analog
