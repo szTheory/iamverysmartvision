@@ -11,7 +11,8 @@
 #
 # WHAT IT CHECKS (one `-- FAIL <token>: <detail>` line per defect):
 #   the summary is not a regular file, or it does not carry exactly one line matching the pinned
-#     dpad-spike ERE, or that line's hit + miss != 16                     -> dpad-spike-missing
+#     dpad-spike ERE, or that line's hit + miss != 16, or its verdict contradicts its directions
+#     (verdict=active requires directions=16; verdict=fallback requires directions<16) -> dpad-spike-missing
 #   the fallback is not an ancestor of <head>, or its own commit does not list
 #     data/expected/deck-profiles.ids                                     -> fallback-not-precommitted
 #
@@ -88,6 +89,16 @@ miss=$3
 verdict=$4
 if [ $((hit + miss)) -ne 16 ]; then
   printf -- '-- FAIL dpad-spike-missing: hit + miss != 16 (hit=%s miss=%s)\n' "$hit" "$miss"
+  exit 1
+fi
+# D-116's policy: 16 of 16 directions is what flips a profile to `active`; anything under 16 must
+# record `fallback`. A line whose verdict contradicts its own directions is internally inconsistent.
+if [ "$verdict" = active ] && [ "$directions" -ne 16 ]; then
+  printf -- '-- FAIL dpad-spike-missing: verdict=active with directions=%s, but D-116 requires 16\n' "$directions"
+  exit 1
+fi
+if [ "$verdict" = fallback ] && [ "$directions" -eq 16 ]; then
+  printf -- '-- FAIL dpad-spike-missing: verdict=fallback with directions=16 contradicts D-116\n'
   exit 1
 fi
 
