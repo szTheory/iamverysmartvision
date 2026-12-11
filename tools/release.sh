@@ -225,6 +225,15 @@ lr_dir=ivs-$tag-$os-$arch-libretro
 lr_name=$lr_dir.tar.gz
 lrstage="$work/libretro"
 mkdir -p "$lrstage/$lr_dir" || exit 2
+# The member list is data, not a literal: render @SOEXT@, sort, and compare it with the tar in both
+# directions. members=<n> is the non-comment, non-blank row count of the data file, never a typed
+# literal (grep -c . would count the header comment).
+members_file=data/expected/libretro-asset-members.ids
+[ -f "$members_file" ] || refuse "the libretro asset member list $members_file does not exist"
+lr_members=$(awk '!/^#/ && NF' "$members_file" | wc -l | tr -d ' ')
+awk '!/^#/ && NF' "$members_file" | sed -e "s|@SOEXT@|$soext|g" | sort > "$work/lr.expected" \
+  || fail "render the libretro asset member list"
+printf 'release: libretro asset members=%s\n' "$lr_members"
 cp "$lr_mod" "$lrstage/$lr_dir/ivs_retro_libretro.$soext" || fail "copy the libretro module"
 cp "$lr_info" "$lrstage/$lr_dir/ivs_retro_libretro.info" || fail "copy the libretro info"
 cp "$lr_wrap" "$lrstage/$lr_dir/ivs_flatwrap" || fail "copy flatwrap"
@@ -243,6 +252,17 @@ sed -e "s|@TAG@|$tag|g" -e "s|@COMMIT@|$rev|g" -e "s|@OS@|$os|g" \
 if grep -q '@[A-Z][A-Z_]*@' "$lrstage/$lr_dir/README.txt"; then
   fail "README.txt has an unsubstituted @TOKEN@"
 fi
+# The inner SHA256SUMS lives inside the staged asset, after every other member and before the tar,
+# over the other N-1 members (it cannot hash itself), sorted.
+awk '$0 != "SHA256SUMS"' "$work/lr.expected" > "$work/lr.inner.names"
+(
+  cd "$lrstage/$lr_dir" || exit 1
+  set --
+  while IFS= read -r n; do set -- "$@" "$n"; done < "$work/lr.inner.names"
+  cmake -E sha256sum "$@"
+) > "$lrstage/$lr_dir/SHA256SUMS" || fail "cmake -E sha256sum of the inner members"
+[ "$(grep -c . "$lrstage/$lr_dir/SHA256SUMS")" -eq "$((lr_members - 1))" ] \
+  || fail "the inner SHA256SUMS does not hold members-1 lines"
 if tar --version 2> /dev/null | head -n 1 | grep -q 'GNU tar'; then
   (cd "$lrstage" && tar --sort=name --mtime="@$ct" --owner=0 --group=0 --numeric-owner -cf "$work/lr.tar" "$lr_dir") \
     || fail "tar of the libretro asset"
@@ -254,10 +274,20 @@ else
     || fail "cmake -E tar of the libretro asset"
 fi
 gzip -n -c "$work/lr.tar" > "$out/$lr_name" || fail "gzip of the libretro asset"
-printf '%s\n' README.txt SOURCE-REVISION.txt es_systems.xml install.sh ivs_flatwrap \
-  "ivs_retro_libretro.$soext" ivs_retro_libretro.info | sort > "$work/lr.expected"
 tar -tzf "$out/$lr_name" | sed 's|^[^/]*/||' | grep -v '/$' | grep -v '^$' | sort > "$work/lr.actual"
 cmp -s "$work/lr.expected" "$work/lr.actual" || fail "the libretro archive members differ from the expected list"
+# The inner checksum is verified on the built asset (count = members-1, every member once, each
+# digest recomputed), then the generated prose is scanned for an untagged claim word. The rendered
+# README and the staged fragment/installer are the whole generated-prose surface; the tracked
+# template's scan cannot see the rendered bytes.
+CHECK_DIR="$ROOT/tools/check"
+export CHECK_DIR
+sh tools/check/release-assets.sh inner "$out/$lr_name" "$lr_dir" "$work/lr.expected" \
+  || fail "the libretro asset inner checksum"
+sh tools/check/release-assets.sh claims \
+  "$lrstage/$lr_dir/README.txt" "$lrstage/$lr_dir/es_systems.xml" "$lrstage/$lr_dir/install.sh" \
+  || fail "a claim word in the generated libretro asset prose"
+unset CHECK_DIR
 
 # (d) The content check of both archives, member by member.
 git ls-files > "$work/src.list" || fail "git ls-files"
