@@ -14,7 +14,9 @@
 #
 # WHAT IT COPIES: whatever the asset carries of the fragment (es_systems.xml, always required),
 # the module (the ivs_retro_libretro.* member other than the .info) and the .info member. An absent
-# optional member is skipped by name; no placeholder member is ever created. Remaps are Phase 67.
+# optional member is skipped by name; no placeholder member is ever created. The asset now carries the
+# two remap members (remap/intellivision-core.rmp and remap/make-content-remap.sh); this installer copies
+# neither, because a remap is placed by the owner for a named content file or a named core.
 #
 # THE MERGE IS BLOCK LEVEL, NEVER A WHOLE-FILE REPLACE. The installed frontend file may hold a
 # user's other custom systems, so only the system block whose name matches the asset fragment's

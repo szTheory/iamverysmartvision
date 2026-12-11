@@ -46,3 +46,9 @@ ES-DE
   maps the first joypad port and reads the disc from the left analog axis pair.
 
 No EXEC, GROM, cartridge, manual, overlay or third-party emulator binary is included. Supply your own.
+
+Remaps (optional, project-authored)
+  This archive also carries remap/intellivision-core.rmp, a core-level controller remap, and
+  remap/make-content-remap.sh, which writes a per-content remap named after the basename of your own
+  content file into the frontend's remaps directory. Both are optional. The analog disc is read from
+  the left axis pair and is not expressible in a .rmp file, so no remap assignment names it.
