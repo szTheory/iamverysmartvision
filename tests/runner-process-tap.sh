@@ -5609,6 +5609,46 @@ fi
 result runner-process.libretro.av-info
 [ -z "$av_token" ] || printf '%s\n' "$av_token" >> "$tmp/results"
 
+# check_analog <probe-output> <m>: parses the probe's `-- libretro-analog` line and holds every field to the
+# pin-derived analog-row count. <m> is the number of `mapped` analog rows in data/expected/libretro-input.ids,
+# read by the case, never typed. Returns 0 when the lane is green and otherwise records exactly one
+# `libretro-analog` finding (the four lanes and the accept/refuse pair share that one token; the detail names
+# the failing field). Used by the analog accept case, its two-limb judge, and the input-drive analog lane.
+check_analog() {
+  _ca_line=$(sed -n 's/^-- libretro-analog \(.*\)$/\1/p' "$1" | head -n 1)
+  if [ -z "$_ca_line" ]; then
+    why libretro-analog 'the probe printed no -- libretro-analog line'
+    return 1
+  fi
+  _ca_accept=; _ca_refuse=; _ca_analog=; _ca_nonzero=; _ca_joypad=; _ca_none=
+  for _ca_f in $_ca_line; do
+    case $_ca_f in
+      accept=*) _ca_accept=${_ca_f#accept=} ;;
+      refuse=*) _ca_refuse=${_ca_f#refuse=} ;;
+      analog=*) _ca_analog=${_ca_f#analog=} ;;
+      nonzero=*) _ca_nonzero=${_ca_f#nonzero=} ;;
+      joypad_zero=*) _ca_joypad=${_ca_f#joypad_zero=} ;;
+      none_zero=*) _ca_none=${_ca_f#none_zero=} ;;
+    esac
+  done
+  if [ "$_ca_accept" != "1" ]; then
+    why libretro-analog "accept=$_ca_accept, so the module did not accept ANALOG"
+  elif [ "$_ca_refuse" != "1" ]; then
+    why libretro-analog "refuse=$_ca_refuse, so the out-of-set id was not refused by name"
+  elif [ "$_ca_analog" != "$2" ]; then
+    why libretro-analog "analog=$_ca_analog but the input pin names $2 mapped analog rows"
+  elif [ "$_ca_nonzero" != "$2" ]; then
+    why libretro-analog "nonzero=$_ca_nonzero of $2 analog rows moved under ANALOG"
+  elif [ "$_ca_joypad" != "$2" ]; then
+    why libretro-analog "joypad_zero=$_ca_joypad of $2 analog rows stayed zero under JOYPAD"
+  elif [ "$_ca_none" != "$2" ]; then
+    why libretro-analog "none_zero=$_ca_none of $2 analog rows stayed zero under NONE"
+  else
+    return 0
+  fi
+  return 1
+}
+
 # runner-process.libretro.input-drive (plan 32-01, FE-02, T-32-04): all 31 rows driven THROUGH the module, comparing
 # obs.input.words and nothing else. The probe's own control row proves the comparison can be zero (the rest of the
 # 79-byte INPUT section and every other section move on every frame, so a whole-section comparison never could be), and
@@ -5618,6 +5658,7 @@ result runner-process.libretro.av-info
 : > "$tmp/why"
 ok=1
 input_drive_token=
+input_drive_analog_token=
 _id_negative=0
 if [ -z "$frame_probe" ]; then
   ok=0; why libretro-input-drive 'the thirteenth argument (ivs_libretro_probe) is missing: the input case cannot be run'
@@ -5700,6 +5741,25 @@ else
       fi
     fi
   fi
+  # The ANALOG LANE (plan 65-02, DESC-02): the same input table's disc rows, driven through --mode analog, so
+  # the case carries both the unchanged 31-row joypad-plus-analog drive and the device accept/refuse contract
+  # with its 16/16 nonzero and 16/16 zero under JOYPAD and NONE. Its token is additive; a failing lane prints
+  # neither token because both are gated on `ok`.
+  if [ "$ok" -eq 1 ]; then
+    _id_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
+    run_one "$tmp" libretro-input-drive-analog "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode analog --analog-standin pass --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    _idal="$tmp/runs/libretro-input-drive-analog.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-input-drive-analog 'the analog lane did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-input-drive-analog "exit $rc: $(sed -n 's/^-- FAIL //p' "$_idal" | head -n 1)"
+    elif check_analog "$_idal" "$_id_m"; then
+      input_drive_analog_token="# -- libretro-input-drive-analog analog=$_id_m nonzero=$_id_m joypad_zero=$_id_m none_zero=$_id_m"
+    else
+      ok=0
+    fi
+  fi
   if [ -n "${_id_rows:-}" ]; then
     input_drive_token="# -- libretro-input-drive rows=$_id_rows moved=$_id_moved bytes=$_id_bytes negative=$_id_negative"
   fi
@@ -5709,9 +5769,109 @@ fi
 # and `ok=0` is reachable with the limb intact (the control row, or a rows/bytes count mismatch) - the one shape in
 # this phase that let a green token outlive a red result. The limb's own finding still reaches $tmp/why, and
 # rows=/moved=/bytes= are printed from the counters, so nothing is lost by requiring `ok`.
-[ "$ok" -eq 1 ] || input_drive_token=
+[ "$ok" -eq 1 ] || { input_drive_token=; input_drive_analog_token=; }
 result runner-process.libretro.input-drive
 [ -z "$input_drive_token" ] || printf '%s\n' "$input_drive_token" >> "$tmp/results"
+[ -z "$input_drive_analog_token" ] || printf '%s\n' "$input_drive_analog_token" >> "$tmp/results"
+
+# runner-process.libretro.analog (plan 65-02, DESC-02): the device contract and the disc lane. The probe sets
+# port 0 to ANALOG, provokes the named refusal with an out-of-set id (9999) and reads the frontend's own log for
+# the refused number and the accepted set, then drives every `mapped` analog row: all of them must move the
+# controller word under ANALOG, and none under JOYPAD or NONE. `<m>` is the pin's mapped-analog-row count, read
+# here and never typed. check_analog holds all six fields to it.
+: > "$tmp/why"
+ok=1
+analog_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-analog 'the thirteenth argument (ivs_libretro_probe) is missing: the analog case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-analog 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-analog "no $images/lamp-tone.ivsc: the analog case has no content"
+elif [ ! -f "$input_table" ] || [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-analog 'the input table or the ivsn literals is missing'
+elif ! modes_prepare; then
+  ok=0; why libretro-analog 'the scratch system directory could not be prepared'
+else
+  _a_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
+  if [ "$_a_m" -eq 0 ]; then
+    ok=0; why libretro-analog 'the input pin names no mapped analog row, so the lane would compare nothing'
+  else
+    run_one "$tmp" libretro-analog "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode analog --analog-standin pass --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    _af="$tmp/runs/libretro-analog.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-analog 'the analog case did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-analog "exit $rc: $(sed -n 's/^-- FAIL //p' "$_af" | head -n 1)"
+    elif check_analog "$_af" "$_a_m"; then
+      analog_token="# -- libretro-analog accept=1 refuse=1 analog=$_a_m nonzero=$_a_m joypad_zero=$_a_m none_zero=$_a_m"
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.libretro.analog
+[ -z "$analog_token" ] || printf '%s\n' "$analog_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-analog (plan 65-02, DESC-02): the analog lane's two-limb must-fail control, both
+# driven through the SAME check_analog the accept case ran. The `never` stand-in answers 0 and must drop the
+# nonzero lane; the `always` stand-in reports every zero-lane row moved (only after the ANALOG lane proved the
+# module issued analog queries) and must drop joypad_zero or none_zero. Each limb declares exactly the single
+# `libretro-analog` token, and each is also held to its INTENDED lane before it is judged, so a missing line or a
+# crash cannot masquerade as the expected failure. One result line; the two limbs are one mechanism.
+: > "$tmp/why"
+ok=1
+analog_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$input_table" ] ||
+  [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-analog 'the probe, module, content, input table or ivsn literals is missing, so no limb can run'
+elif ! modes_prepare; then
+  ok=0; why libretro-analog 'the scratch system directory could not be prepared'
+else
+  _aj_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
+  _aj_never=0
+  _aj_always=0
+  : > "$tmp/analog-judge.limb.why"
+  # Limb 1 - never: it answers 0, so `nonzero` must fall below the row count.
+  run_one "$tmp" libretro-analog-never "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode analog --analog-standin never --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+  _ajn="$tmp/runs/libretro-analog-never.out"
+  _ajn_nz=$(sed -n 's/^-- libretro-analog .*nonzero=\([0-9][0-9]*\).*$/\1/p' "$_ajn" | head -n 1)
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-analog 'the never stand-in did not return'
+  elif [ -z "$_ajn_nz" ] || [ "$_ajn_nz" -ge "$_aj_m" ]; then
+    ok=0; why libretro-analog "the never stand-in did not drop the nonzero lane (nonzero=${_ajn_nz:-none} of $_aj_m)"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-analog libretro-analog check_analog "$_ajn" "$_aj_m"
+    if [ "$_sc" = ok ]; then _aj_never=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
+  fi
+  # Limb 2 - always: it reports the zero lanes moved, so joypad_zero or none_zero must fall below the row count.
+  run_one "$tmp" libretro-analog-always "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode analog --analog-standin always --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+  _aja="$tmp/runs/libretro-analog-always.out"
+  _aja_jz=$(sed -n 's/^-- libretro-analog .*joypad_zero=\([0-9][0-9]*\).*$/\1/p' "$_aja" | head -n 1)
+  _aja_nz=$(sed -n 's/^-- libretro-analog .*none_zero=\([0-9][0-9]*\).*$/\1/p' "$_aja" | head -n 1)
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-analog 'the always stand-in did not return'
+  elif [ -z "$_aja_jz" ] || [ -z "$_aja_nz" ] ||
+    { [ "$_aja_jz" -ge "$_aj_m" ] && [ "$_aja_nz" -ge "$_aj_m" ]; }; then
+    ok=0
+    why libretro-analog "the always stand-in did not drop a zero lane (joypad_zero=${_aja_jz:-none} none_zero=${_aja_nz:-none} of $_aj_m)"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-analog libretro-analog check_analog "$_aja" "$_aj_m"
+    if [ "$_sc" = ok ]; then _aj_always=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
+  fi
+  : > "$tmp/why"
+  cat "$tmp/analog-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    analog_judge_token="# -- libretro-analog-judge limbs=2 never=$_aj_never always=$_aj_always"
+  fi
+fi
+result runner-process.judge.libretro-analog
+[ -z "$analog_judge_token" ] || printf '%s\n' "$analog_judge_token" >> "$tmp/results"
 
 # runner-process.libretro.state (plan 32-01, FE-02, T-32-04): the savestate round-trip, its determinism and the
 # cross-build refusal - with the LIVENESS clause the review round demanded. S1 != S2 across two runs and S1 == S1 are

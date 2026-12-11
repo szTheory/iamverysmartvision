@@ -125,6 +125,17 @@ int main(void)
   ok_count = 0u;
   failures = 0u;
 
+  /* This reader INCLUDES the module and calls lr_sample_input directly, bypassing retro_init and the
+   * forward declarations that set the per-port default there. The module's default is JOYPAD, so the reader
+   * states the same default before it probes: a zeroed device[] is NONE (the unplugged state) and would
+   * make every joypad probe read nothing. */
+  {
+    unsigned p;
+    for (p = 0u; p < IVS_INPUT_CONTROLLER_WORDS; p++) {
+      libretro.device[p] = IVS_RETRO_DEVICE_JOYPAD;
+    }
+  }
+
   for (i = 0u; i < ivs_binding_count; i++) {
     const ivs_libretro_binding *b = &ivs_bindings[i];
     if (b->kind == IVS_LIBRETRO_BIND_JOYPAD) {

@@ -545,6 +545,18 @@ runner-process.libretro.state
 runner-process.libretro.info
 runner-process.judge.libretro-info
 runner-process.libretro.cases
+# Plan 65-02 (DESC-02): the widened device contract and the disc lane. libretro.analog sets
+#   port 0 to ANALOG, provokes the named refusal with an out-of-set id, and drives every `mapped` analog row:
+#   all must move the controller word under ANALOG, none under JOYPAD or NONE. `<m>` is the pin's mapped-analog
+#   row count, never typed. Prints `# -- libretro-analog accept=1 refuse=1 analog=<m> nonzero=<m> joypad_zero=<m>
+#   none_zero=<m>`; the same case carries the second `# -- libretro-input-drive-analog analog=<m> nonzero=<m>
+#   joypad_zero=<m> none_zero=<m>` line beside its unchanged 31-row input-drive token.
+# judge.libretro-analog: the analog lane's two-limb must-fail control, each through the same
+#   check_analog. The `never` stand-in answers 0 and drops the nonzero lane; the `always` stand-in reports the
+#   zero lanes moved after the ANALOG lane proved analog queries occurred, so neither zero limb is vacuous.
+#   Prints `# -- libretro-analog-judge limbs=2 never=1 always=1`.
+runner-process.libretro.analog
+runner-process.judge.libretro-analog
 runner-process.boot-transfer
 runner-process.judge.boot-transfer-missed
 runner-process.scenario.beacon-catch-objective
