@@ -1,8 +1,8 @@
 # Owning plan 08-01 (D-32): cases of the release-assets step, the selftest of tools/check/release-assets.sh.
 # One case name per line; the step runs exactly these and fails on a name it does not know.
-# Every case but outer-name-pass, version-agree-pass, changelog-section-pass and inner-pass must fail
-# for its intended token; those four are the positive cases and must pass. The five last cases belong
-# to plan 08-02 (D-30).
+# Every case but outer-name-pass, version-agree-pass, changelog-section-pass, inner-pass and shipped-pass
+# must fail for its intended token; those five are the positive cases and must pass. The five last cases
+# belong to plan 08-02 (D-30).
 source-extra-member
 source-missing-member
 install-extra-member
@@ -42,3 +42,9 @@ flatwrap-unlisted-member
 inner-count
 inner-digest
 inner-pass
+# Plan 68-03 (SHIP-05, T-68-01): the optional source-root comparison of the install and libretro
+# staging trees. shipped-digest flips one byte of the source root's module, shipped-missing removes it,
+# and shipped-pass is the clean install archive with its staged tree (members=2 shipped=2).
+shipped-digest
+shipped-missing
+shipped-pass

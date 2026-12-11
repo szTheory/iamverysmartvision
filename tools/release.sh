@@ -105,6 +105,7 @@ if [ "$release" -eq 1 ]; then
   provenance_check "$(git rev-parse HEAD)" || refuse "release-provenance-off-main: the candidate commit is not an ancestor of origin/main"
   prov_line=ancestor-of-main
   prov_main=$PROVENANCE_MAIN_TIP
+  printf 'release: provenance=%s\n' "$prov_line"
   [ -n "$hdrver" ] || refuse "cannot read the IVS_API_VERSION macros of $hdr"
   if ! sh tools/check/release-assets.sh changelog "$hdrver" CHANGELOG.md; then
     printf 'release halted: CHANGELOG.md has no section for %s\n' "$hdrver" >&2
@@ -164,7 +165,15 @@ fi
 rel=build/release
 imgs="boot-stub.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc boot-stub-2.exec lamp-tone.ivsc"
 if [ "$nogate" -eq 0 ]; then
-  sh tools/gate.sh || fail "tools/gate.sh did not pass"
+  # The release job checks out without the private planning submodule; a local clone materialises the
+  # .planning gitlink as an empty directory while the release checkout has no populated tree. Select the
+  # public gate in either case; gate.sh owns the gate-planning: line.
+  if [ -d .planning ] && [ -n "$(ls -A .planning 2> /dev/null)" ]; then
+    sh tools/gate.sh || fail "tools/gate.sh did not pass"
+  else
+    printf 'release: gate-mode public (no .planning)\n'
+    sh tools/gate.sh --public || fail "tools/gate.sh --public did not pass"
+  fi
 fi
 [ -f "$rel/CMakeCache.txt" ] || refuse "$rel does not exist (run sh tools/gate.sh first or drop --no-gate)"
 for i in $imgs; do
@@ -292,8 +301,15 @@ cmp -s "$work/lr.expected" "$work/lr.actual" || fail "the libretro archive membe
 # template's scan cannot see the rendered bytes.
 CHECK_DIR="$ROOT/tools/check"
 export CHECK_DIR
-sh tools/check/release-assets.sh inner "$out/$lr_name" "$lr_dir" "$work/lr.expected" \
-  || fail "the libretro asset inner checksum"
+# The libretro staging tree is the fifth argument (plan 68-03, SHIP-05, T-68-01): the checker compares
+# every extracted member with the bytes that produced it and names a stale or wrong one, instead of
+# trusting the archive's own inner checksum.
+if ! sh tools/check/release-assets.sh inner "$out/$lr_name" "$lr_dir" "$work/lr.expected" "$lrstage/$lr_dir" \
+  > "$work/lr.check" 2>&1; then
+  cat "$work/lr.check"
+  fail "the libretro asset inner checksum: $(awk '/^release-assets-/ { print; exit }' "$work/lr.check")"
+fi
+cat "$work/lr.check"
 sh tools/check/release-assets.sh claims \
   "$lrstage/$lr_dir/README.txt" "$lrstage/$lr_dir/es_systems.xml" "$lrstage/$lr_dir/install.sh" \
   "$lrstage/$lr_dir/remap/intellivision-core.rmp" "$lrstage/$lr_dir/remap/make-content-remap.sh" \
@@ -311,8 +327,14 @@ else
 fi
 CHECK_DIR="$ROOT/tools/check"; export CHECK_DIR
 sh tools/check/release-assets.sh source "$out/$src_name" "ivs-$tag" "$work/src.list" || fail "source archive content"
-sh tools/check/release-assets.sh install "$out/$inst_name" "$inst_dir" data/expected/pkg-install-files.ids \
-  || fail "install archive content"
+# The install staging tree is the fifth argument (plan 68-03, SHIP-05, T-68-01): byte identity with
+# $stage/$inst_dir is the check, and a shipped-missing/shipped-digest finding is the refusal token.
+if ! sh tools/check/release-assets.sh install "$out/$inst_name" "$inst_dir" \
+  data/expected/pkg-install-files.ids "$stage/$inst_dir" > "$work/inst.check" 2>&1; then
+  cat "$work/inst.check"
+  fail "install archive content: $(awk '/^release-assets-/ { print; exit }' "$work/inst.check")"
+fi
+cat "$work/inst.check"
 unset CHECK_DIR
 
 # (e) SHA256SUMS over the assets, sorted by name, LF-terminated.
@@ -368,13 +390,56 @@ fi
 printf 'release: consumer against %s: output equals data/expected/pkg-consumer.golden (%s lines)\n' \
   "$inst_name" "$(grep -c . "$work/consumer.out")"
 
+# (g) The extracted module (plan 68-03, SHIP-05, T-68-02): unpack the libretro archive outside the
+# build tree, hand it the project-made zero firmware and a committed container, and require the load
+# to answer the committed shape/AV pins. Byte identity proves the staged bytes ship; only a load
+# proves the module is usable outside the build tree. Runs before gh release create, never in it.
+probe_bin="$rel/tests/ivs_libretro_probe"
+[ -x "$probe_bin" ] || refuse "$probe_bin does not exist (the release preset must build the libretro probe)"
+psys="$work/probe-sys"
+mkdir -p "$psys" "$work/exp" || exit 2
+tar -xzf "$out/$lr_name" -C "$work/exp" || fail "extracting the libretro archive for the probe"
+dd if=/dev/zero of="$psys/exec.bin" bs=8192 count=1 2> /dev/null || fail "making the zero EXEC image"
+dd if=/dev/zero of="$psys/grom.bin" bs=2048 count=1 2> /dev/null || fail "making the zero GROM image"
+geom=$(awk '$1 == "video.geometry" { print $2; exit }' data/golden/demo-lamp-tone-pass.digests)
+[ -n "$geom" ] || fail "data/golden/demo-lamp-tone-pass.digests has no video.geometry row"
+asp=$(awk 'BEGIN { printf "%.6f", 4 / 3 }')
+probe_st=0
+"$probe_bin" "$work/exp/$lr_dir/ivs_retro_libretro.$soext" "$psys" "$rel/images/lamp-tone.ivsc" --mode av \
+  > "$work/probe.log" 2>&1 || probe_st=$?
+if [ "$probe_st" -ne 0 ]; then
+  sed 's/^/# /' "$work/probe.log"
+  fail "the extracted module did not load (libretro-probe-load)"
+fi
+grep -q -x -F -- "-- libretro-system-info name=ivs version=$version" "$work/probe.log" \
+  || { sed 's/^/# /' "$work/probe.log"; fail "the extracted module did not answer the system-info version $version"; }
+si_row=$(grep -m1 '^-- libretro-system-info ' "$work/probe.log")
+printf '%s\n' "$si_row"
+av_row=$(grep -m1 '^-- libretro-av ' "$work/probe.log")
+printf '%s\n' "$av_row" | grep -q -F -- "base=$geom max=$geom aspect=$asp" \
+  || { sed 's/^/# /' "$work/probe.log"; fail "the extracted module's AV row is not base=$geom max=$geom aspect=$asp"; }
+av_ok=$(printf '%s\n' "$av_row" | awk '
+  {
+    for (i = 1; i <= NF; i++) {
+      k = $i; sub(/=.*/, "", k); v = $i; sub(/^[^=]*=/, "", v)
+      if (k == "fps" || k == "rate") {
+        seen[k]++
+        if (v !~ /^[0-9]+([.][0-9]+)?([eE][-+]?[0-9]+)?$/ || v + 0 <= 0) bad = 1
+      }
+    }
+  }
+  END { print (!bad && seen["fps"] == 1 && seen["rate"] == 1) ? "ok" : "bad" }')
+[ "$av_ok" = ok ] \
+  || { sed 's/^/# /' "$work/probe.log"; fail "the extracted module's fps or rate is absent or not finite and positive"; }
+printf 'release: extracted-module %s\n' "$av_row"
+
 printf 'release: assets in %s\n' "${out#"$ROOT"/}"
 for n in "$src_name" "$inst_name" "$lr_name" SHA256SUMS; do
   printf 'release:   %s %s bytes\n' "$n" "$(wc -c < "$out/$n" | tr -d ' ')"
 done
 sed 's/^/release:   sha256 /' "$out/SHA256SUMS"
 
-# (g) Publish: the draft pre-release, only inside GitHub Actions, only after every check above.
+# (h) Publish: the draft pre-release, only inside GitHub Actions, only after every check above.
 if [ "$publish" -eq 1 ]; then
   gh release create "$tag" "$out/$src_name" "$out/$inst_name" "$out/$lr_name" "$out/SHA256SUMS" \
     --draft --prerelease --verify-tag --latest=false --title "$tag" --notes-file "$notes" \

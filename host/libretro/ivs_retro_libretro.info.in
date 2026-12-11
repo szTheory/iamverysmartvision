@@ -64,4 +64,4 @@ firmware1_opt = "true"
 
 # The version the build produced, cross-checked by the checker against the header AND against the
 # artifact's own answer.
-display_version = "0.7.3"
+display_version = "0.7.4"

@@ -151,6 +151,30 @@ fi
 
 if [ "$release" -eq 0 ]; then printf 'rehearse: changelog-section: not required\n'; else printf 'rehearse: changelog-section: present\n'; fi
 
+# 2b: the required-line guard (plan 68-02, SHIP-04). Under --release both dry-run logs must prove the
+# release-only checks were reached: the provenance token, the CHANGELOG notes line for the version of the
+# header macros, and the derived member count. The predicate lives in tools/release-readiness.sh - one
+# implementation, driven by its selftest too - and it refuses by name, so a log that never reached a line
+# can never read as a proven rehearsal. The version and the member count are derived, never typed.
+if [ "$release" -eq 1 ]; then
+  hdr=core/include/ivs/ivs.h
+  vmaj=$(sed -n 's/^#define IVS_API_VERSION_MAJOR \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p' "$hdr")
+  vmin=$(sed -n 's/^#define IVS_API_VERSION_MINOR \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p' "$hdr")
+  vpat=$(sed -n 's/^#define IVS_API_VERSION_PATCH \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p' "$hdr")
+  if [ -z "$vmaj" ] || [ -z "$vmin" ] || [ -z "$vpat" ]; then
+    fail "cannot read the IVS_API_VERSION macros of $hdr"
+  fi
+  version=$vmaj.$vmin.$vpat
+  members=$(awk '!/^#/ && NF' data/expected/libretro-asset-members.ids | wc -l | tr -d ' ')
+  for log in "$work/run1.log" "$work/run2.log"; do
+    if ! line=$(sh tools/release-readiness.sh --check-rehearse-lines "$log" "$version" "$members" 2>&1); then
+      printf '%s\n' "$line"
+      fail "--release did not reach every required line in $(basename "$log")"
+    fi
+    printf 'rehearse: %s: %s\n' "$(basename "$log")" "$line"
+  done
+fi
+
 # 3: the source archives.
 src_a=$(ls "$work/a" | grep -e '-source[.]tar[.]gz$' | head -n 1)
 src_b=$(ls "$work/b" | grep -e '-source[.]tar[.]gz$' | head -n 1)
