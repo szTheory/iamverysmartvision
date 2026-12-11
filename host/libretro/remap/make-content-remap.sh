@@ -69,6 +69,17 @@ pp=$(cd -P -- "$p" 2> /dev/null && pwd -P) || die "cannot resolve $outdir"
 case $pp in
   "$sdir_p" | "$sdir_p"/*) die "target resolves inside the asset tree: $target" ;;
 esac
+# The generated remap belongs in the frontend's remaps directory, outside the checkout. A target that
+# resolves inside the repository is refused as well, so a generated `.rmp` is never silently created in
+# the source tree where it could be committed. Outside a git checkout this guard cannot apply.
+if top=$(git -C "$sdir" rev-parse --show-toplevel 2> /dev/null) && [ -n "$top" ]; then
+  top_p=$(cd -P -- "$top" 2> /dev/null && pwd -P) || top_p=
+  if [ -n "$top_p" ]; then
+    case $pp in
+      "$top_p" | "$top_p"/*) die "target resolves inside the repository: $target" ;;
+    esac
+  fi
+fi
 
 tmpd=$(mktemp -d "${TMPDIR:-/tmp}/ivs-remap.XXXXXX") || die 'cannot create a scratch directory'
 trap 'rm -rf "$tmpd"' EXIT
