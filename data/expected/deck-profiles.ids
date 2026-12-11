@@ -1,0 +1,21 @@
+# The neutral controller profile status (plan 67-01, DECK-01, D-113). Columns
+#   <profile> <active|declared-not-run> <reason-token>
+# The three-column grammar is this pin's own; the actions pin's five-or-six rule never applies here,
+# and a profiles row that is not exactly three fields is refused as deck-tables-profile-row.
+#
+# PROFILE is one of generic, profile-a, profile-b, and the set must equal the profiles in
+# data/expected/deck-actions.ids and the checker's frozen constants.
+#
+# STATUS is `active` or `declared-not-run`. A profile with any required `pending` row in
+# deck-actions.ids is `declared-not-run`, never `active`; an active profile with a required pending row
+# is refused as deck-tables-active-pending.
+#
+# REASON is `-` for an active profile (the no-reason token) and a token drawn from the closed reason
+# vocabulary for a declared-not-run profile: `action-set-pending`, `owner-unconfirmed` or
+# `dpad-under-16`.
+#
+# Title-to-profile binding is NOT recorded here. Titles appear only in the H64-2 prose of
+# docs/handoffs.md (plan 03); no tracked data file or file name carries a commercial title.
+generic active -
+profile-a declared-not-run action-set-pending
+profile-b declared-not-run action-set-pending

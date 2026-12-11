@@ -6646,6 +6646,123 @@ else
 fi
 result runner-process.esde.install
 
+# ---- The deck action tables (plan 67-01, DECK-01, T-67-02) ----------------------------------
+# runner-process.deck.tables: the two neutral action-table pins through tools/check/deck-tables.sh,
+# the SAME checker the judge drives. The checker derives every count from the pins and refuses a
+# control the input pin does not map, a duplicated (profile, action), an action outside the closed
+# vocabulary, an active profile with a required pending row, and a profile-set disagreement. The
+# token is printed only after the checker accepts, so a failing case cannot also print a passing line.
+check_deck_tables() {
+  _dt_out="$tmp/runs/deck-tables-judge.out"
+  if sh "$root/tools/check/deck-tables.sh" "$1" "$2" "$3" > "$_dt_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(deck-tables-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_dt_out"
+  return 1
+}
+: > "$tmp/why"
+ok=1
+deck_table_token=
+_dt_actions="$root/data/expected/deck-actions.ids"
+_dt_profiles="$root/data/expected/deck-profiles.ids"
+_dt_input="$root/data/expected/libretro-input.ids"
+_dt_check="$root/tools/check/deck-tables.sh"
+if [ ! -f "$_dt_actions" ] || [ ! -f "$_dt_profiles" ] || [ ! -f "$_dt_input" ] || [ ! -f "$_dt_check" ]; then
+  ok=0; why deck-tables-inventory-missing 'the actions pin, profiles pin, input pin or checker is missing'
+else
+  _dt_file="$tmp/runs/deck-tables.out"
+  if sh "$_dt_check" "$_dt_actions" "$_dt_profiles" "$_dt_input" > "$_dt_file" 2>&1; then
+    _dt_line=$(sed -n 's/^\(-- deck-tables rows=[0-9][0-9]* profiles=[0-9][0-9]* active=[0-9][0-9]* declared-not-run=[0-9][0-9]*\)$/\1/p' "$_dt_file" | head -n 1)
+    if [ -z "$_dt_line" ]; then
+      ok=0; why deck-tables-inventory-missing 'the checker accepted but printed no deck-tables pass line'
+    else
+      deck_table_token="# $_dt_line"
+    fi
+  else
+    ok=0
+    while IFS= read -r _l; do
+      _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(deck-tables-[a-z-]*\):.*/\1/p')
+      [ -n "$_t" ] || continue
+      why "$_t" "${_l#-- FAIL }"
+    done < "$_dt_file"
+  fi
+fi
+result runner-process.deck.tables
+[ -z "$deck_table_token" ] || printf '%s\n' "$deck_table_token" >> "$tmp/results"
+
+# runner-process.judge.deck-tables (plan 67-01, DECK-01, T-67-02): the deck-tables checker's three-limb
+# must-fail control. Each limb works on a scratch copy of a committed pin, mutating ONE thing, refusing
+# itself by name when the mutation changed nothing (cmp -s), then driving the copy through the SAME
+# check_deck_tables the accept case ran. Each limb declares its COMPLETE finding-token set:
+#   limb 1 - one IVS_CTRL_name replaced by a name the input pin does not map -> deck-tables-control
+#   limb 2 - one generic action renamed to duplicate another in the same profile -> deck-tables-duplicate
+#   limb 3 - a scratch deck-profiles.ids marking the pending profile-a active -> deck-tables-active-pending
+# A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
+# not a pass; the three aggregate into ONE result and ONE token.
+: > "$tmp/why"
+ok=1
+deck_judge_token=
+if [ ! -f "$_dt_actions" ] || [ ! -f "$_dt_profiles" ] || [ ! -f "$_dt_input" ] || [ ! -f "$_dt_check" ]; then
+  ok=0; why deck-tables-inventory-missing 'a pin or the checker is missing, so no limb can run'
+else
+  cp "$tmp/why" "$tmp/deck-judge.accept.why"
+  : > "$tmp/deck-judge.limb.why"
+  _dj_limbs=0
+  _dj_control=0
+  _dj_duplicate=0
+  _dj_active=0
+  # Limb 1: an IVS_CTRL_name the input pin does not map.
+  sed 's/^generic move_n IVS_CTRL_DISC_N /generic move_n IVS_CTRL_UNMAPPED /' "$_dt_actions" > "$tmp/deck-control.ids"
+  if cmp -s "$_dt_actions" "$tmp/deck-control.ids"; then
+    ok=0; why deck-tables-control 'the unmapped-control mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run deck-control deck-tables-control check_deck_tables "$tmp/deck-control.ids" "$_dt_profiles" "$_dt_input"
+    if [ "$_sc" = ok ]; then
+      _dj_limbs=$((_dj_limbs + 1)); _dj_control=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/deck-judge.limb.why"
+    fi
+  fi
+  # Limb 2: a repeated (profile, action).
+  sed 's/^generic move_nne /generic move_n /' "$_dt_actions" > "$tmp/deck-dup.ids"
+  if cmp -s "$_dt_actions" "$tmp/deck-dup.ids"; then
+    ok=0; why deck-tables-duplicate 'the duplicate mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run deck-duplicate deck-tables-duplicate check_deck_tables "$tmp/deck-dup.ids" "$_dt_profiles" "$_dt_input"
+    if [ "$_sc" = ok ]; then
+      _dj_limbs=$((_dj_limbs + 1)); _dj_duplicate=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/deck-judge.limb.why"
+    fi
+  fi
+  # Limb 3: a pending profile marked active.
+  sed 's/^profile-a declared-not-run action-set-pending$/profile-a active -/' "$_dt_profiles" > "$tmp/deck-active.ids"
+  if cmp -s "$_dt_profiles" "$tmp/deck-active.ids"; then
+    ok=0; why deck-tables-active-pending 'the active mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run deck-active-pending deck-tables-active-pending check_deck_tables "$_dt_actions" "$tmp/deck-active.ids" "$_dt_input"
+    if [ "$_sc" = ok ]; then
+      _dj_limbs=$((_dj_limbs + 1)); _dj_active=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/deck-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/deck-judge.accept.why" > "$tmp/why"
+  cat "$tmp/deck-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    deck_judge_token="# -- deck-tables-judge limbs=$_dj_limbs control=$_dj_control duplicate=$_dj_duplicate active-pending=$_dj_active"
+  fi
+fi
+result runner-process.judge.deck-tables
+[ -z "$deck_judge_token" ] || printf '%s\n' "$deck_judge_token" >> "$tmp/results"
+
 # runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
 # VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed
 # id RAN; it cannot see an id that ran `ok` and printed no exit token, because its parser skips `^#`. That is the

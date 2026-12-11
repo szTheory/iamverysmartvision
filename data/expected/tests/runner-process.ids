@@ -627,3 +627,15 @@ runner-process.judge.esde-install
 # names no privilege, network or foreign-tool command. A no-op stand-in in the same commit fails the liveness
 # guard as esde-install-files through the same helper.
 runner-process.esde.install
+# Plan 67-01 (DECK-01, T-67-02): the neutral controller action tables. Both ride the existing suite as new
+#   ids, so no tests/CMakeLists.txt change and no new gate step; only tests-expected moves, recomputed from
+#   this file. The accept case runs data/expected/deck-actions.ids and deck-profiles.ids through the shared
+#   tools/check/deck-tables.sh and prints `# -- deck-tables rows=93 profiles=3 active=1 declared-not-run=2`
+#   only after acceptance. The judge's THREE limbs run on scratch copies of the committed pins, driven
+#   through the SAME checker and each declaring its COMPLETE finding-token set - an unmapped control
+#   (deck-tables-control), a repeated (profile, action) (deck-tables-duplicate), and the pending profile-a
+#   marked active (deck-tables-active-pending). Each limb refuses itself by name when its mutation would
+#   change nothing, and the three aggregate into ONE `ok` and ONE result, printing
+#   `# -- deck-tables-judge limbs=3 control=1 duplicate=1 active-pending=1`.
+runner-process.deck.tables
+runner-process.judge.deck-tables
