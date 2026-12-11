@@ -96,7 +96,7 @@ if ! git merge-base --is-ancestor "$fallback" "$head" 2> /dev/null; then
   printf -- '-- FAIL fallback-not-precommitted: %s is not an ancestor of %s\n' "$fallback" "$head"
   exit 1
 fi
-if ! git show --name-only --format= "$fallback" 2> /dev/null | grep -qx 'data/expected/deck-profiles.ids'; then
+if ! git show --diff-filter=A --name-only --format= "$fallback" 2> /dev/null | grep -qx 'data/expected/deck-profiles.ids'; then
   printf -- '-- FAIL fallback-not-precommitted: %s does not add data/expected/deck-profiles.ids\n' "$fallback"
   exit 1
 fi
