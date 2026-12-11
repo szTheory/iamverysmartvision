@@ -8,6 +8,7 @@
 #   sh tools/release-readiness.sh [--allow-dirty] --history-incremental
 #   sh tools/release-readiness.sh --selftest
 #   sh tools/release-readiness.sh --hosted        (ORCHESTRATOR ONLY, see below)
+#   sh tools/release-readiness.sh --check-rehearse-lines LOG VERSION MEMBERS
 #
 # Local mode prints, in this order:
 #   A Identity  the commit, its date, and the tree id of each of core runner tools data docs fixtures tests
@@ -54,7 +55,7 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs fourteen cases on synthetic inputs and prints "selftest <ok>/14" as its last line: a
+# --selftest runs fifteen cases on synthetic inputs and prints "selftest <ok>/15" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
@@ -63,8 +64,10 @@
 # unresolvable baseline and a reachable non-ancestor baseline are each refused by name), the full-scan
 # both-directions cases (a pinned pair whose object does not resolve, and a pinned credential-shaped tree
 # or message secret, are refused by name rather than accepted; a pin with a pair but no scanned-through=
-# is refused as absent), and the off-main provenance case (a candidate off origin/main is refused by
-# name; an unreadable origin too).
+# is refused as absent), the off-main provenance case (a candidate off origin/main is refused by
+# name; an unreadable origin too), and the rehearse-release-lines case (the shared required-line
+# predicate passes a log holding all three lines and refuses, by name, a provenance=not-checked log
+# and a log whose CHANGELOG notes line is absent).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -74,7 +77,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,72p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,75p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -273,6 +276,33 @@ history_incremental() {
   return 0
 }
 
+# check_rehearse_lines <log> <version> <members>: the required lines of a --release dry-run log. Each is
+# matched as an exact fixed substring - the provenance token, the CHANGELOG notes line for the derived
+# version, and the derived member count - so a log that never reached one of them is refused by name. A
+# miss prints `rehearse-lines: FAIL missing <line>` and returns 1; success prints `rehearse-lines: ok`.
+# ONE implementation: tools/release-rehearse.sh calls this mode and the selftest drives the same function.
+check_rehearse_lines() {
+  _crl_log=$1
+  _crl_ver=$2
+  _crl_mem=$3
+  _crl_bad=0
+  if ! grep -q -F 'provenance=ancestor-of-main' "$_crl_log"; then
+    printf 'rehearse-lines: FAIL missing provenance=ancestor-of-main\n'
+    _crl_bad=1
+  fi
+  if ! grep -q -F "notes: CHANGELOG.md section [$_crl_ver] present" "$_crl_log"; then
+    printf 'rehearse-lines: FAIL missing notes: CHANGELOG.md section [%s] present\n' "$_crl_ver"
+    _crl_bad=1
+  fi
+  if ! grep -q -F "members=$_crl_mem" "$_crl_log"; then
+    printf 'rehearse-lines: FAIL missing members=%s\n' "$_crl_mem"
+    _crl_bad=1
+  fi
+  [ "$_crl_bad" -eq 0 ] || return 1
+  printf 'rehearse-lines: ok\n'
+  return 0
+}
+
 # stgit <git args>: git on the throwaway repository of the selftest with a fixed identity.
 stgit() {
   git -C "$st_repo" -c user.name=ctl -c user.email=noreply@github.com -c commit.gpgsign=false "$@"
@@ -288,7 +318,7 @@ st_repo_new() {
   return 0
 }
 
-# selftest: fourteen cases on synthetic inputs; every temporary path is under one mktemp directory.
+# selftest: fifteen cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -678,8 +708,36 @@ selftest() {
     printf 'selftest %s FAIL: off-main exit %s, unreadable exit %s\n' "$st_name" "$st_s" "$st_pbad"
   fi
 
-  printf 'selftest %s/14\n' "$st_ok"
-  [ "$st_ok" -eq 14 ]
+  # rehearse-release-lines: the shared predicate the rehearsal calls, driven in-process on three synthetic
+  # logs. The first carries all three required lines and must pass; the second carries provenance=not-checked
+  # and must be refused by name; the third carries `notes: ... absent` and must be refused by name. A case
+  # that passed on an empty file would be the not-run-read-as-a-pass defect this predicate exists to stop.
+  st_name=rehearse-release-lines
+  printf 'provenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=3\n' \
+    > "$st_tmp/rl-good.log"
+  printf 'provenance=not-checked\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=3\n' \
+    > "$st_tmp/rl-notchecked.log"
+  printf 'provenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] absent\nmembers=3\n' \
+    > "$st_tmp/rl-absent.log"
+  st_s=0
+  check_rehearse_lines "$st_tmp/rl-good.log" 9.9.9 3 > "$st_tmp/rl-good.out" 2>&1 || st_s=$?
+  st_s2=0
+  check_rehearse_lines "$st_tmp/rl-notchecked.log" 9.9.9 3 > "$st_tmp/rl-nc.out" 2>&1 || st_s2=$?
+  st_s3=0
+  check_rehearse_lines "$st_tmp/rl-absent.log" 9.9.9 3 > "$st_tmp/rl-ab.out" 2>&1 || st_s3=$?
+  if [ "$st_s" -eq 0 ] && grep -q -x -F 'rehearse-lines: ok' "$st_tmp/rl-good.out" \
+    && [ "$st_s2" -eq 1 ] \
+    && grep -q -x -F 'rehearse-lines: FAIL missing provenance=ancestor-of-main' "$st_tmp/rl-nc.out" \
+    && [ "$st_s3" -eq 1 ] \
+    && grep -q -x -F 'rehearse-lines: FAIL missing notes: CHANGELOG.md section [9.9.9] present' "$st_tmp/rl-ab.out"; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: good exit %s, not-checked exit %s, absent exit %s\n' \
+      "$st_name" "$st_s" "$st_s2" "$st_s3"
+  fi
+
+  printf 'selftest %s/15\n' "$st_ok"
+  [ "$st_ok" -eq 15 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
@@ -712,6 +770,12 @@ while [ "$#" -gt 0 ]; do
     --release) release=1 ;;
     --selftest) mode=selftest ;;
     --hosted) mode=hosted ;;
+    --check-rehearse-lines)
+      # Terminal: the predicate alone, no report and no dirty-tree check. Three fixed arguments follow.
+      [ "$#" -ge 4 ] || { usage >&2; exit 2; }
+      check_rehearse_lines "$2" "$3" "$4"
+      exit $?
+      ;;
     -h | --help) usage; exit 0 ;;
     *) usage >&2; exit 2 ;;
   esac
