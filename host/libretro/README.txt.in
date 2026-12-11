@@ -18,9 +18,10 @@ Install (Steam Deck, RetroArch Flatpak)
     Info:   $HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
     System: $HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/
     mkdir -p $HOME/.var/app/org.libretro.RetroArch/config/retroarch/{cores,info,system}
-    cp ivs_retro_libretro.@SOEXT@ $HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
-    cp ivs_retro_libretro.info $HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
-    cp es_systems.xml $HOME/ES-DE/custom_systems/
+    mkdir -p "$HOME/ES-DE/custom_systems"
+    cp ivs_retro_libretro.@SOEXT@ "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/"
+    cp ivs_retro_libretro.info "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/"
+    cp es_systems.xml "$HOME/ES-DE/custom_systems/"
 
 Firmware (owner-supplied; none is included)
   exec.bin  required, exactly 8192 bytes, in the system directory above
