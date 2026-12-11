@@ -19,7 +19,20 @@ unqualified "it runs Intellivision games" label.
 
 ## Current State
 
-v0.19.0 Visible Playfield opened on 2026-12-09. The owner reported BurgerTime
+v0.20.0 Deck Player Preview opened on 2026-12-10. The owner's critical path is
+the published libretro player on a Steam Deck through ES-DE. The four-lens
+milestone-choice fan-out and the five-point upstream scoping pass found the
+blockers at the host and release layers: ES-DE's bundled system definition
+lists no `.ivsc` and launches `freeintv`, the core answers neither
+`SET_INPUT_DESCRIPTORS` nor `RETRO_DEVICE_ANALOG` on the disc port, the `.info`
+omits the seven firmware keys, and the release path accepts an off-main tag
+while the P2 history pin resolves to nothing after the 2026-12-09 rewrite. The
+milestone adds the project-authored ES-DE fragment and idempotent installer,
+host self-description, release integrity and (droppably) Deck control tables —
+host-layer only, with no core, package, claim or version change. The title
+verdict stays deferred under VIS-03.
+
+v0.19.0 Visible Playfield closed on 2026-12-10. The owner reported BurgerTime
 still missing its ladders. A headless reproduction with the owner-local IVSC,
 EXEC and GROM localized it to dropped graphics-RAM writes while the display is
 blank: BACKTAB references GRAM cards whose contents are zero, and a diagnostic
@@ -289,6 +302,42 @@ record honestly that no rival rule discriminates.
 **Audit:** `.planning/milestones/v0.4.0-MILESTONE-AUDIT.md` — `tech_debt`: 5/5
 requirements delivered and gate-covered, 4/4 phases, 11/11 plans, cost 4.93 of 21.
 
+## Current Milestone: v0.20.0 Deck Player Preview — ES-DE, Self-Description and Release Integrity
+
+**Status:** Opened 2026-12-10. Four phases (64–67) plus a close checkpoint; Phase 67 is
+droppable. Host-layer only: no core behavior, snapshot, digest, package member, version or
+claim change.
+
+**Goal:** Make the published libretro player work end to end on a Steam Deck through
+ES-DE, with a frontend that can describe its controls, display and firmware, and with
+every prerelease provably coming from a green `main` commit whose P2 pin and security
+records are current.
+
+**Target features:**
+- A project-authored ES-DE custom-system fragment overriding `intellivision` with
+  `.ivsc` and `-L %CORE_RETROARCH%/ivs_retro_libretro.so`, an idempotent installer
+  (`--dry-run`, `--uninstall`, temp-`HOME` testable, no sudo, no network) and a corrected
+  asset README. The four rights rows and D-113 land first.
+- Host self-description: the seven `.info` firmware keys (`exec.bin` required, `grom.bin`
+  optional), `RETRO_DEVICE_ANALOG` accepted on the disc port while `JOYPAD` stays,
+  `SET_INPUT_DESCRIPTORS` answered from the pinned binding table, and the display aspect
+  derived under a pinned presentation policy with the old `159/96` value refused.
+- Release integrity: the P2 history pin re-baselined after the rewrite, a stale/absent
+  pair refused by name, tag-on-green-`main` provenance enforced fail-closed in
+  `release.sh`, the asset README's unverified ES-DE sentence corrected, and root
+  `SECURITY.md` plus the Phases 60–63 retro security records.
+- Droppable Deck controls: pinned action tables and per-title remaps for the first two
+  titles, with a D-pad→disc spike and a pre-committed generic fallback; no title claim and
+  no copied manual or overlay art.
+- One owner Deck check (`evidence: none`, handoff H64-1) and a release decision from the
+  next patch cut from `main`; `v0.7.3` is never moved or deleted.
+
+**Scope records:** [requirements](REQUIREMENTS.md) and the [roadmap](ROADMAP.md);
+frozen upstream contract in [v0.20.0-UPSTREAM-SCOPE.md](milestones/v0.20.0-UPSTREAM-SCOPE.md);
+execution rules in [GUARDRAILS-v0.20.md](ops/GUARDRAILS-v0.20.md). The candidate and
+five scoping notes are under [ops](ops/NEXT-MILESTONE-CANDIDATE.md) and
+[ops/scoping-v0.20.0](ops/scoping-v0.20.0/).
+
 ## Completed Milestone: v0.19.0 Visible Playfield
 
 **Status:** Complete 2026-12-10. GRAM-01..06 and FLK-01..05 are all Complete; the owner-local per-title table was performed (H63-1, `evidence: none`) and the title verdict stays deferred under VIS-03. No claim, package or release member changed.
@@ -459,14 +508,18 @@ and [integration record](milestones/v0.9.0-INTEGRATION.md).
 
 ### Active
 
-v0.19.0 Visible Playfield closed on 2026-12-10. Its requirements GRAM-01..06
-and FLK-01..05 are Complete; the archived
+v0.20.0 Deck Player Preview opened on 2026-12-10. Its requirements are
+ESDE-01..03, DESC-01..04, REL-01..04 and DECK-01..02 in
+[`REQUIREMENTS.md`](REQUIREMENTS.md), mapped to Phases 64–67. The milestone is
+host-layer only: no core behavior, snapshot, digest, package member, version or
+claim change. Phase 67 (Deck controls) is droppable; the close is a checkpoint,
+never a phase exit criterion. v0.19.0 Visible Playfield closed on 2026-12-10; its
+GRAM-01..06 and FLK-01..05 are Complete and the archived
 [`v0.19.0-REQUIREMENTS.md`](milestones/v0.19.0-REQUIREMENTS.md) holds the final
-traceability. The milestone proved the graphics-RAM write/render mechanism with
-a project-authored guest, fixed the proven layer content-agnostically, and
-classified the flicker mechanism. It minted no claim and changed no package or
-release member; the owner-local observation is a lead with `evidence: none`.
-No next milestone is defined yet; `/gsd-new-milestone` starts it.
+traceability. It proved the graphics-RAM write/render mechanism with a
+project-authored guest, fixed the proven layer content-agnostically, and
+classified the flicker mechanism; the owner-local observation is a lead with
+`evidence: none`.
 
 ### Deferred
 
@@ -858,6 +911,13 @@ These come from a researched fan-out recommendation that was auto-adopted. Each 
 | D-110 | **Every milestone ends with an owner-runnable build and a named owner check** (owner-supplied cross-project advice, 2026-12-09; delegated adoption). The evidence is the installed-core gap: all Phase 61 gates were green and the post-fix module `6dfad34d…` existed at 21:24, but the core installed in the owner's RetroArch was the pre-fix `abd14afe…` from 14:01, so the owner could not see the fix. The close records the installed artifact's identity and the owner check as a lead with `evidence: none`; a milestone with no visible surface records why instead. This adds no claim, package or release member and does not relax the rights stops. | Reversal evidence: the owner states that a runnable build is not useful for a milestone, or the milestone has no owner-visible surface at all (then only the recorded reason is required). |
 | D-111 | **Classify the reported flicker as a mechanism, without a title claim; the title verdict remains `unknown` after the owner's 2026-12-10 run, and it is never inferred from the Phase 61 fix.** The four evidence limbs are the authored register-window guests with hand-derived vectors, the core-to-host 1:1 delivery proof, the pure classifier with its three named must-fail judges, and the owner-local counts-only probe with synthetic-report tests. The frame-9 `$0020` census is quantified only as authored counts (late write blocked, `blocked_writes 1`, frame blank; accepted last-inside twin, `blocked_writes 0`, frame displayed), and the record cites the reported title only as `SEED-261204-q8m`. The resolver is `D10-VID-08` (supported by `D10-VID-06` and `D10-VID-03`); D10 stays open. The owner act is handoff `H63-1`; the owner performed it on 2026-12-10, so FLK-01 is `Complete`, and the title verdict remains `unknown` with the result recorded as a lead (`evidence: none`). This adds no claim, no package or release member and no new dependency or CI lane, and it changes no rights disposition: the per-frame displayed table is `owner-local-only`, `taken: nothing`, written only under `refs/` and never committed. | Drop-rule reversal, frozen before the owner run: zero blank frames in the owner table among displayed frames closes same-defect; an observed blank frame or a cluster of transition frames re-opens VIS-03 under its own gate. A permitted owner table that shows the mechanism is the only path to a title-specific label, and it arrives by a later appended record, never by editing this row. |
 | D-112 | **Release cadence: publish a GitHub prerelease at each milestone close, from the verified commit, after the gate and hygiene; cut small patch prereleases between milestones as fixes land.** Each release carries the source and install archives and, since v0.7.2, the separate libretro player archive (`ivs_<tag>_<os>_<arch>_libretro` with the module, `.info`, `ivs_flatwrap`, README and source revision). The library install archive still carries no shared object. No claim, D10/D11, rights or package gate changes. (Owner instruction 2026-12-10.) | A release that cannot pass the gate or the asset checks is not published; a rights or hardware finding stops the specific asset and reopens the release decision. |
+| D-113 | **The ES-DE and RetroArch schema reads are bounded, take nothing, and vendor nothing; the fragment, installer and remaps are project-authored.** The four rows (`es-de-system-definitions`, `retroarch-interface`, `es-de-launch-fragment`, `player-install-script`) and a `title-remap-table` row land in `data/expected/rights.ids` and `docs/RIGHTS.md` before any governed page is opened or any governed byte is committed (W12.1). The reads learn element and field names only; no third-party text, comment, header or XML block is copied. (Delegated under owner authorization 2026-11-09.) | Reversal: a read finds a schema that cannot be expressed without copying its text, or a source's terms refuse even a bounded read; then stop that item and record the missing permission. |
+| D-114 | **Select v0.20.0 “Deck Player Preview: ES-DE, Self-Description and Release Integrity,” with four phases (64–67) and a close checkpoint.** Phase 64 is the ES-DE launch path, 65 host self-description, 66 release integrity, and 67 the droppable Deck controls; the close is a checkpoint, never a phase exit criterion. Host-layer only: no core behavior, snapshot, digest, package member, version or claim change. Release integrity precedes the droppable controls; `v0.7.3` is immutable and the forward fix is the next patch from `main` (`0.7.4`). Auto-selected after the four-lens milestone-choice fan-out and the five-point upstream scoping pass under the owner-authorized ritual (2026-12-10). | A Deck report showing a core defect stops host work and opens a core milestone; unavailable ES-DE custom systems fall back to a documented manual install, never a fork; a real P2 leak not on the pin stops the release and the history action is owner-only. |
+
+**D-112 name correction (2026-12-10):** the shipped player asset name is
+`ivs-<tag>-<os>-<arch>-libretro.tar.gz` (hyphens), as `tools/release.sh` and
+`docs/packaging.md` emit it. The underscore spelling in the D-112 row above is
+corrected here; no filename changes.
 
 **D-95 result (2026-12-03):** the Phase 43 entry differential passed before
 planning; the low-level STIC/MOB suites, static diagnostics, and Beacon Catch
