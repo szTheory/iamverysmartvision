@@ -118,7 +118,8 @@ int main(void)
   row_enum("IVS_RETRO_MEMORY_SYSTEM_RAM", (unsigned long long)IVS_RETRO_MEMORY_SYSTEM_RAM);
   row_enum("IVS_RETRO_MEMORY_VIDEO_RAM", (unsigned long long)IVS_RETRO_MEMORY_VIDEO_RAM);
 
-  /* The five environment commands the module issues. */
+  /* The six environment commands the module issues: five pinned here, SET_INPUT_DESCRIPTORS appended below
+   * in the pin's order. */
   row_enum("IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE", (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE);
   row_enum("IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY",
            (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY);

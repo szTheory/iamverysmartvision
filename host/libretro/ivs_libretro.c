@@ -25,8 +25,9 @@
  *   - no hand-written input table: the binding table is GENERATED at build time from
  *     data/expected/libretro-input.ids, so the table the artifact uses and the table the case checks are
  *     the same bytes (I17). This file has one reader of it and no second copy.
- * The five environment commands it issues are the only five: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
- * GET_LOG_INTERFACE, GET_CAN_DUPE and SET_SUPPORT_NO_GAME. Everything else on that channel is left alone.
+ * The six environment commands it issues are the only six: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
+ * GET_LOG_INTERFACE, GET_CAN_DUPE, SET_SUPPORT_NO_GAME and SET_INPUT_DESCRIPTORS. Everything else on that
+ * channel is left alone.
  *
  * Three statements this file owes a reader since plan 32-01 (FE-02, W25):
  *   - the whole-file reader returns a TYPED outcome (lr_read) and every call site is a switch on it, because an
