@@ -52,6 +52,11 @@ while [ "$#" -gt 0 ]; do
 done
 
 [ -n "$home_in" ] || die 'HOME is unset or empty: refusing to install without a home directory'
+# Normalize a trailing slash once, before any containment test or default target is built. A
+# trailing-slash HOME is a legal environment value; used raw, it broke the `"$home_in"/*`
+# prefix test and walked the containment loop one level above HOME. `/` (and `//`) still refuse.
+home_in=${home_in%/}
+[ -n "$home_in" ] || home_in=/
 [ "$home_in" = "/" ] && die 'HOME is /: refusing to install into the root directory'
 home_p=$(cd -P -- "$home_in" 2> /dev/null && pwd -P) || die "cannot resolve HOME: $home_in"
 [ -d "$home_p" ] || die "HOME is not a directory: $home_p"
