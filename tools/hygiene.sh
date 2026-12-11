@@ -21,9 +21,10 @@
 #                                   rules: the two set rules (identity and binary file name) read
 #                                   `<sha>..HEAD` through the same `$rng` argument, so no finding can
 #                                   come from a commit the reported `commits=` count excludes. Full mode
-#                                   is the same code with `$rng=--all`; a limb that scoped only the
-#                                   per-commit rules would report another ref's leak as the range's
-#                                   (CR-01, 30-REVIEW).
+#                                   is the same code with `$rng=--remotes --tags HEAD` (the PUBLISHED set:
+#                                   a fresh clone sees those refs, never a local-only branch); a limb that
+#                                   scoped only the per-commit rules would report another ref's leak as the
+#                                   range's (CR-01, 30-REVIEW).
 #
 # Env for --tree: ROOT (repository root; default git toplevel) and FILELIST (newline list of
 # paths relative to ROOT; default git ls-files --cached --others --exclude-standard).
@@ -344,10 +345,16 @@ if [ "$have_since" -eq 1 ]; then
   rng="$since..HEAD"
   git rev-list "$since..HEAD" > "$tmp/commits" || { found unreadable "git-rev-list"; exit 1; }
 else
-  rng=--all
-  git rev-list --all > "$tmp/commits" || { found unreadable "git-rev-list"; exit 1; }
+  # The PUBLISHED set: refs a fresh clone can see, so a local-only branch cannot make the scan's
+  # finding set differ from what a fresh clone would scan (and the release check's both-directions
+  # equality against the pin holds). `$rng` stays unquoted so every read below sees one set.
+  rng='--remotes --tags HEAD'
+  git rev-list $rng > "$tmp/commits" || { found unreadable "git-rev-list"; exit 1; }
 fi
 n=$(grep -c . "$tmp/commits" || true)
+# The commit count is printed ALWAYS, before the per-commit loop, so a scan that has findings still
+# carries its own figure for the caller's `scanned=` join (the pass line prints only on zero findings).
+printf -- '-- hygiene scan mode=history commits=%s\n' "$n"
 # History baseline: first non-comment line of tools/check/hygiene-baseline.txt, if it names a
 # commit of this repository. Without one (for example a fresh repository) every commit is strict.
 base_commit=
@@ -392,8 +399,9 @@ while IFS= read -r c; do
   fi
   if file_leaks "$tmp/msg" "$EMAIL" "$EMAIL_OK" "" "message-$s"; then found message-email "$s"; fi
 done < "$tmp/commits"
-# `$rng` is unquoted on purpose: both values are single words this script itself builds (`--all` or
-# `<40-hex>..HEAD`), and the range must reach the identity and binary-name rules too (CR-01).
+# `$rng` is unquoted on purpose: it is one set this script itself builds (`--remotes --tags HEAD` in
+# full mode, `<40-hex>..HEAD` in range mode), and the range must reach the identity and binary-name rules
+# too (CR-01), so every read sees the same commits.
 git log $rng --format='%ae%n%ce' > "$tmp/idents.raw" || { found unreadable "git-log-identities"; exit 1; }
 sort -u "$tmp/idents.raw" > "$tmp/idents"
 while IFS= read -r e; do

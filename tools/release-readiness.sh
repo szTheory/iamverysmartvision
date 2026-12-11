@@ -23,10 +23,13 @@
 #               printed as FAIL with its recorded disposition (D-33), a pair not on the list as NEW FINDING
 #               (exit 1). A history run that had findings never prints a verdict of success. The history
 #               baseline file is never touched and no rule is widened. The full scan prints its own
-#               arithmetic line, `history-scan=full scanned=<n> new=<k>`: `scanned=` is `git rev-list
-#               --all | wc -l` and it is asserted equal to the scanner's own `commits=` (the same
-#               two-substrate join the range limb makes), so it is a comparison and not a printed figure
-#               (WR-03, 30-REVIEW).
+#               arithmetic line, `history-scan=full scanned=<n> new=<k>`: `scanned=` is the PUBLISHED
+#               ref set's count (`git rev-list --remotes --tags HEAD`) and it is asserted equal to the
+#               scanner's own always-printed `commits=` (the same two-substrate join the range limb makes),
+#               so it is a comparison and not a printed figure (WR-03, 30-REVIEW). The pin is compared in
+#               BOTH directions: a pinned pair the scan did not produce, or one whose object does not
+#               resolve, is a named `history-scan-refused:` with exit 1; a pinned credential-class pair is
+#               never accepted (T-66-05).
 # --history-incremental is the PHASE-BOUNDARY limb of W28 (plan 30-02, EV-11), and it is its own run
 # rather than a section of the report above: it asks ONE question, it must be honest on a root that
 # carries nothing but a pin, and it must be cmake-free. It reads the pin's scanned-through=<40-hex>
@@ -67,7 +70,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,54p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,72p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -78,12 +81,15 @@ case $self in /*) ;; *) self=$(pwd)/$self ;; esac
 # so one rule implementation serves two ranges (on the real tree the two paths are identical).
 here=$(cd "$(dirname "$self")" && pwd) || exit 2
 
-# history_compare <findings-file> <pinned-file>: the output lines of hygiene --history have the form
-# "-- FAIL hygiene-<kind>: <detail>"; each is paired as "<token> <detail>" (the detail is the short sha for
-# a commit finding) and compared with the pinned pairs, never by token alone (T-08-06). Prints one line per
-# pair, then a count line; status 1 when any pair is not pinned.
+# history_compare <findings-file> <pinned-file> [no-note]: the output lines of hygiene --history have
+# the form "-- FAIL hygiene-<kind>: <detail>"; each is paired as "<token> <detail>" (the detail is the
+# short sha for a commit finding) and compared with the pinned pairs, never by token alone (T-08-06).
+# Prints one line per pair, then a count line; status 1 when any pair is not pinned. The incremental limb
+# keeps the NOTE for a pinned pair the range did not produce (a range covers only <baseline>..HEAD). The
+# full scan passes `no-note`: its pinned-but-unproduced pairs are named refusals in history_pin_refuse,
+# so a NOTE there would let a dead pin read as agreement (T-66-05).
 history_compare() {
-  awk -v pin="$2" '
+  awk -v pin="$2" -v nonote="${3:-}" '
     BEGIN {
       while ((getline l < pin) > 0) {
         sub(/^[ \t]+/, "", l)
@@ -111,10 +117,47 @@ history_compare() {
         if (order[j] in pinned) { printf "FAIL (accepted by recorded disposition, D-33): %s\n", order[j]; acc++ }
         else { printf "NEW FINDING: %s\n", order[j]; bad++ }
       }
-      for (j = 1; j <= np; j++) if (!(pord[j] in seen)) printf "NOTE: pinned pair not found in this run: %s\n", pord[j]
+      for (j = 1; j <= np; j++) if (nonote != "no-note" && !(pord[j] in seen)) printf "NOTE: pinned pair not found in this run: %s\n", pord[j]
       printf "history findings: %d (accepted %d, new %d)\n", k, acc, bad
       exit (bad > 0 ? 1 : 0)
     }' "$1"
+}
+
+# history_pin_refuse <produced-findings> <pin>: the full scan's both-directions equality (T-66-05, REL-01).
+# The pin's <token> <sha> pairs are the ACCEPTED record; this refuses every pair that cannot be reconciled
+# with what the scan produced, by name and with status 1 (never a NOTE that exits 0):
+#   (unresolvable)               the pinned pair's object is no commit of this repository
+#   (not produced by this scan)  the object resolves but the scan did not print the pair
+#   (credential-class, never accepted)  a pinned pair whose token is one of the three credential tokens
+# The credential class is the scanner's own vocabulary: found() prefixes `hygiene-`, so the tokens are
+# `hygiene-history-secret`, `hygiene-message-secret` and `hygiene-message-email`. `hygiene-identity` is NOT
+# in this class - the pin records `hygiene-identity identity-not-noreply` as a harness rule about the local
+# identity, not a leak - so that pair is accepted like any other and new=0 stays reachable.
+history_pin_refuse() {
+  _hpr_find=$1
+  _hpr_pin=$2
+  _hpr_rc=0
+  sed -n 's/^-- FAIL \(hygiene-[^:]*\): \(.*\)$/\1 \2/p' "$_hpr_find" | sort -u > "$tmp/hpr.produced"
+  awk '!/^#/ && NF == 2 { print $1 " " $2 }' "$_hpr_pin" | sort -u > "$tmp/hpr.pin"
+  while IFS= read -r _hpr_pair; do
+    [ -n "$_hpr_pair" ] || continue
+    _hpr_tok=${_hpr_pair%% *}
+    _hpr_sha=${_hpr_pair#* }
+    case $_hpr_tok in
+      hygiene-history-secret | hygiene-message-secret | hygiene-message-email)
+        printf 'history-scan-refused: pair %s %s (credential-class, never accepted)\n' "$_hpr_tok" "$_hpr_sha"
+        _hpr_rc=1
+        continue ;;
+    esac
+    if grep -q -x -F -e "$_hpr_pair" "$tmp/hpr.produced"; then continue; fi
+    if ! git cat-file -e "$_hpr_sha^{commit}" 2> /dev/null; then
+      printf 'history-scan-refused: pair %s %s (unresolvable)\n' "$_hpr_tok" "$_hpr_sha"
+    else
+      printf 'history-scan-refused: pair %s %s (not produced by this scan)\n' "$_hpr_tok" "$_hpr_sha"
+    fi
+    _hpr_rc=1
+  done < "$tmp/hpr.pin"
+  return "$_hpr_rc"
 }
 
 # history_incremental <root>: the phase-boundary RANGE check (W28, plan 30-02, EV-11).
@@ -770,24 +813,39 @@ if [ "$history" -eq 1 ]; then
   else
     printf -- '- history scan (sh tools/hygiene.sh --history), exit %s; findings compared by (token, short sha) with data/expected/hygiene-history-pinned.ids:\n' "$hs"
     hc=0
-    history_compare "$tmp/hist.find" data/expected/hygiene-history-pinned.ids > "$tmp/hist.cmp" || hc=$?
+    history_compare "$tmp/hist.find" data/expected/hygiene-history-pinned.ids no-note > "$tmp/hist.cmp" || hc=$?
     sed 's/^/  - /' "$tmp/hist.cmp"
     [ "$hc" -eq 0 ] || rc=1
-    # The full scan's own arithmetic, with the SAME two-substrate joins the range limb makes: the token's
-    # new= IS the prose line's new, and `scanned=` (git rev-list --all) is the commit count the scanner
-    # says it read, or the run is a failure (WR-03, 30-REVIEW). The scanner prints its count only when
-    # the scan found nothing, so the join applies exactly when that second substrate exists -- the same
-    # condition the incremental limb uses.
-    hfull_n=$(git rev-list --all | wc -l | tr -d ' ')
-    hfull_hc=$(sed -n 's/^-- hygiene pass mode=history commits=\([0-9][0-9]*\).*$/\1/p' "$tmp/hist.out")
+    # Both-directions pin equality (T-66-05): a pinned pair the scan did not produce, one whose object
+    # does not resolve, and any pinned credential-class pair are named refusals with exit 1 - never a
+    # NOTE that exits 0. This is the full scan's counterpart to the incremental limb's `since` refusals.
+    hpr=0
+    history_pin_refuse "$tmp/hist.find" data/expected/hygiene-history-pinned.ids > "$tmp/hist.refuse" || hpr=$?
+    sed 's/^/  - /' "$tmp/hist.refuse"
+    [ "$hpr" -eq 0 ] || rc=1
+    # The full scan's own arithmetic, with the SAME two-substrate join the range limb makes: the token's
+    # new= IS the prose line's new, and `scanned=` is the PUBLISHED set's count - `git rev-list --remotes
+    # --tags HEAD`, the same set the scanner reads - joined against the scanner's own count. The scanner
+    # prints its scan line even when findings exist, so the join applies UNCONDITIONALLY; the arithmetic
+    # line itself is printed only when the comparison and the pin refusal both agree (WR-03, 30-REVIEW).
+    hfull_n=$(git rev-list --remotes --tags HEAD | wc -l | tr -d ' ')
+    hfull_hc=$(sed -n 's/^-- hygiene scan mode=history commits=\([0-9][0-9]*\).*$/\1/p' "$tmp/hist.out")
+    if [ -z "$hfull_hc" ]; then
+      hfull_hc=$(sed -n 's/^-- hygiene pass mode=history commits=\([0-9][0-9]*\).*$/\1/p' "$tmp/hist.out")
+    fi
     hfull_new=$(sed -n 's/^history findings: [0-9][0-9]* (accepted [0-9][0-9]*, new \([0-9][0-9]*\))$/\1/p' \
       "$tmp/hist.cmp")
-    if [ -n "$hfull_hc" ] && [ "$hfull_hc" != "$hfull_n" ]; then
+    if [ -z "$hfull_hc" ]; then
+      printf 'history-scan-refused: scanned (%s, the scanner printed no count) (disagree)\n' "$hfull_n"
+      rc=1
+    elif [ "$hfull_hc" != "$hfull_n" ]; then
       # No arithmetic line on a disagreement, exactly as the range limb refuses: printing
       # `scanned=<n> new=<k>` beside a refusal would be two numbers side by side that read as
       # arithmetic (the F-05 shape WR-03 names).
       printf 'history-scan-refused: scanned (%s, the scanner said %s) (disagree)\n' "$hfull_n" "$hfull_hc"
       rc=1
+    elif [ "$hc" -ne 0 ] || [ "$hpr" -ne 0 ]; then
+      : # a refusal was printed above; no arithmetic line beside it
     elif [ -z "$hfull_new" ]; then
       printf 'history-scan=full scanned=%s new=(no count)\n' "$hfull_n"
       rc=1
