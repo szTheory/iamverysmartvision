@@ -40,6 +40,11 @@ contradicts it in the open.
    that difference is not a defect and is not evidence about either host or about
    the machine.
 
+   **Note appended 2026-12-11 (Phase 65, D-115).** The module's `retro_get_system_av_info` answers the
+   aspect literal `1.333333` (4/3), derived from 159x96 at 2 TV lines per row on the NTSC 4:3 raster.
+   It is a presentation policy, not a hardware fact: a host may override it, and the same index frame
+   may still appear at another shape. The old `1.656250` (159/96) value is refused by name. [nc]
+
 5. `index frame` names the published plane, and the words a person uses for a
    picture or a sound are never evidence of hardware behaviour. `looks like` [nc],
    `sounds like` [nc], `the picture is washed out`, `render`, `picture` and their

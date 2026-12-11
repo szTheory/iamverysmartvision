@@ -80,6 +80,11 @@ the ids it reads. The handoff row for a person who wants to check that against a
 `H30-1`, and this page names it by id and writes no procedure, because a procedure here would rot into a
 name the build may not produce. [nc]
 
+**The analog Y sign is a test-input convention.** A negative Y points north and a positive Y points
+south. The magnitudes the probe drives along the axes are test inputs, not a measurement of any physical
+controller. A physical inversion between a real stick and this convention is handoff `H64-2` - a person
+checking the hardware - and never a gate assertion. [nc]
+
 ## The content story
 
 The **cartridge is the content path**: the single file the frontend names when it asks the module to load
