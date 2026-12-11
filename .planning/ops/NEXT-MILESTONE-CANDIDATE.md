@@ -41,7 +41,7 @@ Phase 5 is conditional on the owner's report; it must never be a phase exit crit
 
 ## Evidence carried in
 
-- [OBS] ES-DE `resources/systems/linux/es_systems.xml` (master, fetched 2026-12-10) lists `.bin .BIN .int .INT .rom .ROM .7z .7Z .zip .ZIP` and launches `freeintv_libretro.so`; no `.ivsc`, no ivs core. ES-DE supports `~/ES-DE/custom_systems/es_systems.xml` overrides by `<name>`.
+- [OBS] ES-DE `resources/systems/linux/es_systems.xml` (master, fetched 2026-12-10) lists `.bin .BIN .int .INT .rom .ROM .7z .7Z .zip .ZIP` and launches `freeintv_libretro.so`; no `.ivsc`, no ivs core. ES-DE supports `$HOME/ES-DE/custom_systems/es_systems.xml` overrides by `<name>`.
 - [OBS] `host/libretro/ivs_libretro.c`: analog read at ~400-403, device refusal at ~704-713, aspect `159/96` at ~689-695, five env commands at ~596-637.
 - [OBS] `data/expected/libretro-input.ids`: all bindings port 0; the disc is the left analog pair; the D-pad is the side buttons.
 - [OBS] `data/expected/libretro-info.ids:56-60`: firmware keys omitted; the "seven more keys" reversal is named.
