@@ -137,25 +137,33 @@ if [ ! -f "$secinv" ]; then
 fi
 sec_m=$(awk '!/^#/ && NF' "$secinv" | wc -l | tr -d ' ')
 sec_n=0
-while IFS= read -r sec_rec || [ -n "$sec_rec" ]; do
-  case $sec_rec in ''|'#'*) continue ;; esac
-  sec_file="$ROOT/$sec_rec"
-  if [ ! -f "$sec_file" ]; then
-    printf -- '-- FAIL security-record-missing: %s\n' "$sec_rec"
-    sec_fail=1
-    continue
-  fi
-  sec_open=$(sed -n 's/^threats_open:[[:space:]]*//p' "$sec_file" | head -n 1 | tr -d ' \r')
-  if [ "$sec_open" != "0" ]; then
-    sec_acc=$(sed -n 's/^accepted_risk:[[:space:]]*//p' "$sec_file" | head -n 1 | tr -d ' \r')
-    if [ -z "$sec_acc" ]; then
-      printf -- '-- FAIL security-record-open: %s\n' "$sec_rec"
+if [ -d "$ROOT/.planning/milestones" ]; then
+  while IFS= read -r sec_rec || [ -n "$sec_rec" ]; do
+    case $sec_rec in ''|'#'*) continue ;; esac
+    sec_file="$ROOT/$sec_rec"
+    if [ ! -f "$sec_file" ]; then
+      printf -- '-- FAIL security-record-missing: %s\n' "$sec_rec"
       sec_fail=1
       continue
     fi
-  fi
-  sec_n=$((sec_n + 1))
-done < "$secinv"
+    sec_open=$(sed -n 's/^threats_open:[[:space:]]*//p' "$sec_file" | head -n 1 | tr -d ' \r')
+    if [ "$sec_open" != "0" ]; then
+      sec_acc=$(sed -n 's/^accepted_risk:[[:space:]]*//p' "$sec_file" | head -n 1 | tr -d ' \r')
+      if [ -z "$sec_acc" ]; then
+        printf -- '-- FAIL security-record-open: %s\n' "$sec_rec"
+        sec_fail=1
+        continue
+      fi
+    fi
+    sec_n=$((sec_n + 1))
+  done < "$secinv"
+else
+  # CI checks out the public tree without the private planning submodule. The record check is a
+  # local/full-gate check; the public run prints the absence instead of a false pass or failure.
+  printf -- '-- claims security: absent (private planning submodule not checked out)\n'
+  sec_n=absent
+  sec_m=absent
+fi
 
 secpol="$ROOT/SECURITY.md"
 sec_policy_heading() {
