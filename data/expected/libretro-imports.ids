@@ -70,3 +70,10 @@ __cxa_finalize
 #   host gate never saw it and the container gate exists. A union row, never a capability: no content
 #   route, clock, environment, thread, randomness source, assert, abort or libm name.
 __gmon_start__
+# memset_pattern16: the Darwin libc 16-byte pattern fill. Apple clang at -O3 (the release preset, NOT the dev
+#   preset's -O1) turns the `lr_default_devices()` loop that fills the per-port device array with JOYPAD (1u)
+#   into one 16-byte pattern store, so the RELEASE module imports it and the dev one does not - the same class
+#   as __chkstk_darwin above, and the same remedy: a union row rather than a narrowed case. It is pure memory
+#   (as are bzero, memset and __stack_chk_fail already listed or allowed), with no content route, clock,
+#   environment, thread, randomness source, assert, abort or libm name. Inert on GNU.
+memset_pattern16
