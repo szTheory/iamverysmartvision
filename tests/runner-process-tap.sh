@@ -6646,6 +6646,177 @@ else
 fi
 result runner-process.esde.install
 
+# ---- The controller remap (plan 67-02, DECK-02, T-67-04) -------------------------------------
+# runner-process.libretro.remaps: the committed remap directory through tools/check/libretro-remaps.sh,
+# the SAME checker the judge drives. The checker requires the surface to be exactly the two scope-named
+# files, every assignment to match the pinned grammar, and every target to be a `mapped` joypad row of
+# data/expected/libretro-input.ids. After it accepts, the content-stem generator is driven in a scratch
+# HOME against a content path that does not exist (so the file is never opened), its `generic` output is
+# compared byte for byte with the committed `.rmp`, a second run is compared for idempotence, and the two
+# declared-not-run profiles and a `..` stem are refused by name. Both `# -- libretro` lines print only
+# after every limb passes, so a failing case cannot also print a passing line.
+check_remaps() {
+  _rr_out="$tmp/runs/libretro-remaps-judge.out"
+  if sh "$root/tools/check/libretro-remaps.sh" "$1" "$2" > "$_rr_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-remaps-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_rr_out"
+  return 1
+}
+
+: > "$tmp/why"
+ok=1
+remaps_token=
+_rm_check="$root/tools/check/libretro-remaps.sh"
+_rm_dir="$root/host/libretro/remap"
+_rm_base="$_rm_dir/intellivision-core.rmp"
+_rm_gen="$_rm_dir/make-content-remap.sh"
+_rm_input="$root/data/expected/libretro-input.ids"
+if [ ! -f "$_rm_check" ] || [ ! -f "$_rm_base" ] || [ ! -f "$_rm_gen" ] || [ ! -f "$_rm_input" ]; then
+  ok=0; why libretro-remaps-inventory-missing 'the checker, the remap directory or the input pin is missing'
+else
+  if ! sh "$_rm_check" "$_rm_dir" "$_rm_input" > "$tmp/runs/libretro-remaps.out" 2>&1; then
+    ok=0
+    while IFS= read -r _l; do
+      _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-remaps-[a-z-]*\):.*/\1/p')
+      [ -n "$_t" ] || continue
+      why "$_t" "${_l#-- FAIL }"
+    done < "$tmp/runs/libretro-remaps.out"
+  else
+    _rm_line=$(sed -n 's/^\(-- libretro-remaps remaps=[0-9][0-9]* targets=[0-9][0-9]*\)$/\1/p' "$tmp/runs/libretro-remaps.out" | head -n 1)
+    if [ -z "$_rm_line" ]; then
+      ok=0; why libretro-remaps-inventory-missing 'the checker accepted but printed no libretro-remaps pass line'
+    fi
+  fi
+  # The generator limbs: a scratch HOME, a content path that does not exist, one write, a second
+  # identical run, and the refusals by name.
+  _rm_home="$tmp/remaps-home"
+  rm -rf "$_rm_home"
+  mkdir -p "$_rm_home" || { ok=0; why libretro-remaps-generator "cannot create $_rm_home"; }
+  _rm_out="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/content-a.rmp"
+  _rm_ref=0
+  if HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-gen-1.out" 2>&1; then
+    if [ ! -f "$_rm_out" ] || ! cmp -s "$_rm_out" "$_rm_base"; then
+      ok=0; why libretro-remaps-generator 'the generic output is not byte-identical to the committed .rmp'
+    fi
+    _rm_gen_targets=$(grep -c '^input_player1_' "$_rm_out" 2> /dev/null || printf '0')
+    if [ "$_rm_gen_targets" -ne 15 ]; then
+      ok=0; why libretro-remaps-generator "the generic output holds $_rm_gen_targets assignment(s), expected 15"
+    fi
+    cp "$_rm_out" "$tmp/runs/remaps-gen-saved.rmp" || ok=0
+    if ! HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-gen-2.out" 2>&1; then
+      ok=0; why libretro-remaps-generator 'the second identical invocation failed'
+    elif ! cmp -s "$_rm_out" "$tmp/runs/remaps-gen-saved.rmp"; then
+      ok=0; why libretro-remaps-generator 'the second identical invocation changed the file'
+    fi
+  else
+    ok=0; why libretro-remaps-generator 'the generator failed against a content path that does not exist'
+  fi
+  _r=0
+  HOME="$_rm_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-pa.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'profile-declared-not-run' "$tmp/runs/remaps-pa.out"; then
+    ok=0; why libretro-remaps-generator 'profile-a was not refused by name'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  _r=0
+  HOME="$_rm_home" sh "$_rm_gen" --content '/tmp/..' > "$tmp/runs/remaps-dot.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'content-stem' "$tmp/runs/remaps-dot.out"; then
+    ok=0; why libretro-remaps-generator 'a .. stem was not refused by name'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  if [ "$ok" -eq 1 ]; then
+    remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
+      "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
+  fi
+fi
+result runner-process.libretro.remaps
+[ -z "$remaps_token" ] || printf '%s\n' "$remaps_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04): the remap checker's three-limb
+# must-fail control. Each limb works on a scratch directory that carries the committed `.rmp` and a copy
+# of the generator (so the surface rule is satisfied), mutates ONE thing in the `.rmp`, refuses itself by
+# name when the mutation changed nothing (cmp -s), and drives the copy through the SAME check_remaps the
+# accept case ran. Each limb declares its COMPLETE finding-token set:
+#   limb 1 - one target replaced by a DOWN target the pin does not map  -> libretro-remaps-target
+#   limb 2 - one target renamed to duplicate another                   -> libretro-remaps-duplicate
+#   limb 3 - a comments-only `.rmp`                                    -> libretro-remaps-empty
+# A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
+# not a pass; the three aggregate into ONE result and ONE token.
+: > "$tmp/why"
+ok=1
+remaps_judge_token=
+if [ ! -f "$_rm_check" ] || [ ! -f "$_rm_base" ] || [ ! -f "$_rm_gen" ] || [ ! -f "$_rm_input" ]; then
+  ok=0; why libretro-remaps-inventory-missing 'the checker, the remap directory or the input pin is missing, so no limb can run'
+else
+  cp "$tmp/why" "$tmp/remaps-judge.accept.why"
+  : > "$tmp/remaps-judge.limb.why"
+  _rj_limbs=0
+  _rj_target=0
+  _rj_duplicate=0
+  _rj_empty=0
+  # Limb 1: a DOWN target the pin does not map.
+  rm -rf "$tmp/remaps-target-dir"
+  mkdir -p "$tmp/remaps-target-dir"
+  cp "$_rm_gen" "$tmp/remaps-target-dir/make-content-remap.sh"
+  sed 's/^input_player1_b_btn = "0"$/input_player1_down_btn = "0"/' "$_rm_base" > "$tmp/remaps-target-dir/intellivision-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-target-dir/intellivision-core.rmp"; then
+    ok=0; why libretro-remaps-target 'the DOWN-target mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run remaps-target libretro-remaps-target check_remaps "$tmp/remaps-target-dir" "$_rm_input"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1)); _rj_target=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+    fi
+  fi
+  # Limb 2: a target renamed to duplicate another.
+  rm -rf "$tmp/remaps-dup-dir"
+  mkdir -p "$tmp/remaps-dup-dir"
+  cp "$_rm_gen" "$tmp/remaps-dup-dir/make-content-remap.sh"
+  sed 's/^input_player1_y_btn = "1"$/input_player1_b_btn = "1"/' "$_rm_base" > "$tmp/remaps-dup-dir/intellivision-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-dup-dir/intellivision-core.rmp"; then
+    ok=0; why libretro-remaps-duplicate 'the duplicate mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run remaps-duplicate libretro-remaps-duplicate check_remaps "$tmp/remaps-dup-dir" "$_rm_input"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1)); _rj_duplicate=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+    fi
+  fi
+  # Limb 3: a comments-only `.rmp`.
+  rm -rf "$tmp/remaps-empty-dir"
+  mkdir -p "$tmp/remaps-empty-dir"
+  cp "$_rm_gen" "$tmp/remaps-empty-dir/make-content-remap.sh"
+  printf '# no assignment here\n' > "$tmp/remaps-empty-dir/intellivision-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-empty-dir/intellivision-core.rmp"; then
+    ok=0; why libretro-remaps-empty 'the empty-file mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run remaps-empty libretro-remaps-empty check_remaps "$tmp/remaps-empty-dir" "$_rm_input"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1)); _rj_empty=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/remaps-judge.accept.why" > "$tmp/why"
+  cat "$tmp/remaps-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty"
+  fi
+fi
+result runner-process.judge.libretro-remaps
+[ -z "$remaps_judge_token" ] || printf '%s\n' "$remaps_judge_token" >> "$tmp/results"
+
 # ---- The deck action tables (plan 67-01, DECK-01, T-67-02) ----------------------------------
 # runner-process.deck.tables: the two neutral action-table pins through tools/check/deck-tables.sh,
 # the SAME checker the judge drives. The checker derives every count from the pins and refuses a

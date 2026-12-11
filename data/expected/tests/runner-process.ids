@@ -639,3 +639,22 @@ runner-process.esde.install
 #   `# -- deck-tables-judge limbs=3 control=1 duplicate=1 active-pending=1`.
 runner-process.deck.tables
 runner-process.judge.deck-tables
+# Plan 67-02 (DECK-02, T-67-04): the controller remap. Both ride the existing suite as new ids, so no
+#   tests/CMakeLists.txt change and no new gate step; only tests-expected moves, recomputed from this
+#   file, and the `libretro-cases` denominator moves by one for the counted accept id. The accept case
+#   runs host/libretro/remap through tools/check/libretro-remaps.sh, which proves the surface is exactly
+#   the two scope-named files and every `.rmp` target is a `mapped` joypad row of
+#   data/expected/libretro-input.ids; it then drives make-content-remap.sh in a scratch HOME against a
+#   content path that does not exist, compares the generic output byte for byte with the committed
+#   `.rmp`, runs it twice for idempotence, and refuses profile-a and a `..` stem by name. Prints
+#   `# -- libretro-remaps remaps=1 targets=15` and
+#   `# -- libretro-remap-generator refusals=2 idempotent=1 targets=15`.
+# runner-process.judge.libretro-remaps: the checker's THREE-limb must-fail control. Each limb works on
+#   a scratch directory carrying the committed `.rmp` and a copy of the generator, mutates ONE thing,
+#   refuses itself by name when the mutation changed nothing, and drives the copy through the SAME
+#   check_remaps the accept case ran, each declaring its COMPLETE finding-token set - a DOWN target
+#   (libretro-remaps-target), a duplicated target (libretro-remaps-duplicate), and a comments-only file
+#   (libretro-remaps-empty). The three aggregate into ONE `ok` and ONE result, printing
+#   `# -- libretro-remaps-judge limbs=3 target=1 duplicate=1 empty=1`.
+runner-process.libretro.remaps
+runner-process.judge.libretro-remaps
