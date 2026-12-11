@@ -179,6 +179,15 @@ The version cell is neither hand-typed nor compared to a label: it is checked ag
 build reads **and** against the built artifact's own answer, so a version bump that leaves the cell
 behind is a refusal until the cell is edited.
 
+The `.info` now carries the seven firmware declarations — `firmware_count`, `firmware0_desc`,
+`firmware0_path`, `firmware0_opt`, `firmware1_desc`, `firmware1_path` and `firmware1_opt` — naming
+`exec.bin` as required and `grom.bin` as optional, so a frontend can name the missing file before the
+core refuses. This page names the declarations but transcribes no value: the pin is still the claim
+surface and the only place an expected value enters the check. The seven key spellings were pinned from
+a bounded read of the RetroArch core-info documentation performed on 2026-12-11 under the committed
+`retroarch-interface` rights row (basis D-113, `taken: nothing`); nothing was copied, vendored or
+committed from that read. [nc]
+
 ## Snapshots are exact-build
 
 A snapshot the module writes is an `.ivsn` state document, and a snapshot is **exact-build**: it carries
