@@ -144,16 +144,9 @@ awk '/<system[ \t>]/ { f = 1 } f { print } f && /<\/system>/ { exit }' "$src_fra
 [ -s "$tmp/block" ] || die "no <system> block in $src_frag"
 
 if [ "$uninstall" -eq 1 ]; then
-  if [ -n "$mod_dst" ] && [ -f "$mod_dst" ] && cmp -s "$mod_src" "$mod_dst"; then
-    remove_file "$mod_dst"
-  elif [ -n "$mod_dst" ] && [ -e "$mod_dst" ]; then
-    printf 'kept %s (bytes differ from the asset)\n' "$mod_dst"
-  fi
-  if [ -n "$info_dst" ] && [ -f "$info_dst" ] && cmp -s "$info_src" "$info_dst"; then
-    remove_file "$info_dst"
-  elif [ -n "$info_dst" ] && [ -e "$info_dst" ]; then
-    printf 'kept %s (bytes differ from the asset)\n' "$info_dst"
-  fi
+  # Validate and strip the fragment FIRST. A malformed frontend file dies here, before the module
+  # and .info are removed, so a refused uninstall never leaves a launch entry pointing at a core
+  # that is already gone.
   if [ -e "$frag_dst" ]; then
     awk -v want="$want" -v errf="$tmp/strip.err" '
       {
@@ -182,6 +175,16 @@ if [ "$uninstall" -eq 1 ]; then
     else
       remove_file "$frag_dst"
     fi
+  fi
+  if [ -n "$mod_dst" ] && [ -f "$mod_dst" ] && cmp -s "$mod_src" "$mod_dst"; then
+    remove_file "$mod_dst"
+  elif [ -n "$mod_dst" ] && [ -e "$mod_dst" ]; then
+    printf 'kept %s (bytes differ from the asset)\n' "$mod_dst"
+  fi
+  if [ -n "$info_dst" ] && [ -f "$info_dst" ] && cmp -s "$info_src" "$info_dst"; then
+    remove_file "$info_dst"
+  elif [ -n "$info_dst" ] && [ -e "$info_dst" ]; then
+    printf 'kept %s (bytes differ from the asset)\n' "$info_dst"
   fi
   if [ "$dry" -eq 0 ]; then
     rmdir "$ra_dir/cores" 2> /dev/null || :
