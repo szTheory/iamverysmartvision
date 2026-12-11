@@ -226,3 +226,31 @@ version.
 ## Appended amendment A-39-01
 
 The software version is 0.7.3, the next patch after the last published 0.7.1. The v0.19.0 milestone adds the separate libretro player asset but no installed member, target or API, so D-30 and D-80 select a patch bump. The package member list remains at eleven. The current version figure, header, consumer expectation and build-only frontend metadata carry 0.7.3.
+
+## Appended amendment A-66-03 (Phase 66, 2026-12-11): the player member contract and inner checksum
+
+**The member contract.** The libretro player archive's members are pinned in
+`data/expected/libretro-asset-members.ids`, one path per line, with the module line carrying the
+`@SOEXT@` placeholder. `tools/release.sh` renders the placeholder through the same `sed` as the
+README template, sorts the result, and compares it with the archive members in both directions,
+exactly as the install list is compared. The printed `members=<n>` is the non-comment, non-blank
+row count of that file, never a typed literal.
+
+**The inner checksum.** The player archive now carries an inner `SHA256SUMS` over the other
+members of the extracted archive; it cannot hash itself, so it holds `members-1` lines, sorted. The
+outer `SHA256SUMS` still covers the tarball. `sh tools/check/release-assets.sh inner <archive>
+<prefix> <listfile>` recomputes every digest and requires the line count to be the list's data rows
+minus one; its must-fail cases in the `release-assets` step prove that a short file and a wrong
+digest are refused by name.
+
+**Phase-current count.** The archive is **eight** members: `README.txt`, `SHA256SUMS`,
+`SOURCE-REVISION.txt`, `es_systems.xml`, `install.sh`, `ivs_flatwrap`,
+`ivs_retro_libretro.<soext>` and `ivs_retro_libretro.info`. The two remap members are contingent
+on Phase 67; the phase-current count is eight, and no check encodes a future count.
+
+**Generated-prose claim scan.** The rendered `README.txt`, the staged `es_systems.xml` and the
+staged `install.sh` are the whole generated-prose surface. `tools/release.sh` calls the checker's
+`claims` mode on those three files; a line that carries a claim word without a `[claim:CL-` tag or
+`[nc]` is refused by file and line, so the rendered bytes are scanned where the tracked template
+alone cannot see them.
+
