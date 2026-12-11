@@ -257,14 +257,14 @@ alone cannot see them.
 ## Appended amendment A-67-01 (Phase 67, 2026-12-11): the two remap members and the ten-member count
 
 **The member contract is now ten.** The player archive carries ten members. The two new members are
-`remap/intellivision-core.rmp` and `remap/make-content-remap.sh`, both project-authored and optional.
+`remap/ivs-core.rmp` and `remap/make-content-remap.sh`, both project-authored and optional.
 `data/expected/libretro-asset-members.ids` carries ten data rows, and the printed `members=<n>` remains
 the non-comment, non-blank row count of that file, never a typed literal; no check encodes ten.
 
 **The inner checksum.** The inner `SHA256SUMS` covers the other members, so it holds nine lines.
 
 **The claim scan widens.** The release-time `claims` scan now covers the staged
-`remap/make-content-remap.sh` and `remap/intellivision-core.rmp`, beside the rendered README and the
+`remap/make-content-remap.sh` and `remap/ivs-core.rmp`, beside the rendered README and the
 staged fragment and installer.
 
 **The target set.** Every assignment in the generic `.rmp` names a `mapped` joypad row of

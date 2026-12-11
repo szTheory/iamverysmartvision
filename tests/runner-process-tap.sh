@@ -6673,7 +6673,7 @@ ok=1
 remaps_token=
 _rm_check="$root/tools/check/libretro-remaps.sh"
 _rm_dir="$root/host/libretro/remap"
-_rm_base="$_rm_dir/intellivision-core.rmp"
+_rm_base="$_rm_dir/ivs-core.rmp"
 _rm_gen="$_rm_dir/make-content-remap.sh"
 _rm_input="$root/data/expected/libretro-input.ids"
 if [ ! -f "$_rm_check" ] || [ ! -f "$_rm_base" ] || [ ! -f "$_rm_gen" ] || [ ! -f "$_rm_input" ]; then
@@ -6764,8 +6764,8 @@ else
   rm -rf "$tmp/remaps-target-dir"
   mkdir -p "$tmp/remaps-target-dir"
   cp "$_rm_gen" "$tmp/remaps-target-dir/make-content-remap.sh"
-  sed 's/^input_player1_b_btn = "0"$/input_player1_down_btn = "0"/' "$_rm_base" > "$tmp/remaps-target-dir/intellivision-core.rmp"
-  if cmp -s "$_rm_base" "$tmp/remaps-target-dir/intellivision-core.rmp"; then
+  sed 's/^input_player1_b_btn = "0"$/input_player1_down_btn = "0"/' "$_rm_base" > "$tmp/remaps-target-dir/ivs-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-target-dir/ivs-core.rmp"; then
     ok=0; why libretro-remaps-target 'the DOWN-target mutation changed nothing, so the limb would compare nothing'
   else
     : > "$tmp/why"
@@ -6780,8 +6780,8 @@ else
   rm -rf "$tmp/remaps-dup-dir"
   mkdir -p "$tmp/remaps-dup-dir"
   cp "$_rm_gen" "$tmp/remaps-dup-dir/make-content-remap.sh"
-  sed 's/^input_player1_y_btn = "1"$/input_player1_b_btn = "1"/' "$_rm_base" > "$tmp/remaps-dup-dir/intellivision-core.rmp"
-  if cmp -s "$_rm_base" "$tmp/remaps-dup-dir/intellivision-core.rmp"; then
+  sed 's/^input_player1_y_btn = "1"$/input_player1_b_btn = "1"/' "$_rm_base" > "$tmp/remaps-dup-dir/ivs-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-dup-dir/ivs-core.rmp"; then
     ok=0; why libretro-remaps-duplicate 'the duplicate mutation changed nothing, so the limb would compare nothing'
   else
     : > "$tmp/why"
@@ -6796,8 +6796,8 @@ else
   rm -rf "$tmp/remaps-empty-dir"
   mkdir -p "$tmp/remaps-empty-dir"
   cp "$_rm_gen" "$tmp/remaps-empty-dir/make-content-remap.sh"
-  printf '# no assignment here\n' > "$tmp/remaps-empty-dir/intellivision-core.rmp"
-  if cmp -s "$_rm_base" "$tmp/remaps-empty-dir/intellivision-core.rmp"; then
+  printf '# no assignment here\n' > "$tmp/remaps-empty-dir/ivs-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-empty-dir/ivs-core.rmp"; then
     ok=0; why libretro-remaps-empty 'the empty-file mutation changed nothing, so the limb would compare nothing'
   else
     : > "$tmp/why"

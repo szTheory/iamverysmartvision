@@ -16,5 +16,5 @@ ivs_retro_libretro.info
 # APPENDED 2026-12-11 (plan 67-02, DECK-02): Phase 67 appends the two remap members, so this file is
 # now the phase-current ten. This note supersedes the header's "never encoded here" clause, which is
 # kept above as history. members=<n> stays the non-comment, non-blank row count of this file.
-remap/intellivision-core.rmp
+remap/ivs-core.rmp
 remap/make-content-remap.sh
