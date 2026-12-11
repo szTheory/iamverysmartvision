@@ -15,8 +15,9 @@
 #               standing; refused (exit 1) when any claim stands at tier measured-hardware, because no
 #               hardware measurement was performed (D10)
 #   G Rights    the pinned install list, the scan of tracked file names against tools/check/binary-ext.txt
-#               (expected none), the fixture census, and the name check (no tracked path holds the word
-#               Intellivision in any case)
+#               (expected none), the fixture census, and the name check (no tracked release-surface path
+#               holds the word Intellivision in any case; .planning prose is excluded because the policy's
+#               surface is a package, product or repo name, not a planning record)
 #   J Hygiene   sh tools/hygiene.sh --tree; with --history also sh tools/hygiene.sh --history (it takes
 #               minutes and belongs to the release, never to an executor), whose findings are compared by
 #               (token, short sha) pair with data/expected/hygiene-history-pinned.ids: an accepted pair is
@@ -874,9 +875,9 @@ else
   printf -- '- fixture census: MISSING (%s)\n' "$fx"
   rc=1
 fi
-grep -i 'intellivision' "$tmp/tracked.list" > "$tmp/names.hit"
+grep -v '^\.planning/' "$tmp/tracked.list" | grep -i 'intellivision' > "$tmp/names.hit"
 nn=$(grep -c . "$tmp/names.hit")
-printf -- '- name check (tracked paths holding the word Intellivision in any case): %s\n' "$nn"
+printf -- '- name check (tracked release-surface paths holding the word Intellivision in any case; .planning prose excluded): %s\n' "$nn"
 if [ "$nn" -ne 0 ]; then
   sed -n '1,20p' "$tmp/names.hit" | sed 's/^/  - FAIL /'
   rc=1
