@@ -10,8 +10,8 @@
 #       exactly the names in data/expected/release-assets-selftests.ids (first token of each non-comment
 #       line); a listed case this script does not know is a failure, so the inventory and the script
 #       cannot drift apart silently. Every case but the positive cases must fail for its intended
-#       token; outer-name-pass, version-agree-pass, changelog-section-pass and inner-pass are the
-#       positive cases and must exit 0:
+#       token; outer-name-pass, version-agree-pass, changelog-section-pass, inner-pass and shipped-pass
+#       are the positive cases and must exit 0:
 #         source-extra-member   a member that is not in the list is reported by name
 #         source-missing-member a listed path without a member is reported by name
 #         install-extra-member  an extra library member in an install archive is reported by name
@@ -37,6 +37,14 @@
 #         inner-count           a SHA256SUMS with one line too few is refused as release-assets-inner-count
 #         inner-digest          one altered digest is refused as release-assets-inner-digest, by name
 #         inner-pass            a clean archive with a correct inner SHA256SUMS passes (the positive case)
+#       Three cases (plan 68-03, SHIP-05, T-68-01) judge the optional source-root comparison: the
+#       extracted members must equal the staging tree that produced the archive, byte for byte.
+#         shipped-digest        one byte of the source root's module differs from the archive, refused
+#                               as release-assets-shipped-digest by name
+#         shipped-missing       the source root's module is absent, refused as
+#                               release-assets-shipped-missing by name
+#         shipped-pass          a clean install archive and its staged source root pass with
+#                               members=2 shipped=2 (the positive case; install-mode extraction)
 #       Five cases (plan 08-02, D-30) judge the version and changelog modes on synthetic inputs, each
 #       a header with the three IVS_API_VERSION defines plus a config version file with a
 #       PACKAGE_VERSION line, or a CHANGELOG.md:
@@ -197,6 +205,22 @@ wantpass() {
   [ "$lib_st" -eq 0 ] || { detail="library exit $lib_st, want 0"; return 1; }
   grep -q -x -F -e "$2" "$tmp/$1/lib.out" || { detail="no line '$2'"; return 1; }
   return 0
+}
+# runlib_ship <case> <mode> <archive name> <prefix> <source root> <list entry>...: like runlib, with the
+# optional fifth argument (the case's staged source tree) so the library compares the extracted members
+# with the bytes that produced them.
+runlib_ship() {
+  rs_case=$1
+  rs_mode=$2
+  rs_name=$3
+  rs_prefix=$4
+  rs_sroot=$5
+  shift 5
+  : > "$tmp/$rs_case/list"
+  for rs_e in "$@"; do printf '%s\n' "$rs_e" >> "$tmp/$rs_case/list"; done
+  lib_st=0
+  CHECK_DIR="$CHECK_DIR" sh "$helper" "$rs_mode" "$tmp/$rs_case/$rs_name" "$rs_prefix" "$tmp/$rs_case/list" "$rs_sroot" \
+    > "$tmp/$rs_case/lib.out" 2>&1 || lib_st=$?
 }
 
 # Runs case $1: status 0 behaved as stated, 1 did not ($detail says why), 2 unknown case.
@@ -363,6 +387,33 @@ run_case() {
         || { detail="cannot build the archive"; return 1; }
       runlib "$c" inner a.tar.gz ivs-lr README.txt SHA256SUMS ivs_retro_libretro.so
       wantpass "$c" 'release-assets inner ok members=3' || return 1
+      ;;
+    shipped-digest)
+      # plan 68-03 (SHIP-05, T-68-01): a clean archive whose source root differs in one byte of the
+      # module is refused by name - byte identity, not the archive's own checksum, is the judge.
+      mkdir -p "$tmp/$c" && mkinner "$c" a.tar.gz ivs-lr README.txt ivs_retro_libretro.so \
+        || { detail="cannot build the archive"; return 1; }
+      printf 'y' | dd of="$tmp/$c/src/ivs-lr/ivs_retro_libretro.so" bs=1 seek=0 conv=notrunc 2> /dev/null \
+        || { detail="cannot flip the source-root byte"; return 1; }
+      runlib_ship "$c" inner a.tar.gz ivs-lr "$tmp/$c/src/ivs-lr" README.txt SHA256SUMS ivs_retro_libretro.so
+      wantfail "$c" 'release-assets-shipped-digest: ivs_retro_libretro.so' || return 1
+      ;;
+    shipped-missing)
+      # A listed member absent from the source root is named missing, never silently skipped.
+      mkdir -p "$tmp/$c" && mkinner "$c" a.tar.gz ivs-lr README.txt ivs_retro_libretro.so \
+        || { detail="cannot build the archive"; return 1; }
+      rm "$tmp/$c/src/ivs-lr/ivs_retro_libretro.so" \
+        || { detail="cannot remove the source-root module"; return 1; }
+      runlib_ship "$c" inner a.tar.gz ivs-lr "$tmp/$c/src/ivs-lr" README.txt SHA256SUMS ivs_retro_libretro.so
+      wantfail "$c" 'release-assets-shipped-missing: ivs_retro_libretro.so' || return 1
+      ;;
+    shipped-pass)
+      # The positive case runs in install mode, so the install-mode extraction and the shipped field of
+      # the pass line are both exercised; no source root anywhere else keeps its old pass line.
+      mkdir -p "$tmp/$c" && mkarch "$c" a.tar.gz ivs-x include/ivs/ivs.h lib/libivs_core.a \
+        || { detail="cannot build the archive"; return 1; }
+      runlib_ship "$c" install a.tar.gz ivs-x "$tmp/$c/src/ivs-x" include/ivs/ivs.h lib/libivs_core.a
+      wantpass "$c" 'release-assets install ok members=2 shipped=2' || return 1
       ;;
     *) return 2 ;;
   esac

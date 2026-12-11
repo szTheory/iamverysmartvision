@@ -4,9 +4,9 @@
 # step release-assets (tools/check/steps/release-assets.sh) proves on synthetic archives that this
 # checker can fail and can pass, and tools/release.sh runs it on the real release archives.
 #
-#   sh tools/check/release-assets.sh source  <archive> <prefix> <listfile>
-#   sh tools/check/release-assets.sh install <archive> <prefix> <listfile>
-#   sh tools/check/release-assets.sh inner   <archive> <prefix> <listfile>
+#   sh tools/check/release-assets.sh source  <archive> <prefix> <listfile> [<source-root>]
+#   sh tools/check/release-assets.sh install <archive> <prefix> <listfile> [<source-root>]
+#   sh tools/check/release-assets.sh inner   <archive> <prefix> <listfile> [<source-root>]
 #   sh tools/check/release-assets.sh claims  <file>...
 #   sh tools/check/release-assets.sh version <tag> <ivs.h> <config-version-file>
 #   sh tools/check/release-assets.sh changelog <version> <CHANGELOG.md>
@@ -18,6 +18,12 @@
 # path per line relative to the prefix (repo-relative for source, install-relative for install);
 # comment lines and blank lines are ignored. The mode only names the report: both modes apply the
 # same rules.
+# The optional <source-root> (plan 68-03, SHIP-05, T-68-01) names the staging tree that produced the
+# archive. When given, every listed path is compared with the extracted member byte for byte: an
+# absent <source-root>/<name> prints release-assets-shipped-missing: <name>, a differing byte prints
+# release-assets-shipped-digest: <name>, and the pass line gains shipped=<n>. The comparison reuses
+# this list (already subject to the path/prefix/duplicate rules above) rather than walking the tree
+# a second time. Without <source-root> the report is byte-identical to before.
 # Rules, each finding printed as one line "<token>: <detail>" (at most 20 lines per token, then
 # "<token>: (+<n> more)"):
 #   release-assets-unreadable      the archive cannot be listed, or holds no member
@@ -31,8 +37,9 @@
 #                                  last dot) is a line of binary-ext.txt, whatever the list says
 # The extension list is read from ${CHECK_DIR:-<this directory>}/binary-ext.txt, never copied here
 # and never read from the archive. Nothing is written outside a mktemp directory removed on exit.
-# Exit status: 0 no finding (prints "release-assets <mode> ok members=<n>"), 1 findings, 2 usage
-# error or a missing input file.
+# Exit status: 0 no finding (prints "release-assets <mode> ok members=<n>", or "...
+# members=<n> shipped=<n>" when <source-root> is given), 1 findings, 2 usage error or a missing input
+# file.
 #
 # Mode version (plan 08-02, D-30, threat T-08-05): the three version numbers of a release agree.
 # <ivs.h> holds the three IVS_API_VERSION_MAJOR, _MINOR and _PATCH defines (a trailing u is
@@ -62,7 +69,7 @@
 #   release-assets-inner-count: <n> (want <m>)     the inner file holds the wrong number of lines
 #   release-assets-inner-member: <name> (missing|duplicate|unexpected)
 #   release-assets-inner-digest: <name>            a digest differs from the extracted member
-# Exit 0 prints "release-assets inner ok members=<n>".
+# Exit 0 prints "release-assets inner ok members=<n>" (with shipped=<n> when a source root is given).
 #
 # Mode claims (plan 66-03, REL-03, T-66-07): the generated-prose scan. Each file is read line by
 # line; a line matching a claim word (supports|compatible|passes|accurate|verified|runs|plays|
@@ -74,7 +81,7 @@ LC_ALL=C; export LC_ALL
 
 usage() {
   {
-    printf '%s\n' 'usage: sh tools/check/release-assets.sh source|install|inner <archive> <prefix> <listfile>'
+    printf '%s\n' 'usage: sh tools/check/release-assets.sh source|install|inner <archive> <prefix> <listfile> [<source-root>]'
     printf '%s\n' '       sh tools/check/release-assets.sh claims <file>...'
     printf '%s\n' '       sh tools/check/release-assets.sh version <tag> <ivs.h> <config-version-file>'
     printf '%s\n' '       sh tools/check/release-assets.sh changelog <version> <CHANGELOG.md>'
@@ -203,17 +210,22 @@ case ${1:-} in
     ;;
 esac
 
-[ "$#" -eq 4 ] || { usage; exit 2; }
+[ "$#" -eq 4 ] || [ "$#" -eq 5 ] || { usage; exit 2; }
 mode=$1
 archive=$2
 prefix=$3
 list=$4
+sroot=${5:-}
 case $mode in
   source | install) lookbin=1 ;;
   inner) lookbin=0 ;;
   *) usage; exit 2 ;;
 esac
 case $prefix in '' | . | .. | */*) printf '%s\n' 'release-assets: the prefix must be one directory name' >&2; exit 2 ;; esac
+if [ -n "$sroot" ] && [ ! -d "$sroot" ]; then
+  printf '%s\n' "release-assets: the source root $sroot is not a directory" >&2
+  exit 2
+fi
 here=$(cd "$(dirname "$0")" && pwd) || exit 2
 extfile=${CHECK_DIR:-$here}/binary-ext.txt
 [ -f "$list" ] || { printf '%s\n' 'release-assets: the list file does not exist' >&2; exit 2; }
@@ -373,5 +385,44 @@ if [ "$mode" = inner ] && [ "$rc" -eq 0 ]; then
   [ "$in_rc" -eq 0 ] || rc=1
 fi
 
+# The optional source-root byte comparison (plan 68-03, SHIP-05, T-68-01): every listed path is
+# compared, byte for byte, with the staging tree that produced the archive. It runs after the member
+# and inner-digest checks and reuses this list, so the path/prefix/duplicate rules above stay the
+# judge and no second walker is added. An absent member is named missing, never silently skipped; a
+# differing byte is named digest. The comparison reads only.
+shipped=
+if [ -n "$sroot" ] && [ "$rc" -eq 0 ]; then
+  if [ "$mode" != inner ]; then
+    mkdir -p "$tmp/extract" || exit 2
+    if ! tar -xzf "$archive" -C "$tmp/extract" 2> "$tmp/sxerr"; then
+      printf 'release-assets-unreadable: %s (%s)\n' "$archive" "$(sed -n '1p' "$tmp/sxerr")"
+      exit 1
+    fi
+  fi
+  awk '
+    { sub(/^[ \t]+/, ""); sub(/[ \t\r]+$/, "") }
+    $0 == "" || substr($0, 1, 1) == "#" { next }
+    { print }' "$list" > "$tmp/ship.names"
+  : > "$tmp/ship.bad"
+  shipped=0
+  while IFS= read -r nm; do
+    if [ ! -f "$sroot/$nm" ]; then
+      printf 'release-assets-shipped-missing: %s\n' "$nm" >> "$tmp/ship.bad"
+    elif cmp -s "$tmp/extract/$prefix/$nm" "$sroot/$nm"; then
+      shipped=$((shipped + 1))
+    else
+      printf 'release-assets-shipped-digest: %s\n' "$nm" >> "$tmp/ship.bad"
+    fi
+  done < "$tmp/ship.names"
+  if [ -s "$tmp/ship.bad" ]; then
+    cat "$tmp/ship.bad"
+    rc=1
+  fi
+fi
+
 [ "$rc" -eq 0 ] || exit 1
-printf 'release-assets %s ok members=%s\n' "$mode" "$n"
+if [ -n "$sroot" ]; then
+  printf 'release-assets %s ok members=%s shipped=%s\n' "$mode" "$n" "$shipped"
+else
+  printf 'release-assets %s ok members=%s\n' "$mode" "$n"
+fi
