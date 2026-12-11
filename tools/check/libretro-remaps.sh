@@ -21,7 +21,8 @@
 #     or a pin with no mapped joypad row                  -> libretro-remaps-inventory-missing
 #   a `.rmp` not named intellivision-core.rmp,
 #     or any other entry in the directory                 -> libretro-remaps-surface
-#   a data line outside the assignment grammar            -> libretro-remaps-key
+#   a data line outside the assignment grammar, or a physical-button
+#     value outside the pinned 0..15 range                    -> libretro-remaps-key
 #   a target that is not a mapped joypad row              -> libretro-remaps-target
 #   a target named twice                                  -> libretro-remaps-duplicate
 #   no assignment in a `.rmp`                             -> libretro-remaps-empty
@@ -93,11 +94,21 @@ if [ "$have_rmp" -eq 1 ]; then
     _file_targets=0
     while IFS= read -r _l || [ -n "$_l" ]; do
       case $_l in '' | '#'*) continue ;; esac
-      _id=$(printf '%s\n' "$_l" | sed -n 's/^input_player1_\([a-z0-9][a-z0-9]*\)_btn = "[0-9][0-9]*"$/\1/p')
+      _id=$(printf '%s\n' "$_l" | sed -n 's/^input_player1_\([a-z0-9][a-z0-9]*\)_btn = "\([0-9][0-9]*\)"$/\1/p')
       if [ -z "$_id" ]; then
         bad libretro-remaps-key "$_fb: $_l"
         continue
       fi
+      # The value is the frontend's RetroPad digital button id: a decimal 0..15. A hand-edited or
+      # corrupted binding such as "99" names no such id, so it is refused by value, not just by shape.
+      _val=$(printf '%s\n' "$_l" | sed -n 's/^input_player1_\([a-z0-9][a-z0-9]*\)_btn = "\([0-9][0-9]*\)"$/\2/p')
+      case $_val in
+        0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15) ;;
+        *)
+          bad libretro-remaps-key "$_fb: $_l (physical-button value '$_val' is outside 0..15)"
+          continue
+          ;;
+      esac
       _ID=$(printf '%s' "$_id" | tr 'a-z' 'A-Z')
       _file_targets=$((_file_targets + 1))
       targets=$((targets + 1))
