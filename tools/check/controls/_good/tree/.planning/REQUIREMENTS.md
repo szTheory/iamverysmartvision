@@ -88,3 +88,7 @@ is consistent by construction: the derived must-be-covered set equals the toy re
 | DESC-02 | Phase 65 | Complete |
 | DESC-03 | Phase 65 | Complete |
 | DESC-04 | Phase 65 | Complete |
+| REL-01 | Phase 66 | Complete |
+| REL-02 | Phase 66 | Complete |
+| REL-03 | Phase 66 | Complete |
+| REL-04 | Phase 66 | Complete |

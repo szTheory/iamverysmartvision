@@ -4,4 +4,4 @@
 # every row it kept, which is the finding this limb exists for.
 # Phase 65 (DESC-01..DESC-04): four toy rows reuse toy-libretro, so gates is unmoved and lines moves by four.
 gates 59
-lines 79
+lines 83

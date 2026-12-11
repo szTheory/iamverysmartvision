@@ -96,3 +96,9 @@ toy-libretro control toy-control DESC-01
 toy-libretro control toy-control DESC-02
 toy-libretro control toy-control DESC-03
 toy-libretro control toy-control DESC-04
+# Phase 66 (REL-01..REL-04): four toy rows reuse the toy-libretro gate name, so toy `gates` is
+# unmoved and toy `lines` moves by four; each count file is recomputed from its own tree.
+toy-libretro control toy-control REL-01
+toy-libretro control toy-control REL-02
+toy-libretro control toy-control REL-03
+toy-libretro control toy-control REL-04
