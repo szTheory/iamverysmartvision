@@ -283,9 +283,9 @@ this amendment) and `CHANGELOG.md` (the `## [0.7.4]` section). `tests/installed-
 requests the minor `0.7` and does not move for a patch. Every existing check derives the figure from the
 macros or the tag; no typed count is introduced. The only `core/` diff is the one version-macro line.
 
-**The release gate mode when `.planning` is absent.** `tools/release.sh` runs `sh tools/gate.sh --public`
+**The release gate mode when `.planning` is absent.** `tools/release.sh` invokes `sh tools/gate.sh --public`
 when the private `.planning` directory is absent and prints `gate-planning: absent`; with `.planning`
-present it runs the full gate and prints no such line.
+present it invokes the full gate and prints no such line.
 
 **The ten-member asset.** The player archive stays at ten members, pinned in
 `data/expected/libretro-asset-members.ids`; the inner `SHA256SUMS` holds nine lines and the library

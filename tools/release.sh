@@ -105,6 +105,7 @@ if [ "$release" -eq 1 ]; then
   provenance_check "$(git rev-parse HEAD)" || refuse "release-provenance-off-main: the candidate commit is not an ancestor of origin/main"
   prov_line=ancestor-of-main
   prov_main=$PROVENANCE_MAIN_TIP
+  printf 'release: provenance=%s\n' "$prov_line"
   [ -n "$hdrver" ] || refuse "cannot read the IVS_API_VERSION macros of $hdr"
   if ! sh tools/check/release-assets.sh changelog "$hdrver" CHANGELOG.md; then
     printf 'release halted: CHANGELOG.md has no section for %s\n' "$hdrver" >&2
@@ -164,7 +165,15 @@ fi
 rel=build/release
 imgs="boot-stub.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc boot-stub-2.exec lamp-tone.ivsc"
 if [ "$nogate" -eq 0 ]; then
-  sh tools/gate.sh || fail "tools/gate.sh did not pass"
+  # The release job checks out without the private planning submodule; a local clone materialises the
+  # .planning gitlink as an empty directory while the release checkout has no populated tree. Select the
+  # public gate in either case; gate.sh owns the gate-planning: line.
+  if [ -d .planning ] && [ -n "$(ls -A .planning 2> /dev/null)" ]; then
+    sh tools/gate.sh || fail "tools/gate.sh did not pass"
+  else
+    printf 'release: gate-mode public (no .planning)\n'
+    sh tools/gate.sh --public || fail "tools/gate.sh --public did not pass"
+  fi
 fi
 [ -f "$rel/CMakeCache.txt" ] || refuse "$rel does not exist (run sh tools/gate.sh first or drop --no-gate)"
 for i in $imgs; do
