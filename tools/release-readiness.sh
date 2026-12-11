@@ -50,14 +50,14 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs eleven cases on synthetic inputs and prints "selftest <ok>/11" as its last line: a
-# measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, and the seven
+# --selftest runs twelve cases on synthetic inputs and prints "selftest <ok>/12" as its last line: a
+# measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
 # range's, so a clean range still prints new=0 -- the case that catches a limb scoping only its
 # per-commit rules to the range, CR-01; an empty range prints not-asserted; a blank scanned-through, an
-# unresolvable baseline and a reachable non-ancestor baseline are each refused by name). The first two of
-# the seven are the stand-in PAIR W28 names.
+# unresolvable baseline and a reachable non-ancestor baseline are each refused by name), and the
+# off-main provenance case (a candidate off origin/main is refused by name; an unreadable origin too).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -241,7 +241,7 @@ st_repo_new() {
   return 0
 }
 
-# selftest: ten cases on synthetic inputs; every temporary path is under one mktemp directory.
+# selftest: twelve cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -493,8 +493,59 @@ selftest() {
       "$st_name" "$st_s"
   fi
 
-  printf 'selftest %s/11\n' "$st_ok"
-  [ "$st_ok" -eq 11 ]
+  # release-provenance-off-main: drive the REAL library, sourced from this script's own directory (never
+  # copied), on a throwaway clone. One commit is pushed to the bare origin's main, so the positive
+  # candidate is an ancestor and exits 0. A SECOND commit is made in the same clone and never pushed, so
+  # origin/main stays at the first commit. The refusal must be non-vacuous: rev-list proves the second
+  # commit is real (=2) and --is-ancestor exits 1, then the library refuses by name with exit 2. A third
+  # limb points origin at a path that does not exist and requires release-provenance-main-unreadable.
+  st_name=release-provenance-off-main
+  st_s=1
+  st_pbad=1
+  prov_lib="$here/release-provenance.sh"
+  st_pbare="$st_tmp/prov-origin.git"
+  st_pwork="$st_tmp/prov-work"
+  if [ -f "$prov_lib" ] \
+    && git init -q --bare --template= "$st_pbare" \
+    && git clone -q "$st_pbare" "$st_pwork" 2> /dev/null; then
+    stpg() { git -C "$st_pwork" -c user.name=ctl -c user.email=noreply@github.com -c commit.gpgsign=false "$@"; }
+    # The positive limb: one commit, pushed to main, is an ancestor of origin/main and sets the tip.
+    st_pos=1
+    if stpg commit -q --allow-empty -m one \
+      && stpg push -q origin HEAD:main \
+      && [ "$(git -C "$st_pwork" rev-list --count HEAD)" -eq 1 ] \
+      && ( cd "$st_pwork" && . "$prov_lib" \
+             && provenance_check "$(git rev-parse HEAD)" && [ -n "$PROVENANCE_MAIN_TIP" ] ); then
+      st_pos=0
+    fi
+    # The off-main limb: a second, unpushed commit leaves origin/main at the first commit.
+    if [ "$st_pos" -eq 0 ] \
+      && stpg commit -q --allow-empty -m two \
+      && [ "$(git -C "$st_pwork" rev-list --count HEAD)" -eq 2 ] \
+      && git -C "$st_pwork" fetch -q origin '+refs/heads/main:refs/remotes/origin/main'; then
+      st_off=0
+      git -C "$st_pwork" merge-base --is-ancestor HEAD origin/main 2> /dev/null || st_off=$?
+      if [ "$st_off" -eq 1 ]; then
+        ( cd "$st_pwork" && . "$prov_lib" && provenance_check "$(git rev-parse HEAD)" ) \
+          > "$st_tmp/prov-off.out" 2>&1 < /dev/null || st_s=$?
+      fi
+    fi
+    # The unreadable limb: origin at a path that does not exist refuses as main-unreadable.
+    if [ "$st_s" -eq 2 ]; then
+      ( cd "$st_pwork" && git remote set-url origin "$st_tmp/no-such-origin.git" \
+          && . "$prov_lib" && provenance_check "$(git rev-parse HEAD)" ) \
+        > "$st_tmp/prov-bad.out" 2>&1 < /dev/null || st_pbad=$?
+    fi
+  fi
+  if [ "$st_s" -eq 2 ] && grep -q -F 'release-provenance-off-main' "$st_tmp/prov-off.out" 2> /dev/null \
+    && [ "$st_pbad" -eq 2 ] && grep -q -F 'release-provenance-main-unreadable' "$st_tmp/prov-bad.out" 2> /dev/null; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: off-main exit %s, unreadable exit %s\n' "$st_name" "$st_s" "$st_pbad"
+  fi
+
+  printf 'selftest %s/12\n' "$st_ok"
+  [ "$st_ok" -eq 12 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
