@@ -59,3 +59,8 @@ H63-1 handed-off evidence: none
 # asset install in docs/handoffs.md `## H64-1` and its packet is the same section. Like every row here it
 # is never a pass, never evidence and never a criterion of any phase.
 H64-1 handed-off evidence: none
+# Phase 65 added H64-2 (the owner Deck analog-disc feel and descriptor display check) and H64-3 (the
+# firmware-missing UX check in a real frontend). Both need the owner's hardware or a real frontend, so no
+# tool on this host can perform them; both are `not-performed`, never a pass and never citable by a claim.
+H64-2 not-performed evidence: none
+H64-3 not-performed evidence: none

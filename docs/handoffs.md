@@ -357,3 +357,43 @@ It names the installer command and the check the owner performs. It carries no d
 ### No claim cites this row
 
 A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
+
+## H64-2: the owner Deck analog-disc feel and descriptor display check
+
+`H64-2 not-performed evidence: none`
+
+This row is the owner's local act on their own Steam Deck: drive the disc through the analog lane and judge whether the 16 directions feel right under the stick and whether the frontend's control-settings screen shows the generated descriptors. It needs the owner's hardware and a real frontend, which no tool on this host may supply (D11), so the agent cannot perform it. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
+
+The procedure is to launch the installed player asset in a real frontend on the Deck, open its control configuration for the Intellivision system, and confirm the descriptor labels appear as the generated `mapped` rows (control name with `IVS_CTRL_` stripped and `_` replaced by a space). Then move the disc through all 16 directions and judge whether each registers under the analog device. Whether a physical Y inversion is needed, and whether the frontend renders the descriptors, are the owner's observations; the asset checks neither. [nc]
+
+### The fields the owner keeps
+
+The owner keeps a private note of the host, the asset tag, whether the descriptors appeared, whether all 16 directions registered and whether any axis needed a physical inversion. Nothing from that run is kept in the repository. No digest, size, path, capture or pixel is part of this row. [nc]
+
+### What this packet does not carry
+
+It names the check the owner performs. It carries no digest, size or path of any owner image, and no claim: a person's answer is a handoff result recorded here as `evidence: none` either way, and it never becomes a claim. [nc]
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
+
+## H64-3: the firmware-missing UX check in a real frontend
+
+`H64-3 not-performed evidence: none`
+
+This row is the owner's local act in a real frontend: load the module with no `exec.bin` and judge whether the frontend surfaces the required firmware and points the owner at the expected path, then load it again with both images present. It needs a real frontend, which no tool on this host may supply, so the agent cannot perform it. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
+
+The procedure is to start the frontend with an empty firmware directory for the Intellivision system, confirm it reports that `exec.bin` is required and `grom.bin` is optional from the `.info` declarations, then place both images and confirm the system starts. Whether the frontend's message is clear and whether it names the right path are the owner's observations; the asset checks the declarations, not the frontend's display of them. [nc]
+
+### The fields the owner keeps
+
+The owner keeps a private note of the host, the asset tag, whether the missing-firmware message appeared and whether it named the expected path. Nothing from that run is kept in the repository. No digest, size or path of an owner image, capture or pixel is part of this row. [nc]
+
+### What this packet does not carry
+
+It names the check the owner performs. It carries no digest, size or path of any owner image, and no claim: a person's answer is a handoff result recorded here as `evidence: none` either way, and it never becomes a claim. [nc]
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
