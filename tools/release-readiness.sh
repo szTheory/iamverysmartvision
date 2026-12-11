@@ -949,8 +949,30 @@ fi
 
 # ---- J Hygiene ----
 printf '\n## J Hygiene\n\n'
-ts=0
-ROOT="$root" sh "$root/tools/hygiene.sh" --tree > "$tmp/tree.out" 2> "$tmp/tree.err" < /dev/null || ts=$?
+# The tree scan reads the gate's own file list (tracked plus untracked-not-ignored, with the
+# `.planning` gitlink dropped). Bare `hygiene.sh --tree` reads the gitlink as a path and fails
+# `hygiene-unreadable: .planning` on a checkout that carries the private submodule, which is
+# every local rehearsal; the release job's checkout has no submodule, so this list changes
+# nothing there. A failing `git ls-files` is a refused scan, never an empty clean list.
+fl="$tmp/filelist"
+: > "$fl"
+if (cd "$root" && git -c core.quotePath=false ls-files --cached --others --exclude-standard) > "$tmp/files.raw" 2> /dev/null; then
+  while IFS= read -r f; do
+    case $f in
+      *[!A-Za-z0-9._/-]*) printf '%s\n' "$f" >> "$fl" ;;
+      *) if [ -e "$root/$f" ]; then printf '%s\n' "$f" >> "$fl"; fi ;;
+    esac
+  done < "$tmp/files.raw"
+  sort -u "$fl" -o "$fl"
+  if (cd "$root" && git ls-files --stage -- .planning 2> /dev/null | grep -q '^160000 '); then
+    grep -v -x -F '.planning' "$fl" > "$tmp/files.nogitlink" && mv "$tmp/files.nogitlink" "$fl"
+  fi
+  ts=0
+  ROOT="$root" FILELIST="$fl" sh "$root/tools/hygiene.sh" --tree > "$tmp/tree.out" 2> "$tmp/tree.err" < /dev/null || ts=$?
+else
+  ts=2
+  printf 'gate-filelist: git ls-files failed\n' > "$tmp/tree.out"
+fi
 if [ "$ts" -eq 0 ]; then
   printf -- '- tree scan (sh tools/hygiene.sh --tree), exit 0: %s\n' "$(tail -n 1 "$tmp/tree.out")"
 else
