@@ -18,4 +18,6 @@ jobs:
         with:
           persist-credentials: false
       - run: cmake --version
-      - run: sh tools/gate.sh
+      # The private planning submodule is not checked out in CI. --public skips the seven
+      # planning-dependent steps with a named gate-planning line; the full gate runs locally.
+      - run: sh tools/gate.sh --public
