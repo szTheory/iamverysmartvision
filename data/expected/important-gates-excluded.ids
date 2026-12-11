@@ -21,9 +21,8 @@
 # requirement that is in neither the registry nor this file (important-gates-complete-uncovered) and
 # refuses a row here whose requirement is not Complete (important-gates-excluded-stale). Deleting a
 # row therefore re-opens the refusal instead of silencing it. There is no '#allow-empty' line: the
-# file holds nineteen rows and emptiness is not legal here.
+# file holds 27 rows and emptiness is not legal here.
 # Close-record requirements (the evidence is a close record or a release action):
-REL-01 close_record_and_release_action_only
 PKG-05 close_record_only_release_rehearsal_transcript_and_moved_prefix_run
 # PLAY-01 was a one-time bounded diagnostic by Phase 39 CONTEXT; its evidence lives in the phase
 # close record, while a new recurring gate/control was explicitly out of scope.
@@ -88,3 +87,11 @@ COV-05 value_gate_not_met_mutation_suite_covered_and_cost_gate_max_pair_delta_ex
 # evidence is the committed docs/video/flicker-classification.md and 63-DECISION.md and the PROJECT.md D-111 row; the
 # mechanism itself is registered through the FLK-02/FLK-03/FLK-04 rows above, so FLK-05 is excluded from coverage.
 FLK-05 close_record_only_flicker_classification_decision_record_and_project_decision_register_row
+
+# Appended 2026-12-11 (Phase 66, plan 66-05): the old `REL-01 close_record_and_release_action_only` row
+# is RETIRED. The id is reused by the v0.20.0 Release Integrity requirement, whose evidence is now a
+# registerable mechanism (the `hygiene-history-baseline` control and the `readiness-selftest` case), so
+# the requirement is registered in data/expected/important-gates.ids instead of excluded here. The
+# v0.1.0 close-record evidence stands and the shared id is covered by the new row; an exclusion plus a
+# registry row for one id would put the id outside the accepted set and make the row unknown, so the
+# row is gone rather than left double-counted.

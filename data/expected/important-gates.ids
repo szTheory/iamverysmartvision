@@ -944,9 +944,10 @@ important-gates-count control important-gates-count-stale VID-09
 #                                                            in a different tools/present source, so the artifact
 #                                                            class is refused in a code prefix and not only on a
 #                                                            page (T-23-09).
-# `present-unlisted-member` of the release-assets step is deliberately NOT registered: that inventory is not one
-# of the five this step reads for `mutant` rows, so a row naming it would be refused as
-# important-gates-unknown-id. The case is proved by its own step's pass line.
+# `present-unlisted-member` of the release-assets step was, before plan 66-05, not registered because that
+# inventory was not one this step read for `mutant` rows. The eighth inventory now reads it (REL-02/REL-03
+# register `readiness-selftest` and `inner-digest` through it), but this case stays proved by its own
+# step's pass line and adds no row here.
 # The rows and the TOOL-10 flip land in one commit because this step refuses a row naming a Pending requirement
 # AND a Complete requirement with no row; the toy registry, its count, the ten whole-file overlay registries,
 # the nine overlay counts and the two toy requirement records gain their toy-present line in the same commit for
@@ -1332,3 +1333,32 @@ libretro-info mutant runner-process.judge.libretro-info DESC-01
 libretro-input mutant runner-process.judge.libretro-analog DESC-02
 libretro-info mutant runner-process.judge.libretro-descriptors DESC-03
 libretro-abi mutant runner-process.judge.libretro-av-aspect DESC-04
+# Phase 66 (REL-01, REL-02, REL-03, REL-04): the Release Integrity requirements register through
+# mechanisms the phase already built, under four new gate names (five lines), so `gates` moves 176 -> 180
+# and `lines` 538 -> 543. Both figures were recomputed from this registry after the append with the
+# header's command, never incremented by hand:
+#   awk '!/^#/ && NF { n++; x[$1]=1 } END { for (y in x) ng++; print "gates=" ng, "lines=" n }' data/expected/important-gates.ids
+# Each row names a mechanism that fails for its intended reason elsewhere in the gate:
+#   hygiene-history-baseline control hygiene-history-baseline-absent REL-01  the review-history control whose
+#       pin holds a pair but no scanned-through= line, refused by name before any commit is read.
+#   release-provenance mutant readiness-selftest REL-02  the release-readiness selftest's off-main refusal
+#       (a real one-commit repository, exit 2), resolved through the newly-read eighth inventory.
+#   release-assets-inner mutant inner-digest REL-03  the inner SHA256SUMS digest-mismatch case, resolved
+#       through the same inventory.
+#   security-records control security-record-open REL-04  the open retro security record refusal.
+#   security-records control security-policy-missing REL-04  the missing root policy refusal.
+# The rows and the REL-01..REL-04 traceability flips land in ONE commit, because this step derives its
+# must-be-covered set from the traceability table's Complete rows and refuses both directions: a row
+# naming a Pending requirement is important-gates-unknown-id, and a Complete requirement with no row is
+# important-gates-complete-uncovered. The eleven toy registries, the ten toy count files, the count-stale
+# EXPECT and the two toy requirement records move in the same commit, each recomputed from its own tree:
+# the four `toy-libretro control toy-control REL-0n` rows reuse a gate name every toy tree already
+# carries, so every toy `gates` figure is UNMOVED and every toy `lines` figure moves by four (good
+# 60/80 -> 60/84). The old `REL-01 close_record_and_release_action_only` exclusion is retired in
+# data/expected/important-gates-excluded.ids in this same commit, because the reused id now has a
+# registerable mechanism.
+hygiene-history-baseline control hygiene-history-baseline-absent REL-01
+release-provenance mutant readiness-selftest REL-02
+release-assets-inner mutant inner-digest REL-03
+security-records control security-record-open REL-04
+security-records control security-policy-missing REL-04

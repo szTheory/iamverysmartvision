@@ -172,8 +172,8 @@
 # 60/76 -> 60/80). The `important-gates-count-stale` control carries NO count file, so BOTH sides of its EXPECT
 # literal move by four and their DIFFERENCE stays 1: `lines (printed 75, expected 76)` becomes
 # `lines (printed 79, expected 80)`. The two toy requirement records gain `| DESC-0n | Phase 65 | Complete |`.
-gates 176
-lines 538
+gates 180
+lines 543
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:
