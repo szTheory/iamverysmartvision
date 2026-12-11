@@ -1,0 +1,5 @@
+# Toy pin of the known-good control tree (plan 66-02, REL-01): the shape the hygiene-history step
+# requires - exactly one non-comment scanned-through=<40 hex> line. The gate clone may be shallow, so
+# the step proves this shape and the resolve/ancestor mechanism on its throwaway repository, never
+# this object.
+scanned-through=0000000000000000000000000000000000000000

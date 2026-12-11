@@ -1,195 +1,269 @@
-# Owning plan 08-02 (D-33): the six findings of sh tools/hygiene.sh --history that are accepted without a
-# history rewrite, one "<token> <10-character commit sha>" pair per line. Read by tools/release-readiness.sh.
-# Disposition: a delegated decision (accepted without a rewrite). The matched text of each is the shape of a
-# scratch-directory path, not a private path with identifying content. A rewrite is an owner-only hard stop and
-# would not purge the pull-request refs. The history baseline file (tools/check/hygiene-baseline.txt) is never
-# moved and no rule is widened. A finding that is not on this list, whatever its token, fails the release check
-# (a token alone never matches: the pair does). The owner may veto this disposition and choose a rewrite.
-# The sixth line names the reachable commit of the message finding; the Phase 4 and 7 records name another
-# commit with the same subject that is on no branch.
-hygiene-history-home-path eaa832e3d3
-hygiene-history-home-path 92c4dc7d37
-hygiene-history-home-path b78af4fb9f
-hygiene-history-home-path cccdfefdce
-hygiene-history-home-path 345c48dd7f
-hygiene-message-home-path 955c13fa02
-# Appended (Phase 10 entry, 2026-11-25): the Phase 9 security record quoted a control's deliberate
-# tilde-home literal verbatim; the file was corrected in 6be961d, and this pin names the commit that
-# still carries it. Same disposition as the six above (accepted without a rewrite), same reason: the
-# matched text is the shape of a scratch path, not a private path with identifying content, and a
-# rewrite of published branch history is an owner-only hard stop.
-# Appended (Phase 10 close): the Phase 10 security record quoted the home-path shapes it was
-# certifying the absence of. Corrected in the same commit that appends this pin; this names the
-# commit that still carries them. Same disposition as the rows above.
-
-# Appended 2026-11-30 (the v0.6.0 close, orchestrator; a DEFECT recorded, not a baseline widened
-# quietly). This file was never exhaustive. `sh tools/hygiene.sh --history` finds 26 findings at the
-# closing tree, not the 8 pinned above: eighteen more home-path shapes and one more commit-message
-# shape, spanning phases 04, 09, 21, 24, 25 and 27, plus one `hygiene-identity` finding. The matched
-# text of every home-path row is the shape of a path (`/Users/<name>`, `~/<dir>`), never a credential,
-# a token or an owner-image byte; the git authors in history are `szTheory@users.noreply.github.com`,
-# `noreply@github.com`, `noreply@anthropic.com` and `gsd@local`, and no personal address exists. The
-# `hygiene-identity` row is a harness rule about the local identity, not a leak.
-# Disposition: the same as the rows above - accepted without a rewrite, because rewriting published
-# history is an owner-only hard stop (AUTONOMY section 1) and would not purge the pull-request refs.
-# Why this is a defect and not a tidy-up: P2's rule is "nothing new", so the release check has been
-# failing on findings the pin never named, and the finding was invisible because `--history` runs only
-# at a release. The lesson is recorded in the v0.6.0 close: the pin must be regenerated from a FULL
-# scan, and the check must run at every phase boundary, not only at a release.
-hygiene-history-home-path 005a46bd90
-hygiene-history-home-path 02abb267e6
-hygiene-history-home-path 0b61a62aed
-hygiene-history-home-path 24442e6c1b
-hygiene-history-home-path 2860d7c76f
-hygiene-history-home-path 4aaa305f58
-hygiene-history-home-path 5748eefce5
-hygiene-history-home-path 58f812233f
-hygiene-history-home-path 9657c142cb
-hygiene-history-home-path a6698342ee
-hygiene-history-home-path a868a9f5dc
-hygiene-history-home-path b3391d1263
-hygiene-history-home-path c46c0c5158
-hygiene-history-home-path d31d62ee97
-hygiene-history-home-path e1e9d1ab5d
-hygiene-history-home-path f0dcd460cc
-hygiene-history-home-path f3a6c67a53
-hygiene-history-home-path f8733a77b2
+# Owning plan 08-02 (D-33), re-baselined by plan 66-02 (REL-01) after the 2026-12-09 history
+# rewrite: the accepted findings of `sh tools/hygiene.sh --history`, one "<token> <10-character
+# commit sha>" pair per line, plus ONE baseline line (a single field,
+# never a two-field pair, so it never enters the finding comparison). Read by
+# tools/release-readiness.sh and by tools/check/steps/hygiene-history.sh.
+# Disposition: a delegated decision (accepted without a rewrite). The matched text of every
+# home-path row is the SHAPE of a scratch or home path, not a private path with identifying
+# content. A rewrite is an owner-only hard stop and would not purge the pull-request refs. The
+# history baseline file (tools/check/hygiene-baseline.txt) is never moved and no rule is
+# widened. A finding that is not on this list, whatever its token, fails the release check (a
+# token alone never matches: the pair does). A credential, token or identifying-path finding is
+# NEVER pinned: it blocks the release instead (READY, NOT PUBLISHED: blocked by P2).
+#
+# Appended 2026-12-11 (Phase 66, plan 66-02, REL-01): THE P2 RE-BASELINE. The 2026-12-09
+# history rewrite changed every commit id, so every pair pinned by the earlier closes went
+# dead: none resolved, and the baseline line named an object that no longer existed. This block
+# replaces that dead pin with a fresh one measured against the rewritten history.
+# How the scan ran: ONCE, in the foreground, by the plan executor, as
+#   sh tools/release-readiness.sh --history --allow-dirty
+# (which runs `sh tools/hygiene.sh --history`), on the tree of commit
+#   0a5f70364ad7a46ecea1410ecfc5df5652e1f75a
+# and over the PUBLISHED ref set `git rev-list --remotes --tags HEAD` (1,774 commits). The
+# complete J Hygiene output is carried in 66-02-SUMMARY.md. Measured cost, recomputed now and
+# not quoted from an earlier close: 1,276.56 s wall, 11,230.53 s user + 318.28 s sys
+# (11,548.81 s cpu), from `/usr/bin/time -p`.
+# Classification: the scan produced 141 pairs - 137 `hygiene-history-home-path`, 3
+# `hygiene-message-home-path`, and 1 `hygiene-identity identity-not-noreply`. No credential,
+# token or identifying path is among them, so every produced pair is pinned below and no row is
+# refused as credential-class.
+# Disposition (D-33, unchanged): accepted without a rewrite, because the matched text is the
+# SHAPE of a path (/Users/<name>, ~/<dir>), never a credential, a token or an owner-image byte,
+# and a rewrite of published branch history is an owner-only hard stop that would not purge the
+# pull-request refs. The `hygiene-identity` row is a harness rule about the local identity
+# (`gsd@local`), not a leak; refusing it would make the scan's `new=0` unreachable. The owner
+# may veto this disposition and choose a rewrite.
+# Scope: the scan reads PUBLISHED refs only. The local-only branch `refs/heads/backup-61-pre-
+# rewrite` is EXCLUDED: it is not published, not part of the release surface, and invisible to a
+# fresh clone, so including it would break the both-directions equality between this pin and a
+# clean-clone scan. The branch is neither deleted nor rewritten here.
+#
+# THE RE-BASELINE RETIRES 73 DEAD PAIRS. The rewrite changed every commit id, so none of the
+# pairs the earlier closes pinned resolves any more: `git cat-file -e <sha>^{commit}` fails for
+# each, and the evaluation refused every one with `(unresolvable)` before this rewrite. They are
+# recorded here as prose, with their VALUES KEPT, because nothing is lost (I9): a pair in this
+# file ASSERTS that a scan reports it, and a row no scan can print is not a pair. The pin EQUALS
+# the scan's finding set in BOTH directions (T-30-09, T-66-05): a pair the scan does not produce
+# and a pair it does are each a failure. The 73 dead values retired:
+#   hygiene-history-home-path eaa832e3d3
+#   hygiene-history-home-path 92c4dc7d37
+#   hygiene-history-home-path b78af4fb9f
+#   hygiene-history-home-path cccdfefdce
+#   hygiene-history-home-path 345c48dd7f
+#   hygiene-message-home-path 955c13fa02
+#   hygiene-history-home-path 005a46bd90
+#   hygiene-history-home-path 02abb267e6
+#   hygiene-history-home-path 0b61a62aed
+#   hygiene-history-home-path 24442e6c1b
+#   hygiene-history-home-path 2860d7c76f
+#   hygiene-history-home-path 4aaa305f58
+#   hygiene-history-home-path 5748eefce5
+#   hygiene-history-home-path 58f812233f
+#   hygiene-history-home-path 9657c142cb
+#   hygiene-history-home-path a6698342ee
+#   hygiene-history-home-path a868a9f5dc
+#   hygiene-history-home-path b3391d1263
+#   hygiene-history-home-path c46c0c5158
+#   hygiene-history-home-path d31d62ee97
+#   hygiene-history-home-path e1e9d1ab5d
+#   hygiene-history-home-path f0dcd460cc
+#   hygiene-history-home-path f3a6c67a53
+#   hygiene-history-home-path f8733a77b2
+#   hygiene-message-home-path 9746bf2069
+#   hygiene-history-home-path 91728a18cf
+#   hygiene-history-home-path 4774924cf2
+#   hygiene-history-home-path 13e7d38f80
+#   hygiene-history-home-path ed99e9df54
+#   hygiene-history-home-path be6d4fac64
+#   hygiene-history-home-path d2b29cb17f
+#   hygiene-history-home-path c5c9fe0200
+#   hygiene-history-home-path 7752705160
+#   hygiene-history-home-path f7f20c0a30
+#   hygiene-history-home-path 93270c3017
+#   hygiene-history-home-path 4c2ed93929
+#   hygiene-history-home-path 7026f019dc
+#   hygiene-history-home-path d940235ccc
+#   hygiene-history-home-path 36640efd72
+#   hygiene-history-home-path ef87b7a3c9
+#   hygiene-history-home-path 84e85393d6
+#   hygiene-history-home-path 53ce465d68
+#   hygiene-history-home-path aef0315f18
+#   hygiene-history-home-path 563f8ab4f2
+#   hygiene-history-home-path e0b9aea147
+#   hygiene-history-home-path 6d399a5c9e
+#   hygiene-history-home-path afe46cc856
+#   hygiene-history-home-path 912a1edbcb
+#   hygiene-history-home-path 50ada10ea8
+#   hygiene-history-home-path 106a106b44
+#   hygiene-history-home-path add7ed13f8
+#   hygiene-history-home-path b7c80a19bc
+#   hygiene-history-home-path f075ff2f1e
+#   hygiene-history-home-path 7090a72de5
+#   hygiene-history-home-path edafb0512c
+#   hygiene-history-home-path 31202be084
+#   hygiene-history-home-path f75a92ec9a
+#   hygiene-history-home-path 52e15ed91f
+#   hygiene-history-home-path 847bc79e4a
+#   hygiene-history-home-path d9c95f9612
+#   hygiene-history-home-path f6736b7774
+#   hygiene-history-home-path 88c47f3a82
+#   hygiene-history-home-path d9ddd06395
+#   hygiene-history-home-path 8102423427
+#   hygiene-history-home-path 2eba2082e9
+#   hygiene-history-home-path 60ac58b6d5
+#   hygiene-history-home-path 3ebf027be2
+#   hygiene-history-home-path 20bc6c8a92
+#   hygiene-history-home-path 5e442d701b
+#   hygiene-history-home-path f926c50d65
+#   hygiene-history-home-path cb2bf49722
+#   hygiene-history-home-path 4fc0c34b90
+#   hygiene-history-home-path 64e3dde6e7
+#
+# THE PRODUCED PAIRS, one per line. 137 home-path, 3 message-home-path, 1 identity.
+hygiene-history-home-path 70043ad08f
+hygiene-history-home-path b7c7daea82
+hygiene-history-home-path 5bdcfd99a2
+hygiene-history-home-path e6d69488a1
+hygiene-history-home-path 282849b235
+hygiene-message-home-path d0f648697d
+hygiene-history-home-path 6e38631ca5
+hygiene-history-home-path bec11f84c9
+hygiene-history-home-path 5419d082cd
+hygiene-history-home-path 01446873db
+hygiene-history-home-path 87767c6764
+hygiene-history-home-path 078845b86e
+hygiene-history-home-path 7392fb3abc
+hygiene-history-home-path 2370557976
+hygiene-history-home-path aeee25aaa8
+hygiene-history-home-path 306552f39a
+hygiene-history-home-path 530114af88
+hygiene-history-home-path 8aadde395a
+hygiene-history-home-path 5f564755a0
+hygiene-history-home-path d02585b267
+hygiene-history-home-path 90ecd4e9be
+hygiene-history-home-path 66f9a7d2ca
+hygiene-history-home-path 29659d1333
+hygiene-history-home-path 4de5bf8a44
+hygiene-history-home-path 70b7a8aae2
+hygiene-history-home-path 9438a4be70
+hygiene-history-home-path b582c524b9
+hygiene-history-home-path c16c100ef2
+hygiene-history-home-path 6b338bd00b
+hygiene-history-home-path 2bc1029258
+hygiene-history-home-path c723f09c89
+hygiene-history-home-path 540e1aaffc
+hygiene-history-home-path fafa0cacb7
+hygiene-history-home-path 0aa91e3263
+hygiene-history-home-path 24f7d37fa1
+hygiene-history-home-path dcaec75cf7
+hygiene-history-home-path c7407395ee
+hygiene-history-home-path f91f274888
+hygiene-history-home-path f73bbc9818
+hygiene-history-home-path 172d14bc23
+hygiene-history-home-path 6fdee292b5
+hygiene-history-home-path 9ec9a7a154
+hygiene-history-home-path d799ffac80
+hygiene-history-home-path 96a54cfb8e
+hygiene-history-home-path c9060731e0
+hygiene-history-home-path 56368fb512
+hygiene-history-home-path 33ea967261
+hygiene-history-home-path 5528401d86
+hygiene-history-home-path 18fe927af3
+hygiene-history-home-path 2af9beb7cf
+hygiene-history-home-path dab7757668
+hygiene-history-home-path 3b1f3a5264
+hygiene-history-home-path 1b48edf496
+hygiene-history-home-path 6c776c869b
+hygiene-history-home-path 79c029149e
+hygiene-history-home-path c7096b6307
+hygiene-history-home-path 95348c500c
+hygiene-history-home-path 3063b51a02
+hygiene-history-home-path 85c9a33d98
+hygiene-history-home-path 8794444a14
+hygiene-history-home-path 2372241ea5
+hygiene-history-home-path d12bc7420e
+hygiene-history-home-path 2c55fd5e4e
+hygiene-history-home-path 0351d94168
+hygiene-history-home-path 82eceeebb0
+hygiene-history-home-path 992104df3b
+hygiene-history-home-path f6ec39fd5a
+hygiene-history-home-path 028c7268fe
+hygiene-history-home-path ee594a99e5
+hygiene-history-home-path 982aba4224
+hygiene-history-home-path 51aa0c9e04
+hygiene-history-home-path 423283bacf
+hygiene-history-home-path 38a9ec384b
+hygiene-history-home-path 59ac8ebd11
+hygiene-history-home-path 8201a8997b
+hygiene-history-home-path aa50248185
+hygiene-history-home-path 33d662ca6a
+hygiene-history-home-path 7030044c66
+hygiene-history-home-path 4ac549b1c2
+hygiene-history-home-path dac30992ef
+hygiene-history-home-path d1e5476523
+hygiene-history-home-path ba2cec98af
+hygiene-history-home-path 0a049401af
+hygiene-history-home-path ba08b76ce4
+hygiene-history-home-path b614dba1db
+hygiene-history-home-path 57adc103ef
+hygiene-history-home-path 08c21a1fb1
+hygiene-history-home-path c5d72bf6ed
+hygiene-history-home-path 28157e3ced
+hygiene-history-home-path 9b89fe02d5
+hygiene-history-home-path 12b1a71498
+hygiene-history-home-path aea9b28384
+hygiene-history-home-path 64ca7a18c7
+hygiene-history-home-path 96477ce3f2
+hygiene-history-home-path 26822c3252
+hygiene-history-home-path 7ba0c90a2a
+hygiene-history-home-path 05a813b841
+hygiene-history-home-path 9b60d09fc0
+hygiene-history-home-path 71cb8fe122
+hygiene-history-home-path fe6e67d90f
+hygiene-history-home-path 4a48e9e2f5
+hygiene-history-home-path f9230bd3e3
+hygiene-history-home-path 9cb1368f57
+hygiene-history-home-path b091f51e46
+hygiene-history-home-path 4eea972b23
+hygiene-history-home-path c45b5dcadc
+hygiene-history-home-path ee6541ac4d
+hygiene-history-home-path 2ecc27304b
+hygiene-history-home-path 7fb4fb44f0
+hygiene-history-home-path e5e9d071ff
+hygiene-history-home-path 24a55856a0
+hygiene-history-home-path 435454e932
+hygiene-history-home-path 80db6ea498
+hygiene-history-home-path b77d04b588
+hygiene-history-home-path e9b56af4a4
+hygiene-history-home-path ba32f84370
+hygiene-history-home-path afb54aee86
+hygiene-history-home-path 8d24f4de0b
+hygiene-history-home-path 113bc04e12
+hygiene-history-home-path 81ee0a93b0
+hygiene-history-home-path 3668a4c250
+hygiene-history-home-path baded074a4
+hygiene-history-home-path aae0f810b3
+hygiene-message-home-path cbfdcee6c6
+hygiene-history-home-path 9d4ff5cdb9
+hygiene-history-home-path 35de0b6a3e
+hygiene-history-home-path 8f81fad091
+hygiene-history-home-path 72cabcba75
+hygiene-history-home-path 9a94ae2fd0
+hygiene-history-home-path 6ea307d2d5
+hygiene-history-home-path 3fb6abfdde
+hygiene-history-home-path 845dcd6fc8
+hygiene-history-home-path 4393c2d506
+hygiene-history-home-path ea25f41d63
+hygiene-message-home-path 29aaa872f4
+hygiene-history-home-path 09b2f142ff
+hygiene-history-home-path 1cf5a37123
+hygiene-history-home-path 06a4a85adb
+hygiene-history-home-path b6fdb6ee12
+hygiene-history-home-path 37c37a4109
 hygiene-identity identity-not-noreply
-hygiene-message-home-path 9746bf2069
-# Appended 2026-11-30 (plan 30-02, W28, atomic shape A15): the pin's RANGE BASELINE.
-# `scanned-through=` is the commit whose tree the last FULL scan read, and it is the LEFT side of every
-# later scan's range: a scan covers only <scanned-through>..HEAD, so each commit is scanned exactly once
-# and the release check's "nothing new" is derivable rather than hoped for.
-# It is NOT tools/check/hygiene-baseline.txt. That file is the rule-STRICTNESS baseline (which published
-# commits keep the older, narrower rule set); it is never moved, never advanced and never derived from a
-# scan, and no scan may read one for the other. Both are baselines and they answer different questions.
-# The value is the output of `git rev-parse a1439934^`, captured at this plan's start: a1439934 is the
-# commit that recorded the v0.6.0 close's full-scan defect and pinned its findings, and the scan it
-# records ran on that commit's PARENT, before the block that records it existed.
-# ONE SPELLING, ONE PLACE: the line is `scanned-through=<40-hex>`, a single field, so it is NOT a
-# <token> <sha> pair and never enters the finding comparison (which pairs, or counts, two-field lines).
-# A later full scan REWRITES it to the commit that scan read; that rewrite is the A15 commit's job,
-# and it happened: this block set `scanned-through=5748eefce57d44f1547744e746a4fbe4cb920455` (the output of `git rev-parse
-# a1439934^`), and the A15 block appended below carries the line with the value that scan read.
-# ---- Appended 2026-11-30 (plan 30-02, atomic shape A15): the FULL-SCAN REGENERATION. ---------------
-# This is a regeneration from a full scan of the real history, NOT a baseline widened quietly (W28, the
-# v0.6.0 close section 8 defect). The command was run ONCE, in the foreground, by a plan executor, on the
-# tree of commit e7db698000b88545969e7f509ba2588fd7478534 (the parent of this commit):
-#   sh tools/hygiene.sh --history
-# It exited 1 (findings) after 796.47 s wall and 6,927.64 s cpu (user 6,615.00 + sys 312.64) over the
-# 1,063 commits of `git rev-list --all`. Its COMPLETE output is in 30-02-SUMMARY.md. The guardrail's
-# quoted 5,114 local cpu-s is the v0.6.0 close's measurement of a shorter history; the figure that holds
-# here is the one above, recomputed rather than quoted. The scan is never a gate step (steps=38 is an
-# invariant and the container is history-blind), and it is charged 0.00 to the milestone's cost ceiling.
-# Disposition (D-33), unchanged from every row above: accepted without a rewrite, because the matched text
-# is the SHAPE of a path (/Users/<name>, ~/<dir>), never a credential, a token or an owner-image byte, and
-# a rewrite of published history is an owner-only hard stop that would not purge the pull-request refs.
 #
-# THE SCAN FOUND NOTHING NEW: all 26 pairs it printed were already pinned above, so this block appends no
-# pair. TWO ROWS ARE RETIRED, and that is the one thing a reader must be able to check:
-#   hygiene-history-home-path 5a9d2ead73   (appended by the Phase 10 close)
-#   hygiene-history-home-path 6d11e4e27e   (appended by the Phase 10 entry)
-# Both named commits are NO LONGER IN THE OBJECT DATABASE: `git cat-file -e <sha>^{commit}` exits non-zero
-# for each and neither appears in `git rev-list --all`, so no scan of the real history can ever print them.
-# A pair in this file ASSERTS that a scan reports it, so a row no scan can print is not a pair; it is
-# recorded here as prose, with its value kept, because nothing is lost (I9). Retiring them is what makes
-# the pin EQUAL to the scan's finding set in BOTH directions, which is the invariant that matters
-# (T-30-09): a pair the scan does not produce and a pair it does are each a failure. The pin therefore
-# holds 26 pairs, down from 28, and the drop is exactly these two dead rows and nothing else.
-#
-# `scanned-through=` below is the RANGE baseline: the commit whose tree this scan read, rewritten from the
-# placeholder the block above set. It is NOT tools/check/hygiene-baseline.txt (the rule-strictness
-# baseline, never moved); it is the left side of every later `--since` scan, so the A15 commit itself is
-# the first commit the incremental limb covers, exactly once.
-scanned-through=4102627e04bc5a4e4e1406adaaf3aecd7a0d6bde
-# Appended 2026-12-01 (Phase 32 close, D-33's disposition, unchanged): ELEVEN findings, one cause, one
-# shape. The phase's verification report quoted a scratch worktree's absolute path in its forward-obligation
-# list. The `hygiene` gate step refused the file by name at the phase close, the path was removed from the
-# file in 347253d1, and `hygiene.sh --tree` has been green since. The eleven commits below still carry it,
-# because each of them carried the report as it stood before that edit. The matched text is the SHAPE of a
-# scratch path the project itself created, not a private path with identifying content, so the disposition
-# is the same one every row above records: accepted without a rewrite, because a rewrite of published
-# branch history is an owner-only hard stop (and would not purge the pull-request refs). The lesson is
-# booked where it belongs - a record that quotes a path is a record the gate will refuse, and the fix is to
-# describe the path, never to quote it - and it is why 32-VERIFICATION.md now says "a stray detached
-# worktree under the system temp directory" instead of naming it.
-hygiene-history-home-path 91728a18cf
-hygiene-history-home-path 4774924cf2
-hygiene-history-home-path 13e7d38f80
-hygiene-history-home-path ed99e9df54
-hygiene-history-home-path be6d4fac64
-hygiene-history-home-path d2b29cb17f
-hygiene-history-home-path c5c9fe0200
-hygiene-history-home-path 7752705160
-hygiene-history-home-path f7f20c0a30
-hygiene-history-home-path 93270c3017
-hygiene-history-home-path 4c2ed93929
-# Appended 2026-12-01 (Phase 33, plan 33-01, D-33's disposition unchanged): ONE finding, one shape, and it
-# was found at a phase boundary rather than at a release. The Phase 33 research record's "Deliberately not
-# consulted" paragraph named the sibling project's working copy by its absolute path. `sh tools/hygiene.sh
-# --tree` refused the file by name (`-- FAIL hygiene-home-path`, rc 1) at this plan's start commit, so the
-# tree was RED before this task touched it; the sentence was rewritten in this commit to name the project by
-# title only and the scan is green again. What was believed: the research record's own subject was the
-# ABSENCE of a read, so a path in it looked like a location rather than a finding. What changed: lesson 25
-# says a record certifying the absence of a path shape must not quote the shape, and that is exactly what
-# the paragraph did. What did not: the matched text is the SHAPE of a path the project's own records quote
-# routinely (/Users/<name>), never a credential, a token or an owner-image byte, so the disposition is the
-# same one every row above records - accepted without a rewrite, because a rewrite of published branch
-# history is an owner-only hard stop (AUTONOMY section 1) and would not purge the pull-request refs. The
-# commit below is the one that carries the quoted form; the correction is in a later commit, not in it. The
-# owner may veto this disposition and choose a rewrite.
-hygiene-history-home-path 7026f019dc
-# Appended 2026-12-01 (Phase 33, plan 33-01, the same correction, found by re-running the range scan after
-# the commit above). The plan measured ONE off-pin pair at its start commit and named only the research
-# commit. Re-measured at the close with `sh tools/hygiene.sh --history --since e7db6980`, the range holds
-# THREE: the research commit, the plan commit and the planning-state commit, because each of those commits'
-# TREES still carried the research file's quoted form -- the scan reads a tree per commit, so a file added
-# in one commit is a finding in every later commit whose tree still holds it, until the commit that
-# corrects it. The correction landed in b955da92, so no commit from there onward is a finding. This is the
-# v0.6.0 close's lesson restated at a smaller scale: the pin must be regenerated from a scan of the range,
-# not from the one commit a record happened to name. Same disposition as every row above -- accepted
-# without a rewrite, the matched text is the SHAPE of a path and never a credential, and a rewrite of
-# published branch history is an owner-only hard stop (AUTONOMY section 1). The owner may veto this
-# disposition and choose a rewrite.
-hygiene-history-home-path d940235ccc
-hygiene-history-home-path 36640efd72
-# Appended 2026-12-03 (v0.9.0 close): a full scan of the Phase 41 tree found 34 additional
-# home-path-class findings across 1,281 commits. Source inspection traced the new findings to
-# task-local temporary-directory text in Phase 39 to 41 records; the current tracked tree has since
-# been corrected and passes the tree scan. These findings contain no user home directory or
-# identifying user information. The disposition follows D-33: accept the recorded path shapes
-# without rewriting history. The full scan's exact commit is the `scanned-through` value above.
-hygiene-history-home-path ef87b7a3c9
-hygiene-history-home-path 84e85393d6
-hygiene-history-home-path 53ce465d68
-hygiene-history-home-path aef0315f18
-hygiene-history-home-path 563f8ab4f2
-hygiene-history-home-path e0b9aea147
-hygiene-history-home-path 6d399a5c9e
-hygiene-history-home-path afe46cc856
-hygiene-history-home-path 912a1edbcb
-hygiene-history-home-path 50ada10ea8
-hygiene-history-home-path 106a106b44
-hygiene-history-home-path add7ed13f8
-hygiene-history-home-path b7c80a19bc
-hygiene-history-home-path f075ff2f1e
-hygiene-history-home-path 7090a72de5
-hygiene-history-home-path edafb0512c
-hygiene-history-home-path 31202be084
-hygiene-history-home-path f75a92ec9a
-hygiene-history-home-path 52e15ed91f
-hygiene-history-home-path 847bc79e4a
-hygiene-history-home-path d9c95f9612
-hygiene-history-home-path f6736b7774
-hygiene-history-home-path 88c47f3a82
-hygiene-history-home-path d9ddd06395
-hygiene-history-home-path 8102423427
-hygiene-history-home-path 2eba2082e9
-hygiene-history-home-path 60ac58b6d5
-hygiene-history-home-path 3ebf027be2
-hygiene-history-home-path 20bc6c8a92
-hygiene-history-home-path 5e442d701b
-hygiene-history-home-path f926c50d65
-hygiene-history-home-path cb2bf49722
-hygiene-history-home-path 4fc0c34b90
-hygiene-history-home-path 64e3dde6e7
+# The baseline: the commit whose tree the scan above read. It resolves and is an ancestor of
+# HEAD; a later full scan rewrites this line, and the phase-boundary incremental limb scans
+# from it. It is NOT tools/check/hygiene-baseline.txt (the rule-strictness baseline, never
+# moved): both are baselines, and they answer different questions.
+scanned-through=0a5f70364ad7a46ecea1410ecfc5df5652e1f75a

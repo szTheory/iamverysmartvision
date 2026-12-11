@@ -1,0 +1,3 @@
+# Overlay pin (control hygiene-history-baseline-absent, plan 66-02, REL-01): a <token> <sha> pair but
+# NO scanned-through= line, so the step refuses the baseline by name before any scan runs.
+hygiene-history-home-path 0123456789
