@@ -490,8 +490,15 @@ runner-process.libretro.lamp-tone-content-reload
 #   copy of a number and the report is an observation. fps and sample rate have no second reader in this tree, so the
 #   case requires them finite and strictly positive and docs/libretro.md names that gap. Its swapped-av-line limb
 #   moves the report's geometry by one and must be refused for exactly its own token, which is why the token prints
-#   `negative=1`: a case whose near-miss passed would print no token at all. Prints
-#   `# -- libretro-av base=<w>x<h> runner=<w>x<h> equal=1 fps=<f> rate=<r> negative=1`.
+#   `negative=1`: a case whose near-miss passed would print no token at all. It also asserts the precondition geometry
+#   (`159x96`, `video.row_lines 2`) and the committed `1.333333` (4/3) aspect policy, refusing the old `1.656250`
+#   (159/96) by name in a scratch limb. Prints
+#   `# -- libretro-av base=<w>x<h> runner=<w>x<h> equal=1 fps=<f> rate=<r> aspect=1.333333 aspect-expected=1.333333
+#   aspect-equal=1 aspect-old-refused=1 negative=1`.
+# runner-process.judge.libretro-av-aspect (Phase 65, DESC-04, T-65-07): the aspect limb's must-fail control. A scratch
+#   copy of the accept case's own probe line with the aspect rewritten to the old `1.656250` must be refused by the SAME
+#   check_av_aspect through the judge's own token, and the limb refuses itself by name when the rewrite changes nothing.
+#   Prints `# -- libretro-av-judge limbs=1 old-refused=1`.
 # runner-process.libretro.input-drive: all 31 rows driven THROUGH the module, comparing obs.input.words and nothing
 #   else - 20 bytes at section-offset.input + 7. The section's other three rows and every other section move on EVERY
 #   frame, so a whole-section comparison could never print moved=0. A CONTROL row (two clearing frames, nothing
@@ -512,6 +519,7 @@ runner-process.libretro.lamp-tone-content-reload
 # runner-process.libretro.input-bindings (`# -- libretro-input-bindings rows=<n> probes=<n> ok=<n>`); 32-02's
 # `libretro-cases` view requires an `ok` result followed by at least one `# -- libretro` line for every counted id.
 runner-process.libretro.av-info
+runner-process.judge.libretro-av-aspect
 runner-process.libretro.input-drive
 runner-process.libretro.state
 # runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7): the frontend-facing metadata file, judged

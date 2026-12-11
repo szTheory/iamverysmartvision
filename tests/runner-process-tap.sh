@@ -5526,14 +5526,45 @@ pos_num() {
 # second spawn and a stand-in is never a re-statement of the comparison it falsifies. The moved figure is derived from
 # the real report's own geometry, never typed.
 _av_base=
-compare_av() {
-  _cav_expect=$(awk '$1 == "video.geometry" { print $2; exit }' "$1")
-  if [ -z "$_cav_expect" ]; then
-    why libretro-av "no video.geometry row in $1"
+# check_av_aspect <token> <probe-output> <report>: the geometry/aspect limb. Requires the probe's `base` to equal the
+# runner report's own `video.geometry` AND BOTH to be 159x96, `video.row_lines` to be 2, and the probe's 6-decimal aspect
+# to be the committed `1.333333` policy literal (4/3 from 159x96 at 2 TV lines per row on the NTSC 4:3 raster), refusing
+# the old `1.656250` (159/96) by name. <token> is the case's own finding token, so the accept case and the judge share
+# this one function while each keeps its declared token.
+check_av_aspect() {
+  _caa_token=$1
+  _caa_out=$2
+  _caa_report=$3
+  _caa_base=$(sed -n 's/^-- libretro-av base=\([0-9][0-9]*x[0-9][0-9]*\) .*$/\1/p' "$_caa_out" | head -n 1)
+  _caa_aspect=$(sed -n 's/^-- libretro-av .* aspect=\([^ ]*\) .*$/\1/p' "$_caa_out" | head -n 1)
+  _caa_expect=$(awk '$1 == "video.geometry" { print $2; exit }' "$_caa_report")
+  _caa_rows=$(awk '$1 == "video.row_lines" { print $2; exit }' "$_caa_report")
+  if [ -z "$_caa_base" ]; then
+    why "$_caa_token" "the probe printed no -- libretro-av base line in $_caa_out"
     return 1
   fi
-  if [ "$_av_base" != "$_cav_expect" ]; then
-    why libretro-av "base=$_av_base runner=$_cav_expect"
+  if [ -z "$_caa_expect" ]; then
+    why "$_caa_token" "no video.geometry row in $_caa_report"
+    return 1
+  fi
+  if [ "$_caa_base" != "$_caa_expect" ]; then
+    why "$_caa_token" "base=$_caa_base runner=$_caa_expect"
+    return 1
+  fi
+  if [ "$_caa_base" != "159x96" ]; then
+    why "$_caa_token" "geometry=$_caa_base is not the 159x96 precondition"
+    return 1
+  fi
+  if [ "$_caa_rows" != "2" ]; then
+    why "$_caa_token" "video.row_lines=${_caa_rows:-none} is not the 2-line precondition"
+    return 1
+  fi
+  if [ "$_caa_aspect" != "1.333333" ]; then
+    if [ "$_caa_aspect" = "1.656250" ]; then
+      why "$_caa_token" "aspect=$_caa_aspect is the refused old 159/96 value"
+    else
+      why "$_caa_token" "aspect=${_caa_aspect:-none} is not the committed 1.333333 policy"
+    fi
     return 1
   fi
   return 0
@@ -5564,9 +5595,10 @@ else
     _av_base=$(sed -n 's/^-- libretro-av base=\([0-9][0-9]*x[0-9][0-9]*\) max=[^ ]* aspect=[^ ]* fps=.*$/\1/p' "$_avf" | head -n 1)
     _av_fps=$(sed -n 's/^-- libretro-av .* fps=\([^ ]*\) rate=[^ ]*$/\1/p' "$_avf" | head -n 1)
     _av_rate=$(sed -n 's/^-- libretro-av .* rate=\([^ ]*\)$/\1/p' "$_avf" | head -n 1)
+    _av_aspect=$(sed -n 's/^-- libretro-av .* aspect=\([^ ]*\) .*$/\1/p' "$_avf" | head -n 1)
     if [ -z "$_av_base" ]; then
       ok=0; why libretro-av 'the probe printed no -- libretro-av line, so nothing was measured'
-    elif ! compare_av "$_avrep"; then
+    elif ! check_av_aspect libretro-av "$_avf" "$_avrep"; then
       ok=0
     elif ! pos_num "$_av_fps"; then
       ok=0; why libretro-av "fps='$_av_fps' is not a finite, strictly positive number (docs/libretro.md names it unmeasured)"
@@ -5586,7 +5618,7 @@ else
       else
         : > "$tmp/av-limb.why"
         whytarget="$tmp/av-limb.why"
-        if compare_av "$tmp/av-moved.report"; then
+        if check_av_aspect libretro-av "$_avf" "$tmp/av-moved.report"; then
           ok=0; why libretro-av 'the report whose video.geometry moved by one was ACCEPTED, so equal=1 would prove nothing'
         else
           _avt=$(sed -n 's/^\([a-z0-9-]*\):.*/\1/p' "$tmp/av-limb.why" | sort -u)
@@ -5600,14 +5632,65 @@ else
         whytarget=
       fi
     fi
-    if [ -n "$_av_base" ] && [ -n "${_av_negative:-}" ]; then
-      av_token="# -- libretro-av base=$_av_base runner=$_av_geo equal=1 fps=$_av_fps rate=$_av_rate negative=1"
+    # Limb: the probe line rewritten to the old 159/96 aspect must be REFUSED by the same check_av_aspect.
+    sed 's/aspect=[^ ]*/aspect=1.656250/' "$_avf" > "$tmp/av-old.out"
+    if cmp -s "$_avf" "$tmp/av-old.out"; then
+      ok=0; why libretro-av 'the rewritten probe line is byte-identical to the real one, so the aspect limb would compare nothing'
+    else
+      : > "$tmp/av-old-limb.why"
+      whytarget="$tmp/av-old-limb.why"
+      if check_av_aspect libretro-av "$tmp/av-old.out" "$_avrep"; then
+        ok=0; why libretro-av 'the probe line carrying the old 1.656250 aspect was ACCEPTED, so aspect-old-refused=1 would prove nothing'
+      else
+        _avot=$(sed -n 's/^\([a-z0-9-]*\):.*/\1/p' "$tmp/av-old-limb.why" | sort -u)
+        if [ "$_avot" = libretro-av ]; then
+          _av_old_refused=1
+        else
+          ok=0
+          why libretro-av "the old-aspect line was refused for the wrong reason: $(cat "$tmp/av-old-limb.why")"
+        fi
+      fi
+      whytarget=
+    fi
+    if [ -n "$_av_base" ] && [ -n "${_av_negative:-}" ] && [ "${_av_old_refused:-}" = 1 ]; then
+      av_token="# -- libretro-av base=$_av_base runner=$_av_geo equal=1 fps=$_av_fps rate=$_av_rate aspect=$_av_aspect aspect-expected=1.333333 aspect-equal=1 aspect-old-refused=1 negative=1"
     fi
   fi
 fi
 [ "$ok" -eq 1 ] || av_token=
 result runner-process.libretro.av-info
 [ -z "$av_token" ] || printf '%s\n' "$av_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-av-aspect (Phase 65, DESC-04, T-65-07): the aspect limb's must-fail control. A scratch
+# copy of the ACCEPT case's own probe line with `aspect=1.333333` rewritten to the old 159/96 value `1.656250` must be
+# refused by the SAME check_av_aspect the accept case ran, through the judge's own token, and the limb refuses itself
+# by name when the rewrite changes nothing. No stub module is built and no second spawn is spent.
+: > "$tmp/why"
+ok=1
+av_judge_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-av-aspect 'the thirteenth argument (ivs_libretro_probe) is missing: the aspect judge cannot be run'
+elif [ -z "$_avrep" ] || [ ! -f "$_avrep" ]; then
+  ok=0; why libretro-av-aspect 'no runner report remains for the aspect judge to compare against'
+elif [ -z "$_avf" ] || [ ! -f "$_avf" ]; then
+  ok=0; why libretro-av-aspect 'the accept case printed no probe output, so there is no aspect line to rewrite'
+else
+  sed 's/aspect=[^ ]*/aspect=1.656250/' "$_avf" > "$tmp/av-old.out"
+  if cmp -s "$_avf" "$tmp/av-old.out"; then
+    ok=0; why libretro-av-aspect 'the rewritten probe line is byte-identical to the real one, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run libretro-av-aspect libretro-av-aspect check_av_aspect libretro-av-aspect "$tmp/av-old.out" "$_avrep"
+    if [ "$_sc" = ok ]; then
+      av_judge_token="# -- libretro-av-judge limbs=1 old-refused=1"
+    else
+      ok=0
+    fi
+  fi
+fi
+[ "$ok" -eq 1 ] || av_judge_token=
+result runner-process.judge.libretro-av-aspect
+[ -z "$av_judge_token" ] || printf '%s\n' "$av_judge_token" >> "$tmp/results"
 
 # check_analog <probe-output> <m>: parses the probe's `-- libretro-analog` line and holds every field to the
 # pin-derived analog-row count. <m> is the number of `mapped` analog rows in data/expected/libretro-input.ids,

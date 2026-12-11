@@ -731,9 +731,8 @@ IVS_API void retro_get_system_av_info(ivs_retro_system_av_info *av)
   av->geometry.base_height = (unsigned)libretro.info.video_height;
   av->geometry.max_width = (unsigned)libretro.info.video_width;
   av->geometry.max_height = (unsigned)libretro.info.video_height;
-  if (libretro.info.video_height != 0u) {
-    av->geometry.aspect_ratio = (float)libretro.info.video_width / (float)libretro.info.video_height;
-  }
+  /* 4/3 from 159x96 at 2 TV lines per row on the NTSC 4:3 raster: a presentation policy, not width/height. */
+  av->geometry.aspect_ratio = 1.333333f;
   if (libretro.info.crystal_hz_den != 0u && libretro.info.nominal_frame_ticks != 0u) {
     fps = (double)libretro.info.crystal_hz_num /
           ((double)libretro.info.crystal_hz_den * (double)libretro.info.nominal_frame_ticks);
