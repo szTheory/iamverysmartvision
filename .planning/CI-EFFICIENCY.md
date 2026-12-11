@@ -2759,3 +2759,10 @@ The grouped c-faults/c-tests overlap remains intact; no distinct recurring
 failure or useful evidence-preserving scheduling change appeared. No scheduling
 or coverage change is indicated. The close-record PR's own gate and main-push
 rows follow the established next-records-boundary convention.
+
+### 2026-12-11 — v0.20.0 setup PR #94
+
+- PR #94 head gate [run 48689612572](https://github.com/szTheory/iamverysmartvision/actions/runs/48689612572) completed in 190 seconds on `fff34d24`; the gate measured 172 seconds and `c-build` 37s.
+- Exact main push [run 48690099057](https://github.com/szTheory/iamverysmartvision/actions/runs/48690099057) completed in 185 seconds on `3f05acbb`; the gate measured 169 seconds and `c-build` 37s.
+
+Both runs passed 38 steps and 420 controls, below the 300-second review trigger. The last-five window is `48185785402`, `48186405511`, `48376915373`, `48689612572`, `48690099057`; recomputed medians are `queue_s=2`, `setup_s=3`, `build_s=37`, `test_s=108`, `gate_s=169`, `total_s=185`, `cpu_s=467`. The `48376915373` row carries `build_s=0`/`test_s=0` as recorded, so the medians are quoted with it rather than silently dropped. The c-faults/c-tests overlap remains intact; no distinct recurring failure or evidence-preserving scheduling change is indicated.
