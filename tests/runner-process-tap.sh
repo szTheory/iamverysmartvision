@@ -5999,19 +5999,21 @@ result runner-process.judge.libretro-info
 [ -z "$info_judge_token" ] || printf '%s\n' "$info_judge_token" >> "$tmp/results"
 
 # ---- The ES-DE fragment's judge (plan 64-02, ESDE-01, T-64-06) --------------------------------
-# runner-process.judge.esde-install: the fragment checker's stand-in, with THREE limbs, each driven
+# runner-process.judge.esde-install: the fragment checker's stand-in, with FOUR limbs, each driven
 # through the SAME tools/check/esde-fragment.sh the accept case runs and each declaring its COMPLETE
 # finding-token set, so a rejection for a second, unrelated reason is judge-wrong-reason and a
 # stand-in that cannot fail is a finding rather than a pass. Every limb works on a scratch copy of
 # the committed fragment, so the contract the gate judges is never mutated, and every limb refuses
 # ITSELF by name when its mutation would change nothing (a scratch copy byte-identical to the
-# committed fragment). One result line, not three: the three limbs are one mechanism.
+# committed fragment). One result line, not four: the four limbs are one mechanism.
 #   limb 1 - the extension filter moved to a different word; declared set exactly
 #            esde-fragment-extension.
 #   limb 2 - the core stem moved; declared set exactly esde-fragment-core.
 #   limb 3 - a balanced, well-formed foreign system block appended inside the wrapper; declared set
 #            exactly esde-fragment-foreign. The block names a system the pin does not carry, so the
 #            name, extension and core substrings of the committed block stay present.
+#   limb 4 - the <systemList> wrapper deleted while the block and its tokens stay; declared set
+#            exactly esde-fragment-shape (the checker must refuse no wrapper).
 check_esde_fragment() {
   _ef_out="$tmp/runs/esde-fragment-judge.out"
   if sh "$root/tools/check/esde-fragment.sh" "$1" "$root/data/expected/esde-fragment.ids" > "$_ef_out" 2>&1; then
@@ -6040,6 +6042,7 @@ else
   _el_ext=0
   _el_core=0
   _el_foreign=0
+  _el_wrapper=0
   # Limb 1: the extension filter moved to a different word.
   sed 's/\.ivsc/.rom/' "$_ef_base" > "$tmp/esde-ext.xml"
   if cmp -s "$_ef_base" "$tmp/esde-ext.xml"; then
@@ -6080,10 +6083,23 @@ else
       ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
     fi
   fi
+  # Limb 4: the <systemList> wrapper deleted; the block and its tokens stay.
+  sed '/systemList/d' "$_ef_base" > "$tmp/esde-nowrap.xml"
+  if cmp -s "$_ef_base" "$tmp/esde-nowrap.xml"; then
+    ok=0; why esde-fragment-shape 'the wrapper-deletion mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run esde-nowrapper esde-fragment-shape check_esde_fragment "$tmp/esde-nowrap.xml"
+    if [ "$_sc" = ok ]; then
+      _el_limbs=$((_el_limbs + 1)); _el_wrapper=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
+    fi
+  fi
   cat "$tmp/esde-judge.accept.why" > "$tmp/why"
   cat "$tmp/esde-judge.limb.why" >> "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    ef_judge_token="# -- esde-fragment-judge limbs=$_el_limbs extension=$_el_ext core=$_el_core foreign=$_el_foreign"
+    ef_judge_token="# -- esde-fragment-judge limbs=$_el_limbs extension=$_el_ext core=$_el_core foreign=$_el_foreign wrapper=$_el_wrapper"
   fi
 fi
 result runner-process.judge.esde-install

@@ -20,6 +20,7 @@
 #   a non-predefined entity reference                    -> esde-fragment-shape
 #   no <system> block                                    -> esde-fragment-shape
 #   unbalanced <system> or <systemList> tags             -> esde-fragment-shape
+#   no <systemList> wrapper                              -> esde-fragment-shape
 #   more than one <systemList> wrapper                   -> esde-fragment-shape
 #   a <system> block with no <name>                      -> esde-fragment-shape
 #   two <system> blocks naming the expected system       -> esde-fragment-shape
@@ -156,6 +157,9 @@ if [ "$os" -ne "$cs" ]; then
 fi
 if [ "$ol" -ne "$cl" ]; then
   bad esde-fragment-shape 'unbalanced <systemList> tags'
+fi
+if [ "$ol" -eq 0 ]; then
+  bad esde-fragment-shape 'no <systemList> wrapper'
 fi
 if [ "$ol" -gt 1 ] || [ "$cl" -gt 1 ]; then
   bad esde-fragment-shape 'more than one <systemList> wrapper'

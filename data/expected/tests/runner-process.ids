@@ -577,12 +577,13 @@ runner-process.judge.flicker-probe-wrong-reason
 # existing suite as new ids, so no tests/CMakeLists.txt change and no new gate step; only tests-expected moves,
 # recomputed from this file. The fragment's required substrings live in data/expected/esde-fragment.ids and the
 # checker tools/check/esde-fragment.sh iterates them without spelling any, so a mutation is refused by name.
-# The judge's THREE limbs run on scratch copies of the committed fragment, driven through the
+# The judge's FOUR limbs run on scratch copies of the committed fragment, driven through the
 #   SAME checker the accept case runs and each declaring its COMPLETE finding-token set - the extension filter
-#   moved (esde-fragment-extension), the core stem moved (esde-fragment-core), and a balanced foreign system
-#   block appended (esde-fragment-foreign). Each limb refuses itself by name when its mutation would change
-#   nothing, and the three aggregate into ONE `ok` and ONE result, so a rejection for a second reason is
-#   judge-wrong-reason rather than a pass. Prints `# -- esde-fragment-judge limbs=3 extension=1 core=1 foreign=1`.
+#   moved (esde-fragment-extension), the core stem moved (esde-fragment-core), a balanced foreign system
+#   block appended (esde-fragment-foreign), and the <systemList> wrapper deleted while the block stays
+#   (esde-fragment-shape). Each limb refuses itself by name when its mutation would change
+#   nothing, and the four aggregate into ONE `ok` and ONE result, so a rejection for a second reason is
+#   judge-wrong-reason rather than a pass. Prints `# -- esde-fragment-judge limbs=4 extension=1 core=1 foreign=1 wrapper=1`.
 runner-process.judge.esde-install
 # The accept case runs the committed fragment through the same checker, then the installer twice against a
 # scratch HOME built from the committed bytes: the two invocations must leave a byte-identical file set and a
