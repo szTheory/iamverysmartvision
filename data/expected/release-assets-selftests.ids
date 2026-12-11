@@ -1,7 +1,8 @@
 # Owning plan 08-01 (D-32): cases of the release-assets step, the selftest of tools/check/release-assets.sh.
 # One case name per line; the step runs exactly these and fails on a name it does not know.
-# Every case but outer-name-pass, version-agree-pass and changelog-section-pass must fail for its intended token;
-# those three are the positive cases and must pass. The five last cases belong to plan 08-02 (D-30).
+# Every case but outer-name-pass, version-agree-pass, changelog-section-pass and inner-pass must fail
+# for its intended token; those four are the positive cases and must pass. The five last cases belong
+# to plan 08-02 (D-30).
 source-extra-member
 source-missing-member
 install-extra-member
@@ -34,3 +35,10 @@ present-unlisted-member
 # Plan 35-01 (BOOT-03): an extensionless bin/ivs_flatwrap in a synthetic install archive, omitted from its list,
 # is refused by the existing extra-member diagnostic alone; the wrapper stays build-only and out of releases.
 flatwrap-unlisted-member
+# Plan 66-03 (REL-03, T-66-06): the inner SHA256SUMS of the libretro player asset. inner-count drops one
+# line (release-assets-inner-count), inner-digest alters one digest (release-assets-inner-digest), and
+# inner-pass is the clean archive with a correct inner file. The module is a .so, so the inner mode must
+# skip the binary-extension rule; a binary-member finding in inner-pass would be the wrong reason.
+inner-count
+inner-digest
+inner-pass
