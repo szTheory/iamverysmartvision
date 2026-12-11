@@ -68,6 +68,13 @@
 # claim the tree cannot print), and `display_version` is added: 17 - 1 + 1 = 17. The order below is the
 # file's own block order (identity, content, capability, version), so a reader can diff the two
 # side by side.
+#
+# APPENDED 2026-12-11 - PHASE 65: THE FIRMWARE DECLARATIONS ARE NO LONGER OMITTED. Seven rows are appended
+# (firmware_count, firmware0_desc/path/opt, firmware1_desc/path/opt), so the data-row count moves 17 -> 24.
+# The seven spellings were pinned from a bounded read of the RetroArch core-info field documentation performed
+# at execution under the committed `retroarch-interface` rights row (basis D-113, `taken: nothing`); nothing was
+# copied. The reversal named at lines 60-63 is taken. The `firmware0_file` spelling in local records is NOT
+# used. The count is arithmetic, not a preference: 17 existing rows + 7 firmware rows = 24.
 display_name ivs -
 authors ivs -
 corename ivs -
@@ -84,4 +91,11 @@ core_options false true|false
 disk_control false true|false
 supports_no_game true true|false
 is_experimental true true|false
+firmware_count 2 -
+firmware0_desc EXEC -
+firmware0_path exec.bin -
+firmware0_opt false true|false
+firmware1_desc GROM -
+firmware1_path grom.bin -
+firmware1_opt true true|false
 display_version @version -

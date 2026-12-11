@@ -50,6 +50,18 @@ disk_control = "false"
 supports_no_game = "true"
 is_experimental = "true"
 
+# The firmware block: the two images retro_load_game reads from the frontend's system directory. `exec.bin`
+# is required and `grom.bin` is optional (an absent one is substituted by a zero GROM made in memory and
+# logged by name). These are declarations, not content: the module never embeds either image. The spellings
+# are pinned in data/expected/libretro-info.ids, which is the only place a key name enters.
+firmware_count = "2"
+firmware0_desc = "EXEC"
+firmware0_path = "exec.bin"
+firmware0_opt = "false"
+firmware1_desc = "GROM"
+firmware1_path = "grom.bin"
+firmware1_opt = "true"
+
 # The version the build produced, cross-checked by the checker against the header AND against the
 # artifact's own answer.
 display_version = "0.7.3"

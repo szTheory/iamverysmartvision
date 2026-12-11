@@ -5887,7 +5887,8 @@ result runner-process.libretro.info
 # cannot fail is a finding rather than a pass. Every limb works on a scratch copy of the committed file, so the
 # contract the gate judges is never mutated, and every limb refuses ITSELF by name when its fixture would change
 # nothing (a scratch copy byte-identical to the committed file).
-#   limb 1 - one pin key's row DELETED; declared set exactly libretro-info-missing.
+#   limb 1 - the first `firmwareN_path` row of the pin DELETED from the file; declared set exactly
+#            libretro-info-missing.
 #   limb 2 - one boolean key's value blanked (`key = ""`); declared set exactly libretro-info-blank (W23).
 #   limb 3 - one key the pin does NOT carry appended; declared set exactly libretro-info-unknown. The appended
 #            spelling is a literal this tree does not use, and the limb refuses itself if the pin happens to
@@ -5895,19 +5896,19 @@ result runner-process.libretro.info
 #   limb 4 - one boolean key's value moved OUTSIDE its row's closed set; declared set exactly
 #            libretro-info-value. The chosen row is required to pin `true` or `false` in a `true|false` set, so
 #            the moved word is provably outside the set and the fixture is not a no-op.
-# Neither key is typed: both are read from the pin (the first data row, and the first `true|false` row whose
-# expected cell is a member), so this case cannot drift from the pin it judges.
+# Neither key is typed: both are read from the pin (the first `firmwareN_path` row, and the first `true|false`
+# row whose expected cell is a member), so this case cannot drift from the pin it judges.
 : > "$tmp/why"
 ok=1
 info_judge_token=
 _j_iv=$(sed -n 's/^-- libretro-system-info name=[^ ]* version=\([^ ]*\)$/\1/p' "$info_sysinfo" 2> /dev/null | head -n 1)
-_j_missing_key=$(awk '!/^#/ && NF { print $1; exit }' "$info_ids" 2> /dev/null)
+_j_missing_key=$(awk '!/^#/ && NF && $1 ~ /^firmware[0-9]+_path$/ { print $1; exit }' "$info_ids" 2> /dev/null)
 _j_bool_key=$(awk '!/^#/ && NF && $3 == "true|false" && ($2 == "true" || $2 == "false") { print $1; exit }' "$info_ids" 2> /dev/null)
-_j_unk_key=libretro_info_key_the_pin_does_not_carry
+_j_unk_key=firmware9_path
 if [ -z "$_j_iv" ]; then
   ok=0; why libretro-info-missing 'the frame case printed no -- libretro-system-info line, so no limb can pass a built version to the checker'
 elif [ -z "$_j_missing_key" ] || [ -z "$_j_bool_key" ]; then
-  ok=0; why libretro-info-missing 'data/expected/libretro-info.ids carries no first row or no true|false row, so a limb would change nothing'
+  ok=0; why libretro-info-missing 'data/expected/libretro-info.ids carries no firmwareN_path row or no true|false row, so a limb would change nothing'
 elif ! awk -v k="$_j_unk_key" '!/^#/ && NF && $1 == k { f = 1 } END { exit f ? 1 : 0 }' "$info_ids"; then
   ok=0; why libretro-info-unknown "the pin already carries $_j_unk_key, so appending it would change nothing"
 else
