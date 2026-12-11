@@ -6906,7 +6906,7 @@ else
     ok=0; why deck-tables-duplicate 'the duplicate mutation changed nothing, so the limb would compare nothing'
   else
     : > "$tmp/why"
-    self_control_run deck-duplicate deck-tables-duplicate deck-tables-coverage check_deck_tables "$tmp/deck-dup.ids" "$_dt_profiles" "$_dt_input"
+    self_control_run deck-duplicate "deck-tables-duplicate deck-tables-coverage" check_deck_tables "$tmp/deck-dup.ids" "$_dt_profiles" "$_dt_input"
     if [ "$_sc" = ok ]; then
       _dj_limbs=$((_dj_limbs + 1)); _dj_duplicate=1
     else
