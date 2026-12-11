@@ -1,0 +1,10 @@
+{
+  "id": "title-remap-table",
+  "item": "the project-authored controller action tables and remap generator",
+  "disposition": "cleared",
+  "basis": "D-113",
+  "source": "SRC-retroarch-docs",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "The two action-table data files and the remap generator are authored by this project from the machine's own control surface (data/expected/input-bits.ids, data/expected/libretro-input.ids) and from field names learned in the bounded RetroArch read under the retroarch-interface row; nothing third-party is copied into them. The row lands BEFORE any table, .rmp or generator byte it governs (GUARDRAILS W12.1). The source resolves in data/sources.json because a cleared row must name a resolving source, so null here would be a refused row rather than a row that grants nothing. The empty token list is a RECORDED answer and not a missing one: this row refuses no spelling. A cleared disposition is a decision about naming and shipping, never a finding about behaviour."
+}

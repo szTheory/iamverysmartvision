@@ -54,6 +54,7 @@ A disposition is a decision about naming and shipping, not a finding about behav
 | the RetroArch command-line, remap and core-info documentation | `cleared` | may be named; one bounded read learns flag, remap and core-info field names and takes nothing. The basis is `D-113`. The row lands before the read and before the installer it governs |
 | the project-authored ES-DE launch fragment | `cleared` | may be named; the fragment is authored here from element names only and copies no third-party XML, comment or header. The basis is `D-113`. The row lands before the fragment |
 | the project-authored player install script | `cleared` | may be named; the script is authored here as POSIX `sh` and copies nothing. The basis is `D-113`. The row lands before the script |
+| the project-authored controller action tables and remap generator | `cleared` | may be named; the tables and generator are authored from the machine's control surface and the pinned frontend ids, and nothing third-party is copied. The basis is `D-113`, the recorded decision that the ES-DE and RetroArch reads are bounded and the fragment, installer and remaps are project-authored |
 
 ## The closed source list (2026-11-27)
 
