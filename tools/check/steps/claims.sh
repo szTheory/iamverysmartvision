@@ -121,4 +121,84 @@ cat "$hb"
 # non-comment line with fields), and appended after the hook's own stats rather than inserted into
 # the captured string, so the hook's token order stays byte-identical.
 handoff_rows=$(awk '/^[[:space:]]*#/ { next } NF == 0 { next } { n++ } END { print n + 0 }' "$hled")
-printf -- '-- claims pass %s handoffs=%s\n' "$stats" "$handoff_rows"
+
+# The retro security records (REL-04, plan 66-04). `data/expected/security-phases.ids` lists one
+# record path per line; `m` is its non-comment, non-blank row count (awk, never `grep -c .`, which
+# counts the header) and `n` is how many of those records satisfy the open-risk rule. A record whose
+# frontmatter `threats_open:` is not 0 and which carries no named `accepted_risk:` line is refused
+# by name. Root `SECURITY.md` must carry each required heading exactly once and one statement token
+# per heading; a missing heading or statement is refused with its heading (and token) named. The
+# count rides the existing `claims` pass line; no new step is added.
+sec_fail=0
+secinv="$ROOT/data/expected/security-phases.ids"
+if [ ! -f "$secinv" ]; then
+  printf -- '-- FAIL security-inventory-missing: data/expected/security-phases.ids\n'
+  exit 1
+fi
+sec_m=$(awk '!/^#/ && NF' "$secinv" | wc -l | tr -d ' ')
+sec_n=0
+while IFS= read -r sec_rec || [ -n "$sec_rec" ]; do
+  case $sec_rec in ''|'#'*) continue ;; esac
+  sec_file="$ROOT/$sec_rec"
+  if [ ! -f "$sec_file" ]; then
+    printf -- '-- FAIL security-record-missing: %s\n' "$sec_rec"
+    sec_fail=1
+    continue
+  fi
+  sec_open=$(sed -n 's/^threats_open:[[:space:]]*//p' "$sec_file" | head -n 1 | tr -d ' \r')
+  if [ "$sec_open" != "0" ]; then
+    sec_acc=$(sed -n 's/^accepted_risk:[[:space:]]*//p' "$sec_file" | head -n 1 | tr -d ' \r')
+    if [ -z "$sec_acc" ]; then
+      printf -- '-- FAIL security-record-open: %s\n' "$sec_rec"
+      sec_fail=1
+      continue
+    fi
+  fi
+  sec_n=$((sec_n + 1))
+done < "$secinv"
+
+secpol="$ROOT/SECURITY.md"
+sec_policy_heading() {
+  _h=$1
+  if [ ! -f "$secpol" ]; then
+    printf -- '-- FAIL security-policy-missing: %s\n' "$_h"
+    sec_fail=1
+    return 1
+  fi
+  _c=$(grep -c -x -F -e "$_h" "$secpol" 2> /dev/null || : )
+  [ -n "$_c" ] || _c=0
+  if [ "$_c" -ne 1 ]; then
+    printf -- '-- FAIL security-policy-missing: %s\n' "$_h"
+    sec_fail=1
+    return 1
+  fi
+  return 0
+}
+sec_policy_token() {
+  _h=$1
+  _t=$2
+  if [ ! -f "$secpol" ] || ! grep -q -F -e "$_t" "$secpol"; then
+    printf -- '-- FAIL security-policy-statement-missing: %s (%s)\n' "$_h" "$_t"
+    sec_fail=1
+  fi
+}
+sec_policy_heading '## Supported versions'
+sec_policy_heading '## Reporting a vulnerability'
+sec_policy_heading '## Scope'
+sec_policy_heading '## Builds and checksums'
+sec_policy_heading '## Firmware and content'
+sec_policy_heading '## Network, subprocess and privilege'
+sec_policy_token '## Supported versions' '0.7.x'
+sec_policy_token '## Reporting a vulnerability' 'private vulnerability reporting'
+sec_policy_token '## Scope' 'core'
+sec_policy_token '## Scope' 'runner'
+sec_policy_token '## Scope' 'libretro'
+sec_policy_token '## Scope' 'installer'
+sec_policy_token '## Builds and checksums' 'unsigned'
+sec_policy_token '## Builds and checksums' 'SHA256SUMS'
+sec_policy_token '## Firmware and content' 'EXEC'
+sec_policy_token '## Firmware and content' 'GROM'
+sec_policy_token '## Network, subprocess and privilege' 'sudo'
+
+[ "$sec_fail" -eq 0 ] || exit 1
+printf -- '-- claims pass %s handoffs=%s security=%s/%s\n' "$stats" "$handoff_rows" "$sec_n" "$sec_m"
