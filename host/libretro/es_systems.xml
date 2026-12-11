@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The ES-DE custom-system fragment for the intellivision system (plan 64-02, ESDE-01, ESDE-02).
+  TRACKED SOURCE. tools/release.sh stages this file as es_systems.xml in the player asset, and
+  host/libretro/install.sh merges its one system block into the user's custom-systems file.
+  The element names (systemList, system, name, fullname, path, extension, command, platform,
+  theme) and the %CORE_RETROARCH% spelling were pinned by the bounded ES-DE read recorded in
+  the phase 64 plan. Nothing is copied from the frontend tree: only element and placeholder
+  names were learned.
+  The three required substrings are data, not code: they live in
+  data/expected/esde-fragment.ids, which tools/check/esde-fragment.sh iterates without spelling
+  them. They are deliberately not repeated in this comment, so the check cannot be satisfied by
+  prose. This file is a known-limited contract; the checker reads it and makes no statement about
+  what the frontend does with it.
+-->
+<systemList>
+  <system>
+    <name>intellivision</name>
+    <fullname>Intellivision</fullname>
+    <path>%ROMPATH%/intellivision</path>
+    <extension>.ivsc</extension>
+    <command>%EMULATOR_RETROARCH% -L %CORE_RETROARCH%/ivs_retro_libretro.so %ROM%</command>
+    <platform>intellivision</platform>
+    <theme>intellivision</theme>
+  </system>
+</systemList>

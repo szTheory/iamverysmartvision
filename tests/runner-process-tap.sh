@@ -5998,6 +5998,97 @@ fi
 result runner-process.judge.libretro-info
 [ -z "$info_judge_token" ] || printf '%s\n' "$info_judge_token" >> "$tmp/results"
 
+# ---- The ES-DE fragment's judge (plan 64-02, ESDE-01, T-64-06) --------------------------------
+# runner-process.judge.esde-install: the fragment checker's stand-in, with THREE limbs, each driven
+# through the SAME tools/check/esde-fragment.sh the accept case runs and each declaring its COMPLETE
+# finding-token set, so a rejection for a second, unrelated reason is judge-wrong-reason and a
+# stand-in that cannot fail is a finding rather than a pass. Every limb works on a scratch copy of
+# the committed fragment, so the contract the gate judges is never mutated, and every limb refuses
+# ITSELF by name when its mutation would change nothing (a scratch copy byte-identical to the
+# committed fragment). One result line, not three: the three limbs are one mechanism.
+#   limb 1 - the extension filter moved to a different word; declared set exactly
+#            esde-fragment-extension.
+#   limb 2 - the core stem moved; declared set exactly esde-fragment-core.
+#   limb 3 - a balanced, well-formed foreign system block appended inside the wrapper; declared set
+#            exactly esde-fragment-foreign. The block names a system the pin does not carry, so the
+#            name, extension and core substrings of the committed block stay present.
+check_esde_fragment() {
+  _ef_out="$tmp/runs/esde-fragment-judge.out"
+  if sh "$root/tools/check/esde-fragment.sh" "$1" "$root/data/expected/esde-fragment.ids" > "$_ef_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(esde-fragment-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_ef_out"
+  return 1
+}
+
+: > "$tmp/why"
+ok=1
+ef_judge_token=
+_ef_base="$root/host/libretro/es_systems.xml"
+_ef_check="$root/tools/check/esde-fragment.sh"
+_ef_ids="$root/data/expected/esde-fragment.ids"
+if [ ! -f "$_ef_base" ] || [ ! -f "$_ef_check" ] || [ ! -f "$_ef_ids" ]; then
+  ok=0; why esde-fragment-shape 'the committed fragment, checker or pin is missing, so no limb can run'
+else
+  cp "$tmp/why" "$tmp/esde-judge.accept.why"
+  : > "$tmp/esde-judge.limb.why"
+  _el_limbs=0
+  _el_ext=0
+  _el_core=0
+  _el_foreign=0
+  # Limb 1: the extension filter moved to a different word.
+  sed 's/\.ivsc/.rom/' "$_ef_base" > "$tmp/esde-ext.xml"
+  if cmp -s "$_ef_base" "$tmp/esde-ext.xml"; then
+    ok=0; why esde-fragment-extension 'the extension mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run esde-extension esde-fragment-extension check_esde_fragment "$tmp/esde-ext.xml"
+    if [ "$_sc" = ok ]; then
+      _el_limbs=$((_el_limbs + 1)); _el_ext=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
+    fi
+  fi
+  # Limb 2: the core stem moved.
+  sed 's/ivs_retro_libretro\.so/othercore_libretro.so/' "$_ef_base" > "$tmp/esde-core.xml"
+  if cmp -s "$_ef_base" "$tmp/esde-core.xml"; then
+    ok=0; why esde-fragment-core 'the core mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run esde-core esde-fragment-core check_esde_fragment "$tmp/esde-core.xml"
+    if [ "$_sc" = ok ]; then
+      _el_limbs=$((_el_limbs + 1)); _el_core=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
+    fi
+  fi
+  # Limb 3: a balanced foreign block appended inside the wrapper.
+  awk '{ if ($0 ~ /<\/systemList>/) { print "  <system>"; print "    <name>other</name>"; print "    <extension>.xyz</extension>"; print "  </system>" } print }' \
+    "$_ef_base" > "$tmp/esde-foreign.xml"
+  if cmp -s "$_ef_base" "$tmp/esde-foreign.xml"; then
+    ok=0; why esde-fragment-foreign 'the foreign-block mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run esde-foreign esde-fragment-foreign check_esde_fragment "$tmp/esde-foreign.xml"
+    if [ "$_sc" = ok ]; then
+      _el_limbs=$((_el_limbs + 1)); _el_foreign=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/esde-judge.accept.why" > "$tmp/why"
+  cat "$tmp/esde-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    ef_judge_token="# -- esde-fragment-judge limbs=$_el_limbs extension=$_el_ext core=$_el_core foreign=$_el_foreign"
+  fi
+fi
+result runner-process.judge.esde-install
+[ -z "$ef_judge_token" ] || printf '%s\n' "$ef_judge_token" >> "$tmp/results"
+
 # runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
 # VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed
 # id RAN; it cannot see an id that ran `ok` and printed no exit token, because its parser skips `^#`. That is the
