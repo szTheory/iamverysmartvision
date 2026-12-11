@@ -55,3 +55,7 @@ H18-1 handed-off evidence: none
 # performed the run on 2026-12-10, so the row is `handed-off` (the result is a lead with `evidence: none`). Its procedure is docs/owner-images.md `## The flicker probe` and its packet is `## H63-1` in
 # docs/handoffs.md. Like every row here it is never a pass, never evidence and never a criterion of any phase.
 H63-1 handed-off evidence: none
+# Phase 64 added H64-1: the owner Deck/ES-DE launch and first-run visibility check. Its procedure is the
+# asset install in docs/handoffs.md `## H64-1` and its packet is the same section. Like every row here it
+# is never a pass, never evidence and never a criterion of any phase.
+H64-1 handed-off evidence: none
