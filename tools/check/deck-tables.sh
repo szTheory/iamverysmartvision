@@ -18,9 +18,12 @@
 #   a pin has no data row                                  -> deck-tables-inventory-empty
 #   an ACTIONS data row is not 5 or 6 whitespace fields    -> deck-tables-row
 #   a PROFILES data row is not exactly 3 fields            -> deck-tables-profile-row
+#   a profile named by more than one PROFILES row          -> deck-tables-profile-duplicate
 #   a profile outside the three, the two pins' sets differ,
 #     or the set is not exactly the three                  -> deck-tables-profile
 #   an action outside the closed vocabulary                -> deck-tables-action
+#   the (profile, action) set is not the full 3 x 31
+#     vocabulary (every profile carries every action)       -> deck-tables-coverage
 #   a control that is not a `mapped` row of the input pin  -> deck-tables-control
 #   required/optional outside {required, optional}         -> deck-tables-required
 #   provenance outside {core, owner, pending}              -> deck-tables-provenance
@@ -126,6 +129,7 @@ while IFS= read -r row; do
 done < "$tmp/actions.rows"
 
 : > "$tmp/profiles.set"
+: > "$tmp/profiles.seen"
 : > "$tmp/active.profiles"
 active=0
 declared=0
@@ -141,6 +145,13 @@ while IFS= read -r row; do
   st=$2
   reason=$3
   printf '%s\n' "$p" >> "$tmp/profiles.set"
+  # One row per profile: a repeated profile would double-count active/declared-not-run, so it is
+  # refused by name rather than silently deduplicated.
+  if grep -F -x -q -- "$p" "$tmp/profiles.seen"; then
+    bad deck-tables-profile-duplicate "profile '$p' is named by more than one row"
+  else
+    printf '%s\n' "$p" >> "$tmp/profiles.seen"
+  fi
   if ! member "$p" "$profiles_vocab"; then
     bad deck-tables-profile "profile '$p' is outside {generic, profile-a, profile-b}"
   fi
@@ -173,6 +184,21 @@ if ! cmp -s "$tmp/actions.profiles" "$tmp/profiles.set"; then
 fi
 if ! cmp -s "$tmp/profiles.set" "$tmp/constants"; then
   bad deck-tables-profile "the profile set is not exactly generic, profile-a, profile-b"
+fi
+
+# Every (profile, action) pair of the frozen 3 x 31 vocabulary must be present. The duplicate check
+# above already enforces "at most once"; together they enforce exactly 93 rows, so a dropped action
+# row is a finding rather than a smaller derived count.
+: > "$tmp/expected"
+for _p in $profiles_vocab; do
+  for _a in $actions_vocab; do
+    printf '%s %s\n' "$_p" "$_a"
+  done
+done | sort -u > "$tmp/expected"
+sort -u "$tmp/seen" -o "$tmp/seen"
+if ! cmp -s "$tmp/expected" "$tmp/seen"; then
+  _missing=$(comm -23 "$tmp/expected" "$tmp/seen" | tr '\n' ' ')
+  bad deck-tables-coverage "missing (profile, action) row(s): ${_missing% }"
 fi
 
 # An active profile must carry no required pending row.
