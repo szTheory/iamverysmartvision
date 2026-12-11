@@ -9,8 +9,9 @@
 #   (b) selftests the library on synthetic archives built under a temp dir with tar -czf. The cases are
 #       exactly the names in data/expected/release-assets-selftests.ids (first token of each non-comment
 #       line); a listed case this script does not know is a failure, so the inventory and the script
-#       cannot drift apart silently. Every case but outer-name-pass must fail for its intended token;
-#       outer-name-pass is the one positive case and must exit 0:
+#       cannot drift apart silently. Every case but the positive cases must fail for its intended
+#       token; outer-name-pass, version-agree-pass, changelog-section-pass and inner-pass are the
+#       positive cases and must exit 0:
 #         source-extra-member   a member that is not in the list is reported by name
 #         source-missing-member a listed path without a member is reported by name
 #         install-extra-member  an extra library member in an install archive is reported by name
@@ -31,6 +32,11 @@
 #                               entry), and the case's negative limb requires that neither the binary-member rule
 #                               nor the missing-member rule fired - for the reason inspect-unlisted-member states
 #         outer-name-pass       a clean archive whose outer name is ivs-test.tar.gz passes
+#       Three cases (plan 66-03, REL-03, T-66-06) judge the inner SHA256SUMS of the libretro player
+#       asset, whose module is the one binary that must ship (the inner mode skips the binary rule):
+#         inner-count           a SHA256SUMS with one line too few is refused as release-assets-inner-count
+#         inner-digest          one altered digest is refused as release-assets-inner-digest, by name
+#         inner-pass            a clean archive with a correct inner SHA256SUMS passes (the positive case)
 #       Five cases (plan 08-02, D-30) judge the version and changelog modes on synthetic inputs, each
 #       a header with the three IVS_API_VERSION defines plus a config version file with a
 #       PACKAGE_VERSION line, or a CHANGELOG.md:
@@ -42,9 +48,9 @@
 #         changelog-section-pass   a CHANGELOG with a section headed ## [0.1.0] - draft passes
 #       A last case, readiness-selftest, is listed only in the real inventory (the toy tree has no
 #       readiness script): it runs tools/release-readiness.sh --selftest and requires its last line
-#       selftest 11/11; a missing script while the case is listed is release-selftest-missing. The count
-#       is a literal on BOTH sides (plan 30-02, W28): the script prints "selftest <ok>/11" and this step
-#       asserts the whole string, so a deleted case makes the tail 10/11 (the denominator is a literal,
+#       selftest 14/14; a missing script while the case is listed is release-selftest-missing. The count
+#       is a literal on BOTH sides (plan 30-02, W28): the script prints "selftest <ok>/14" and this step
+#       asserts the whole string, so a deleted case makes the tail 13/14 (the denominator is a literal,
 #       not a count) and the step refuses - that is the anti-deletion guard for the seven history-range
 #       cases, and no inventory line is added for them because readiness-selftest already covers every
 #       case inside the readiness script.
@@ -115,6 +121,35 @@ mkarch() {
     printf 'x\n' > "$ma_src/$ma_prefix/$ma_m" || return 1
   done
   (cd "$ma_src" && COPYFILE_DISABLE=1 tar -czf "../$ma_name" "$ma_prefix") > "$tmp/$ma_case/tar.out" 2>&1
+}
+# retar <case> <archive name> <prefix>: re-archive the case's staged tree after a mutation.
+retar() {
+  (cd "$tmp/$1/src" && COPYFILE_DISABLE=1 tar -czf "../$2" "$3") > "$tmp/$1/tar.out" 2>&1
+}
+# mkinner <case> <archive name> <prefix> <member>...: like mkarch, but writes a real inner SHA256SUMS
+# over the given members (sorted, one line each) under <prefix>/, then archives. The case's list must
+# name SHA256SUMS too, so the member-equality rule sees the same set.
+mkinner() {
+  mi_case=$1
+  mi_name=$2
+  mi_prefix=$3
+  shift 3
+  mi_src="$tmp/$mi_case/src"
+  mkdir -p "$mi_src/$mi_prefix" || return 1
+  for mi_m in "$@"; do
+    mkdir -p "$(dirname "$mi_src/$mi_prefix/$mi_m")" || return 1
+    printf 'x\n' > "$mi_src/$mi_prefix/$mi_m" || return 1
+  done
+  (
+    cd "$mi_src/$mi_prefix" || exit 1
+    printf '%s\n' "$@" | sort | while IFS= read -r mi_n; do
+      [ "$mi_n" = SHA256SUMS ] || printf '%s\n' "$mi_n"
+    done > "$tmp/$mi_case/names"
+    set --
+    while IFS= read -r mi_n; do set -- "$@" "$mi_n"; done < "$tmp/$mi_case/names"
+    cmake -E sha256sum "$@"
+  ) > "$mi_src/$mi_prefix/SHA256SUMS" || return 1
+  retar "$mi_case" "$mi_name" "$mi_prefix"
 }
 # runlib <case> <mode> <archive name> <prefix> <list entry>...: runs the library on the archive of the
 # case against a list of the entries; output in $tmp/<case>/lib.out, exit status in $lib_st.
@@ -298,8 +333,36 @@ run_case() {
       rd_st=0
       sh "$rd" --selftest > "$tmp/$c/lib.out" 2>&1 < /dev/null || rd_st=$?
       [ "$rd_st" -eq 0 ] || { detail="readiness selftest exit $rd_st, want 0"; return 1; }
-      [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 11/11' ] \
-        || { detail="last line is not 'selftest 11/11'"; return 1; }
+      [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 14/14' ] \
+        || { detail="last line is not 'selftest 14/14'"; return 1; }
+      ;;
+    inner-count)
+      # plan 66-03 (REL-03, T-66-06): an inner SHA256SUMS one line short is refused by the count.
+      mkdir -p "$tmp/$c" && mkinner "$c" a.tar.gz ivs-lr README.txt ivs_retro_libretro.so \
+        || { detail="cannot build the archive"; return 1; }
+      sed '$d' "$tmp/$c/src/ivs-lr/SHA256SUMS" > "$tmp/$c/src/ivs-lr/S" \
+        && mv "$tmp/$c/src/ivs-lr/S" "$tmp/$c/src/ivs-lr/SHA256SUMS" || { detail="cannot shorten SHA256SUMS"; return 1; }
+      retar "$c" a.tar.gz ivs-lr || { detail="cannot re-archive"; return 1; }
+      runlib "$c" inner a.tar.gz ivs-lr README.txt SHA256SUMS ivs_retro_libretro.so
+      wantfail "$c" 'release-assets-inner-count: 1 (want 2)' || return 1
+      ;;
+    inner-digest)
+      # one altered digest is refused by name; the module is a .so, so the inner mode must also allow
+      # the one binary that ships (a binary-member finding here would be the wrong reason).
+      mkdir -p "$tmp/$c" && mkinner "$c" a.tar.gz ivs-lr README.txt ivs_retro_libretro.so \
+        || { detail="cannot build the archive"; return 1; }
+      awk 'NR == 1 { h = $1; c0 = substr(h, 1, 1); n = (c0 == "0" ? "1" : "0"); $1 = n substr(h, 2) } { print }' \
+        "$tmp/$c/src/ivs-lr/SHA256SUMS" > "$tmp/$c/src/ivs-lr/S" \
+        && mv "$tmp/$c/src/ivs-lr/S" "$tmp/$c/src/ivs-lr/SHA256SUMS" || { detail="cannot alter the digest"; return 1; }
+      retar "$c" a.tar.gz ivs-lr || { detail="cannot re-archive"; return 1; }
+      runlib "$c" inner a.tar.gz ivs-lr README.txt SHA256SUMS ivs_retro_libretro.so
+      wantfail "$c" 'release-assets-inner-digest: README.txt' || return 1
+      ;;
+    inner-pass)
+      mkdir -p "$tmp/$c" && mkinner "$c" a.tar.gz ivs-lr README.txt ivs_retro_libretro.so \
+        || { detail="cannot build the archive"; return 1; }
+      runlib "$c" inner a.tar.gz ivs-lr README.txt SHA256SUMS ivs_retro_libretro.so
+      wantpass "$c" 'release-assets inner ok members=3' || return 1
       ;;
     *) return 2 ;;
   esac

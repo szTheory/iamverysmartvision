@@ -17,9 +17,12 @@
 #              every check, creates the release as a draft pre-release with the gh CLI
 #              (--draft --prerelease --verify-tag --latest=false). It is the only path that calls gh.
 #   --release  a dry run that also applies the release-only checks: first of all, before the gate or any
-#              asset, CHANGELOG.md must hold a section for the version of the header macros
-#              (tools/check/release-assets.sh changelog; the run halts with exit 1 when it does not).
-#              --publish implies --release. A plain dry run does not need the section.
+#              asset, tools/release-provenance.sh refuses a candidate commit that is not an ancestor of
+#              origin/main (release-provenance-off-main, exit 2; a failed fetch is
+#              release-provenance-main-unreadable). Then CHANGELOG.md must hold a section for the version
+#              of the header macros (tools/check/release-assets.sh changelog; the run halts with exit 1
+#              when it does not). --publish implies --release. A plain dry run writes
+#              provenance=not-checked and does not need the section.
 #   --no-gate  skip tools/gate.sh; needs build/release and its images (local rehearsal only).
 #   --tag T    the tag, strictly v<digits>.<digits>.<digits>; default GITHUB_REF_NAME, else v plus the
 #              three IVS_API_VERSION macros of core/include/ivs/ivs.h.
@@ -33,7 +36,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,32p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release: refused: %s\n' "$1" >&2; exit 2; }
 fail() { printf 'release: FAIL: %s\n' "$1" >&2; exit 1; }
@@ -88,10 +91,20 @@ vpat=$(sed -n 's/^#define IVS_API_VERSION_PATCH \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p
 hdrver=
 if [ -n "$vmaj" ] && [ -n "$vmin" ] && [ -n "$vpat" ]; then hdrver=$vmaj.$vmin.$vpat; fi
 
-# (0) The release-only check comes first, before the gate or any asset (--release, and --publish which
-# implies it): CHANGELOG.md must hold a section for the version of the header macros. A plain dry run
-# does not need it and stays green without it.
+# (0) The release-only checks come first, before the gate or any asset (--release, and --publish which
+# implies it). The provenance check is first: the candidate commit must be an ancestor of a freshly
+# fetched origin/main (tools/release-provenance.sh; a non-ancestor or a failed fetch refuses with exit 2).
+# Then CHANGELOG.md must hold a section for the version of the header macros. A plain dry run runs
+# neither: it writes provenance=not-checked and needs no section.
+prov_line=not-checked
+prov_main=
 if [ "$release" -eq 1 ]; then
+  . "$here/release-provenance.sh" || refuse "release-provenance-unreadable: cannot source tools/release-provenance.sh"
+  command -v provenance_check > /dev/null 2>&1 \
+    || refuse "release-provenance-unreadable: provenance_check is not defined by tools/release-provenance.sh"
+  provenance_check "$(git rev-parse HEAD)" || refuse "release-provenance-off-main: the candidate commit is not an ancestor of origin/main"
+  prov_line=ancestor-of-main
+  prov_main=$PROVENANCE_MAIN_TIP
   [ -n "$hdrver" ] || refuse "cannot read the IVS_API_VERSION macros of $hdr"
   if ! sh tools/check/release-assets.sh changelog "$hdrver" CHANGELOG.md; then
     printf 'release halted: CHANGELOG.md has no section for %s\n' "$hdrver" >&2
@@ -214,52 +227,52 @@ lr_dir=ivs-$tag-$os-$arch-libretro
 lr_name=$lr_dir.tar.gz
 lrstage="$work/libretro"
 mkdir -p "$lrstage/$lr_dir" || exit 2
+# The member list is data, not a literal: render @SOEXT@, sort, and compare it with the tar in both
+# directions. members=<n> is the non-comment, non-blank row count of the data file, never a typed
+# literal (grep -c . would count the header comment).
+members_file=data/expected/libretro-asset-members.ids
+[ -f "$members_file" ] || refuse "the libretro asset member list $members_file does not exist"
+lr_members=$(awk '!/^#/ && NF' "$members_file" | wc -l | tr -d ' ')
+awk '!/^#/ && NF' "$members_file" | sed -e "s|@SOEXT@|$soext|g" | sort > "$work/lr.expected" \
+  || fail "render the libretro asset member list"
+printf 'release: libretro asset members=%s\n' "$lr_members"
 cp "$lr_mod" "$lrstage/$lr_dir/ivs_retro_libretro.$soext" || fail "copy the libretro module"
 cp "$lr_info" "$lrstage/$lr_dir/ivs_retro_libretro.info" || fail "copy the libretro info"
 cp "$lr_wrap" "$lrstage/$lr_dir/ivs_flatwrap" || fail "copy flatwrap"
-printf 'tag=%s\ncommit=%s\n' "$tag" "$rev" > "$lrstage/$lr_dir/SOURCE-REVISION.txt" || fail "write SOURCE-REVISION.txt"
-cat > "$lrstage/$lr_dir/README.txt" <<EOF
-ivs libretro core preview ($tag, $os-$arch)
-Source revision: $rev
-
-Files
-  ivs_retro_libretro.$soext   the libretro core
-  ivs_retro_libretro.info     the core metadata (same stem)
-  ivs_flatwrap                the cartridge wrapper
-  SOURCE-REVISION.txt         the tag and commit this build came from
-
-Install (Steam Deck, RetroArch Flatpak)
-  Cores:  \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
-  Info:   \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
-  System: \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/
-  mkdir -p \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/{cores,info,system}
-  cp ivs_retro_libretro.$soext \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
-  cp ivs_retro_libretro.info \$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
-
-Firmware (owner-supplied; none is included)
-  exec.bin  required, exactly 8192 bytes, in the system directory above
-  grom.bin  optional in the loader (an absent one is a zero GROM), but games need the real 2048-byte GROM
-  The module reads exec.bin and grom.bin from the frontend's system directory; it opens no other
-  firmware path.
-
-Cartridge format
-  The core reads IVSC v1 containers only (extension .ivsc), never a raw .int/.bin dump. Wrap each
-  owner cartridge with the included tool, stating the base address and the dump's word order:
-    ./ivs_flatwrap <flat-cartridge> 5000 <name>.ivsc --word-order hi-first
-  5000 is the usual Mattel cartridge base; use the base your cartridge uses. Use lo-first when each
-  pair starts with the low byte. The tool prints the container digest.
-
-ES-DE
-  ES-DE launches RetroArch with this core. Point the Intellivision system at RetroArch, or launch
-  RetroArch directly and choose the ivs core. The core advertises the .ivsc extension, so ES-DE lists
-  only wrapped cartridges. Controller mapping is RetroArch's remapping screen; the core maps the first
-  joypad port and reads the disc from the left analog axis pair.
-
-Checksum
-  sha256sum -c SHA256SUMS
-
-No EXEC, GROM, cartridge, manual, overlay or third-party emulator binary is included. Supply your own.
-EOF
+git show "HEAD:host/libretro/es_systems.xml" > "$lrstage/$lr_dir/es_systems.xml" || fail "stage es_systems.xml"
+git show "HEAD:host/libretro/install.sh"     > "$lrstage/$lr_dir/install.sh"     || fail "stage install.sh"
+chmod 755 "$lrstage/$lr_dir/install.sh"
+# The two remap members (plan 67-02, DECK-02): staged from HEAD beside the installer, the generator
+# executable so the owner can run it from the unpacked asset.
+mkdir -p "$lrstage/$lr_dir/remap" || fail "create the remap directory"
+git show "HEAD:host/libretro/remap/intellivision-core.rmp" > "$lrstage/$lr_dir/remap/intellivision-core.rmp" \
+  || fail "stage intellivision-core.rmp"
+git show "HEAD:host/libretro/remap/make-content-remap.sh" > "$lrstage/$lr_dir/remap/make-content-remap.sh" \
+  || fail "stage make-content-remap.sh"
+chmod 755 "$lrstage/$lr_dir/remap/make-content-remap.sh"
+{
+  printf 'tag=%s\ncommit=%s\n' "$tag" "$rev"
+  if [ -n "$prov_main" ]; then printf 'main_tip=%s\n' "$prov_main"; fi
+  printf 'provenance=%s\n' "$prov_line"
+} > "$lrstage/$lr_dir/SOURCE-REVISION.txt" || fail "write SOURCE-REVISION.txt"
+git show "HEAD:host/libretro/README.txt.in" > "$work/README.txt.in" || fail "read README template"
+sed -e "s|@TAG@|$tag|g" -e "s|@COMMIT@|$rev|g" -e "s|@OS@|$os|g" \
+    -e "s|@ARCH@|$arch|g" -e "s|@SOEXT@|$soext|g" \
+    "$work/README.txt.in" > "$lrstage/$lr_dir/README.txt" || fail "render README.txt"
+if grep -q '@[A-Z][A-Z_]*@' "$lrstage/$lr_dir/README.txt"; then
+  fail "README.txt has an unsubstituted @TOKEN@"
+fi
+# The inner SHA256SUMS lives inside the staged asset, after every other member and before the tar,
+# over the other N-1 members (it cannot hash itself), sorted.
+awk '$0 != "SHA256SUMS"' "$work/lr.expected" > "$work/lr.inner.names"
+(
+  cd "$lrstage/$lr_dir" || exit 1
+  set --
+  while IFS= read -r n; do set -- "$@" "$n"; done < "$work/lr.inner.names"
+  cmake -E sha256sum "$@"
+) > "$lrstage/$lr_dir/SHA256SUMS" || fail "cmake -E sha256sum of the inner members"
+[ "$(grep -c . "$lrstage/$lr_dir/SHA256SUMS")" -eq "$((lr_members - 1))" ] \
+  || fail "the inner SHA256SUMS does not hold members-1 lines"
 if tar --version 2> /dev/null | head -n 1 | grep -q 'GNU tar'; then
   (cd "$lrstage" && tar --sort=name --mtime="@$ct" --owner=0 --group=0 --numeric-owner -cf "$work/lr.tar" "$lr_dir") \
     || fail "tar of the libretro asset"
@@ -271,12 +284,31 @@ else
     || fail "cmake -E tar of the libretro asset"
 fi
 gzip -n -c "$work/lr.tar" > "$out/$lr_name" || fail "gzip of the libretro asset"
-printf '%s\n' README.txt SOURCE-REVISION.txt ivs_flatwrap "ivs_retro_libretro.$soext" ivs_retro_libretro.info | sort > "$work/lr.expected"
 tar -tzf "$out/$lr_name" | sed 's|^[^/]*/||' | grep -v '/$' | grep -v '^$' | sort > "$work/lr.actual"
 cmp -s "$work/lr.expected" "$work/lr.actual" || fail "the libretro archive members differ from the expected list"
+# The inner checksum is verified on the built asset (count = members-1, every member once, each
+# digest recomputed), then the generated prose is scanned for an untagged claim word. The rendered
+# README and the staged fragment/installer are the whole generated-prose surface; the tracked
+# template's scan cannot see the rendered bytes.
+CHECK_DIR="$ROOT/tools/check"
+export CHECK_DIR
+sh tools/check/release-assets.sh inner "$out/$lr_name" "$lr_dir" "$work/lr.expected" \
+  || fail "the libretro asset inner checksum"
+sh tools/check/release-assets.sh claims \
+  "$lrstage/$lr_dir/README.txt" "$lrstage/$lr_dir/es_systems.xml" "$lrstage/$lr_dir/install.sh" \
+  "$lrstage/$lr_dir/remap/intellivision-core.rmp" "$lrstage/$lr_dir/remap/make-content-remap.sh" \
+  || fail "a claim word in the generated libretro asset prose"
+unset CHECK_DIR
 
 # (d) The content check of both archives, member by member.
-git ls-files > "$work/src.list" || fail "git ls-files"
+# A submodule is a gitlink (mode 160000); `git archive` does not carry its contents, so the source
+# member check must not expect it. The planning records live in the private submodule.
+git ls-files > "$work/src.raw" || fail "git ls-files"
+if grep -qxF '.planning' "$work/src.raw"; then
+  grep -v -x -F '.planning' "$work/src.raw" > "$work/src.list" || fail "source list"
+else
+  cp "$work/src.raw" "$work/src.list" || fail "source list"
+fi
 CHECK_DIR="$ROOT/tools/check"; export CHECK_DIR
 sh tools/check/release-assets.sh source "$out/$src_name" "ivs-$tag" "$work/src.list" || fail "source archive content"
 sh tools/check/release-assets.sh install "$out/$inst_name" "$inst_dir" data/expected/pkg-install-files.ids \

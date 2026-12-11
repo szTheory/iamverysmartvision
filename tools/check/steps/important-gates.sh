@@ -129,16 +129,18 @@
 #   control  first column of any data/expected/controls/*.ids (run by tools/check/run-controls.sh);
 #   mutant   a case of data/expected/pkg-selftests.ids, data/expected/ci-summary-selftests.ids,
 #            data/expected/runner-selftest.ids, data/expected/sources-selftests.ids,
-#            data/expected/discrepancies-selftests.ids, data/expected/hygiene-selftests.ids or
-#            data/expected/profile-selftests.ids
+#            data/expected/discrepancies-selftests.ids, data/expected/hygiene-selftests.ids,
+#            data/expected/profile-selftests.ids or data/expected/release-assets-selftests.ids
 #            (in-step selftests; the fourth inventory was added by 21-03 so an in-step case of the
 #            `sources` step can be registered by name, the fifth by the phase-22 security audit's
 #            F-01 so the `discrepancies` step's two count cases can be, the sixth by plan 24-02 so
 #            the `hygiene` step's clean-state case `hygiene-special-path` can be registered by name
 #            for EV-09, the seventh by the phase-25 code review's accepted-gap follow-up so the
-#            `profile` step's five uncovered refusal branches can be registered by name, and every
-#            one of them is read here even where no row names a case, because the reader loop and
-#            the registry are separate acts), or a test id
+#            `profile` step's five uncovered refusal branches can be registered by name, the eighth
+#            by plan 66-05 so the release-assets readiness selftest case `readiness-selftest` and
+#            the inner `SHA256SUMS` case `inner-digest` can be registered by name for REL-02/REL-03,
+#            and every one of them is read here even where no row names a case, because the reader
+#            loop and the registry are separate acts), or a test id
 #            `<suite>.judge.<slug>`
 #            or `<suite>.mutant.<slug>` of any data/expected/tests/*.ids (suite self-controls, judged by
 #            tests-inventory).
@@ -215,7 +217,10 @@ if [ -f "$exp/important-gates-excluded.ids" ]; then
   done < "$tmp/excl.bad"
 fi
 
-# The seven inventories, one `<mechanism> <id>` line each.
+# The eight inventories, one `<mechanism> <id>` line each: the faults and controls directories, the
+# seven mutant selftest files (the eighth inventory, data/expected/release-assets-selftests.ids, was
+# added by plan 66-05 so the release-assets readiness selftest and inner-digest cases resolve by name),
+# and the tests directory.
 : > "$tmp/known"
 for f in "$exp"/faults/*.ids; do
   [ -f "$f" ] || continue
@@ -227,7 +232,8 @@ for f in "$exp"/controls/*.ids; do
 done
 for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-selftest.ids" \
   "$exp/sources-selftests.ids" "$exp/discrepancies-selftests.ids" \
-  "$exp/hygiene-selftests.ids" "$exp/profile-selftests.ids"; do
+  "$exp/hygiene-selftests.ids" "$exp/profile-selftests.ids" \
+  "$exp/release-assets-selftests.ids"; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "mutant", $1 }' "$f" >> "$tmp/known"
 done

@@ -5526,14 +5526,45 @@ pos_num() {
 # second spawn and a stand-in is never a re-statement of the comparison it falsifies. The moved figure is derived from
 # the real report's own geometry, never typed.
 _av_base=
-compare_av() {
-  _cav_expect=$(awk '$1 == "video.geometry" { print $2; exit }' "$1")
-  if [ -z "$_cav_expect" ]; then
-    why libretro-av "no video.geometry row in $1"
+# check_av_aspect <token> <probe-output> <report>: the geometry/aspect limb. Requires the probe's `base` to equal the
+# runner report's own `video.geometry` AND BOTH to be 159x96, `video.row_lines` to be 2, and the probe's 6-decimal aspect
+# to be the committed `1.333333` policy literal (4/3 from 159x96 at 2 TV lines per row on the NTSC 4:3 raster), refusing
+# the old `1.656250` (159/96) by name. <token> is the case's own finding token, so the accept case and the judge share
+# this one function while each keeps its declared token.
+check_av_aspect() {
+  _caa_token=$1
+  _caa_out=$2
+  _caa_report=$3
+  _caa_base=$(sed -n 's/^-- libretro-av base=\([0-9][0-9]*x[0-9][0-9]*\) .*$/\1/p' "$_caa_out" | head -n 1)
+  _caa_aspect=$(sed -n 's/^-- libretro-av .* aspect=\([^ ]*\) .*$/\1/p' "$_caa_out" | head -n 1)
+  _caa_expect=$(awk '$1 == "video.geometry" { print $2; exit }' "$_caa_report")
+  _caa_rows=$(awk '$1 == "video.row_lines" { print $2; exit }' "$_caa_report")
+  if [ -z "$_caa_base" ]; then
+    why "$_caa_token" "the probe printed no -- libretro-av base line in $_caa_out"
     return 1
   fi
-  if [ "$_av_base" != "$_cav_expect" ]; then
-    why libretro-av "base=$_av_base runner=$_cav_expect"
+  if [ -z "$_caa_expect" ]; then
+    why "$_caa_token" "no video.geometry row in $_caa_report"
+    return 1
+  fi
+  if [ "$_caa_base" != "$_caa_expect" ]; then
+    why "$_caa_token" "base=$_caa_base runner=$_caa_expect"
+    return 1
+  fi
+  if [ "$_caa_base" != "159x96" ]; then
+    why "$_caa_token" "geometry=$_caa_base is not the 159x96 precondition"
+    return 1
+  fi
+  if [ "$_caa_rows" != "2" ]; then
+    why "$_caa_token" "video.row_lines=${_caa_rows:-none} is not the 2-line precondition"
+    return 1
+  fi
+  if [ "$_caa_aspect" != "1.333333" ]; then
+    if [ "$_caa_aspect" = "1.656250" ]; then
+      why "$_caa_token" "aspect=$_caa_aspect is the refused old 159/96 value"
+    else
+      why "$_caa_token" "aspect=${_caa_aspect:-none} is not the committed 1.333333 policy"
+    fi
     return 1
   fi
   return 0
@@ -5564,9 +5595,10 @@ else
     _av_base=$(sed -n 's/^-- libretro-av base=\([0-9][0-9]*x[0-9][0-9]*\) max=[^ ]* aspect=[^ ]* fps=.*$/\1/p' "$_avf" | head -n 1)
     _av_fps=$(sed -n 's/^-- libretro-av .* fps=\([^ ]*\) rate=[^ ]*$/\1/p' "$_avf" | head -n 1)
     _av_rate=$(sed -n 's/^-- libretro-av .* rate=\([^ ]*\)$/\1/p' "$_avf" | head -n 1)
+    _av_aspect=$(sed -n 's/^-- libretro-av .* aspect=\([^ ]*\) .*$/\1/p' "$_avf" | head -n 1)
     if [ -z "$_av_base" ]; then
       ok=0; why libretro-av 'the probe printed no -- libretro-av line, so nothing was measured'
-    elif ! compare_av "$_avrep"; then
+    elif ! check_av_aspect libretro-av "$_avf" "$_avrep"; then
       ok=0
     elif ! pos_num "$_av_fps"; then
       ok=0; why libretro-av "fps='$_av_fps' is not a finite, strictly positive number (docs/libretro.md names it unmeasured)"
@@ -5586,7 +5618,7 @@ else
       else
         : > "$tmp/av-limb.why"
         whytarget="$tmp/av-limb.why"
-        if compare_av "$tmp/av-moved.report"; then
+        if check_av_aspect libretro-av "$_avf" "$tmp/av-moved.report"; then
           ok=0; why libretro-av 'the report whose video.geometry moved by one was ACCEPTED, so equal=1 would prove nothing'
         else
           _avt=$(sed -n 's/^\([a-z0-9-]*\):.*/\1/p' "$tmp/av-limb.why" | sort -u)
@@ -5600,14 +5632,105 @@ else
         whytarget=
       fi
     fi
-    if [ -n "$_av_base" ] && [ -n "${_av_negative:-}" ]; then
-      av_token="# -- libretro-av base=$_av_base runner=$_av_geo equal=1 fps=$_av_fps rate=$_av_rate negative=1"
+    # Limb: the probe line rewritten to the old 159/96 aspect must be REFUSED by the same check_av_aspect.
+    sed 's/aspect=[^ ]*/aspect=1.656250/' "$_avf" > "$tmp/av-old.out"
+    if cmp -s "$_avf" "$tmp/av-old.out"; then
+      ok=0; why libretro-av 'the rewritten probe line is byte-identical to the real one, so the aspect limb would compare nothing'
+    else
+      : > "$tmp/av-old-limb.why"
+      whytarget="$tmp/av-old-limb.why"
+      if check_av_aspect libretro-av "$tmp/av-old.out" "$_avrep"; then
+        ok=0; why libretro-av 'the probe line carrying the old 1.656250 aspect was ACCEPTED, so aspect-old-refused=1 would prove nothing'
+      else
+        _avot=$(sed -n 's/^\([a-z0-9-]*\):.*/\1/p' "$tmp/av-old-limb.why" | sort -u)
+        if [ "$_avot" = libretro-av ]; then
+          _av_old_refused=1
+        else
+          ok=0
+          why libretro-av "the old-aspect line was refused for the wrong reason: $(cat "$tmp/av-old-limb.why")"
+        fi
+      fi
+      whytarget=
+    fi
+    if [ -n "$_av_base" ] && [ -n "${_av_negative:-}" ] && [ "${_av_old_refused:-}" = 1 ]; then
+      av_token="# -- libretro-av base=$_av_base runner=$_av_geo equal=1 fps=$_av_fps rate=$_av_rate aspect=$_av_aspect aspect-expected=1.333333 aspect-equal=1 aspect-old-refused=1 negative=1"
     fi
   fi
 fi
 [ "$ok" -eq 1 ] || av_token=
 result runner-process.libretro.av-info
 [ -z "$av_token" ] || printf '%s\n' "$av_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-av-aspect (Phase 65, DESC-04, T-65-07): the aspect limb's must-fail control. A scratch
+# copy of the ACCEPT case's own probe line with `aspect=1.333333` rewritten to the old 159/96 value `1.656250` must be
+# refused by the SAME check_av_aspect the accept case ran, through the judge's own token, and the limb refuses itself
+# by name when the rewrite changes nothing. No stub module is built and no second spawn is spent.
+: > "$tmp/why"
+ok=1
+av_judge_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-av-aspect 'the thirteenth argument (ivs_libretro_probe) is missing: the aspect judge cannot be run'
+elif [ -z "$_avrep" ] || [ ! -f "$_avrep" ]; then
+  ok=0; why libretro-av-aspect 'no runner report remains for the aspect judge to compare against'
+elif [ -z "$_avf" ] || [ ! -f "$_avf" ]; then
+  ok=0; why libretro-av-aspect 'the accept case printed no probe output, so there is no aspect line to rewrite'
+else
+  sed 's/aspect=[^ ]*/aspect=1.656250/' "$_avf" > "$tmp/av-old.out"
+  if cmp -s "$_avf" "$tmp/av-old.out"; then
+    ok=0; why libretro-av-aspect 'the rewritten probe line is byte-identical to the real one, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run libretro-av-aspect libretro-av-aspect check_av_aspect libretro-av-aspect "$tmp/av-old.out" "$_avrep"
+    if [ "$_sc" = ok ]; then
+      av_judge_token="# -- libretro-av-judge limbs=1 old-refused=1"
+    else
+      ok=0
+    fi
+  fi
+fi
+[ "$ok" -eq 1 ] || av_judge_token=
+result runner-process.judge.libretro-av-aspect
+[ -z "$av_judge_token" ] || printf '%s\n' "$av_judge_token" >> "$tmp/results"
+
+# check_analog <probe-output> <m>: parses the probe's `-- libretro-analog` line and holds every field to the
+# pin-derived analog-row count. <m> is the number of `mapped` analog rows in data/expected/libretro-input.ids,
+# read by the case, never typed. Returns 0 when the lane is green and otherwise records exactly one
+# `libretro-analog` finding (the four lanes and the accept/refuse pair share that one token; the detail names
+# the failing field). Used by the analog accept case, its two-limb judge, and the input-drive analog lane.
+check_analog() {
+  _ca_line=$(sed -n 's/^-- libretro-analog \(.*\)$/\1/p' "$1" | head -n 1)
+  if [ -z "$_ca_line" ]; then
+    why libretro-analog 'the probe printed no -- libretro-analog line'
+    return 1
+  fi
+  _ca_accept=; _ca_refuse=; _ca_analog=; _ca_nonzero=; _ca_joypad=; _ca_none=
+  for _ca_f in $_ca_line; do
+    case $_ca_f in
+      accept=*) _ca_accept=${_ca_f#accept=} ;;
+      refuse=*) _ca_refuse=${_ca_f#refuse=} ;;
+      analog=*) _ca_analog=${_ca_f#analog=} ;;
+      nonzero=*) _ca_nonzero=${_ca_f#nonzero=} ;;
+      joypad_zero=*) _ca_joypad=${_ca_f#joypad_zero=} ;;
+      none_zero=*) _ca_none=${_ca_f#none_zero=} ;;
+    esac
+  done
+  if [ "$_ca_accept" != "1" ]; then
+    why libretro-analog "accept=$_ca_accept, so the module did not accept ANALOG"
+  elif [ "$_ca_refuse" != "1" ]; then
+    why libretro-analog "refuse=$_ca_refuse, so the out-of-set id was not refused by name"
+  elif [ "$_ca_analog" != "$2" ]; then
+    why libretro-analog "analog=$_ca_analog but the input pin names $2 mapped analog rows"
+  elif [ "$_ca_nonzero" != "$2" ]; then
+    why libretro-analog "nonzero=$_ca_nonzero of $2 analog rows moved under ANALOG"
+  elif [ "$_ca_joypad" != "$2" ]; then
+    why libretro-analog "joypad_zero=$_ca_joypad of $2 analog rows stayed zero under JOYPAD"
+  elif [ "$_ca_none" != "$2" ]; then
+    why libretro-analog "none_zero=$_ca_none of $2 analog rows stayed zero under NONE"
+  else
+    return 0
+  fi
+  return 1
+}
 
 # runner-process.libretro.input-drive (plan 32-01, FE-02, T-32-04): all 31 rows driven THROUGH the module, comparing
 # obs.input.words and nothing else. The probe's own control row proves the comparison can be zero (the rest of the
@@ -5618,6 +5741,7 @@ result runner-process.libretro.av-info
 : > "$tmp/why"
 ok=1
 input_drive_token=
+input_drive_analog_token=
 _id_negative=0
 if [ -z "$frame_probe" ]; then
   ok=0; why libretro-input-drive 'the thirteenth argument (ivs_libretro_probe) is missing: the input case cannot be run'
@@ -5700,6 +5824,25 @@ else
       fi
     fi
   fi
+  # The ANALOG LANE (plan 65-02, DESC-02): the same input table's disc rows, driven through --mode analog, so
+  # the case carries both the unchanged 31-row joypad-plus-analog drive and the device accept/refuse contract
+  # with its 16/16 nonzero and 16/16 zero under JOYPAD and NONE. Its token is additive; a failing lane prints
+  # neither token because both are gated on `ok`.
+  if [ "$ok" -eq 1 ]; then
+    _id_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
+    run_one "$tmp" libretro-input-drive-analog "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode analog --analog-standin pass --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    _idal="$tmp/runs/libretro-input-drive-analog.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-input-drive-analog 'the analog lane did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-input-drive-analog "exit $rc: $(sed -n 's/^-- FAIL //p' "$_idal" | head -n 1)"
+    elif check_analog "$_idal" "$_id_m"; then
+      input_drive_analog_token="# -- libretro-input-drive-analog analog=$_id_m nonzero=$_id_m joypad_zero=$_id_m none_zero=$_id_m"
+    else
+      ok=0
+    fi
+  fi
   if [ -n "${_id_rows:-}" ]; then
     input_drive_token="# -- libretro-input-drive rows=$_id_rows moved=$_id_moved bytes=$_id_bytes negative=$_id_negative"
   fi
@@ -5709,9 +5852,109 @@ fi
 # and `ok=0` is reachable with the limb intact (the control row, or a rows/bytes count mismatch) - the one shape in
 # this phase that let a green token outlive a red result. The limb's own finding still reaches $tmp/why, and
 # rows=/moved=/bytes= are printed from the counters, so nothing is lost by requiring `ok`.
-[ "$ok" -eq 1 ] || input_drive_token=
+[ "$ok" -eq 1 ] || { input_drive_token=; input_drive_analog_token=; }
 result runner-process.libretro.input-drive
 [ -z "$input_drive_token" ] || printf '%s\n' "$input_drive_token" >> "$tmp/results"
+[ -z "$input_drive_analog_token" ] || printf '%s\n' "$input_drive_analog_token" >> "$tmp/results"
+
+# runner-process.libretro.analog (plan 65-02, DESC-02): the device contract and the disc lane. The probe sets
+# port 0 to ANALOG, provokes the named refusal with an out-of-set id (9999) and reads the frontend's own log for
+# the refused number and the accepted set, then drives every `mapped` analog row: all of them must move the
+# controller word under ANALOG, and none under JOYPAD or NONE. `<m>` is the pin's mapped-analog-row count, read
+# here and never typed. check_analog holds all six fields to it.
+: > "$tmp/why"
+ok=1
+analog_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-analog 'the thirteenth argument (ivs_libretro_probe) is missing: the analog case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-analog 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-analog "no $images/lamp-tone.ivsc: the analog case has no content"
+elif [ ! -f "$input_table" ] || [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-analog 'the input table or the ivsn literals is missing'
+elif ! modes_prepare; then
+  ok=0; why libretro-analog 'the scratch system directory could not be prepared'
+else
+  _a_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
+  if [ "$_a_m" -eq 0 ]; then
+    ok=0; why libretro-analog 'the input pin names no mapped analog row, so the lane would compare nothing'
+  else
+    run_one "$tmp" libretro-analog "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode analog --analog-standin pass --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    _af="$tmp/runs/libretro-analog.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-analog 'the analog case did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-analog "exit $rc: $(sed -n 's/^-- FAIL //p' "$_af" | head -n 1)"
+    elif check_analog "$_af" "$_a_m"; then
+      analog_token="# -- libretro-analog accept=1 refuse=1 analog=$_a_m nonzero=$_a_m joypad_zero=$_a_m none_zero=$_a_m"
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.libretro.analog
+[ -z "$analog_token" ] || printf '%s\n' "$analog_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-analog (plan 65-02, DESC-02): the analog lane's two-limb must-fail control, both
+# driven through the SAME check_analog the accept case ran. The `never` stand-in answers 0 and must drop the
+# nonzero lane; the `always` stand-in reports every zero-lane row moved (only after the ANALOG lane proved the
+# module issued analog queries) and must drop joypad_zero or none_zero. Each limb declares exactly the single
+# `libretro-analog` token, and each is also held to its INTENDED lane before it is judged, so a missing line or a
+# crash cannot masquerade as the expected failure. One result line; the two limbs are one mechanism.
+: > "$tmp/why"
+ok=1
+analog_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$input_table" ] ||
+  [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-analog 'the probe, module, content, input table or ivsn literals is missing, so no limb can run'
+elif ! modes_prepare; then
+  ok=0; why libretro-analog 'the scratch system directory could not be prepared'
+else
+  _aj_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
+  _aj_never=0
+  _aj_always=0
+  : > "$tmp/analog-judge.limb.why"
+  # Limb 1 - never: it answers 0, so `nonzero` must fall below the row count.
+  run_one "$tmp" libretro-analog-never "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode analog --analog-standin never --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+  _ajn="$tmp/runs/libretro-analog-never.out"
+  _ajn_nz=$(sed -n 's/^-- libretro-analog .*nonzero=\([0-9][0-9]*\).*$/\1/p' "$_ajn" | head -n 1)
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-analog 'the never stand-in did not return'
+  elif [ -z "$_ajn_nz" ] || [ "$_ajn_nz" -ge "$_aj_m" ]; then
+    ok=0; why libretro-analog "the never stand-in did not drop the nonzero lane (nonzero=${_ajn_nz:-none} of $_aj_m)"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-analog libretro-analog check_analog "$_ajn" "$_aj_m"
+    if [ "$_sc" = ok ]; then _aj_never=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
+  fi
+  # Limb 2 - always: it reports the zero lanes moved, so joypad_zero or none_zero must fall below the row count.
+  run_one "$tmp" libretro-analog-always "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode analog --analog-standin always --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+  _aja="$tmp/runs/libretro-analog-always.out"
+  _aja_jz=$(sed -n 's/^-- libretro-analog .*joypad_zero=\([0-9][0-9]*\).*$/\1/p' "$_aja" | head -n 1)
+  _aja_nz=$(sed -n 's/^-- libretro-analog .*none_zero=\([0-9][0-9]*\).*$/\1/p' "$_aja" | head -n 1)
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-analog 'the always stand-in did not return'
+  elif [ -z "$_aja_jz" ] || [ -z "$_aja_nz" ] ||
+    { [ "$_aja_jz" -ge "$_aj_m" ] && [ "$_aja_nz" -ge "$_aj_m" ]; }; then
+    ok=0
+    why libretro-analog "the always stand-in did not drop a zero lane (joypad_zero=${_aja_jz:-none} none_zero=${_aja_nz:-none} of $_aj_m)"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-analog libretro-analog check_analog "$_aja" "$_aj_m"
+    if [ "$_sc" = ok ]; then _aj_always=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
+  fi
+  : > "$tmp/why"
+  cat "$tmp/analog-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    analog_judge_token="# -- libretro-analog-judge limbs=2 never=$_aj_never always=$_aj_always"
+  fi
+fi
+result runner-process.judge.libretro-analog
+[ -z "$analog_judge_token" ] || printf '%s\n' "$analog_judge_token" >> "$tmp/results"
 
 # runner-process.libretro.state (plan 32-01, FE-02, T-32-04): the savestate round-trip, its determinism and the
 # cross-build refusal - with the LIVENESS clause the review round demanded. S1 != S2 across two runs and S1 == S1 are
@@ -5887,7 +6130,8 @@ result runner-process.libretro.info
 # cannot fail is a finding rather than a pass. Every limb works on a scratch copy of the committed file, so the
 # contract the gate judges is never mutated, and every limb refuses ITSELF by name when its fixture would change
 # nothing (a scratch copy byte-identical to the committed file).
-#   limb 1 - one pin key's row DELETED; declared set exactly libretro-info-missing.
+#   limb 1 - the first `firmwareN_path` row of the pin DELETED from the file; declared set exactly
+#            libretro-info-missing.
 #   limb 2 - one boolean key's value blanked (`key = ""`); declared set exactly libretro-info-blank (W23).
 #   limb 3 - one key the pin does NOT carry appended; declared set exactly libretro-info-unknown. The appended
 #            spelling is a literal this tree does not use, and the limb refuses itself if the pin happens to
@@ -5895,19 +6139,19 @@ result runner-process.libretro.info
 #   limb 4 - one boolean key's value moved OUTSIDE its row's closed set; declared set exactly
 #            libretro-info-value. The chosen row is required to pin `true` or `false` in a `true|false` set, so
 #            the moved word is provably outside the set and the fixture is not a no-op.
-# Neither key is typed: both are read from the pin (the first data row, and the first `true|false` row whose
-# expected cell is a member), so this case cannot drift from the pin it judges.
+# Neither key is typed: both are read from the pin (the first `firmwareN_path` row, and the first `true|false`
+# row whose expected cell is a member), so this case cannot drift from the pin it judges.
 : > "$tmp/why"
 ok=1
 info_judge_token=
 _j_iv=$(sed -n 's/^-- libretro-system-info name=[^ ]* version=\([^ ]*\)$/\1/p' "$info_sysinfo" 2> /dev/null | head -n 1)
-_j_missing_key=$(awk '!/^#/ && NF { print $1; exit }' "$info_ids" 2> /dev/null)
+_j_missing_key=$(awk '!/^#/ && NF && $1 ~ /^firmware[0-9]+_path$/ { print $1; exit }' "$info_ids" 2> /dev/null)
 _j_bool_key=$(awk '!/^#/ && NF && $3 == "true|false" && ($2 == "true" || $2 == "false") { print $1; exit }' "$info_ids" 2> /dev/null)
-_j_unk_key=libretro_info_key_the_pin_does_not_carry
+_j_unk_key=firmware9_path
 if [ -z "$_j_iv" ]; then
   ok=0; why libretro-info-missing 'the frame case printed no -- libretro-system-info line, so no limb can pass a built version to the checker'
 elif [ -z "$_j_missing_key" ] || [ -z "$_j_bool_key" ]; then
-  ok=0; why libretro-info-missing 'data/expected/libretro-info.ids carries no first row or no true|false row, so a limb would change nothing'
+  ok=0; why libretro-info-missing 'data/expected/libretro-info.ids carries no firmwareN_path row or no true|false row, so a limb would change nothing'
 elif ! awk -v k="$_j_unk_key" '!/^#/ && NF && $1 == k { f = 1 } END { exit f ? 1 : 0 }' "$info_ids"; then
   ok=0; why libretro-info-unknown "the pin already carries $_j_unk_key, so appending it would change nothing"
 else
@@ -5997,6 +6241,699 @@ else
 fi
 result runner-process.judge.libretro-info
 [ -z "$info_judge_token" ] || printf '%s\n' "$info_judge_token" >> "$tmp/results"
+
+# ---- The input descriptors (plan 65-03, DESC-03) --------------------------------------------
+# runner-process.libretro.descriptors: the module answers SET_INPUT_DESCRIPTORS from a STATIC array generated
+# from the pin, BEFORE init (the probe prints it before api.init()). The shared checker derives every label from
+# the same `mapped` rows and reads every numeric id from the header, so no button number is typed; `<n>` is the
+# probe's own count and `<m>` the pin's mapped-row count, both read here and required equal. The token is printed
+# only after the checker accepts, so a failing case cannot also print a passing line (the libretro-cases view
+# requires an `ok` result followed by a `# -- libretro` line for every counted id).
+check_descriptors() {
+  _cd_out="$tmp/runs/libretro-descriptors-judge.out"
+  if ROOT="$root" sh "$root/tools/check/libretro-descriptors.sh" "$1" "$2" "$3" > "$_cd_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-descriptors-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why libretro-descriptors "${_l#-- FAIL }"
+  done < "$_cd_out"
+  return 1
+}
+: > "$tmp/why"
+ok=1
+descriptors_token=
+desc_header="$root/host/libretro/ivs_libretro.h"
+desc_check="$root/tools/check/libretro-descriptors.sh"
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-descriptors 'the thirteenth argument (ivs_libretro_probe) is missing: the descriptor case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-descriptors 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$input_table" ]; then
+  ok=0; why libretro-descriptors 'data/expected/libretro-input.ids is missing'
+elif [ ! -f "$desc_check" ]; then
+  ok=0; why libretro-descriptors "no $desc_check"
+elif [ ! -f "$desc_header" ]; then
+  ok=0; why libretro-descriptors "no $desc_header"
+else
+  _desc_m=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
+  if [ "$_desc_m" -eq 0 ]; then
+    ok=0; why libretro-descriptors 'the input pin names no mapped row, so the count would compare nothing'
+  else
+    run_one "$tmp" libretro-descriptors "$frame_probe" "$module" --mode descriptors
+    _df="$tmp/runs/libretro-descriptors.out"
+    _desc_n=$(sed -n 's/^-- libretro-descriptors n=\([0-9][0-9]*\)$/\1/p' "$_df" | head -n 1)
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-descriptors 'the descriptor case did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-descriptors "exit $rc: $(sed -n 's/^-- FAIL //p' "$_df" | head -n 1)"
+    elif [ -z "$_desc_n" ]; then
+      ok=0; why libretro-descriptors 'the probe printed no -- libretro-descriptors n= line'
+    elif [ "$_desc_n" -ne "$_desc_m" ]; then
+      ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s)"
+    elif check_descriptors "$_df" "$input_table" "$desc_header"; then
+      descriptors_token="# -- libretro-descriptors descriptors=$_desc_n/$_desc_m"
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.libretro.descriptors
+[ -z "$descriptors_token" ] || printf '%s\n' "$descriptors_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03): the descriptor checker's must-fail control.
+# One limb: a scratch copy of the committed probe output with ONE `id=` moved to a value the pin does not carry
+# (999). The copy is `cmp -s`-refused if the mutation changed nothing, then driven through the SAME
+# check_descriptors the accept case ran. check_descriptors turns every checker finding into one
+# `why libretro-descriptors <text>` line, so the judge's declared token is exactly `libretro-descriptors`; a limb
+# that passed (self_control_run reports judge-vacuous) or failed for a second reason (judge-wrong-reason) is a
+# finding, not a pass.
+: > "$tmp/why"
+ok=1
+descriptors_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ]; then
+  ok=0; why libretro-descriptors 'the probe, module, pin, checker or header is missing, so the limb cannot run'
+elif [ ! -f "$tmp/runs/libretro-descriptors.out" ]; then
+  ok=0; why libretro-descriptors 'the accept case left no probe output, so no id could be changed'
+else
+  awk '/^-- libretro-descriptor port=/ { n++; if (n == 1) sub(/ id=[0-9]+/, " id=999") } { print }' \
+    "$tmp/runs/libretro-descriptors.out" > "$tmp/descriptors-bad.out"
+  if cmp -s "$tmp/runs/libretro-descriptors.out" "$tmp/descriptors-bad.out"; then
+    ok=0; why libretro-descriptors 'changing one id to 999 changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$tmp/descriptors-bad.out" "$input_table" "$desc_header"
+    if [ "$_sc" = ok ]; then
+      descriptors_judge_token="# -- libretro-descriptors-judge limbs=1 bad-id=1"
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.judge.libretro-descriptors
+[ -z "$descriptors_judge_token" ] || printf '%s\n' "$descriptors_judge_token" >> "$tmp/results"
+
+# ---- The ES-DE fragment's judge (plan 64-02, ESDE-01, T-64-06) --------------------------------
+# runner-process.judge.esde-install: the fragment checker's stand-in, with FOUR limbs, each driven
+# through the SAME tools/check/esde-fragment.sh the accept case runs and each declaring its COMPLETE
+# finding-token set, so a rejection for a second, unrelated reason is judge-wrong-reason and a
+# stand-in that cannot fail is a finding rather than a pass. Every limb works on a scratch copy of
+# the committed fragment, so the contract the gate judges is never mutated, and every limb refuses
+# ITSELF by name when its mutation would change nothing (a scratch copy byte-identical to the
+# committed fragment). One result line, not four: the four limbs are one mechanism.
+#   limb 1 - the extension filter moved to a different word; declared set exactly
+#            esde-fragment-extension.
+#   limb 2 - the core stem moved; declared set exactly esde-fragment-core.
+#   limb 3 - a balanced, well-formed foreign system block appended inside the wrapper; declared set
+#            exactly esde-fragment-foreign. The block names a system the pin does not carry, so the
+#            name, extension and core substrings of the committed block stay present.
+#   limb 4 - the <systemList> wrapper deleted while the block and its tokens stay; declared set
+#            exactly esde-fragment-shape (the checker must refuse no wrapper).
+check_esde_fragment() {
+  _ef_out="$tmp/runs/esde-fragment-judge.out"
+  if sh "$root/tools/check/esde-fragment.sh" "$1" "$root/data/expected/esde-fragment.ids" > "$_ef_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(esde-fragment-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_ef_out"
+  return 1
+}
+
+: > "$tmp/why"
+ok=1
+ef_judge_token=
+_ef_base="$root/host/libretro/es_systems.xml"
+_ef_check="$root/tools/check/esde-fragment.sh"
+_ef_ids="$root/data/expected/esde-fragment.ids"
+if [ ! -f "$_ef_base" ] || [ ! -f "$_ef_check" ] || [ ! -f "$_ef_ids" ]; then
+  ok=0; why esde-fragment-shape 'the committed fragment, checker or pin is missing, so no limb can run'
+else
+  cp "$tmp/why" "$tmp/esde-judge.accept.why"
+  : > "$tmp/esde-judge.limb.why"
+  _el_limbs=0
+  _el_ext=0
+  _el_core=0
+  _el_foreign=0
+  _el_wrapper=0
+  # Limb 1: the extension filter moved to a different word.
+  sed 's/\.ivsc/.rom/' "$_ef_base" > "$tmp/esde-ext.xml"
+  if cmp -s "$_ef_base" "$tmp/esde-ext.xml"; then
+    ok=0; why esde-fragment-extension 'the extension mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run esde-extension esde-fragment-extension check_esde_fragment "$tmp/esde-ext.xml"
+    if [ "$_sc" = ok ]; then
+      _el_limbs=$((_el_limbs + 1)); _el_ext=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
+    fi
+  fi
+  # Limb 2: the core stem moved.
+  sed 's/ivs_retro_libretro\.so/othercore_libretro.so/' "$_ef_base" > "$tmp/esde-core.xml"
+  if cmp -s "$_ef_base" "$tmp/esde-core.xml"; then
+    ok=0; why esde-fragment-core 'the core mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run esde-core esde-fragment-core check_esde_fragment "$tmp/esde-core.xml"
+    if [ "$_sc" = ok ]; then
+      _el_limbs=$((_el_limbs + 1)); _el_core=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
+    fi
+  fi
+  # Limb 3: a balanced foreign block appended inside the wrapper.
+  awk '{ if ($0 ~ /<\/systemList>/) { print "  <system>"; print "    <name>other</name>"; print "    <extension>.xyz</extension>"; print "  </system>" } print }' \
+    "$_ef_base" > "$tmp/esde-foreign.xml"
+  if cmp -s "$_ef_base" "$tmp/esde-foreign.xml"; then
+    ok=0; why esde-fragment-foreign 'the foreign-block mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run esde-foreign esde-fragment-foreign check_esde_fragment "$tmp/esde-foreign.xml"
+    if [ "$_sc" = ok ]; then
+      _el_limbs=$((_el_limbs + 1)); _el_foreign=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
+    fi
+  fi
+  # Limb 4: the <systemList> wrapper deleted; the block and its tokens stay.
+  sed '/systemList/d' "$_ef_base" > "$tmp/esde-nowrap.xml"
+  if cmp -s "$_ef_base" "$tmp/esde-nowrap.xml"; then
+    ok=0; why esde-fragment-shape 'the wrapper-deletion mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run esde-nowrapper esde-fragment-shape check_esde_fragment "$tmp/esde-nowrap.xml"
+    if [ "$_sc" = ok ]; then
+      _el_limbs=$((_el_limbs + 1)); _el_wrapper=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/esde-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/esde-judge.accept.why" > "$tmp/why"
+  cat "$tmp/esde-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    ef_judge_token="# -- esde-fragment-judge limbs=$_el_limbs extension=$_el_ext core=$_el_core foreign=$_el_foreign wrapper=$_el_wrapper"
+  fi
+fi
+result runner-process.judge.esde-install
+[ -z "$ef_judge_token" ] || printf '%s\n' "$ef_judge_token" >> "$tmp/results"
+
+# ---- The ES-DE installer (plan 64-02, ESDE-02, T-64-03, T-64-04, T-64-05) ---------------------
+# check_esde_install <installer> <asset> <home>: the liveness and idempotence check shared by the
+# accept case and its no-op stand-in. It runs the installer twice against a fresh <home>, compares
+# the two sorted file sets and each file with a saved copy by cmp -s, and refuses by name when
+# files=<n> is absent or 0 (esde-install-files) or the two invocations differ (esde-install-set).
+# It never uses sha256sum, xmllint, realpath, diff -r or the host HOME.
+check_esde_install() {
+  _ei_inst=$1
+  _ei_asset=$2
+  _ei_home=$3
+  _ei_ok=1
+  mkdir -p "$_ei_home" || { why esde-install-files "cannot create $_ei_home"; return 1; }
+  if ! HOME=$_ei_home sh "$_ei_inst" --from "$_ei_asset" --retroarch-dir "$_ei_home/ra" --esde-dir "$_ei_home/esde" \
+    > "$tmp/runs/esde-install-1.out" 2>&1; then
+    why esde-install-files "the first installer invocation failed: $(sed -n '1p' "$tmp/runs/esde-install-1.out")"
+    return 1
+  fi
+  find "$_ei_home" -type f | sort > "$tmp/esde.set1"
+  rm -rf "$tmp/esde.saved"
+  mkdir -p "$tmp/esde.saved"
+  while IFS= read -r _f; do
+    _rel=${_f#"$_ei_home"/}
+    mkdir -p "$tmp/esde.saved/$(dirname "$_rel")" 2> /dev/null || :
+    cp "$_f" "$tmp/esde.saved/$_rel"
+  done < "$tmp/esde.set1"
+  if ! HOME=$_ei_home sh "$_ei_inst" --from "$_ei_asset" --retroarch-dir "$_ei_home/ra" --esde-dir "$_ei_home/esde" \
+    > "$tmp/runs/esde-install-2.out" 2>&1; then
+    why esde-install-files "the second installer invocation failed: $(sed -n '1p' "$tmp/runs/esde-install-2.out")"
+    return 1
+  fi
+  find "$_ei_home" -type f | sort > "$tmp/esde.set2"
+  if ! cmp -s "$tmp/esde.set1" "$tmp/esde.set2"; then
+    why esde-install-set 'the two invocations left different file sets'
+    _ei_ok=0
+  fi
+  while IFS= read -r _f; do
+    _rel=${_f#"$_ei_home"/}
+    if ! cmp -s "$_f" "$tmp/esde.saved/$_rel"; then
+      why esde-install-set "the second invocation changed $_rel"
+      _ei_ok=0
+    fi
+  done < "$tmp/esde.set1"
+  if ! grep -q '^files=[1-9][0-9]*$' "$tmp/runs/esde-install-1.out"; then
+    why esde-install-files 'files=<n> was absent or 0'
+    _ei_ok=0
+  fi
+  [ "$_ei_ok" -eq 1 ]
+}
+
+# runner-process.esde.install: the fragment shape through the SAME checker the judge drives, then
+# the installer against a scratch HOME built from the committed bytes. The installer is run twice
+# and must leave a byte-identical file set; the module lands in cores/, the .info in info/ and the
+# fragment in the custom-systems directory; --dry-run writes nothing and prints a would-line;
+# --uninstall strips only the intellivision block, keeps a foreign block and its file, and removes a
+# fully owned fragment; each refusal is asserted by name. A static denylist scan proves the installer
+# names no privilege, network or foreign-tool command. The no-op limb in the same commit proves the
+# liveness guard can fail: a stand-in that writes nothing and reports files=0 is refused as
+# esde-install-files through the same helper.
+: > "$tmp/why"
+ok=1
+_esde_src="$root/host/libretro/es_systems.xml"
+_esde_inst="$root/host/libretro/install.sh"
+_esde_check="$root/tools/check/esde-fragment.sh"
+_esde_ids="$root/data/expected/esde-fragment.ids"
+if [ ! -f "$_esde_src" ] || [ ! -f "$_esde_inst" ] || [ ! -f "$_esde_check" ] || [ ! -f "$_esde_ids" ]; then
+  ok=0; why esde-install-source 'the committed fragment, installer, checker or pin is missing'
+else
+  # (a) the fragment through the shared checker.
+  if ! sh "$_esde_check" "$_esde_src" "$_esde_ids" > "$tmp/runs/esde-shape.out" 2>&1; then
+    ok=0
+    while IFS= read -r _l; do
+      _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(esde-fragment-[a-z-]*\):.*/\1/p')
+      [ -n "$_t" ] || continue
+      why "$_t" "${_l#-- FAIL }"
+    done < "$tmp/runs/esde-shape.out"
+  fi
+  # (b) a scratch asset built from the committed bytes.
+  _esde_asset="$tmp/esde-asset"
+  rm -rf "$_esde_asset"
+  mkdir -p "$_esde_asset"
+  cp "$_esde_src" "$_esde_asset/es_systems.xml"
+  cp "$_esde_inst" "$_esde_asset/install.sh"
+  printf 'fake-module\n' > "$_esde_asset/ivs_retro_libretro.so"
+  printf 'display_name = "ivs"\n' > "$_esde_asset/ivs_retro_libretro.info"
+  # (c) two invocations against a fresh HOME, then placement.
+  rm -rf "$tmp/esde-home"
+  if ! check_esde_install "$_esde_asset/install.sh" "$_esde_asset" "$tmp/esde-home"; then
+    ok=0
+  else
+    [ -f "$tmp/esde-home/ra/cores/ivs_retro_libretro.so" ] \
+      || { ok=0; why esde-install-placement 'the module did not land in cores/'; }
+    [ -f "$tmp/esde-home/ra/info/ivs_retro_libretro.info" ] \
+      || { ok=0; why esde-install-placement 'the .info did not land in info/'; }
+    [ -f "$tmp/esde-home/esde/es_systems.xml" ] \
+      || { ok=0; why esde-install-placement 'the fragment did not land in the custom-systems directory'; }
+  fi
+  # (d) --dry-run writes nothing and prints a would-line on a fresh HOME.
+  _esde_dry="$tmp/esde-dry-home"
+  rm -rf "$_esde_dry"
+  mkdir -p "$_esde_dry"
+  if HOME=$_esde_dry sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+    --retroarch-dir "$_esde_dry/ra" --esde-dir "$_esde_dry/esde" --dry-run > "$tmp/runs/esde-dry.out" 2>&1; then
+    if [ -n "$(find "$_esde_dry" -type f 2> /dev/null)" ]; then
+      ok=0; why esde-install-dry 'the dry run wrote a file'
+    fi
+    grep -q '^would write ' "$tmp/runs/esde-dry.out" \
+      || { ok=0; why esde-install-dry 'the dry run printed no would-write line'; }
+  else
+    ok=0; why esde-install-dry 'the dry run failed'
+  fi
+  # (e) --uninstall: a foreign block is preserved and its file kept; a fully owned fragment is removed.
+  _esde_fr="$tmp/esde-home/esde/es_systems.xml"
+  if [ -f "$_esde_fr" ]; then
+    awk '{ if ($0 ~ /<\/systemList>/) { print "  <system>"; print "    <name>other</name>"; print "    <path>%ROMPATH%/other</path>"; print "    <extension>.zzz</extension>"; print "  </system>" } print }' \
+      "$_esde_fr" > "$tmp/esde-with-foreign.xml"
+    cp "$tmp/esde-with-foreign.xml" "$_esde_fr"
+    if HOME=$tmp/esde-home sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+      --retroarch-dir "$tmp/esde-home/ra" --esde-dir "$tmp/esde-home/esde" > "$tmp/runs/esde-foreign-run.out" 2>&1; then
+      [ "$(grep -c '<name>other</name>' "$_esde_fr")" -eq 1 ] \
+        || { ok=0; why esde-install-foreign 'the foreign block was not preserved'; }
+      [ "$(grep -c '<name>intellivision</name>' "$_esde_fr")" -eq 1 ] \
+        || { ok=0; why esde-install-foreign 'the intellivision block is not exactly one'; }
+    else
+      ok=0; why esde-install-foreign 'the installer refused a tree holding a foreign block'
+    fi
+    if HOME=$tmp/esde-home sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+      --retroarch-dir "$tmp/esde-home/ra" --esde-dir "$tmp/esde-home/esde" --uninstall > "$tmp/runs/esde-uninstall.out" 2>&1; then
+      [ -f "$_esde_fr" ] || { ok=0; why esde-install-uninstall 'the file was removed while a foreign block remained'; }
+      grep -q '<name>other</name>' "$_esde_fr" 2> /dev/null \
+        || { ok=0; why esde-install-uninstall 'the foreign block was removed'; }
+      if grep -q '<name>intellivision</name>' "$_esde_fr" 2> /dev/null; then
+        ok=0; why esde-install-uninstall 'the intellivision block was not stripped'
+      fi
+      [ ! -f "$tmp/esde-home/ra/cores/ivs_retro_libretro.so" ] \
+        || { ok=0; why esde-install-uninstall 'the module was not removed'; }
+      [ ! -f "$tmp/esde-home/ra/info/ivs_retro_libretro.info" ] \
+        || { ok=0; why esde-install-uninstall 'the .info was not removed'; }
+    else
+      ok=0; why esde-install-uninstall 'the uninstall failed on a tree holding a foreign block'
+    fi
+  else
+    ok=0; why esde-install-uninstall 'no installed fragment to uninstall'
+  fi
+  _esde_un="$tmp/esde-un-home"
+  rm -rf "$_esde_un"
+  mkdir -p "$_esde_un"
+  if HOME=$_esde_un sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+      --retroarch-dir "$_esde_un/ra" --esde-dir "$_esde_un/esde" > /dev/null 2>&1 \
+    && HOME=$_esde_un sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+      --retroarch-dir "$_esde_un/ra" --esde-dir "$_esde_un/esde" --uninstall > "$tmp/runs/esde-un-owned.out" 2>&1; then
+    [ ! -e "$_esde_un/esde/es_systems.xml" ] \
+      || { ok=0; why esde-install-uninstall 'a fully owned fragment was not removed'; }
+  else
+    ok=0; why esde-install-uninstall 'the fully owned install or uninstall failed'
+  fi
+  # (f) refusals by name.
+  _r=0
+  ( unset HOME; sh "$_esde_asset/install.sh" --from "$_esde_asset" ) > "$tmp/runs/esde-nohome.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'HOME is unset or empty' "$tmp/runs/esde-nohome.out"; then
+    ok=0; why esde-install-refusal 'an unset HOME was not refused by name'
+  fi
+  _r=0
+  HOME= sh "$_esde_asset/install.sh" --from "$_esde_asset" > "$tmp/runs/esde-emptyhome.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'HOME is unset or empty' "$tmp/runs/esde-emptyhome.out"; then
+    ok=0; why esde-install-refusal 'an empty HOME was not refused by name'
+  fi
+  _r=0
+  HOME=/ sh "$_esde_asset/install.sh" --from "$_esde_asset" > "$tmp/runs/esde-roothome.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'HOME is /' "$tmp/runs/esde-roothome.out"; then
+    ok=0; why esde-install-refusal 'HOME=/ was not refused by name'
+  fi
+  _esde_ln="$tmp/esde-ln-home"
+  rm -rf "$_esde_ln" "$tmp/esde-outside"
+  mkdir -p "$_esde_ln" "$tmp/esde-outside"
+  ln -s "$tmp/esde-outside" "$_esde_ln/esde"
+  _r=0
+  HOME=$_esde_ln sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+    --retroarch-dir "$_esde_ln/ra" --esde-dir "$_esde_ln/esde" > "$tmp/runs/esde-symlink.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q -E 'is a symlink|outside HOME' "$tmp/runs/esde-symlink.out"; then
+    ok=0; why esde-install-refusal 'a symlink escape was not refused by name'
+  fi
+  # (g) static denylist.
+  if grep -E -n 'sudo|curl|wget|nc |git |python|xmlstarlet|eval ' "$_esde_inst" > /dev/null; then
+    ok=0; why esde-install-denylist 'the installer names a privilege, network or foreign-tool command'
+  fi
+  # (h) the no-op limb: a stand-in that writes nothing and reports files=0 must fail the liveness
+  # guard as esde-install-files through the SAME helper. The accept findings are saved and restored.
+  cp "$tmp/why" "$tmp/esde-accept.why"
+  : > "$tmp/esde-noop.limb.why"
+  _esde_noop="$tmp/esde-noop"
+  rm -rf "$_esde_noop" "$tmp/esde-noop-home"
+  mkdir -p "$_esde_noop"
+  printf '#!/bin/sh\nprintf "files=0\\n"\n' > "$_esde_noop/install.sh"
+  self_control_run esde-install-files esde-install-files check_esde_install \
+    "$_esde_noop/install.sh" "$_esde_asset" "$tmp/esde-noop-home"
+  if [ "$_sc" = ok ]; then
+    :
+  else
+    ok=0; cat "$tmp/why" >> "$tmp/esde-noop.limb.why"
+  fi
+  cat "$tmp/esde-accept.why" > "$tmp/why"
+  cat "$tmp/esde-noop.limb.why" >> "$tmp/why"
+fi
+result runner-process.esde.install
+
+# ---- The controller remap (plan 67-02, DECK-02, T-67-04) -------------------------------------
+# runner-process.libretro.remaps: the committed remap directory through tools/check/libretro-remaps.sh,
+# the SAME checker the judge drives. The checker requires the surface to be exactly the two scope-named
+# files, every assignment to match the pinned grammar, and every target to be a `mapped` joypad row of
+# data/expected/libretro-input.ids. After it accepts, the content-stem generator is driven in a scratch
+# HOME against a content path that does not exist (so the file is never opened), its `generic` output is
+# compared byte for byte with the committed `.rmp`, a second run is compared for idempotence, and the two
+# declared-not-run profiles and a `..` stem are refused by name. Both `# -- libretro` lines print only
+# after every limb passes, so a failing case cannot also print a passing line.
+check_remaps() {
+  _rr_out="$tmp/runs/libretro-remaps-judge.out"
+  if sh "$root/tools/check/libretro-remaps.sh" "$1" "$2" > "$_rr_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-remaps-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_rr_out"
+  return 1
+}
+
+: > "$tmp/why"
+ok=1
+remaps_token=
+_rm_check="$root/tools/check/libretro-remaps.sh"
+_rm_dir="$root/host/libretro/remap"
+_rm_base="$_rm_dir/intellivision-core.rmp"
+_rm_gen="$_rm_dir/make-content-remap.sh"
+_rm_input="$root/data/expected/libretro-input.ids"
+if [ ! -f "$_rm_check" ] || [ ! -f "$_rm_base" ] || [ ! -f "$_rm_gen" ] || [ ! -f "$_rm_input" ]; then
+  ok=0; why libretro-remaps-inventory-missing 'the checker, the remap directory or the input pin is missing'
+else
+  if ! sh "$_rm_check" "$_rm_dir" "$_rm_input" > "$tmp/runs/libretro-remaps.out" 2>&1; then
+    ok=0
+    while IFS= read -r _l; do
+      _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-remaps-[a-z-]*\):.*/\1/p')
+      [ -n "$_t" ] || continue
+      why "$_t" "${_l#-- FAIL }"
+    done < "$tmp/runs/libretro-remaps.out"
+  else
+    _rm_line=$(sed -n 's/^\(-- libretro-remaps remaps=[0-9][0-9]* targets=[0-9][0-9]*\)$/\1/p' "$tmp/runs/libretro-remaps.out" | head -n 1)
+    if [ -z "$_rm_line" ]; then
+      ok=0; why libretro-remaps-inventory-missing 'the checker accepted but printed no libretro-remaps pass line'
+    fi
+  fi
+  # The generator limbs: a scratch HOME, a content path that does not exist, one write, a second
+  # identical run, and the refusals by name.
+  _rm_home="$tmp/remaps-home"
+  rm -rf "$_rm_home"
+  mkdir -p "$_rm_home" || { ok=0; why libretro-remaps-generator "cannot create $_rm_home"; }
+  _rm_out="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/remaps/content-a.rmp"
+  _rm_ref=0
+  if HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-gen-1.out" 2>&1; then
+    if [ ! -f "$_rm_out" ] || ! cmp -s "$_rm_out" "$_rm_base"; then
+      ok=0; why libretro-remaps-generator 'the generic output is not byte-identical to the committed .rmp'
+    fi
+    _rm_gen_targets=$(grep -c '^input_player1_' "$_rm_out" 2> /dev/null || printf '0')
+    if [ "$_rm_gen_targets" -ne 15 ]; then
+      ok=0; why libretro-remaps-generator "the generic output holds $_rm_gen_targets assignment(s), expected 15"
+    fi
+    cp "$_rm_out" "$tmp/runs/remaps-gen-saved.rmp" || ok=0
+    if ! HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-gen-2.out" 2>&1; then
+      ok=0; why libretro-remaps-generator 'the second identical invocation failed'
+    elif ! cmp -s "$_rm_out" "$tmp/runs/remaps-gen-saved.rmp"; then
+      ok=0; why libretro-remaps-generator 'the second identical invocation changed the file'
+    fi
+  else
+    ok=0; why libretro-remaps-generator 'the generator failed against a content path that does not exist'
+  fi
+  _r=0
+  HOME="$_rm_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-pa.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'profile-declared-not-run' "$tmp/runs/remaps-pa.out"; then
+    ok=0; why libretro-remaps-generator 'profile-a was not refused by name'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  _r=0
+  HOME="$_rm_home" sh "$_rm_gen" --content '/tmp/..' > "$tmp/runs/remaps-dot.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'content-stem' "$tmp/runs/remaps-dot.out"; then
+    ok=0; why libretro-remaps-generator 'a .. stem was not refused by name'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  if [ "$ok" -eq 1 ]; then
+    remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
+      "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
+  fi
+fi
+result runner-process.libretro.remaps
+[ -z "$remaps_token" ] || printf '%s\n' "$remaps_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04): the remap checker's three-limb
+# must-fail control. Each limb works on a scratch directory that carries the committed `.rmp` and a copy
+# of the generator (so the surface rule is satisfied), mutates ONE thing in the `.rmp`, refuses itself by
+# name when the mutation changed nothing (cmp -s), and drives the copy through the SAME check_remaps the
+# accept case ran. Each limb declares its COMPLETE finding-token set:
+#   limb 1 - one target replaced by a DOWN target the pin does not map  -> libretro-remaps-target
+#   limb 2 - one target renamed to duplicate another                   -> libretro-remaps-duplicate
+#   limb 3 - a comments-only `.rmp`                                    -> libretro-remaps-empty
+# A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
+# not a pass; the three aggregate into ONE result and ONE token.
+: > "$tmp/why"
+ok=1
+remaps_judge_token=
+if [ ! -f "$_rm_check" ] || [ ! -f "$_rm_base" ] || [ ! -f "$_rm_gen" ] || [ ! -f "$_rm_input" ]; then
+  ok=0; why libretro-remaps-inventory-missing 'the checker, the remap directory or the input pin is missing, so no limb can run'
+else
+  cp "$tmp/why" "$tmp/remaps-judge.accept.why"
+  : > "$tmp/remaps-judge.limb.why"
+  _rj_limbs=0
+  _rj_target=0
+  _rj_duplicate=0
+  _rj_empty=0
+  # Limb 1: a DOWN target the pin does not map.
+  rm -rf "$tmp/remaps-target-dir"
+  mkdir -p "$tmp/remaps-target-dir"
+  cp "$_rm_gen" "$tmp/remaps-target-dir/make-content-remap.sh"
+  sed 's/^input_player1_b_btn = "0"$/input_player1_down_btn = "0"/' "$_rm_base" > "$tmp/remaps-target-dir/intellivision-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-target-dir/intellivision-core.rmp"; then
+    ok=0; why libretro-remaps-target 'the DOWN-target mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run remaps-target libretro-remaps-target check_remaps "$tmp/remaps-target-dir" "$_rm_input"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1)); _rj_target=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+    fi
+  fi
+  # Limb 2: a target renamed to duplicate another.
+  rm -rf "$tmp/remaps-dup-dir"
+  mkdir -p "$tmp/remaps-dup-dir"
+  cp "$_rm_gen" "$tmp/remaps-dup-dir/make-content-remap.sh"
+  sed 's/^input_player1_y_btn = "1"$/input_player1_b_btn = "1"/' "$_rm_base" > "$tmp/remaps-dup-dir/intellivision-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-dup-dir/intellivision-core.rmp"; then
+    ok=0; why libretro-remaps-duplicate 'the duplicate mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run remaps-duplicate libretro-remaps-duplicate check_remaps "$tmp/remaps-dup-dir" "$_rm_input"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1)); _rj_duplicate=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+    fi
+  fi
+  # Limb 3: a comments-only `.rmp`.
+  rm -rf "$tmp/remaps-empty-dir"
+  mkdir -p "$tmp/remaps-empty-dir"
+  cp "$_rm_gen" "$tmp/remaps-empty-dir/make-content-remap.sh"
+  printf '# no assignment here\n' > "$tmp/remaps-empty-dir/intellivision-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-empty-dir/intellivision-core.rmp"; then
+    ok=0; why libretro-remaps-empty 'the empty-file mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run remaps-empty libretro-remaps-empty check_remaps "$tmp/remaps-empty-dir" "$_rm_input"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1)); _rj_empty=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/remaps-judge.accept.why" > "$tmp/why"
+  cat "$tmp/remaps-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty"
+  fi
+fi
+result runner-process.judge.libretro-remaps
+[ -z "$remaps_judge_token" ] || printf '%s\n' "$remaps_judge_token" >> "$tmp/results"
+
+# ---- The deck action tables (plan 67-01, DECK-01, T-67-02) ----------------------------------
+# runner-process.deck.tables: the two neutral action-table pins through tools/check/deck-tables.sh,
+# the SAME checker the judge drives. The checker derives every count from the pins and refuses a
+# control the input pin does not map, a duplicated (profile, action), an action outside the closed
+# vocabulary, an active profile with a required pending row, and a profile-set disagreement. The
+# token is printed only after the checker accepts, so a failing case cannot also print a passing line.
+check_deck_tables() {
+  _dt_out="$tmp/runs/deck-tables-judge.out"
+  if sh "$root/tools/check/deck-tables.sh" "$1" "$2" "$3" > "$_dt_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(deck-tables-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_dt_out"
+  return 1
+}
+: > "$tmp/why"
+ok=1
+deck_table_token=
+_dt_actions="$root/data/expected/deck-actions.ids"
+_dt_profiles="$root/data/expected/deck-profiles.ids"
+_dt_input="$root/data/expected/libretro-input.ids"
+_dt_check="$root/tools/check/deck-tables.sh"
+if [ ! -f "$_dt_actions" ] || [ ! -f "$_dt_profiles" ] || [ ! -f "$_dt_input" ] || [ ! -f "$_dt_check" ]; then
+  ok=0; why deck-tables-inventory-missing 'the actions pin, profiles pin, input pin or checker is missing'
+else
+  _dt_file="$tmp/runs/deck-tables.out"
+  if sh "$_dt_check" "$_dt_actions" "$_dt_profiles" "$_dt_input" > "$_dt_file" 2>&1; then
+    _dt_line=$(sed -n 's/^\(-- deck-tables rows=[0-9][0-9]* profiles=[0-9][0-9]* active=[0-9][0-9]* declared-not-run=[0-9][0-9]*\)$/\1/p' "$_dt_file" | head -n 1)
+    if [ -z "$_dt_line" ]; then
+      ok=0; why deck-tables-inventory-missing 'the checker accepted but printed no deck-tables pass line'
+    else
+      deck_table_token="# $_dt_line"
+    fi
+  else
+    ok=0
+    while IFS= read -r _l; do
+      _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(deck-tables-[a-z-]*\):.*/\1/p')
+      [ -n "$_t" ] || continue
+      why "$_t" "${_l#-- FAIL }"
+    done < "$_dt_file"
+  fi
+fi
+result runner-process.deck.tables
+[ -z "$deck_table_token" ] || printf '%s\n' "$deck_table_token" >> "$tmp/results"
+
+# runner-process.judge.deck-tables (plan 67-01, DECK-01, T-67-02): the deck-tables checker's three-limb
+# must-fail control. Each limb works on a scratch copy of a committed pin, mutating ONE thing, refusing
+# itself by name when the mutation changed nothing (cmp -s), then driving the copy through the SAME
+# check_deck_tables the accept case ran. Each limb declares its COMPLETE finding-token set:
+#   limb 1 - one IVS_CTRL_name replaced by a name the input pin does not map -> deck-tables-control
+#   limb 2 - one generic action renamed to duplicate another in the same profile -> deck-tables-duplicate
+#            (and the renamed action's own row is gone -> deck-tables-coverage)
+#   limb 3 - a scratch deck-profiles.ids marking the pending profile-a active -> deck-tables-active-pending
+# A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
+# not a pass; the three aggregate into ONE result and ONE token.
+: > "$tmp/why"
+ok=1
+deck_judge_token=
+if [ ! -f "$_dt_actions" ] || [ ! -f "$_dt_profiles" ] || [ ! -f "$_dt_input" ] || [ ! -f "$_dt_check" ]; then
+  ok=0; why deck-tables-inventory-missing 'a pin or the checker is missing, so no limb can run'
+else
+  cp "$tmp/why" "$tmp/deck-judge.accept.why"
+  : > "$tmp/deck-judge.limb.why"
+  _dj_limbs=0
+  _dj_control=0
+  _dj_duplicate=0
+  _dj_active=0
+  # Limb 1: an IVS_CTRL_name the input pin does not map.
+  sed 's/^generic move_n IVS_CTRL_DISC_N /generic move_n IVS_CTRL_UNMAPPED /' "$_dt_actions" > "$tmp/deck-control.ids"
+  if cmp -s "$_dt_actions" "$tmp/deck-control.ids"; then
+    ok=0; why deck-tables-control 'the unmapped-control mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run deck-control deck-tables-control check_deck_tables "$tmp/deck-control.ids" "$_dt_profiles" "$_dt_input"
+    if [ "$_sc" = ok ]; then
+      _dj_limbs=$((_dj_limbs + 1)); _dj_control=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/deck-judge.limb.why"
+    fi
+  fi
+  # Limb 2: a repeated (profile, action).
+  sed 's/^generic move_nne /generic move_n /' "$_dt_actions" > "$tmp/deck-dup.ids"
+  if cmp -s "$_dt_actions" "$tmp/deck-dup.ids"; then
+    ok=0; why deck-tables-duplicate 'the duplicate mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run deck-duplicate "deck-tables-duplicate deck-tables-coverage" check_deck_tables "$tmp/deck-dup.ids" "$_dt_profiles" "$_dt_input"
+    if [ "$_sc" = ok ]; then
+      _dj_limbs=$((_dj_limbs + 1)); _dj_duplicate=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/deck-judge.limb.why"
+    fi
+  fi
+  # Limb 3: a pending profile marked active.
+  sed 's/^profile-a declared-not-run action-set-pending$/profile-a active -/' "$_dt_profiles" > "$tmp/deck-active.ids"
+  if cmp -s "$_dt_profiles" "$tmp/deck-active.ids"; then
+    ok=0; why deck-tables-active-pending 'the active mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run deck-active-pending deck-tables-active-pending check_deck_tables "$_dt_actions" "$tmp/deck-active.ids" "$_dt_input"
+    if [ "$_sc" = ok ]; then
+      _dj_limbs=$((_dj_limbs + 1)); _dj_active=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/deck-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/deck-judge.accept.why" > "$tmp/why"
+  cat "$tmp/deck-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    deck_judge_token="# -- deck-tables-judge limbs=$_dj_limbs control=$_dj_control duplicate=$_dj_duplicate active-pending=$_dj_active"
+  fi
+fi
+result runner-process.judge.deck-tables
+[ -z "$deck_judge_token" ] || printf '%s\n' "$deck_judge_token" >> "$tmp/results"
 
 # runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
 # VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed

@@ -19,4 +19,4 @@ jobs:
           persist-credentials: false
       - run: cmake --version
       - if: ${{ false }}
-        run: sh tools/gate.sh
+        run: sh tools/gate.sh --public

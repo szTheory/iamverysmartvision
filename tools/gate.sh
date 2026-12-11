@@ -38,6 +38,11 @@ gate_t0=$(date +%s)
 here=$(cd "$(dirname "$0")" && pwd) || exit 1
 ROOT=$(cd "$here/.." && pwd) || exit 1
 CHECK_DIR="$ROOT/tools/check"
+# --public: the CI gate for a checkout without the private planning submodule. The seven steps
+# that read .planning (directly or through the rights/files cmake libraries) are skipped with a
+# named gate-planning line; the full gate (no flag) runs every step locally.
+PUBLIC=0
+for arg in "$@"; do [ "$arg" = "--public" ] && PUBLIC=1; done
 GATE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/gate.XXXXXX") || exit 1
 ctl_pid=
 # The declared overlap pair (see the header contract). Both must be producers or the overlap
@@ -95,6 +100,11 @@ while IFS= read -r f; do
   esac
 done < "$GATE_TMP/files.raw"
 sort -u "$GATE_TMP/files.keep" > "$FILELIST"
+# A submodule is a gitlink (mode 160000), not a readable file. Drop it from the list so hygiene
+# and integrity do not try to read the private planning tree through the pointer.
+if git ls-files --stage -- .planning 2> /dev/null | grep -q '^160000 '; then
+  grep -v -x -F '.planning' "$FILELIST" > "$GATE_TMP/files.nogitlink" && mv "$GATE_TMP/files.nogitlink" "$FILELIST"
+fi
 
 # Results directory contract: a fresh build/gate/ per run; NONCE is the basename of this run's temp dir.
 # The C steps export-read IVS_GATE_DIR and IVS_TEST_NONCE; build/ is ignored, so nothing enters FILELIST.
@@ -136,12 +146,26 @@ want=$(grep -c . "$GATE_TMP/steps.want")
 for name in $(comm -23 "$GATE_TMP/steps.want" "$GATE_TMP/steps.have"); do bad gate-step-missing "$name"; done
 for name in $(comm -13 "$GATE_TMP/steps.want" "$GATE_TMP/steps.have"); do bad gate-step-extra "$name"; done
 
+# Public mode: skip the steps that read the private planning tree. The inventory check above still
+# sees every step, so a missing/extra script is refused exactly as in the full gate.
+: > "$GATE_TMP/steps.skip"
+if [ "$PUBLIC" -eq 1 ]; then
+  for name in ci-log denylist files glossary important-gates manifests profile; do
+    printf '%s\n' "$name" >> "$GATE_TMP/steps.skip"
+  done
+  sort -u "$GATE_TMP/steps.skip" -o "$GATE_TMP/steps.skip"
+  printf 'gate-planning: absent (public mode; %s planning-dependent steps skipped)\n' "$(grep -c . "$GATE_TMP/steps.skip")"
+fi
+skip_n=$(grep -c . "$GATE_TMP/steps.skip" 2>/dev/null || true); skip_n=${skip_n:-0}
+run_n=$((want - skip_n))
+
 # Preflight partition: a step is a producer iff its script names the results directory or build/.
 # Anything else is a pure consistency check and runs in the first group. Both lists are sorted
 # because they are derived from steps.have, which is sorted.
 : > "$GATE_TMP/preflight"
 : > "$GATE_TMP/producers"
 for name in $(cat "$GATE_TMP/steps.have"); do
+  grep -qxF "$name" "$GATE_TMP/steps.skip" && continue
   if grep -q -e 'IVS_GATE_DIR' -e 'build/' "$CHECK_DIR/steps/$name.sh"; then
     printf '%s\n' "$name" >> "$GATE_TMP/producers"
   else
@@ -219,6 +243,7 @@ done
 # the job summary - keeps its order.
 passed=0
 for name in $(cat "$GATE_TMP/steps.have"); do
+  grep -qxF "$name" "$GATE_TMP/steps.skip" && continue
   cat "$GATE_TMP/step.out.$name"
   keep_fails "$GATE_TMP/step.out.$name"
   if [ "$(cat "$GATE_TMP/rc.$name")" -eq 0 ]; then
@@ -302,6 +327,6 @@ status=PASS
 [ "$fail" -eq 0 ] || status=FAIL
 tokens=${tokens% }
 printf 'gate-time total=%s\n' $(($(date +%s) - gate_t0)) | tee -a "$GATE_TMP/measure.lines"
-printf 'gate: %s steps=%s/%s controls=%s/%s %s\n' "$status" "$passed" "$want" "$ctl_ok" "$ctl_total" "$tokens" > "$GATE_TMP/summary.line"
+printf 'gate: %s steps=%s/%s controls=%s/%s %s\n' "$status" "$passed" "$run_n" "$ctl_ok" "$ctl_total" "$tokens" > "$GATE_TMP/summary.line"
 cat "$GATE_TMP/summary.line"
 [ "$fail" -eq 0 ]

@@ -84,6 +84,13 @@ enum IVS_RETRO_DEVICE_ID_ANALOG_Y 1
 enum IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT 0
 enum IVS_RETRO_LOG_WARN 2
 enum IVS_RETRO_LOG_ERROR 3
+size ivs_retro_input_descriptor 24
+offset ivs_retro_input_descriptor.port 0
+offset ivs_retro_input_descriptor.device 4
+offset ivs_retro_input_descriptor.index 8
+offset ivs_retro_input_descriptor.id 12
+offset ivs_retro_input_descriptor.description 16
+enum IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS 11
 # APPENDED NOTE, 2026-12-01, Phase 31 code review CR-02: the two rows directly above moved from 3 and 4 to 2
 # and 3, and the frozen rule on this file is honoured by this note rather than by silence. The rows are not a
 # re-pin in place of a working statement: they were WRONG. The interface's log-level enum is DEBUG = 0,
@@ -99,3 +106,10 @@ enum IVS_RETRO_LOG_ERROR 3
 # four previously pinned environment commands. The frozen row total is now 62 (61 existing rows plus this one),
 # and there are now five environment-command values. The expected 18 is the frontend ABI assignment recorded
 # literally here; deriving it from host/libretro/ivs_libretro.h would let the declaration and probe drift together.
+# APPENDED NOTE, 2026-12-11, plan 65-03 (DESC-03): the seven rows appended above the frozen notes pin the input
+# descriptor struct and its command: the row total moves 62 -> 69, and there are now six environment-command
+# values. The expected IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS value 11 is the literal frontend ABI
+# assignment recorded here (not derived from host/libretro/ivs_libretro.h, so the declaration and the probe cannot
+# drift together). The descriptor struct is 24 bytes on a 64-bit host - four 4-byte unsigned fields at 0, 4,
+# 8 and 12 and one 8-byte pointer at 16. The row count is RECOMPUTED from this file by the check, which prints
+# <m>/<m>; 69 is arithmetic in this note and never the figure the token prints.

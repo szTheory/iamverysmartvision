@@ -23,6 +23,10 @@ claims-measured-without-d10
 text-changelog-untagged
 claims-handoff-id-duplicate
 claims-handoff-disposition
+# Plan 66-04 (REL-04): the retro security-record and root-policy refusals folded into the claims step.
+security-record-open
+security-policy-missing
+security-policy-statement-missing
 # Plan 13-03 (EV-06, D-50, GUARDRAILS-v0.3 V4): the claim ceiling's three controls. Two must-fail
 # controls isolate the two conditions: an established row moved off source-expectation, and an
 # established row resting on a field tagged tier2-first-party-adjacent, and one legal positive keeps

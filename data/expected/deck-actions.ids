@@ -1,0 +1,126 @@
+# The neutral controller action tables (plan 67-01, DECK-01, D-113; 67-CONTEXT.md decision "the action
+# tables are data with token provenance"). One row per action per profile, columns
+#   <profile> <action> <IVS_CTRL_name> <required|optional> <provenance> [note]
+# The optional sixth field is ONE whitespace-free token, never a phrase: a multi-word note is two
+# fields and tools/check/deck-tables.sh refuses it as deck-tables-row.
+#
+# PROFILE is one of generic, profile-a, profile-b. The names are neutral: no commercial title appears
+# here or in any file name. Title-to-profile binding lives only in the H64-2 prose of docs/handoffs.md.
+#
+# ACTION is the closed vocabulary: the sixteen move_* names (move_n, move_nne, move_ne, move_ene,
+# move_e, move_ese, move_se, move_sse, move_s, move_ssw, move_sw, move_wsw, move_w, move_wnw, move_nw,
+# move_nnw), primary, secondary, start, select, clear, and key_0 through key_9. An action outside this
+# set is refused as deck-tables-action.
+#
+# IVS_CTRL_NAME must be a `mapped` row of data/expected/libretro-input.ids (column 1). A name the pin
+# does not map is a dead binding and is refused as deck-tables-control. This file is the only place an
+# action-to-control binding enters.
+#
+# PROVENANCE is a token: `core` cites the machine's own control surface (data/expected/input-bits.ids,
+# core/include/ivs/ivs_run.h); `owner` cites the owner's report as `evidence: none`; `pending` is the
+# honest [UNK] until the owner confirms the two titles' action sets.
+#
+# A PROFILE WITH ANY REQUIRED `pending` ROW IS `declared-not-run`, never active: an active profile
+# asserts a known action set, and an unconfirmed required row is not known. `generic` is the
+# pre-committed fallback (provenance core); profile-a and profile-b are pending.
+#
+# `select` and `clear` both reach IVS_CTRL_KEY_CLEAR by design: uniqueness is on the (profile, action)
+# pair, not on the target, so two actions may share one control. Those two rows carry the single-token
+# note `shared-control`.
+#
+# IVS_CTRL_SIDE_LOWER_RIGHT is reached by no action because the closed vocabulary names exactly two
+# action buttons (primary, secondary); this is a recorded limit of the vocabulary, not an omission of
+# the table.
+generic move_n IVS_CTRL_DISC_N required core
+generic move_nne IVS_CTRL_DISC_NNE required core
+generic move_ne IVS_CTRL_DISC_NE required core
+generic move_ene IVS_CTRL_DISC_ENE required core
+generic move_e IVS_CTRL_DISC_E required core
+generic move_ese IVS_CTRL_DISC_ESE required core
+generic move_se IVS_CTRL_DISC_SE required core
+generic move_sse IVS_CTRL_DISC_SSE required core
+generic move_s IVS_CTRL_DISC_S required core
+generic move_ssw IVS_CTRL_DISC_SSW required core
+generic move_sw IVS_CTRL_DISC_SW required core
+generic move_wsw IVS_CTRL_DISC_WSW required core
+generic move_w IVS_CTRL_DISC_W required core
+generic move_wnw IVS_CTRL_DISC_WNW required core
+generic move_nw IVS_CTRL_DISC_NW required core
+generic move_nnw IVS_CTRL_DISC_NNW required core
+generic primary IVS_CTRL_SIDE_TOP required core
+generic secondary IVS_CTRL_SIDE_LOWER_LEFT required core
+generic start IVS_CTRL_KEY_ENTER optional core
+generic select IVS_CTRL_KEY_CLEAR optional core shared-control
+generic clear IVS_CTRL_KEY_CLEAR optional core shared-control
+generic key_0 IVS_CTRL_KEY_0 optional core
+generic key_1 IVS_CTRL_KEY_1 optional core
+generic key_2 IVS_CTRL_KEY_2 optional core
+generic key_3 IVS_CTRL_KEY_3 optional core
+generic key_4 IVS_CTRL_KEY_4 optional core
+generic key_5 IVS_CTRL_KEY_5 optional core
+generic key_6 IVS_CTRL_KEY_6 optional core
+generic key_7 IVS_CTRL_KEY_7 optional core
+generic key_8 IVS_CTRL_KEY_8 optional core
+generic key_9 IVS_CTRL_KEY_9 optional core
+profile-a move_n IVS_CTRL_DISC_N required pending
+profile-a move_nne IVS_CTRL_DISC_NNE required pending
+profile-a move_ne IVS_CTRL_DISC_NE required pending
+profile-a move_ene IVS_CTRL_DISC_ENE required pending
+profile-a move_e IVS_CTRL_DISC_E required pending
+profile-a move_ese IVS_CTRL_DISC_ESE required pending
+profile-a move_se IVS_CTRL_DISC_SE required pending
+profile-a move_sse IVS_CTRL_DISC_SSE required pending
+profile-a move_s IVS_CTRL_DISC_S required pending
+profile-a move_ssw IVS_CTRL_DISC_SSW required pending
+profile-a move_sw IVS_CTRL_DISC_SW required pending
+profile-a move_wsw IVS_CTRL_DISC_WSW required pending
+profile-a move_w IVS_CTRL_DISC_W required pending
+profile-a move_wnw IVS_CTRL_DISC_WNW required pending
+profile-a move_nw IVS_CTRL_DISC_NW required pending
+profile-a move_nnw IVS_CTRL_DISC_NNW required pending
+profile-a primary IVS_CTRL_SIDE_TOP required pending
+profile-a secondary IVS_CTRL_SIDE_LOWER_LEFT required pending
+profile-a start IVS_CTRL_KEY_ENTER optional pending
+profile-a select IVS_CTRL_KEY_CLEAR optional pending shared-control
+profile-a clear IVS_CTRL_KEY_CLEAR optional pending shared-control
+profile-a key_0 IVS_CTRL_KEY_0 optional pending
+profile-a key_1 IVS_CTRL_KEY_1 optional pending
+profile-a key_2 IVS_CTRL_KEY_2 optional pending
+profile-a key_3 IVS_CTRL_KEY_3 optional pending
+profile-a key_4 IVS_CTRL_KEY_4 optional pending
+profile-a key_5 IVS_CTRL_KEY_5 optional pending
+profile-a key_6 IVS_CTRL_KEY_6 optional pending
+profile-a key_7 IVS_CTRL_KEY_7 optional pending
+profile-a key_8 IVS_CTRL_KEY_8 optional pending
+profile-a key_9 IVS_CTRL_KEY_9 optional pending
+profile-b move_n IVS_CTRL_DISC_N required pending
+profile-b move_nne IVS_CTRL_DISC_NNE required pending
+profile-b move_ne IVS_CTRL_DISC_NE required pending
+profile-b move_ene IVS_CTRL_DISC_ENE required pending
+profile-b move_e IVS_CTRL_DISC_E required pending
+profile-b move_ese IVS_CTRL_DISC_ESE required pending
+profile-b move_se IVS_CTRL_DISC_SE required pending
+profile-b move_sse IVS_CTRL_DISC_SSE required pending
+profile-b move_s IVS_CTRL_DISC_S required pending
+profile-b move_ssw IVS_CTRL_DISC_SSW required pending
+profile-b move_sw IVS_CTRL_DISC_SW required pending
+profile-b move_wsw IVS_CTRL_DISC_WSW required pending
+profile-b move_w IVS_CTRL_DISC_W required pending
+profile-b move_wnw IVS_CTRL_DISC_WNW required pending
+profile-b move_nw IVS_CTRL_DISC_NW required pending
+profile-b move_nnw IVS_CTRL_DISC_NNW required pending
+profile-b primary IVS_CTRL_SIDE_TOP required pending
+profile-b secondary IVS_CTRL_SIDE_LOWER_LEFT required pending
+profile-b start IVS_CTRL_KEY_ENTER optional pending
+profile-b select IVS_CTRL_KEY_CLEAR optional pending shared-control
+profile-b clear IVS_CTRL_KEY_CLEAR optional pending shared-control
+profile-b key_0 IVS_CTRL_KEY_0 optional pending
+profile-b key_1 IVS_CTRL_KEY_1 optional pending
+profile-b key_2 IVS_CTRL_KEY_2 optional pending
+profile-b key_3 IVS_CTRL_KEY_3 optional pending
+profile-b key_4 IVS_CTRL_KEY_4 optional pending
+profile-b key_5 IVS_CTRL_KEY_5 optional pending
+profile-b key_6 IVS_CTRL_KEY_6 optional pending
+profile-b key_7 IVS_CTRL_KEY_7 optional pending
+profile-b key_8 IVS_CTRL_KEY_8 optional pending
+profile-b key_9 IVS_CTRL_KEY_9 optional pending

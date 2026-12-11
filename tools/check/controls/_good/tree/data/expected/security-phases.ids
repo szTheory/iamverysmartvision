@@ -1,0 +1,3 @@
+# Owning plan 66-04 (REL-04): toy inventory for the known-good control tree. Comment-only, so the
+# claims step prints `security=0/0` on the pristine tree. The real inventory lists the four Phases
+# 60-63 records; the controls overlay this file to prove the refusals.

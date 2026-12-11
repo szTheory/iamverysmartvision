@@ -1,0 +1,19 @@
+# The ES-DE custom-system fragment's required substrings (plan 64-02, ESDE-01, ESDE-02).
+#
+# THE PIN IS THE ONLY PLACE A REQUIRED SUBSTRING ENTERS. tools/check/esde-fragment.sh iterates
+# these rows and never spells one, the data/expected/libretro-info.ids rule: the judging source
+# never transcribes the data it judges. Each data row is `<finding-token> <required-substring>`,
+# split at the first whitespace; the substring may contain spaces. A row whose substring is
+# absent from the fragment emits that row's finding token, so a mutation is refused by name.
+#
+# The pass line's denominator is this file's own data-row count, read by the checker and never
+# typed, so a pin that lost a row fails the pair count instead of shrinking quietly.
+#
+# The three rows are the contract ESDE-01 fixes: the system name override, the content
+# extension, and the RetroArch launch command with the element's own %CORE_RETROARCH% spelling
+# (the spelling the bounded ES-DE read pinned). This is a known limit checked by line presence
+# and tag shape, not a statement about what the frontend does with the file.
+
+esde-fragment-name <name>intellivision</name>
+esde-fragment-extension .ivsc
+esde-fragment-core -L %CORE_RETROARCH%/ivs_retro_libretro.so %ROM%

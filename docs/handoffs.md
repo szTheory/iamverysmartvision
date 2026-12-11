@@ -330,3 +330,72 @@ It names the command, the procedure section and the drop rule, and it cites the 
 ### No claim cites this row
 
 A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
+
+## H64-1: the owner Deck/ES-DE launch and first-run visibility check
+
+`H64-1 handed-off evidence: none`
+
+This row is the owner's local act on their own Steam Deck: install the release player asset, open ES-DE and launch an owner-wrapped `.ivsc`, and judge whether the system appears and the picture shows on first run. It needs the owner's hardware, a real ES-DE install and the owner's own images, which no tool on this host may supply (D11), so the agent cannot perform it. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
+
+The procedure is the release player archive for the owner's host: unpack it and run its installer, which writes only under `$HOME` and is safe to run again. From the unpacked asset directory: [nc]
+
+```sh
+tar -xzf ivs-<tag>-<os>-<arch>-libretro.tar.gz
+sh ivs-<tag>-<os>-<arch>-libretro/install.sh --from ivs-<tag>-<os>-<arch>-libretro
+```
+
+Then open ES-DE, confirm the Intellivision system appears with the owner-wrapped `.ivsc` cartridges, and launch one. The installer merges the project-authored `es_systems.xml` fragment into the ES-DE custom-systems file; whether the frontend uses that entry depends on its custom-system feature and on the entry name matching the overridden system, and the asset checks neither. `--dry-run` prints what it would write, and `--uninstall` removes the files it wrote and strips its system block. [nc]
+
+### The fields the owner keeps
+
+The owner keeps a private note of the host, the asset tag, whether the system appeared and whether the first frame showed. Nothing from that run is kept in the repository. No digest, size, path, capture or pixel is part of this row. [nc]
+
+### What this packet does not carry
+
+It names the installer command and the check the owner performs. It carries no digest, size or path of any owner image, and no claim: a person's answer of yes or no is a handoff result recorded here as `evidence: none` either way, and it never becomes a claim. [nc]
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
+
+## H64-2: the owner Deck analog-disc feel and descriptor display check
+
+`H64-2 not-performed evidence: none`
+
+This row is the owner's local act on their own Steam Deck: drive the disc through the analog lane and judge whether the 16 directions feel right under the stick and whether the frontend's control-settings screen shows the generated descriptors. It needs the owner's hardware and a real frontend, which no tool on this host may supply (D11), so the agent cannot perform it. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
+
+The procedure is to launch the installed player asset in a real frontend on the Deck, open its control configuration for the Intellivision system, and confirm the descriptor labels appear as the generated `mapped` rows (control name with `IVS_CTRL_` stripped and `_` replaced by a space). Then move the disc through all 16 directions and judge whether each registers under the analog device. Whether a physical Y inversion is needed, and whether the frontend renders the descriptors, are the owner's observations; the asset checks neither. [nc]
+
+### The fields the owner keeps
+
+The owner keeps a private note of the host, the asset tag, whether the descriptors appeared, whether all 16 directions registered and whether any axis needed a physical inversion. Nothing from that run is kept in the repository. No digest, size, path, capture or pixel is part of this row. [nc]
+
+### What this packet does not carry
+
+It names the check the owner performs. It carries no digest, size or path of any owner image, and no claim: a person's answer is a handoff result recorded here as `evidence: none` either way, and it never becomes a claim. [nc]
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
+
+**Amended 2026-12-11 (Phase 67, plan 03).** Per-title playability is now the Phase 67 remap surface: the generic `remap/intellivision-core.rmp` plus the content-stem generator `remap/make-content-remap.sh`. Both title profiles (`profile-a` and `profile-b`) are `declared-not-run` until the owner confirms an action set, so the generic fallback is what the owner tests. This row stays `not-performed evidence: none`: it is never a pass, never evidence, never a criterion and never a claim citation. [nc]
+
+## H64-3: the firmware-missing UX check in a real frontend
+
+`H64-3 not-performed evidence: none`
+
+This row is the owner's local act in a real frontend: load the module with no `exec.bin` and judge whether the frontend surfaces the required firmware and points the owner at the expected path, then load it again with both images present. It needs a real frontend, which no tool on this host may supply, so the agent cannot perform it. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
+
+The procedure is to start the frontend with an empty firmware directory for the Intellivision system, confirm it reports that `exec.bin` is required and `grom.bin` is optional from the `.info` declarations, then place both images and confirm the system starts. Whether the frontend's message is clear and whether it names the right path are the owner's observations; the asset checks the declarations, not the frontend's display of them. [nc]
+
+### The fields the owner keeps
+
+The owner keeps a private note of the host, the asset tag, whether the missing-firmware message appeared and whether it named the expected path. Nothing from that run is kept in the repository. No digest, size or path of an owner image, capture or pixel is part of this row. [nc]
+
+### What this packet does not carry
+
+It names the check the owner performs. It carries no digest, size or path of any owner image, and no claim: a person's answer is a handoff result recorded here as `evidence: none` either way, and it never becomes a claim. [nc]
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.

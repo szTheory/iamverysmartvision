@@ -21,6 +21,11 @@
  *     other question, `lr_sample_input` is called once, and the controller word of that port must equal the
  *     row's bit. A row whose port the artifact cannot read, or whose button id is not the one it names,
  *     moves the word and is refused.
+ *   - the libretro vertical convention, INDEPENDENT of the pin: `lr_disc_word(0, -BIG)` must be
+ *     `IVS_CTRL_DISC_N` and `lr_disc_word(0, +BIG)` must be `IVS_CTRL_DISC_S`, because libretro's
+ *     RETRO_DEVICE_ID_ANALOG_Y is positive downward (south). Every other expectation here is read from
+ *     `ivs_bindings[]`, so this pair is what keeps a pin and a module that share an inverted sign from
+ *     both passing. (Phase 65 code review WR-01.)
  *
  * The probe magnitudes are test INPUTS, not a pinned copy of the artifact: 20000/10000/20000/30000 put the
  * four ratio classes at 1/2, 1 and 3 and 3000 puts the near-axis probes inside the axis sector, all within
@@ -74,6 +79,33 @@ static void probe_analog(const ivs_libretro_binding *b, int x, int y)
   }
 }
 
+/* The libretro vertical convention, asserted from the interface's own statement and NOT from the table:
+ * RETRO_DEVICE_ID_ANALOG_Y is positive downward (south), so a negative Y is north and a positive Y is south.
+ * Every row-driven probe above takes its sign from `ivs_bindings[]`; this pair does not, so a pin and module
+ * that agreed on an inverted sign would still fail here. It is the row that keeps the pin from being its own
+ * oracle (Phase 65 code review WR-01). */
+static void probe_libretro_vertical_convention(void)
+{
+  const int north = -IVS_INPUT_BIG;
+  const int south = IVS_INPUT_BIG;
+  uint32_t got;
+
+  got = lr_disc_word(0, north);
+  probes++;
+  if (got == IVS_CTRL_DISC_N) {
+    ok_count++;
+  } else {
+    refuse(IVS_CTRL_DISC_N, got, 0, north, 0u, IVS_LIBRETRO_BIND_ANALOG);
+  }
+  got = lr_disc_word(0, south);
+  probes++;
+  if (got == IVS_CTRL_DISC_S) {
+    ok_count++;
+  } else {
+    refuse(IVS_CTRL_DISC_S, got, 0, south, 0u, IVS_LIBRETRO_BIND_ANALOG);
+  }
+}
+
 /* The state callback a frontend installs for one joypad row: 1 for exactly that row's port and button,
  * 0 for every other question (including the two analog axes, so the disc word stays empty). */
 static unsigned fake_port;
@@ -124,6 +156,20 @@ int main(void)
   probes = 0u;
   ok_count = 0u;
   failures = 0u;
+
+  /* This reader INCLUDES the module and calls lr_sample_input directly, bypassing retro_init and the
+   * forward declarations that set the per-port default there. The module's default is JOYPAD, so the reader
+   * states the same default before it probes: a zeroed device[] is NONE (the unplugged state) and would
+   * make every joypad probe read nothing. */
+  {
+    unsigned p;
+    for (p = 0u; p < IVS_INPUT_CONTROLLER_WORDS; p++) {
+      libretro.device[p] = IVS_RETRO_DEVICE_JOYPAD;
+    }
+  }
+
+  /* The one expectation that does not come from the table: libretro's positive-Y-is-south convention. */
+  probe_libretro_vertical_convention();
 
   for (i = 0u; i < ivs_binding_count; i++) {
     const ivs_libretro_binding *b = &ivs_bindings[i];

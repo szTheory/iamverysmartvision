@@ -6,6 +6,8 @@
 #
 #   sh tools/check/release-assets.sh source  <archive> <prefix> <listfile>
 #   sh tools/check/release-assets.sh install <archive> <prefix> <listfile>
+#   sh tools/check/release-assets.sh inner   <archive> <prefix> <listfile>
+#   sh tools/check/release-assets.sh claims  <file>...
 #   sh tools/check/release-assets.sh version <tag> <ivs.h> <config-version-file>
 #   sh tools/check/release-assets.sh changelog <version> <CHANGELOG.md>
 #
@@ -48,11 +50,32 @@
 #   release-changelog-section-missing: <version>
 #   release-changelog-unreadable: <file>
 # Exit 0 prints "release-assets changelog ok <version>". Both modes only read their inputs.
+#
+# Mode inner (plan 66-03, REL-03, T-66-06): the libretro player archive carries an inner SHA256SUMS
+# over the other members of the extracted archive. It applies the same path/prefix/duplicate and
+# member-equality rules as source and install, but deliberately NOT the binary-extension rule: the
+# player asset's ivs_retro_libretro.<soext> is the one binary that must ship, and the source/install
+# modes keep their refusal unchanged. It then extracts the archive and reads <prefix>/SHA256SUMS:
+# (a) its line count is the list's data-row count minus one, (b) every non-SHA256SUMS listed member
+# appears exactly once, and (c) each digest equals cmake -E sha256sum of the extracted member.
+# Findings:
+#   release-assets-inner-count: <n> (want <m>)     the inner file holds the wrong number of lines
+#   release-assets-inner-member: <name> (missing|duplicate|unexpected)
+#   release-assets-inner-digest: <name>            a digest differs from the extracted member
+# Exit 0 prints "release-assets inner ok members=<n>".
+#
+# Mode claims (plan 66-03, REL-03, T-66-07): the generated-prose scan. Each file is read line by
+# line; a line matching a claim word (supports|compatible|passes|accurate|verified|runs|plays|
+# playable|looks|sounds, case-insensitive, whole word) without a [claim:CL- tag or [nc] is reported:
+#   release-assets-claim: <file>:<line>
+#   release-assets-claim-unreadable: <file>        a missing or unreadable input (exit 2)
+# Exit 0 prints "release-assets claims ok files=<n>".
 LC_ALL=C; export LC_ALL
 
 usage() {
   {
-    printf '%s\n' 'usage: sh tools/check/release-assets.sh source|install <archive> <prefix> <listfile>'
+    printf '%s\n' 'usage: sh tools/check/release-assets.sh source|install|inner <archive> <prefix> <listfile>'
+    printf '%s\n' '       sh tools/check/release-assets.sh claims <file>...'
     printf '%s\n' '       sh tools/check/release-assets.sh version <tag> <ivs.h> <config-version-file>'
     printf '%s\n' '       sh tools/check/release-assets.sh changelog <version> <CHANGELOG.md>'
   } >&2
@@ -130,6 +153,36 @@ mode_changelog() {
   return 1
 }
 
+# mode claims <file>...: the generated-prose claim scan (plan 66-03, T-66-07). A line that carries a
+# claim word without a [claim:CL- tag or [nc] is reported by file and line; a missing input exits 2.
+mode_claims() {
+  cl_files=0
+  cl_rc=0
+  cl_unreadable=0
+  for cl_f in "$@"; do
+    cl_files=$((cl_files + 1))
+    if [ ! -f "$cl_f" ] || [ ! -r "$cl_f" ]; then
+      printf 'release-assets-claim-unreadable: %s\n' "$cl_f"
+      cl_unreadable=1
+      continue
+    fi
+    cl_hits=$(awk -v f="$cl_f" '
+      {
+        if (index($0, "[claim:CL-") > 0 || index($0, "[nc]") > 0) next
+        low = tolower($0)
+        if (low ~ /(^|[^a-z])(supports|compatible|passes|accurate|verified|runs|plays|playable|looks|sounds)([^a-z]|$)/)
+          printf "release-assets-claim: %s:%d\n", f, NR
+      }' "$cl_f")
+    if [ -n "$cl_hits" ]; then
+      printf '%s\n' "$cl_hits"
+      cl_rc=1
+    fi
+  done
+  [ "$cl_unreadable" -eq 0 ] || return 2
+  [ "$cl_rc" -eq 0 ] || return 1
+  printf 'release-assets claims ok files=%s\n' "$cl_files"
+}
+
 case ${1:-} in
   version)
     [ "$#" -eq 4 ] || { usage; exit 2; }
@@ -142,6 +195,12 @@ case ${1:-} in
     mode_changelog "$2" "$3"
     exit $?
     ;;
+  claims)
+    [ "$#" -ge 2 ] || { usage; exit 2; }
+    shift
+    mode_claims "$@"
+    exit $?
+    ;;
 esac
 
 [ "$#" -eq 4 ] || { usage; exit 2; }
@@ -149,14 +208,20 @@ mode=$1
 archive=$2
 prefix=$3
 list=$4
-case $mode in source | install) ;; *) usage; exit 2 ;; esac
+case $mode in
+  source | install) lookbin=1 ;;
+  inner) lookbin=0 ;;
+  *) usage; exit 2 ;;
+esac
 case $prefix in '' | . | .. | */*) printf '%s\n' 'release-assets: the prefix must be one directory name' >&2; exit 2 ;; esac
 here=$(cd "$(dirname "$0")" && pwd) || exit 2
 extfile=${CHECK_DIR:-$here}/binary-ext.txt
 [ -f "$list" ] || { printf '%s\n' 'release-assets: the list file does not exist' >&2; exit 2; }
-if [ ! -f "$extfile" ] || ! grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$extfile" | grep -q .; then
-  printf '%s\n' 'release-assets: binary-ext.txt is missing or has no extension' >&2
-  exit 2
+if [ "$lookbin" -eq 1 ]; then
+  if [ ! -f "$extfile" ] || ! grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$extfile" | grep -q .; then
+    printf '%s\n' 'release-assets: binary-ext.txt is missing or has no extension' >&2
+    exit 2
+  fi
 fi
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-assets.XXXXXX") || exit 2
@@ -172,19 +237,21 @@ fi
 # (prefix removed, directory entries dropped) to $tmp/members, duplicates and binary members found
 # on the way. Findings go to stdout, capped per token.
 : > "$tmp/members"
-awk -v prefix="$prefix" -v extfile="$extfile" -v mfile="$tmp/members" '
+awk -v prefix="$prefix" -v extfile="$extfile" -v mfile="$tmp/members" -v lookbin="$lookbin" '
   function emit(tok, detail) {
     cnt[tok]++
     if (cnt[tok] <= 20) printf "%s: %s\n", tok, detail
   }
   BEGIN {
-    while ((getline l < extfile) > 0) {
-      sub(/^[ \t]+/, "", l)
-      if (l == "" || substr(l, 1, 1) == "#") continue
-      sub(/[ \t].*$/, "", l)
-      bin[tolower(l)] = 1
+    if (lookbin) {
+      while ((getline l < extfile) > 0) {
+        sub(/^[ \t]+/, "", l)
+        if (l == "" || substr(l, 1, 1) == "#") continue
+        sub(/[ \t].*$/, "", l)
+        bin[tolower(l)] = 1
+      }
+      close(extfile)
     }
-    close(extfile)
   }
   {
     name = $0
@@ -202,7 +269,7 @@ awk -v prefix="$prefix" -v extfile="$extfile" -v mfile="$tmp/members" '
     base = m
     sub(/^.*\//, "", base)
     k = split(base, part, ".")
-    if (k >= 2 && (tolower(part[k]) in bin)) emit("release-assets-binary-member", m)
+    if (lookbin && k >= 2 && (tolower(part[k]) in bin)) emit("release-assets-binary-member", m)
   }
   END {
     split("release-assets-path release-assets-prefix release-assets-extra-member release-assets-binary-member", toks, " ")
@@ -236,5 +303,75 @@ if [ -s "$tmp/all" ]; then
   cat "$tmp/all"
   rc=1
 fi
+
+# The inner checksum of the libretro player asset (plan 66-03, T-66-06): extracted from the built
+# archive, its line count is the list's data rows minus one, every non-SHA256SUMS listed member
+# appears exactly once, and each digest equals cmake -E sha256sum of the extracted member.
+if [ "$mode" = inner ] && [ "$rc" -eq 0 ]; then
+  in_lcount=$(awk '
+    { sub(/^[ \t]+/, ""); sub(/[ \t\r]+$/, "") }
+    $0 == "" || substr($0, 1, 1) == "#" { next }
+    { n++ }
+    END { print n + 0 }' "$list")
+  in_want=$((in_lcount - 1))
+  in_dir="$tmp/extract"
+  mkdir -p "$in_dir" || exit 2
+  if ! tar -xzf "$archive" -C "$in_dir" 2> "$tmp/xerr"; then
+    printf 'release-assets-unreadable: %s (%s)\n' "$archive" "$(sed -n '1p' "$tmp/xerr")"
+    exit 1
+  fi
+  in_file="$in_dir/$prefix/SHA256SUMS"
+  in_rc=0
+  if [ ! -f "$in_file" ]; then
+    printf 'release-assets-inner-count: 0 (want %s)\n' "$in_want"
+    in_rc=1
+  else
+    in_lines=$(grep -c . "$in_file")
+    if [ "$in_lines" -ne "$in_want" ]; then
+      printf 'release-assets-inner-count: %s (want %s)\n' "$in_lines" "$in_want"
+      in_rc=1
+    fi
+    awk 'NF >= 2 { $1 = ""; sub(/^[ \t]+/, ""); print }' "$in_file" | sort > "$tmp/in.names"
+    awk '
+      { sub(/^[ \t]+/, ""); sub(/[ \t\r]+$/, "") }
+      $0 == "" || substr($0, 1, 1) == "#" { next }
+      $0 == "SHA256SUMS" { next }
+      { print }' "$list" | sort > "$tmp/in.want"
+    sort "$tmp/in.names" | uniq -d > "$tmp/in.dups"
+    if [ -s "$tmp/in.dups" ]; then
+      sed -n '1,20p' "$tmp/in.dups" | while IFS= read -r nm; do
+        printf 'release-assets-inner-member: %s (duplicate)\n' "$nm"
+      done
+      in_rc=1
+    fi
+    comm -23 "$tmp/in.want" "$tmp/in.names" > "$tmp/in.missing"
+    if [ -s "$tmp/in.missing" ]; then
+      sed -n '1,20p' "$tmp/in.missing" | while IFS= read -r nm; do
+        printf 'release-assets-inner-member: %s (missing)\n' "$nm"
+      done
+      in_rc=1
+    fi
+    comm -13 "$tmp/in.want" "$tmp/in.names" > "$tmp/in.extra"
+    if [ -s "$tmp/in.extra" ]; then
+      sed -n '1,20p' "$tmp/in.extra" | while IFS= read -r nm; do
+        printf 'release-assets-inner-member: %s (unexpected)\n' "$nm"
+      done
+      in_rc=1
+    fi
+    while IFS= read -r nm; do
+      want_h=$(awk -v n="$nm" '
+        NF >= 2 { h = $1; $1 = ""; sub(/^[ \t]+/, ""); if ($0 == n) { print h; exit } }' "$in_file")
+      if [ -n "$want_h" ] && [ -f "$in_dir/$prefix/$nm" ]; then
+        got_h=$(cd "$in_dir/$prefix" && cmake -E sha256sum "$nm" | awk '{ print $1 }')
+        if [ "$want_h" != "$got_h" ]; then
+          printf 'release-assets-inner-digest: %s\n' "$nm"
+          in_rc=1
+        fi
+      fi
+    done < "$tmp/in.want"
+  fi
+  [ "$in_rc" -eq 0 ] || rc=1
+fi
+
 [ "$rc" -eq 0 ] || exit 1
 printf 'release-assets %s ok members=%s\n' "$mode" "$n"

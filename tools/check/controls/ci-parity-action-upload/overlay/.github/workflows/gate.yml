@@ -18,7 +18,7 @@ jobs:
         with:
           persist-credentials: false
       - run: cmake --version
-      - run: sh tools/gate.sh
+      - run: sh tools/gate.sh --public
       - uses: actions/upload-artifact@0123456789abcdef0123456789abcdef01234567
         with:
           name: build

@@ -1,0 +1,10 @@
+{
+  "id": "retroarch-interface",
+  "item": "the RetroArch command-line, remap and core-info documentation",
+  "disposition": "cleared",
+  "basis": "D-113",
+  "source": "SRC-retroarch-docs",
+  "taken": "nothing",
+  "tokens": [],
+  "note": "The bounded read D-113 buys reads the RetroArch -L command-line, .rmp remap and core-info documentation ONCE to learn field and flag names, and copies, vendors and commits nothing: no text, no example, no header, no digest. This row lands BEFORE the read and before any byte it governs (GUARDRAILS W12.1). The empty token list is a RECORDED answer and not a missing one. A cleared disposition is a decision about naming and shipping, never a finding about behaviour."
+}

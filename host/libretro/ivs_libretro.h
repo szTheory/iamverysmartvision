@@ -61,10 +61,10 @@ extern "C" {
 
 /* ---- Input devices ------------------------------------------------------------------ */
 
-/* The three device classes this module names on a controller port. NONE is the value a frontend passes to
- * retro_set_controller_port_device to say "nothing plugged in"; JOYPAD is the only class it accepts there;
- * ANALOG is the class the 16 disc directions are READ from, because a disc direction is an angle and a
- * button set cannot express sixteen of them. The three values are pinned in
+/* The three device classes this module names on a controller port. NONE is the unplugged state; JOYPAD is the
+ * button class and the default; ANALOG adds the left axis pair the 16 disc directions are READ from, because a
+ * disc direction is an angle and a button set cannot express sixteen of them. retro_set_controller_port_device
+ * accepts all three per port and refuses every other id by name. The three values are pinned in
  * data/expected/libretro-abi-shape.ids with every other interface constant. */
 #define IVS_RETRO_DEVICE_NONE 0   /* no device on the port: the port's word stays 0 */
 #define IVS_RETRO_DEVICE_JOYPAD 1 /* the button class: every keypad and side binding is read here */
@@ -120,12 +120,13 @@ extern "C" {
 
 /* ---- Environment commands the adapter answers ---------------------------------------- */
 
-/* The FIVE environment commands this module answers. Every other command returns 0, which is a
+/* The SIX environment commands this module answers. Every other command returns 0, which is a
  * frontend's normal "not supported" answer and not a refusal. The numbers belong to the interface: a
  * frontend passes them to the callback it installed through retro_set_environment. */
 #define IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE 3       /* answered true: retro_run may pass NULL for a repeated frame */
 #define IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY 9 /* answered with the frontend's own directory, never a default */
 #define IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT 10  /* answered true for XRGB8888 alone; 0RGB1555 and RGB565 are refused */
+#define IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS 11 /* answered with one descriptor per mapped row, before init */
 #define IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME 18 /* advertised true: exact NULL requests launch the project demo */
 #define IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE 27 /* answered with this module's log writer, so a substitution is named */
 
@@ -218,6 +219,20 @@ typedef struct ivs_retro_log_callback {
   ivs_retro_log_printf_t log;
 } ivs_retro_log_callback;
 
+/* One input descriptor this module answers SET_INPUT_DESCRIPTORS with: `port` the frontend controller
+ * port, `device` an IVS_RETRO_DEVICE_* class, `index` an axis pair for the analog device, `id` a button
+ * or axis id, and `description` the user-facing label (NULL terminates the array). The struct is
+ * project-named and libretro-shaped; no upstream header is vendored (D-48). Its size is 24 on a 64-bit
+ * host - four 4-byte unsigned fields at 0, 4, 8 and 12 and one 8-byte pointer at 16 - and the offsets are
+ * pinned in data/expected/libretro-abi-shape.ids. */
+typedef struct ivs_retro_input_descriptor {
+  unsigned port;
+  unsigned device;
+  unsigned index;
+  unsigned id;
+  const char *description;
+} ivs_retro_input_descriptor;
+
 /* ---- The 25 entry points ------------------------------------------------------------ */
 
 /* The version of the shape this module implements: IVS_RETRO_API_VERSION. */
@@ -256,7 +271,8 @@ IVS_API void retro_get_system_info(ivs_retro_system_info *info);
 /* Fills *av with the geometry and timing of the core's own profile, read through ivs_machine_info. */
 IVS_API void retro_get_system_av_info(ivs_retro_system_av_info *av);
 
-/* Accepts IVS_RETRO_DEVICE_JOYPAD on ports 0 and 1 and refuses every other device. */
+/* Accepts IVS_RETRO_DEVICE_NONE, IVS_RETRO_DEVICE_JOYPAD and IVS_RETRO_DEVICE_ANALOG on every port, storing the
+ * device per port (JOYPAD until a frontend says otherwise), and refuses every other id by name. */
 IVS_API void retro_set_controller_port_device(unsigned port, unsigned device);
 
 /* Resets the loaded machine with the core's own power-on reset. A reset with nothing loaded does

@@ -25,8 +25,9 @@
  *   - no hand-written input table: the binding table is GENERATED at build time from
  *     data/expected/libretro-input.ids, so the table the artifact uses and the table the case checks are
  *     the same bytes (I17). This file has one reader of it and no second copy.
- * The five environment commands it issues are the only five: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
- * GET_LOG_INTERFACE, GET_CAN_DUPE and SET_SUPPORT_NO_GAME. Everything else on that channel is left alone.
+ * The six environment commands it issues are the only six: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
+ * GET_LOG_INTERFACE, GET_CAN_DUPE, SET_SUPPORT_NO_GAME and SET_INPUT_DESCRIPTORS. Everything else on that
+ * channel is left alone.
  *
  * Three statements this file owes a reader since plan 32-01 (FE-02, W25):
  *   - the whole-file reader returns a TYPED outcome (lr_read) and every call site is a switch on it, because an
@@ -117,6 +118,15 @@ static const ivs_libretro_binding ivs_bindings[] = {
 #include "ivs_libretro_bindings.inc"
 };
 
+/* The input descriptors, GENERATED from the `mapped` rows of data/expected/libretro-input.ids by
+ * host/CMakeLists.txt (plan 65-03, DESC-03). A STATIC array, because SET_INPUT_DESCRIPTORS is answered from
+ * retro_set_environment BEFORE init, when no machine state exists and a runtime-built table would be empty.
+ * The array is NULL-terminated; a descriptor's label is its control name with IVS_CTRL_ stripped and `_`
+ * replaced by a space. */
+static const ivs_retro_input_descriptor ivs_descriptors[] = {
+#include "ivs_libretro_descriptors.inc"
+};
+
 #include "ivs_libretro_demo_images.inc"
 
 static const size_t ivs_binding_count = sizeof ivs_bindings / sizeof ivs_bindings[0];
@@ -137,6 +147,7 @@ typedef struct ivs_libretro_state {
   int can_dupe;
   int loaded;
   uint32_t words[IVS_INPUT_CONTROLLER_WORDS];
+  unsigned device[IVS_INPUT_CONTROLLER_WORDS]; /* the frontend's device per port, JOYPAD until it says otherwise */
   ivs_input_event sched[IVS_LIBRETRO_EVENTS_MAX];
   uint32_t sched_n;
   uint32_t consumed;
@@ -246,6 +257,16 @@ static int lr_read_info(void)
   return 1;
 }
 
+/* Defaults every controller port to JOYPAD, the device a frontend that never calls the setter has always had.
+ * A memset would be NONE (0), which is the unplugged state, so the default is stated rather than left to zero. */
+static void lr_default_devices(void)
+{
+  unsigned i;
+  for (i = 0u; i < IVS_INPUT_CONTROLLER_WORDS; i++) {
+    libretro.device[i] = IVS_RETRO_DEVICE_JOYPAD;
+  }
+}
+
 /* Destroys the machine and frees the instance storage; the output buffers stay, because a second
  * retro_init reuses them. */
 static void lr_teardown_machine(void)
@@ -264,6 +285,7 @@ static void lr_teardown_machine(void)
   libretro.rp_ready = 0;
   libretro.have_info = 0;
   memset(libretro.words, 0, sizeof libretro.words);
+  lr_default_devices();
 }
 
 /* Stats `path` BEFORE anything opens it (W21/W25). Returns 1 when the stat succeeded and sets *is_regular to
@@ -339,6 +361,9 @@ static uint32_t lr_disc_word(int x, int y)
   int ax = x < 0 ? -x : x;
   int ay = y < 0 ? -y : y;
   int sx = (x > 0) - (x < 0);
+  /* libretro's RETRO_DEVICE_ID_ANALOG_Y is positive DOWNWARD (south), so a south push (y > 0) is sy = +1
+   * and a north push (y < 0) is sy = -1. The pin's sy column carries this same frontend sign, and the
+   * physical inversion between a real stick and this convention is handoff H64-2, never a gate assertion. */
   int sy = (y > 0) - (y < 0);
   int cls;
   uint32_t bit = 0u;
@@ -384,33 +409,45 @@ static uint32_t lr_disc_word(int x, int y)
 }
 
 /* Samples every binding once and appends an event when the words changed. The poll callback is the
- * frontend's "now read your inputs" signal; the state callback answers each button and axis. */
+ * frontend's "now read your inputs" signal; the state callback answers each button and axis. Reads are gated
+ * per port by the device the frontend named: NONE reads nothing, JOYPAD reads the joypad bindings only, and
+ * ANALOG reads the joypad bindings plus the disc computed from THAT port's own left axis pair. */
 static void lr_sample_input(void)
 {
   uint32_t words[IVS_INPUT_CONTROLLER_WORDS];
-  uint32_t disc = 0u;
+  uint32_t disc[IVS_INPUT_CONTROLLER_WORDS];
   size_t i;
+  unsigned p;
   int changed = 0;
 
   memset(words, 0, sizeof words);
+  memset(disc, 0, sizeof disc);
   if (libretro.poll != NULL) {
     libretro.poll();
   }
   if (libretro.state != NULL) {
-    disc = lr_disc_word((int)libretro.state(0u, IVS_RETRO_DEVICE_ANALOG,
-                                           IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, IVS_RETRO_DEVICE_ID_ANALOG_X),
-                        (int)libretro.state(0u, IVS_RETRO_DEVICE_ANALOG,
-                                           IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, IVS_RETRO_DEVICE_ID_ANALOG_Y));
+    for (p = 0u; p < IVS_INPUT_CONTROLLER_WORDS; p++) {
+      if (libretro.device[p] == IVS_RETRO_DEVICE_ANALOG) {
+        disc[p] = lr_disc_word(
+            (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
+                                IVS_RETRO_DEVICE_ID_ANALOG_X),
+            (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
+                                IVS_RETRO_DEVICE_ID_ANALOG_Y));
+      }
+    }
     for (i = 0u; i < ivs_binding_count; i++) {
       const ivs_libretro_binding *b = &ivs_bindings[i];
       if (b->port >= IVS_INPUT_CONTROLLER_WORDS) {
         continue;
       }
+      if (libretro.device[b->port] == IVS_RETRO_DEVICE_NONE) {
+        continue; /* an unplugged port reads nothing */
+      }
       if (b->kind == IVS_LIBRETRO_BIND_JOYPAD) {
         if (libretro.state(b->port, IVS_RETRO_DEVICE_JOYPAD, 0u, (unsigned)b->id) != 0) {
           words[b->port] |= b->bit;
         }
-      } else if ((disc & b->bit) != 0u) {
+      } else if (libretro.device[b->port] == IVS_RETRO_DEVICE_ANALOG && (disc[b->port] & b->bit) != 0u) {
         words[b->port] |= b->bit;
       }
     }
@@ -578,6 +615,8 @@ IVS_API void retro_init(void)
   libretro.raw_storage = raw;
   libretro.storage = (void *)aligned;
   libretro.storage_bytes = (size_t)req.size_bytes;
+  /* A successful create leaves the ports at JOYPAD; a frontend that never calls the setter keeps the old path. */
+  lr_default_devices();
   (void)lr_read_info();
 }
 
@@ -614,6 +653,12 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
   if (cb(IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &log_cb) != 0 && log_cb.log != NULL) {
     libretro.log = log_cb.log;
   }
+  /* The input descriptors ARE ANSWERED HERE, before init and with no machine state: the array is static and
+   * NULL-terminated, generated from the pin, and a frontend reads it to show the user what each control does.
+   * The command needs nothing this module builds at run time. The interface's callback takes `void *`, so the
+   * read-only array is handed over through an integer round-trip rather than a cast that drops const-qualification
+   * (which -Wcast-qual refuses under -Werror). */
+  (void)cb(IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, (void *)(uintptr_t)ivs_descriptors);
   /* This ABI capability is set only from retro_set_environment. The exact-NULL demo is the sole
    * supported content-free launch path; the frontend must see the real bool before init or load. */
   (void)cb(IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME, &supports_no_game);
@@ -690,9 +735,8 @@ IVS_API void retro_get_system_av_info(ivs_retro_system_av_info *av)
   av->geometry.base_height = (unsigned)libretro.info.video_height;
   av->geometry.max_width = (unsigned)libretro.info.video_width;
   av->geometry.max_height = (unsigned)libretro.info.video_height;
-  if (libretro.info.video_height != 0u) {
-    av->geometry.aspect_ratio = (float)libretro.info.video_width / (float)libretro.info.video_height;
-  }
+  /* 4/3 from 159x96 at 2 TV lines per row on the NTSC 4:3 raster: a presentation policy, not width/height. */
+  av->geometry.aspect_ratio = 1.333333f;
   if (libretro.info.crystal_hz_den != 0u && libretro.info.nominal_frame_ticks != 0u) {
     fps = (double)libretro.info.crystal_hz_num /
           ((double)libretro.info.crystal_hz_den * (double)libretro.info.nominal_frame_ticks);
@@ -703,13 +747,18 @@ IVS_API void retro_get_system_av_info(ivs_retro_system_av_info *av)
 
 IVS_API void retro_set_controller_port_device(unsigned port, unsigned device)
 {
-  if (device != IVS_RETRO_DEVICE_JOYPAD) {
-    lr_log(IVS_RETRO_LOG_ERROR, "controller port device refused", "only IVS_RETRO_DEVICE_JOYPAD is accepted");
+  char detail[96];
+  if (device != IVS_RETRO_DEVICE_NONE && device != IVS_RETRO_DEVICE_JOYPAD &&
+      device != IVS_RETRO_DEVICE_ANALOG) {
+    (void)snprintf(detail, sizeof detail, "refused %u; accepted NONE(0), JOYPAD(1), ANALOG(5)", device);
+    lr_log(IVS_RETRO_LOG_ERROR, "controller port device refused", detail);
     return;
   }
   if (port >= IVS_INPUT_CONTROLLER_WORDS) {
     lr_log(IVS_RETRO_LOG_ERROR, "controller port refused", "the profile has two connected controllers");
+    return;
   }
+  libretro.device[port] = device;
 }
 
 IVS_API void retro_reset(void)

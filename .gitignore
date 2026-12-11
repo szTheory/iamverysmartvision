@@ -1,6 +1,12 @@
 # Reference documents, page renders and downloads live only in the local cache.
 /refs/
 
+# Owner-local data. Anything about the owner's library, machine, logs or private paths belongs in
+# one of these ignored directories (or outside the repository), never in a tracked file. The
+# planning records themselves live in the private planning submodule at .planning/.
+/local/
+/owner-local/
+
 # Rights-bearing or derivative binary classes are never committed by accident.
 *.pdf
 *.png

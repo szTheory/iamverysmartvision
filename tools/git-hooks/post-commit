@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# post-commit: keep the private planning submodule and the public pointer in sync.
+# Installed by tools/install-hooks.sh. The GSD_PLANNING_SYNC guard stops the pointer commit from
+# re-entering this hook.
+[ -n "${GSD_PLANNING_SYNC:-}" ] && exit 0
+ROOT=$(git rev-parse --show-toplevel 2> /dev/null) || exit 0
+[ -x "$ROOT/tools/planning-sync.sh" ] || exit 0
+"$ROOT/tools/planning-sync.sh" "chore(planning): sync after $(git log -1 --format=%h 2> /dev/null)" \
+  > /dev/null 2>&1 || printf 'planning-sync: sync failed; the public pointer is stale\n' >&2
+exit 0

@@ -33,6 +33,21 @@
 # twelve joypad buttons that are not the d-pad, the three side buttons take UP, LEFT and RIGHT, and the
 # sixteenth joypad id (DOWN) is used by no control. A frontend's own remapping decides which physical
 # control reaches each id; that is a handoff procedure (H30-1, Phase 33) and not a claim of this file.
+#
+# APPENDED 2026-12-11 (plan 65-03, DESC-03): a descriptor label is the row's control name with `IVS_CTRL_`
+# stripped and every `_` replaced by a space (`IVS_CTRL_KEY_1` -> `KEY 1`, `IVS_CTRL_DISC_N` -> `DISC N`,
+# `IVS_CTRL_SIDE_TOP` -> `SIDE TOP`). The rule is stated here, implemented once in host/CMakeLists.txt's
+# generator and once in tools/check/libretro-descriptors.sh, so the artifact and the checker derive the same
+# label. The three-column grammar and every data row are unchanged: this is a comment, not a fourth column.
+#
+# APPENDED 2026-12-11 (Phase 65 code review WR-01): the vertical sign column is libretro's, not this
+# project's own. RETRO_DEVICE_ID_ANALOG_Y is positive DOWNWARD (south), so a north-ward direction carries
+# sy `-` and a south-ward direction carries sy `+`. The shipped rows below encoded north as `+`, which made
+# the module answer `+Y = north` while docs/libretro.md and the 65-04 decision record said `-Y = north`; this
+# corrects the rows to the documented libretro convention. The independent statement is that axis convention
+# itself (positive Y points down), not this file: tests/ivs_libretro_input.c asserts negative-Y->DISC_N and
+# positive-Y->DISC_S directly, so the pin is not its own oracle. Each row's name, `sx`, class and state are
+# unchanged; only the sy column moved.
 IVS_CTRL_KEY_1 joypad:0:B mapped
 IVS_CTRL_KEY_2 joypad:0:Y mapped
 IVS_CTRL_KEY_3 joypad:0:A mapped
@@ -45,22 +60,22 @@ IVS_CTRL_KEY_9 joypad:0:L3 mapped
 IVS_CTRL_KEY_CLEAR joypad:0:SELECT mapped
 IVS_CTRL_KEY_0 joypad:0:R3 mapped
 IVS_CTRL_KEY_ENTER joypad:0:START mapped
-IVS_CTRL_DISC_N analog:0:left:0:+:axis mapped
-IVS_CTRL_DISC_NNE analog:0:left:+:+:steep mapped
-IVS_CTRL_DISC_NE analog:0:left:+:+:diag mapped
-IVS_CTRL_DISC_ENE analog:0:left:+:+:shallow mapped
+IVS_CTRL_DISC_N analog:0:left:0:-:axis mapped
+IVS_CTRL_DISC_NNE analog:0:left:+:-:steep mapped
+IVS_CTRL_DISC_NE analog:0:left:+:-:diag mapped
+IVS_CTRL_DISC_ENE analog:0:left:+:-:shallow mapped
 IVS_CTRL_DISC_E analog:0:left:+:0:axis mapped
-IVS_CTRL_DISC_ESE analog:0:left:+:-:shallow mapped
-IVS_CTRL_DISC_SE analog:0:left:+:-:diag mapped
-IVS_CTRL_DISC_SSE analog:0:left:+:-:steep mapped
-IVS_CTRL_DISC_S analog:0:left:0:-:axis mapped
-IVS_CTRL_DISC_SSW analog:0:left:-:-:steep mapped
-IVS_CTRL_DISC_SW analog:0:left:-:-:diag mapped
-IVS_CTRL_DISC_WSW analog:0:left:-:-:shallow mapped
+IVS_CTRL_DISC_ESE analog:0:left:+:+:shallow mapped
+IVS_CTRL_DISC_SE analog:0:left:+:+:diag mapped
+IVS_CTRL_DISC_SSE analog:0:left:+:+:steep mapped
+IVS_CTRL_DISC_S analog:0:left:0:+:axis mapped
+IVS_CTRL_DISC_SSW analog:0:left:-:+:steep mapped
+IVS_CTRL_DISC_SW analog:0:left:-:+:diag mapped
+IVS_CTRL_DISC_WSW analog:0:left:-:+:shallow mapped
 IVS_CTRL_DISC_W analog:0:left:-:0:axis mapped
-IVS_CTRL_DISC_WNW analog:0:left:-:+:shallow mapped
-IVS_CTRL_DISC_NW analog:0:left:-:+:diag mapped
-IVS_CTRL_DISC_NNW analog:0:left:-:+:steep mapped
+IVS_CTRL_DISC_WNW analog:0:left:-:-:shallow mapped
+IVS_CTRL_DISC_NW analog:0:left:-:-:diag mapped
+IVS_CTRL_DISC_NNW analog:0:left:-:-:steep mapped
 IVS_CTRL_SIDE_TOP joypad:0:UP mapped
 IVS_CTRL_SIDE_LOWER_LEFT joypad:0:LEFT mapped
 IVS_CTRL_SIDE_LOWER_RIGHT joypad:0:RIGHT mapped

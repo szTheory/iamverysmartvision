@@ -102,9 +102,12 @@ The gate step `release-assets` keeps this check alive: its in-step selftest feed
 A second release-only check concerns the notes: `sh tools/check/release-assets.sh changelog <version> CHANGELOG.md` requires a section headed `## [<version>]`, and `tools/release.sh --release` (implied by `--publish`) halts first, before the gate or any asset, when the section is absent.
 A plain dry run and the gate do not need the section.
 
+Before either of those, the release establishes provenance. `tools/release.sh --release` sources `tools/release-provenance.sh`, fetches `origin/main` with a forced update of `refs/remotes/origin/main`, and requires the candidate commit to be an ancestor of the fetched commit. A candidate that is not an ancestor is refused by name (`release-provenance-off-main`, exit 2); a failed or unreadable fetch is `release-provenance-main-unreadable` and is never treated as success. The check is per candidate tag, so no tag is special-cased. The asset's `SOURCE-REVISION.txt` gains `main_tip=` and `provenance=ancestor-of-main` only after the check succeeds; a plain dry run writes `provenance=not-checked` and no `main_tip=` line, so packaging on a branch still works locally.
+
 ### Release workflow
 
 - A push of a tag with the strict form above starts `.github/workflows/release.yml`; nothing else does, and a milestone label such as v1.0 does not match its trigger.
+- The release job checks out the full history (`fetch-depth: 0`), not the default shallow clone, so the provenance ancestry read sees `origin/main`'s history. The `origin/main` fetch itself stays inside `tools/release.sh` (through `tools/release-provenance.sh`), so the ci-parity allowlist of the workflow's two `run:` lines is unchanged.
 - The one job calls `sh tools/release.sh --publish`. The script performs the gate, builds the source archive of the tested commit and the install archive, checks the members of both archives, writes `SHA256SUMS` and builds the installed consumer against the very install archive that ships, comparing its output with `data/expected/pkg-consumer.golden`.
 - The member check (`tools/check/release-assets.sh source|install`) judges the members of an archive and never its outer file name: the source members must equal the tracked file list, the install members must equal `data/expected/pkg-install-files.ids`, and no member may have an extension on `tools/check/binary-ext.txt`.
 - Only after every check does the script create the release, as a draft pre-release with the three archives and `SHA256SUMS`. A person reads the draft and publishes it; nothing is published from this repository outside GitHub Actions, and `--publish` is refused anywhere else (exit 2).
@@ -115,7 +118,7 @@ A plain dry run and the gate do not need the section.
 
 This is the statement for the release notes. It describes what a release contains; it makes no claim of its own.
 
-- A release carries five things: the source archive of the tested commit, the install archive (the eleven files of the pinned list above, from the release preset only), the libretro player archive (the module, its `.info`, `ivs_flatwrap`, a README and the source revision; since v0.7.2), the checksum file `SHA256SUMS` and the release notes, which are the matching section of `CHANGELOG.md` verbatim.
+- A release carries five things: the source archive of the tested commit, the install archive (the eleven files of the pinned list above, from the release preset only), the libretro player archive (the module, its `.info`, `ivs_flatwrap`, the `es_systems.xml` custom-system fragment, the `install.sh` installer, a README and the source revision; since v0.7.2, fragment and installer since the next patch), the checksum file `SHA256SUMS` and the release notes, which are the matching section of `CHANGELOG.md` verbatim. The source archive carries the tracked planning records as well; the name policy's surface is a package, product or repository name, not planning prose, so the readiness name check excludes `.planning/` and this exclusion is deliberate, not an oversight.
 - It is created as a draft pre-release by `.github/workflows/release.yml`, a workflow that fires only on a strict version tag (see Release workflow), and the installed consumer is built against the very install archive that ships before the draft is created. A pre-release is a release of an exact tested commit that makes no promise of stability.
 - The installed headers include `ivs/ivs_state.h` (plans 08-11 to 08-13): the snapshot size, save and restore calls, the instance-free describe call and the layout of the snapshot report. A snapshot is exact-build state of one profile written into a buffer the host owns; it never carries an image byte, it is not an archival format and it says nothing about hardware. The container is specified in `docs/formats/ivsn-v1.md`.
 - The first original program, `ivs-demo-lamp-tone-1`, ships only as tracked source (`fixtures/FX-demo-lamp-tone-1/lamp-tone.asm` and its generated listing, MIT licence, manifest `redistributable: yes`). No program image is committed or released.
@@ -223,3 +226,48 @@ version.
 ## Appended amendment A-39-01
 
 The software version is 0.7.3, the next patch after the last published 0.7.1. The v0.19.0 milestone adds the separate libretro player asset but no installed member, target or API, so D-30 and D-80 select a patch bump. The package member list remains at eleven. The current version figure, header, consumer expectation and build-only frontend metadata carry 0.7.3.
+
+## Appended amendment A-66-03 (Phase 66, 2026-12-11): the player member contract and inner checksum
+
+**The member contract.** The libretro player archive's members are pinned in
+`data/expected/libretro-asset-members.ids`, one path per line, with the module line carrying the
+`@SOEXT@` placeholder. `tools/release.sh` renders the placeholder through the same `sed` as the
+README template, sorts the result, and compares it with the archive members in both directions,
+exactly as the install list is compared. The printed `members=<n>` is the non-comment, non-blank
+row count of that file, never a typed literal.
+
+**The inner checksum.** The player archive now carries an inner `SHA256SUMS` over the other
+members of the extracted archive; it cannot hash itself, so it holds `members-1` lines, sorted. The
+outer `SHA256SUMS` still covers the tarball. `sh tools/check/release-assets.sh inner <archive>
+<prefix> <listfile>` recomputes every digest and requires the line count to be the list's data rows
+minus one; its must-fail cases in the `release-assets` step prove that a short file and a wrong
+digest are refused by name.
+
+**Phase-current count.** The archive is **eight** members: `README.txt`, `SHA256SUMS`,
+`SOURCE-REVISION.txt`, `es_systems.xml`, `install.sh`, `ivs_flatwrap`,
+`ivs_retro_libretro.<soext>` and `ivs_retro_libretro.info`. The two remap members are contingent
+on Phase 67; the phase-current count is eight, and no check encodes a future count.
+
+**Generated-prose claim scan.** The rendered `README.txt`, the staged `es_systems.xml` and the
+staged `install.sh` are the whole generated-prose surface. `tools/release.sh` calls the checker's
+`claims` mode on those three files; a line that carries a claim word without a `[claim:CL-` tag or
+`[nc]` is refused by file and line, so the rendered bytes are scanned where the tracked template
+alone cannot see them.
+
+## Appended amendment A-67-01 (Phase 67, 2026-12-11): the two remap members and the ten-member count
+
+**The member contract is now ten.** The player archive carries ten members. The two new members are
+`remap/intellivision-core.rmp` and `remap/make-content-remap.sh`, both project-authored and optional.
+`data/expected/libretro-asset-members.ids` carries ten data rows, and the printed `members=<n>` remains
+the non-comment, non-blank row count of that file, never a typed literal; no check encodes ten.
+
+**The inner checksum.** The inner `SHA256SUMS` covers the other members, so it holds nine lines.
+
+**The claim scan widens.** The release-time `claims` scan now covers the staged
+`remap/make-content-remap.sh` and `remap/intellivision-core.rmp`, beside the rendered README and the
+staged fragment and installer.
+
+**The target set.** Every assignment in the generic `.rmp` names a `mapped` joypad row of
+`data/expected/libretro-input.ids`; DOWN is absent because no control uses it. The per-title profiles
+live in the generator as neutral selectors and are `declared-not-run` with reason `action-set-pending`
+until an owner-confirmed pass. The analog disc is not expressible in a `.rmp`.

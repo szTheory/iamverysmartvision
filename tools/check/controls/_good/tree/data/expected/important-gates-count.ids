@@ -1,5 +1,6 @@
 # The control tree's important-gate registry count (SECURITY.md F-05, VID-09). Columns: <token> <n>.
 # Current pins below were recomputed from this tree's own registry after Phase 43 plan 43-05: 60 names and 73 rows.
 # Historical: after Phase 42 plan 42-03, this tree had 60 names and 72 rows.
+# Phase 65 (DESC-01..DESC-04): four toy rows reuse toy-libretro, so gates is unmoved and lines moves by four.
 gates 60
-lines 73
+lines 84

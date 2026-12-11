@@ -1,0 +1,20 @@
+# Owning plan 66-03 (REL-03, D-33): the exact member list of the libretro player archive,
+# one path per line relative to the archive's one top directory. tools/release.sh renders the
+# @SOEXT@ placeholder through the same sed as README.txt.in, sorts the result and compares it
+# with the archive members in both directions, so the data file and the shipped tar cannot drift.
+# members=<n> is this file's non-comment, non-blank row count, never a typed literal. The inner
+# SHA256SUMS covers the other N-1 members (it cannot hash itself). Phase 66 pins the phase-current
+# eight members; the two remap members are contingent on Phase 67 and are never encoded here.
+README.txt
+SHA256SUMS
+SOURCE-REVISION.txt
+es_systems.xml
+install.sh
+ivs_flatwrap
+ivs_retro_libretro.@SOEXT@
+ivs_retro_libretro.info
+# APPENDED 2026-12-11 (plan 67-02, DECK-02): Phase 67 appends the two remap members, so this file is
+# now the phase-current ten. This note supersedes the header's "never encoded here" clause, which is
+# kept above as history. members=<n> stays the non-comment, non-blank row count of this file.
+remap/intellivision-core.rmp
+remap/make-content-remap.sh

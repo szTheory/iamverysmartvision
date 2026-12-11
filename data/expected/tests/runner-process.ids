@@ -490,8 +490,15 @@ runner-process.libretro.lamp-tone-content-reload
 #   copy of a number and the report is an observation. fps and sample rate have no second reader in this tree, so the
 #   case requires them finite and strictly positive and docs/libretro.md names that gap. Its swapped-av-line limb
 #   moves the report's geometry by one and must be refused for exactly its own token, which is why the token prints
-#   `negative=1`: a case whose near-miss passed would print no token at all. Prints
-#   `# -- libretro-av base=<w>x<h> runner=<w>x<h> equal=1 fps=<f> rate=<r> negative=1`.
+#   `negative=1`: a case whose near-miss passed would print no token at all. It also asserts the precondition geometry
+#   (`159x96`, `video.row_lines 2`) and the committed `1.333333` (4/3) aspect policy, refusing the old `1.656250`
+#   (159/96) by name in a scratch limb. Prints
+#   `# -- libretro-av base=<w>x<h> runner=<w>x<h> equal=1 fps=<f> rate=<r> aspect=1.333333 aspect-expected=1.333333
+#   aspect-equal=1 aspect-old-refused=1 negative=1`.
+# runner-process.judge.libretro-av-aspect (Phase 65, DESC-04, T-65-07): the aspect limb's must-fail control. A scratch
+#   copy of the accept case's own probe line with the aspect rewritten to the old `1.656250` must be refused by the SAME
+#   check_av_aspect through the judge's own token, and the limb refuses itself by name when the rewrite changes nothing.
+#   Prints `# -- libretro-av-judge limbs=1 old-refused=1`.
 # runner-process.libretro.input-drive: all 31 rows driven THROUGH the module, comparing obs.input.words and nothing
 #   else - 20 bytes at section-offset.input + 7. The section's other three rows and every other section move on EVERY
 #   frame, so a whole-section comparison could never print moved=0. A CONTROL row (two clearing frames, nothing
@@ -512,6 +519,7 @@ runner-process.libretro.lamp-tone-content-reload
 # runner-process.libretro.input-bindings (`# -- libretro-input-bindings rows=<n> probes=<n> ok=<n>`); 32-02's
 # `libretro-cases` view requires an `ok` result followed by at least one `# -- libretro` line for every counted id.
 runner-process.libretro.av-info
+runner-process.judge.libretro-av-aspect
 runner-process.libretro.input-drive
 runner-process.libretro.state
 # runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7): the frontend-facing metadata file, judged
@@ -545,6 +553,32 @@ runner-process.libretro.state
 runner-process.libretro.info
 runner-process.judge.libretro-info
 runner-process.libretro.cases
+# Plan 65-03 (DESC-03): the input descriptors the module answers SET_INPUT_DESCRIPTORS with, from a STATIC
+#   array generated from the `mapped` rows of data/expected/libretro-input.ids and answered from
+#   retro_set_environment BEFORE init (the probe prints it before api.init()). The shared checker
+#   tools/check/libretro-descriptors.sh derives every label by stripping `IVS_CTRL_` and replacing `_` with a
+#   space (the same rule the generator implements), reads every numeric device/index/id from the header, and
+#   requires the probe's own `n=` to equal the pin's mapped-row count. `<m>` is the pin's mapped-row count,
+#   never typed. Prints `# -- libretro-descriptors descriptors=<n>/<m>`.
+# runner-process.judge.libretro-descriptors: the descriptor checker's must-fail control. A scratch copy of the
+#   probe output with ONE `id=` moved to a value the pin does not carry must be refused by exactly
+#   `libretro-descriptors-id`, through the SAME check_descriptors the accept case ran, and the limb refuses
+#   itself by name when the mutation changes nothing. Prints
+#   `# -- libretro-descriptors-judge limbs=1 bad-id=1`.
+runner-process.libretro.descriptors
+runner-process.judge.libretro-descriptors
+# Plan 65-02 (DESC-02): the widened device contract and the disc lane. libretro.analog sets
+#   port 0 to ANALOG, provokes the named refusal with an out-of-set id, and drives every `mapped` analog row:
+#   all must move the controller word under ANALOG, none under JOYPAD or NONE. `<m>` is the pin's mapped-analog
+#   row count, never typed. Prints `# -- libretro-analog accept=1 refuse=1 analog=<m> nonzero=<m> joypad_zero=<m>
+#   none_zero=<m>`; the same case carries the second `# -- libretro-input-drive-analog analog=<m> nonzero=<m>
+#   joypad_zero=<m> none_zero=<m>` line beside its unchanged 31-row input-drive token.
+# judge.libretro-analog: the analog lane's two-limb must-fail control, each through the same
+#   check_analog. The `never` stand-in answers 0 and drops the nonzero lane; the `always` stand-in reports the
+#   zero lanes moved after the ANALOG lane proved analog queries occurred, so neither zero limb is vacuous.
+#   Prints `# -- libretro-analog-judge limbs=2 never=1 always=1`.
+runner-process.libretro.analog
+runner-process.judge.libretro-analog
 runner-process.boot-transfer
 runner-process.judge.boot-transfer-missed
 runner-process.scenario.beacon-catch-objective
@@ -573,3 +607,54 @@ runner-process.flicker-probe.run-failure
 runner-process.flicker-probe.run-parse
 runner-process.flicker-probe.classify
 runner-process.judge.flicker-probe-wrong-reason
+# Plan 64-02 (ESDE-01, ESDE-02, T-64-06): the ES-DE custom-system fragment and its stand-in. Both ride the
+# existing suite as new ids, so no tests/CMakeLists.txt change and no new gate step; only tests-expected moves,
+# recomputed from this file. The fragment's required substrings live in data/expected/esde-fragment.ids and the
+# checker tools/check/esde-fragment.sh iterates them without spelling any, so a mutation is refused by name.
+# The judge's FOUR limbs run on scratch copies of the committed fragment, driven through the
+#   SAME checker the accept case runs and each declaring its COMPLETE finding-token set - the extension filter
+#   moved (esde-fragment-extension), the core stem moved (esde-fragment-core), a balanced foreign system
+#   block appended (esde-fragment-foreign), and the <systemList> wrapper deleted while the block stays
+#   (esde-fragment-shape). Each limb refuses itself by name when its mutation would change
+#   nothing, and the four aggregate into ONE `ok` and ONE result, so a rejection for a second reason is
+#   judge-wrong-reason rather than a pass. Prints `# -- esde-fragment-judge limbs=4 extension=1 core=1 foreign=1 wrapper=1`.
+runner-process.judge.esde-install
+# The accept case runs the committed fragment through the same checker, then the installer twice against a
+# scratch HOME built from the committed bytes: the two invocations must leave a byte-identical file set and a
+# positive files=<n>; the module, .info and fragment must land in their target directories; --dry-run writes
+# nothing; --uninstall strips only the intellivision block and keeps a foreign block and its file; HOME
+# unset/empty, HOME=/ and a symlink escape are refused by name; and a static denylist proves the installer
+# names no privilege, network or foreign-tool command. A no-op stand-in in the same commit fails the liveness
+# guard as esde-install-files through the same helper.
+runner-process.esde.install
+# Plan 67-01 (DECK-01, T-67-02): the neutral controller action tables. Both ride the existing suite as new
+#   ids, so no tests/CMakeLists.txt change and no new gate step; only tests-expected moves, recomputed from
+#   this file. The accept case runs data/expected/deck-actions.ids and deck-profiles.ids through the shared
+#   tools/check/deck-tables.sh and prints `# -- deck-tables rows=93 profiles=3 active=1 declared-not-run=2`
+#   only after acceptance. The judge's THREE limbs run on scratch copies of the committed pins, driven
+#   through the SAME checker and each declaring its COMPLETE finding-token set - an unmapped control
+#   (deck-tables-control), a repeated (profile, action) (deck-tables-duplicate), and the pending profile-a
+#   marked active (deck-tables-active-pending). Each limb refuses itself by name when its mutation would
+#   change nothing, and the three aggregate into ONE `ok` and ONE result, printing
+#   `# -- deck-tables-judge limbs=3 control=1 duplicate=1 active-pending=1`.
+runner-process.deck.tables
+runner-process.judge.deck-tables
+# Plan 67-02 (DECK-02, T-67-04): the controller remap. Both ride the existing suite as new ids, so no
+#   tests/CMakeLists.txt change and no new gate step; only tests-expected moves, recomputed from this
+#   file, and the `libretro-cases` denominator moves by one for the counted accept id. The accept case
+#   runs host/libretro/remap through tools/check/libretro-remaps.sh, which proves the surface is exactly
+#   the two scope-named files and every `.rmp` target is a `mapped` joypad row of
+#   data/expected/libretro-input.ids; it then drives make-content-remap.sh in a scratch HOME against a
+#   content path that does not exist, compares the generic output byte for byte with the committed
+#   `.rmp`, runs it twice for idempotence, and refuses profile-a and a `..` stem by name. Prints
+#   `# -- libretro-remaps remaps=1 targets=15` and
+#   `# -- libretro-remap-generator refusals=2 idempotent=1 targets=15`.
+# runner-process.judge.libretro-remaps: the checker's THREE-limb must-fail control. Each limb works on
+#   a scratch directory carrying the committed `.rmp` and a copy of the generator, mutates ONE thing,
+#   refuses itself by name when the mutation changed nothing, and drives the copy through the SAME
+#   check_remaps the accept case ran, each declaring its COMPLETE finding-token set - a DOWN target
+#   (libretro-remaps-target), a duplicated target (libretro-remaps-duplicate), and a comments-only file
+#   (libretro-remaps-empty). The three aggregate into ONE `ok` and ONE result, printing
+#   `# -- libretro-remaps-judge limbs=3 target=1 duplicate=1 empty=1`.
+runner-process.libretro.remaps
+runner-process.judge.libretro-remaps

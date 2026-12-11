@@ -24,7 +24,7 @@ bad() { printf -- '-- FAIL %s: %s\n' "$1" "$2"; rc=1; }
 
 # Scanned files: README.md, CHANGELOG.md plus docs/**/*.md, as listed in FILELIST, that exist.
 : > "$tmp/scan"
-grep -E '^(README\.md|CHANGELOG\.md|docs/.*\.md)$' "$FILELIST" | sort -u > "$tmp/cand"
+grep -E '^(README\.md|CHANGELOG\.md|docs/.*\.md|host/libretro/README\.txt\.in|host/libretro/es_systems\.xml|host/libretro/install\.sh|host/libretro/remap/make-content-remap\.sh)$' "$FILELIST" | sort -u > "$tmp/cand"
 while IFS= read -r f; do
   [ -f "$ROOT/$f" ] && printf '%s\n' "$f" >> "$tmp/scan"
 done < "$tmp/cand"

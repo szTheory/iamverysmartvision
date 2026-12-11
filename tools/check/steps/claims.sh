@@ -45,12 +45,17 @@ stats=$(printf '%s\n' "$out" | sed -n 's/^-- claim pass records=[0-9][0-9]* //p'
 # Phase 63 added H63-1, the owner-local per-frame displayed table for the reported flicker, with disposition
 # `handed-off`: no tool on this host may run an owner-local game (D11), so the agent cannot produce the table; the
 # owner performed the run on 2026-12-10 and the result is a lead with `evidence: none`.
-# the pinned set now holds thirteen ids.
-HANDOFF_IDS='H7-1 H7-2 H8-3 D10 D11 H16-1 H16-2 H16-3 D10-VID-08 H30-1 H31-1 H18-1 H63-1'
+# Phase 64 added H64-1, the owner Deck/ES-DE launch and first-run visibility check, with disposition
+# `handed-off`: it needs the owner's hardware and a real frontend, so no tool on this host can perform it.
+# Phase 65 added H64-2 (the owner Deck analog-disc feel and descriptor display check) and H64-3 (the
+# firmware-missing UX check in a real frontend), both with disposition `not-performed`: they need the
+# owner's hardware or a real frontend, so no tool on this host can perform them.
+# the pinned set now holds sixteen ids.
+HANDOFF_IDS='H7-1 H7-2 H8-3 D10 D11 H16-1 H16-2 H16-3 D10-VID-08 H30-1 H31-1 H18-1 H63-1 H64-1 H64-2 H64-3'
 # The disposition each id carries, pinned here for the same reason the id set is: a row with the
 # right id and the wrong disposition reads as a performed handoff that nobody performed, and the
 # ledger is the only place a later milestone looks. Edit both lists together or not at all.
-HANDOFF_DISP='H7-1=handed-off H7-2=handed-off H8-3=handed-off D10=not-performed D11=not-performed H16-1=handed-off H16-2=handed-off H16-3=handed-off D10-VID-08=not-performed H30-1=handed-off H31-1=not-performed H18-1=handed-off H63-1=handed-off'
+HANDOFF_DISP='H7-1=handed-off H7-2=handed-off H8-3=handed-off D10=not-performed D11=not-performed H16-1=handed-off H16-2=handed-off H16-3=handed-off D10-VID-08=not-performed H30-1=handed-off H31-1=not-performed H18-1=handed-off H63-1=handed-off H64-1=handed-off H64-2=not-performed H64-3=not-performed'
 hled="$ROOT/data/expected/handoffs.ids"
 
 hb=$(mktemp "${TMPDIR:-/tmp}/claims.XXXXXX") || exit 1
@@ -116,4 +121,92 @@ cat "$hb"
 # non-comment line with fields), and appended after the hook's own stats rather than inserted into
 # the captured string, so the hook's token order stays byte-identical.
 handoff_rows=$(awk '/^[[:space:]]*#/ { next } NF == 0 { next } { n++ } END { print n + 0 }' "$hled")
-printf -- '-- claims pass %s handoffs=%s\n' "$stats" "$handoff_rows"
+
+# The retro security records (REL-04, plan 66-04). `data/expected/security-phases.ids` lists one
+# record path per line; `m` is its non-comment, non-blank row count (awk, never `grep -c .`, which
+# counts the header) and `n` is how many of those records satisfy the open-risk rule. A record whose
+# frontmatter `threats_open:` is not 0 and which carries no named `accepted_risk:` line is refused
+# by name. Root `SECURITY.md` must carry each required heading exactly once and one statement token
+# per heading; a missing heading or statement is refused with its heading (and token) named. The
+# count rides the existing `claims` pass line; no new step is added.
+sec_fail=0
+secinv="$ROOT/data/expected/security-phases.ids"
+if [ ! -f "$secinv" ]; then
+  printf -- '-- FAIL security-inventory-missing: data/expected/security-phases.ids\n'
+  exit 1
+fi
+sec_m=$(awk '!/^#/ && NF' "$secinv" | wc -l | tr -d ' ')
+sec_n=0
+if [ -d "$ROOT/.planning/milestones" ]; then
+  while IFS= read -r sec_rec || [ -n "$sec_rec" ]; do
+    case $sec_rec in ''|'#'*) continue ;; esac
+    sec_file="$ROOT/$sec_rec"
+    if [ ! -f "$sec_file" ]; then
+      printf -- '-- FAIL security-record-missing: %s\n' "$sec_rec"
+      sec_fail=1
+      continue
+    fi
+    sec_open=$(sed -n 's/^threats_open:[[:space:]]*//p' "$sec_file" | head -n 1 | tr -d ' \r')
+    if [ "$sec_open" != "0" ]; then
+      sec_acc=$(sed -n 's/^accepted_risk:[[:space:]]*//p' "$sec_file" | head -n 1 | tr -d ' \r')
+      if [ -z "$sec_acc" ]; then
+        printf -- '-- FAIL security-record-open: %s\n' "$sec_rec"
+        sec_fail=1
+        continue
+      fi
+    fi
+    sec_n=$((sec_n + 1))
+  done < "$secinv"
+else
+  # CI checks out the public tree without the private planning submodule. The record check is a
+  # local/full-gate check; the public run prints the absence instead of a false pass or failure.
+  printf -- '-- claims security: absent (private planning submodule not checked out)\n'
+  sec_n=absent
+  sec_m=absent
+fi
+
+secpol="$ROOT/SECURITY.md"
+sec_policy_heading() {
+  _h=$1
+  if [ ! -f "$secpol" ]; then
+    printf -- '-- FAIL security-policy-missing: %s\n' "$_h"
+    sec_fail=1
+    return 1
+  fi
+  _c=$(grep -c -x -F -e "$_h" "$secpol" 2> /dev/null || : )
+  [ -n "$_c" ] || _c=0
+  if [ "$_c" -ne 1 ]; then
+    printf -- '-- FAIL security-policy-missing: %s\n' "$_h"
+    sec_fail=1
+    return 1
+  fi
+  return 0
+}
+sec_policy_token() {
+  _h=$1
+  _t=$2
+  if [ ! -f "$secpol" ] || ! grep -q -F -e "$_t" "$secpol"; then
+    printf -- '-- FAIL security-policy-statement-missing: %s (%s)\n' "$_h" "$_t"
+    sec_fail=1
+  fi
+}
+sec_policy_heading '## Supported versions'
+sec_policy_heading '## Reporting a vulnerability'
+sec_policy_heading '## Scope'
+sec_policy_heading '## Builds and checksums'
+sec_policy_heading '## Firmware and content'
+sec_policy_heading '## Network, subprocess and privilege'
+sec_policy_token '## Supported versions' '0.7.x'
+sec_policy_token '## Reporting a vulnerability' 'private vulnerability reporting'
+sec_policy_token '## Scope' 'core'
+sec_policy_token '## Scope' 'runner'
+sec_policy_token '## Scope' 'libretro'
+sec_policy_token '## Scope' 'installer'
+sec_policy_token '## Builds and checksums' 'unsigned'
+sec_policy_token '## Builds and checksums' 'SHA256SUMS'
+sec_policy_token '## Firmware and content' 'EXEC'
+sec_policy_token '## Firmware and content' 'GROM'
+sec_policy_token '## Network, subprocess and privilege' 'sudo'
+
+[ "$sec_fail" -eq 0 ] || exit 1
+printf -- '-- claims pass %s handoffs=%s security=%s/%s\n' "$stats" "$handoff_rows" "$sec_n" "$sec_m"

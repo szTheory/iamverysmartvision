@@ -6,7 +6,7 @@
 # Inspected files: every FILELIST path under .github/workflows/, not only gate.yml.
 # Rules, line based (no YAML parser, no dependency); every line is read with comments and
 # surrounding spaces removed, and keys are matched with or without spaces before the colon:
-#   - gate.yml must exist and contain the step `run: sh tools/gate.sh`; no `run:` anywhere may
+#   - gate.yml must exist and contain the step `run: sh tools/gate.sh --public`; no `run:` anywhere may
 #     be anything but that step or `run: cmake --version`
 #   - every `uses:` is pinned to a 40-hex commit SHA, and the only allowed action is
 #     `actions/checkout` (no cache, upload, setup or any other action; D-43)
@@ -25,7 +25,7 @@
 #     `on`, a wider or second tag item, or no tag item is `ci-parity-release-trigger`
 #   - a job-level `permissions:` block holding only `contents: write` is allowed (the top-level block
 #     must still hold only `contents: read`)
-#   - the `run:` allowlist is `cmake --version` and `sh tools/release.sh --publish`; `sh tools/gate.sh`
+#   - the `run:` allowlist is `cmake --version` and `sh tools/release.sh --publish`; `sh tools/gate.sh --public`
 #     is not required there (ci-parity-missing-gate stays gate.yml-only)
 #   - the only secret reference allowed is `secrets.GITHUB_TOKEN`
 #   - the job `release` has a job-level `timeout-minutes: 15`, and no `timeout-minutes` anywhere in the
@@ -161,7 +161,7 @@ while IFS= read -r p; do
           if (val == "sh tools/release.sh --publish" || val == "cmake --version") { }
           else emit("ci-parity-extra-run", NR)
         }
-        else if (val == "sh tools/gate.sh") gate++
+        else if (val == "sh tools/gate.sh --public") gate++
         else if (val == "cmake --version") { }
         else emit("ci-parity-extra-run", NR)
       }
@@ -199,7 +199,7 @@ while IFS= read -r p; do
         t=$(printf '%s\n' "$l" | awk '{ print $6 }')
         uses=$((uses + u))
         if [ "$p" = ".github/workflows/gate.yml" ] && [ "$g" -eq 0 ]; then
-          bad ci-parity-missing-gate "run: sh tools/gate.sh"
+          bad ci-parity-missing-gate "run: sh tools/gate.sh --public"
         fi
         if [ "$t" -eq 0 ]; then bad ci-permissions "$p top-level permissions contents: read"; fi
         ;;

@@ -1,0 +1,12 @@
+# Owning plan 66-04 (REL-04): the four Phases 60-63 retro security records, one repo-relative path
+# per line. The claims step reads this file and prints `security=<n>/<m>`, where `m` is the
+# non-comment, non-blank row count of this file (`awk '!/^#/ && NF' | wc -l`, never `grep -c .`,
+# which counts this header) and `n` is the count of listed records that satisfy the open-risk rule.
+# Open-risk rule: a record's frontmatter `threats_open:` is 0, or the record carries a named
+# `accepted_risk:` line. A listed record with `threats_open:` not 0 and no named accepted risk is
+# `security-record-open`; a listed path with no file is `security-record-missing`. The records are
+# prose evidence: they never mint a claim.
+.planning/milestones/v0.19.0-phases/60-freeze-the-display-off-graphics-ram-witness/60-SECURITY.md
+.planning/milestones/v0.19.0-phases/61-unify-the-gate-and-implement-blank-display-ownership/61-SECURITY.md
+.planning/milestones/v0.19.0-phases/62-state-snapshot-and-determinism/62-SECURITY.md
+.planning/milestones/v0.19.0-phases/63-classify-the-reported-flicker/63-SECURITY.md

@@ -301,7 +301,14 @@ function(hook_record id rec)
         if(rpath MATCHES "^/" OR rpath MATCHES "(^|/)[.][.](/|$)")
           set(contained FALSE)
         endif()
-        if(contained)
+        if(contained AND rpath MATCHES "^\\.planning/")
+          # A record in the private planning submodule is committed in that repository, so the
+          # public FILELIST cannot name it. Its existence in the checked-out submodule is the
+          # containment proof; the file is read by pd_section_dated below.
+          if(NOT EXISTS "${ROOT}/${rpath}")
+            set(contained FALSE)
+          endif()
+        elseif(contained)
           get_property(flset GLOBAL PROPERTY "PD_FILELIST_SET")
           if(NOT flset)
             # -DFILELIST from steps/profile.sh, else the environment the gate exports; a kind that

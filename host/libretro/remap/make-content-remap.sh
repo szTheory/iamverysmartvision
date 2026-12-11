@@ -1,0 +1,133 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# The per-content remap generator for the ivs libretro core (plan 67-02, DECK-02, T-67-03).
+# Project-authored. It writes a frontend remap named after the BASENAME of an owner content file into
+# the frontend's remaps directory. It never opens, stats or reads the content path: only `basename`
+# sees it, so a missing path, a FIFO or an owner image behave the same. The generic table is the
+# byte-identical content of intellivision-core.rmp. The per-title profiles are neutral selectors and
+# are `declared-not-run` until an owner-confirmed pass, so asking for one refuses and writes nothing.
+# Usage: sh make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>]
+#                                 [--retroarch-dir <dir>] [--dry-run] [--help]
+# Exit: 0 wrote or would write; 2 a refusal or usage error.
+LC_ALL=C; export LC_ALL
+unset CDPATH
+die() { printf 'make-content-remap: %s\n' "$1" >&2; exit 2; }
+usage='usage: make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>] [--retroarch-dir <dir>] [--dry-run] [--help]'
+
+content=
+profile=generic
+ra_dir=
+dry=0
+while [ "$#" -gt 0 ]; do
+  case $1 in
+    --content) [ "$#" -ge 2 ] || die "$usage"; content=$2; shift 2 ;;
+    --profile) [ "$#" -ge 2 ] || die "$usage"; profile=$2; shift 2 ;;
+    --retroarch-dir) [ "$#" -ge 2 ] || die "$usage"; ra_dir=$2; shift 2 ;;
+    --dry-run) dry=1; shift ;;
+    --help) printf '%s\n' "$usage"; exit 0 ;;
+    *) die "$usage" ;;
+  esac
+done
+
+# The per-title selectors exist as a function of --profile so a later owner-confirmed pass changes a
+# constant here, not the script. Until then both title profiles are declared-not-run.
+case $profile in
+  generic) ;;
+  profile-a | profile-b) die "profile-declared-not-run: $profile (action-set-pending)" ;;
+  *) die "profile: unknown $profile (expected generic, profile-a or profile-b)" ;;
+esac
+[ -n "$content" ] || die 'content-stem: --content is required'
+
+# The content path is used ONLY through basename. It is never statted, opened or read.
+base=$(basename -- "$content") || die 'content-stem: cannot derive a basename'
+[ -n "$base" ] || die 'content-stem: empty basename'
+stem=${base%.*}
+[ -n "$stem" ] || die 'content-stem: empty stem'
+[ "$stem" = "." ] && die 'content-stem: the stem is .'
+[ "$stem" = ".." ] && die 'content-stem: the stem is ..'
+case $stem in */*) die 'content-stem: the stem holds a slash' ;; esac
+case $stem in *..*) die 'content-stem: the stem holds ..' ;; esac
+
+if [ -z "$ra_dir" ]; then
+  home=${HOME:-}
+  [ -n "$home" ] || die 'HOME is unset or empty: refusing the default retroarch directory'
+  [ "$home" = "/" ] && die 'HOME is /: refusing the default retroarch directory'
+  ra_dir="$home/.var/app/org.libretro.RetroArch/config/retroarch"
+fi
+outdir="$ra_dir/remaps"
+target="$outdir/$stem.rmp"
+
+# A target that is a directory or a symlink is refused, and so is a target whose nearest existing
+# parent resolves inside this script's own directory (the asset tree).
+[ -d "$target" ] && die "target is a directory: $target"
+[ -L "$target" ] && die "target is a symlink: $target"
+case $0 in */*) sdir=${0%/*} ;; *) sdir=. ;; esac
+sdir_p=$(cd -P -- "$sdir" 2> /dev/null && pwd -P) || die "cannot resolve the script directory: $sdir"
+p=$outdir
+while [ ! -d "$p" ] && [ "$p" != "/" ] && [ "$p" != "." ]; do p=$(dirname "$p"); done
+pp=$(cd -P -- "$p" 2> /dev/null && pwd -P) || die "cannot resolve $outdir"
+case $pp in
+  "$sdir_p" | "$sdir_p"/*) die "target resolves inside the asset tree: $target" ;;
+esac
+# The generated remap belongs in the frontend's remaps directory, outside the checkout. A target that
+# resolves inside the repository is refused as well, so a generated `.rmp` is never silently created in
+# the source tree where it could be committed. Outside a git checkout this guard cannot apply.
+if top=$(git -C "$sdir" rev-parse --show-toplevel 2> /dev/null) && [ -n "$top" ]; then
+  top_p=$(cd -P -- "$top" 2> /dev/null && pwd -P) || top_p=
+  if [ -n "$top_p" ]; then
+    case $pp in
+      "$top_p" | "$top_p"/*) die "target resolves inside the repository: $target" ;;
+    esac
+  fi
+fi
+
+tmpd=$(mktemp -d "${TMPDIR:-/tmp}/ivs-remap.XXXXXX") || die 'cannot create a scratch directory'
+trap 'rm -rf "$tmpd"' EXIT
+trap 'exit 2' HUP INT TERM
+cat > "$tmpd/table" <<'TABLE'
+# The generic (core-level) controller remap for the ivs libretro core (plan 67-02, DECK-02, T-67-04).
+# Project-authored. The key suffix and the value range were pinned from ONE bounded read under the
+# committed `retroarch-interface` rights row (D-113) on 2026-12-11; nothing was copied from it.
+#   key grammar:  input_player1_<joypad-id>_btn = "<physical-button-number>"
+#   value range:  a decimal 0..15, the frontend's RetroPad digital button id
+# Every target id below is a `mapped` joypad row of data/expected/libretro-input.ids, which
+# tools/check/libretro-remaps.sh proves. DOWN is absent because no control of this core uses it. The
+# analog disc is read from the left axis pair and is not expressible in a .rmp file, so no assignment
+# names it.
+#
+# Owner: copy this file to <core>.rmp for a core-level remap, or use remap/make-content-remap.sh to
+# write a per-content remap named after your own content file. This file carries no title name.
+input_player1_b_btn = "0"
+input_player1_y_btn = "1"
+input_player1_select_btn = "2"
+input_player1_start_btn = "3"
+input_player1_up_btn = "4"
+input_player1_left_btn = "6"
+input_player1_right_btn = "7"
+input_player1_a_btn = "8"
+input_player1_x_btn = "9"
+input_player1_l_btn = "10"
+input_player1_r_btn = "11"
+input_player1_l2_btn = "12"
+input_player1_r2_btn = "13"
+input_player1_l3_btn = "14"
+input_player1_r3_btn = "15"
+TABLE
+
+targets=$(grep -c '^input_player1_' "$tmpd/table" | tr -d ' ')
+[ "$targets" -gt 0 ] || die 'the generic table holds no assignment'
+
+if [ "$dry" -eq 1 ]; then
+  printf 'output=%s\n' "$target"
+  printf 'targets=%s\n' "$targets"
+  exit 0
+fi
+mkdir -p "$outdir" || die "cannot create $outdir"
+if [ -f "$target" ] && cmp -s "$tmpd/table" "$target"; then
+  :
+else
+  cp "$tmpd/table" "$target" || die "cannot write $target"
+fi
+printf 'output=%s\n' "$target"
+printf 'targets=%s\n' "$targets"
+exit 0

@@ -40,3 +40,16 @@ tilton-intv-pinouts
 # "nothing", and two refused spellings that occur nowhere in the naming scope today.
 libfuturo-interface
 raw-cartridge-reader
+# Plan 64-01 (2026-12-10, ESDE-03, GUARDRAILS W12.1, D-113): four rows for the ES-DE launch path,
+# written BEFORE any ES-DE or RetroArch page is opened and before any governed byte: a rights row
+# committed after the bytes it governs is the inversion W12.1 exists to prevent. All four are
+# cleared under D-113, taken nothing, with empty token lists; the two read rows cite the two new
+# reference-only sources, and the two authored rows cite the documentation each is authored against.
+es-de-launch-fragment
+es-de-system-definitions
+player-install-script
+retroarch-interface
+# Plan 67-01 (2026-12-11, DECK-01, GUARDRAILS W12.1, D-113): the fifth D-113 row, written before any action
+# table, .rmp or generator byte. It is `cleared`, `taken: nothing`, with an empty token list, and its source is
+# the already-committed `retroarch-interface` read.
+title-remap-table
