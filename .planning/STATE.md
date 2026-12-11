@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.19.0
-status: Awaiting next milestone
-stopped_at: context exhaustion at 76% (2026-12-10)
-last_updated: "2026-12-11T00:27:53.388Z"
+milestone: v0.20.0
+milestone_name: "Deck Player Preview: ES-DE, Self-Description and Release Integrity"
+status: planning
+last_updated: "2026-12-11T01:17:04.635Z"
 last_activity: 2026-12-10
-last_activity_desc: "v0.19.0 branch pushed; PR creation blocked by GitHub HTTP 500 (request ids E201:187C49:1A67C5C:4B4D12E:6B1ADC36 / D9EC:3F119D:1BA55BB:4F1E178:6B1ADBBA)"
-state_head: 66f9a7d2ca9ac7342bd2f2400775a2a82d7e7fae
 progress:
   total_phases: 0
-  completed_phases: 2
-  total_plans: 14
-  completed_plans: 14
-milestone_name: Visible Playfield
-current_phase: 63
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -23,8 +20,8 @@ current_phase: 63
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** A deterministic, observable machine core whose every compatibility claim is bound to an exactly named profile and independent evidence — never an unqualified "it runs Intellivision games" label.
-**Current focus:** Planning the next milestone (v0.19.0 is closed)
-**Current milestone scope:** None active. v0.19.0 Visible Playfield closed on 2026-12-10 with all 11 requirements Complete; its [requirements](milestones/v0.19.0-REQUIREMENTS.md) and [roadmap](milestones/v0.19.0-ROADMAP.md) are archived. Start the next milestone with `/gsd-new-milestone`.
+**Current focus:** Phase 64 — ES-DE Launch Path (v0.20.0 planning complete)
+**Current milestone scope:** v0.20.0 Deck Player Preview: ES-DE, Self-Description and Release Integrity, opened 2026-12-10. Four phases (64–67; Phase 67 droppable) plus a close checkpoint; host-layer only. [Requirements](REQUIREMENTS.md) · [Roadmap](ROADMAP.md) · [Upstream scope](milestones/v0.20.0-UPSTREAM-SCOPE.md) · [Guardrails](ops/GUARDRAILS-v0.20.md)
 **Last closed milestone:** v0.19.0 Visible Playfield closed 2026-12-10: the display-off GRAM witness reproduced, the open-while-blank fix landed, state/snapshot/determinism reconciled, and the flicker classified `unknown` with the title verdict deferred under VIS-03. [Requirements](milestones/v0.19.0-REQUIREMENTS.md) · [Roadmap](milestones/v0.19.0-ROADMAP.md) · [Audit](milestones/v0.19.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v0.19.0-phases/)
 **Release boundary:** Software v0.7.3 is the latest published prerelease (2026-12-10, tag `v0.7.3`, commit `3acc64ea`), carrying the Linux x86_64 libretro player asset beside the source and install archives. Release cadence is at each milestone close plus small patch prereleases as fixes land (D-112). D10/D11, content rights and package readiness remain unchanged; no compatibility claim is minted.
 **Claim ledger:** `claims=29 provisional=28`; v0.17.0 evidence is limited to the module-driven authored-objective gate and mints no claim.
@@ -1519,11 +1516,10 @@ historical commits are not rewritten.
 
 ## Current Position
 
-
-Phase: Milestone v0.19.0 complete
+Phase: 64 — ES-DE Launch Path (not started)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-10 -- v0.19.0 branch pushed; PR creation blocked by GitHub HTTP 500 (request ids E201:187C49:1A67C5C:4B4D12E:6B1ADC36 / D9EC:3F119D:1BA55BB:4F1E178:6B1ADBBA)
+Status: Requirements and roadmap frozen; ready to discuss Phase 64
+Last activity: 2026-12-10 — Milestone v0.20.0 started
 
 
 ### Owner-visible checkpoint (D-110)
