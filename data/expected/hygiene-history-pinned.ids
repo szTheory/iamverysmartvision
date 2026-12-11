@@ -266,4 +266,10 @@ hygiene-identity identity-not-noreply
 # HEAD; a later full scan rewrites this line, and the phase-boundary incremental limb scans
 # from it. It is NOT tools/check/hygiene-baseline.txt (the rule-strictness baseline, never
 # moved): both are baselines, and they answer different questions.
-scanned-through=0a5f70364ad7a46ecea1410ecfc5df5652e1f75a
+# Re-baselined 2026-12-11 (Phase 66, plan 66-05): the FULL SCAN at the last Phase 66 code commit
+# e35eda2e4292bc4d4e8b634ba04b52a354c225b7 printed `history-scan=full scanned=1788 new=0` with no
+# `history-scan-refused:` line. All 141 produced pairs are already pinned above, so the pair set is
+# unchanged. Measured cost: 1,256.40 s wall, 11,285.45 s user + 313.72 s sys (11,599.17 s cpu). The
+# baseline moves to that scanned commit, so the Phase 64/65 commits are inside the full-scan equality
+# claim; a later full scan rewrites this line and the incremental limb scans from it.
+scanned-through=e35eda2e4292bc4d4e8b634ba04b52a354c225b7
