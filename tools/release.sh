@@ -301,7 +301,14 @@ sh tools/check/release-assets.sh claims \
 unset CHECK_DIR
 
 # (d) The content check of both archives, member by member.
-git ls-files > "$work/src.list" || fail "git ls-files"
+# A submodule is a gitlink (mode 160000); `git archive` does not carry its contents, so the source
+# member check must not expect it. The planning records live in the private submodule.
+git ls-files > "$work/src.raw" || fail "git ls-files"
+if grep -qxF '.planning' "$work/src.raw"; then
+  grep -v -x -F '.planning' "$work/src.raw" > "$work/src.list" || fail "source list"
+else
+  cp "$work/src.raw" "$work/src.list" || fail "source list"
+fi
 CHECK_DIR="$ROOT/tools/check"; export CHECK_DIR
 sh tools/check/release-assets.sh source "$out/$src_name" "ivs-$tag" "$work/src.list" || fail "source archive content"
 sh tools/check/release-assets.sh install "$out/$inst_name" "$inst_dir" data/expected/pkg-install-files.ids \

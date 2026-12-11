@@ -6697,7 +6697,7 @@ else
   _rm_home="$tmp/remaps-home"
   rm -rf "$_rm_home"
   mkdir -p "$_rm_home" || { ok=0; why libretro-remaps-generator "cannot create $_rm_home"; }
-  _rm_out="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/content-a.rmp"
+  _rm_out="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/remaps/content-a.rmp"
   _rm_ref=0
   if HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-gen-1.out" 2>&1; then
     if [ ! -f "$_rm_out" ] || ! cmp -s "$_rm_out" "$_rm_base"; then

@@ -54,7 +54,7 @@ if [ -z "$ra_dir" ]; then
   [ "$home" = "/" ] && die 'HOME is /: refusing the default retroarch directory'
   ra_dir="$home/.var/app/org.libretro.RetroArch/config/retroarch"
 fi
-outdir="$ra_dir/config/remaps"
+outdir="$ra_dir/remaps"
 target="$outdir/$stem.rmp"
 
 # A target that is a directory or a symlink is refused, and so is a target whose nearest existing
