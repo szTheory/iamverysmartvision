@@ -6089,6 +6089,211 @@ fi
 result runner-process.judge.esde-install
 [ -z "$ef_judge_token" ] || printf '%s\n' "$ef_judge_token" >> "$tmp/results"
 
+# ---- The ES-DE installer (plan 64-02, ESDE-02, T-64-03, T-64-04, T-64-05) ---------------------
+# check_esde_install <installer> <asset> <home>: the liveness and idempotence check shared by the
+# accept case and its no-op stand-in. It runs the installer twice against a fresh <home>, compares
+# the two sorted file sets and each file with a saved copy by cmp -s, and refuses by name when
+# files=<n> is absent or 0 (esde-install-files) or the two invocations differ (esde-install-set).
+# It never uses sha256sum, xmllint, realpath, diff -r or the host HOME.
+check_esde_install() {
+  _ei_inst=$1
+  _ei_asset=$2
+  _ei_home=$3
+  _ei_ok=1
+  mkdir -p "$_ei_home" || { why esde-install-files "cannot create $_ei_home"; return 1; }
+  if ! HOME=$_ei_home sh "$_ei_inst" --from "$_ei_asset" --retroarch-dir "$_ei_home/ra" --esde-dir "$_ei_home/esde" \
+    > "$tmp/runs/esde-install-1.out" 2>&1; then
+    why esde-install-files "the first installer invocation failed: $(sed -n '1p' "$tmp/runs/esde-install-1.out")"
+    return 1
+  fi
+  find "$_ei_home" -type f | sort > "$tmp/esde.set1"
+  rm -rf "$tmp/esde.saved"
+  mkdir -p "$tmp/esde.saved"
+  while IFS= read -r _f; do
+    _rel=${_f#"$_ei_home"/}
+    mkdir -p "$tmp/esde.saved/$(dirname "$_rel")" 2> /dev/null || :
+    cp "$_f" "$tmp/esde.saved/$_rel"
+  done < "$tmp/esde.set1"
+  if ! HOME=$_ei_home sh "$_ei_inst" --from "$_ei_asset" --retroarch-dir "$_ei_home/ra" --esde-dir "$_ei_home/esde" \
+    > "$tmp/runs/esde-install-2.out" 2>&1; then
+    why esde-install-files "the second installer invocation failed: $(sed -n '1p' "$tmp/runs/esde-install-2.out")"
+    return 1
+  fi
+  find "$_ei_home" -type f | sort > "$tmp/esde.set2"
+  if ! cmp -s "$tmp/esde.set1" "$tmp/esde.set2"; then
+    why esde-install-set 'the two invocations left different file sets'
+    _ei_ok=0
+  fi
+  while IFS= read -r _f; do
+    _rel=${_f#"$_ei_home"/}
+    if ! cmp -s "$_f" "$tmp/esde.saved/$_rel"; then
+      why esde-install-set "the second invocation changed $_rel"
+      _ei_ok=0
+    fi
+  done < "$tmp/esde.set1"
+  if ! grep -q '^files=[1-9][0-9]*$' "$tmp/runs/esde-install-1.out"; then
+    why esde-install-files 'files=<n> was absent or 0'
+    _ei_ok=0
+  fi
+  [ "$_ei_ok" -eq 1 ]
+}
+
+# runner-process.esde.install: the fragment shape through the SAME checker the judge drives, then
+# the installer against a scratch HOME built from the committed bytes. The installer is run twice
+# and must leave a byte-identical file set; the module lands in cores/, the .info in info/ and the
+# fragment in the custom-systems directory; --dry-run writes nothing and prints a would-line;
+# --uninstall strips only the intellivision block, keeps a foreign block and its file, and removes a
+# fully owned fragment; each refusal is asserted by name. A static denylist scan proves the installer
+# names no privilege, network or foreign-tool command. The no-op limb in the same commit proves the
+# liveness guard can fail: a stand-in that writes nothing and reports files=0 is refused as
+# esde-install-files through the same helper.
+: > "$tmp/why"
+ok=1
+_esde_src="$root/host/libretro/es_systems.xml"
+_esde_inst="$root/host/libretro/install.sh"
+_esde_check="$root/tools/check/esde-fragment.sh"
+_esde_ids="$root/data/expected/esde-fragment.ids"
+if [ ! -f "$_esde_src" ] || [ ! -f "$_esde_inst" ] || [ ! -f "$_esde_check" ] || [ ! -f "$_esde_ids" ]; then
+  ok=0; why esde-install-source 'the committed fragment, installer, checker or pin is missing'
+else
+  # (a) the fragment through the shared checker.
+  if ! sh "$_esde_check" "$_esde_src" "$_esde_ids" > "$tmp/runs/esde-shape.out" 2>&1; then
+    ok=0
+    while IFS= read -r _l; do
+      _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(esde-fragment-[a-z-]*\):.*/\1/p')
+      [ -n "$_t" ] || continue
+      why "$_t" "${_l#-- FAIL }"
+    done < "$tmp/runs/esde-shape.out"
+  fi
+  # (b) a scratch asset built from the committed bytes.
+  _esde_asset="$tmp/esde-asset"
+  rm -rf "$_esde_asset"
+  mkdir -p "$_esde_asset"
+  cp "$_esde_src" "$_esde_asset/es_systems.xml"
+  cp "$_esde_inst" "$_esde_asset/install.sh"
+  printf 'fake-module\n' > "$_esde_asset/ivs_retro_libretro.so"
+  printf 'display_name = "ivs"\n' > "$_esde_asset/ivs_retro_libretro.info"
+  # (c) two invocations against a fresh HOME, then placement.
+  rm -rf "$tmp/esde-home"
+  if ! check_esde_install "$_esde_asset/install.sh" "$_esde_asset" "$tmp/esde-home"; then
+    ok=0
+  else
+    [ -f "$tmp/esde-home/ra/cores/ivs_retro_libretro.so" ] \
+      || { ok=0; why esde-install-placement 'the module did not land in cores/'; }
+    [ -f "$tmp/esde-home/ra/info/ivs_retro_libretro.info" ] \
+      || { ok=0; why esde-install-placement 'the .info did not land in info/'; }
+    [ -f "$tmp/esde-home/esde/es_systems.xml" ] \
+      || { ok=0; why esde-install-placement 'the fragment did not land in the custom-systems directory'; }
+  fi
+  # (d) --dry-run writes nothing and prints a would-line on a fresh HOME.
+  _esde_dry="$tmp/esde-dry-home"
+  rm -rf "$_esde_dry"
+  mkdir -p "$_esde_dry"
+  if HOME=$_esde_dry sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+    --retroarch-dir "$_esde_dry/ra" --esde-dir "$_esde_dry/esde" --dry-run > "$tmp/runs/esde-dry.out" 2>&1; then
+    if [ -n "$(find "$_esde_dry" -type f 2> /dev/null)" ]; then
+      ok=0; why esde-install-dry 'the dry run wrote a file'
+    fi
+    grep -q '^would write ' "$tmp/runs/esde-dry.out" \
+      || { ok=0; why esde-install-dry 'the dry run printed no would-write line'; }
+  else
+    ok=0; why esde-install-dry 'the dry run failed'
+  fi
+  # (e) --uninstall: a foreign block is preserved and its file kept; a fully owned fragment is removed.
+  _esde_fr="$tmp/esde-home/esde/es_systems.xml"
+  if [ -f "$_esde_fr" ]; then
+    awk '{ if ($0 ~ /<\/systemList>/) { print "  <system>"; print "    <name>other</name>"; print "    <path>%ROMPATH%/other</path>"; print "    <extension>.zzz</extension>"; print "  </system>" } print }' \
+      "$_esde_fr" > "$tmp/esde-with-foreign.xml"
+    cp "$tmp/esde-with-foreign.xml" "$_esde_fr"
+    if HOME=$tmp/esde-home sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+      --retroarch-dir "$tmp/esde-home/ra" --esde-dir "$tmp/esde-home/esde" > "$tmp/runs/esde-foreign-run.out" 2>&1; then
+      [ "$(grep -c '<name>other</name>' "$_esde_fr")" -eq 1 ] \
+        || { ok=0; why esde-install-foreign 'the foreign block was not preserved'; }
+      [ "$(grep -c '<name>intellivision</name>' "$_esde_fr")" -eq 1 ] \
+        || { ok=0; why esde-install-foreign 'the intellivision block is not exactly one'; }
+    else
+      ok=0; why esde-install-foreign 'the installer refused a tree holding a foreign block'
+    fi
+    if HOME=$tmp/esde-home sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+      --retroarch-dir "$tmp/esde-home/ra" --esde-dir "$tmp/esde-home/esde" --uninstall > "$tmp/runs/esde-uninstall.out" 2>&1; then
+      [ -f "$_esde_fr" ] || { ok=0; why esde-install-uninstall 'the file was removed while a foreign block remained'; }
+      grep -q '<name>other</name>' "$_esde_fr" 2> /dev/null \
+        || { ok=0; why esde-install-uninstall 'the foreign block was removed'; }
+      if grep -q '<name>intellivision</name>' "$_esde_fr" 2> /dev/null; then
+        ok=0; why esde-install-uninstall 'the intellivision block was not stripped'
+      fi
+      [ ! -f "$tmp/esde-home/ra/cores/ivs_retro_libretro.so" ] \
+        || { ok=0; why esde-install-uninstall 'the module was not removed'; }
+      [ ! -f "$tmp/esde-home/ra/info/ivs_retro_libretro.info" ] \
+        || { ok=0; why esde-install-uninstall 'the .info was not removed'; }
+    else
+      ok=0; why esde-install-uninstall 'the uninstall failed on a tree holding a foreign block'
+    fi
+  else
+    ok=0; why esde-install-uninstall 'no installed fragment to uninstall'
+  fi
+  _esde_un="$tmp/esde-un-home"
+  rm -rf "$_esde_un"
+  mkdir -p "$_esde_un"
+  if HOME=$_esde_un sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+      --retroarch-dir "$_esde_un/ra" --esde-dir "$_esde_un/esde" > /dev/null 2>&1 \
+    && HOME=$_esde_un sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+      --retroarch-dir "$_esde_un/ra" --esde-dir "$_esde_un/esde" --uninstall > "$tmp/runs/esde-un-owned.out" 2>&1; then
+    [ ! -e "$_esde_un/esde/es_systems.xml" ] \
+      || { ok=0; why esde-install-uninstall 'a fully owned fragment was not removed'; }
+  else
+    ok=0; why esde-install-uninstall 'the fully owned install or uninstall failed'
+  fi
+  # (f) refusals by name.
+  _r=0
+  ( unset HOME; sh "$_esde_asset/install.sh" --from "$_esde_asset" ) > "$tmp/runs/esde-nohome.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'HOME is unset or empty' "$tmp/runs/esde-nohome.out"; then
+    ok=0; why esde-install-refusal 'an unset HOME was not refused by name'
+  fi
+  _r=0
+  HOME= sh "$_esde_asset/install.sh" --from "$_esde_asset" > "$tmp/runs/esde-emptyhome.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'HOME is unset or empty' "$tmp/runs/esde-emptyhome.out"; then
+    ok=0; why esde-install-refusal 'an empty HOME was not refused by name'
+  fi
+  _r=0
+  HOME=/ sh "$_esde_asset/install.sh" --from "$_esde_asset" > "$tmp/runs/esde-roothome.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'HOME is /' "$tmp/runs/esde-roothome.out"; then
+    ok=0; why esde-install-refusal 'HOME=/ was not refused by name'
+  fi
+  _esde_ln="$tmp/esde-ln-home"
+  rm -rf "$_esde_ln" "$tmp/esde-outside"
+  mkdir -p "$_esde_ln" "$tmp/esde-outside"
+  ln -s "$tmp/esde-outside" "$_esde_ln/esde"
+  _r=0
+  HOME=$_esde_ln sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+    --retroarch-dir "$_esde_ln/ra" --esde-dir "$_esde_ln/esde" > "$tmp/runs/esde-symlink.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q -E 'is a symlink|outside HOME' "$tmp/runs/esde-symlink.out"; then
+    ok=0; why esde-install-refusal 'a symlink escape was not refused by name'
+  fi
+  # (g) static denylist.
+  if grep -E -n 'sudo|curl|wget|nc |git |python|xmlstarlet|eval ' "$_esde_inst" > /dev/null; then
+    ok=0; why esde-install-denylist 'the installer names a privilege, network or foreign-tool command'
+  fi
+  # (h) the no-op limb: a stand-in that writes nothing and reports files=0 must fail the liveness
+  # guard as esde-install-files through the SAME helper. The accept findings are saved and restored.
+  cp "$tmp/why" "$tmp/esde-accept.why"
+  : > "$tmp/esde-noop.limb.why"
+  _esde_noop="$tmp/esde-noop"
+  rm -rf "$_esde_noop" "$tmp/esde-noop-home"
+  mkdir -p "$_esde_noop"
+  printf '#!/bin/sh\nprintf "files=0\\n"\n' > "$_esde_noop/install.sh"
+  self_control_run esde-install-files esde-install-files check_esde_install \
+    "$_esde_noop/install.sh" "$_esde_asset" "$tmp/esde-noop-home"
+  if [ "$_sc" = ok ]; then
+    :
+  else
+    ok=0; cat "$tmp/why" >> "$tmp/esde-noop.limb.why"
+  fi
+  cat "$tmp/esde-accept.why" > "$tmp/why"
+  cat "$tmp/esde-noop.limb.why" >> "$tmp/why"
+fi
+result runner-process.esde.install
+
 # runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
 # VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed
 # id RAN; it cannot see an id that ran `ok` and printed no exit token, because its parser skips `^#`. That is the

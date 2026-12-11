@@ -584,3 +584,11 @@ runner-process.judge.flicker-probe-wrong-reason
 #   nothing, and the three aggregate into ONE `ok` and ONE result, so a rejection for a second reason is
 #   judge-wrong-reason rather than a pass. Prints `# -- esde-fragment-judge limbs=3 extension=1 core=1 foreign=1`.
 runner-process.judge.esde-install
+# The accept case runs the committed fragment through the same checker, then the installer twice against a
+# scratch HOME built from the committed bytes: the two invocations must leave a byte-identical file set and a
+# positive files=<n>; the module, .info and fragment must land in their target directories; --dry-run writes
+# nothing; --uninstall strips only the intellivision block and keeps a foreign block and its file; HOME
+# unset/empty, HOME=/ and a symlink escape are refused by name; and a static denylist proves the installer
+# names no privilege, network or foreign-tool command. A no-op stand-in in the same commit fails the liveness
+# guard as esde-install-files through the same helper.
+runner-process.esde.install

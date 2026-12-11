@@ -1,0 +1,47 @@
+ivs libretro core preview (@TAG@, @OS@-@ARCH@)
+Source revision: @COMMIT@
+
+Files
+  ivs_retro_libretro.@SOEXT@   the libretro core
+  ivs_retro_libretro.info      the core metadata (same stem)
+  ivs_flatwrap                 the cartridge wrapper
+  es_systems.xml               the ES-DE custom-system fragment
+  install.sh                   the installer described below
+  SOURCE-REVISION.txt          the tag and commit this build came from
+
+Install (Steam Deck, RetroArch Flatpak)
+  The simplest route is ./install.sh, run from this directory. It writes under $HOME only,
+  skips any member this archive does not carry, and is safe to run again. It takes --dry-run
+  (print what it would do), --uninstall (remove the files it wrote and strip its system block),
+  and --retroarch-dir / --esde-dir to name other targets. By hand:
+    Cores:  $HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
+    Info:   $HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
+    System: $HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/
+    mkdir -p $HOME/.var/app/org.libretro.RetroArch/config/retroarch/{cores,info,system}
+    cp ivs_retro_libretro.@SOEXT@ $HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores/
+    cp ivs_retro_libretro.info $HOME/.var/app/org.libretro.RetroArch/config/retroarch/info/
+    cp es_systems.xml $HOME/ES-DE/custom_systems/
+
+Firmware (owner-supplied; none is included)
+  exec.bin  required, exactly 8192 bytes, in the system directory above
+  grom.bin  optional in the loader (an absent one is a zero GROM), but games need the real 2048-byte GROM
+  The module reads exec.bin and grom.bin from the frontend's system directory; it opens no other
+  firmware path.
+
+Cartridge format
+  The core reads IVSC v1 containers only (extension .ivsc), never a raw .int/.bin dump. Wrap each
+  owner cartridge with the included tool, stating the base address and the dump's word order:
+    ./ivs_flatwrap <flat-cartridge> 5000 <name>.ivsc --word-order hi-first
+  5000 is the usual Mattel cartridge base; use the base your cartridge uses. Use lo-first when each
+  pair starts with the low byte. The tool prints the container digest.
+
+ES-DE
+  This archive carries a custom-system fragment for Intellivision. The fragment names the system
+  intellivision, accepts the .ivsc extension, and launches RetroArch with this core through the
+  element's own placeholders. Whether the frontend uses the entry depends on its custom-system feature
+  and on the entry name matching the overridden system; this asset checks neither. The installer
+  copies the fragment to $HOME/ES-DE/custom_systems/es_systems.xml, the custom-system fragment
+  location the frontend reads on Unix. Controller mapping is RetroArch's remapping screen; the core
+  maps the first joypad port and reads the disc from the left analog axis pair.
+
+No EXEC, GROM, cartridge, manual, overlay or third-party emulator binary is included. Supply your own.
