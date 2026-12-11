@@ -154,6 +154,16 @@ static unsigned drive_id;
 static int drive_x;
 static int drive_y;
 
+/* --mode analog (plan 65-02, DESC-02): the analog lane's own state. `analog_mode` makes the state callback
+ * answer the left axis pair with the row's drive values whenever the module asks for the ANALOG device, and
+ * counts those queries so the zero-under-JOYPAD/NONE limbs are a measurement rather than an absence. The
+ * stand-ins are the probe's own injections: `never` answers 0, `always` reports every zero-lane row as moved
+ * after the ANALOG lane proved a query happened. */
+enum { ANALOG_STANDIN_PASS = 0, ANALOG_STANDIN_NEVER = 1, ANALOG_STANDIN_ALWAYS = 2 };
+static int analog_mode;
+static int analog_standin = ANALOG_STANDIN_PASS;
+static unsigned analog_queries;
+
 /* ---- Phase 58 objective observation (separate from the Phase 55 demo state) ----------- */
 /* --mode objective sets demo_capture = 0, so the demo callback branches stay inert, and this
  * state records only what the objective judge reads: per-slot pixels at ids-named coordinates,
@@ -361,6 +371,22 @@ static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned
     if (demo_current_call > DEMO_IDLE_CALL) {
       demo.key1_samples++;
       return (int16_t)1;
+    }
+    return (int16_t)0;
+  }
+  if (analog_mode != 0) {
+    /* The analog lane answers the left axis pair whenever the module asks for the ANALOG device, and counts the
+     * query. The answer is gated on drive_active only so the clearing frame returns the cached word to zero.
+     * The device test is what keeps a legitimate joypad read of id 0 (JOYPAD_B) or id 1 (JOYPAD_Y) from being
+     * mistaken for an axis read: the two id spaces alias, so an answer that ignored `device` would light a
+     * keypad bit on every JOYPAD-lane row and make the zero limb vacuous. */
+    if (device == IVS_RETRO_DEVICE_ANALOG && index == IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT &&
+        (id == IVS_RETRO_DEVICE_ID_ANALOG_X || id == IVS_RETRO_DEVICE_ID_ANALOG_Y)) {
+      analog_queries++;
+      if (drive_active == 0 || port != drive_port || analog_standin == ANALOG_STANDIN_NEVER) {
+        return (int16_t)0;
+      }
+      return id == IVS_RETRO_DEVICE_ID_ANALOG_X ? (int16_t)drive_x : (int16_t)drive_y;
     }
     return (int16_t)0;
   }
@@ -1034,6 +1060,10 @@ static int mode_input(const probe_api *api, const probe_ids *lit, const probe_ta
   if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-input-anchor")) {
     goto out;
   }
+  /* The drive runs port 0 under ANALOG so the per-port gating keeps every row alive: ANALOG reads the joypad
+   * bindings AND the disc, so the 15 joypad rows and the 16 analog rows both reach obs.input.words. A JOYPAD
+   * device would leave the 16 analog rows unread and shrink `moved`. */
+  api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
   /* The CONTROL ROW. Two clearing frames and no input: the compared bytes must not move, or the comparison is
    * not a measurement of the pressed bit and no row's `moved` could mean anything. */
   if (!api->unserialize(s0, len)) {
@@ -1102,6 +1132,151 @@ out:
   free(sa);
   free(si);
   free(sc);
+  return ok == 1 ? 0 : 1;
+}
+
+/* ---- The analog mode (plan 65-02, DESC-02) ------------------------------------------- */
+
+/* 1 when this table row is a mapped analog (disc) row. */
+static int analog_row_is(const probe_row *r)
+{
+  return strncmp(r->fid, "analog:", 7u) == 0 && strcmp(r->state, "mapped") == 0;
+}
+
+/* Drives every mapped analog row once and returns the number whose controller word moved. `force` is the
+ * `always` stand-in: when set, every row counts as moved without reading the bytes - the probe's own
+ * injection, reported only after the ANALOG lane proved the module issued analog queries. */
+static unsigned analog_lane(const probe_api *api, const probe_table *table, const uint8_t *s0, uint8_t *sa,
+                            uint8_t *si, size_t len, size_t row_off, size_t row_bytes, int force, int *ok)
+{
+  unsigned moved = 0u;
+  size_t i;
+
+  for (i = 0u; i < table->n; i++) {
+    const probe_row *r = &table->row[i];
+    if (!analog_row_is(r)) {
+      continue;
+    }
+    if (!api->unserialize(s0, len)) {
+      printf("-- FAIL libretro-analog: row=%u (the neutral snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    drive_active = 0;
+    analog_mode = 1;
+    api->run();
+    if (!api->serialize(sa, len)) {
+      printf("-- FAIL libretro-analog: row=%u (the before-snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    if (!row_prepare(r)) {
+      drive_active = 0;
+      printf("-- FAIL libretro-analog: row=%u (the row names an input the callback cannot answer)\n",
+             (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    analog_mode = 1;
+    api->run();
+    drive_active = 0;
+    if (!api->serialize(si, len)) {
+      printf("-- FAIL libretro-analog: row=%u (the after-snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    if (force != 0 || memcmp(sa + row_off, si + row_off, row_bytes) != 0) {
+      moved++;
+    }
+  }
+  return moved;
+}
+
+/* --mode analog: prove the device accept/refuse contract on the log and drive every disc direction under
+ * ANALOG, then re-drive them under JOYPAD and NONE and require zero. */
+static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_table *table)
+{
+  size_t len;
+  uint8_t *s0 = NULL;
+  uint8_t *sa = NULL;
+  uint8_t *si = NULL;
+  size_t sec_off = 0u;
+  size_t row_off = 0u;
+  size_t row_bytes = 0u;
+  unsigned analog = 0u;
+  unsigned nonzero;
+  unsigned joypad_moved;
+  unsigned none_moved;
+  unsigned joypad_zero;
+  unsigned none_zero;
+  int accept;
+  int refuse;
+  size_t i;
+  int ok = 1;
+
+  for (i = 0u; i < table->n; i++) {
+    if (analog_row_is(&table->row[i])) {
+      analog++;
+    }
+  }
+  len = api->serialize_size();
+  if (len == 0u) {
+    printf("-- FAIL libretro-analog: the module reports a snapshot size of 0\n");
+    return 1;
+  }
+  s0 = (uint8_t *)malloc(len);
+  sa = (uint8_t *)malloc(len);
+  si = (uint8_t *)malloc(len);
+  if (s0 == NULL || sa == NULL || si == NULL) {
+    printf("-- FAIL libretro-analog: no storage for the three snapshot buffers\n");
+    free(s0);
+    free(sa);
+    free(si);
+    return 1;
+  }
+  if (!api->serialize(s0, len)) {
+    printf("-- FAIL libretro-analog: the module refused the neutral snapshot\n");
+    goto out;
+  }
+  if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-analog-anchor")) {
+    goto out;
+  }
+  /* Accept/refuse, proved on the frontend's log: an accepted ANALOG logs nothing, while any id outside the
+   * accepted set is refused by name with the refused number and the accepted set. */
+  last_log[0] = '\0';
+  api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
+  accept = strstr(last_log, "refused 5") == NULL ? 1 : 0;
+  last_log[0] = '\0';
+  api->set_controller_port_device(0u, 9999u);
+  refuse = (strstr(last_log, "refused 9999") != NULL && strstr(last_log, "NONE(0)") != NULL &&
+            strstr(last_log, "JOYPAD(1)") != NULL && strstr(last_log, "ANALOG(5)") != NULL)
+               ? 1
+               : 0;
+  /* The ANALOG lane: every disc direction must move its port's word. */
+  api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
+  analog_mode = 1;
+  nonzero = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes, 0, &ok);
+  /* JOYPAD: reads joypad only, so no analog row can move. `always` reports them moved. */
+  api->set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
+  joypad_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes,
+                             analog_standin == ANALOG_STANDIN_ALWAYS && analog_queries > 0u, &ok);
+  /* NONE: the port is unplugged, so nothing is read at all. */
+  api->set_controller_port_device(0u, IVS_RETRO_DEVICE_NONE);
+  none_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes,
+                           analog_standin == ANALOG_STANDIN_ALWAYS && analog_queries > 0u, &ok);
+  joypad_zero = analog - joypad_moved;
+  none_zero = analog - none_moved;
+  if (accept != 1 || refuse != 1 || nonzero != analog || joypad_zero != analog || none_zero != analog) {
+    ok = 0;
+  }
+  printf("-- libretro-analog accept=%d refuse=%d analog=%u nonzero=%u joypad_zero=%u none_zero=%u\n", accept,
+         refuse, analog, nonzero, joypad_zero, none_zero);
+out:
+  analog_mode = 0;
+  drive_active = 0;
+  free(s0);
+  free(sa);
+  free(si);
   return ok == 1 ? 0 : 1;
 }
 
@@ -1960,9 +2135,9 @@ static int mode_objective(const probe_api *api, const probe_ids *ids, const char
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|state|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|state|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
-         "       [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
+         "       [--analog-standin pass|never|always] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n");
 }
 
@@ -1977,6 +2152,7 @@ int main(int argc, char **argv)
   const char *ivsn_literals = NULL;
   const char *objective_ids = NULL;
   const char *objective_role = NULL;
+  const char *analog_standin_arg = NULL;
   const char *demo_standin_kind = NULL;
   void *handle;
   probe_api api;
@@ -2058,6 +2234,13 @@ int main(int argc, char **argv)
       }
       i++;
       objective_role = argv[i];
+    } else if (strcmp(argv[i], "--analog-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      analog_standin_arg = argv[i];
     } else if (strcmp(argv[i], "--standin") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -2072,8 +2255,9 @@ int main(int argc, char **argv)
   }
   /* A mode that is not one of the known modes is a usage error, never a silent `frame`. */
   if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
-      strcmp(mode, "state") != 0 && strcmp(mode, "objective") != 0 && strcmp(mode, "demo-output") != 0 &&
-      strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 && strcmp(mode, "demo-reload") != 0) {
+      strcmp(mode, "analog") != 0 && strcmp(mode, "state") != 0 && strcmp(mode, "objective") != 0 &&
+      strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
+      strcmp(mode, "demo-reload") != 0) {
     usage();
     return 1;
   }
@@ -2094,6 +2278,28 @@ int main(int argc, char **argv)
   }
   if (strcmp(mode, "input") == 0 && (input_table == NULL || ivsn_literals == NULL)) {
     printf("-- FAIL libretro-probe-usage: --mode input needs --input-table and --ivsn-literals\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "analog") == 0) {
+    if (input_table == NULL || ivsn_literals == NULL) {
+      printf("-- FAIL libretro-probe-usage: --mode analog needs --input-table and --ivsn-literals\n");
+      usage();
+      return 1;
+    }
+    if (analog_standin_arg == NULL || strcmp(analog_standin_arg, "pass") == 0) {
+      analog_standin = ANALOG_STANDIN_PASS;
+    } else if (strcmp(analog_standin_arg, "never") == 0) {
+      analog_standin = ANALOG_STANDIN_NEVER;
+    } else if (strcmp(analog_standin_arg, "always") == 0) {
+      analog_standin = ANALOG_STANDIN_ALWAYS;
+    } else {
+      printf("-- FAIL libretro-probe-usage: unknown --analog-standin %s\n", analog_standin_arg);
+      usage();
+      return 1;
+    }
+  } else if (analog_standin_arg != NULL) {
+    printf("-- FAIL libretro-probe-usage: --analog-standin is accepted only with --mode analog\n");
     usage();
     return 1;
   }
@@ -2455,6 +2661,16 @@ int main(int argc, char **argv)
         return 1;
       }
       rc = mode_input(&api, &lit, &table);
+    } else if (strcmp(mode, "analog") == 0) {
+      probe_table table;
+      probe_ids lit;
+      if (!table_load(input_table, &table) || !ids_load(ivsn_literals, &lit)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_analog(&api, &lit, &table);
     } else if (strcmp(mode, "objective") == 0) {
       probe_ids ids;
       if (!ids_load(objective_ids, &ids)) {

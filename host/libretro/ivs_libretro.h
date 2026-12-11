@@ -61,10 +61,10 @@ extern "C" {
 
 /* ---- Input devices ------------------------------------------------------------------ */
 
-/* The three device classes this module names on a controller port. NONE is the value a frontend passes to
- * retro_set_controller_port_device to say "nothing plugged in"; JOYPAD is the only class it accepts there;
- * ANALOG is the class the 16 disc directions are READ from, because a disc direction is an angle and a
- * button set cannot express sixteen of them. The three values are pinned in
+/* The three device classes this module names on a controller port. NONE is the unplugged state; JOYPAD is the
+ * button class and the default; ANALOG adds the left axis pair the 16 disc directions are READ from, because a
+ * disc direction is an angle and a button set cannot express sixteen of them. retro_set_controller_port_device
+ * accepts all three per port and refuses every other id by name. The three values are pinned in
  * data/expected/libretro-abi-shape.ids with every other interface constant. */
 #define IVS_RETRO_DEVICE_NONE 0   /* no device on the port: the port's word stays 0 */
 #define IVS_RETRO_DEVICE_JOYPAD 1 /* the button class: every keypad and side binding is read here */
@@ -256,7 +256,8 @@ IVS_API void retro_get_system_info(ivs_retro_system_info *info);
 /* Fills *av with the geometry and timing of the core's own profile, read through ivs_machine_info. */
 IVS_API void retro_get_system_av_info(ivs_retro_system_av_info *av);
 
-/* Accepts IVS_RETRO_DEVICE_JOYPAD on ports 0 and 1 and refuses every other device. */
+/* Accepts IVS_RETRO_DEVICE_NONE, IVS_RETRO_DEVICE_JOYPAD and IVS_RETRO_DEVICE_ANALOG on every port, storing the
+ * device per port (JOYPAD until a frontend says otherwise), and refuses every other id by name. */
 IVS_API void retro_set_controller_port_device(unsigned port, unsigned device);
 
 /* Resets the loaded machine with the core's own power-on reset. A reset with nothing loaded does
