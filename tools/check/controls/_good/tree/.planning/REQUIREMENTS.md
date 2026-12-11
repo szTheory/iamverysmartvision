@@ -84,3 +84,7 @@ is consistent by construction: the derived must-be-covered set equals the toy re
 | ESDE-01 | Phase 64 | Complete |
 | ESDE-02 | Phase 64 | Complete |
 | ESDE-03 | Phase 64 | Complete |
+| DESC-01 | Phase 65 | Complete |
+| DESC-02 | Phase 65 | Complete |
+| DESC-03 | Phase 65 | Complete |
+| DESC-04 | Phase 65 | Complete |

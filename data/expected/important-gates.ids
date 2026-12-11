@@ -1317,3 +1317,18 @@ runner-process mutant runner-process.judge.flicker-probe-wrong-reason FLK-01
 esde-install mutant runner-process.judge.esde-install ESDE-01
 esde-install mutant runner-process.judge.esde-install ESDE-02
 esde-install mutant runner-process.judge.esde-install ESDE-03
+# Phase 65 (DESC-01, DESC-02, DESC-03, DESC-04): the host self-description requirements. Their mechanisms are
+# the extended/new runner-process judge cases (`libretro-info`, `libretro-analog`, `libretro-descriptors`,
+# `libretro-av-aspect`), each a live must-fail control. All four gate names (`libretro-info`, `libretro-input`,
+# `libretro-info`, `libretro-abi`) already exist, so `gates` stays 176 and `lines` moves 534 -> 538; both
+# figures were recomputed from this registry after the append with the header's command, never incremented by
+# hand. The eleven toy registries and the ten toy count files move in the same commit, each recomputed from its
+# own tree: the four `toy-libretro control toy-control DESC-0n` rows reuse a gate name every toy tree already
+# carries, so every toy `gates` figure is UNMOVED and every toy `lines` figure moves by four (good 60/76 ->
+# 60/80). The `important-gates-count-stale` control carries NO count file, so BOTH sides of its EXPECT literal
+# move by four and their DIFFERENCE stays 1: `lines (printed 75, expected 76)` becomes
+# `lines (printed 79, expected 80)`. The two toy requirement records gain `| DESC-0n | Phase 65 | Complete |`.
+libretro-info mutant runner-process.judge.libretro-info DESC-01
+libretro-input mutant runner-process.judge.libretro-analog DESC-02
+libretro-info mutant runner-process.judge.libretro-descriptors DESC-03
+libretro-abi mutant runner-process.judge.libretro-av-aspect DESC-04
