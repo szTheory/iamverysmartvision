@@ -48,3 +48,8 @@ inner-pass
 shipped-digest
 shipped-missing
 shipped-pass
+# Plan 69-01 (QUAL-01, T-69-02, T-69-03): the §H64-1 packet parses against the ten-member pin and the
+# .info firmware optionality; packet=<n> members=10 on the pass line, and three scratch packets (an
+# outside member, no --from, exec.bin optional) are each refused by their own token through the real
+# checker. Real inventory only: the toy tree carries no docs/handoffs.md, so its controls keep their line.
+packet

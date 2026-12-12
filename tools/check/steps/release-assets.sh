@@ -45,6 +45,12 @@
 #                               release-assets-shipped-missing by name
 #         shipped-pass          a clean install archive and its staged source root pass with
 #                               members=2 shipped=2 (the positive case; install-mode extraction)
+#       One case (plan 69-01, QUAL-01, T-69-02, T-69-03) folds the owner packet into this step rather
+#       than a new gate step: `packet` runs tools/check/packet.sh over the fenced commands of
+#       docs/handoffs.md §H64-1 against the ten-member pin and the .info pin, and its members=<m>
+#       packet=<n> figure is appended to this step's pass line when the case ran. A scratch packet that
+#       names a member outside the pin, omits the installer's --from or calls exec.bin optional is
+#       refused by its own token, so the pin, the installer form and the firmware words cannot drift.
 #       Five cases (plan 08-02, D-30) judge the version and changelog modes on synthetic inputs, each
 #       a header with the three IVS_API_VERSION defines plus a config version file with a
 #       PACKAGE_VERSION line, or a CHANGELOG.md:
@@ -415,6 +421,25 @@ run_case() {
       runlib_ship "$c" install a.tar.gz ivs-x "$tmp/$c/src/ivs-x" include/ivs/ivs.h lib/libivs_core.a
       wantpass "$c" 'release-assets install ok members=2 shipped=2' || return 1
       ;;
+    packet)
+      # Plan 69-01 (QUAL-01, T-69-02, T-69-03): the §H64-1 packet's fenced commands agree with the
+      # ten-member pin (and, in the full case, the .info pin's firmware optionality). The checker is
+      # tools/check/packet.sh; its members=<m> packet=<n> line feeds the pass line's conditional fields.
+      mkdir -p "$tmp/$c" || { detail="cannot build the case dir"; return 1; }
+      pk_st=0
+      CHECK_DIR="$CHECK_DIR" sh "$CHECK_DIR/packet.sh" "$ROOT/docs/handoffs.md" \
+        "$ROOT/data/expected/libretro-asset-members.ids" "$ROOT/data/expected/libretro-info.ids" \
+        > "$tmp/$c/packet.out" 2>&1 < /dev/null || pk_st=$?
+      if [ "$pk_st" -ne 0 ]; then
+        grep '^-- ' "$tmp/$c/packet.out" || true
+        detail=$(sed -n 's/^-- FAIL \([a-z-]*\):.*/\1/p' "$tmp/$c/packet.out" | sed -n '1p')
+        [ -n "$detail" ] || detail="packet checker exit $pk_st"
+        return 1
+      fi
+      pk_stats=$(sed -n 's/^-- packet members=\([0-9][0-9]*\) packet=\([0-9][0-9]*\)$/\2 \1/p' "$tmp/$c/packet.out")
+      [ -n "$pk_stats" ] || { detail="no packet stats line"; return 1; }
+      printf '%s\n' "$pk_stats" > "$tmp/packet.stats"
+      ;;
     *) return 2 ;;
   esac
   return 0
@@ -469,4 +494,11 @@ elif grep -q -x -F 'tools/release.sh' "$FILELIST"; then
 fi
 
 [ "$rc" -eq 0 ] || exit 1
-printf -- '-- release-assets pass release-selftest=%s/%s\n' "$ok" "$total"
+# The packet's derived figures appear only when the packet case ran: the real inventory lists it, the
+# toy inventory does not, and the toy tree's pass line stays byte-identical to its old one.
+if [ -f "$tmp/packet.stats" ]; then
+  read -r pk_n pk_m < "$tmp/packet.stats"
+  printf -- '-- release-assets pass release-selftest=%s/%s packet=%s members=%s\n' "$ok" "$total" "$pk_n" "$pk_m"
+else
+  printf -- '-- release-assets pass release-selftest=%s/%s\n' "$ok" "$total"
+fi

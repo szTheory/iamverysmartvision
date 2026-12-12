@@ -337,14 +337,18 @@ A claim may not cite this row or the ledger that holds it. The mechanism is the 
 
 This row is the owner's local act on their own Steam Deck: install the release player asset, open ES-DE and launch an owner-wrapped `.ivsc`, and judge whether the system appears and the picture shows on first run. It needs the owner's hardware, a real ES-DE install and the owner's own images, which no tool on this host may supply (D11), so the agent cannot perform it. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
 
-The procedure is the release player archive for the owner's host: unpack it and run its installer, which writes only under `$HOME` and is safe to run again. From the unpacked asset directory: [nc]
+The procedure is the release player archive for the owner's host: unpack it, check it against its own digest file and run its installer, which writes only under `$HOME` and is safe to run again. From the directory that holds the published asset: [nc]
 
 ```sh
-tar -xzf ivs-<tag>-<os>-<arch>-libretro.tar.gz
-sh ivs-<tag>-<os>-<arch>-libretro/install.sh --from ivs-<tag>-<os>-<arch>-libretro
+asset=ivs-v0.7.4-linux-x86_64-libretro
+tar -xzf "$asset.tar.gz"
+(cd "$asset" && sha256sum -c SHA256SUMS)
+sh "$asset/install.sh" --from "$asset"
+"$asset/ivs_flatwrap" <owner-flat-dump> 5000 <name>.ivsc --word-order hi-first
+es-de
 ```
 
-Then open ES-DE, confirm the Intellivision system appears with the owner-wrapped `.ivsc` cartridges, and launch one. The installer merges the project-authored `es_systems.xml` fragment into the ES-DE custom-systems file; whether the frontend uses that entry depends on its custom-system feature and on the entry name matching the overridden system, and the asset checks neither. `--dry-run` prints what it would write, and `--uninstall` removes the files it wrote and strips its system block. [nc]
+The wrapper writes the container the owner names; `es-de` opens the frontend, and the Intellivision system appears with the owner-wrapped `.ivsc` cartridges. The installer merges the project-authored `es_systems.xml` fragment into the ES-DE custom-systems file; whether the frontend uses that entry depends on its custom-system feature and on the entry name matching the overridden system, and the asset checks neither. `--dry-run` prints what it would write, and `--uninstall` removes the files it wrote and strips its system block. [nc]
 
 ### The fields the owner keeps
 
