@@ -119,26 +119,56 @@
 #   hygiene-history-home-path 4fc0c34b90
 #   hygiene-history-home-path 64e3dde6e7
 #
-# THE PRODUCED PAIRS, one per line. 137 home-path, 3 message-home-path, 1 identity.
-hygiene-history-home-path 70043ad08f
-hygiene-history-home-path b7c7daea82
-hygiene-history-home-path 5bdcfd99a2
-hygiene-history-home-path e6d69488a1
-hygiene-history-home-path 282849b235
-hygiene-message-home-path d0f648697d
-hygiene-history-home-path 6e38631ca5
-hygiene-history-home-path bec11f84c9
-hygiene-history-home-path 5419d082cd
-hygiene-history-home-path 01446873db
-hygiene-history-home-path 87767c6764
-hygiene-history-home-path 078845b86e
-hygiene-history-home-path 7392fb3abc
-hygiene-history-home-path 2370557976
-hygiene-history-home-path aeee25aaa8
-hygiene-history-home-path 306552f39a
-hygiene-history-home-path 530114af88
-hygiene-history-home-path 8aadde395a
-hygiene-history-home-path 5f564755a0
+#
+# Appended 2026-12-12 (Phase 71, plan 71-03, PATCH-04): THE D-119 P2 RE-BASELINE. This block
+# SUPERSEDES the Phase 66 pair count above: the scan now produces 124 pairs, not 141. The
+# remote branch `gsd/phase-64-es-de-launch-path` was deleted, so the 19 pairs whose only
+# published ref it was are no longer produced; two message-shape pairs published since the
+# Phase 66 baseline are accepted and appended, and the baseline line moves to the scanned
+# commit (3fb096755da893e87948caf0ea369757eb3ab897).
+# How the scan ran: ONCE, in the foreground, by the plan executor, as
+#   sh tools/release-readiness.sh --history --allow-dirty
+# (which runs `sh tools/hygiene.sh --history`), on the tree of commit
+#   3fb096755da893e87948caf0ea369757eb3ab897
+# and over the PUBLISHED ref set `git rev-list --remotes --tags HEAD` (1,802 commits). The
+# complete output is carried in 71-03-SUMMARY.md and at build/release-readiness/history-full.log.
+# It printed `history findings: 124 (accepted 124, new 0)` and
+# `history-scan=full scanned=1802 new=0`, with no `history-scan-refused:` line and no
+# `NEW FINDING` line. Measured cost, recomputed now and not quoted from an earlier close:
+# 1,688.25 s wall, 12,359.00 s user + 346.51 s sys (12,705.51 s cpu), from `/usr/bin/time -p`.
+# Classification: 124 = 119 `hygiene-history-home-path` + 4 `hygiene-message-home-path` + 1
+# `hygiene-identity identity-not-noreply`. No credential, token or identifying path is among
+# them; every produced pair is pinned below and no row is refused as credential-class.
+# Disposition (D-119, unchanged from D-33): accepted without a rewrite; the owner may veto and
+# choose a rewrite. The `hygiene-identity` row is a harness rule about the local identity
+# (`gsd@local`), not a leak; refusing it would make the scan's `new=0` unreachable.
+# Scope: the scan reads PUBLISHED refs only; the local-only branch is excluded, exactly as the
+# Phase 66 block records, so a clean-clone scan and this pin agree in both directions.
+#
+# THE PHASE 71 RE-BASELINE RETIRES 19 DEAD PAIRS. Their only published ref (the deleted remote
+# branch) no longer exists, so no scan can print them; they are recorded here as prose with
+# their VALUES KEPT (I9), because a pair in this file ASSERTS that a scan reports it and a row
+# no scan can print is not a pair. The 19 retired values:
+#   hygiene-history-home-path 70043ad08f
+#   hygiene-history-home-path b7c7daea82
+#   hygiene-history-home-path 5bdcfd99a2
+#   hygiene-history-home-path e6d69488a1
+#   hygiene-history-home-path 282849b235
+#   hygiene-message-home-path d0f648697d
+#   hygiene-history-home-path 6e38631ca5
+#   hygiene-history-home-path bec11f84c9
+#   hygiene-history-home-path 5419d082cd
+#   hygiene-history-home-path 01446873db
+#   hygiene-history-home-path 87767c6764
+#   hygiene-history-home-path 078845b86e
+#   hygiene-history-home-path 7392fb3abc
+#   hygiene-history-home-path 2370557976
+#   hygiene-history-home-path aeee25aaa8
+#   hygiene-history-home-path 306552f39a
+#   hygiene-history-home-path 530114af88
+#   hygiene-history-home-path 8aadde395a
+#   hygiene-history-home-path 5f564755a0
+# THE PRODUCED PAIRS, one per line. 119 home-path, 4 message-home-path, 1 identity.
 hygiene-history-home-path d02585b267
 hygiene-history-home-path 90ecd4e9be
 hygiene-history-home-path 66f9a7d2ca
@@ -260,6 +290,8 @@ hygiene-history-home-path 1cf5a37123
 hygiene-history-home-path 06a4a85adb
 hygiene-history-home-path b6fdb6ee12
 hygiene-history-home-path 37c37a4109
+hygiene-message-home-path 57437f8b58
+hygiene-message-home-path 1d711972ee
 hygiene-identity identity-not-noreply
 #
 # The baseline: the commit whose tree the scan above read. It resolves and is an ancestor of
@@ -272,4 +304,4 @@ hygiene-identity identity-not-noreply
 # unchanged. Measured cost: 1,256.40 s wall, 11,285.45 s user + 313.72 s sys (11,599.17 s cpu). The
 # baseline moves to that scanned commit, so the Phase 64/65 commits are inside the full-scan equality
 # claim; a later full scan rewrites this line and the incremental limb scans from it.
-scanned-through=e35eda2e4292bc4d4e8b634ba04b52a354c225b7
+scanned-through=3fb096755da893e87948caf0ea369757eb3ab897
