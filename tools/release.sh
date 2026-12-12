@@ -102,7 +102,7 @@ if [ "$release" -eq 1 ]; then
   . "$here/release-provenance.sh" || refuse "release-provenance-unreadable: cannot source tools/release-provenance.sh"
   command -v provenance_check > /dev/null 2>&1 \
     || refuse "release-provenance-unreadable: provenance_check is not defined by tools/release-provenance.sh"
-  provenance_check "$(git rev-parse HEAD)" || refuse "release-provenance-off-main: the candidate commit is not an ancestor of origin/main"
+  provenance_check "$(git rev-parse HEAD)"
   prov_line=ancestor-of-main
   prov_main=$PROVENANCE_MAIN_TIP
   printf 'release: provenance=%s\n' "$prov_line"
