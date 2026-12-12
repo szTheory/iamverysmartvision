@@ -108,3 +108,9 @@ SHIP-06 close_record_only_tag_and_publish_proved_by_the_release_run_and_p1_p8_re
 QUAL-03 close_record_only_not_performed_fallback_in_the_69_close_record
 TRI-01 gate_machinery_self_evidence_triage_selftest_in_the_state_step
 TRI-02 gate_machinery_self_evidence_triage_seed_predicates_in_the_state_step
+
+# Phase 70 (FIX-01, FIX-02): the declared-not-run close is a close-record statement, not a recurring
+# gate mechanism. FIX-01 has no proven host defect, so no regression and no live must-fail control
+# exist to register; FIX-02 has no reproducible playability trigger, so no check is added.
+FIX-01 close_record_only_declared_not_run_no_host_defect_proven
+FIX-02 close_record_only_declared_not_run_no_playability_trigger
