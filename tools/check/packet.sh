@@ -11,7 +11,7 @@
 #
 # THE PINS ARE THE ONLY SPELLING SOURCE. No member name, firmware path or optionality word is typed in
 # this script: it iterates the pins' own rows, which is the data/expected/libretro-import-denies.ids rule
-# that the judging source never transcribes the data it judges. A member the §H64-1 fence names is
+# that the judging source never transcribes the data it judges. A member the H64-1 section fence names is
 # compared whole against the members pin after its `$asset/` prefix; `exec.bin`/`grom.bin` are owner-
 # supplied firmware paths, never archive members, so the member test only sees `$asset/` references.
 #
@@ -19,7 +19,7 @@
 #   an input is not a regular file                          -> packet-inventory-missing: <path>   (exit 2)
 #   the `.info` pin has no firmware row, or a `_path` row
 #     without its `_opt` row, or an `_opt` outside true/false -> packet-inventory-missing: <path>   (exit 2)
-#   the §H64-1 fence has fewer than three command lines      -> packet-count: <n>
+#   the H64-1 section fence has fewer than three command lines      -> packet-count: <n>
 #   a `$asset/<path>` reference not a members-pin row        -> packet-member: <path>
 #   no fence line names a firmware path with its required/
 #     optional word (missing or contradictory)               -> packet-firmware: <path>
@@ -31,7 +31,7 @@
 #
 # Stat before open: a folder, a FIFO or a dangling path is refused by name and never opened.
 # Pass: -- packet members=<m> packet=<n>, where <m> is the members pin's data-row count and <n> the
-#   §H64-1 fence's non-comment, non-blank line count; both are derived, never typed.
+#   H64-1 section fence's non-comment, non-blank line count; both are derived, never typed.
 # Exit: 0 pass, 1 a finding, 2 a usage error or a missing/empty/malformed input.
 LC_ALL=C; export LC_ALL
 usage() {

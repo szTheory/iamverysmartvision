@@ -95,3 +95,9 @@ FLK-05 close_record_only_flicker_classification_decision_record_and_project_deci
 # v0.1.0 close-record evidence stands and the shared id is covered by the new row; an exclusion plus a
 # registry row for one id would put the id outside the accepted set and make the row unknown, so the
 # row is gone rather than left double-counted.
+
+# Phase 68 (SHIP-03, SHIP-06): the two release-action requirements. Their evidence is the tag-triggered
+# release run and the P1-P8 read, not a recurring gate mechanism; the gate-side limbs they rely on are
+# registered under SHIP-01/02/04/05 above.
+SHIP-03 close_record_only_public_gate_mode_proved_by_the_tag_release_run
+SHIP-06 close_record_only_tag_and_publish_proved_by_the_release_run_and_p1_p8_read

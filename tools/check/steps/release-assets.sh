@@ -47,7 +47,7 @@
 #                               members=2 shipped=2 (the positive case; install-mode extraction)
 #       One case (plan 69-01, QUAL-01, T-69-02, T-69-03) folds the owner packet into this step rather
 #       than a new gate step: `packet` runs tools/check/packet.sh over the fenced commands of
-#       docs/handoffs.md §H64-1 against the ten-member pin and the .info pin, and its members=<m>
+#       docs/handoffs.md H64-1 section against the ten-member pin and the .info pin, and its members=<m>
 #       packet=<n> figure is appended to this step's pass line when the case ran. A scratch packet that
 #       names a member outside the pin, omits the installer's --from or calls exec.bin optional is
 #       refused by its own token, so the pin, the installer form and the firmware words cannot drift.
@@ -422,7 +422,7 @@ run_case() {
       wantpass "$c" 'release-assets install ok members=2 shipped=2' || return 1
       ;;
     packet)
-      # Plan 69-01 (QUAL-01, T-69-02, T-69-03): the §H64-1 packet's fenced commands agree with the
+      # Plan 69-01 (QUAL-01, T-69-02, T-69-03): the H64-1 section packet's fenced commands agree with the
       # ten-member pin and the .info pin's firmware optionality. The checker is tools/check/packet.sh;
       # its members=<m> packet=<n> line feeds the pass line's conditional fields. Three scratch packets
       # are run through the real checker against the real pins, each refused for its own token, so the
