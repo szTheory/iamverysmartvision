@@ -76,7 +76,7 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.4 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.5 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
@@ -290,3 +290,24 @@ present it invokes the full gate and prints no such line.
 **The ten-member asset.** The player archive stays at ten members, pinned in
 `data/expected/libretro-asset-members.ids`; the inner `SHA256SUMS` holds nine lines and the library
 install archive stays at eleven paths with no shared object.
+
+## Appended amendment A-71-01 (Phase 71, 2026-12-11): the 0.7.5 patch bump
+
+**The version figure is 0.7.5.** The patch bump moves six files in one commit:
+`core/include/ivs/ivs.h` (`IVS_API_VERSION_PATCH` to `5u`),
+`tests/machine/machine_create.c` (`IVS_API_VERSION_PATCH == 5u`),
+`data/expected/pkg-consumer.golden` (`package=0.7.5 header=0.7.5 api=0x000705 library=0x000705`),
+`host/libretro/ivs_retro_libretro.info.in` (`display_version`), `docs/packaging.md` (this figure and
+this amendment) and `CHANGELOG.md` (the `## [0.7.5]` section). `tests/installed-consumer/CMakeLists.txt`
+requests the minor `0.7` and does not move for a patch. Every existing check derives the figure from the
+macros or the tag; no typed count is introduced. The only `core/` diff is the one version-macro line.
+
+**What the patch carries beyond the version.** The non-version content is the three deferred Phase 68
+review fixes (the libretro shipped-byte comment corrected, the `members=` requirement matched as a whole
+token with one new readiness selftest case and its count moved 15 to 16, and the unreachable trailing
+refusal after `provenance_check` removed) and the D-119 history-pin re-baseline of
+`data/expected/hygiene-history-pinned.ids`, proved by one full scan printing `new=0`.
+
+**What does not move.** The player archive stays at ten members, pinned in
+`data/expected/libretro-asset-members.ids`; its inner `SHA256SUMS` holds nine lines, and the library
+install archive stays at eleven paths with no shared object. No claim or evidence tier is added.

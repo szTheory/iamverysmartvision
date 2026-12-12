@@ -7,6 +7,14 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
+## [0.7.5]
+
+Patch release from green `main` carrying the three deferred Phase 68 review findings and the D-119 history-pin re-baseline, with no behaviour change. The libretro shipped-byte comment now states what the check proves: tar round-trip fidelity between the archive and the staging tree that produced it, with the extracted-module probe named as the separate check of usability. The rehearsal's `members=` requirement is matched as a whole token, so `members=100` no longer satisfies an expected `10`, and one readiness selftest case covers that boundary (count moved 15 to 16). The unreachable trailing refusal after `provenance_check` is removed, because the library exits by name on every failure path. `data/expected/hygiene-history-pinned.ids` is re-baselined under D-119: 19 dead-ref pairs removed, the two accepted history-message pairs appended, and `scanned-through` moved, proved by one full scan printing `new=0`. The player package (ten members, inner `SHA256SUMS` of nine lines) and the library install archive (eleven paths, no shared object) are unchanged beyond the version; no compatibility claim or evidence tier is added.
+
+### Rights
+
+No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or binary is included or required. The player needs the owner's own EXEC (`exec.bin`, 8192 bytes) and GROM (`grom.bin`, 2048 bytes) in the frontend's system directory, and the owner's own cartridges wrapped into IVSC v1 containers with the included `ivs_flatwrap`. The module is build-only and is not installed by the library package.
+
 ## [0.7.4]
 
 Prerelease player preview for Linux x86_64. A separate `ivs-<tag>-linux-x86_64-libretro.tar.gz` asset carries the ten-member player package: the build-only libretro module (`ivs_retro_libretro.so`), its matching `.info`, the `ivs_flatwrap` cartridge wrapper, the two remap members (`remap/ivs-core.rmp` and `remap/make-content-remap.sh`), a README with Steam Deck / ES-DE install and launch instructions, `es_systems.xml`, `install.sh`, `SOURCE-REVISION.txt` and the inner `SHA256SUMS`. The library install archive and the installed API are unchanged (eleven paths, no shared object); no compatibility claim or evidence tier is added.
