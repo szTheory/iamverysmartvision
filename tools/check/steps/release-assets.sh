@@ -62,12 +62,13 @@
 #         changelog-section-pass   a CHANGELOG with a section headed ## [0.1.0] - draft passes
 #       A last case, readiness-selftest, is listed only in the real inventory (the toy tree has no
 #       readiness script): it runs tools/release-readiness.sh --selftest and requires its last line
-#       selftest 15/15; a missing script while the case is listed is release-selftest-missing. The count
-#       is a literal on BOTH sides (plan 30-02, W28): the script prints "selftest <ok>/15" and this step
-#       asserts the whole string, so a deleted case makes the tail 14/15 (the denominator is a literal,
+#       selftest 16/16; a missing script while the case is listed is release-selftest-missing. The count
+#       is a literal on BOTH sides (plan 30-02, W28): the script prints "selftest <ok>/16" and this step
+#       asserts the whole string, so a deleted case makes the tail 15/16 (the denominator is a literal,
 #       not a count) and the step refuses - that is the anti-deletion guard for the seven history-range
-#       cases and the rehearse-release-lines case (plan 68-02, SHIP-04), and no inventory line is added
-#       for them because readiness-selftest already covers every case inside the readiness script.
+#       cases and the rehearse-release-lines and rehearse-members-anchor cases (plan 68-02, SHIP-04;
+#       plan 71-01), and no inventory line is added for them because readiness-selftest already covers
+#       every case inside the readiness script.
 #   (c) holds the claim table of the release notes to the claim ledger (plan 08-02, D-27): when
 #       CHANGELOG.md is in FILELIST, the lines strictly between the markers claims-table-begin and
 #       claims-table-end must equal, byte for byte, the output of tools/check/claims-table.cmake on ROOT
@@ -363,8 +364,8 @@ run_case() {
       rd_st=0
       sh "$rd" --selftest > "$tmp/$c/lib.out" 2>&1 < /dev/null || rd_st=$?
       [ "$rd_st" -eq 0 ] || { detail="readiness selftest exit $rd_st, want 0"; return 1; }
-      [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 15/15' ] \
-        || { detail="last line is not 'selftest 15/15'"; return 1; }
+      [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 16/16' ] \
+        || { detail="last line is not 'selftest 16/16'"; return 1; }
       ;;
     inner-count)
       # plan 66-03 (REL-03, T-66-06): an inner SHA256SUMS one line short is refused by the count.

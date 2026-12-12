@@ -102,7 +102,7 @@ if [ "$release" -eq 1 ]; then
   . "$here/release-provenance.sh" || refuse "release-provenance-unreadable: cannot source tools/release-provenance.sh"
   command -v provenance_check > /dev/null 2>&1 \
     || refuse "release-provenance-unreadable: provenance_check is not defined by tools/release-provenance.sh"
-  provenance_check "$(git rev-parse HEAD)" || refuse "release-provenance-off-main: the candidate commit is not an ancestor of origin/main"
+  provenance_check "$(git rev-parse HEAD)"
   prov_line=ancestor-of-main
   prov_main=$PROVENANCE_MAIN_TIP
   printf 'release: provenance=%s\n' "$prov_line"
@@ -301,9 +301,10 @@ cmp -s "$work/lr.expected" "$work/lr.actual" || fail "the libretro archive membe
 # template's scan cannot see the rendered bytes.
 CHECK_DIR="$ROOT/tools/check"
 export CHECK_DIR
-# The libretro staging tree is the fifth argument (plan 68-03, SHIP-05, T-68-01): the checker compares
-# every extracted member with the bytes that produced it and names a stale or wrong one, instead of
-# trusting the archive's own inner checksum.
+# The libretro staging tree is the fifth argument (plan 68-03, SHIP-05, T-68-01): the checker proves
+# tar round-trip fidelity - the archive reproduces the staging-tree bytes that produced it, byte for
+# byte, so it cannot detect a stale build (a stale staging tree and its archive are identical).
+# Usability is proved independently by the extracted-module probe at :397-434 (plan 68-03, T-68-02).
 if ! sh tools/check/release-assets.sh inner "$out/$lr_name" "$lr_dir" "$work/lr.expected" "$lrstage/$lr_dir" \
   > "$work/lr.check" 2>&1; then
   cat "$work/lr.check"

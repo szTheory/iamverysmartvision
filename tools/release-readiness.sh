@@ -55,7 +55,7 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs fifteen cases on synthetic inputs and prints "selftest <ok>/15" as its last line: a
+# --selftest runs sixteen cases on synthetic inputs and prints "selftest <ok>/16" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
@@ -276,9 +276,10 @@ history_incremental() {
   return 0
 }
 
-# check_rehearse_lines <log> <version> <members>: the required lines of a --release dry-run log. Each is
-# matched as an exact fixed substring - the provenance token, the CHANGELOG notes line for the derived
-# version, and the derived member count - so a log that never reached one of them is refused by name. A
+# check_rehearse_lines <log> <version> <members>: the required lines of a --release dry-run log. The
+# provenance token and the CHANGELOG notes line for the derived version are matched as exact fixed
+# substrings; the derived member count is matched as a whitespace/line-delimited token, so members=100
+# never satisfies expected 10. A log that never reached one of them is refused by name. A
 # miss prints `rehearse-lines: FAIL missing <line>` and returns 1; success prints `rehearse-lines: ok`.
 # ONE implementation: tools/release-rehearse.sh calls this mode and the selftest drives the same function.
 check_rehearse_lines() {
@@ -294,7 +295,7 @@ check_rehearse_lines() {
     printf 'rehearse-lines: FAIL missing notes: CHANGELOG.md section [%s] present\n' "$_crl_ver"
     _crl_bad=1
   fi
-  if ! grep -q -F "members=$_crl_mem" "$_crl_log"; then
+  if ! grep -qE "(^|[[:space:]])members=$_crl_mem([[:space:]]|$)" "$_crl_log"; then
     printf 'rehearse-lines: FAIL missing members=%s\n' "$_crl_mem"
     _crl_bad=1
   fi
@@ -318,7 +319,7 @@ st_repo_new() {
   return 0
 }
 
-# selftest: fifteen cases on synthetic inputs; every temporary path is under one mktemp directory.
+# selftest: sixteen cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -736,8 +737,29 @@ selftest() {
       "$st_name" "$st_s" "$st_s2" "$st_s3"
   fi
 
-  printf 'selftest %s/15\n' "$st_ok"
-  [ "$st_ok" -eq 15 ]
+  # rehearse-members-anchor: the derived member count is a whitespace/line-delimited token, not a bare
+  # substring. A log carrying members=10 passes at expected 10; a log carrying members=100 - the digit
+  # superset a bare substring would wrongly admit - is refused by name at expected 10.
+  st_name=rehearse-members-anchor
+  printf 'provenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=10\n' \
+    > "$st_tmp/rma-good.log"
+  printf 'provenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=100\n' \
+    > "$st_tmp/rma-bad.log"
+  st_s=0
+  check_rehearse_lines "$st_tmp/rma-good.log" 9.9.9 10 > "$st_tmp/rma-good.out" 2>&1 || st_s=$?
+  st_s2=0
+  check_rehearse_lines "$st_tmp/rma-bad.log" 9.9.9 10 > "$st_tmp/rma-bad.out" 2>&1 || st_s2=$?
+  if [ "$st_s" -eq 0 ] && grep -q -x -F 'rehearse-lines: ok' "$st_tmp/rma-good.out" \
+    && [ "$st_s2" -eq 1 ] \
+    && grep -q -x -F 'rehearse-lines: FAIL missing members=10' "$st_tmp/rma-bad.out"; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: good exit %s, members-100 exit %s\n' \
+      "$st_name" "$st_s" "$st_s2"
+  fi
+
+  printf 'selftest %s/16\n' "$st_ok"
+  [ "$st_ok" -eq 16 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.

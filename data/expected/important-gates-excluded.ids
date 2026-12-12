@@ -114,3 +114,16 @@ TRI-02 gate_machinery_self_evidence_triage_seed_predicates_in_the_state_step
 # exist to register; FIX-02 has no reproducible playability trigger, so no check is added.
 FIX-01 close_record_only_declared_not_run_no_host_defect_proven
 FIX-02 close_record_only_declared_not_run_no_playability_trigger
+
+# Phase 71 (PATCH-01..03): the three review-debt fixes become Complete at the Phase 71 close. None is
+# a new recurring gate mechanism. PATCH-01 is a comment-only rewrite whose evidence is the Phase 68
+# review disposition and the reworded comment; PATCH-02's new rehearse-members-anchor case lives
+# inside the readiness selftest already registered as `release-provenance mutant readiness-selftest`
+# under REL-02/SHIP-04; PATCH-03 deletes dead code and keeps the existing off-main/unreadable
+# selftest cases, which are the same registered machinery. No registry row is added, so `gates` and
+# `lines` are unmoved. PATCH-04 stays Pending in Phase 71; its pin re-baseline is the
+# `hygiene-history-baseline` control already registered under REL-01 and it is registered at the
+# milestone close, when it flips Complete.
+PATCH-01 close_record_only_comment_rewrite_proved_by_the_review_disposition_and_the_reworded_comment
+PATCH-02 gate_machinery_self_evidence_members_anchor_case_inside_the_readiness_selftest
+PATCH-03 gate_machinery_self_evidence_dead_refusal_removed_existing_provenance_selftest_cases
