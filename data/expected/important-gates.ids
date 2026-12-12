@@ -1362,3 +1362,19 @@ release-provenance mutant readiness-selftest REL-02
 release-assets-inner mutant inner-digest REL-03
 security-records control security-record-open REL-04
 security-records control security-policy-missing REL-04
+# Phase 68 (SHIP-01..SHIP-06, the v0.7.4 release): the six requirements became Complete at the
+# Phase 68 close, so the derived accepted set now includes them. Four rows register mechanisms that
+# already existed before the release; the two release-action requirements are close-record-only and
+# land in data/expected/important-gates-excluded.ids. The rows reuse existing gate names, so `gates`
+# does not move and `lines` moves by four.
+release-assets-inner mutant version-skew SHIP-01
+release-assets-inner mutant changelog-section-missing SHIP-02
+release-provenance mutant readiness-selftest SHIP-04
+release-assets-inner mutant shipped-digest SHIP-05
+# Phase 69 (QUAL-01..QUAL-03, TRI-01..TRI-02, the Deck packet and bounded triage): the five
+# requirements became Complete at the Phase 69 close. Two register mechanisms that already existed;
+# QUAL-03 and both TRI requirements are close-record-only or gate-machinery self-evidence and land in
+# the exclusion ledger. The rows reuse existing gate names, so `gates` does not move and `lines` moves
+# by two.
+release-assets-inner mutant packet QUAL-01
+claims control claims-handoff-row QUAL-02
