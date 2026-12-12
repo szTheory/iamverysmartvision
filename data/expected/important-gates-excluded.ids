@@ -136,7 +136,7 @@ PATCH-04 close_record_only_one_full_scan_new_zero_and_the_registered_pin_equalit
 
 # Phase 72 (STIC-01, STIC-02, STIC-05): the tier-1 STIC selection and the qualifying-go gate are a
 # documentary decision that ended in a bounded no-go. Their evidence is the two committed records
-# (72-SELECTION.md and 72-GATE.md) and the Phase 72 verification — close records, not a recurring
+# (72-SELECTION.md and 72-GATE.md) and the Phase 72 verification - close records, not a recurring
 # fault/control/mutant mechanism. No behavior changed and no gate step was added, so no registry row
 # can name them. PATCH/REL rows from Phase 71 are above.
 STIC-01 close_record_only_selection_record_and_bounded_no_go
