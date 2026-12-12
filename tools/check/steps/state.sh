@@ -434,4 +434,16 @@ if [ -z "$triage" ]; then
   printf -- '-- FAIL triage-row-form: %s\n' "$TRIAGE"
   exit 1
 fi
-printf -- '-- state pass state-rows=%s state-cuts=%s triage=%s\n' "$rows" "$cuts" "$triage"
+# The checker's own selftest: four synthetic ledgers run through the real checker, each refused for
+# its own token. triage-selftest=<ok>/<total> is read from the checker's line, never typed here.
+if ! sh "$CHECK_DIR/triage.sh" --selftest > "$tmp/triage-selftest.out" 2>&1; then
+  grep -E '^-- FAIL ' "$tmp/triage-selftest.out" || cat "$tmp/triage-selftest.out"
+  exit 1
+fi
+triage_st=$(sed -n 's/^-- triage-selftest //p' "$tmp/triage-selftest.out" | head -n 1)
+if [ -z "$triage_st" ]; then
+  printf -- '-- FAIL triage-selftest: %s\n' no-figure
+  exit 1
+fi
+printf -- '-- state pass state-rows=%s state-cuts=%s triage=%s triage-selftest=%s\n' \
+  "$rows" "$cuts" "$triage" "$triage_st"
