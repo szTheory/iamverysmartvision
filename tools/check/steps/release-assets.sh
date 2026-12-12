@@ -423,9 +423,46 @@ run_case() {
       ;;
     packet)
       # Plan 69-01 (QUAL-01, T-69-02, T-69-03): the §H64-1 packet's fenced commands agree with the
-      # ten-member pin (and, in the full case, the .info pin's firmware optionality). The checker is
-      # tools/check/packet.sh; its members=<m> packet=<n> line feeds the pass line's conditional fields.
+      # ten-member pin and the .info pin's firmware optionality. The checker is tools/check/packet.sh;
+      # its members=<m> packet=<n> line feeds the pass line's conditional fields. Three scratch packets
+      # are run through the real checker against the real pins, each refused for its own token, so the
+      # member, installer-form and firmware limbs are live rather than asserted.
       mkdir -p "$tmp/$c" || { detail="cannot build the case dir"; return 1; }
+      # A good minimal packet: three-plus fence lines, a pinned member, --from, exec.bin required,
+      # grom.bin optional, and the hand-off literal.
+      printf '%s\n' \
+        '## H64-1: scratch packet' \
+        '' \
+        '`H64-1 handed-off evidence: none`' \
+        '' \
+        '```sh' \
+        'asset=ivs-v0.7.4-linux-x86_64-libretro' \
+        'tar -xzf "$asset.tar.gz"' \
+        'sh "$asset/install.sh" --from "$asset"' \
+        'cp exec.bin "$HOME/x/exec.bin" # required' \
+        'cp grom.bin "$HOME/x/grom.bin" # optional' \
+        '```' > "$tmp/$c/good.md" || { detail="cannot write the good scratch packet"; return 1; }
+      # The good packet plus an archive member outside the ten-member pin, inside the same fence.
+      printf '%s\n' \
+        '## H64-1: scratch packet' \
+        '' \
+        '`H64-1 handed-off evidence: none`' \
+        '' \
+        '```sh' \
+        'asset=ivs-v0.7.4-linux-x86_64-libretro' \
+        'tar -xzf "$asset.tar.gz"' \
+        'sh "$asset/install.sh" --from "$asset"' \
+        'cp exec.bin "$HOME/x/exec.bin" # required' \
+        'cp grom.bin "$HOME/x/grom.bin" # optional' \
+        'cp "$asset/remap/extra.rmp" "$HOME/x/x"' \
+        '```' > "$tmp/$c/member.md" || { detail="cannot write the extra-member packet"; return 1; }
+      # The good packet with the installer's --from removed.
+      sed '/install\.sh/ s/ --from "\$asset"//' "$tmp/$c/good.md" > "$tmp/$c/install.md" \
+        || { detail="cannot strip --from"; return 1; }
+      # The good packet with exec.bin called optional.
+      sed '/exec\.bin/ s/# required/# optional/' "$tmp/$c/good.md" > "$tmp/$c/firmware.md" \
+        || { detail="cannot make exec.bin optional"; return 1; }
+      # The real packet: any finding fails the case with the checker's first token as detail.
       pk_st=0
       CHECK_DIR="$CHECK_DIR" sh "$CHECK_DIR/packet.sh" "$ROOT/docs/handoffs.md" \
         "$ROOT/data/expected/libretro-asset-members.ids" "$ROOT/data/expected/libretro-info.ids" \
@@ -439,6 +476,28 @@ run_case() {
       pk_stats=$(sed -n 's/^-- packet members=\([0-9][0-9]*\) packet=\([0-9][0-9]*\)$/\2 \1/p' "$tmp/$c/packet.out")
       [ -n "$pk_stats" ] || { detail="no packet stats line"; return 1; }
       printf '%s\n' "$pk_stats" > "$tmp/packet.stats"
+      # The good scratch packet passes, so a refusal below is attributable to the mutation alone.
+      pk_good_st=0
+      CHECK_DIR="$CHECK_DIR" sh "$CHECK_DIR/packet.sh" "$tmp/$c/good.md" \
+        "$ROOT/data/expected/libretro-asset-members.ids" "$ROOT/data/expected/libretro-info.ids" \
+        > "$tmp/$c/good.out" 2>&1 < /dev/null || pk_good_st=$?
+      [ "$pk_good_st" -eq 0 ] || { detail="the good scratch packet was refused"; return 1; }
+      # pk_refuse <name> <doc> <expected token>: a refusing run that names the given token.
+      pk_refuse() {
+        _pr_st=0
+        CHECK_DIR="$CHECK_DIR" sh "$CHECK_DIR/packet.sh" "$2" \
+          "$ROOT/data/expected/libretro-asset-members.ids" "$ROOT/data/expected/libretro-info.ids" \
+          > "$tmp/$c/$1.out" 2>&1 < /dev/null || _pr_st=$?
+        if [ "$_pr_st" -eq 0 ]; then
+          detail="scratch $1 passed, want a refusal"
+          return 1
+        fi
+        grep -q -F -e "$3" "$tmp/$c/$1.out" || { detail="scratch $1 did not print '$3'"; return 1; }
+        return 0
+      }
+      pk_refuse extra-member "$tmp/$c/member.md" 'packet-member: remap/extra.rmp' || return 1
+      pk_refuse install-form "$tmp/$c/install.md" 'packet-install-form' || return 1
+      pk_refuse firmware "$tmp/$c/firmware.md" 'packet-firmware: exec.bin' || return 1
       ;;
     *) return 2 ;;
   esac

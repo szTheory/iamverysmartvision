@@ -2,6 +2,7 @@
 
 This page is the packet for the human-only items of `data/expected/handoffs.ids`: for every row of that ledger it gives the exact command, the artefact path and the deterministic identities (byte size, file mode, the one digest line) that a person would compare, so the owner can perform the item without rebuilding the procedure from a phase record.
 It is not a check, not a gate step, not evidence and not citable by a claim: no gate step opens this page, no test reads it, and no `data/claims.json` record points at it.
+Amended 2026-12-11 (Phase 69, plan 01): the `packet` case in the `release-assets` step now reads only the §H64-1 fenced commands, to compare them with the committed member and `.info` pins; it reads no prose, and the page is still not evidence and mints no claim.
 The ledger is the inventory; this page is only the instruction sheet for it.
 Phase 16 added three rows to that inventory — `H16-1`, `H16-2` and `H16-3` — and their sections below are this page's newest ones; the page states no count of rows anywhere, because the ledger is the inventory and the claims step prints that count as `handoffs=<n>` from the file itself.
 
@@ -344,11 +345,22 @@ asset=ivs-v0.7.4-linux-x86_64-libretro
 tar -xzf "$asset.tar.gz"
 (cd "$asset" && sha256sum -c SHA256SUMS)
 sh "$asset/install.sh" --from "$asset"
+cp <owner-exec-dump> "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/exec.bin"  # required
+cp <owner-grom-dump> "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/grom.bin"  # optional
 "$asset/ivs_flatwrap" <owner-flat-dump> 5000 <name>.ivsc --word-order hi-first
 es-de
 ```
 
-The wrapper writes the container the owner names; `es-de` opens the frontend, and the Intellivision system appears with the owner-wrapped `.ivsc` cartridges. The installer merges the project-authored `es_systems.xml` fragment into the ES-DE custom-systems file; whether the frontend uses that entry depends on its custom-system feature and on the entry name matching the overridden system, and the asset checks neither. `--dry-run` prints what it would write, and `--uninstall` removes the files it wrote and strips its system block. [nc]
+The two firmware images are owner-supplied and placed in the frontend's system directory, `$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/`; the project ships neither, and the `exec.bin` line is required while the `grom.bin` line is optional. The wrapper writes the container the owner names; `es-de` opens the frontend, and the Intellivision system appears with the owner-wrapped `.ivsc` cartridges. The installer merges the project-authored `es_systems.xml` fragment into the ES-DE custom-systems file; whether the frontend uses that entry depends on its custom-system feature and on the entry name matching the overridden system, and the asset checks neither. `--dry-run` prints what it would write, and `--uninstall` removes the files it wrote and strips its system block. [nc]
+
+The result vocabulary is committed here, before the run, so the answer cannot choose its own words:
+
+```
+owner-run: not-performed evidence: none
+owner-run: reported asset=v0.7.4 result=<launched|no-system|no-picture|error> evidence: none
+```
+
+A reported result is written as that second line on its own; it is never a tier, a verdict or a claim, and it changes no release decision.
 
 ### The fields the owner keeps
 

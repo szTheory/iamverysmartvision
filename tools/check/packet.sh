@@ -17,9 +17,17 @@
 #
 # WHAT IT CHECKS (one `-- FAIL <token>: <detail>` line per defect):
 #   an input is not a regular file                          -> packet-inventory-missing: <path>   (exit 2)
+#   the `.info` pin has no firmware row, or a `_path` row
+#     without its `_opt` row, or an `_opt` outside true/false -> packet-inventory-missing: <path>   (exit 2)
 #   the §H64-1 fence has fewer than three command lines      -> packet-count: <n>
 #   a `$asset/<path>` reference not a members-pin row        -> packet-member: <path>
+#   no fence line names a firmware path with its required/
+#     optional word (missing or contradictory)               -> packet-firmware: <path>
+#   no fence line names `install.sh` and carries `--from`    -> packet-install-form: <detail>
 #   the section lacks `H64-1 handed-off evidence: none`      -> packet-h64: docs/handoffs.md
+#
+# THE FIRMWARE WORDS ARE DATA. The `.info` pin's `<prefix>_path` and `<prefix>_opt` rows are paired
+# here; opt `false` maps to `required` and opt `true` to `optional`, so neither word nor path is typed.
 #
 # Stat before open: a folder, a FIFO or a dangling path is refused by name and never opened.
 # Pass: -- packet members=<m> packet=<n>, where <m> is the members pin's data-row count and <n> the
@@ -89,6 +97,51 @@ while IFS= read -r ref; do
     bad packet-member "$ref"
   fi
 done < "$tmp/refs"
+
+# The `.info` pin's firmware rows: every `<prefix>_path` row paired with its `<prefix>_opt` row. An
+# empty or malformed pin is a missing usable input, not a finding about the packet.
+awk '
+  /^#/ { next }
+  NF < 2 { malformed = 1; next }
+  {
+    k = $1
+    if (k ~ /_path$/) { p = substr(k, 1, length(k) - 5); path[p] = $2 }
+    else if (k ~ /_opt$/) { p = substr(k, 1, length(k) - 4); opt[p] = $2 }
+  }
+  END {
+    if (malformed) exit 3
+    np = 0
+    for (p in path) {
+      if (!(p in opt)) exit 3
+      np++
+    }
+    if (np == 0) exit 4
+    for (p in path) {
+      if (opt[p] == "false") w = "required"
+      else if (opt[p] == "true") w = "optional"
+      else exit 3
+      print path[p], w
+    }
+  }
+' "$info" > "$tmp/fw.raw"
+if [ "$?" -ne 0 ]; then
+  printf -- '-- FAIL packet-inventory-missing: %s\n' "$info"
+  exit 2
+fi
+sort "$tmp/fw.raw" > "$tmp/fw"
+
+# A fence line names each firmware path and carries its required/optional word.
+while IFS=' ' read -r fw fword; do
+  [ -n "$fw" ] || continue
+  if ! awk -v p="$fw" -v w="$fword" 'index($0, p) && index($0, w) { f = 1 } END { exit f ? 0 : 1 }' "$tmp/fence"; then
+    bad packet-firmware "$fw"
+  fi
+done < "$tmp/fw"
+
+# The installer form: a fence line naming install.sh that also carries --from.
+if ! awk 'index($0, "install.sh") && index($0, "--from") { f = 1 } END { exit f ? 0 : 1 }' "$tmp/fence"; then
+  bad packet-install-form "the install line does not carry --from"
+fi
 
 [ "$rc" -eq 0 ] || exit 1
 printf -- '-- packet members=%s packet=%s\n' "$m" "$n"
