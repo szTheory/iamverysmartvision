@@ -101,3 +101,10 @@ FLK-05 close_record_only_flicker_classification_decision_record_and_project_deci
 # registered under SHIP-01/02/04/05 above.
 SHIP-03 close_record_only_public_gate_mode_proved_by_the_tag_release_run
 SHIP-06 close_record_only_tag_and_publish_proved_by_the_release_run_and_p1_p8_read
+
+# Phase 69 (QUAL-03, TRI-01, TRI-02): the no-run close is a close-record statement, and the triage
+# checker's four-row selftest is the machinery's own evidence inside the existing state step, not one
+# of the registry's three mechanism kinds.
+QUAL-03 close_record_only_not_performed_fallback_in_the_69_close_record
+TRI-01 gate_machinery_self_evidence_triage_selftest_in_the_state_step
+TRI-02 gate_machinery_self_evidence_triage_seed_predicates_in_the_state_step

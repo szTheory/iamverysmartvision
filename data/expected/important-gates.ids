@@ -1371,3 +1371,10 @@ release-assets-inner mutant version-skew SHIP-01
 release-assets-inner mutant changelog-section-missing SHIP-02
 release-provenance mutant readiness-selftest SHIP-04
 release-assets-inner mutant shipped-digest SHIP-05
+# Phase 69 (QUAL-01..QUAL-03, TRI-01..TRI-02, the Deck packet and bounded triage): the five
+# requirements became Complete at the Phase 69 close. Two register mechanisms that already existed;
+# QUAL-03 and both TRI requirements are close-record-only or gate-machinery self-evidence and land in
+# the exclusion ledger. The rows reuse existing gate names, so `gates` does not move and `lines` moves
+# by two.
+release-assets-inner mutant packet QUAL-01
+claims control claims-handoff-row QUAL-02
