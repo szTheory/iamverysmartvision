@@ -21,7 +21,7 @@
 # requirement that is in neither the registry nor this file (important-gates-complete-uncovered) and
 # refuses a row here whose requirement is not Complete (important-gates-excluded-stale). Deleting a
 # row therefore re-opens the refusal instead of silencing it. There is no '#allow-empty' line: the
-# file holds 38 rows and emptiness is not legal here.
+# file holds 41 rows and emptiness is not legal here.
 # Close-record requirements (the evidence is a close record or a release action):
 PKG-05 close_record_only_release_rehearsal_transcript_and_moved_prefix_run
 # PLAY-01 was a one-time bounded diagnostic by Phase 39 CONTEXT; its evidence lives in the phase
@@ -133,3 +133,12 @@ PATCH-03 gate_machinery_self_evidence_dead_refusal_removed_existing_provenance_s
 # the `hygiene-history-baseline` control already registered under REL-01. A close-record
 # measurement, not a new registerable mechanism.
 PATCH-04 close_record_only_one_full_scan_new_zero_and_the_registered_pin_equality_control
+
+# Phase 72 (STIC-01, STIC-02, STIC-05): the tier-1 STIC selection and the qualifying-go gate are a
+# documentary decision that ended in a bounded no-go. Their evidence is the two committed records
+# (72-SELECTION.md and 72-GATE.md) and the Phase 72 verification — close records, not a recurring
+# fault/control/mutant mechanism. No behavior changed and no gate step was added, so no registry row
+# can name them. PATCH/REL rows from Phase 71 are above.
+STIC-01 close_record_only_selection_record_and_bounded_no_go
+STIC-02 close_record_only_pre_committed_gate_record_with_fail_verdict
+STIC-05 close_record_only_bounded_no_go_with_missing_evidence_and_reopening
