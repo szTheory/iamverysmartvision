@@ -21,7 +21,7 @@
 # requirement that is in neither the registry nor this file (important-gates-complete-uncovered) and
 # refuses a row here whose requirement is not Complete (important-gates-excluded-stale). Deleting a
 # row therefore re-opens the refusal instead of silencing it. There is no '#allow-empty' line: the
-# file holds 27 rows and emptiness is not legal here.
+# file holds 37 rows and emptiness is not legal here.
 # Close-record requirements (the evidence is a close record or a release action):
 PKG-05 close_record_only_release_rehearsal_transcript_and_moved_prefix_run
 # PLAY-01 was a one-time bounded diagnostic by Phase 39 CONTEXT; its evidence lives in the phase

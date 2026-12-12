@@ -67,7 +67,8 @@
 # is refused as absent), the off-main provenance case (a candidate off origin/main is refused by
 # name; an unreadable origin too), and the rehearse-release-lines case (the shared required-line
 # predicate passes a log holding all three lines and refuses, by name, a provenance=not-checked log
-# and a log whose CHANGELOG notes line is absent).
+# and a log whose CHANGELOG notes line is absent), and the rehearse-members-anchor case (a log carrying
+# members=100 is refused for an expected 10 while a log carrying members=10 passes).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
