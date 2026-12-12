@@ -21,7 +21,7 @@
 # requirement that is in neither the registry nor this file (important-gates-complete-uncovered) and
 # refuses a row here whose requirement is not Complete (important-gates-excluded-stale). Deleting a
 # row therefore re-opens the refusal instead of silencing it. There is no '#allow-empty' line: the
-# file holds 41 rows and emptiness is not legal here.
+# file holds 43 rows and emptiness is not legal here.
 # Close-record requirements (the evidence is a close record or a release action):
 PKG-05 close_record_only_release_rehearsal_transcript_and_moved_prefix_run
 # PLAY-01 was a one-time bounded diagnostic by Phase 39 CONTEXT; its evidence lives in the phase
@@ -142,3 +142,12 @@ PATCH-04 close_record_only_one_full_scan_new_zero_and_the_registered_pin_equalit
 STIC-01 close_record_only_selection_record_and_bounded_no_go
 STIC-02 close_record_only_pre_committed_gate_record_with_fail_verdict
 STIC-05 close_record_only_bounded_no_go_with_missing_evidence_and_reopening
+
+# Phase 73 (STIC-03, STIC-04): the close is records-only. The Phase 72 qualifying-go gate recorded
+# a FAIL verdict, so STIC-03 did not run: no behavior, no test and no same-judge control landed, and
+# no gate step was added, so no registry row can exist. STIC-04's evidence is the tier-1 page
+# reading (the named pages print no register address and no bit field), recorded in 73-RECORD.md
+# with the claim ledger unmoved at claims=29 provisional=28 and no behavior change. REL-02 is
+# covered by the existing `release-provenance mutant readiness-selftest REL-02` registry row.
+STIC-03 close_record_only_phase_72_fail_gate_no_behavior_landed
+STIC-04 close_record_only_tier_1_pages_printed_no_register_address_or_bit_field_claim_ledger_unmoved
