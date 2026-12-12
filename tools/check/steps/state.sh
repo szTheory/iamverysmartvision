@@ -57,9 +57,10 @@ CHECK=data/expected/state-checklist.ids
 CUTS=data/expected/state-cuts.ids
 PEND=data/state/tests-pending.ids
 LIT=data/expected/ivsn-literals.ids
+TRIAGE=data/expected/triage.ids
 
 missing=0
-for f in "$TABLE" "$SCHEMA" "$CHECK" "$CUTS" "$PEND"; do
+for f in "$TABLE" "$SCHEMA" "$CHECK" "$CUTS" "$PEND" "$TRIAGE"; do
   if [ ! -f "$ROOT/$f" ]; then
     fail state-input-missing "$f"
     missing=1
@@ -420,4 +421,17 @@ if [ -s "$find" ]; then
   sort -u "$find"
   exit 1
 fi
-printf -- '-- state pass state-rows=%s state-cuts=%s\n' "$rows" "$cuts"
+
+# The symptom-triage ledger (plan 69-02, TRI-01, TRI-02, T-69-04, T-69-05, T-69-06): parsed by the
+# checker library, so the step never transcribes the grammar; triage=<n> is its derived data-row
+# count, never a figure typed here.
+if ! ROOT="$ROOT" sh "$CHECK_DIR/triage.sh" "$ROOT/$TRIAGE" > "$tmp/triage.out" 2>&1; then
+  grep -E '^-- FAIL ' "$tmp/triage.out" || cat "$tmp/triage.out"
+  exit 1
+fi
+triage=$(sed -n 's/^-- triage triage=//p' "$tmp/triage.out" | head -n 1)
+if [ -z "$triage" ]; then
+  printf -- '-- FAIL triage-row-form: %s\n' "$TRIAGE"
+  exit 1
+fi
+printf -- '-- state pass state-rows=%s state-cuts=%s triage=%s\n' "$rows" "$cuts" "$triage"

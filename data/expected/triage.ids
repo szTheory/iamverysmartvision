@@ -1,0 +1,21 @@
+# Symptom triage ledger (plan 69-02, TRI-01, TRI-02; GUARDRAILS v0.21 owner privacy and the closed
+# triage vocabulary). One line per reported symptom, at least four space-separated fields:
+#   <symptom-id> <disposition> <outcome> <basis...>
+# The disposition is closed: host-defect|core-defect|content|expected-hardware|unknown
+# The outcome is closed: fixed|lead|seed|no-go
+# Outcome-specific basis:
+#   fixed   a repo-relative path that exists in the tree, or a registered test id (a first token of
+#           data/expected/*.ids or data/expected/tests/*.ids); anything else is triage-fix-case
+#   lead    the literal adjacent tokens `evidence: none`; absent is triage-lead-evidence
+#   seed    disposition core-defect (else triage-seed-core-defect) plus `milestone=<name>`,
+#           `gate=<id>` and `evidence: none` (else triage-seed-gate)
+#   no-go   a `gate=<id>` naming its reopening gate; absent is triage-no-go-gate
+# A proven core defect is a `seed` naming a separate milestone and its reopening gate: it is not
+# fixed in this milestone, does not block the release and is never evidence.
+# Privacy: a basis may carry no absolute path, traversal segment, home shorthand, 64-hex digest
+# token, capture, owner image name, title or host name; a reported title is cited only by its seed
+# id. Such a basis is refused as triage-privacy: <id> <what>.
+# This file is HEADER-ONLY as committed, before any owner report: plan 69-03 appends exactly one
+# sanitized row per symptom reported before the phase close. `triage=<n>` is the non-comment,
+# non-blank data-row count, recomputed by tools/check/triage.sh on every run and never typed here.
+# A row is never a pass, never evidence, never a tier and never a phase exit criterion.
