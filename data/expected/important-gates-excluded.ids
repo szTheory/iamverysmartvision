@@ -21,7 +21,7 @@
 # requirement that is in neither the registry nor this file (important-gates-complete-uncovered) and
 # refuses a row here whose requirement is not Complete (important-gates-excluded-stale). Deleting a
 # row therefore re-opens the refusal instead of silencing it. There is no '#allow-empty' line: the
-# file holds 37 rows and emptiness is not legal here.
+# file holds 38 rows and emptiness is not legal here.
 # Close-record requirements (the evidence is a close record or a release action):
 PKG-05 close_record_only_release_rehearsal_transcript_and_moved_prefix_run
 # PLAY-01 was a one-time bounded diagnostic by Phase 39 CONTEXT; its evidence lives in the phase
@@ -127,3 +127,9 @@ FIX-02 close_record_only_declared_not_run_no_playability_trigger
 PATCH-01 close_record_only_comment_rewrite_proved_by_the_review_disposition_and_the_reworded_comment
 PATCH-02 gate_machinery_self_evidence_members_anchor_case_inside_the_readiness_selftest
 PATCH-03 gate_machinery_self_evidence_dead_refusal_removed_existing_provenance_selftest_cases
+# PATCH-04 flips Complete at the Phase 71 close. Its evidence is the one full scan
+# (`history findings: 124 (accepted 124, new 0)`, `history-scan=full scanned=1802 new=0`)
+# recorded in 71-03-SUMMARY.md and 71-VERIFICATION.md; the pin-equality machinery itself is
+# the `hygiene-history-baseline` control already registered under REL-01. A close-record
+# measurement, not a new registerable mechanism.
+PATCH-04 close_record_only_one_full_scan_new_zero_and_the_registered_pin_equality_control
