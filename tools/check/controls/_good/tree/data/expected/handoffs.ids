@@ -16,7 +16,7 @@ H30-1 handed-off evidence: none
 H31-1 not-performed evidence: none
 H18-1 handed-off evidence: none
 H63-1 handed-off evidence: none
-H64-1 handed-off evidence: none
+H64-1 not-performed evidence: none
 # Phase 65 added H64-2 (the owner Deck analog-disc feel and descriptor display check) and H64-3 (the
 # firmware-missing UX check in a real frontend). Both need the owner's hardware or a real frontend, so no
 # tool on this host can perform them; both are `not-performed`, never a pass and never citable by a claim.

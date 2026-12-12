@@ -24,7 +24,7 @@
 #   no fence line names a firmware path with its required/
 #     optional word (missing or contradictory)               -> packet-firmware: <path>
 #   no fence line names `install.sh` and carries `--from`    -> packet-install-form: <detail>
-#   the section lacks `H64-1 handed-off evidence: none`      -> packet-h64: docs/handoffs.md
+#   the section lacks `H64-1 not-performed evidence: none`      -> packet-h64: docs/handoffs.md
 #
 # THE FIRMWARE WORDS ARE DATA. The `.info` pin's `<prefix>_path` and `<prefix>_opt` rows are paired
 # here; opt `false` maps to `required` and opt `true` to `optional`, so neither word nor path is typed.
@@ -75,7 +75,7 @@ awk '
 ' "$doc" > "$tmp/fence"
 
 # The hand-off literal.
-if ! grep -q -F -e 'H64-1 handed-off evidence: none' "$tmp/section"; then
+if ! grep -q -F -e 'H64-1 not-performed evidence: none' "$tmp/section"; then
   bad packet-h64 "docs/handoffs.md"
 fi
 

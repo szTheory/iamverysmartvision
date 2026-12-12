@@ -433,7 +433,7 @@ run_case() {
       printf '%s\n' \
         '## H64-1: scratch packet' \
         '' \
-        '`H64-1 handed-off evidence: none`' \
+        '`H64-1 not-performed evidence: none`' \
         '' \
         '```sh' \
         'asset=ivs-v0.7.4-linux-x86_64-libretro' \
@@ -446,7 +446,7 @@ run_case() {
       printf '%s\n' \
         '## H64-1: scratch packet' \
         '' \
-        '`H64-1 handed-off evidence: none`' \
+        '`H64-1 not-performed evidence: none`' \
         '' \
         '```sh' \
         'asset=ivs-v0.7.4-linux-x86_64-libretro' \
