@@ -55,7 +55,7 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs seventeen cases on synthetic inputs and prints "selftest <ok>/16" as its last line: a
+# --selftest runs nineteen cases on synthetic inputs and prints "selftest <ok>/16" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
@@ -70,7 +70,9 @@
 # and a log whose CHANGELOG notes line is absent), and the rehearse-members-anchor case (a log carrying
 # members=100 is refused for an expected 10 while a log carrying members=10 passes), and the
 # planning-state-checked case (tools/check/planning-state.sh prints the checked line for a committed
-# gitlink, also with a foreign GIT_DIR exported).
+# gitlink, also with a foreign GIT_DIR exported), planning-state-refusals (every refusal of that script
+# by token and reason, including changes that status --porcelain does not report) and
+# planning-state-flip (a requirement row flipped only in the working tree is refused).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -80,7 +82,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,79p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,81p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -345,7 +347,34 @@ st_planning_new() {
   st_planning_record
 }
 
-# selftest: seventeen cases on synthetic inputs; every temporary path is under one mktemp directory.
+# st_ps_refused <limb> <token> <detail-prefix>: the helper on $st_repo must exit 1, print that refusal
+# and no checked line. A miss appends <limb> to st_bad.
+st_ps_refused() {
+  _sr_s=0
+  sh "$st_ps" check --root "$st_repo" > "$st_tmp/ps.out" 2>&1 < /dev/null || _sr_s=$?
+  if [ "$_sr_s" -ne 1 ] || ! grep -q "^-- FAIL $2: $3" "$st_tmp/ps.out" \
+    || grep -q '^gate-planning: checked' "$st_tmp/ps.out"; then
+    st_bad="$st_bad $1"
+  fi
+}
+
+# st_ps_checked <limb>: the helper on $st_repo must exit 0 with the checked line of the nested HEAD.
+st_ps_checked() {
+  _sc_s=0
+  sh "$st_ps" check --root "$st_repo" > "$st_tmp/ps.out" 2>&1 < /dev/null || _sc_s=$?
+  if [ "$_sc_s" -ne 0 ] \
+    || [ "$(cat "$st_tmp/ps.out")" != "gate-planning: checked commit=$(stplan rev-parse HEAD)" ]; then
+    st_bad="$st_bad $1"
+  fi
+}
+
+# st_ps_unseen <limb>: the planted change must be one that status --porcelain does not report, so the
+# limb proves the gap the helper closes.
+st_ps_unseen() {
+  _su_o=$(stplan status --porcelain) && [ -z "$_su_o" ] || st_bad="$st_bad $1-visible"
+}
+
+# selftest: nineteen cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -809,8 +838,118 @@ selftest() {
     printf 'selftest %s FAIL: exit %s, with GIT_DIR exit %s\n' "$st_name" "$st_s" "$st_s2"
   fi
 
-  printf 'selftest %s/17\n' "$st_ok"
-  [ "$st_ok" -eq 17 ]
+  # planning-state-refusals: one limb per refusal, each on a fresh throwaway repository.
+  st_name=planning-state-refusals
+  st_bad=
+
+  if st_planning_new r-modified && printf 'more\n' >> "$st_repo/.planning/REQUIREMENTS.md"; then
+    st_ps_refused modified gate-planning-dirty 'the planning tree'
+  else st_bad="$st_bad modified-setup"; fi
+
+  if st_planning_new r-untracked && printf 'new\n' > "$st_repo/.planning/new.txt"; then
+    st_ps_refused untracked gate-planning-dirty 'the planning tree'
+  else st_bad="$st_bad untracked-setup"; fi
+
+  if st_planning_new r-excluded && printf 'new.txt\n' > "$st_tmp/r-excluded.list" \
+    && stplan config core.excludesFile "$st_tmp/r-excluded.list" \
+    && printf 'new\n' > "$st_repo/.planning/new.txt"; then
+    st_ps_unseen excludes-file
+    st_ps_refused excludes-file gate-planning-dirty 'the planning tree'
+  else st_bad="$st_bad excludes-file-setup"; fi
+
+  if st_planning_new r-staged && printf 'more\n' >> "$st_repo/.planning/PROJECT.md" \
+    && stplan commit -q -a -m next > /dev/null 2>&1 \
+    && stgit update-index --add --cacheinfo "160000,$(stplan rev-parse HEAD),.planning"; then
+    st_ps_refused staged-pointer gate-planning-gitlink-skew pointer
+  else st_bad="$st_bad staged-pointer-setup"; fi
+
+  if st_planning_new r-skew && printf 'more\n' >> "$st_repo/.planning/PROJECT.md" \
+    && stplan commit -q -a -m next > /dev/null 2>&1; then
+    st_ps_refused skew gate-planning-gitlink-skew skew
+  else st_bad="$st_bad skew-setup"; fi
+
+  if st_repo_new r-unborn && mkdir "$st_repo/.planning" && stplan init -q --template= \
+    && printf 'project\n' > "$st_repo/.planning/PROJECT.md" \
+    && stplan add PROJECT.md && stplan commit -q -m seed > /dev/null 2>&1; then
+    st_ps_refused unborn gate-planning-gitlink-skew unborn
+  else st_bad="$st_bad unborn-setup"; fi
+
+  if st_planning_new r-skip && stplan update-index --skip-worktree REQUIREMENTS.md \
+    && printf 'more\n' >> "$st_repo/.planning/REQUIREMENTS.md"; then
+    st_ps_unseen skip-worktree
+    st_ps_refused skip-worktree gate-planning-dirty hidden-index-flag
+  else st_bad="$st_bad skip-worktree-setup"; fi
+
+  if st_planning_new r-assume && stplan update-index --assume-unchanged PROJECT.md \
+    && printf 'more\n' >> "$st_repo/.planning/PROJECT.md"; then
+    st_ps_unseen assume-unchanged
+    st_ps_refused assume-unchanged gate-planning-dirty hidden-index-flag
+  else st_bad="$st_bad assume-unchanged-setup"; fi
+
+  # An ignore file committed in the nested repository hides a record file, and two files that are
+  # ignored legitimately must not be refused.
+  if st_planning_new r-ignored \
+    && printf '*SECURITY.md\n.gsd-returns/\n/sessions\n' > "$st_repo/.planning/.gitignore" \
+    && stplan add .gitignore && stplan commit -q -m ignore > /dev/null 2>&1 && st_planning_record \
+    && mkdir -p "$st_repo/.planning/phases/01-a/.gsd-returns" \
+    && printf 'x\n' > "$st_repo/.planning/phases/01-a/.gsd-returns/x.md" \
+    && printf 's\n' > "$st_repo/.planning/sessions"; then
+    st_ps_checked ignored-non-record
+    if printf 'x\n' > "$st_repo/.planning/phases/01-a/01-SECURITY.md"; then
+      st_ps_unseen ignored-gitignore
+      st_ps_refused ignored-gitignore gate-planning-dirty ignored-record
+    else st_bad="$st_bad ignored-gitignore-setup"; fi
+  else st_bad="$st_bad ignored-gitignore-setup"; fi
+
+  if st_planning_new r-info && stplan rm -q REQUIREMENTS.md && stplan commit -q -m drop > /dev/null 2>&1 \
+    && st_planning_record && mkdir -p "$st_repo/.planning/.git/info" \
+    && printf '/REQUIREMENTS.md\n' > "$st_repo/.planning/.git/info/exclude" \
+    && printf 'requirements\n' > "$st_repo/.planning/REQUIREMENTS.md"; then
+    st_ps_unseen ignored-info-exclude
+    st_ps_refused ignored-info-exclude gate-planning-dirty ignored-record
+  else st_bad="$st_bad ignored-info-exclude-setup"; fi
+
+  if st_planning_new r-missing && rm -rf "$st_repo/.planning"; then
+    st_ps_refused missing gate-planning-absent ''
+  else st_bad="$st_bad missing-setup"; fi
+
+  if st_planning_new r-empty && rm -rf "$st_repo/.planning" && mkdir "$st_repo/.planning"; then
+    st_ps_refused empty gate-planning-absent ''
+  else st_bad="$st_bad empty-setup"; fi
+
+  if st_planning_new r-plain && rm -rf "$st_repo/.planning/.git"; then
+    st_ps_refused plain-directory gate-planning-absent ''
+  else st_bad="$st_bad plain-directory-setup"; fi
+
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  # planning-state-flip (GATE-04): a Pending row flipped to Complete only in the working tree is not
+  # evidence; it counts once it is committed and the gitlink follows.
+  st_name=planning-state-flip
+  st_bad=
+  if st_planning_new r-flip \
+    && printf '| X-01 | Phase 1 | Pending |\n' > "$st_repo/.planning/REQUIREMENTS.md" \
+    && stplan commit -q -a -m pending > /dev/null 2>&1 && st_planning_record; then
+    st_ps_checked pending
+    printf '| X-01 | Phase 1 | Complete |\n' > "$st_repo/.planning/REQUIREMENTS.md"
+    st_ps_refused working-tree gate-planning-dirty 'the planning tree'
+    stplan commit -q -a -m complete > /dev/null 2>&1 || st_bad="$st_bad commit"
+    st_ps_refused unbumped gate-planning-gitlink-skew skew
+    st_planning_record || st_bad="$st_bad record"
+    st_ps_checked bumped
+  else st_bad="$st_bad setup"; fi
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  printf 'selftest %s/19\n' "$st_ok"
+  [ "$st_ok" -eq 19 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
