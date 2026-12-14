@@ -55,7 +55,7 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs twenty cases on synthetic inputs and prints "selftest <ok>/16" as its last line: a
+# --selftest runs twenty-three cases on synthetic inputs and prints "selftest <ok>/23" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
@@ -74,7 +74,10 @@
 # by token and reason, including changes that status --porcelain does not report) and
 # planning-state-flip (a requirement row flipped only in the working tree is refused) and
 # planning-state-optout (the named opt-out never prints checked, never relaxes absent, and is refused
-# under CI and with gate.sh --public).
+# under CI and with gate.sh --public), and planning-release-unpushed (check --release refuses a planning
+# commit that is not on the planning origin/main), planning-attest-merge (an attestation committed alone
+# verifies on a merge commit) and planning-attest-refusals (dirty, unpushed, absent, malformed, stale,
+# mismatch, squash and rebase).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -388,7 +391,54 @@ st_ps_optout() {
   fi
 }
 
-# selftest: twenty cases on synthetic inputs; every temporary path is under one mktemp directory.
+# st_planning_origins <name>: local bare repositories as the origin of the outer and of the nested
+# repository of $st_repo, each holding its HEAD as refs/heads/main.
+st_planning_origins() {
+  git init -q --bare --template= "$st_tmp/$1-outer.git" \
+    && git init -q --bare --template= "$st_tmp/$1-planning.git" \
+    && stgit remote add origin "$st_tmp/$1-outer.git" \
+    && stplan remote add origin "$st_tmp/$1-planning.git" \
+    && st_planning_push
+}
+
+# st_planning_push: pushes both HEADs of $st_repo to refs/heads/main of their origins.
+st_planning_push() {
+  stplan push -q origin HEAD:refs/heads/main > /dev/null 2>&1 \
+    && stgit push -q origin HEAD:refs/heads/main > /dev/null 2>&1
+}
+
+# st_att_commit: commits the attestation file alone.
+st_att_commit() {
+  stgit add data/expected/planning-attestation.ids \
+    && stgit commit -q -m attest > /dev/null 2>&1
+}
+
+# st_att_refused <limb> <token> <planning-state.sh args>: exit 1 with that token and no success line.
+st_att_refused() {
+  _ar_limb=$1
+  _ar_tok=$2
+  shift 2
+  _ar_s=0
+  sh "$st_ps" "$@" --root "$st_repo" > "$st_tmp/att.out" 2>&1 < /dev/null || _ar_s=$?
+  if [ "$_ar_s" -ne 1 ] || ! grep -q "^-- FAIL $_ar_tok: " "$st_tmp/att.out" \
+    || grep -q '^release-planning: ' "$st_tmp/att.out"; then
+    st_bad="$st_bad $_ar_limb"
+  fi
+}
+
+# st_attest_new <name>: a pushed repository on a side branch `rel` that holds one unpushed-to-main
+# content commit, pushed as origin/rel. st_base is the outer branch it started from.
+st_attest_new() {
+  st_planning_new "$1" && st_planning_origins "$1" \
+    && st_base=$(stgit rev-parse --abbrev-ref HEAD) \
+    && stgit checkout -q -b rel > /dev/null 2>&1 \
+    && printf 'content\n' > "$st_repo/content.txt" \
+    && stgit add content.txt \
+    && stgit commit -q -m content > /dev/null 2>&1 \
+    && stgit push -q origin rel > /dev/null 2>&1
+}
+
+# selftest: twenty-three cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -1023,8 +1073,132 @@ selftest() {
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
 
-  printf 'selftest %s/20\n' "$st_ok"
-  [ "$st_ok" -eq 20 ]
+  # planning-release-unpushed: release mode accepts a planning commit that is on the planning
+  # origin/main and refuses one that is not, and an origin that cannot be read. The plain check passes
+  # in both refused states, so it did not fetch.
+  st_name=planning-release-unpushed
+  st_bad=
+  if st_planning_new u-repo && st_planning_origins u-repo; then
+    _ru_s=0
+    sh "$st_ps" check --release --root "$st_repo" > "$st_tmp/ru.out" 2>&1 < /dev/null || _ru_s=$?
+    [ "$_ru_s" -eq 0 ] \
+      && [ "$(cat "$st_tmp/ru.out")" = "gate-planning: checked commit=$(stplan rev-parse HEAD)" ] \
+      || st_bad="$st_bad pushed"
+    printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
+    stplan commit -q -a -m next > /dev/null 2>&1 && st_planning_record || st_bad="$st_bad commit"
+    st_att_refused unpushed release-planning-unpushed check --release
+    st_ps_checked offline-unpushed
+    stplan remote set-url origin "$st_tmp/no-such-origin.git" || st_bad="$st_bad set-url"
+    st_att_refused unreadable release-planning-main-unreadable check --release
+    st_ps_checked offline-unreadable
+    _ru_s=0
+    ( unset CI GITHUB_ACTIONS; sh "$st_ps" check --release --allow-uncommitted --root "$st_repo" ) \
+      > "$st_tmp/ru.out" 2>&1 < /dev/null || _ru_s=$?
+    [ "$_ru_s" -eq 2 ] || st_bad="$st_bad release-with-optout"
+  else st_bad="$st_bad setup"; fi
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  # planning-attest-merge: attest, commit the file alone, merge with a merge commit; the merge commit
+  # verifies.
+  st_name=planning-attest-merge
+  st_bad=
+  st_att=data/expected/planning-attestation.ids
+  if st_attest_new m-repo; then
+    st_p=$(stplan rev-parse HEAD)
+    st_o=$(stgit rev-parse HEAD)
+    _am_s=0
+    sh "$st_ps" attest --root "$st_repo" > "$st_tmp/am.out" 2>&1 < /dev/null || _am_s=$?
+    [ "$_am_s" -eq 0 ] \
+      && grep -q -x -F "release-planning: wrote $st_att commit=$st_p outer=$st_o" "$st_tmp/am.out" \
+      && [ "$(cat "$st_repo/$st_att")" = "planning=checked commit=$st_p outer=$st_o" ] \
+      || st_bad="$st_bad attest"
+    [ "$(stgit rev-parse HEAD)" = "$st_o" ] || st_bad="$st_bad attest-committed"
+    st_att_commit \
+      && stgit checkout -q "$st_base" > /dev/null 2>&1 \
+      && stgit merge -q --no-ff -m merge rel > /dev/null 2>&1 || st_bad="$st_bad merge"
+    stgit rev-parse -q --verify 'HEAD^2' > /dev/null || st_bad="$st_bad no-merge-commit"
+    _am_s=0
+    sh "$st_ps" verify "$(stgit rev-parse HEAD)" --root "$st_repo" > "$st_tmp/am.out" 2>&1 < /dev/null \
+      || _am_s=$?
+    [ "$_am_s" -eq 0 ] \
+      && [ "$(cat "$st_tmp/am.out")" = "release-planning: attested commit=$st_p outer=$st_o" ] \
+      || st_bad="$st_bad verify-merge"
+  else st_bad="$st_bad setup"; fi
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  # planning-attest-refusals: the refusals of attest and of verify, each by token. The squash limb has
+  # a tree equal to the attested one, so only the ancestor test can refuse it.
+  st_name=planning-attest-refusals
+  st_bad=
+
+  if st_attest_new a-dirty && printf 'new\n' > "$st_repo/new.txt"; then
+    st_att_refused attest-dirty release-planning-dirty attest
+    [ ! -e "$st_repo/$st_att" ] || st_bad="$st_bad attest-dirty-wrote"
+  else st_bad="$st_bad attest-dirty-setup"; fi
+
+  if st_attest_new a-unpushed && stgit commit -q --allow-empty -m local > /dev/null 2>&1; then
+    st_att_refused attest-unpushed release-planning-unpushed attest
+    [ ! -e "$st_repo/$st_att" ] || st_bad="$st_bad attest-unpushed-wrote"
+  else st_bad="$st_bad attest-unpushed-setup"; fi
+
+  if st_attest_new a-absent && mkdir -p "$st_repo/data/expected"; then
+    st_att_refused no-file release-planning-absent verify HEAD
+    st_line="planning=checked commit=$(stplan rev-parse HEAD) outer=$(stgit rev-parse HEAD)"
+    printf 'planning=checked commit=abc outer=def\n' > "$st_repo/$st_att"
+    st_att_commit || st_bad="$st_bad malformed-commit"
+    st_att_refused malformed release-planning-absent verify HEAD
+    printf '%s\n%s\n' "$st_line" "$st_line" > "$st_repo/$st_att"
+    st_att_commit || st_bad="$st_bad two-lines-commit"
+    st_att_refused two-lines release-planning-absent verify HEAD
+  else st_bad="$st_bad absent-setup"; fi
+
+  if st_attest_new a-later \
+    && sh "$st_ps" attest --root "$st_repo" > /dev/null 2>&1 < /dev/null && st_att_commit; then
+    st_good=$(stgit rev-parse HEAD)
+    sh "$st_ps" verify "$st_good" --root "$st_repo" > /dev/null 2>&1 < /dev/null \
+      || st_bad="$st_bad later-control"
+    printf 'more\n' >> "$st_repo/content.txt"
+    stgit commit -q -a -m later > /dev/null 2>&1 || st_bad="$st_bad later-file-commit"
+    st_att_refused later-file release-planning-stale verify HEAD
+    stgit reset -q --hard "$st_good" || st_bad="$st_bad later-reset"
+    printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
+    stplan commit -q -a -m next > /dev/null 2>&1 && st_planning_record || st_bad="$st_bad later-gitlink-commit"
+    st_att_refused later-gitlink release-planning-mismatch verify HEAD
+  else st_bad="$st_bad later-setup"; fi
+
+  if st_attest_new a-squash \
+    && sh "$st_ps" attest --root "$st_repo" > /dev/null 2>&1 < /dev/null && st_att_commit \
+    && stgit checkout -q "$st_base" > /dev/null 2>&1 \
+    && stgit merge -q --squash rel > /dev/null 2>&1 \
+    && stgit commit -q -m squash > /dev/null 2>&1; then
+    st_att_refused squash release-planning-stale verify HEAD
+  else st_bad="$st_bad squash-setup"; fi
+
+  if st_attest_new a-rebase \
+    && sh "$st_ps" attest --root "$st_repo" > /dev/null 2>&1 < /dev/null && st_att_commit \
+    && stgit checkout -q "$st_base" > /dev/null 2>&1 \
+    && stgit commit -q --allow-empty -m moved > /dev/null 2>&1 \
+    && stgit checkout -q rel > /dev/null 2>&1 \
+    && stgit rebase -q "$st_base" > /dev/null 2>&1; then
+    st_att_refused rebase release-planning-stale verify HEAD
+  else st_bad="$st_bad rebase-setup"; fi
+
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  printf 'selftest %s/23\n' "$st_ok"
+  [ "$st_ok" -eq 23 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.

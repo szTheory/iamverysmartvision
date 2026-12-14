@@ -1,9 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# The one judge of committed planning state (D-121, GATE-01, GATE-02). It reads only: it commits,
-# fetches and writes nothing.
+# The one judge of committed planning state (D-121, GATE-01, GATE-02) and of the tag-bound
+# attestation of it. It never commits. Plain `check` and `verify` fetch and write nothing; `check
+# --release` and `attest` fetch origin/main inside .planning; only `attest` writes a file.
 #
-#   sh tools/check/planning-state.sh check [--root DIR] [--allow-uncommitted]
+#   sh tools/check/planning-state.sh check [--root DIR] [--allow-uncommitted | --release]
+#   sh tools/check/planning-state.sh attest [--root DIR]
+#   sh tools/check/planning-state.sh verify <commit> [--root DIR]
 #
 # DIR is the repository to judge (default: two directories above this script). The classes are
 # tried in this order and the first hit ends the run:
@@ -23,28 +26,86 @@
 # or GITHUB_ACTIONS is non-empty (gate-planning-optout-refused). It turns skew and dirty into
 # `gate-planning: uncommitted-allowed reason=<unborn|pointer|skew|dirty>` with exit 0 and a clean
 # pass into reason=none, so it never prints `checked`. It never relaxes absent.
+#
+# check --release: after the strict check, the gitlink commit must be an ancestor of the freshly fetched
+# origin/main of the planning repository (release-planning-main-unreadable, release-planning-unpushed).
+# It does not combine with --allow-uncommitted (exit 2).
+#
+# attest: check --release, then the outer tree must be clean, untracked files included
+# (release-planning-dirty), and the outer HEAD contained in an origin ref (release-planning-unpushed).
+# It writes the one line `planning=checked commit=<P> outer=<O>` to
+# data/expected/planning-attestation.ids; the caller commits that file alone.
+#
+# verify <commit>: needs only the outer git objects (the tag job has no submodule). The file at that
+# commit must be that one line (release-planning-absent), P must be the .planning gitlink of the commit
+# (release-planning-mismatch), O must be an ancestor of it and nothing but the file may differ between
+# O and the commit (release-planning-stale). A squash or rebase of the attested commit is stale.
 LC_ALL=C; export LC_ALL
 # A hook or a shell may export GIT_DIR and friends; they would point every call below at another
 # repository.
 unset $(git rev-parse --local-env-vars)
 
-usage() { printf 'usage: planning-state.sh check [--root DIR] [--allow-uncommitted]\n' >&2; exit 2; }
+usage() {
+  printf 'usage: planning-state.sh check [--root DIR] [--allow-uncommitted | --release]\n' >&2
+  printf '       planning-state.sh attest [--root DIR]\n' >&2
+  printf '       planning-state.sh verify <commit> [--root DIR]\n' >&2
+  exit 2
+}
 
-[ "${1:-}" = check ] || usage
-shift
+cmd=${1:-}
+target=
+case $cmd in
+  check | attest) shift ;;
+  verify)
+    [ "$#" -ge 2 ] || usage
+    target=$2
+    shift 2
+    ;;
+  *) usage ;;
+esac
 root=
 allow_uncommitted=0
+release=0
 while [ "$#" -gt 0 ]; do
   case $1 in
     --root) [ "$#" -ge 2 ] || usage; root=$2; shift 2 ;;
-    --allow-uncommitted) allow_uncommitted=1; shift ;;
+    --allow-uncommitted) [ "$cmd" = check ] || usage; allow_uncommitted=1; shift ;;
+    --release) [ "$cmd" = check ] || usage; release=1; shift ;;
     *) usage ;;
   esac
 done
+[ "$release" -eq 0 ] || [ "$allow_uncommitted" -eq 0 ] || usage
 if [ -z "$root" ]; then root=$(cd "$(dirname "$0")/../.." && pwd) || exit 2; fi
 plan="$root/.planning"
 
 fail() { printf -- '-- FAIL %s: %s\n' "$1" "$2"; exit 1; }
+attestation=data/expected/planning-attestation.ids
+
+# verify: outer git objects only, so it runs where the private submodule is absent. The file content
+# is matched against an anchored grammar and never evaluated.
+if [ "$cmd" = verify ]; then
+  commit=$(git -C "$root" rev-parse --verify -q "$target^{commit}") \
+    || fail release-planning-absent "the commit does not resolve"
+  body=$(git -C "$root" cat-file blob "$commit:$attestation" 2> /dev/null) \
+    || fail release-planning-absent "the commit holds no $attestation"
+  lines=$(git -C "$root" cat-file blob "$commit:$attestation" | awk 'END { print NR }')
+  [ "$lines" = 1 ] \
+    && printf '%s\n' "$body" | grep -q -x -E 'planning=checked commit=[0-9a-f]{40} outer=[0-9a-f]{40}' \
+    || fail release-planning-absent "$attestation is not one well-formed line"
+  att_p=${body#planning=checked commit=}
+  att_p=${att_p%% *}
+  att_o=${body##* outer=}
+  entry=$(git -C "$root" ls-tree "$commit" -- .planning)
+  [ "$entry" = "160000 commit $att_p	.planning" ] \
+    || fail release-planning-mismatch "the attested planning commit is not the .planning gitlink of the commit"
+  git -C "$root" merge-base --is-ancestor "$att_o" "$commit" 2> /dev/null \
+    || fail release-planning-stale "the attested commit is not an ancestor (a squash or rebase loses it)"
+  git -C "$root" diff --quiet --no-ext-diff --ignore-submodules=none "$att_o" "$commit" -- \
+    . ":(exclude)$attestation" 2> /dev/null \
+    || fail release-planning-stale "the tree differs from the attested commit beyond $attestation"
+  printf 'release-planning: attested commit=%s outer=%s\n' "$att_p" "$att_o"
+  exit 0
+fi
 # allowed <reason>: under the opt-out a relaxable class ends the run here, with exit 0.
 allowed() {
   [ "$allow_uncommitted" -eq 1 ] || return 0
@@ -99,4 +160,23 @@ out=$(pgit ls-files --others --ignored --exclude-standard -- \
 [ -z "$out" ] || dirty "ignored-record"
 
 allowed none
+
+# The release limb: the planning commit must already be on the planning remote's main.
+if [ "$release" -eq 1 ] || [ "$cmd" = attest ]; then
+  git -C "$plan" fetch --quiet origin '+refs/heads/main:refs/remotes/origin/main' > /dev/null 2>&1 < /dev/null \
+    || fail release-planning-main-unreadable "the fetch of origin/main in .planning failed"
+  git -C "$plan" merge-base --is-ancestor "$pinned" refs/remotes/origin/main 2> /dev/null \
+    || fail release-planning-unpushed "the planning commit is not on origin/main of the planning repository"
+fi
 printf 'gate-planning: checked commit=%s\n' "$pinned"
+[ "$cmd" = attest ] || exit 0
+
+out=$(git --no-optional-locks -C "$root" status --porcelain --untracked-files=all --ignore-submodules=none) \
+  || fail release-planning-dirty "the status of the repository is unreadable"
+[ -z "$out" ] || fail release-planning-dirty "the repository has uncommitted or untracked files"
+out=$(git -C "$root" for-each-ref --contains "$head_commit" refs/remotes/origin) \
+  || fail release-planning-unpushed "the origin refs of the repository are unreadable"
+[ -n "$out" ] || fail release-planning-unpushed "HEAD is in no origin ref (push it first)"
+mkdir -p "$root/data/expected" || exit 2
+printf 'planning=checked commit=%s outer=%s\n' "$pinned" "$head_commit" > "$root/$attestation" || exit 2
+printf 'release-planning: wrote %s commit=%s outer=%s\n' "$attestation" "$pinned" "$head_commit"
