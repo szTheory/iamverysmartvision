@@ -1,0 +1,144 @@
+# Phase-record declarations, read by tools/check/phase-records.sh in the claims step (D-121).
+# Rows are keyed by phase number only, never by directory name.
+#   limit historical-draft <n>                      exactly one
+#   <NN> validation validated
+#   <NN> validation draft-declared <owner> <reversal>
+#   <NN> validation historical-draft                phases up to 73 only, counted against <n>
+#   <NN> validation not-applicable <reason>
+#   <NN> security present
+#   <NN> security accepted-risk <name>
+#   <NN> security not-applicable <reason>
+limit historical-draft 14
+01 validation validated
+01 security present
+02 validation historical-draft
+02 security present
+03 validation historical-draft
+03 security present
+04 validation historical-draft
+04 security present
+05 validation historical-draft
+05 security present
+06 validation historical-draft
+06 security present
+07 validation historical-draft
+07 security present
+08 validation historical-draft
+08 security present
+09 validation historical-draft
+09 security present
+10 validation not-applicable no-validation-record-at-close
+10 security present
+11 validation not-applicable no-validation-record-at-close
+11 security present
+12 validation not-applicable no-validation-record-at-close
+12 security not-applicable records-only
+13 validation validated
+13 security present
+14 validation validated
+14 security present
+15 validation validated
+15 security present
+16 validation validated
+16 security accepted-risk no-security-record-at-close
+17 validation validated
+17 security present
+18 validation validated
+18 security present
+19 validation validated
+19 security present
+20 validation not-applicable no-validation-record-at-close
+20 security present
+21 validation validated
+21 security present
+22 validation not-applicable no-validation-record-at-close
+22 security present
+23 validation validated
+23 security present
+24 validation historical-draft
+24 security accepted-risk no-security-record-at-close
+25 validation not-applicable no-validation-record-at-close
+25 security accepted-risk no-security-record-at-close
+26 validation not-applicable no-validation-record-at-close
+26 security accepted-risk no-security-record-at-close
+27 validation validated
+27 security present
+29 validation not-applicable no-validation-record-at-close
+29 security accepted-risk no-security-record-at-close
+30 validation validated
+30 security present
+31 validation validated
+31 security present
+32 validation validated
+32 security present
+33 validation validated
+33 security present
+34 validation validated
+34 security present
+35 validation validated
+35 security present
+36 validation validated
+36 security present
+37 validation validated
+37 security present
+38 validation validated
+38 security present
+39 validation validated
+39 security present
+40 validation validated
+40 security present
+41 validation validated
+41 security present
+42 validation validated
+42 security present
+43 validation validated
+43 security present
+44 validation validated
+44 security present
+47 validation validated
+47 security present
+50 validation validated
+50 security present
+53 validation validated
+53 security present
+54 validation validated
+54 security present
+55 validation validated
+55 security present
+56 validation historical-draft
+56 security not-applicable records-only
+57 validation historical-draft
+57 security not-applicable records-only
+58 validation validated
+58 security present
+59 validation validated
+59 security present
+60 validation validated
+60 security present
+61 validation validated
+61 security present
+62 validation validated
+62 security present
+63 validation validated
+63 security present
+64 validation validated
+64 security present
+65 validation validated
+65 security present
+66 validation validated
+66 security present
+67 validation validated
+67 security present
+68 validation validated
+68 security present
+69 validation validated
+69 security present
+70 validation validated
+70 security present
+71 validation historical-draft
+71 security present
+72 validation historical-draft
+72 security not-applicable records-only
+73 validation historical-draft
+73 security not-applicable records-only
+74 validation draft-declared phase-executor validated-at-plan-74-04
