@@ -55,7 +55,7 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs sixteen cases on synthetic inputs and prints "selftest <ok>/16" as its last line: a
+# --selftest runs seventeen cases on synthetic inputs and prints "selftest <ok>/16" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
@@ -68,7 +68,9 @@
 # name; an unreadable origin too), and the rehearse-release-lines case (the shared required-line
 # predicate passes a log holding all three lines and refuses, by name, a provenance=not-checked log
 # and a log whose CHANGELOG notes line is absent), and the rehearse-members-anchor case (a log carrying
-# members=100 is refused for an expected 10 while a log carrying members=10 passes).
+# members=100 is refused for an expected 10 while a log carrying members=10 passes), and the
+# planning-state-checked case (tools/check/planning-state.sh prints the checked line for a committed
+# gitlink, also with a foreign GIT_DIR exported).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -78,7 +80,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,75p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,79p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -320,7 +322,30 @@ st_repo_new() {
   return 0
 }
 
-# selftest: sixteen cases on synthetic inputs; every temporary path is under one mktemp directory.
+# stplan <git args>: the same identity on the nested planning repository of the selftest's repository.
+stplan() {
+  git -C "$st_repo/.planning" -c user.name=ctl -c user.email=noreply@github.com -c commit.gpgsign=false "$@"
+}
+
+# st_planning_record: commits the nested HEAD as the .planning gitlink of the outer repository.
+st_planning_record() {
+  _spr=$(stplan rev-parse HEAD) || return 1
+  stgit update-index --add --cacheinfo "160000,$_spr,.planning" && stgit commit -q -m record > /dev/null 2>&1
+}
+
+# st_planning_new <name>: a throwaway outer repository with a nested repository at .planning whose
+# committed HEAD is recorded as its gitlink (no submodule add).
+st_planning_new() {
+  st_repo_new "$1" || return 1
+  mkdir "$st_repo/.planning" || return 1
+  stplan init -q --template= || return 1
+  printf 'project\n' > "$st_repo/.planning/PROJECT.md" || return 1
+  printf 'requirements\n' > "$st_repo/.planning/REQUIREMENTS.md" || return 1
+  stplan add PROJECT.md REQUIREMENTS.md && stplan commit -q -m seed > /dev/null 2>&1 || return 1
+  st_planning_record
+}
+
+# selftest: seventeen cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -759,8 +784,33 @@ selftest() {
       "$st_name" "$st_s" "$st_s2"
   fi
 
-  printf 'selftest %s/16\n' "$st_ok"
-  [ "$st_ok" -eq 16 ]
+  # planning-state-checked: a committed gitlink that equals the nested HEAD is checked, and a GIT_DIR
+  # that names another repository (what a hook leaks) does not change the answer.
+  st_name=planning-state-checked
+  st_ps="$here/check/planning-state.sh"
+  st_s=1
+  st_s2=1
+  st_want=
+  if st_planning_new ps-other; then
+    st_other="$st_repo"
+    if st_planning_new ps-checked; then
+      st_want="gate-planning: checked commit=$(stplan rev-parse HEAD)"
+      st_s=0
+      sh "$st_ps" check --root "$st_repo" > "$st_tmp/ps1.out" 2>&1 < /dev/null || st_s=$?
+      st_s2=0
+      ( GIT_DIR="$st_other/.git"; export GIT_DIR; sh "$st_ps" check --root "$st_repo" ) \
+        > "$st_tmp/ps2.out" 2>&1 < /dev/null || st_s2=$?
+    fi
+  fi
+  if [ "$st_s" -eq 0 ] && [ "$(cat "$st_tmp/ps1.out")" = "$st_want" ] \
+    && [ "$st_s2" -eq 0 ] && [ "$(cat "$st_tmp/ps2.out")" = "$st_want" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL: exit %s, with GIT_DIR exit %s\n' "$st_name" "$st_s" "$st_s2"
+  fi
+
+  printf 'selftest %s/17\n' "$st_ok"
+  [ "$st_ok" -eq 17 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
