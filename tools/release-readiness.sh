@@ -55,7 +55,7 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs nineteen cases on synthetic inputs and prints "selftest <ok>/16" as its last line: a
+# --selftest runs twenty cases on synthetic inputs and prints "selftest <ok>/16" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
@@ -72,7 +72,9 @@
 # planning-state-checked case (tools/check/planning-state.sh prints the checked line for a committed
 # gitlink, also with a foreign GIT_DIR exported), planning-state-refusals (every refusal of that script
 # by token and reason, including changes that status --porcelain does not report) and
-# planning-state-flip (a requirement row flipped only in the working tree is refused).
+# planning-state-flip (a requirement row flipped only in the working tree is refused) and
+# planning-state-optout (the named opt-out never prints checked, never relaxes absent, and is refused
+# under CI and with gate.sh --public).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -82,7 +84,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,81p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,83p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -374,7 +376,19 @@ st_ps_unseen() {
   _su_o=$(stplan status --porcelain) && [ -z "$_su_o" ] || st_bad="$st_bad $1-visible"
 }
 
-# selftest: nineteen cases on synthetic inputs; every temporary path is under one mktemp directory.
+# st_ps_optout <limb> <reason>: with CI and GITHUB_ACTIONS unset (the hosted gate sets both), the
+# opt-out on $st_repo must exit 0 with exactly that reason line.
+st_ps_optout() {
+  _so_s=0
+  ( unset CI GITHUB_ACTIONS; sh "$st_ps" check --root "$st_repo" --allow-uncommitted ) \
+    > "$st_tmp/ps.out" 2>&1 < /dev/null || _so_s=$?
+  if [ "$_so_s" -ne 0 ] \
+    || [ "$(cat "$st_tmp/ps.out")" != "gate-planning: uncommitted-allowed reason=$2" ]; then
+    st_bad="$st_bad $1"
+  fi
+}
+
+# selftest: twenty cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -948,8 +962,69 @@ selftest() {
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
 
-  printf 'selftest %s/19\n' "$st_ok"
-  [ "$st_ok" -eq 19 ]
+  # planning-state-optout: the opt-out relaxes dirty, skew and unborn, never absent, is refused under
+  # CI, and gate.sh refuses it with --public and refuses any argument it does not know.
+  st_name=planning-state-optout
+  st_bad=
+
+  if st_planning_new o-clean; then
+    st_ps_optout clean none
+    printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
+    st_ps_optout dirty dirty
+    # An inherited variable of the same name is not the flag.
+    _so_s=0
+    ( allow_uncommitted=1 ALLOW_UNCOMMITTED=1; export allow_uncommitted ALLOW_UNCOMMITTED
+      sh "$st_ps" check --root "$st_repo" ) > "$st_tmp/ps.out" 2>&1 < /dev/null || _so_s=$?
+    [ "$_so_s" -eq 1 ] && grep -q '^-- FAIL gate-planning-dirty: ' "$st_tmp/ps.out" \
+      || st_bad="$st_bad inherited-variable"
+    for st_var in CI GITHUB_ACTIONS; do
+      _so_s=0
+      ( unset CI GITHUB_ACTIONS; eval "$st_var=1; export $st_var"
+        sh "$st_ps" check --root "$st_repo" --allow-uncommitted ) \
+        > "$st_tmp/ps.out" 2>&1 < /dev/null || _so_s=$?
+      [ "$_so_s" -eq 1 ] && grep -q '^-- FAIL gate-planning-optout-refused: ' "$st_tmp/ps.out" \
+        && ! grep -q '^gate-planning: ' "$st_tmp/ps.out" || st_bad="$st_bad refused-under-$st_var"
+    done
+    stplan commit -q -a -m next > /dev/null 2>&1 || st_bad="$st_bad commit"
+    st_ps_optout skew skew
+    stgit update-index --add --cacheinfo "160000,$(stplan rev-parse HEAD),.planning" \
+      || st_bad="$st_bad stage"
+    st_ps_optout pointer pointer
+  else st_bad="$st_bad clean-setup"; fi
+
+  if st_repo_new o-unborn && mkdir "$st_repo/.planning" && stplan init -q --template= \
+    && printf 'project\n' > "$st_repo/.planning/PROJECT.md" \
+    && stplan add PROJECT.md && stplan commit -q -m seed > /dev/null 2>&1; then
+    st_ps_optout unborn unborn
+  else st_bad="$st_bad unborn-setup"; fi
+
+  if st_planning_new o-empty && rm -rf "$st_repo/.planning" && mkdir "$st_repo/.planning"; then
+    _so_s=0
+    ( unset CI GITHUB_ACTIONS; sh "$st_ps" check --root "$st_repo" --allow-uncommitted ) \
+      > "$st_tmp/ps.out" 2>&1 < /dev/null || _so_s=$?
+    [ "$_so_s" -eq 1 ] && grep -q '^-- FAIL gate-planning-absent: ' "$st_tmp/ps.out" \
+      && ! grep -q '^gate-planning: ' "$st_tmp/ps.out" || st_bad="$st_bad empty"
+  else st_bad="$st_bad empty-setup"; fi
+
+  # A compiler that does not exist: a broken argument parse then stops at the compiler check
+  # (exit 1) and never starts a nested gate.
+  _so_s=0
+  CC=ivs-no-such-cc sh "$st_root/tools/gate.sh" --public --allow-uncommitted-planning \
+    > "$st_tmp/gate-both.out" 2>&1 < /dev/null || _so_s=$?
+  [ "$_so_s" -eq 2 ] || st_bad="$st_bad gate-public-optout"
+  _so_s=0
+  CC=ivs-no-such-cc sh "$st_root/tools/gate.sh" --bogus \
+    > "$st_tmp/gate-bogus.out" 2>&1 < /dev/null || _so_s=$?
+  [ "$_so_s" -eq 2 ] || st_bad="$st_bad gate-unknown-argument"
+
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  printf 'selftest %s/20\n' "$st_ok"
+  [ "$st_ok" -eq 20 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.

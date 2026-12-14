@@ -62,9 +62,9 @@
 #         changelog-section-pass   a CHANGELOG with a section headed ## [0.1.0] - draft passes
 #       A last case, readiness-selftest, is listed only in the real inventory (the toy tree has no
 #       readiness script): it runs tools/release-readiness.sh --selftest and requires its last line
-#       selftest 19/19; a missing script while the case is listed is release-selftest-missing. The count
-#       is a literal on BOTH sides (plan 30-02, W28): the script prints "selftest <ok>/19" and this step
-#       asserts the whole string, so a deleted case makes the tail 18/19 (the denominator is a literal,
+#       selftest 20/20; a missing script while the case is listed is release-selftest-missing. The count
+#       is a literal on BOTH sides (plan 30-02, W28): the script prints "selftest <ok>/20" and this step
+#       asserts the whole string, so a deleted case makes the tail 19/20 (the denominator is a literal,
 #       not a count) and the step refuses - that is the anti-deletion guard for the seven history-range
 #       cases and the rehearse-release-lines and rehearse-members-anchor cases (plan 68-02, SHIP-04;
 #       plan 71-01) and the planning-state cases (plan 74-01, GATE-01, GATE-02), and no inventory line
@@ -365,8 +365,8 @@ run_case() {
       rd_st=0
       sh "$rd" --selftest > "$tmp/$c/lib.out" 2>&1 < /dev/null || rd_st=$?
       [ "$rd_st" -eq 0 ] || { detail="readiness selftest exit $rd_st, want 0"; return 1; }
-      [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 19/19' ] \
-        || { detail="last line is not 'selftest 19/19'"; return 1; }
+      [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 20/20' ] \
+        || { detail="last line is not 'selftest 20/20'"; return 1; }
       ;;
     inner-count)
       # plan 66-03 (REL-03, T-66-06): an inner SHA256SUMS one line short is refused by the count.

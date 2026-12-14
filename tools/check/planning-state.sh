@@ -3,7 +3,7 @@
 # The one judge of committed planning state (D-121, GATE-01, GATE-02). It reads only: it commits,
 # fetches and writes nothing.
 #
-#   sh tools/check/planning-state.sh check [--root DIR]
+#   sh tools/check/planning-state.sh check [--root DIR] [--allow-uncommitted]
 #
 # DIR is the repository to judge (default: two directories above this script). The classes are
 # tried in this order and the first hit ends the run:
@@ -18,19 +18,26 @@
 # Success prints `gate-planning: checked commit=<40 hex>` and exits 0. A refusal prints
 # `-- FAIL <token>: <detail>` and exits 1; for skew the detail starts with the reason word. No
 # submodule file name is printed (a slug may be private). Usage errors exit 2.
+#
+# --allow-uncommitted is a flag only; no environment variable stands for it. It is refused while CI
+# or GITHUB_ACTIONS is non-empty (gate-planning-optout-refused). It turns skew and dirty into
+# `gate-planning: uncommitted-allowed reason=<unborn|pointer|skew|dirty>` with exit 0 and a clean
+# pass into reason=none, so it never prints `checked`. It never relaxes absent.
 LC_ALL=C; export LC_ALL
 # A hook or a shell may export GIT_DIR and friends; they would point every call below at another
 # repository.
 unset $(git rev-parse --local-env-vars)
 
-usage() { printf 'usage: planning-state.sh check [--root DIR]\n' >&2; exit 2; }
+usage() { printf 'usage: planning-state.sh check [--root DIR] [--allow-uncommitted]\n' >&2; exit 2; }
 
 [ "${1:-}" = check ] || usage
 shift
 root=
+allow_uncommitted=0
 while [ "$#" -gt 0 ]; do
   case $1 in
     --root) [ "$#" -ge 2 ] || usage; root=$2; shift 2 ;;
+    --allow-uncommitted) allow_uncommitted=1; shift ;;
     *) usage ;;
   esac
 done
@@ -38,9 +45,19 @@ if [ -z "$root" ]; then root=$(cd "$(dirname "$0")/../.." && pwd) || exit 2; fi
 plan="$root/.planning"
 
 fail() { printf -- '-- FAIL %s: %s\n' "$1" "$2"; exit 1; }
+# allowed <reason>: under the opt-out a relaxable class ends the run here, with exit 0.
+allowed() {
+  [ "$allow_uncommitted" -eq 1 ] || return 0
+  printf 'gate-planning: uncommitted-allowed reason=%s\n' "$1"
+  exit 0
+}
 absent() { fail gate-planning-absent "$1"; }
-skew() { fail gate-planning-gitlink-skew "$1"; }
-dirty() { fail gate-planning-dirty "$1 (run git status inside .planning)"; }
+skew() { allowed "${1%%:*}"; fail gate-planning-gitlink-skew "$1"; }
+dirty() { allowed dirty; fail gate-planning-dirty "$1 (run git status inside .planning)"; }
+
+if [ "$allow_uncommitted" -eq 1 ] && [ -n "${CI:-}${GITHUB_ACTIONS:-}" ]; then
+  fail gate-planning-optout-refused "--allow-uncommitted is not accepted while CI or GITHUB_ACTIONS is set"
+fi
 
 # pgit: git on the submodule; status must not refresh its index and no global or repository exclude
 # file may hide a path.
@@ -81,4 +98,5 @@ out=$(pgit ls-files --others --ignored --exclude-standard -- \
   ':(exclude,glob)**/.gsd-returns/**') || dirty "ignored-record: the listing is unreadable"
 [ -z "$out" ] || dirty "ignored-record"
 
+allowed none
 printf 'gate-planning: checked commit=%s\n' "$pinned"
