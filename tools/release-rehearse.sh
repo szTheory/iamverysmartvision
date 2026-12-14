@@ -11,6 +11,7 @@
 #      which reuses the existing build/release and its images);
 #   2. the same dry run again into a second directory, always with --no-gate (the gate just ran; the point
 #      is to repeat the packaging of the same commit and builds);
+#      Both dry-run logs must hold `gate-planning: checked commit=<sha>` (D-121), in every mode;
 #   3. the two source archives must be byte-equal (a function of the commit);
 #   4. --source-route only: the source archive step 3 proved byte-equal is extracted into this run's
 #      workspace, configured and built cold with the release preset, taken through demo-lamp-tone-pass to
@@ -50,7 +51,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,49p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,50p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'rehearse: refused: %s\n' "$1" >&2; exit 2; }
 fail() { printf 'rehearse: FAIL: %s\n' "$1"; exit 1; }
@@ -135,7 +136,7 @@ if [ "$st" -ne 0 ]; then
   sed 's/^/  /' "$work/run1.log"
   fail "dry run 1 exited $st"
 fi
-sed -n 's/^release: \(tag .*\)$/  \1/p; s/^release: \(install archive built with .*\)$/  \1/p; s/^release: \(notes: .*\)$/  \1/p' "$work/run1.log"
+sed -n 's/^release: \(tag .*\)$/  \1/p; s/^release: \(install archive built with .*\)$/  \1/p; s/^release: \(notes: .*\)$/  \1/p; s/^\(gate-planning: .*\)$/  \1/p' "$work/run1.log"
 tar_mode=$(sed -n 's/^release: install archive built with \([a-z-]*\) .*$/\1/p' "$work/run1.log")
 printf 'rehearse: tar mode %s\n' "${tar_mode:-unknown}"
 
@@ -148,6 +149,13 @@ if [ "$st" -ne 0 ]; then
   sed 's/^/  /' "$work/run2.log"
   fail "dry run 2 exited $st"
 fi
+
+# 2a: in every mode both dry runs must have judged the committed planning record (D-121): a full
+# `gate-planning: checked` line. No flag relaxes it.
+for log in "$work/run1.log" "$work/run2.log"; do
+  grep -q -x -E 'gate-planning: checked commit=[0-9a-f]{40}' "$log" \
+    || fail "no gate-planning: checked line in $(basename "$log")"
+done
 
 if [ "$release" -eq 0 ]; then printf 'rehearse: changelog-section: not required\n'; else printf 'rehearse: changelog-section: present\n'; fi
 

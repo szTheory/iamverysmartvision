@@ -4,6 +4,10 @@
 #
 #   sh tools/release.sh [--publish] [--release] [--no-gate] [--tag vX.Y.Z] [--out DIR]
 #
+# Every run first checks the committed planning record itself (tools/check/planning-state.sh, D-121),
+# also with --no-gate, and refuses (exit 2) a dirty, skewed or absent one by name. Only --publish on a
+# checkout without .planning/PROJECT.md (the tag job) skips that check and takes the public gate.
+#
 # Default is a dry run that never touches the GitHub CLI. It builds, in order: the tag, the gate
 # (unless --no-gate), the deterministic source archive (git archive with the prefix ivs-<tag>/, then
 # gzip -n), the install archive of the release preset (cmake --install into a staging prefix, the
@@ -19,8 +23,10 @@
 #   --release  a dry run that also applies the release-only checks: first of all, before the gate or any
 #              asset, tools/release-provenance.sh refuses a candidate commit that is not an ancestor of
 #              origin/main (release-provenance-off-main, exit 2; a failed fetch is
-#              release-provenance-main-unreadable). Then CHANGELOG.md must hold a section for the version
-#              of the header macros (tools/check/release-assets.sh changelog; the run halts with exit 1
+#              release-provenance-main-unreadable). Then the planning check in release mode (the planning
+#              commit is on the planning origin/main) and `planning-state.sh verify HEAD` (the committed
+#              tag-bound attestation; it runs in the tag job too). Then CHANGELOG.md must hold a section
+#              for the version of the header macros (tools/check/release-assets.sh changelog; the run halts with exit 1
 #              when it does not). --publish implies --release. A plain dry run writes
 #              provenance=not-checked and does not need the section.
 #   --no-gate  skip tools/gate.sh; needs build/release and its images (local rehearsal only).
@@ -36,7 +42,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,41p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release: refused: %s\n' "$1" >&2; exit 2; }
 fail() { printf 'release: FAIL: %s\n' "$1" >&2; exit 1; }
@@ -91,11 +97,22 @@ vpat=$(sed -n 's/^#define IVS_API_VERSION_PATCH \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p
 hdrver=
 if [ -n "$vmaj" ] && [ -n "$vmin" ] && [ -n "$vpat" ]; then hdrver=$vmaj.$vmin.$vpat; fi
 
+# The planning record (D-121). The one caller without the private submodule is the tag job: --publish
+# (which exists only inside GitHub Actions) on a checkout that holds no .planning/PROJECT.md. No opt-out
+# is ever passed.
+planning_public=0
+if [ "$publish" -eq 1 ] && [ ! -f .planning/PROJECT.md ]; then planning_public=1; fi
+planning_check() {
+  [ "$planning_public" -eq 0 ] || return 0
+  sh tools/check/planning-state.sh check --root "$ROOT" "$@" || refuse "the planning record was refused"
+}
+
 # (0) The release-only checks come first, before the gate or any asset (--release, and --publish which
 # implies it). The provenance check is first: the candidate commit must be an ancestor of a freshly
 # fetched origin/main (tools/release-provenance.sh; a non-ancestor or a failed fetch refuses with exit 2).
-# Then CHANGELOG.md must hold a section for the version of the header macros. A plain dry run runs
-# neither: it writes provenance=not-checked and needs no section.
+# Then the planning record in release mode and the committed attestation, which needs only outer git
+# objects. Then CHANGELOG.md must hold a section for the version of the header macros. A plain dry run
+# runs only the planning check: it writes provenance=not-checked and needs no section.
 prov_line=not-checked
 prov_main=
 if [ "$release" -eq 1 ]; then
@@ -108,12 +125,16 @@ if [ "$release" -eq 1 ]; then
   prov_line=ancestor-of-main
   prov_main=$PROVENANCE_MAIN_TIP
   printf 'release: provenance=%s\n' "$prov_line"
+  planning_check --release
+  sh tools/check/planning-state.sh verify HEAD --root "$ROOT" || refuse "the planning attestation was refused"
   [ -n "$hdrver" ] || refuse "cannot read the IVS_API_VERSION macros of $hdr"
   if ! sh tools/check/release-assets.sh changelog "$hdrver" CHANGELOG.md; then
     printf 'release halted: CHANGELOG.md has no section for %s\n' "$hdrver" >&2
     exit 1
   fi
 fi
+
+if [ "$release" -eq 0 ]; then planning_check; fi
 
 # (a) The tag.
 if [ -z "$tag" ]; then tag=${GITHUB_REF_NAME:-}; fi
@@ -167,14 +188,13 @@ fi
 rel=build/release
 imgs="boot-stub.exec diag-cpu-1.ivsc diag-ctrl-psg-1.ivsc diag-stic-1.ivsc boot-stub-2.exec lamp-tone.ivsc"
 if [ "$nogate" -eq 0 ]; then
-  # The release job checks out without the private planning submodule; a local clone materialises the
-  # .planning gitlink as an empty directory while the release checkout has no populated tree. Select the
-  # public gate in either case; gate.sh owns the gate-planning: line.
-  if [ -d .planning ] && [ -n "$(ls -A .planning 2> /dev/null)" ]; then
-    sh tools/gate.sh || fail "tools/gate.sh did not pass"
-  else
+  # The tag job checks out without the private planning submodule and runs the public gate; every other
+  # run reaches here with a checked record and runs the full gate. gate.sh owns its gate-planning: line.
+  if [ "$planning_public" -eq 1 ]; then
     printf 'release: gate-mode public (no .planning)\n'
     sh tools/gate.sh --public || fail "tools/gate.sh --public did not pass"
+  else
+    sh tools/gate.sh || fail "tools/gate.sh did not pass"
   fi
 fi
 [ -f "$rel/CMakeCache.txt" ] || refuse "$rel does not exist (run sh tools/gate.sh first or drop --no-gate)"

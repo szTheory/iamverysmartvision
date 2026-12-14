@@ -51,11 +51,13 @@
 # `/usr/bin/time -p` command are recorded in data/expected/hygiene-history-pinned.ids) and the container
 # is history-blind. 5,114 cpu-s is the v0.6.0 close's measurement of a shorter history and is superseded
 # here rather than quoted (WR-04, 30-REVIEW; GUARDRAILS-v0.7 W28 still cites it as a frozen citation).
+# With --release the planning record is checked first (tools/check/planning-state.sh check --release and
+# verify on the tag of the header version, else HEAD; `release-planning: ref=<ref>`; exit 2 on refusal).
 #   P4          with --release: row P4 of the release checklist, which requires a section for the version
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs twenty-three cases on synthetic inputs and prints "selftest <ok>/23" as its last line: a
+# --selftest runs twenty-five cases on synthetic inputs and prints "selftest <ok>/25" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
@@ -77,7 +79,9 @@
 # under CI and with gate.sh --public), and planning-release-unpushed (check --release refuses a planning
 # commit that is not on the planning origin/main), planning-attest-merge (an attestation committed alone
 # verifies on a merge commit) and planning-attest-refusals (dirty, unpushed, absent, malformed, stale,
-# mismatch, squash and rebase).
+# mismatch, squash and rebase), planning-release-wiring (release.sh checks the record itself, also with
+# --no-gate) and planning-readiness-release (--release here refuses without the attestation and verifies
+# the tag).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -87,7 +91,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,83p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,90p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -287,7 +291,7 @@ history_incremental() {
 }
 
 # check_rehearse_lines <log> <version> <members>: the required lines of a --release dry-run log. The
-# provenance token and the CHANGELOG notes line for the derived version are matched as exact fixed
+# planning line is matched as a full line with a 40-hex commit (D-121). The provenance token and the CHANGELOG notes line for the derived version are matched as exact fixed
 # substrings; the derived member count is matched as a whitespace/line-delimited token, so members=100
 # never satisfies expected 10. A log that never reached one of them is refused by name. A
 # miss prints `rehearse-lines: FAIL missing <line>` and returns 1; success prints `rehearse-lines: ok`.
@@ -297,6 +301,10 @@ check_rehearse_lines() {
   _crl_ver=$2
   _crl_mem=$3
   _crl_bad=0
+  if ! grep -q -x -E 'gate-planning: checked commit=[0-9a-f]{40}' "$_crl_log"; then
+    printf 'rehearse-lines: FAIL missing gate-planning: checked\n'
+    _crl_bad=1
+  fi
   if ! grep -q -F 'provenance=ancestor-of-main' "$_crl_log"; then
     printf 'rehearse-lines: FAIL missing provenance=ancestor-of-main\n'
     _crl_bad=1
@@ -438,7 +446,18 @@ st_attest_new() {
     && stgit push -q origin rel > /dev/null 2>&1
 }
 
-# selftest: twenty-three cases on synthetic inputs; every temporary path is under one mktemp directory.
+# st_wiring_run <exit> <release.sh args>: the copied release.sh of $st_repo, outside any CI publish
+# context; its output goes to $st_tmp/wr.out. Another exit status appends to st_bad.
+st_wiring_run() {
+  _wr_want=$1
+  shift
+  _wr_s=0
+  ( unset GITHUB_ACTIONS GITHUB_REF_NAME; sh "$st_repo/tools/release.sh" "$@" ) \
+    > "$st_tmp/wr.out" 2>&1 < /dev/null || _wr_s=$?
+  [ "$_wr_s" -eq "$_wr_want" ] || st_bad="$st_bad exit-$_wr_s"
+}
+
+# selftest: twenty-five cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -833,12 +852,17 @@ selftest() {
   # and must be refused by name; the third carries `notes: ... absent` and must be refused by name. A case
   # that passed on an empty file would be the not-run-read-as-a-pass defect this predicate exists to stop.
   st_name=rehearse-release-lines
-  printf 'provenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=3\n' \
+  st_gp='gate-planning: checked commit=0123456789012345678901234567890123456789'
+  printf '%s\nprovenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=3\n' "$st_gp" \
     > "$st_tmp/rl-good.log"
-  printf 'provenance=not-checked\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=3\n' \
+  printf '%s\nprovenance=not-checked\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=3\n' "$st_gp" \
     > "$st_tmp/rl-notchecked.log"
-  printf 'provenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] absent\nmembers=3\n' \
+  printf '%s\nprovenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] absent\nmembers=3\n' "$st_gp" \
     > "$st_tmp/rl-absent.log"
+  printf 'gate-planning: uncommitted-allowed reason=dirty\nprovenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=3\n' \
+    > "$st_tmp/rl-optout.log"
+  st_s4=0
+  check_rehearse_lines "$st_tmp/rl-optout.log" 9.9.9 3 > "$st_tmp/rl-oo.out" 2>&1 || st_s4=$?
   st_s=0
   check_rehearse_lines "$st_tmp/rl-good.log" 9.9.9 3 > "$st_tmp/rl-good.out" 2>&1 || st_s=$?
   st_s2=0
@@ -849,20 +873,22 @@ selftest() {
     && [ "$st_s2" -eq 1 ] \
     && grep -q -x -F 'rehearse-lines: FAIL missing provenance=ancestor-of-main' "$st_tmp/rl-nc.out" \
     && [ "$st_s3" -eq 1 ] \
-    && grep -q -x -F 'rehearse-lines: FAIL missing notes: CHANGELOG.md section [9.9.9] present' "$st_tmp/rl-ab.out"; then
+    && grep -q -x -F 'rehearse-lines: FAIL missing notes: CHANGELOG.md section [9.9.9] present' "$st_tmp/rl-ab.out" \
+    && [ "$st_s4" -eq 1 ] \
+    && grep -q -x -F 'rehearse-lines: FAIL missing gate-planning: checked' "$st_tmp/rl-oo.out"; then
     st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
   else
-    printf 'selftest %s FAIL: good exit %s, not-checked exit %s, absent exit %s\n' \
-      "$st_name" "$st_s" "$st_s2" "$st_s3"
+    printf 'selftest %s FAIL: good exit %s, not-checked exit %s, absent exit %s, opt-out exit %s\n' \
+      "$st_name" "$st_s" "$st_s2" "$st_s3" "$st_s4"
   fi
 
   # rehearse-members-anchor: the derived member count is a whitespace/line-delimited token, not a bare
   # substring. A log carrying members=10 passes at expected 10; a log carrying members=100 - the digit
   # superset a bare substring would wrongly admit - is refused by name at expected 10.
   st_name=rehearse-members-anchor
-  printf 'provenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=10\n' \
+  printf '%s\nprovenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=10\n' "$st_gp" \
     > "$st_tmp/rma-good.log"
-  printf 'provenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=100\n' \
+  printf '%s\nprovenance=ancestor-of-main\nnotes: CHANGELOG.md section [9.9.9] present\nmembers=100\n' "$st_gp" \
     > "$st_tmp/rma-bad.log"
   st_s=0
   check_rehearse_lines "$st_tmp/rma-good.log" 9.9.9 10 > "$st_tmp/rma-good.out" 2>&1 || st_s=$?
@@ -1197,8 +1223,79 @@ selftest() {
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
 
-  printf 'selftest %s/23\n' "$st_ok"
-  [ "$st_ok" -eq 23 ]
+  # planning-release-wiring: copies of release.sh and its two helpers in a synthetic repository, run
+  # with --no-gate. The planning record is checked anyway, the public path is not taken, and --release
+  # refuses without an attestation.
+  st_name=planning-release-wiring
+  st_bad=
+  if st_planning_new w-repo \
+    && mkdir -p "$st_repo/tools/check" "$st_repo/core/include/ivs" \
+    && cp "$here/release.sh" "$here/release-provenance.sh" "$st_repo/tools/" \
+    && cp "$here/check/planning-state.sh" "$st_repo/tools/check/" \
+    && printf '#define IVS_API_VERSION_MAJOR 1u\n#define IVS_API_VERSION_MINOR 2u\n#define IVS_API_VERSION_PATCH 3u\n' \
+      > "$st_repo/core/include/ivs/ivs.h" \
+    && stgit add tools core && stgit commit -q -m tools > /dev/null 2>&1; then
+    printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
+    st_wiring_run 2 --no-gate
+    grep -q '^-- FAIL gate-planning-dirty: ' "$st_tmp/wr.out" \
+      && ! grep -q -F 'gate-mode public' "$st_tmp/wr.out" || st_bad="$st_bad dirty"
+    stplan checkout -q -- PROJECT.md || st_bad="$st_bad restore"
+    mv "$st_repo/.planning" "$st_tmp/w-planning" && mkdir "$st_repo/.planning" || st_bad="$st_bad empty-setup"
+    st_wiring_run 2 --no-gate
+    grep -q '^-- FAIL gate-planning-absent: ' "$st_tmp/wr.out" \
+      && ! grep -q -F 'gate-mode public' "$st_tmp/wr.out" || st_bad="$st_bad empty"
+    rmdir "$st_repo/.planning" && mv "$st_tmp/w-planning" "$st_repo/.planning" \
+      || st_bad="$st_bad empty-restore"
+    # The clean record passes the check; the run then stops for the missing build.
+    st_wiring_run 2 --no-gate
+    grep -q -x -F "gate-planning: checked commit=$(stplan rev-parse HEAD)" "$st_tmp/wr.out" \
+      && grep -q -F 'release: refused: build/release does not exist' "$st_tmp/wr.out" \
+      || st_bad="$st_bad clean"
+    st_planning_origins w-repo || st_bad="$st_bad origins"
+    st_wiring_run 2 --release --no-gate
+    grep -q -x -F 'release: provenance=ancestor-of-main' "$st_tmp/wr.out" \
+      && grep -q '^-- FAIL release-planning-absent: ' "$st_tmp/wr.out" || st_bad="$st_bad release"
+  else st_bad="$st_bad setup"; fi
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  # planning-readiness-release: --release refuses without the attestation; with it, and after a later
+  # commit moved the gitlink, the tag of the header version is what is verified.
+  st_name=planning-readiness-release
+  st_bad=
+  if st_planning_new q-repo \
+    && mkdir -p "$st_repo/core/include/ivs" \
+    && printf '#define IVS_API_VERSION_MAJOR 1u\n#define IVS_API_VERSION_MINOR 2u\n#define IVS_API_VERSION_PATCH 3u\n' \
+      > "$st_repo/core/include/ivs/ivs.h" \
+    && stgit add core && stgit commit -q -m header > /dev/null 2>&1 \
+    && st_planning_origins q-repo; then
+    _qr_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --release > "$st_tmp/qr.out" 2>&1 < /dev/null || _qr_s=$?
+    [ "$_qr_s" -eq 2 ] && grep -q -x -F 'release-planning: ref=HEAD' "$st_tmp/qr.out" \
+      && grep -q '^-- FAIL release-planning-absent: ' "$st_tmp/qr.out" \
+      && ! grep -q '^# Release readiness' "$st_tmp/qr.out" || st_bad="$st_bad unattested"
+    st_p=$(stplan rev-parse HEAD)
+    sh "$st_ps" attest --root "$st_repo" > /dev/null 2>&1 < /dev/null && st_att_commit \
+      && stgit tag v1.2.3 || st_bad="$st_bad attest"
+    printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
+    stplan commit -q -a -m close > /dev/null 2>&1 && st_planning_record && st_planning_push \
+      || st_bad="$st_bad later"
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --release > "$st_tmp/qr.out" 2>&1 < /dev/null || :
+    grep -q -x -F 'release-planning: ref=v1.2.3' "$st_tmp/qr.out" \
+      && grep -q "^release-planning: attested commit=$st_p outer=" "$st_tmp/qr.out" \
+      || st_bad="$st_bad tag"
+  else st_bad="$st_bad setup"; fi
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  printf 'selftest %s/25\n' "$st_ok"
+  [ "$st_ok" -eq 25 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
@@ -1299,6 +1396,21 @@ dirty=
 if [ -n "$(git status --porcelain --untracked-files=no 2> /dev/null)" ]; then dirty=1; fi
 if [ -n "$dirty" ] && [ "$allow_dirty" -eq 0 ]; then
   refuse "tracked files differ from HEAD (commit them, or pass --allow-dirty for a local look)"
+fi
+# --release refuses without a checked planning record and its attestation, before any report output
+# (D-121). The tag of the header version is verified when it exists: at a milestone close the records
+# commit has moved the gitlink past the released one. --allow-dirty does not relax it.
+if [ "$release" -eq 1 ]; then
+  rr_hdr=core/include/ivs/ivs.h
+  rr_ver=$(for k in MAJOR MINOR PATCH; do
+    sed -n "s/^#define IVS_API_VERSION_$k \([0-9][0-9]*\)[uU]\{0,1\}\$/\1/p" "$rr_hdr" 2> /dev/null
+  done | awk 'NR > 1 { printf "." } { printf "%s", $0 } END { if (NR != 3) printf "-incomplete" }')
+  rr_ref=HEAD
+  if git rev-parse --verify -q "refs/tags/v$rr_ver^{commit}" > /dev/null; then rr_ref=v$rr_ver; fi
+  sh "$here/check/planning-state.sh" check --release --root "$root" || refuse "the planning record was refused"
+  printf 'release-planning: ref=%s\n' "$rr_ref"
+  sh "$here/check/planning-state.sh" verify "$rr_ref" --root "$root" \
+    || refuse "the planning attestation was refused"
 fi
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
