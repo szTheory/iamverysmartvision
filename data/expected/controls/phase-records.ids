@@ -1,0 +1,4 @@
+# Negative controls for the phase-record declarations in the claims step (plan 74-02, D-121).
+phase-records-complete-draft
+phase-records-missing-row
+phase-records-stale-baseline
