@@ -39,3 +39,17 @@ to redistribute it.
 
 The libretro module and the installer use no network access, start no subprocess and require no
 `sudo`. The module is loaded by a frontend; the installer copies files into a user-chosen prefix.
+
+The local lane (`tools/frontend-lane.sh`) can execute the operator's own installed frontend, on
+loopback only, and only after an explicit local confirmation; without it the lane starts nothing
+and reports `not-run: owner-paused`. The only path it ever executes is the one the operator names
+in the frontend-path variable, which when set is the sole path considered; a PATH or
+application-bundle lookup, used only when that variable is unset, merely tests for an executable
+file and runs nothing before the confirmation. It starts that one subprocess and makes no other
+network access, never sends the frontend's status command, sends its loopback commands only after
+confirming its own process is the listener, writes a local run manifest of its own pid and paths
+that is kept outside the repository only after a crash and never read by any tool, never reads a
+crash report, stops only its own pid, and is local-only and never run by CI. No step of the 0.7.6
+release launches a frontend. The result writer (`tools/frontend-report.sh`) uses no network, no
+subprocess and no elevated privilege, and writes one operator-named file outside the repository.
+The module and installer statements above are unchanged.

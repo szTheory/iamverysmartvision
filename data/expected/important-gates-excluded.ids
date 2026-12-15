@@ -133,6 +133,8 @@ PATCH-03 gate_machinery_self_evidence_dead_refusal_removed_existing_provenance_s
 # the `hygiene-history-baseline` control already registered under REL-01. A close-record
 # measurement, not a new registerable mechanism.
 PATCH-04 close_record_only_one_full_scan_new_zero_and_the_registered_pin_equality_control
+# 2026-12-15: PATCH-04 flipped Complete at the v0.22.0 close and its registry row is above, so the older
+# sentence about it staying pending is history.
 
 # Phase 72 (STIC-01, STIC-02, STIC-05): the tier-1 STIC selection and the qualifying-go gate are a
 # documentary decision that ended in a bounded no-go. Their evidence is the two committed records
