@@ -23,7 +23,7 @@
 #     IVS_RETROARCH is `no-frontend` with no lookup at all;
 #   - the frontend's status command is never sent; the refused menu driver is never selected (config_rules_ok guards every config);
 #   - only an extracted staged module from outside the work tree is loaded;
-#   - the attempt budget of the pin is shared by every launch and nothing loops beyond it; a manifest kept from an earlier crash blocks
+#   - the attempt budget of the pin is shared by every launch, the version query included, and nothing loops beyond it; a manifest kept from an earlier crash blocks
 #     the next launch until the operator removes it;
 #   - a run manifest (pid, executable, module, config, log, check, window title) is written BEFORE each launch; only a crash or a kill keeps
 #     it, alone, outside the work tree; it is never printed, packeted or committed;
@@ -183,7 +183,7 @@ bounded_run() {
 }
 
 # ---- one launch of the frontend with a manifest block written first ---------------------------------------------------------
-# launch <check> <frames> <net true|false>; sets LAST_LOG, LAST_STATUS, LAST_OUTCOME (clean|crash|killed); returns 0 only when clean
+# launch <check> <frames|-> <net true|false>  (frames `-` is the version query); sets LAST_LOG, LAST_STATUS, LAST_OUTCOME (clean|crash|killed); returns 0 only when clean
 launch() {
   [ "$LAUNCHES" -lt "$ATTEMPTS" ] || internal 'the attempt budget would be exceeded'
   LAUNCHES=$((LAUNCHES + 1))
@@ -203,8 +203,13 @@ launch() {
     printf 'frontend-version=%s\n' "$FEVER"
     printf 'host-class=%s\n' "$HOSTC"
   } >> "$MAN"
-  bounded_run "$TMPD/fe.out" "$TMPD/fe.err" sh -c 'printf "pid=%s\n" "$$" >> "$1"; shift; exec "$@"' ivs-lane \
-    "$MAN" "$EXE" -c "$CFG" -v -L "$MOD" "--max-frames=$l_frames" "--log-file=$LAST_LOG"
+  if [ "$l_frames" = - ]; then
+    # the version query: a launch like any other (manifest block, attempt budget, crash and kill handling)
+    bounded_run "$TMPD/ver.out" "$TMPD/ver.err" sh -c 'printf "pid=%s\n" "$$" >> "$1"; shift; exec "$@"' ivs-lane "$MAN" "$EXE" -V
+  else
+    bounded_run "$TMPD/fe.out" "$TMPD/fe.err" sh -c 'printf "pid=%s\n" "$$" >> "$1"; shift; exec "$@"' ivs-lane \
+      "$MAN" "$EXE" -c "$CFG" -v -L "$MOD" "--max-frames=$l_frames" "--log-file=$LAST_LOG"
+  fi
   LAST_STATUS=$BSTATUS
   if [ "$BKILLED" = 1 ]; then LAST_OUTCOME=killed
   elif [ "$BSTATUS" -ne 0 ]; then LAST_OUTCOME=crash
@@ -385,13 +390,16 @@ lane_main() {
   for pk in "$MD"/ivs-lane-manifest.*; do
     [ -e "$pk" ] && notrun frontend-unstable
   done
-  # (11) the version query: the first execution of the frontend, only reachable after the gate
-  bounded_run "$TMPD/ver.out" "$TMPD/ver.err" "$EXE" -V
-  FEVER=$(sed -n 's/.*Version: *\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' "$TMPD/ver.out" "$TMPD/ver.err" | head -n 1)
-  [ -n "$FEVER" ] && [ "$(pin_rows frontend-version | grep -cx -- "$FEVER")" -ge 1 ] || notrun frontend-version-unpinned
+  # (11) the version query: the first execution of the frontend, only reachable after the gate. It is a budgeted launch: a manifest
+  # block is written first, it counts against the attempt budget, and a crash or a kill (or a version printed and then a crash) keeps
+  # the manifest and stops the lane; nothing retries it.
   MAN=$TMPD/run-manifest
   : > "$MAN"
+  launch "$(pin_val version-check)" - false || notrun frontend-unstable
+  FEVER=$(sed -n 's/.*Version: *\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' "$TMPD/ver.out" "$TMPD/ver.err" | head -n 1)
+  [ -n "$FEVER" ] && [ "$(pin_rows frontend-version | grep -cx -- "$FEVER")" -ge 1 ] || notrun frontend-version-unpinned
   # stage 1: load and frames
+  [ "$LAUNCHES" -lt "$ATTEMPTS" ] || notrun frontend-unstable
   while :; do
     c1=$(pin_rows check | sed -n 1p)
     launch "$c1" "$(limit frames-load)" false
@@ -478,7 +486,12 @@ sc=$IVS_ST_SCRATCH
 mode=$IVS_ST_MODE
 printf '%s\n' "$mode" >> "$sc/stub-calls"
 if [ "$1" = -V ]; then
+  for vm in "$TMPDIR"/ivs-lane.*/run-manifest; do
+    cp "$vm" "$sc/stub-vmanifest" 2> /dev/null
+    if grep -q "^pid=$$\$" "$vm" 2> /dev/null; then printf 'ok\n' >> "$sc/stub-vmanifest-seen"; fi
+  done
   if [ "$mode" = version-bad ]; then printf 'Version: 1.99.0\n'; else printf 'Version: 1.22.2 (Git deadbeef)\n'; fi
+  if [ "$mode" = version-crash ]; then exit 3; fi
   exit 0
 fi
 cfg=; log=; prev=
@@ -557,7 +570,7 @@ STUBEOF
   eq "$OUT" "$RAN loaded=yes frames=yes state=yes options=yes geometry=match input=not-observed" 'good line'
   eq "$RC" 0 'good exit'
   C2=$(pin_rows check | sed -n 2p)
-  eq "$(grep -c '^block=' "$ST/stub-manifest.2" 2> /dev/null)" 2 'good: two manifest blocks'
+  eq "$(grep -c '^block=' "$ST/stub-manifest.2" 2> /dev/null)" 3 'good: three manifest blocks (version query, stage 1, stage 2)'
   t 'good: stage 1 check name' grep -qx "check=$C1" "$ST/stub-manifest.2"
   t 'good: stage 2 check name' grep -qx "check=$C2" "$ST/stub-manifest.2"
   fin good
@@ -577,10 +590,11 @@ STUBEOF
   # crash-budget
   X_MODE=crash; runlane
   eq "$OUT" 'lane: not-run: frontend-unstable' 'crash line'; eq "$RC" 77 'crash exit'
-  eq "$(nlaunch)" "$(limit attempts)" 'crash launches'
+  eq "$(nlaunch)" "$(( $(limit attempts) - 1 ))" 'crash launches (the version query is one attempt)'
+eq "$(wc -l < "$ST/stub-calls" | tr -d ' ')" "$(limit attempts)" 'crash executions equal the attempt budget'
   fin crash-budget
   # hang-bounded
-  X_MODE=hang; X_EXTRA='IVS_LANE_ST_TIMEOUT=1; IVS_LANE_ST_GRACE=1; IVS_LANE_ST_ATTEMPTS=1; export IVS_LANE_ST_TIMEOUT IVS_LANE_ST_GRACE IVS_LANE_ST_ATTEMPTS'; runlane
+  X_MODE=hang; X_EXTRA='IVS_LANE_ST_TIMEOUT=1; IVS_LANE_ST_GRACE=1; IVS_LANE_ST_ATTEMPTS=2; export IVS_LANE_ST_TIMEOUT IVS_LANE_ST_GRACE IVS_LANE_ST_ATTEMPTS'; runlane
   eq "$OUT" 'lane: not-run: frontend-unstable' 'hang line'
   hp=$(cat "$ST/stub-pid" 2> /dev/null)
   t 'hang pid recorded' test -n "$hp"
@@ -589,7 +603,7 @@ STUBEOF
   # version-unpinned
   X_MODE=version-bad; runlane
   eq "$OUT" 'lane: not-run: frontend-version-unpinned' 'version line'; eq "$RC" 77 'version exit'
-  eq "$(nlaunch)" 0 'version query is not a launch'
+  eq "$(nlaunch)" 0 'no stage launch after an unpinned version'
   fin version-unpinned
   # version-unpinned-packet (WR-01): an unpinned version with a packet directory is a not-run packet with no version, not an exit-2 refusal
   PKV=$ST/pk-ver; mkdir "$PKV"
@@ -601,6 +615,22 @@ STUBEOF
   PKN=$(awk '!/^#/ && NF && $1 != "when" { c++ } END { print c + 0 }' "$PKTPIN")
   t 'the version packet passes the checker' sh -c 'sh "$1" "$2" "$3" "$4" | grep -qx -- "-- frontend-packet fields=$5"' x "$ROOT/tools/check/frontend-packet.sh" "$PKTPIN" "$PIN" "$PKV/frontend-lane.packet" "$PKN"
   fin version-unpinned-packet
+  # version-query-budgeted (WR-03): the query writes a manifest block first and counts against the attempt budget
+  runlane
+  t 'the version query saw its own pid in the manifest' test -f "$ST/stub-vmanifest-seen"
+  t 'the version query block names the version check' grep -qx "check=$(pin_val version-check)" "$ST/stub-vmanifest"
+  eq "$(wc -l < "$ST/stub-calls" | tr -d ' ')" 3 'good: the query and two stage launches'
+  fin version-query-budgeted
+  # version-query-crash (WR-03): a version printed and then a crash keeps the manifest, stops the lane and launches nothing
+  X_MODE=version-crash; runlane
+  eq "$OUT" 'lane: not-run: frontend-unstable' 'version-crash line'; eq "$RC" 77 'version-crash exit'
+  eq "$(nlaunch)" 0 'version-crash: no stage launch'
+  eq "$(wc -l < "$ST/stub-calls" | tr -d ' ')" 1 'version-crash: one execution'
+  eq "$(kept)" 1 'version-crash: one kept manifest'
+  kf=$(ls "$MDD"/ivs-lane-manifest.* 2> /dev/null | head -n 1)
+  t 'version-crash: the kept manifest names the version check' grep -qx "check=$(pin_val version-check)" "$kf"
+  t 'version-crash: the crash outcome is kept' grep -qx 'outcome=crash' "$kf"
+  fin version-query-crash
   # bare-name-no-path-search (WR-02): a slash-less IVS_RETROARCH is run from the directory it was tested in, never found on PATH
   mkdir "$ST/bare-cwd" "$ST/wit4" || exit 1
   cp "$STUB" "$ST/bare-cwd/fe-bare"; chmod 700 "$ST/bare-cwd/fe-bare"
@@ -711,14 +741,14 @@ STUBEOF
   fin config-rules
   # window-title
   runlane
-  eq "$(cat "$ST/stub-manifest.1" | sed -n 's/^window-title=//p' | head -n 1)" "$TITLEP $C1" 'manifest title'
+  eq "$(cat "$ST/stub-manifest.1" | sed -n 's/^window-title=//p' | tail -n 1)" "$TITLEP $C1" 'manifest title'
   nt 'a title key is written with the shipped pin' grep -q "$TITLEP" "$ST/stub-cfg.1"
   sed 's/^window-title-key .*/window-title-key dummy_title_key/' "$PIN" > "$ST/pin-title"
   X_EXTRA="PIN=$ST/pin-title"; runlane
   t 'the config carries the full title' grep -qx "dummy_title_key = \"$TITLEP $C1\"" "$ST/stub-cfg.1"
   t 'the stage 2 config carries the full title' grep -qx "dummy_title_key = \"$TITLEP $C2\"" "$ST/stub-cfg.2"
   eq "$(sed -n 's/^window-title=//p' "$ST/stub-manifest.2" | tail -n 1)" "$TITLEP $C2" 'manifest title (stage 2)'
-  eq "$(sed -n 's/^window-title=//p' "$ST/stub-manifest.1" | head -n 1)" "$TITLEP $C1" 'manifest title (dummy key)'
+  eq "$(sed -n 's/^window-title=//p' "$ST/stub-manifest.1" | tail -n 1)" "$TITLEP $C1" 'manifest title (dummy key)'
   fin window-title
   # own-pid-only
   t 'the decoy process is alive' alive "$DECOY"
@@ -780,7 +810,7 @@ STUBEOF
   eq "$(kept)" 1 'stage2-crash kept manifest'
   kf=$(ls "$MDD"/ivs-lane-manifest.* 2> /dev/null | head -n 1)
   eq "$(grep '^check=' "$kf" 2> /dev/null | tail -n 1)" "check=$C2" 'last block names stage 2'
-  eq "$(grep -c '^outcome=crash$' "$kf" 2> /dev/null)" 2 'crashes counted'
+  eq "$(grep -c '^outcome=crash$' "$kf" 2> /dev/null)" 1 'crashes counted'
   fin stage2-crash
   # packet-written: the stub run into a scratch directory leaves one packet that passes the checker (plan 76-02)
   PKD=$ST/pk-ok; mkdir "$PKD"

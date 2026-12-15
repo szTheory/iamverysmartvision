@@ -24,6 +24,7 @@
 #   window-title-key <config key|none>        none: no config key is verified for this frontend version
 #   window-title-prefix <text>                the rest of the line; the title is the prefix, a space and the check name
 #   check <name>                              one per launch stage
+#   version-check <name>                      the manifest check name of the budgeted version query (a launch like any other)
 frontend-name retroarch
 frontend-version 1.22.2
 host-class macos-arm64
@@ -64,3 +65,4 @@ window-title-key none
 window-title-prefix RetroArch - IamVerySmartVision -
 check stage-1-load
 check stage-2-state
+version-check version-query
