@@ -31,9 +31,11 @@
 # Nothing from a run (log, state, options file, frame) is kept or printed; the temp tree is removed on every exit path.
 # Real-frontend input is declared not-observed; the in-tree probe stays the stick verification.
 # STAGE 2 (state round trip): a second launch with the frontend's loopback command port on. Only after the log shows the module loaded, a
-# datagram sender and lsof exist, and lsof names THIS pid as the listener on the pinned port, are the two state commands sent, once each, to
-# the loopback address. The real send and the listener check are NOT exercised by any selftest case or release step: the selftest-only
-# switch IVS_LANE_ST_STATE_BYPASS skips them so that only the log parsing is exercised against the stub.
+# datagram sender and lsof exist, and lsof names THIS pid as the listener on the pinned port AND every listener line of that pid names a
+# loopback address (a wildcard bind is refused: nothing is sent and state stays not-observed), are the two state commands sent, once
+# each, to the loopback address. The listener-line judgement (listener_loopback) is exercised by the selftest on sample lsof text; the
+# real send and the real lsof call are NOT exercised by any selftest case or release step: the selftest-only switch
+# IVS_LANE_ST_STATE_BYPASS skips them so that only the log parsing is exercised against the stub.
 # --selftest runs only stub scripts in its own scratch tree with the frontend and confirmation variables scrubbed.
 LC_ALL=C; export LC_ALL
 unset CDPATH
@@ -235,6 +237,11 @@ check_options() {
 }
 
 # ---- stage 2: the two state commands, sent to this pid's own loopback listener only ---------------------------------------
+# listener_loopback: reads `lsof -nP` output; succeeds only when there is at least one listener line and EVERY listener line names a
+# loopback address (a wildcard or other-address bind would expose the frontend's command surface, so nothing is sent to it)
+listener_loopback() {
+  awk '$1 != "COMMAND" && NF { n++; if ($0 !~ /(127\.0\.0\.1|\[::1\]):[0-9]/) w++ } END { exit ((n > 0 && w == 0) ? 0 : 1) }'
+}
 send_cmd() { printf '%s' "$1" | nc -u -w 1 127.0.0.1 "$(limit udp-port)" > /dev/null 2>&1; }
 # called once a second by bounded_run with the elapsed seconds and the frontend pid
 state_hook() {
@@ -244,7 +251,7 @@ state_hook() {
       if [ "$SELFTEST" = 1 ] && [ -n "${IVS_LANE_ST_STATE_BYPASS:-}" ]; then return 0; fi
       [ -n "$(log_geometry "$LAST_LOG")" ] || return 0
       command -v nc > /dev/null 2>&1 && command -v lsof > /dev/null 2>&1 || return 0
-      lsof -nP -a -p "$2" -iUDP:"$(limit udp-port)" 2> /dev/null | grep -q . || return 0
+      lsof -nP -a -p "$2" -iUDP:"$(limit udp-port)" 2> /dev/null | listener_loopback || return 0
       SH_OK=1
       send_cmd SAVE_STATE
       ;;
@@ -789,6 +796,19 @@ eq "$(wc -l < "$ST/stub-calls" | tr -d ' ')" "$(limit attempts)" 'crash executio
   t 'the confirmation leaked out of a case' test -z "${IVS_LANE_CONFIRM:-}"
   fin confirm-scope
 
+  # listener-loopback (WR-04): only a listener bound to a loopback address may receive the state commands
+  lsl='COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME'
+  lb_ok=$(printf '%s\nfe 1 u 5u IPv4 0x1 0t0 UDP 127.0.0.1:55497\n' "$lsl" | listener_loopback && echo y || echo n)
+  lb_v6=$(printf '%s\nfe 1 u 5u IPv6 0x1 0t0 UDP [::1]:55497\n' "$lsl" | listener_loopback && echo y || echo n)
+  lb_wild=$(printf '%s\nfe 1 u 5u IPv4 0x1 0t0 UDP *:55497\n' "$lsl" | listener_loopback && echo y || echo n)
+  lb_any=$(printf '%s\nfe 1 u 5u IPv4 0x1 0t0 UDP 0.0.0.0:55497\n' "$lsl" | listener_loopback && echo y || echo n)
+  lb_mix=$(printf '%s\nfe 1 u 5u IPv4 0x1 0t0 UDP 127.0.0.1:55497\nfe 1 u 6u IPv6 0x2 0t0 UDP *:55497\n' "$lsl" | listener_loopback && echo y || echo n)
+  lb_none=$(printf '%s\n' "$lsl" | listener_loopback && echo y || echo n)
+  lb_empty=$(printf '' | listener_loopback && echo y || echo n)
+  eq "$lb_ok" y 'a 127.0.0.1 listener'; eq "$lb_v6" y 'a ::1 listener'
+  eq "$lb_wild" n 'a wildcard listener'; eq "$lb_any" n 'a 0.0.0.0 listener'; eq "$lb_mix" n 'a loopback plus wildcard listener'
+  eq "$lb_none" n 'a header only'; eq "$lb_empty" n 'no listener'
+  fin listener-loopback
   # state-good: equal sizes, parsed from the stub's log (the real send and the listener check are bypassed by the selftest switch)
   X_MODE=state-good; runlane
   case $OUT in *' state=yes '*) ;; *) FL="$FL no state=yes ($OUT);" ;; esac
