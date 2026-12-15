@@ -1,0 +1,9 @@
+{
+  "id": "frontend-capture-packet",
+  "item": "a frontend lane result note",
+  "disposition": "owner-local-only",
+  "source": null,
+  "taken": "nothing",
+  "tokens": ["capture-packet", "frontend-capture"],
+  "note": "Owner-local only: a lane run is a private observation. The note is written by the project's own writer to a path the operator names outside the work tree, and nothing from a run is committed as a golden, a fixture or a claim artifact. Nothing is taken by this phase. The row lands before any governed byte (W12.1)."
+}

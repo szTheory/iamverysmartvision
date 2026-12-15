@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+# The lane result packet pin (plan 76-02, LANE-02, D-123 Packet): the only spelling source for the field names, the
+# value sets and the bounds that tools/check/frontend-packet.sh judges and tools/frontend-report.sh writes. The checker
+# types none of them; it iterates these rows. A packet is flat `key value` lines, one space, a value with no space.
+# Comments start with `#`; one row per line.
+#
+# Grammar:
+#   <field> enum <member>|<member>|...   the value must be one member; `@name` expands to the second field of every row
+#                                        named `name` in the lane pin (data/expected/frontend-lane.ids), in file order
+#   <field> int <lo> <hi>                decimal digits only, lo <= value <= hi
+#   <field> version-or-dash              a dash, or three dot-separated numbers of at most four digits each
+#
+# The first member of every enum is the value of a coherent `ran` packet. The rights row for the note this pin governs
+# (an owner-local note, taken nothing) was committed before this file.
+packet int 1 1
+lane enum ran|not-run
+reason enum -|@reason
+frontend enum @frontend-name
+frontend_version enum @frontend-version|-
+host_class enum @host-class
+module_version version-or-dash
+content enum demo
+attempts int 0 9
+crashes int 0 9
+frames_cap int 1 99999
+loaded enum yes|no|not-observed
+frames_ran enum yes|no|not-observed
+snapshot enum yes|no|not-observed
+options_registered enum yes|no|not-observed
+geometry_matches_runner enum yes|no|not-observed
+input enum not-observed|observed
+#
+# Coherence rows, evaluated after the value verdicts: `when <f>=<v> <g>=<w>` requires g to equal w, `<g>!=<w>` requires it to
+# differ, whenever f equals v. A ran packet names no reason and a frontend version; a not-run packet names a reason and
+# observed nothing.
+when lane=ran reason=-
+when lane=ran frontend_version!=-
+when lane=not-run reason!=-
+when lane=not-run loaded=not-observed
+when lane=not-run frames_ran=not-observed
+when lane=not-run snapshot=not-observed
+when lane=not-run options_registered=not-observed
+when lane=not-run geometry_matches_runner=not-observed

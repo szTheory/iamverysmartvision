@@ -11,8 +11,8 @@
 #   joypad:<port>:<BUTTON>            one joypad button on the frontend's controller port <port>
 #   analog:<port>:<index>:<sx>:<sy>:<class>   one disc direction, read from the left analog axis pair
 # The 31 bits live in ONE logical controller word per PSG port (core/include/ivs/ivs_run.h), so <port> is
-# which frontend controller port carries that word; the module maps port 0 to PSG port 0 and reads no
-# further port. `joypad:` names a constant of host/libretro/ivs_libretro.h by its suffix, and `analog:`'s
+# which frontend controller port carries that word; RetroPad 1 fills word 0 and RetroPad 2 fills word 1
+# with the same table, whose rows name port 0 only. `joypad:` names a constant of host/libretro/ivs_libretro.h by its suffix, and `analog:`'s
 # <class> names one of the four ratio classes below - the generator in host/CMakeLists.txt turns each token
 # into a C initializer TEXTUALLY, so there is no second copy of any number and a hand-edited row is a build
 # change rather than a silent divergence between the pin and the artifact (I17).

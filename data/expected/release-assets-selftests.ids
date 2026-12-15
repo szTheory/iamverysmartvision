@@ -52,4 +52,8 @@ shipped-pass
 # .info firmware optionality; packet=<n> members=10 on the pass line, and three scratch packets (an
 # outside member, no --from, exec.bin optional) are each refused by their own token through the real
 # checker. Real inventory only: the toy tree carries no docs/handoffs.md, so its controls keep their line.
+# Plan 76-02 (LANE-02, T-76-07, T-76-10): the same case also runs tools/check/frontend-packet.sh on a pin-generated good
+# lane packet and one failing stand-in per refusal class (home path, hex digest, each digest-algorithm word, .ivsc, each
+# owner-media word, extra, missing, repeated, out-of-set and coherence), an empty packet, a reduced pin, the inventory
+# refusals and seven lane limbs with a scratch frontend named through IVS_RETROARCH. No case id is added.
 packet

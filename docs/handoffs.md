@@ -343,13 +343,13 @@ This row is the owner's local act on their own Steam Deck: install the release p
 The procedure is the release player archive for the owner's host: unpack it, check it against its own digest file and run its installer, which writes only under `$HOME` and is safe to run again. From the directory that holds the published asset: [nc]
 
 ```sh
-asset=ivs-v0.7.4-linux-x86_64-libretro
-tar -xzf "$asset.tar.gz"
-(cd "$asset" && sha256sum -c SHA256SUMS)
-sh "$asset/install.sh" --from "$asset"
-cp <owner-exec-dump> "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/exec.bin"  # required
-cp <owner-grom-dump> "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/grom.bin"  # optional
-"$asset/ivs_flatwrap" <owner-flat-dump> 5000 <name>.ivsc --word-order hi-first
+asset=ivs-v0.7.6-linux-x86_64-libretro &&
+tar -xzf "$asset.tar.gz" &&
+(cd "$asset" && sha256sum -c SHA256SUMS) &&
+sh "$asset/install.sh" --from "$asset" &&
+cp <owner-exec-dump> "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/exec.bin" &&  # required
+{ cp <owner-grom-dump> "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system/grom.bin" || true; } &&  # optional
+"$asset/ivs_flatwrap" <owner-flat-dump> 5000 <name>.ivsc --word-order hi-first &&
 es-de
 ```
 
@@ -359,10 +359,12 @@ The result vocabulary is committed here, before the run, so the answer cannot ch
 
 ```
 owner-run: not-performed evidence: none
-owner-run: reported asset=v0.7.4 result=<launched|no-system|no-picture|error> evidence: none
+owner-run: reported asset=v0.7.6 result=<launched|no-system|no-picture|error> evidence: none
 ```
 
 A reported result is written as that second line on its own; it is never a tier, a verdict or a claim, and it changes no release decision.
+
+The block above is one command: each line but the last ends in `&&`, so a failing step stops the rest, and the optional firmware copy is a brace group that cannot stop the chain. The asset it names exists only after publication; an unpublished release leaves the row not performed for the next patch to re-offer. [nc]
 
 ### The fields the owner keeps
 

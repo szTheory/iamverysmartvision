@@ -76,7 +76,7 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.5 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.6 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
@@ -118,7 +118,7 @@ Before either of those, the release establishes provenance. `tools/release.sh --
 
 This is the statement for the release notes. It describes what a release contains; it makes no claim of its own.
 
-- A release carries five things: the source archive of the tested commit, the install archive (the eleven files of the pinned list above, from the release preset only), the libretro player archive (the module, its `.info`, `ivs_flatwrap`, the `es_systems.xml` custom-system fragment, the `install.sh` installer, a README and the source revision; since v0.7.2, fragment and installer since the next patch), the checksum file `SHA256SUMS` and the release notes, which are the matching section of `CHANGELOG.md` verbatim. The source archive carries the tracked planning records as well; the name policy's surface is a package, product or repository name, not planning prose, so the readiness name check excludes `.planning/` and this exclusion is deliberate, not an oversight.
+- A release carries five things: the source archive of the tested commit, the install archive (the eleven files of the pinned list above, from the release preset only), the libretro player archive (ten members: the module, its `.info`, `ivs_flatwrap`, the `es_systems.xml` custom-system fragment, the `install.sh` installer, a README, the source revision, the two remap members and the inner `SHA256SUMS`), the checksum file `SHA256SUMS` and the release notes, which are the matching section of `CHANGELOG.md` verbatim. The source archive carries the tracked planning records as well; the name policy's surface is a package, product or repository name, not planning prose, so the readiness name check excludes `.planning/` and this exclusion is deliberate, not an oversight.
 - It is created as a draft pre-release by `.github/workflows/release.yml`, a workflow that fires only on a strict version tag (see Release workflow), and the installed consumer is built against the very install archive that ships before the draft is created. A pre-release is a release of an exact tested commit that makes no promise of stability.
 - The installed headers include `ivs/ivs_state.h` (plans 08-11 to 08-13): the snapshot size, save and restore calls, the instance-free describe call and the layout of the snapshot report. A snapshot is exact-build state of one profile written into a buffer the host owns; it never carries an image byte, it is not an archival format and it says nothing about hardware. The container is specified in `docs/formats/ivsn-v1.md`.
 - The first original program, `ivs-demo-lamp-tone-1`, ships only as tracked source (`fixtures/FX-demo-lamp-tone-1/lamp-tone.asm` and its generated listing, MIT licence, manifest `redistributable: yes`). No program image is committed or released.
@@ -378,3 +378,13 @@ made here. [nc]
 
 **Member counts.** The player archive stays at ten members and the library install archive at eleven
 paths.
+
+## Appended amendment A-76-01 (Phase 76, 2026-12-15): the 0.7.6 patch bump
+
+**The figure.** The software version is 0.7.6. The bump touches exactly six files in one commit: the `IVS_API_VERSION_PATCH` macro of `ivs.h` (the only change under `core/` for the milestone), the matching assertion in `tests/machine/machine_create.c`, the package golden line, the `display_version` of the metadata template, the version-today figure in this page, and `CHANGELOG.md`. The installed-consumer minor request (0.7) does not move.
+
+**Members.** No member changes: the player archive stays at ten members and the library install archive at eleven paths.
+
+**The claims block.** It moved from the 0.7.4 section of `CHANGELOG.md` to the new 0.7.6 section, so it appears once. The already published 0.7.4 notes are unchanged. The release-contents bullet was corrected in place by plan 76-03.
+
+**After the tag.** The only outer changes after the tag are the records pull request's gitlink bump and the requirement REL-01's own two registry rows with their count line (option A, by design, after the readiness run recorded at the merge commit). `tools/release-readiness.sh --release` judges the tag at the merge commit and later judges HEAD, so it refuses `release-planning-stale` by design; the durable offline answer is `sh tools/check/planning-state.sh verify v0.7.6`.
