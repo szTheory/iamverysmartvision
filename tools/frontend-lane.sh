@@ -1,11 +1,19 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 # The local real-frontend lane (plan 76-01, LANE-01, D-123 Lane). NOT a gate step: the gate never runs it and CI never runs it.
+# Its `--selftest` is also run by NO gate step and has no pinned case inventory: its `lane-case` lines and the closing
+# `lane-selftest cases=<n> ok=<n>` line are the whole inventory, and an operator or reviewer runs it by hand (under sh and dash). The
+# only gate-side coverage is the release-assets case `packet`, which runs this script through seven plumbing limbs (a to g: CI refusal,
+# a missing frontend, an existing packet, a short asset directory, an unsafe packet directory, the unconfirmed launch and no display)
+# with a missing path or a scratch witness as the frontend. None of them starts a frontend, so the manifest, the attempt budget, the
+# kill rule, the stage logic and the environment allowlist are covered by `--selftest` alone.
 # Usage: sh tools/frontend-lane.sh [--selftest] <extracted-asset-dir>
 #   <extracted-asset-dir>  an extracted staged player archive, OUTSIDE the work tree. The module is COPIED into an isolated temp tree;
 #                          the asset directory itself is never handed to the frontend.
 # It would load the staged module with no content in the pinned frontend, observe load, frames, state round trip, option registration and
-# geometry from the frontend's own log and exit status, and print ONE stdout line:
+# geometry from the frontend's own log and exit status, and print ONE stdout line. WHAT THE WORDS MEAN: loaded=yes is the core's
+# `Geometry:` line in the frontend's log; frames=yes is that same line plus a launch that ended with exit status zero inside the time
+# bound. NO frame count is read, so frames=yes (and the packet field frames_ran) is not a measurement of frames shown:
 #   lane: ran <frontend> <version> <host-class> loaded=.. frames=.. state=.. options=.. geometry=.. input=not-observed
 #   lane: not-run: <reason>
 # Every closed vocabulary, limit, version, host class, confirmation token, bundle location, menu-driver rule, check name and window-title

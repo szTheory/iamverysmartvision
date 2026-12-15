@@ -311,6 +311,15 @@ setting it. The lane is local-only, never a gate, never a tag precondition and h
 from a run is kept. The lane never reads a crash report. A macOS run can leave crash reports in the
 user's diagnostic-report folder, which the lane cannot redirect; the owner may delete them. [nc]
 
+What the lane's words mean. `loaded=yes` records that the frontend's own log carried the core's geometry
+line. `frames=yes` records that the same line was present and that the bounded launch then ended with exit
+status zero; the lane reads no frame count, so the word is not a measurement of frames shown, and the
+`frames_ran` field of the result note carries the same meaning. `state` and `options` are read from the
+frontend's log and options file, `geometry` compares the logged size with the runner's size, and `input`
+is always `not-observed`. The frontend child is started with a reduced environment: only the path, the
+locale and display hints pass through, and its home, temporary and base directories point into the
+lane's own temporary tree. A frontend path with no slash is run from the directory it was tested in. [nc]
+
 The reopening gate of the lane itself is `control-core-mouse-moved-isolation`, a next-patch item. The
 reopening gate of a real-frontend input stage is a Linux X host with synthetic key events, or the owner
 act H64-1. [nc]

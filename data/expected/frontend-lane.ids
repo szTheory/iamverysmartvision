@@ -7,7 +7,8 @@
 # A frontend version outside this pin is `not-run`, never a quiet `ran`. A frontend is never started
 # without the confirmation token below in the environment: the lane's default result is `owner-paused`
 # (76-CRASH-FINDINGS.md). The real-frontend input stage stays a named reopening gate: `input` is always
-# `not-observed`.
+# `not-observed`. `frames` is `yes` only when the log carries the core geometry line and the launch exited with status zero in the
+# time bound; the lane reads no frame count.
 #
 # Grammar:
 #   frontend-name <name>
