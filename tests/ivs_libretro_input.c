@@ -36,10 +36,15 @@
  * axes, the four 8-way boundary pairs mirrored into all quadrants, and every START role over every joypad row.
  * Their expected values are written here and not read from the module.
  *
+ * THE SCHEME SWEEPS (D-122) turn the D-pad-first option on and press through `lr_sample_input`: all 16
+ * combinations of the four D-pad buttons, the 16 analog rows, the button layer with and without SELECT and the
+ * START swap under it.
+ *
  * Usage: ivs_libretro_input
  * Output: `-- libretro-input-bindings rows=<n> probes=<n> ok=<n>` and `-- libretro-input-options deadzones=<n>
- *   eight=<n> start=<n> ok=<0|1>`, after one `-- FAIL libretro-input-bindings: ...` or
- *   `-- FAIL libretro-input-options: ...` line per disagreement. Exit 0 only when every probe agreed.
+ *   eight=<n> start=<n> ok=<0|1>` and `-- libretro-input-schemes dpad=<n> stick=<n> combos=<n> ok=<0|1>`, after one
+ *   `-- FAIL libretro-input-bindings: ...`, `-- FAIL libretro-input-options: ...` or
+ *   `-- FAIL libretro-input-schemes: ...` line per disagreement. Exit 0 only when every probe agreed.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -266,6 +271,150 @@ static unsigned probe_start_roles(void)
   return passed;
 }
 
+/* A frontend with any number of port-0 buttons held and the left stick pushed. */
+static unsigned scheme_mask;
+static int scheme_x;
+static int scheme_y;
+static unsigned scheme_failures;
+
+static int16_t scheme_state(unsigned port, unsigned device, unsigned index, unsigned id)
+{
+  if (port != 0u || index != 0u) {
+    return 0;
+  }
+  if (device == IVS_RETRO_DEVICE_JOYPAD) {
+    return (int16_t)((scheme_mask >> id) & 1u);
+  }
+  if (device == IVS_RETRO_DEVICE_ANALOG) {
+    return (int16_t)(id == IVS_RETRO_DEVICE_ID_ANALOG_X ? scheme_x : scheme_y);
+  }
+  return 0;
+}
+
+static uint32_t scheme_sample(unsigned mask, int x, int y)
+{
+  scheme_mask = mask;
+  scheme_x = x;
+  scheme_y = y;
+  libretro.sched_n = 0u;
+  memset(libretro.words, 0, sizeof libretro.words);
+  lr_sample_input();
+  return libretro.words[0];
+}
+
+static void scheme_expect(const char *what, unsigned mask, uint32_t want, uint32_t got)
+{
+  if (got != want) {
+    scheme_failures++;
+    printf("-- FAIL libretro-input-schemes: %s buttons=%#x want=%u got=%u\n", what, mask, (unsigned)want,
+           (unsigned)got);
+  }
+}
+
+static unsigned distinct_bits(uint32_t seen)
+{
+  unsigned count = 0u;
+  for (; seen != 0u; seen &= seen - 1u) {
+    count++;
+  }
+  return count;
+}
+
+/* All 16 D-pad combinations with the stick at rest: at most one disc bit and no other bit. Returns how many
+ * distinct directions were answered. */
+static unsigned probe_dpad(unsigned *combos)
+{
+  /* Indexed by up=1, down=2, left=4, right=8; opposites cancel. */
+  static const uint32_t want[16] = {
+      0u,               IVS_CTRL_DISC_N,  IVS_CTRL_DISC_S,  0u,
+      IVS_CTRL_DISC_W,  IVS_CTRL_DISC_NW, IVS_CTRL_DISC_SW, IVS_CTRL_DISC_W,
+      IVS_CTRL_DISC_E,  IVS_CTRL_DISC_NE, IVS_CTRL_DISC_SE, IVS_CTRL_DISC_E,
+      0u,               IVS_CTRL_DISC_N,  IVS_CTRL_DISC_S,  0u};
+  uint32_t seen = 0u;
+  unsigned n;
+
+  for (n = 0u; n < 16u; n++) {
+    const unsigned mask = ((n & 1u) != 0u ? 1u << IVS_RETRO_DEVICE_ID_JOYPAD_UP : 0u) |
+                          ((n & 2u) != 0u ? 1u << IVS_RETRO_DEVICE_ID_JOYPAD_DOWN : 0u) |
+                          ((n & 4u) != 0u ? 1u << IVS_RETRO_DEVICE_ID_JOYPAD_LEFT : 0u) |
+                          ((n & 8u) != 0u ? 1u << IVS_RETRO_DEVICE_ID_JOYPAD_RIGHT : 0u);
+    const uint32_t got = scheme_sample(mask, 0, 0);
+    scheme_expect("d-pad", mask, want[n], got);
+    scheme_expect("d-pad bit count", mask, want[n] != 0u ? 1u : 0u, distinct_bits(got));
+    seen |= got;
+    (*combos)++;
+  }
+  return distinct_bits(seen);
+}
+
+/* The 16 analog rows through the sampler with the option enabled. Returns how many distinct bits they gave. */
+static unsigned probe_scheme_stick(void)
+{
+  uint32_t seen = 0u;
+  size_t i;
+
+  for (i = 0u; i < ivs_binding_count; i++) {
+    const ivs_libretro_binding *b = &ivs_bindings[i];
+    int x;
+    int y;
+    uint32_t got;
+    if (b->kind != IVS_LIBRETRO_BIND_ANALOG) {
+      continue;
+    }
+    x = b->sign_x * (b->cls == IVS_LIBRETRO_DISC_STEEP ? IVS_INPUT_HALF : IVS_INPUT_BIG);
+    y = b->sign_y * (b->cls == IVS_LIBRETRO_DISC_STEEP     ? IVS_INPUT_STEEP_MAJOR
+                     : b->cls == IVS_LIBRETRO_DISC_SHALLOW ? IVS_INPUT_HALF
+                                                           : IVS_INPUT_BIG);
+    got = scheme_sample(0u, x, y);
+    scheme_expect("stick", 0u, b->bit, got);
+    seen |= got;
+  }
+  return distinct_bits(seen);
+}
+
+/* The button layer without and with SELECT, SELECT alone, and START under each START role. */
+static void probe_layer(void)
+{
+  static const struct {
+    unsigned id;
+    uint32_t plain;
+    uint32_t layer;
+  } rows[] = {
+      {IVS_RETRO_DEVICE_ID_JOYPAD_Y, IVS_CTRL_SIDE_TOP, IVS_CTRL_KEY_2},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_B, IVS_CTRL_SIDE_LOWER_LEFT, IVS_CTRL_KEY_1},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_A, IVS_CTRL_SIDE_LOWER_RIGHT, IVS_CTRL_KEY_3},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_X, IVS_CTRL_KEY_CLEAR, IVS_CTRL_KEY_4},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_L, IVS_CTRL_KEY_5, IVS_CTRL_KEY_5},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_R, IVS_CTRL_KEY_6, IVS_CTRL_KEY_6},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_L2, IVS_CTRL_KEY_7, IVS_CTRL_KEY_7},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_R2, IVS_CTRL_KEY_8, IVS_CTRL_KEY_8},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_L3, IVS_CTRL_KEY_9, IVS_CTRL_KEY_9},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_R3, IVS_CTRL_KEY_0, IVS_CTRL_KEY_0},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_START, IVS_CTRL_KEY_ENTER, IVS_CTRL_KEY_ENTER},
+  };
+  const unsigned select = 1u << IVS_RETRO_DEVICE_ID_JOYPAD_SELECT;
+  size_t i;
+  unsigned role;
+
+  for (i = 0u; i < sizeof rows / sizeof rows[0]; i++) {
+    const unsigned mask = 1u << rows[i].id;
+    scheme_expect("button", mask, rows[i].plain, scheme_sample(mask, 0, 0));
+    scheme_expect("button under SELECT", mask | select, rows[i].layer, scheme_sample(mask | select, 0, 0));
+  }
+  scheme_expect("SELECT alone", select, 0u, scheme_sample(select, 0, 0));
+  for (role = 1u; role < 4u; role++) {
+    static const uint32_t keys[4] = {IVS_CTRL_KEY_ENTER, IVS_CTRL_KEY_1, IVS_CTRL_KEY_2, IVS_CTRL_KEY_3};
+    static const unsigned ids[4] = {0u, IVS_RETRO_DEVICE_ID_JOYPAD_B, IVS_RETRO_DEVICE_ID_JOYPAD_Y,
+                                    IVS_RETRO_DEVICE_ID_JOYPAD_A};
+    const unsigned start = 1u << IVS_RETRO_DEVICE_ID_JOYPAD_START;
+    const unsigned layered = select | (1u << ids[role]);
+    libretro.opt_start = role;
+    scheme_expect("START role, START", start, keys[role], scheme_sample(start, 0, 0));
+    scheme_expect("START role, SELECT layer", layered, IVS_CTRL_KEY_ENTER, scheme_sample(layered, 0, 0));
+  }
+  libretro.opt_start = 0u;
+}
+
 int main(void)
 {
   size_t i;
@@ -342,5 +491,19 @@ int main(void)
     printf("-- libretro-input-options deadzones=%u eight=%u start=%u ok=%d\n", deadzones, eight, start,
            option_failures == 0u ? 1 : 0);
   }
-  return failures == 0u && option_failures == 0u ? 0 : 1;
+  {
+    unsigned combos = 0u;
+    unsigned dpad;
+    unsigned stick;
+    libretro.poll = NULL;
+    libretro.state = scheme_state;
+    libretro.opt_dpad = 1u;
+    dpad = probe_dpad(&combos);
+    stick = probe_scheme_stick();
+    probe_layer();
+    libretro.opt_dpad = 0u;
+    printf("-- libretro-input-schemes dpad=%u stick=%u combos=%u ok=%d\n", dpad, stick, combos,
+           scheme_failures == 0u ? 1 : 0);
+  }
+  return failures == 0u && option_failures == 0u && scheme_failures == 0u ? 0 : 1;
 }

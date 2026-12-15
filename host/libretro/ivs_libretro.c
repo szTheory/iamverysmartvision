@@ -26,7 +26,7 @@
  *     data/expected/libretro-input.ids, so the table the artifact uses and the table the case checks are
  *     the same bytes (I17). This file has one reader of it and no second copy.
  * The nine environment commands it issues are the only nine: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
- * GET_LOG_INTERFACE, GET_CAN_DUPE, SET_SUPPORT_NO_GAME, SET_INPUT_DESCRIPTORS and, for the three core options
+ * GET_LOG_INTERFACE, GET_CAN_DUPE, SET_SUPPORT_NO_GAME, SET_INPUT_DESCRIPTORS and, for the four core options
  * (D-122), SET_VARIABLES, GET_VARIABLE and GET_VARIABLE_UPDATE. Everything else on that channel is left alone.
  *
  * Three statements this file owes a reader since plan 32-01 (FE-02, W25):
@@ -85,7 +85,8 @@
 #define IVS_LIBRETRO_OPT_START 0u
 #define IVS_LIBRETRO_OPT_DISC_MODE 1u
 #define IVS_LIBRETRO_OPT_DEADZONE 2u
-#define IVS_LIBRETRO_OPTIONS 3u
+#define IVS_LIBRETRO_OPT_DPAD 3u
+#define IVS_LIBRETRO_OPTIONS 4u
 /* The longest echo of a refused option value in the log. */
 #define IVS_LIBRETRO_ECHO_MAX 32u
 /* The four ratio classes of the 16 disc directions. A direction is the sign of the two axes plus the class
@@ -151,6 +152,44 @@ static ivs_retro_input_descriptor ivs_port_descriptors[IVS_LIBRETRO_DESCRIPTORS_
 
 static const size_t ivs_binding_count = sizeof ivs_bindings / sizeof ivs_bindings[0];
 
+/* Both generated tables come from the mapped rows in the same order, so row i of one names row i of the other. */
+_Static_assert(sizeof ivs_bindings / sizeof ivs_bindings[0] == IVS_LIBRETRO_TEMPLATE_ROWS,
+               "the binding and descriptor tables differ in length");
+
+/* The D-pad-first button layer (D-122): what each joypad button gives, and what it gives while SELECT is held.
+ * Under ivs_dpad_first these rows and the D-pad replace the generated joypad rows. SELECT is only the modifier. */
+typedef struct lr_dpad_button {
+  unsigned id;
+  uint32_t plain;
+  uint32_t layer;
+} lr_dpad_button;
+
+static const lr_dpad_button ivs_dpad_buttons[] = {
+    {IVS_RETRO_DEVICE_ID_JOYPAD_Y, IVS_CTRL_SIDE_TOP, IVS_CTRL_KEY_2},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_B, IVS_CTRL_SIDE_LOWER_LEFT, IVS_CTRL_KEY_1},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_A, IVS_CTRL_SIDE_LOWER_RIGHT, IVS_CTRL_KEY_3},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_X, IVS_CTRL_KEY_CLEAR, IVS_CTRL_KEY_4},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_L, IVS_CTRL_KEY_5, IVS_CTRL_KEY_5},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_R, IVS_CTRL_KEY_6, IVS_CTRL_KEY_6},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_L2, IVS_CTRL_KEY_7, IVS_CTRL_KEY_7},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_R2, IVS_CTRL_KEY_8, IVS_CTRL_KEY_8},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_L3, IVS_CTRL_KEY_9, IVS_CTRL_KEY_9},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_R3, IVS_CTRL_KEY_0, IVS_CTRL_KEY_0},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_START, IVS_CTRL_KEY_ENTER, IVS_CTRL_KEY_ENTER},
+};
+#define IVS_LIBRETRO_DPAD_BUTTONS (sizeof ivs_dpad_buttons / sizeof ivs_dpad_buttons[0])
+/* The bytes of one "<plain>, SELECT: <layer>" label. */
+#define IVS_LIBRETRO_LABEL_MAX 64u
+static char ivs_dpad_labels[IVS_LIBRETRO_DPAD_BUTTONS][IVS_LIBRETRO_LABEL_MAX];
+
+/* The D-pad and SELECT, the joypad ids the D-pad-first descriptors name beside the button layer. */
+#define IVS_LIBRETRO_DPAD_IDS 5u
+/* One port under D-pad-first never needs more than one row beyond the template: its 16 disc rows are shared, and
+ * the D-pad, the button layer and SELECT are one more than the template's joypad rows. */
+_Static_assert(IVS_LIBRETRO_PORTS * (IVS_LIBRETRO_TEMPLATE_ROWS + 1u + IVS_LIBRETRO_STICK_SUMMARIES) + 1u <=
+                   IVS_LIBRETRO_DESCRIPTORS_MAX,
+               "the two-port descriptor array is too small for the D-pad-first set");
+
 /* The core options (D-122) as SET_VARIABLES takes them: "<description>; <values>", the first value being the
  * default. This array is also the closed vocabulary a frontend's answer is compared with, so a value's position
  * here is its index everywhere below and 0 is always the default. */
@@ -158,6 +197,7 @@ static ivs_retro_variable ivs_variables[IVS_LIBRETRO_OPTIONS + 1u] = {
     {"ivs_start_button", "START button; enter|key-1|key-2|key-3"},
     {"ivs_disc_mode", "Disc directions; 16-way|8-way"},
     {"ivs_disc_deadzone", "Disc dead zone; 8192|4096|12288|16384"},
+    {"ivs_dpad_first", "D-pad drives the disc; disabled|enabled"},
     {NULL, NULL},
 };
 
@@ -200,6 +240,7 @@ typedef struct ivs_libretro_state {
   unsigned opt_start;     /* index in the ivs_start_button values; 0 keeps START on ENTER */
   unsigned opt_disc_mode; /* index in the ivs_disc_mode values; 0 is 16-way */
   unsigned opt_deadzone;  /* index in the ivs_disc_deadzone values; 0 is 8192 */
+  unsigned opt_dpad;      /* index in the ivs_dpad_first values; 0 is disabled */
 } ivs_libretro_state;
 
 static ivs_libretro_state libretro;
@@ -469,11 +510,49 @@ static uint32_t lr_start_role(uint32_t word)
   return out;
 }
 
+/* 1 when the frontend reports this joypad button of this port as held. */
+static int lr_pressed(unsigned port, unsigned id)
+{
+  return libretro.state(port, IVS_RETRO_DEVICE_JOYPAD, 0u, id) != 0 ? 1 : 0;
+}
+
+/* The disc under D-pad-first: the D-pad names one of 8 directions and replaces the stick's disc, never adding to
+ * it. Opposite buttons cancel; a D-pad that nets to neutral leaves the stick's disc. */
+static uint32_t lr_dpad_disc(unsigned port, uint32_t stick)
+{
+  const int dx = lr_pressed(port, IVS_RETRO_DEVICE_ID_JOYPAD_RIGHT) -
+                 lr_pressed(port, IVS_RETRO_DEVICE_ID_JOYPAD_LEFT);
+  const int dy = lr_pressed(port, IVS_RETRO_DEVICE_ID_JOYPAD_DOWN) -
+                 lr_pressed(port, IVS_RETRO_DEVICE_ID_JOYPAD_UP);
+
+  if (dx == 0 && dy == 0) {
+    return stick;
+  }
+  return lr_disc_word(dx * 32767, dy * 32767);
+}
+
+/* The D-pad-first button layer of one port: a function of this poll alone. */
+static uint32_t lr_dpad_word(unsigned port)
+{
+  const int select = lr_pressed(port, IVS_RETRO_DEVICE_ID_JOYPAD_SELECT);
+  uint32_t word = 0u;
+  size_t i;
+
+  for (i = 0u; i < IVS_LIBRETRO_DPAD_BUTTONS; i++) {
+    const lr_dpad_button *b = &ivs_dpad_buttons[i];
+    if (lr_pressed(port, b->id) != 0) {
+      word |= select != 0 ? b->layer : b->plain;
+    }
+  }
+  return word;
+}
+
 /* Samples every binding once per read port and appends an event when the words changed. The poll callback is the
  * frontend's "now read your inputs" signal; the state callback answers each button and axis. Port p fills
  * controller word p for the two ports this module reads (D-122); the generated rows name port 0 and are the
  * template for both. Reads are gated per port by the device the frontend named: NONE reads nothing; JOYPAD (the
- * default) and ANALOG both read the joypad bindings plus the disc computed from THAT port's own left axis pair. */
+ * default) and ANALOG both read the joypad bindings plus the disc computed from THAT port's own left axis pair.
+ * Under ivs_dpad_first the joypad bindings are replaced by the button layer and the D-pad can set the disc. */
 static void lr_sample_input(void)
 {
   uint32_t words[IVS_INPUT_CONTROLLER_WORDS];
@@ -496,13 +575,17 @@ static void lr_sample_input(void)
                               IVS_RETRO_DEVICE_ID_ANALOG_X),
           (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
                               IVS_RETRO_DEVICE_ID_ANALOG_Y));
+      if (libretro.opt_dpad != 0u) {
+        disc = lr_dpad_disc(p, disc);
+        words[p] = lr_dpad_word(p);
+      }
       for (i = 0u; i < ivs_binding_count; i++) {
         const ivs_libretro_binding *b = &ivs_bindings[i];
         if (b->port != 0u) {
           continue;
         }
         if (b->kind == IVS_LIBRETRO_BIND_JOYPAD) {
-          if (libretro.state(p, IVS_RETRO_DEVICE_JOYPAD, 0u, (unsigned)b->id) != 0) {
+          if (libretro.opt_dpad == 0u && lr_pressed(p, (unsigned)b->id) != 0) {
             words[p] |= b->bit;
           }
         } else if ((disc & b->bit) != 0u) {
@@ -692,45 +775,60 @@ IVS_API void retro_deinit(void)
   memset(&libretro, 0, sizeof libretro);
 }
 
-/* The bit a joypad button id carries in the generated table, 0 when the table has no such button. */
-static uint32_t lr_joypad_bit(unsigned id)
+/* The descriptor label of the control carrying this bit: its template row's description. */
+static const char *lr_control_name(uint32_t bit)
 {
   size_t i;
   for (i = 0u; i < ivs_binding_count; i++) {
-    const ivs_libretro_binding *b = &ivs_bindings[i];
-    if (b->port == 0u && b->kind == IVS_LIBRETRO_BIND_JOYPAD && (unsigned)b->id == id) {
-      return b->bit;
-    }
-  }
-  return 0u;
-}
-
-/* The label of one template row under the START role: a joypad button takes the label of the control its bit
- * is swapped with. */
-static const char *lr_label(const ivs_retro_input_descriptor *d)
-{
-  uint32_t bit;
-  uint32_t shown;
-  size_t i;
-
-  if (d->device != IVS_RETRO_DEVICE_JOYPAD) {
-    return d->description;
-  }
-  bit = lr_joypad_bit(d->id);
-  shown = lr_start_role(bit);
-  if (shown == bit) {
-    return d->description;
-  }
-  for (i = 0u; i < IVS_LIBRETRO_TEMPLATE_ROWS; i++) {
-    if (ivs_descriptors[i].device == IVS_RETRO_DEVICE_JOYPAD && lr_joypad_bit(ivs_descriptors[i].id) == shown) {
+    if (ivs_bindings[i].bit == bit) {
       return ivs_descriptors[i].description;
     }
   }
-  return d->description;
+  return "";
+}
+
+/* Appends one joypad descriptor of this port and returns the next free position. */
+static size_t lr_describe(size_t n, unsigned port, unsigned id, const char *label)
+{
+  const ivs_retro_input_descriptor d = {port, IVS_RETRO_DEVICE_JOYPAD, 0u, id, label};
+  ivs_port_descriptors[n] = d;
+  return n + 1u;
+}
+
+/* The D-pad-first joypad rows of one port: the D-pad's four directions, the button layer under the START role,
+ * and SELECT. */
+static size_t lr_describe_dpad(size_t n, unsigned port)
+{
+  static const struct {
+    unsigned id;
+    uint32_t bit;
+  } dpad[IVS_LIBRETRO_DPAD_IDS - 1u] = {
+      {IVS_RETRO_DEVICE_ID_JOYPAD_UP, IVS_CTRL_DISC_N},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_DOWN, IVS_CTRL_DISC_S},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_LEFT, IVS_CTRL_DISC_W},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_RIGHT, IVS_CTRL_DISC_E},
+  };
+  size_t i;
+
+  for (i = 0u; i < sizeof dpad / sizeof dpad[0]; i++) {
+    n = lr_describe(n, port, dpad[i].id, lr_control_name(dpad[i].bit));
+  }
+  for (i = 0u; i < IVS_LIBRETRO_DPAD_BUTTONS; i++) {
+    const lr_dpad_button *b = &ivs_dpad_buttons[i];
+    const char *label = lr_control_name(lr_start_role(b->plain));
+    if (b->layer != b->plain) {
+      (void)snprintf(ivs_dpad_labels[i], sizeof ivs_dpad_labels[i], "%s, SELECT: %s", label,
+                     lr_control_name(lr_start_role(b->layer)));
+      label = ivs_dpad_labels[i];
+    }
+    n = lr_describe(n, port, b->id, label);
+  }
+  return lr_describe(n, port, IVS_RETRO_DEVICE_ID_JOYPAD_SELECT, "KEY LAYER (HOLD)");
 }
 
 /* Fills ivs_port_descriptors. The summaries follow each port's disc rows, which all name the X axis, so a
- * frontend that keeps one label per axis shows the summary and not one direction. */
+ * frontend that keeps one label per axis shows the summary and not one direction. A button takes the label of
+ * the control the START role gives it; under D-pad-first the template's joypad rows are replaced. */
 static void lr_build_descriptors(void)
 {
   static const ivs_retro_input_descriptor summaries[IVS_LIBRETRO_STICK_SUMMARIES] = {
@@ -744,10 +842,17 @@ static void lr_build_descriptors(void)
   unsigned p;
 
   for (p = 0u; p < IVS_LIBRETRO_PORTS; p++) {
-    for (i = 0u; i < IVS_LIBRETRO_TEMPLATE_ROWS; i++, n++) {
+    for (i = 0u; i < IVS_LIBRETRO_TEMPLATE_ROWS; i++) {
+      if (libretro.opt_dpad != 0u && ivs_descriptors[i].device == IVS_RETRO_DEVICE_JOYPAD) {
+        continue;
+      }
       ivs_port_descriptors[n] = ivs_descriptors[i];
       ivs_port_descriptors[n].port = p;
-      ivs_port_descriptors[n].description = lr_label(&ivs_descriptors[i]);
+      ivs_port_descriptors[n].description = lr_control_name(lr_start_role(ivs_bindings[i].bit));
+      n++;
+    }
+    if (libretro.opt_dpad != 0u) {
+      n = lr_describe_dpad(n, p);
     }
     for (i = 0u; i < IVS_LIBRETRO_STICK_SUMMARIES; i++, n++) {
       ivs_port_descriptors[n] = summaries[i];
@@ -814,11 +919,11 @@ static void lr_refuse_option(const ivs_retro_variable *declared, const char *val
   lr_log(IVS_RETRO_LOG_WARN, "core option value refused", detail);
 }
 
-/* Reads all three options from the frontend, starting from the defaults, and hands over the descriptors that
+/* Reads all four options from the frontend, starting from the defaults, and hands over the descriptors that
  * match them. A frontend with no options answers 0 and nothing is logged. */
 static void lr_read_options(void)
 {
-  unsigned chosen[IVS_LIBRETRO_OPTIONS] = {0u, 0u, 0u};
+  unsigned chosen[IVS_LIBRETRO_OPTIONS] = {0u, 0u, 0u, 0u};
   unsigned i;
 
   if (libretro.env != NULL) {
@@ -841,6 +946,7 @@ static void lr_read_options(void)
   libretro.opt_start = chosen[IVS_LIBRETRO_OPT_START];
   libretro.opt_disc_mode = chosen[IVS_LIBRETRO_OPT_DISC_MODE];
   libretro.opt_deadzone = chosen[IVS_LIBRETRO_OPT_DEADZONE];
+  libretro.opt_dpad = chosen[IVS_LIBRETRO_OPT_DPAD];
   if (libretro.env != NULL) {
     lr_build_descriptors();
     (void)libretro.env(IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, ivs_port_descriptors);
@@ -871,6 +977,7 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
   libretro.opt_start = 0u;
   libretro.opt_disc_mode = 0u;
   libretro.opt_deadzone = 0u;
+  libretro.opt_dpad = 0u;
   /* The options are declared here, before init; their values are read at load and on a reported update. */
   (void)cb(IVS_RETRO_ENVIRONMENT_SET_VARIABLES, ivs_variables);
   /* The input descriptors ARE ANSWERED HERE, before init and with no machine state: the array is static and
