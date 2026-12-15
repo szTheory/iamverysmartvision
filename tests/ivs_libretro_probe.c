@@ -27,7 +27,8 @@
  *                  case requires them finite and strictly positive and docs/libretro.md's unmeasured list says so.
  *   --mode input   all 31 rows driven THROUGH the module, comparing obs.input.words and nothing else.
  *   --mode options the core options (D-122): the declared variables, the controller word of every case of
- *                  data/expected/libretro-options.ids, its refusal log lines and descriptor labels. Only the
+ *                  data/expected/libretro-options.ids, its refusal log lines, descriptor labels and, per `visible`
+ *                  row, every handed-over descriptor. Only the
  *                  options and stimulus columns are read here; tools/check/libretro-options.sh holds the verdict.
  *                  Every other mode answers no option value, so it stays an optionless frontend.
  *   --mode state   the savestate round-trip, its determinism, its liveness clause, the cross-build refusal and
@@ -1625,7 +1626,7 @@ static int option_stimulus(char *s)
   return 1;
 }
 
-/* Prints what the module declared, then drives every `case` and `label` row of the options pin. A case answers
+/* Prints what the module declared, then drives every `case`, `label` and `visible` row of the options pin. A case answers
  * its options, raises the update flag once (or reloads, for `load:`), restores the neutral snapshot, runs a
  * clearing frame and a driven frame, and prints controller word 0. */
 static int mode_options(const probe_api *api, const probe_ids *lit, const char *pin,
@@ -1672,12 +1673,26 @@ static int mode_options(const probe_api *api, const probe_ids *lit, const char *
     char *second;
     char *third;
 
-    if (kind == NULL || (strcmp(kind, "case") != 0 && strcmp(kind, "label") != 0)) {
+    if (kind == NULL ||
+        (strcmp(kind, "case") != 0 && strcmp(kind, "label") != 0 && strcmp(kind, "visible") != 0)) {
       continue;
     }
     first = strtok(NULL, " \t\n");
     second = strtok(NULL, " \t\n");
     third = strtok(NULL, " \t\n");
+    if (kind[0] == 'v' && first != NULL && second != NULL) {
+      /* <id> <options>: every descriptor handed over under these options. */
+      unsigned n;
+      drive_active = 0;
+      option_case_id = "visible";
+      options_answer = second;
+      options_updated = 1;
+      api->run();
+      for (n = 0u; n < handed_n; n++) {
+        printf("-- libretro-option-desc set=%s port=%u label=%s\n", first, handed[n].port, handed[n].description);
+      }
+      continue;
+    }
     if (first == NULL || second == NULL || third == NULL) {
       printf("-- FAIL libretro-options: a %s row with too few columns\n", kind);
       goto out;

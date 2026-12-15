@@ -593,12 +593,14 @@ runner-process.judge.libretro-analog
 runner-process.libretro.ports
 runner-process.judge.libretro-ports
 # D-122 (plan 75-02): the core options. libretro.options holds the module's declared variables, the controller
-#   word of every case, its refusal log lines and descriptor labels to data/expected/libretro-options.ids, and
-#   requires the unit line of the input binary. Prints `# -- libretro-options keys=<k> cases=<n>/<n>
-#   unknown-refused=<u>` and `# -- libretro-input-options deadzones=4 eight=8 start=3 ok=1`.
-# judge.libretro-options: three limbs through the same check_options - a changed default, a pin without `8-way`
-#   and an output without the option log lines. Prints
-#   `# -- libretro-options-judge limbs=3 default=1 vocabulary=1 silent=1`.
+#   word of every case, its refusal log lines, descriptor labels and, per `visible` row, that all 31 controls are
+#   named on both ports, to data/expected/libretro-options.ids, and requires the two unit lines of the input
+#   binary. Prints `# -- libretro-options keys=<k> cases=<n>/<n> unknown-refused=<u> visible=<sets>`,
+#   `# -- libretro-input-options deadzones=4 eight=8 start=3 ok=1` and
+#   `# -- libretro-input-schemes dpad=8 stick=16 combos=16 ok=1`.
+# judge.libretro-options: four limbs through the same check_options - a changed default, a pin without `8-way`,
+#   an output without the option log lines, and an output that lost a D-pad-first control on port 0. Prints
+#   `# -- libretro-options-judge limbs=4 default=1 vocabulary=1 silent=1 visible=1`.
 runner-process.libretro.options
 runner-process.judge.libretro-options
 runner-process.boot-transfer

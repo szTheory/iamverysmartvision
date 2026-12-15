@@ -10,19 +10,22 @@
 #
 # WHAT IT CHECKS. Every expected word comes from the pin's expect column and the pinned bit positions; nothing
 # here or in the probe derives one from the module.
-#   a missing or non-regular input, a pin with no key, case or
-#     label row, or an expect name with no pinned bit          -> libretro-options-inventory-missing
+#   a missing or non-regular input, a pin with no key, case,
+#     label or visible row, or an expect name with no pinned bit -> libretro-options-inventory-missing
 #   declared variables differ from the pin's `key` rows, in
 #     either direction or in order                             -> libretro-options-vocabulary
 #   a case's controller word differs, is absent, or has no
 #     pinned case                                              -> libretro-options-word
 #   a descriptor label differs or is absent                    -> libretro-options-label
+#   under a `visible` row, a control of the input bits is no
+#     whole segment (split at ", SELECT: ") of any label on
+#     port 0, or on port 1                                     -> libretro-options-visible
 #   a case whose value is outside its key's list does not have
 #     exactly one WARN line of at most 128 bytes naming the
 #     key, or any other case has an option log line            -> libretro-options-refusal
 #   SET_VARIABLES, GET_VARIABLE or GET_VARIABLE_UPDATE unused  -> libretro-options-calls
 # Stat before open: a non-regular file is refused by name and never opened.
-# Pass: -- libretro-options keys=<k> cases=<n>/<n> unknown-refused=<u>, every count read from the pin.
+# Pass: -- libretro-options keys=<k> cases=<n>/<n> unknown-refused=<u> visible=<sets>, every count read from the pin.
 # Exit: 0 pass, 1 a finding, 2 a usage error or a missing input.
 LC_ALL=C; export LC_ALL
 usage() {
@@ -46,7 +49,10 @@ awk '
   function bad(token, text) { printf "-- FAIL libretro-options-%s: %s\n", token, text; rc = 1 }
   FNR == 1 { file++ }
   file == 1 {
-    if ($0 !~ /^#/ && NF == 2) { name = $1; sub(/^IVS_CTRL_/, "", name); bit[name] = $2 }
+    if ($0 !~ /^#/ && NF == 2) {
+      name = $1; sub(/^IVS_CTRL_/, "", name); bit[name] = $2
+      gsub(/_/, " ", name); nctl++; control[nctl] = name
+    }
     next
   }
   file == 2 {
@@ -57,6 +63,8 @@ awk '
       nc++; cid[nc] = $2; copt[nc] = $3; cexp[nc] = $5; pinned[$2] = 1
     } else if ($1 == "label" && NF == 4) {
       nl++; lkey[nl] = "options=" $2 " button=" $3; ltext = $4; gsub(/_/, " ", ltext); lwant[nl] = ltext
+    } else if ($1 == "visible" && NF == 3) {
+      nv++; vset[nv] = $2
     } else {
       bad("inventory-missing", "a pin row outside the grammar: " $0); missing = 1
     }
@@ -72,6 +80,12 @@ awk '
   $1 == "--" && $2 == "libretro-option-label" {
     text = $0; sub(/^.* label=/, "", text); labels[$3 " " $4] = text
   }
+  $1 == "--" && $2 == "libretro-option-desc" {
+    set_id = $3; sub(/^set=/, "", set_id); port = $4; sub(/^port=/, "", port)
+    text = $0; sub(/^.* label=/, "", text)
+    n = split(text, segments, ", SELECT: ")
+    for (j = 1; j <= n; j++) shown[set_id " " port " " segments[j]] = 1
+  }
   $1 == "--" && $2 == "libretro-option-log" {
     id = $3; sub(/^id=/, "", id); level = $4; sub(/^level=/, "", level); size = $5; sub(/^bytes=/, "", size)
     text = $0; sub(/^.* line=/, "", text)
@@ -82,7 +96,7 @@ awk '
     set = $3; sub(/^set=/, "", set); get = $4; sub(/^get=/, "", get); upd = $5; sub(/^update=/, "", upd)
   }
   END {
-    if (nk == 0 || nc == 0 || nl == 0) { bad("inventory-missing", "the pin lacks a key, case or label row"); exit 2 }
+    if (nk == 0 || nc == 0 || nl == 0 || nv == 0) { bad("inventory-missing", "the pin lacks a key, case, label or visible row"); exit 2 }
     for (i = 1; i <= (nk > nd ? nk : nd); i++) {
       want = i <= nk ? kname[i] " " kvals[i] : "(none)"
       got = i <= nd ? dname[i] " " dvals[i] : "(none)"
@@ -131,7 +145,14 @@ awk '
       if (!(lkey[i] in labels)) bad("label", lkey[i] " has no label")
       else if (labels[lkey[i]] != lwant[i]) bad("label", lkey[i] " label=\"" labels[lkey[i]] "\" want=\"" lwant[i] "\"")
     }
-    if (rc == 0) printf "-- libretro-options keys=%d cases=%d/%d unknown-refused=%d\n", nk, matched, nc, refused
+    for (i = 1; i <= nv; i++) {
+      for (port = 0; port <= 1; port++) {
+        for (j = 1; j <= nctl; j++) {
+          if (!((vset[i] " " port " " control[j]) in shown)) bad("visible", "set=" vset[i] " port=" port " " control[j])
+        }
+      }
+    }
+    if (rc == 0) printf "-- libretro-options keys=%d cases=%d/%d unknown-refused=%d visible=%d\n", nk, matched, nc, refused, nv
     exit (missing ? 2 : rc)
   }
 ' "$bits" "$pin" "$out"

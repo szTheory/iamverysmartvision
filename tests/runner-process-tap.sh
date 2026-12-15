@@ -6089,12 +6089,14 @@ check_options() {
 
 # runner-process.libretro.options (D-122, CTL-01, CTL-03): the probe answers each case of the options pin and
 # prints what the module declared, delivered, logged and described; the checker holds it to the pin. The unit
-# line of the source-included input binary covers every dead zone, 8-way boundary and START role.
+# lines of the source-included input binary cover every dead zone, 8-way boundary, START role and the D-pad-first
+# scheme.
 _op_pin="$root/data/expected/libretro-options.ids"
 : > "$tmp/why"
 ok=1
 options_token=
 options_unit_token=
+options_schemes_token=
 if [ -z "$frame_probe" ] || [ -z "$bind_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] ||
   [ ! -f "$_op_pin" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
   ok=0; why libretro-options 'a probe, the module, content, options pin or literals is missing, so the case cannot run'
@@ -6115,16 +6117,19 @@ else
   fi
   run_one "$tmp" libretro-options-unit "$bind_probe"
   options_unit_token=$(grep -x -F -- '-- libretro-input-options deadzones=4 eight=8 start=3 ok=1' "$tmp/runs/libretro-options-unit.out" | head -n 1)
-  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ] || [ -z "$options_unit_token" ]; then
+  options_schemes_token=$(grep -x -F -- '-- libretro-input-schemes dpad=8 stick=16 combos=16 ok=1' "$tmp/runs/libretro-options-unit.out" | head -n 1)
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ] || [ -z "$options_unit_token" ] || [ -z "$options_schemes_token" ]; then
     ok=0; why libretro-options "the unit probes did not pass: exit $rc, $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-options-unit.out" | head -n 1)"
   fi
 fi
 result runner-process.libretro.options
-[ "$ok" -ne 1 ] || printf '%s\n# %s\n' "$options_token" "$options_unit_token" >> "$tmp/results"
+[ "$ok" -ne 1 ] ||
+  printf '%s\n# %s\n# %s\n' "$options_token" "$options_unit_token" "$options_schemes_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-options: the options case's must-fail control, three limbs through the SAME
+# runner-process.judge.libretro-options: the options case's must-fail control, four limbs through the SAME
 # check_options. A changed default (every `-` case answered ivs_start_button=key-1), a pin that lost `8-way` (so
-# the declaration and the two cases' silence both disagree), and an output with the option log lines removed.
+# the declaration and the two cases' silence both disagree), an output with the option log lines removed, and an
+# output whose D-pad-first port-0 descriptor naming KEY 2 is removed.
 # Each limb refuses itself when its mutation changed nothing.
 : > "$tmp/why"
 ok=1
@@ -6138,6 +6143,7 @@ else
   _oj_default=0
   _oj_vocab=0
   _oj_silent=0
+  _oj_visible=0
   : > "$tmp/options-judge.limb.why"
   run_one "$tmp" libretro-options-judged "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
     --mode options --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
@@ -6147,7 +6153,8 @@ else
   _ojc="$tmp/runs/libretro-options-changed.out"
   sed 's/^key ivs_disc_mode 16-way|8-way$/key ivs_disc_mode 16-way/' "$_op_pin" > "$tmp/options-no-8way.ids"
   sed '/^-- libretro-option-log /d' "$_ojf" > "$tmp/options-silent.out"
-  for _oj_limb in default vocabulary silent; do
+  sed '/^-- libretro-option-desc set=dpad port=0 label=.*KEY 2/d' "$_ojf" > "$tmp/options-hidden.out"
+  for _oj_limb in default vocabulary silent visible; do
     case $_oj_limb in
       default) _oj_a=$_ojc; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_ojc; _oj_set=libretro-options-word ;;
       vocabulary)
@@ -6157,6 +6164,10 @@ else
       silent)
         _oj_a="$tmp/options-silent.out"; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_oj_a
         _oj_set=libretro-options-refusal
+        ;;
+      visible)
+        _oj_a="$tmp/options-hidden.out"; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_oj_a
+        _oj_set=libretro-options-visible
         ;;
     esac
     : > "$tmp/why"
@@ -6174,12 +6185,13 @@ else
       default) _oj_default=1 ;;
       vocabulary) _oj_vocab=1 ;;
       silent) _oj_silent=1 ;;
+      visible) _oj_visible=1 ;;
     esac
   done
   : > "$tmp/why"
   cat "$tmp/options-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    options_judge_token="# -- libretro-options-judge limbs=3 default=$_oj_default vocabulary=$_oj_vocab silent=$_oj_silent"
+    options_judge_token="# -- libretro-options-judge limbs=4 default=$_oj_default vocabulary=$_oj_vocab silent=$_oj_silent visible=$_oj_visible"
   fi
 fi
 result runner-process.judge.libretro-options
