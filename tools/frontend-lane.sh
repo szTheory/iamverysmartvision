@@ -85,7 +85,10 @@ inside_tree() { case $1/ in "$ROOT/"*) return 0 ;; esac; return 1; }
 # ---- the frontend lookup: LOCATES only, never executes ----------------------------------------------------------------------
 locate_frontend() {
   if [ -n "${IVS_RETROARCH:-}" ]; then
-    if [ -f "$IVS_RETROARCH" ] && [ -x "$IVS_RETROARCH" ]; then printf '%s\n' "$IVS_RETROARCH"; return 0; fi
+    # a slash-less name is tested in the working directory, so it is also RUN from there (an absolute path), never through a PATH search
+    lv=$IVS_RETROARCH
+    case $lv in */*) ;; *) lv=$(pwd -P)/$lv ;; esac
+    if [ -f "$lv" ] && [ -x "$lv" ]; then printf '%s\n' "$lv"; return 0; fi
     return 1
   fi
   [ "$SELFTEST" = 0 ] || return 1
@@ -598,6 +601,23 @@ STUBEOF
   PKN=$(awk '!/^#/ && NF && $1 != "when" { c++ } END { print c + 0 }' "$PKTPIN")
   t 'the version packet passes the checker' sh -c 'sh "$1" "$2" "$3" "$4" | grep -qx -- "-- frontend-packet fields=$5"' x "$ROOT/tools/check/frontend-packet.sh" "$PKTPIN" "$PIN" "$PKV/frontend-lane.packet" "$PKN"
   fin version-unpinned-packet
+  # bare-name-no-path-search (WR-02): a slash-less IVS_RETROARCH is run from the directory it was tested in, never found on PATH
+  mkdir "$ST/bare-cwd" "$ST/wit4" || exit 1
+  cp "$STUB" "$ST/bare-cwd/fe-bare"; chmod 700 "$ST/bare-cwd/fe-bare"
+  printf '#!/bin/sh\nprintf x > "%s/ran.pathhit"\n' "$ST" > "$ST/wit4/fe-bare"; chmod 700 "$ST/wit4/fe-bare"
+  rm -f "$ST"/stub-* "$ST"/ran.*
+  MDN=$((MDN + 1)); MDD=$ST/md.$MDN; mkdir "$MDD"
+  OUT=$( (
+    cd "$ST/bare-cwd" || exit 1
+    IVS_RETROARCH=fe-bare; IVS_ST_MODE=good; IVS_ST_SCRATCH=$ST; IVS_LANE_MANIFEST_DIR=$MDD; PATH=$ST/wit4:$PATH
+    export IVS_RETROARCH IVS_ST_MODE IVS_ST_SCRATCH IVS_LANE_MANIFEST_DIR PATH
+    st_confirm "$ST/bare-cwd/fe-bare" || exit 1
+    lane_main "$ASSETD"
+  ) 2> "$ST/err" ); RC=$?
+  eq "$OUT" "$RAN loaded=yes frames=yes state=yes options=yes geometry=match input=not-observed" 'bare-name line'
+  nt 'the PATH witness ran for a bare name' test -e "$ST/ran.pathhit"
+  t 'the working-directory frontend ran' test -f "$ST/stub-calls"
+  fin bare-name-no-path-search
   # no-frontend: a set IVS_RETROARCH is authoritative even with a witness first on PATH
   X_EXE=$ST/missing-frontend; X_CONFIRM=0; X_EXTRA="PATH=$ST/wit1:$ST/wit2:\$PATH; export PATH"; runlane
   eq "$OUT" 'lane: not-run: no-frontend' 'no-frontend line'; eq "$RC" 77 'no-frontend exit'
