@@ -62,13 +62,14 @@ extern "C" {
 /* ---- Input devices ------------------------------------------------------------------ */
 
 /* The three device classes this module names on a controller port. NONE is the unplugged state; JOYPAD is the
- * button class and the default; ANALOG adds the left axis pair the 16 disc directions are READ from, because a
- * disc direction is an angle and a button set cannot express sixteen of them. retro_set_controller_port_device
+ * button class and the default; ANALOG names a controller with stick axes. The 16 disc directions are read from
+ * the left axis pair under JOYPAD and ANALOG alike (D-122), because a disc direction is an angle and a button
+ * set cannot express sixteen of them. retro_set_controller_port_device
  * accepts all three per port and refuses every other id by name. The three values are pinned in
  * data/expected/libretro-abi-shape.ids with every other interface constant. */
 #define IVS_RETRO_DEVICE_NONE 0   /* no device on the port: the port's word stays 0 */
 #define IVS_RETRO_DEVICE_JOYPAD 1 /* the button class: every keypad and side binding is read here */
-#define IVS_RETRO_DEVICE_ANALOG 5 /* the axis class: the sixteen disc directions are read from its left pair */
+#define IVS_RETRO_DEVICE_ANALOG 5 /* the axis class: its left pair carries the disc, as it does under JOYPAD */
 
 /* The two analog-axis selectors. The 16 disc directions are read from the left analog axes, because a
  * disc direction is an angle and a button set cannot express sixteen of them. */
@@ -120,13 +121,16 @@ extern "C" {
 
 /* ---- Environment commands the adapter answers ---------------------------------------- */
 
-/* The SIX environment commands this module answers. Every other command returns 0, which is a
+/* The NINE environment commands this module issues. Every other command returns 0, which is a
  * frontend's normal "not supported" answer and not a refusal. The numbers belong to the interface: a
  * frontend passes them to the callback it installed through retro_set_environment. */
 #define IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE 3       /* answered true: retro_run may pass NULL for a repeated frame */
 #define IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY 9 /* answered with the frontend's own directory, never a default */
 #define IVS_RETRO_ENVIRONMENT_SET_PIXEL_FORMAT 10  /* answered true for XRGB8888 alone; 0RGB1555 and RGB565 are refused */
 #define IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS 11 /* answered with one descriptor per mapped row, before init */
+#define IVS_RETRO_ENVIRONMENT_GET_VARIABLE 15        /* asks the frontend for the value of one core option */
+#define IVS_RETRO_ENVIRONMENT_SET_VARIABLES 16       /* declares the core options and their value lists */
+#define IVS_RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE 17 /* asks whether an option changed since the last read */
 #define IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME 18 /* advertised true: exact NULL requests launch the project demo */
 #define IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE 27 /* answered with this module's log writer, so a substitution is named */
 
@@ -232,6 +236,14 @@ typedef struct ivs_retro_input_descriptor {
   unsigned id;
   const char *description;
 } ivs_retro_input_descriptor;
+
+/* One core option: SET_VARIABLES takes an array of them ended by two NULLs, with `value` written as
+ * "<description>; <first value is the default>|..."; GET_VARIABLE takes one with `key` set and writes `value`.
+ * 16 bytes on a 64-bit host, offsets 0 and 8, pinned in data/expected/libretro-abi-shape.ids. */
+typedef struct ivs_retro_variable {
+  const char *key;
+  const char *value;
+} ivs_retro_variable;
 
 /* ---- The 25 entry points ------------------------------------------------------------ */
 
