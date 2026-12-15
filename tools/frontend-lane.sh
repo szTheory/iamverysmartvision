@@ -166,7 +166,17 @@ cleanup() {
 # ---- one bounded run: poll once a second with kill -0, TERM then KILL of this pid only ------------------------------------
 bounded_run() {
   br_o=$1; br_e=$2; shift 2
-  env HOME="$TMPD/home" XDG_CONFIG_HOME="$TMPD/home" "$@" > "$br_o" 2> "$br_e" &
+  # The frontend child gets an ALLOWLISTED environment (env -i): HOME, TMPDIR and every XDG base directory point into the temp tree, and
+  # nothing else of the operator's environment (IVS_LANE_CONFIRM, XDG_*, loader and RETROARCH_* variables) reaches it. Only PATH, the
+  # locale and the display hints a window needs are passed through; the selftest also passes its two stub variables.
+  if [ "$SELFTEST" = 1 ]; then set -- IVS_ST_MODE="${IVS_ST_MODE:-}" IVS_ST_SCRATCH="${IVS_ST_SCRATCH:-}" "$@"; fi
+  for bv in DISPLAY WAYLAND_DISPLAY XAUTHORITY XDG_RUNTIME_DIR; do
+    eval "bw=\${$bv:-}"
+    if [ -n "$bw" ]; then set -- "$bv=$bw" "$@"; fi
+  done
+  br_home=$TMPD/home
+  env -i PATH="${PATH:-/usr/bin:/bin}" LC_ALL=C HOME="$br_home" TMPDIR="$TMPD/tmp" XDG_CONFIG_HOME="$br_home" \
+    XDG_DATA_HOME="$br_home/data" XDG_CACHE_HOME="$br_home/cache" XDG_STATE_HOME="$br_home/state" "$@" > "$br_o" 2> "$br_e" &
   FE_PID=$!
   BKILLED=0; bi=0
   while alive "$FE_PID"; do
@@ -356,7 +366,7 @@ lane_main() {
     printf 'frontend-lane: the temporary directory is inside the work tree\n' >&2
     notrun unsafe-output-path
   fi
-  mkdir "$TMPD/home" "$TMPD/config" "$TMPD/system" "$TMPD/saves" "$TMPD/states" "$TMPD/shots" "$TMPD/core" || internal 'cannot make the tree'
+  mkdir "$TMPD/home" "$TMPD/tmp" "$TMPD/config" "$TMPD/system" "$TMPD/saves" "$TMPD/states" "$TMPD/shots" "$TMPD/core" || internal 'cannot make the tree'
   MD=${IVS_LANE_MANIFEST_DIR:-}
   if [ -n "$MD" ] && [ -d "$MD" ]; then MD=$(physical "$MD"); else MD=; fi
   if [ -z "$MD" ] || inside_tree "$MD"; then MD=$(physical "$(dirname "$TMPD")"); fi
@@ -491,9 +501,11 @@ selftest() {
 # ivs-lane-selftest-stub
 sc=$IVS_ST_SCRATCH
 mode=$IVS_ST_MODE
+env | grep -E '^(XDG_|IVS_|LD_|DYLD_|RETROARCH_)' >> "$sc/stub-env"
+env | sed 's/=.*//' >> "$sc/stub-envnames"
 printf '%s\n' "$mode" >> "$sc/stub-calls"
 if [ "$1" = -V ]; then
-  for vm in "$TMPDIR"/ivs-lane.*/run-manifest; do
+  for vm in "${HOME%/home}/run-manifest"; do
     cp "$vm" "$sc/stub-vmanifest" 2> /dev/null
     if grep -q "^pid=$$\$" "$vm" 2> /dev/null; then printf 'ok\n' >> "$sc/stub-vmanifest-seen"; fi
   done
@@ -796,6 +808,19 @@ eq "$(wc -l < "$ST/stub-calls" | tr -d ' ')" "$(limit attempts)" 'crash executio
   t 'the confirmation leaked out of a case' test -z "${IVS_LANE_CONFIRM:-}"
   fin confirm-scope
 
+  # frontend-env-scrubbed (WR-05): the frontend child sees an allowlisted environment, not the operator's
+  X_EXTRA='XDG_DATA_HOME=/nonexistent-ivs-data; XDG_CACHE_HOME=/nonexistent-ivs-cache; XDG_STATE_HOME=/nonexistent-ivs-state; LD_LIBRARY_PATH=/nonexistent-ivs-ld; DYLD_LIBRARY_PATH=/nonexistent-ivs-ld; RETROARCH_TEST=1; IVS_OTHER=1; export XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME LD_LIBRARY_PATH DYLD_LIBRARY_PATH RETROARCH_TEST IVS_OTHER'
+  runlane
+  eq "$RC" 0 'env-scrub exit'
+  nt 'IVS_LANE_CONFIRM reached the frontend' grep -q '^IVS_LANE_CONFIRM=' "$ST/stub-env"
+  nt 'IVS_OTHER reached the frontend' grep -q '^IVS_OTHER=' "$ST/stub-env"
+  nt 'a loader variable reached the frontend' grep -Eq '^(LD_|DYLD_)' "$ST/stub-env"
+  nt 'a RETROARCH variable reached the frontend' grep -q '^RETROARCH_' "$ST/stub-env"
+  nt 'a leaked XDG path reached the frontend' grep -q 'nonexistent-ivs' "$ST/stub-env"
+  nt 'an XDG path outside the temp tree' sh -c 'grep "^XDG_" "$1" | grep -v "^XDG_RUNTIME_DIR=" | grep -v "=$2/ivs-lane\."' x "$ST/stub-env" "$ST/tmp"
+  t 'the XDG base directories are set' sh -c 'for v in XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME XDG_CONFIG_HOME; do grep -q "^$v=" "$1" || exit 1; done' x "$ST/stub-env"
+  t 'HOME is still passed' grep -qx 'HOME' "$ST/stub-envnames"
+  fin frontend-env-scrubbed
   # listener-loopback (WR-04): only a listener bound to a loopback address may receive the state commands
   lsl='COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME'
   lb_ok=$(printf '%s\nfe 1 u 5u IPv4 0x1 0t0 UDP 127.0.0.1:55497\n' "$lsl" | listener_loopback && echo y || echo n)
