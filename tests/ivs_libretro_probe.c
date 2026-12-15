@@ -162,11 +162,13 @@ static int drive_y;
 
 /* --mode analog (plan 65-02, DESC-02): the analog lane's own state. `analog_mode` makes the state callback
  * answer the left axis pair with the row's drive values whenever the module asks for the ANALOG device, and
- * counts those queries so the zero-under-JOYPAD/NONE limbs are a measurement rather than an absence. The
- * stand-ins are the probe's own injections: `never` answers 0, `always` reports every zero-lane row as moved
- * after the ANALOG lane proved a query happened. */
-enum { ANALOG_STANDIN_PASS = 0, ANALOG_STANDIN_NEVER = 1, ANALOG_STANDIN_ALWAYS = 2 };
+ * counts those queries so the zero-under-NONE limb is a measurement rather than an absence. The stand-ins are
+ * the probe's own injections: `never` answers 0, `always` reports every NONE-lane row as moved after the earlier
+ * lanes proved a query happened, and `joypad-dead` answers 0 during the unset and JOYPAD lanes only (the
+ * module that reads the stick under ANALOG alone, D-122). */
+enum { ANALOG_STANDIN_PASS = 0, ANALOG_STANDIN_NEVER = 1, ANALOG_STANDIN_ALWAYS = 2, ANALOG_STANDIN_JOYPAD_DEAD = 3 };
 static int analog_mode;
+static int analog_dead; /* set while a lane's analog queries answer 0 under `joypad-dead` */
 static int analog_standin = ANALOG_STANDIN_PASS;
 static unsigned analog_queries;
 
@@ -389,7 +391,7 @@ static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned
     if (device == IVS_RETRO_DEVICE_ANALOG && index == IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT &&
         (id == IVS_RETRO_DEVICE_ID_ANALOG_X || id == IVS_RETRO_DEVICE_ID_ANALOG_Y)) {
       analog_queries++;
-      if (drive_active == 0 || port != drive_port || analog_standin == ANALOG_STANDIN_NEVER) {
+      if (drive_active == 0 || port != drive_port || analog_standin == ANALOG_STANDIN_NEVER || analog_dead != 0) {
         return (int16_t)0;
       }
       return id == IVS_RETRO_DEVICE_ID_ANALOG_X ? (int16_t)drive_x : (int16_t)drive_y;
@@ -1102,9 +1104,8 @@ static int mode_input(const probe_api *api, const probe_ids *lit, const probe_ta
   if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-input-anchor")) {
     goto out;
   }
-  /* The drive runs port 0 under ANALOG so the per-port gating keeps every row alive: ANALOG reads the joypad
-   * bindings AND the disc, so the 15 joypad rows and the 16 analog rows both reach obs.input.words. A JOYPAD
-   * device would leave the 16 analog rows unread and shrink `moved`. */
+  /* The drive names ANALOG on port 0: the module reads the joypad bindings and the disc there, so the 15 joypad
+   * rows and the 16 analog rows both reach obs.input.words. JOYPAD reads the same set (D-122). */
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
   /* The CONTROL ROW. Two clearing frames and no input: the compared bytes must not move, or the comparison is
    * not a measurement of the pressed bit and no row's `moved` could mean anything. */
@@ -1234,8 +1235,9 @@ static unsigned analog_lane(const probe_api *api, const probe_table *table, cons
   return moved;
 }
 
-/* --mode analog: prove the device accept/refuse contract on the log and drive every disc direction under
- * ANALOG, then re-drive them under JOYPAD and NONE and require zero. */
+/* --mode analog: drive every disc direction before any setter call (the "unset" lane, a frontend that never
+ * names a device), prove the device accept/refuse contract on the log, then drive the directions under ANALOG and
+ * JOYPAD, which must all move, and under NONE, where none may (D-122). */
 static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_table *table)
 {
   size_t len;
@@ -1247,9 +1249,9 @@ static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_t
   size_t row_bytes = 0u;
   unsigned analog = 0u;
   unsigned nonzero;
+  unsigned unset_moved;
   unsigned joypad_moved;
   unsigned none_moved;
-  unsigned joypad_zero;
   unsigned none_zero;
   int accept;
   int refuse;
@@ -1283,6 +1285,11 @@ static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_t
   if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-analog-anchor")) {
     goto out;
   }
+  /* The UNSET lane, first: no setter has been called, so the module is on its own default device. */
+  analog_mode = 1;
+  analog_dead = analog_standin == ANALOG_STANDIN_JOYPAD_DEAD ? 1 : 0;
+  unset_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes, 0, &ok);
+  analog_dead = 0;
   /* Accept/refuse, proved on the frontend's log: an accepted ANALOG logs nothing, while any id outside the
    * accepted set is refused by name with the refused number and the accepted set. */
   last_log[0] = '\0';
@@ -1298,21 +1305,22 @@ static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_t
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
   analog_mode = 1;
   nonzero = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes, 0, &ok);
-  /* JOYPAD: reads joypad only, so no analog row can move. `always` reports them moved. */
+  /* JOYPAD: the stick is read here too, so every direction must move. */
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
-  joypad_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes,
-                             analog_standin == ANALOG_STANDIN_ALWAYS && analog_queries > 0u, &ok);
+  analog_dead = analog_standin == ANALOG_STANDIN_JOYPAD_DEAD ? 1 : 0;
+  joypad_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes, 0, &ok);
+  analog_dead = 0;
   /* NONE: the port is unplugged, so nothing is read at all. */
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_NONE);
   none_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes,
                            analog_standin == ANALOG_STANDIN_ALWAYS && analog_queries > 0u, &ok);
-  joypad_zero = analog - joypad_moved;
   none_zero = analog - none_moved;
-  if (accept != 1 || refuse != 1 || nonzero != analog || joypad_zero != analog || none_zero != analog) {
+  if (accept != 1 || refuse != 1 || nonzero != analog || unset_moved != analog || joypad_moved != analog ||
+      none_zero != analog) {
     ok = 0;
   }
-  printf("-- libretro-analog accept=%d refuse=%d analog=%u nonzero=%u joypad_zero=%u none_zero=%u\n", accept,
-         refuse, analog, nonzero, joypad_zero, none_zero);
+  printf("-- libretro-analog accept=%d refuse=%d analog=%u nonzero=%u unset_moved=%u joypad_moved=%u none_zero=%u\n",
+         accept, refuse, analog, nonzero, unset_moved, joypad_moved, none_zero);
 out:
   analog_mode = 0;
   drive_active = 0;
@@ -2179,7 +2187,7 @@ static void usage(void)
 {
   printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
-         "       [--analog-standin pass|never|always] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
+         "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n");
 }
 
@@ -2338,6 +2346,8 @@ int main(int argc, char **argv)
       analog_standin = ANALOG_STANDIN_NEVER;
     } else if (strcmp(analog_standin_arg, "always") == 0) {
       analog_standin = ANALOG_STANDIN_ALWAYS;
+    } else if (strcmp(analog_standin_arg, "joypad-dead") == 0) {
+      analog_standin = ANALOG_STANDIN_JOYPAD_DEAD;
     } else {
       printf("-- FAIL libretro-probe-usage: unknown --analog-standin %s\n", analog_standin_arg);
       usage();
@@ -2436,7 +2446,10 @@ int main(int argc, char **argv)
   api.set_audio_sample_batch(on_audio_batch);
   api.set_input_poll(on_poll);
   api.set_input_state(on_state);
-  api.set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
+  /* --mode analog starts with no setter call at all: its first lane is the frontend that never names a device. */
+  if (strcmp(mode, "analog") != 0) {
+    api.set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
+  }
 
   /* The metadata the module itself answers, on ONE line. 32-02's .info checker compares the metadata file's
    * cells to this, so a hand-typed cell in that file is red until it equals what the build produced. Printed for

@@ -567,16 +567,19 @@ runner-process.libretro.cases
 #   `# -- libretro-descriptors-judge limbs=1 bad-id=1`.
 runner-process.libretro.descriptors
 runner-process.judge.libretro-descriptors
-# Plan 65-02 (DESC-02): the widened device contract and the disc lane. libretro.analog sets
-#   port 0 to ANALOG, provokes the named refusal with an out-of-set id, and drives every `mapped` analog row:
-#   all must move the controller word under ANALOG, none under JOYPAD or NONE. `<m>` is the pin's mapped-analog
-#   row count, never typed. Prints `# -- libretro-analog accept=1 refuse=1 analog=<m> nonzero=<m> joypad_zero=<m>
-#   none_zero=<m>`; the same case carries the second `# -- libretro-input-drive-analog analog=<m> nonzero=<m>
-#   joypad_zero=<m> none_zero=<m>` line beside its unchanged 31-row input-drive token.
-# judge.libretro-analog: the analog lane's two-limb must-fail control, each through the same
+# Plan 65-02 (DESC-02): the widened device contract and the disc lane. D-122 supersedes DESC-02's
+#   zero-under-JOYPAD rule: the disc is read under JOYPAD and ANALOG. libretro.analog drives every `mapped` analog
+#   row with no setter call, then sets port 0 to ANALOG, provokes the named refusal with an out-of-set id, and
+#   drives the rows under ANALOG, JOYPAD and NONE: all move the controller word unset, under ANALOG and under
+#   JOYPAD, none under NONE. `<m>` is the pin's mapped-analog row count, never typed. Prints
+#   `# -- libretro-analog accept=1 refuse=1 analog=<m> nonzero=<m> unset_moved=<m> joypad_moved=<m>
+#   none_zero=<m>`; runner-process.libretro.input-drive carries the second `# -- libretro-input-drive-analog
+#   analog=<m> nonzero=<m> unset_moved=<m> joypad_moved=<m> none_zero=<m>` line beside its unchanged 31-row token.
+# judge.libretro-analog: the analog lane's three-limb must-fail control, each through the same
 #   check_analog. The `never` stand-in answers 0 and drops the nonzero lane; the `always` stand-in reports the
-#   zero lanes moved after the ANALOG lane proved analog queries occurred, so neither zero limb is vacuous.
-#   Prints `# -- libretro-analog-judge limbs=2 never=1 always=1`.
+#   NONE lane moved after the earlier lanes proved analog queries occurred, so the zero limb is not vacuous; the
+#   `joypad-dead` stand-in answers 0 in the unset and JOYPAD lanes. Prints
+#   `# -- libretro-analog-judge limbs=3 never=1 always=1 joypad-dead=1`.
 runner-process.libretro.analog
 runner-process.judge.libretro-analog
 runner-process.boot-transfer

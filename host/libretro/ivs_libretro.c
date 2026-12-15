@@ -410,8 +410,8 @@ static uint32_t lr_disc_word(int x, int y)
 
 /* Samples every binding once and appends an event when the words changed. The poll callback is the
  * frontend's "now read your inputs" signal; the state callback answers each button and axis. Reads are gated
- * per port by the device the frontend named: NONE reads nothing, JOYPAD reads the joypad bindings only, and
- * ANALOG reads the joypad bindings plus the disc computed from THAT port's own left axis pair. */
+ * per port by the device the frontend named: NONE reads nothing; JOYPAD (the default) and ANALOG both read the
+ * joypad bindings plus the disc computed from THAT port's own left axis pair. */
 static void lr_sample_input(void)
 {
   uint32_t words[IVS_INPUT_CONTROLLER_WORDS];
@@ -427,7 +427,7 @@ static void lr_sample_input(void)
   }
   if (libretro.state != NULL) {
     for (p = 0u; p < IVS_INPUT_CONTROLLER_WORDS; p++) {
-      if (libretro.device[p] == IVS_RETRO_DEVICE_ANALOG) {
+      if (libretro.device[p] != IVS_RETRO_DEVICE_NONE) {
         disc[p] = lr_disc_word(
             (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
                                 IVS_RETRO_DEVICE_ID_ANALOG_X),
@@ -447,7 +447,7 @@ static void lr_sample_input(void)
         if (libretro.state(b->port, IVS_RETRO_DEVICE_JOYPAD, 0u, (unsigned)b->id) != 0) {
           words[b->port] |= b->bit;
         }
-      } else if (libretro.device[b->port] == IVS_RETRO_DEVICE_ANALOG && (disc[b->port] & b->bit) != 0u) {
+      } else if ((disc[b->port] & b->bit) != 0u) {
         words[b->port] |= b->bit;
       }
     }

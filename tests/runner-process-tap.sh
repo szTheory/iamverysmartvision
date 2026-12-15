@@ -5696,21 +5696,23 @@ result runner-process.judge.libretro-av-aspect
 # pin-derived analog-row count. <m> is the number of `mapped` analog rows in data/expected/libretro-input.ids,
 # read by the case, never typed. Returns 0 when the lane is green and otherwise records exactly one
 # `libretro-analog` finding (the four lanes and the accept/refuse pair share that one token; the detail names
-# the failing field). Used by the analog accept case, its two-limb judge, and the input-drive analog lane.
+# the failing field). The disc must move with no setter call, under JOYPAD and under ANALOG, and not under
+# NONE (D-122). Used by the analog accept case, its three-limb judge, and the input-drive analog lane.
 check_analog() {
   _ca_line=$(sed -n 's/^-- libretro-analog \(.*\)$/\1/p' "$1" | head -n 1)
   if [ -z "$_ca_line" ]; then
     why libretro-analog 'the probe printed no -- libretro-analog line'
     return 1
   fi
-  _ca_accept=; _ca_refuse=; _ca_analog=; _ca_nonzero=; _ca_joypad=; _ca_none=
+  _ca_accept=; _ca_refuse=; _ca_analog=; _ca_nonzero=; _ca_unset=; _ca_joypad=; _ca_none=
   for _ca_f in $_ca_line; do
     case $_ca_f in
       accept=*) _ca_accept=${_ca_f#accept=} ;;
       refuse=*) _ca_refuse=${_ca_f#refuse=} ;;
       analog=*) _ca_analog=${_ca_f#analog=} ;;
       nonzero=*) _ca_nonzero=${_ca_f#nonzero=} ;;
-      joypad_zero=*) _ca_joypad=${_ca_f#joypad_zero=} ;;
+      unset_moved=*) _ca_unset=${_ca_f#unset_moved=} ;;
+      joypad_moved=*) _ca_joypad=${_ca_f#joypad_moved=} ;;
       none_zero=*) _ca_none=${_ca_f#none_zero=} ;;
     esac
   done
@@ -5722,8 +5724,10 @@ check_analog() {
     why libretro-analog "analog=$_ca_analog but the input pin names $2 mapped analog rows"
   elif [ "$_ca_nonzero" != "$2" ]; then
     why libretro-analog "nonzero=$_ca_nonzero of $2 analog rows moved under ANALOG"
+  elif [ "$_ca_unset" != "$2" ]; then
+    why libretro-analog "unset_moved=$_ca_unset of $2 analog rows moved with no setter call"
   elif [ "$_ca_joypad" != "$2" ]; then
-    why libretro-analog "joypad_zero=$_ca_joypad of $2 analog rows stayed zero under JOYPAD"
+    why libretro-analog "joypad_moved=$_ca_joypad of $2 analog rows moved under JOYPAD"
   elif [ "$_ca_none" != "$2" ]; then
     why libretro-analog "none_zero=$_ca_none of $2 analog rows stayed zero under NONE"
   else
@@ -5826,7 +5830,7 @@ else
   fi
   # The ANALOG LANE (plan 65-02, DESC-02): the same input table's disc rows, driven through --mode analog, so
   # the case carries both the unchanged 31-row joypad-plus-analog drive and the device accept/refuse contract
-  # with its 16/16 nonzero and 16/16 zero under JOYPAD and NONE. Its token is additive; a failing lane prints
+  # with every disc row moved unset, under JOYPAD and under ANALOG, and zero under NONE. Its token is additive; a failing lane prints
   # neither token because both are gated on `ok`.
   if [ "$ok" -eq 1 ]; then
     _id_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
@@ -5838,7 +5842,7 @@ else
     elif [ "$rc" -ne 0 ]; then
       ok=0; why libretro-input-drive-analog "exit $rc: $(sed -n 's/^-- FAIL //p' "$_idal" | head -n 1)"
     elif check_analog "$_idal" "$_id_m"; then
-      input_drive_analog_token="# -- libretro-input-drive-analog analog=$_id_m nonzero=$_id_m joypad_zero=$_id_m none_zero=$_id_m"
+      input_drive_analog_token="# -- libretro-input-drive-analog analog=$_id_m nonzero=$_id_m unset_moved=$_id_m joypad_moved=$_id_m none_zero=$_id_m"
     else
       ok=0
     fi
@@ -5857,11 +5861,12 @@ result runner-process.libretro.input-drive
 [ -z "$input_drive_token" ] || printf '%s\n' "$input_drive_token" >> "$tmp/results"
 [ -z "$input_drive_analog_token" ] || printf '%s\n' "$input_drive_analog_token" >> "$tmp/results"
 
-# runner-process.libretro.analog (plan 65-02, DESC-02): the device contract and the disc lane. The probe sets
-# port 0 to ANALOG, provokes the named refusal with an out-of-set id (9999) and reads the frontend's own log for
-# the refused number and the accepted set, then drives every `mapped` analog row: all of them must move the
-# controller word under ANALOG, and none under JOYPAD or NONE. `<m>` is the pin's mapped-analog-row count, read
-# here and never typed. check_analog holds all six fields to it.
+# runner-process.libretro.analog (plan 65-02, DESC-02; behaviour superseded by D-122): the device contract and the
+# disc lane. The probe first drives every `mapped` analog row with no setter call, then sets port 0 to ANALOG,
+# provokes the named refusal with an out-of-set id (9999) and reads the frontend's own log for the refused number
+# and the accepted set, and drives the rows under ANALOG, JOYPAD and NONE: all move the controller word unset,
+# under ANALOG and under JOYPAD, and none under NONE. `<m>` is the pin's mapped-analog-row count, read here and
+# never typed. check_analog holds all seven fields to it.
 : > "$tmp/why"
 ok=1
 analog_token=
@@ -5888,7 +5893,7 @@ else
     elif [ "$rc" -ne 0 ]; then
       ok=0; why libretro-analog "exit $rc: $(sed -n 's/^-- FAIL //p' "$_af" | head -n 1)"
     elif check_analog "$_af" "$_a_m"; then
-      analog_token="# -- libretro-analog accept=1 refuse=1 analog=$_a_m nonzero=$_a_m joypad_zero=$_a_m none_zero=$_a_m"
+      analog_token="# -- libretro-analog accept=1 refuse=1 analog=$_a_m nonzero=$_a_m unset_moved=$_a_m joypad_moved=$_a_m none_zero=$_a_m"
     else
       ok=0
     fi
@@ -5897,12 +5902,13 @@ fi
 result runner-process.libretro.analog
 [ -z "$analog_token" ] || printf '%s\n' "$analog_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-analog (plan 65-02, DESC-02): the analog lane's two-limb must-fail control, both
-# driven through the SAME check_analog the accept case ran. The `never` stand-in answers 0 and must drop the
-# nonzero lane; the `always` stand-in reports every zero-lane row moved (only after the ANALOG lane proved the
-# module issued analog queries) and must drop joypad_zero or none_zero. Each limb declares exactly the single
-# `libretro-analog` token, and each is also held to its INTENDED lane before it is judged, so a missing line or a
-# crash cannot masquerade as the expected failure. One result line; the two limbs are one mechanism.
+# runner-process.judge.libretro-analog (plan 65-02, DESC-02; D-122): the analog lane's three-limb must-fail
+# control, all driven through the SAME check_analog the accept case ran. The `never` stand-in answers 0 and must
+# drop the nonzero lane; the `always` stand-in reports every NONE-lane row moved (only after the earlier lanes
+# proved the module issued analog queries) and must drop none_zero; the `joypad-dead` stand-in answers 0 in the
+# unset and JOYPAD lanes and must drop joypad_moved. Each limb declares exactly the single `libretro-analog`
+# token, and each is also held to its INTENDED lane before it is judged, so a missing line or a crash cannot
+# masquerade as the expected failure. One result line; the three limbs are one mechanism.
 : > "$tmp/why"
 ok=1
 analog_judge_token=
@@ -5915,6 +5921,7 @@ else
   _aj_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
   _aj_never=0
   _aj_always=0
+  _aj_dead=0
   : > "$tmp/analog-judge.limb.why"
   # Limb 1 - never: it answers 0, so `nonzero` must fall below the row count.
   run_one "$tmp" libretro-analog-never "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
@@ -5930,27 +5937,38 @@ else
     self_control_run libretro-analog libretro-analog check_analog "$_ajn" "$_aj_m"
     if [ "$_sc" = ok ]; then _aj_never=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
   fi
-  # Limb 2 - always: it reports the zero lanes moved, so joypad_zero or none_zero must fall below the row count.
+  # Limb 2 - always: it reports the NONE lane moved, so none_zero must fall below the row count.
   run_one "$tmp" libretro-analog-always "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
     --mode analog --analog-standin always --input-table "$input_table" --ivsn-literals "$ivsn_literals"
   _aja="$tmp/runs/libretro-analog-always.out"
-  _aja_jz=$(sed -n 's/^-- libretro-analog .*joypad_zero=\([0-9][0-9]*\).*$/\1/p' "$_aja" | head -n 1)
   _aja_nz=$(sed -n 's/^-- libretro-analog .*none_zero=\([0-9][0-9]*\).*$/\1/p' "$_aja" | head -n 1)
   if [ "$hung" -eq 1 ]; then
     ok=0; why libretro-analog 'the always stand-in did not return'
-  elif [ -z "$_aja_jz" ] || [ -z "$_aja_nz" ] ||
-    { [ "$_aja_jz" -ge "$_aj_m" ] && [ "$_aja_nz" -ge "$_aj_m" ]; }; then
-    ok=0
-    why libretro-analog "the always stand-in did not drop a zero lane (joypad_zero=${_aja_jz:-none} none_zero=${_aja_nz:-none} of $_aj_m)"
+  elif [ -z "$_aja_nz" ] || [ "$_aja_nz" -ge "$_aj_m" ]; then
+    ok=0; why libretro-analog "the always stand-in did not drop the NONE lane (none_zero=${_aja_nz:-none} of $_aj_m)"
   else
     : > "$tmp/why"
     self_control_run libretro-analog libretro-analog check_analog "$_aja" "$_aj_m"
     if [ "$_sc" = ok ]; then _aj_always=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
   fi
+  # Limb 3 - joypad-dead: the stick is dead unset and under JOYPAD, so joypad_moved must fall below the row count.
+  run_one "$tmp" libretro-analog-joypad-dead "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode analog --analog-standin joypad-dead --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+  _ajd="$tmp/runs/libretro-analog-joypad-dead.out"
+  _ajd_jm=$(sed -n 's/^-- libretro-analog .*joypad_moved=\([0-9][0-9]*\).*$/\1/p' "$_ajd" | head -n 1)
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-analog 'the joypad-dead stand-in did not return'
+  elif [ -z "$_ajd_jm" ] || [ "$_ajd_jm" -ge "$_aj_m" ]; then
+    ok=0; why libretro-analog "the joypad-dead stand-in did not drop the JOYPAD lane (joypad_moved=${_ajd_jm:-none} of $_aj_m)"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-analog libretro-analog check_analog "$_ajd" "$_aj_m"
+    if [ "$_sc" = ok ]; then _aj_dead=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
+  fi
   : > "$tmp/why"
   cat "$tmp/analog-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    analog_judge_token="# -- libretro-analog-judge limbs=2 never=$_aj_never always=$_aj_always"
+    analog_judge_token="# -- libretro-analog-judge limbs=3 never=$_aj_never always=$_aj_always joypad-dead=$_aj_dead"
   fi
 fi
 result runner-process.judge.libretro-analog
