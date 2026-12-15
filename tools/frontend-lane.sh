@@ -10,6 +10,10 @@
 #   lane: not-run: <reason>
 # Every closed vocabulary, limit, version, host class, confirmation token, bundle location, menu-driver rule, check name and window-title
 # prefix is read from data/expected/frontend-lane.ids and typed here nowhere.
+# Optional packet (plan 76-02): when IVS_LANE_PACKET_DIR names an existing directory OUTSIDE the work tree, the lane also writes
+# `frontend-lane.packet` there through tools/frontend-report.sh (the pinned field set only; the run manifest is never an input), on
+# every ran and not-run result reached after the staged asset check, before the single stdout line. An unsafe directory is
+# `not-run: unsafe-output-path`; an existing packet file or a writer refusal is an exit-2 refusal with one stderr line and no result line.
 # Exit: 0 ran; 77 not-run (a skip reason of the pin); 2 a refusal (a refuse reason of the pin, or a usage error); 1 an internal error.
 #
 # THE BINDING RULES of 76-CRASH-FINDINGS.md, each with a selftest case:
@@ -40,6 +44,8 @@ PIN=$ROOT/data/expected/frontend-lane.ids
 OPTPIN=$ROOT/data/expected/libretro-options.ids
 MEMPIN=$ROOT/data/expected/libretro-asset-members.ids
 GOLDEN=$ROOT/data/golden/demo-lamp-tone-pass.digests
+PKTPIN=$ROOT/data/expected/frontend-capture-packet.ids
+PKT_DIR=; PKT_ON=0; MODVER=; FEVER=
 TMPD=; FE_PID=; KEEP=0; MAN=; LAUNCHES=0; CRASHES=0; MD=; BR_HOOK=
 
 # ---- pin readers ------------------------------------------------------------------------------------------------------------
@@ -56,6 +62,7 @@ notrun() {
     skip) nr=77 ;;
     *) internal "unlisted reason $1" ;;
   esac
+  if [ "${PKT_ON:-0}" = 1 ]; then PKT_ON=0; write_packet not-run "$1"; fi
   printf 'lane: not-run: %s\n' "$1"
   exit "$nr"
 }
@@ -248,6 +255,50 @@ parse_state() {
   fi
 }
 
+# ---- the optional result packet: the pinned field set only, written through the one writer -----------------------------------
+# write_packet <ran|not-run> <reason|->: one observation line per pin field; the writer's own stdout stays out of the lane's one line
+write_packet() {
+  wp_lane=$1; wp_reason=$2
+  wp_fev=${FEVER:--}
+  wp_mv=-
+  if printf '%s\n' "$MODVER" | grep -Eq '^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$'; then wp_mv=$MODVER; fi
+  wp_g=not-observed
+  if [ "$wp_lane" = ran ]; then
+    case ${GEOMETRY:-not-observed} in match) wp_g=yes ;; mismatch) wp_g=no ;; esac
+  fi
+  wp_obs=$TMPD/packet-lines
+  : > "$wp_obs" || internal 'cannot write the packet lines'
+  while IFS= read -r wp_row || [ -n "$wp_row" ]; do
+    case $wp_row in '' | '#'* | 'when '*) continue ;; esac
+    wp_f=${wp_row%% *}
+    case $wp_f in
+      packet) wp_v=1 ;;
+      lane) wp_v=$wp_lane ;;
+      reason) wp_v=$wp_reason ;;
+      frontend) wp_v=$(pin_val frontend-name) ;;
+      frontend_version) wp_v=$wp_fev ;;
+      host_class) wp_v=$HOSTC ;;
+      module_version) wp_v=$wp_mv ;;
+      content) wp_v=demo ;;
+      attempts) wp_v=$LAUNCHES ;;
+      crashes) wp_v=$CRASHES ;;
+      frames_cap) wp_v=$(limit frames-load) ;;
+      loaded) wp_v=not-observed; [ "$wp_lane" != ran ] || wp_v=${LOADED:-not-observed} ;;
+      frames_ran) wp_v=not-observed; [ "$wp_lane" != ran ] || wp_v=${FRAMES:-not-observed} ;;
+      snapshot) wp_v=not-observed; [ "$wp_lane" != ran ] || wp_v=${STATE:-not-observed} ;;
+      options_registered) wp_v=not-observed; [ "$wp_lane" != ran ] || wp_v=${OPTIONS:-not-observed} ;;
+      geometry_matches_runner) wp_v=$wp_g ;;
+      input) wp_v=not-observed ;;
+      *) internal 'unknown packet field' ;;
+    esac
+    printf '%s %s\n' "$wp_f" "$wp_v" >> "$wp_obs"
+  done < "$PKTPIN"
+  if ! sh "$ROOT/tools/frontend-report.sh" "$PKT_DIR/frontend-lane.packet" < "$wp_obs" > /dev/null; then
+    printf 'frontend-lane: the packet could not be written\n' >&2
+    exit 2
+  fi
+}
+
 # ---- the lane --------------------------------------------------------------------------------------------------------------
 lane_main() {
   umask 077
@@ -262,6 +313,17 @@ lane_main() {
     exit 2
   fi
   ASSET=$1
+  if [ -n "${IVS_LANE_PACKET_DIR:-}" ]; then
+    PKT_DIR=$(physical "$IVS_LANE_PACKET_DIR") || { printf 'frontend-lane: the packet directory does not exist\n' >&2; notrun unsafe-output-path; }
+    if inside_tree "$PKT_DIR"; then
+      printf 'frontend-lane: the packet directory is inside the work tree\n' >&2
+      notrun unsafe-output-path
+    fi
+    if [ -e "$PKT_DIR/frontend-lane.packet" ] || [ -h "$PKT_DIR/frontend-lane.packet" ]; then
+      printf 'frontend-lane: the packet file already exists\n' >&2
+      exit 2
+    fi
+  fi
   TIMEOUT=$(limit timeout-s); GRACE=$(limit grace-s); ATTEMPTS=$(limit attempts)
   if [ "$SELFTEST" = 1 ]; then
     TIMEOUT=${IVS_LANE_ST_TIMEOUT:-$TIMEOUT}; GRACE=${IVS_LANE_ST_GRACE:-$GRACE}; ATTEMPTS=${IVS_LANE_ST_ATTEMPTS:-$ATTEMPTS}
@@ -297,6 +359,7 @@ lane_main() {
   MODVER=$(sed -n 's/^display_version *= *"\([^"]*\)".*/\1/p' "$AD/$INFONAME" | head -n 1)
   [ -n "$MODVER" ] || notrun module-not-staged
   cp "$AD/$MODNAME" "$AD/$INFONAME" "$TMPD/core/" || internal 'cannot copy the module'
+  if [ -n "$PKT_DIR" ]; then PKT_ON=1; fi
   MOD=$TMPD/core/$MODNAME
   CFG=$TMPD/config/retroarch.conf
   # (6) locate the frontend: executable-file test only, nothing is run
@@ -361,6 +424,7 @@ lane_main() {
     [ "$(pin_rows token | grep -cx -- "$ov")" -eq 1 ] || internal "value $ov is not a pinned token"
     line="$line $ob=$ov"
   done
+  if [ "$PKT_ON" = 1 ]; then PKT_ON=0; write_packet ran -; fi
   printf '%s\n' "$line"
   exit 0
 }
@@ -687,6 +751,26 @@ STUBEOF
   eq "$(grep '^check=' "$kf" 2> /dev/null | tail -n 1)" "check=$C2" 'last block names stage 2'
   eq "$(grep -c '^outcome=crash$' "$kf" 2> /dev/null)" 2 'crashes counted'
   fin stage2-crash
+  # packet-written: the stub run into a scratch directory leaves one packet that passes the checker (plan 76-02)
+  PKD=$ST/pk-ok; mkdir "$PKD"
+  X_EXTRA="IVS_LANE_PACKET_DIR=$PKD; export IVS_LANE_PACKET_DIR"; runlane
+  eq "$RC" 0 'packet-written exit'
+  eq "$(printf '%s\n' "$OUT" | wc -l | tr -d ' ')" 1 'packet-written: stdout is one line'
+  t 'the packet file exists' test -f "$PKD/frontend-lane.packet"
+  PKN=$(awk '!/^#/ && NF && $1 != "when" { c++ } END { print c + 0 }' "$PKTPIN")
+  t 'the packet passes the checker' sh -c 'sh "$1" "$2" "$3" "$4" | grep -qx -- "-- frontend-packet fields=$5"' x "$ROOT/tools/check/frontend-packet.sh" "$PKTPIN" "$PIN" "$PKD/frontend-lane.packet" "$PKN"
+  eq "$(ls -a "$PKD" | grep -vc '^\.\.\?$')" 1 'only the packet is in the directory'
+  fin packet-written
+  # packet-unsafe-dir: a directory inside the work tree is refused and nothing is written
+  mkdir -p "$ROOT/build"
+  PKI=$(mktemp -d "$ROOT/build/ivs-lane-st-pk.XXXXXX")
+  X_EXTRA="IVS_LANE_PACKET_DIR=$PKI; export IVS_LANE_PACKET_DIR"; runlane
+  eq "$OUT" 'lane: not-run: unsafe-output-path' 'packet-unsafe-dir line'; eq "$RC" 2 'packet-unsafe-dir exit'
+  eq "$(ls "$PKI" | wc -l | tr -d ' ')" 0 'nothing was written inside the tree'
+  eq "$(nlaunch)" 0 'packet-unsafe-dir launches'
+  rm -rf "$PKI"
+  fin packet-unsafe-dir
+
 
   printf -- '-- lane-selftest cases=%s ok=%s\n' "$CASES" "$OKS"
   [ "$CASES" = "$OKS" ]

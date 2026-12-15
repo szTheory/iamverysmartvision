@@ -75,7 +75,7 @@ BEGIN {
     if (ln ~ /^[ \t]*#/ || ln ~ /^[ \t]*$/) continue
     $0 = ln
     if ($1 == "when") {
-      if (NF != 4) { bad = 1; continue }
+      if (NF != 3) { bad = 1; continue }
       for (k = 2; k <= 3; k++) {
         op = index($k, "!=") > 0 ? "!=" : "="
         p = index($k, op)
