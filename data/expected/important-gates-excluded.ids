@@ -153,3 +153,12 @@ STIC-05 close_record_only_bounded_no_go_with_missing_evidence_and_reopening
 # covered by the existing `release-provenance mutant readiness-selftest REL-02` registry row.
 STIC-03 close_record_only_phase_72_fail_gate_no_behavior_landed
 STIC-04 close_record_only_tier_1_pages_printed_no_register_address_or_bit_field_claim_ledger_unmoved
+
+# Phase 76 (LANE-01, LANE-03, D-124): the owner paused real-frontend runs after a crash investigation, so the lane tool
+# is proved against a stub frontend only and no real-frontend load, frame, state round trip or input was observed
+# (the input gap stays input=not-observed). The close is records-only, in the manner of the FIX-01 and FIX-02
+# declared-not-run rows: no mechanism that fails when a real frontend misbehaves can be registered, and no host defect
+# is proven, so no repair or regression exists. The bounded result is `lane: not-run: owner-paused`; the reopening gate
+# is control-core-mouse-moved-isolation.
+LANE-01 close_record_only_declared_not_run_lane_tool_proved_against_a_stub_frontend_only_no_real_frontend_load_frames_state_or_input_observed_reopening_gate_control_core_mouse_moved_isolation
+LANE-03 close_record_only_declared_not_run_no_real_frontend_observation_so_no_host_defect_proven_reopening_gate_control_core_mouse_moved_isolation

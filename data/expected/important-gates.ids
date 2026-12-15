@@ -1401,3 +1401,12 @@ libretro-input mutant runner-process.judge.libretro-analog CTL-02
 libretro-input mutant runner-process.judge.libretro-options CTL-03
 libretro-input mutant runner-process.judge.libretro-ports CTL-04
 libretro-info mutant runner-process.judge.libretro-controls-card CTL-05
+# Phase 76 (LANE-02, REL-02, D-123, D-124): the ids became Complete at the plan 76-04 flip, so the derived accepted set
+# includes them. Every row reuses an existing gate name, so `gates` does not move and `lines` moves by three. LANE-01
+# and LANE-03 closed `declared-not-run` (D-124) and are excluded in data/expected/important-gates-excluded.ids, so they
+# carry no row here. REL-01 gets its own rows only in the records PR after publication (option A). The older
+# milestone's REL-02 row stays; the two REL-02 rows below are this milestone's own evidence that `claims=29
+# provisional=28` is unmoved. No toy registry row and no exclusion row for these three.
+release-assets-inner mutant packet LANE-02
+claim-ledger control claims-overstated-standing REL-02
+release-provenance control release-assets-claims-drift REL-02
