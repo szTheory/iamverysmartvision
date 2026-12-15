@@ -6924,8 +6924,8 @@ result runner-process.esde.install
 # files, every assignment to match the pinned grammar, and every target to be a `mapped` joypad row of
 # data/expected/libretro-input.ids. After it accepts, the content-stem generator is driven in a scratch
 # HOME against a content path that does not exist (so the file is never opened), its `generic` output is
-# compared byte for byte with the committed `.rmp`, a second run is compared for idempotence, and the two
-# declared-not-run profiles and a `..` stem are refused by name. Both `# -- libretro` lines print only
+# compared byte for byte with the committed `.rmp`, a second run is compared for idempotence, and a
+# declared-not-run profile, a `..` stem and a symlinked `ivs` remap directory are refused by name. Both `# -- libretro` lines print only
 # after every limb passes, so a failing case cannot also print a passing line.
 check_remaps() {
   _rr_out="$tmp/runs/libretro-remaps-judge.out"
@@ -6969,13 +6969,13 @@ else
   _rm_home="$tmp/remaps-home"
   rm -rf "$_rm_home"
   mkdir -p "$_rm_home" || { ok=0; why libretro-remaps-generator "cannot create $_rm_home"; }
-  _rm_out="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/remaps/content-a.rmp"
+  _rm_out="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/ivs/content-a.rmp"
   _rm_ref=0
   if HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-gen-1.out" 2>&1; then
     if [ ! -f "$_rm_out" ] || ! cmp -s "$_rm_out" "$_rm_base"; then
       ok=0; why libretro-remaps-generator 'the generic output is not byte-identical to the committed .rmp'
     fi
-    _rm_gen_targets=$(grep -c '^input_player1_' "$_rm_out" 2> /dev/null || printf '0')
+    _rm_gen_targets=$(grep -c '^input_player1_btn_' "$_rm_out" 2> /dev/null || printf '0')
     if [ "$_rm_gen_targets" -ne 15 ]; then
       ok=0; why libretro-remaps-generator "the generic output holds $_rm_gen_targets assignment(s), expected 15"
     fi
@@ -7002,6 +7002,22 @@ else
   else
     _rm_ref=$((_rm_ref + 1))
   fi
+  # A second scratch HOME whose `ivs` remap directory is a symlink: refused, and nothing lands behind it.
+  _rm_link_home="$tmp/remaps-link-home"
+  _rm_link_dest="$tmp/remaps-link-dest"
+  _rm_link_dir="$_rm_link_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps"
+  rm -rf "$_rm_link_home" "$_rm_link_dest"
+  if ! mkdir -p "$_rm_link_dir" "$_rm_link_dest" || ! ln -s "$_rm_link_dest" "$_rm_link_dir/ivs"; then
+    ok=0; why libretro-remaps-generator 'the symlinked ivs directory could not be prepared'
+  fi
+  _r=0
+  HOME="$_rm_link_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-link.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'remap directory is a symlink' "$tmp/runs/remaps-link.out" ||
+    [ -e "$_rm_link_dest/content-a.rmp" ]; then
+    ok=0; why libretro-remaps-generator 'a symlinked ivs directory was not refused by name'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
   if [ "$ok" -eq 1 ]; then
     remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
       "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
@@ -7010,7 +7026,7 @@ fi
 result runner-process.libretro.remaps
 [ -z "$remaps_token" ] || printf '%s\n' "$remaps_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04): the remap checker's three-limb
+# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04): the remap checker's four-limb
 # must-fail control. Each limb works on a scratch directory that carries the committed `.rmp` and a copy
 # of the generator (so the surface rule is satisfied), mutates ONE thing in the `.rmp`, refuses itself by
 # name when the mutation changed nothing (cmp -s), and drives the copy through the SAME check_remaps the
@@ -7018,8 +7034,9 @@ result runner-process.libretro.remaps
 #   limb 1 - one target replaced by a DOWN target the pin does not map  -> libretro-remaps-target
 #   limb 2 - one target renamed to duplicate another                   -> libretro-remaps-duplicate
 #   limb 3 - a comments-only `.rmp`                                    -> libretro-remaps-empty
+#   limb 4 - one line back in the form the frontend does not read       -> libretro-remaps-key
 # A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
-# not a pass; the three aggregate into ONE result and ONE token.
+# not a pass; the four aggregate into ONE result and ONE token.
 : > "$tmp/why"
 ok=1
 remaps_judge_token=
@@ -7032,11 +7049,12 @@ else
   _rj_target=0
   _rj_duplicate=0
   _rj_empty=0
+  _rj_old=0
   # Limb 1: a DOWN target the pin does not map.
   rm -rf "$tmp/remaps-target-dir"
   mkdir -p "$tmp/remaps-target-dir"
   cp "$_rm_gen" "$tmp/remaps-target-dir/make-content-remap.sh"
-  sed 's/^input_player1_b_btn = "0"$/input_player1_down_btn = "0"/' "$_rm_base" > "$tmp/remaps-target-dir/ivs-core.rmp"
+  sed 's/^input_player1_btn_b = "0"$/input_player1_btn_down = "0"/' "$_rm_base" > "$tmp/remaps-target-dir/ivs-core.rmp"
   if cmp -s "$_rm_base" "$tmp/remaps-target-dir/ivs-core.rmp"; then
     ok=0; why libretro-remaps-target 'the DOWN-target mutation changed nothing, so the limb would compare nothing'
   else
@@ -7052,7 +7070,7 @@ else
   rm -rf "$tmp/remaps-dup-dir"
   mkdir -p "$tmp/remaps-dup-dir"
   cp "$_rm_gen" "$tmp/remaps-dup-dir/make-content-remap.sh"
-  sed 's/^input_player1_y_btn = "1"$/input_player1_b_btn = "1"/' "$_rm_base" > "$tmp/remaps-dup-dir/ivs-core.rmp"
+  sed 's/^input_player1_btn_y = "1"$/input_player1_btn_b = "1"/' "$_rm_base" > "$tmp/remaps-dup-dir/ivs-core.rmp"
   if cmp -s "$_rm_base" "$tmp/remaps-dup-dir/ivs-core.rmp"; then
     ok=0; why libretro-remaps-duplicate 'the duplicate mutation changed nothing, so the limb would compare nothing'
   else
@@ -7080,10 +7098,26 @@ else
       ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
     fi
   fi
+  # Limb 4: one assignment back in the old key form.
+  rm -rf "$tmp/remaps-old-dir"
+  mkdir -p "$tmp/remaps-old-dir"
+  cp "$_rm_gen" "$tmp/remaps-old-dir/make-content-remap.sh"
+  sed 's/^input_player1_btn_b = "0"$/input_player1_b_btn = "0"/' "$_rm_base" > "$tmp/remaps-old-dir/ivs-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-old-dir/ivs-core.rmp"; then
+    ok=0; why libretro-remaps-key 'the old-form mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run remaps-old-form libretro-remaps-key check_remaps "$tmp/remaps-old-dir" "$_rm_input"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1)); _rj_old=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+    fi
+  fi
   cat "$tmp/remaps-judge.accept.why" > "$tmp/why"
   cat "$tmp/remaps-judge.limb.why" >> "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty"
+    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty old-form=$_rj_old"
   fi
 fi
 result runner-process.judge.libretro-remaps

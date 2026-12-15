@@ -1,27 +1,27 @@
 # The generic (core-level) controller remap for the ivs libretro core (plan 67-02, DECK-02, T-67-04).
-# Project-authored. The key suffix and the value range were pinned from ONE bounded read under the
-# committed `retroarch-interface` rights row (D-113) on 2026-12-11; nothing was copied from it.
-#   key grammar:  input_player1_<joypad-id>_btn = "<physical-button-number>"
+# Project-authored. The value range (2026-12-11, D-113) and the key form (2026-12-14, D-122) are
+# interface facts read under the committed `retroarch-interface` rights row; nothing was copied.
+#   key grammar:  input_player1_btn_<joypad-id> = "<physical-button-number>"
 #   value range:  a decimal 0..15, the frontend's RetroPad digital button id
 # Every target id below is a `mapped` joypad row of data/expected/libretro-input.ids, which
-# tools/check/libretro-remaps.sh proves. DOWN is absent because no control of this core uses it. The
-# analog disc is read from the left axis pair and is not expressible in a .rmp file, so no assignment
-# names it.
+# tools/check/libretro-remaps.sh proves. DOWN is absent: the default scheme gives it no control. This
+# file carries no stick entry, so the frontend's own stick handling applies to the disc.
 #
-# Owner: copy this file to <core>.rmp for a core-level remap, or use remap/make-content-remap.sh to
-# write a per-content remap named after your own content file. This file carries no title name.
-input_player1_b_btn = "0"
-input_player1_y_btn = "1"
-input_player1_select_btn = "2"
-input_player1_start_btn = "3"
-input_player1_up_btn = "4"
-input_player1_left_btn = "6"
-input_player1_right_btn = "7"
-input_player1_a_btn = "8"
-input_player1_x_btn = "9"
-input_player1_l_btn = "10"
-input_player1_r_btn = "11"
-input_player1_l2_btn = "12"
-input_player1_r2_btn = "13"
-input_player1_l3_btn = "14"
-input_player1_r3_btn = "15"
+# Owner: a core-level copy goes to config/remaps/ivs/ivs.rmp under the frontend's configuration
+# directory, or use remap/make-content-remap.sh to write a per-content remap named after your own
+# content file. This file carries no title name.
+input_player1_btn_b = "0"
+input_player1_btn_y = "1"
+input_player1_btn_select = "2"
+input_player1_btn_start = "3"
+input_player1_btn_up = "4"
+input_player1_btn_left = "6"
+input_player1_btn_right = "7"
+input_player1_btn_a = "8"
+input_player1_btn_x = "9"
+input_player1_btn_l = "10"
+input_player1_btn_r = "11"
+input_player1_btn_l2 = "12"
+input_player1_btn_r2 = "13"
+input_player1_btn_l3 = "14"
+input_player1_btn_r3 = "15"
