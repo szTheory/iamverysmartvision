@@ -26,6 +26,10 @@
 #   - only the lane's own pid is ever signalled, by pid and never by name; no host crash report is ever read.
 # Nothing from a run (log, state, options file, frame) is kept or printed; the temp tree is removed on every exit path.
 # Real-frontend input is declared not-observed; the in-tree probe stays the stick verification.
+# STAGE 2 (state round trip): a second launch with the frontend's loopback command port on. Only after the log shows the module loaded, a
+# datagram sender and lsof exist, and lsof names THIS pid as the listener on the pinned port, are the two state commands sent, once each, to
+# the loopback address. The real send and the listener check are NOT exercised by any selftest case or release step: the selftest-only
+# switch IVS_LANE_ST_STATE_BYPASS skips them so that only the log parsing is exercised against the stub.
 # --selftest runs only stub scripts in its own scratch tree with the frontend and confirmation variables scrubbed.
 LC_ALL=C; export LC_ALL
 unset CDPATH
@@ -36,7 +40,7 @@ PIN=$ROOT/data/expected/frontend-lane.ids
 OPTPIN=$ROOT/data/expected/libretro-options.ids
 MEMPIN=$ROOT/data/expected/libretro-asset-members.ids
 GOLDEN=$ROOT/data/golden/demo-lamp-tone-pass.digests
-TMPD=; FE_PID=; KEEP=0; MAN=; LAUNCHES=0; CRASHES=0; MD=
+TMPD=; FE_PID=; KEEP=0; MAN=; LAUNCHES=0; CRASHES=0; MD=; BR_HOOK=
 
 # ---- pin readers ------------------------------------------------------------------------------------------------------------
 pin_val() { awk -v k="$1" '!/^#/ && $1 == k { sub(/^[^ \t]+[ \t]+/, ""); print; exit }' "$PIN"; }
@@ -161,6 +165,7 @@ bounded_run() {
       alive "$FE_PID" && kill -KILL "$FE_PID" 2> /dev/null
       break
     fi
+    [ -z "$BR_HOOK" ] || "$BR_HOOK" "$bi" "$FE_PID"
     sleep 1; bi=$((bi + 1))
   done
   wait "$FE_PID"; BSTATUS=$?
@@ -212,6 +217,35 @@ check_options() {
   co_n=$(grep -c "^$co_pfx" "$co_f")
   co_wn=$(printf '%s\n' "$co_want" | wc -l | tr -d ' ')
   if [ "$co_want" = "$co_got" ] && [ "$co_n" = "$co_wn" ]; then OPTIONS=yes; else OPTIONS=no; fi
+}
+
+# ---- stage 2: the two state commands, sent to this pid's own loopback listener only ---------------------------------------
+send_cmd() { printf '%s' "$1" | nc -u -w 1 127.0.0.1 "$(limit udp-port)" > /dev/null 2>&1; }
+# called once a second by bounded_run with the elapsed seconds and the frontend pid
+state_hook() {
+  case $1 in
+    2)
+      SH_OK=0
+      if [ "$SELFTEST" = 1 ] && [ -n "${IVS_LANE_ST_STATE_BYPASS:-}" ]; then return 0; fi
+      [ -n "$(log_geometry "$LAST_LOG")" ] || return 0
+      command -v nc > /dev/null 2>&1 && command -v lsof > /dev/null 2>&1 || return 0
+      lsof -nP -a -p "$2" -iUDP:"$(limit udp-port)" 2> /dev/null | grep -q . || return 0
+      SH_OK=1
+      send_cmd SAVE_STATE
+      ;;
+    3) [ "${SH_OK:-0}" = 1 ] && send_cmd LOAD_STATE ;;
+  esac
+  return 0
+}
+parse_state() {
+  ps_sv=$(sed -n 's/.*Saving state.*, \([0-9][0-9]*\) bytes.*/\1/p' "$1" 2> /dev/null | head -n 1)
+  ps_ld=$(sed -n 's/.*Loading state.*, \([0-9][0-9]*\) bytes.*/\1/p' "$1" 2> /dev/null | head -n 1)
+  STATE=not-observed
+  if [ -n "$ps_sv" ] && [ -n "$ps_ld" ]; then
+    if [ "$ps_sv" = "$ps_ld" ] && [ "$ps_sv" -gt 0 ] && ! grep -Eqi '\[ERROR\].*state' "$1"; then STATE=yes; else STATE=no; fi
+  elif grep -Eqi '\[ERROR\].*state' "$1" 2> /dev/null; then
+    STATE=no
+  fi
 }
 
 # ---- the lane --------------------------------------------------------------------------------------------------------------
@@ -307,6 +341,15 @@ lane_main() {
     LOADED=no
   fi
   STATE=not-observed
+  if [ "$LOADED" = yes ]; then
+    c2=$(pin_rows check | sed -n 2p)
+    while [ "$LAUNCHES" -lt "$ATTEMPTS" ]; do
+      BR_HOOK=state_hook
+      launch "$c2" "$(limit frames-state)" true
+      BR_HOOK=
+      if [ "$LAST_OUTCOME" = clean ]; then parse_state "$LAST_LOG"; break; fi
+    done
+  fi
   check_options
   INPUT=not-observed
   line="lane: ran $(pin_val frontend-name) $FEVER $HOSTC"
@@ -329,6 +372,7 @@ selftest() {
   unset IVS_RETROARCH IVS_LANE_CONFIRM IVS_LANE_PACKET_DIR IVS_LANE_MANIFEST_DIR IVS_LANE_ST_BUNDLE CI GITHUB_ACTIONS SSH_CONNECTION
   unset IVS_LANE_ST_TIMEOUT IVS_LANE_ST_GRACE IVS_LANE_ST_ATTEMPTS
   DISPLAY=:selftest; export DISPLAY
+  IVS_LANE_ST_STATE_BYPASS=1; export IVS_LANE_ST_STATE_BYPASS
   ST=$(mktemp -d "${TMPDIR:-/tmp}/ivs-lane-st.XXXXXX") || { printf 'frontend-lane: cannot make the selftest scratch\n' >&2; exit 2; }
   ST=$(physical "$ST")
   DECOY=
@@ -383,9 +427,13 @@ if grep -q "^pid=$$\$" "$troot/run-manifest" 2> /dev/null; then printf 'ok\n' >>
 cp "$troot/run-manifest" "$sc/stub-manifest.$n" 2> /dev/null
 cp "$cfg" "$sc/stub-cfg.$n" 2> /dev/null
 printf '%s\n' "$HOME" > "$sc/stub-home"
+states() { printf '[INFO] [State]: Saving state "x", %s bytes.\n[INFO] [State]: Loading state "x", %s bytes.\n' "$1" "$2" >> "$log"; }
 geom() { printf '[INFO] [Core]: Geometry: %s, Aspect: 1.333, FPS: 59.92, Sample rate: 48000.00 Hz.\n' "$1" >> "$log"; }
 case $mode in
-  good | state-good) geom 159x96; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  good | state-good) geom 159x96; states 4328 4328; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  state-size-mismatch) geom 159x96; states 4328 4000; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  state-absent) geom 159x96; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  stage2-crash) if [ "$n" -ge 2 ]; then exit 3; fi; geom 159x96; states 4328 4328; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
   geometry-mismatch) geom 160x96; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
   no-geometry) printf '[INFO] nothing of note\n' >> "$log"; exit 0 ;;
   sanitizer) printf '[ERROR] [Core]: dlopen failed: Sanitizer load violates platform policy\n' >> "$log"; exit 1 ;;
@@ -438,8 +486,12 @@ STUBEOF
 
   # good
   runlane
-  eq "$OUT" "$RAN loaded=yes frames=yes state=not-observed options=yes geometry=match input=not-observed" 'good line'
+  eq "$OUT" "$RAN loaded=yes frames=yes state=yes options=yes geometry=match input=not-observed" 'good line'
   eq "$RC" 0 'good exit'
+  C2=$(pin_rows check | sed -n 2p)
+  eq "$(grep -c '^block=' "$ST/stub-manifest.2" 2> /dev/null)" 2 'good: two manifest blocks'
+  t 'good: stage 1 check name' grep -qx "check=$C1" "$ST/stub-manifest.2"
+  t 'good: stage 2 check name' grep -qx "check=$C2" "$ST/stub-manifest.2"
   fin good
   # geometry-mismatch
   X_MODE=geometry-mismatch; runlane
@@ -569,6 +621,8 @@ STUBEOF
   sed 's/^window-title-key .*/window-title-key dummy_title_key/' "$PIN" > "$ST/pin-title"
   X_EXTRA="PIN=$ST/pin-title"; runlane
   t 'the config carries the full title' grep -qx "dummy_title_key = \"$TITLEP $C1\"" "$ST/stub-cfg.1"
+  t 'the stage 2 config carries the full title' grep -qx "dummy_title_key = \"$TITLEP $C2\"" "$ST/stub-cfg.2"
+  eq "$(sed -n 's/^window-title=//p' "$ST/stub-manifest.2" | tail -n 1)" "$TITLEP $C2" 'manifest title (stage 2)'
   eq "$(sed -n 's/^window-title=//p' "$ST/stub-manifest.1" | head -n 1)" "$TITLEP $C1" 'manifest title (dummy key)'
   fin window-title
   # own-pid-only
@@ -609,6 +663,30 @@ STUBEOF
   ( st_confirm "$STUB" && [ "$IVS_LANE_CONFIRM" = "$(pin_val launch-confirm)" ] ) || FL="$FL the scratch stub was not confirmed;"
   t 'the confirmation leaked out of a case' test -z "${IVS_LANE_CONFIRM:-}"
   fin confirm-scope
+
+  # state-good: equal sizes, parsed from the stub's log (the real send and the listener check are bypassed by the selftest switch)
+  X_MODE=state-good; runlane
+  case $OUT in *' state=yes '*) ;; *) FL="$FL no state=yes ($OUT);" ;; esac
+  t 'the stage 2 config enables the command port' grep -q '^network_cmd_enable = "true"$' "$ST/stub-cfg.2"
+  t 'the stage 1 config keeps the command port off' grep -q '^network_cmd_enable = "false"$' "$ST/stub-cfg.1"
+  fin state-good
+  # state-size-mismatch
+  X_MODE=state-size-mismatch; runlane
+  case $OUT in *' state=no '*) ;; *) FL="$FL no state=no ($OUT);" ;; esac
+  fin state-size-mismatch
+  # state-absent
+  X_MODE=state-absent; runlane
+  case $OUT in *' state=not-observed '*) ;; *) FL="$FL no state=not-observed ($OUT);" ;; esac
+  fin state-absent
+  # stage2-crash
+  X_MODE=stage2-crash; runlane
+  case $OUT in "$RAN loaded=yes frames=yes state=not-observed "*) ;; *) FL="$FL not a ran line with state=not-observed ($OUT);" ;; esac
+  eq "$RC" 0 'stage2-crash exit'
+  eq "$(kept)" 1 'stage2-crash kept manifest'
+  kf=$(ls "$MDD"/ivs-lane-manifest.* 2> /dev/null | head -n 1)
+  eq "$(grep '^check=' "$kf" 2> /dev/null | tail -n 1)" "check=$C2" 'last block names stage 2'
+  eq "$(grep -c '^outcome=crash$' "$kf" 2> /dev/null)" 2 'crashes counted'
+  fin stage2-crash
 
   printf -- '-- lane-selftest cases=%s ok=%s\n' "$CASES" "$OKS"
   [ "$CASES" = "$OKS" ]
