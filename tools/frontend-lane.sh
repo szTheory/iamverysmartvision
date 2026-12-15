@@ -259,7 +259,8 @@ parse_state() {
 # write_packet <ran|not-run> <reason|->: one observation line per pin field; the writer's own stdout stays out of the lane's one line
 write_packet() {
   wp_lane=$1; wp_reason=$2
-  wp_fev=${FEVER:--}
+  wp_fev=-
+  if [ -n "$FEVER" ] && [ "$(pin_rows frontend-version | grep -cx -- "$FEVER")" -ge 1 ]; then wp_fev=$FEVER; fi
   wp_mv=-
   if printf '%s\n' "$MODVER" | grep -Eq '^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$'; then wp_mv=$MODVER; fi
   wp_g=not-observed
@@ -587,6 +588,16 @@ STUBEOF
   eq "$OUT" 'lane: not-run: frontend-version-unpinned' 'version line'; eq "$RC" 77 'version exit'
   eq "$(nlaunch)" 0 'version query is not a launch'
   fin version-unpinned
+  # version-unpinned-packet (WR-01): an unpinned version with a packet directory is a not-run packet with no version, not an exit-2 refusal
+  PKV=$ST/pk-ver; mkdir "$PKV"
+  X_MODE=version-bad; X_EXTRA="IVS_LANE_PACKET_DIR=$PKV; export IVS_LANE_PACKET_DIR"; runlane
+  eq "$OUT" 'lane: not-run: frontend-version-unpinned' 'version-packet line'; eq "$RC" 77 'version-packet exit'
+  t 'the version packet exists' test -f "$PKV/frontend-lane.packet"
+  t 'the version packet names no version' grep -qx 'frontend_version -' "$PKV/frontend-lane.packet"
+  t 'the version packet names the reason' grep -qx 'reason frontend-version-unpinned' "$PKV/frontend-lane.packet"
+  PKN=$(awk '!/^#/ && NF && $1 != "when" { c++ } END { print c + 0 }' "$PKTPIN")
+  t 'the version packet passes the checker' sh -c 'sh "$1" "$2" "$3" "$4" | grep -qx -- "-- frontend-packet fields=$5"' x "$ROOT/tools/check/frontend-packet.sh" "$PKTPIN" "$PIN" "$PKV/frontend-lane.packet" "$PKN"
+  fin version-unpinned-packet
   # no-frontend: a set IVS_RETROARCH is authoritative even with a witness first on PATH
   X_EXE=$ST/missing-frontend; X_CONFIRM=0; X_EXTRA="PATH=$ST/wit1:$ST/wit2:\$PATH; export PATH"; runlane
   eq "$OUT" 'lane: not-run: no-frontend' 'no-frontend line'; eq "$RC" 77 'no-frontend exit'
