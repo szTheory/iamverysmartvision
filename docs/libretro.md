@@ -225,9 +225,14 @@ be closed later.
 
 ## What is unmeasured
 
-- **No real frontend has loaded this module.** Every case in this tree drives the artifact through the
-  project's own probe, which `dlopen`s it and answers its callbacks with counting stubs. That is a
-  statement about this tree's adapter, not about any frontend's behaviour. [nc]
+- **The local frontend lane was not run in this release: `not-run: owner-paused`.** No frontend has been
+  observed loading this module, and real-frontend input has not been observed (`input=not-observed`).
+  Every case in this tree drives the artifact through the project's own probe, which `dlopen`s it and
+  answers its callbacks with counting stubs. The owner paused real-frontend trials while a crash
+  investigation of the frontend on the maintainer's host is open. The reopening gate is
+  `control-core-mouse-moved-isolation`: a control run of an authored no-op core, taken only after the
+  owner clears that investigation. This is a project statement about what has not been measured, not a
+  statement about any frontend, not evidence and not a gate. [nc]
 - **No picture or sound judgement exists.** The harness compares digests and geometry the core already
   produces; nothing in this tree judges what a frame or a tone is worth. [nc]
 - **The metadata file's key spellings are an assumption** against the cited source row, not an
@@ -278,3 +283,34 @@ zero. [nc]
 calls (`SET_VARIABLES`, `GET_VARIABLE`, `GET_VARIABLE_UPDATE`) with four options: `ivs_start_button`,
 `ivs_disc_mode`, `ivs_disc_deadzone` and `ivs_dpad_first`, whose values and defaults are in
 [controls.md](controls.md). An unknown value is named in one warning line and the default applies. [nc]
+
+**Appended 2026-12-15 (Phase 76, D-123), on the lane result.** The first bullet of the list headed
+"What is unmeasured" is edited in place to carry the bounded lane result `not-run: owner-paused`. The
+lane procedure follows. [nc]
+
+The command is `sh tools/frontend-lane.sh <extracted-asset-dir>`, whose single argument is an extracted
+staged player archive directory of this host, outside the work tree. An optional environment variable
+names a directory outside the work tree for the result note. The lane starts no frontend process unless
+the operator sets the confirmation variable to the value of the `launch-confirm` row of the lane pin, so
+the default result is `not-run: owner-paused`. The frontend path is the one named in the frontend-path
+variable and, when that variable is set, no other location is considered; a PATH or application-bundle
+lookup, used only when it is unset, only tests for an executable file and starts nothing before the
+confirmation. [nc]
+
+The lane prints one stdout line in one of two forms, `lane: ran ...` or `lane: not-run: <reason>`. It
+exits 0 for a result, 77 for a not-run reason that is a skip and 2 for a refusal. The closed reason set
+is read from the lane pin: nine reasons, `owner-paused` among them. [nc]
+
+The harness rules are these. The frontend's status command is never sent. The null menu driver is never
+used. Only the extracted release module is loaded. One bounded attempt set of three applies and nothing
+loops: a manifest kept after a crash blocks the next launch until the operator removes it. The local run
+manifest records the pid, executable, module, config and log path, is written before content loads, is
+kept outside the repository only after a crash, is never read by any tool and is never committed or put
+in a packet. The window title is `RetroArch - IamVerySmartVision - <check>` where the frontend allows
+setting it. The lane is local-only, never a gate, never a tag precondition and has no schedule. Nothing
+from a run is kept. The lane never reads a crash report. A macOS run can leave crash reports in the
+user's diagnostic-report folder, which the lane cannot redirect; the owner may delete them. [nc]
+
+The reopening gate of the lane itself is `control-core-mouse-moved-isolation`, a next-patch item. The
+reopening gate of a real-frontend input stage is a Linux X host with synthetic key events, or the owner
+act H64-1. [nc]
