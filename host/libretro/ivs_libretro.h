@@ -81,14 +81,15 @@ extern "C" {
 
 /* The sixteen button ids of the joypad class, in the order the interface numbers them. Each reason names
  * the Intellivision control it carries in data/expected/libretro-input.ids; the mapping is this
- * project's choice and it is pinned there, not here. DOWN is the one id no control uses: the three side
- * buttons take UP, LEFT and RIGHT, and the twelve keypad keys take the remaining twelve. */
+ * project's choice and it is pinned there, not here. Under the default scheme DOWN is the one id no control
+ * uses: the three side buttons take UP, LEFT and RIGHT, and the twelve keypad keys take the remaining twelve.
+ * The D-pad-first scheme (D-122) replaces that assignment and reads DOWN as a disc direction. */
 #define IVS_RETRO_DEVICE_ID_JOYPAD_B 0      /* keypad 1 */
 #define IVS_RETRO_DEVICE_ID_JOYPAD_Y 1      /* keypad 2 */
 #define IVS_RETRO_DEVICE_ID_JOYPAD_SELECT 2 /* keypad CLEAR */
 #define IVS_RETRO_DEVICE_ID_JOYPAD_START 3  /* keypad ENTER */
 #define IVS_RETRO_DEVICE_ID_JOYPAD_UP 4     /* side button TOP */
-#define IVS_RETRO_DEVICE_ID_JOYPAD_DOWN 5   /* unused by any control: the spare id of the sixteen */
+#define IVS_RETRO_DEVICE_ID_JOYPAD_DOWN 5   /* no control by default; disc S under D-pad-first */
 #define IVS_RETRO_DEVICE_ID_JOYPAD_LEFT 6   /* side button LOWER LEFT */
 #define IVS_RETRO_DEVICE_ID_JOYPAD_RIGHT 7  /* side button LOWER RIGHT */
 #define IVS_RETRO_DEVICE_ID_JOYPAD_A 8      /* keypad 3 */

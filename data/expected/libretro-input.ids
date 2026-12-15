@@ -52,6 +52,10 @@
 # APPENDED (D-122): the port-0 rows below are the template for both read ports. The module applies them to
 # controller port 1 too, filling controller word 1, and hands over their descriptors on both ports; words 2 and 3
 # stay zero. This supersedes the earlier statement that no further port is read. No data row changes.
+#
+# APPENDED (D-122): the rows below are the DEFAULT scheme. The statement above that DOWN is used by no control holds
+# for it only: under the core option ivs_dpad_first the D-pad, DOWN included, drives the disc and a button layer in
+# the module replaces the joypad rows; data/expected/libretro-options.ids holds that scheme. No data row changes.
 IVS_CTRL_KEY_1 joypad:0:B mapped
 IVS_CTRL_KEY_2 joypad:0:Y mapped
 IVS_CTRL_KEY_3 joypad:0:A mapped

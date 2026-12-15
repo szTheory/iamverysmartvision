@@ -22,9 +22,10 @@
  *   - no palette of its own: the index -> XRGB conversion goes through ivs_frameppm_palette from
  *     runner/frame_export.c, compiled into this object, so the tree has one palette and one converter.
  *   - no second PCM converter: the delivered level stream is fed to tools/pcm/ivs_refpcm.c.
- *   - no hand-written input table: the binding table is GENERATED at build time from
+ *   - one generated input table: the default binding table is GENERATED at build time from
  *     data/expected/libretro-input.ids, so the table the artifact uses and the table the case checks are
- *     the same bytes (I17). This file has one reader of it and no second copy.
+ *     the same bytes (I17). The one hand-written table is the D-pad-first button layer, ivs_dpad_buttons
+ *     (D-122), held to data/expected/libretro-options.ids.
  * The nine environment commands it issues are the only nine: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
  * GET_LOG_INTERFACE, GET_CAN_DUPE, SET_SUPPORT_NO_GAME, SET_INPUT_DESCRIPTORS and, for the four core options
  * (D-122), SET_VARIABLES, GET_VARIABLE and GET_VARIABLE_UPDATE. Everything else on that channel is left alone.

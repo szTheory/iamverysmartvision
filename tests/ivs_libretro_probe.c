@@ -16,7 +16,7 @@
  * SHA-256 in a test - would be a copied constant table and a second implementation of a security-relevant
  * digest, so it is refused (R17).
  *
- * THE FOUR MODES (plan 32-01). Today's invocation and --refuse-format stay byte-identical; --mode defaults to
+ * THE MODES (plan 32-01, extended since; the ones described here, and usage() lists them all). Today's invocation and --refuse-format stay byte-identical; --mode defaults to
  * `frame`, so an old command line runs exactly what it ran before.
  *   --mode frame   the Phase 31 one-frame case, plus exactly one line: `-- libretro-system-info name=<n>
  *                  version=<v>` from the module's OWN answer, so 32-02's .info checker compares the metadata
@@ -53,7 +53,7 @@
  * claim this milestone refuses.
  *
  * Usage: ivs_libretro_probe <module> <system dir> <cart path> [options]
- *   --mode <frame|av|input|state>   default frame
+ *   --mode <mode>                   default frame; usage() lists the modes
  *   --refuse-format                 answer SET_PIXEL_FORMAT with 0
  *   --input-table <path>            data/expected/libretro-input.ids        (--mode input, --mode state)
  *   --state-ids <path>              data/expected/libretro-state.ids        (--mode state)
@@ -61,7 +61,7 @@
  *   --options-standin changed-default   answer every `-` case with ivs_start_button=key-1
  *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, state, options)
  * Every path is an ARGUMENT, never a sibling-directory guess (T-31-10). An unknown option, a missing mode value
- * or a missing required path is a usage error naming the four modes, exit 1 - never a silent `frame`.
+ * or a missing required path is a usage error naming the modes, exit 1 - never a silent `frame`.
  * Output: `-- libretro-load rc=<n> ms=<n>`, `-- libretro-levels ...`, and one line per mode; plus one `LOG:` line
  * per log line the module wrote. Exit 0 only when the mode's own verdict holds; a missing argument or a module
  * that will not load is a finding (exit 1 with a `-- FAIL` line), never a skip.
