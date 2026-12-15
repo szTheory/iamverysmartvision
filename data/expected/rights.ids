@@ -53,3 +53,6 @@ retroarch-interface
 # table, .rmp or generator byte. It is `cleared`, `taken: nothing`, with an empty token list, and its source is
 # the already-committed `retroarch-interface` read.
 title-remap-table
+# Plan 76-02 (2026-12-15, LANE-02, D-123, GUARDRAILS W12.1): the frontend lane result note is owner-local-only and takes
+# nothing. The row is written before the field pin, the checker, the writer or any other byte it governs.
+frontend-capture-packet

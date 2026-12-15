@@ -55,6 +55,7 @@ A disposition is a decision about naming and shipping, not a finding about behav
 | the project-authored ES-DE launch fragment | `cleared` | may be named; the fragment is authored here from element names only and copies no third-party XML, comment or header. The basis is `D-113`. The row lands before the fragment |
 | the project-authored player install script | `cleared` | may be named; the script is authored here as POSIX `sh` and copies nothing. The basis is `D-113`. The row lands before the script |
 | the project-authored controller action tables and remap generator | `cleared` | may be named; the tables and generator are authored from the machine's control surface and the pinned frontend ids, and nothing third-party is copied. The basis is `D-113`, the recorded decision that the ES-DE and RetroArch reads are bounded and the fragment, installer and remaps are project-authored |
+| a frontend lane result note | `owner-local-only` | may be read only from the operator's own files and never committed; the project's own writer puts it outside the work tree, and it is never a golden, a fixture or a claim artifact |
 
 ## The closed source list (2026-11-27)
 
