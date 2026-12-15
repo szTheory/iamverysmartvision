@@ -32,9 +32,14 @@
  * the frontend's signed 16-bit axis range. A changed class boundary moves the predicate's answer and this
  * case fails by name, which is the point.
  *
+ * THE OPTION PROBES (D-122) set the module's option indices directly: every dead zone at T-1 and T on both
+ * axes, the four 8-way boundary pairs mirrored into all quadrants, and every START role over every joypad row.
+ * Their expected values are written here and not read from the module.
+ *
  * Usage: ivs_libretro_input
- * Output: one line `-- libretro-input-bindings rows=<n> probes=<n> ok=<n>`, then one `-- FAIL
- *   libretro-input-bindings: ...` line per disagreement. Exit 0 only when every probe agreed.
+ * Output: `-- libretro-input-bindings rows=<n> probes=<n> ok=<n>` and `-- libretro-input-options deadzones=<n>
+ *   eight=<n> start=<n> ok=<0|1>`, after one `-- FAIL libretro-input-bindings: ...` or
+ *   `-- FAIL libretro-input-options: ...` line per disagreement. Exit 0 only when every probe agreed.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -149,6 +154,118 @@ static void probe_joypad(const ivs_libretro_binding *b)
   }
 }
 
+static unsigned option_failures;
+
+static void option_expect(const char *what, int x, int y, uint32_t want, uint32_t got)
+{
+  if (got != want) {
+    option_failures++;
+    printf("-- FAIL libretro-input-options: %s x=%d y=%d want=%u got=%u\n", what, x, y, (unsigned)want,
+           (unsigned)got);
+  }
+}
+
+/* Every dead zone, T-1 and T on each axis. Returns how many of the four held. */
+static unsigned probe_deadzones(void)
+{
+  static const int thresholds[4] = {8192, 4096, 12288, 16384};
+  unsigned passed = 0u;
+  unsigned i;
+
+  for (i = 0u; i < 4u; i++) {
+    const unsigned before = option_failures;
+    const int t = thresholds[i];
+    libretro.opt_deadzone = i;
+    option_expect("deadzone", t - 1, 0, 0u, lr_disc_word(t - 1, 0));
+    option_expect("deadzone", t, 0, IVS_CTRL_DISC_E, lr_disc_word(t, 0));
+    option_expect("deadzone", 0, t - 1, 0u, lr_disc_word(0, t - 1));
+    option_expect("deadzone", 0, t, IVS_CTRL_DISC_S, lr_disc_word(0, t));
+    if (option_failures == before) {
+      passed++;
+    }
+  }
+  libretro.opt_deadzone = 0u;
+  return passed;
+}
+
+/* The 8-way boundaries in all four quadrants. Returns how many distinct directions were answered. */
+static unsigned probe_eight_way(void)
+{
+  uint32_t seen = 0u;
+  unsigned count = 0u;
+  int sx;
+  int sy;
+
+  libretro.opt_disc_mode = 1u;
+  for (sx = -1; sx <= 1; sx += 2) {
+    for (sy = -1; sy <= 1; sy += 2) {
+      const uint32_t horizontal = sx > 0 ? IVS_CTRL_DISC_E : IVS_CTRL_DISC_W;
+      const uint32_t vertical = sy > 0 ? IVS_CTRL_DISC_S : IVS_CTRL_DISC_N;
+      const uint32_t diagonal = sy > 0 ? (sx > 0 ? IVS_CTRL_DISC_SE : IVS_CTRL_DISC_SW)
+                                       : (sx > 0 ? IVS_CTRL_DISC_NE : IVS_CTRL_DISC_NW);
+      const int probe[4][2] = {{20000, 8000}, {20000, 8400}, {8000, 20000}, {8400, 20000}};
+      const uint32_t want[4] = {horizontal, diagonal, vertical, diagonal};
+      unsigned i;
+      for (i = 0u; i < 4u; i++) {
+        const uint32_t got = lr_disc_word(sx * probe[i][0], sy * probe[i][1]);
+        option_expect("8-way", sx * probe[i][0], sy * probe[i][1], want[i], got);
+        seen |= got;
+      }
+    }
+  }
+  libretro.opt_disc_mode = 0u;
+  for (; seen != 0u; seen &= seen - 1u) {
+    count++;
+  }
+  return count;
+}
+
+/* Under each START role, one button gives ENTER (the one that gave the key) and START gives that key, and
+ * every other joypad row is unchanged. Returns how many of the three roles held. */
+static unsigned probe_start_roles(void)
+{
+  static const uint32_t keys[3] = {IVS_CTRL_KEY_1, IVS_CTRL_KEY_2, IVS_CTRL_KEY_3};
+  unsigned passed = 0u;
+  unsigned role;
+
+  libretro.state = fake_state;
+  libretro.poll = NULL;
+  for (role = 0u; role < 3u; role++) {
+    const unsigned before = option_failures;
+    unsigned enter = 0u;
+    unsigned key = 0u;
+    size_t i;
+    libretro.opt_start = role + 1u;
+    for (i = 0u; i < ivs_binding_count; i++) {
+      const ivs_libretro_binding *b = &ivs_bindings[i];
+      uint32_t want = b->bit;
+      if (b->kind != IVS_LIBRETRO_BIND_JOYPAD || b->port != 0u) {
+        continue;
+      }
+      if (b->bit == IVS_CTRL_KEY_ENTER) {
+        want = keys[role];
+      } else if (b->bit == keys[role]) {
+        want = IVS_CTRL_KEY_ENTER;
+      }
+      fake_port = 0u;
+      fake_id = (unsigned)b->id;
+      libretro.sched_n = 0u;
+      memset(libretro.words, 0, sizeof libretro.words);
+      lr_sample_input();
+      option_expect("start role, button id", b->id, (int)role, want, libretro.words[0]);
+      enter += libretro.words[0] == IVS_CTRL_KEY_ENTER ? 1u : 0u;
+      key += libretro.words[0] == keys[role] ? 1u : 0u;
+    }
+    option_expect("start role, ENTER buttons", (int)role, 0, 1u, enter);
+    option_expect("start role, key buttons", (int)role, 0, 1u, key);
+    if (option_failures == before) {
+      passed++;
+    }
+  }
+  libretro.opt_start = 0u;
+  return passed;
+}
+
 int main(void)
 {
   size_t i;
@@ -218,5 +335,12 @@ int main(void)
    * that shrank or grew cannot agree with itself. */
   printf("-- libretro-input-bindings rows=%u probes=%u ok=%u\n", (unsigned)ivs_binding_count, probes,
          ok_count);
-  return failures == 0u ? 0 : 1;
+  {
+    const unsigned deadzones = probe_deadzones();
+    const unsigned eight = probe_eight_way();
+    const unsigned start = probe_start_roles();
+    printf("-- libretro-input-options deadzones=%u eight=%u start=%u ok=%d\n", deadzones, eight, start,
+           option_failures == 0u ? 1 : 0);
+  }
+  return failures == 0u && option_failures == 0u ? 0 : 1;
 }

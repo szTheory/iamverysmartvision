@@ -145,7 +145,7 @@ extern "C" {
  * numbering is committed a second time in data/expected/libretro-log-levels.ids, which runner-process
  * compares against the level this module actually hands the frontend, so a wrong value here is refused by a
  * case and not only by this comment. */
-#define IVS_RETRO_LOG_WARN 2  /* a substitution the frontend must show the user: grom.bin absent */
+#define IVS_RETRO_LOG_WARN 2  /* something replaced that the user must see: an absent grom.bin, a refused option */
 #define IVS_RETRO_LOG_ERROR 3 /* a refused call, named once per occurrence */
 
 /* ---- The callbacks a frontend installs ---------------------------------------------- */

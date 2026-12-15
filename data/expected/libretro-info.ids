@@ -87,7 +87,7 @@ savestate true true|false
 savestate_features deterministic deterministic
 libretro_saves false true|false
 memory_descriptors false true|false
-core_options false true|false
+core_options true true|false
 disk_control false true|false
 supports_no_game true true|false
 is_experimental true true|false

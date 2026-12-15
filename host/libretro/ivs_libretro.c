@@ -25,9 +25,9 @@
  *   - no hand-written input table: the binding table is GENERATED at build time from
  *     data/expected/libretro-input.ids, so the table the artifact uses and the table the case checks are
  *     the same bytes (I17). This file has one reader of it and no second copy.
- * The six environment commands it issues are the only six: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
- * GET_LOG_INTERFACE, GET_CAN_DUPE, SET_SUPPORT_NO_GAME and SET_INPUT_DESCRIPTORS. Everything else on that
- * channel is left alone.
+ * The nine environment commands it issues are the only nine: SET_PIXEL_FORMAT, GET_SYSTEM_DIRECTORY,
+ * GET_LOG_INTERFACE, GET_CAN_DUPE, SET_SUPPORT_NO_GAME, SET_INPUT_DESCRIPTORS and, for the three core options
+ * (D-122), SET_VARIABLES, GET_VARIABLE and GET_VARIABLE_UPDATE. Everything else on that channel is left alone.
  *
  * Three statements this file owes a reader since plan 32-01 (FE-02, W25):
  *   - the whole-file reader returns a TYPED outcome (lr_read) and every call site is a switch on it, because an
@@ -81,8 +81,13 @@
  * one slot plus the profile's slack and the audio and log capacities are two (the effective delta may be
  * a whole frame, and floor(D / F) + 1 is the documented formula). */
 #define IVS_LIBRETRO_SLOTS 2u
-/* The disc's dead zone, in the frontend's signed 16-bit axis units: below it a direction is not pressed. */
-#define IVS_LIBRETRO_DISC_THRESHOLD 8192
+/* The core options, in the order of ivs_variables. */
+#define IVS_LIBRETRO_OPT_START 0u
+#define IVS_LIBRETRO_OPT_DISC_MODE 1u
+#define IVS_LIBRETRO_OPT_DEADZONE 2u
+#define IVS_LIBRETRO_OPTIONS 3u
+/* The longest echo of a refused option value in the log. */
+#define IVS_LIBRETRO_ECHO_MAX 32u
 /* The four ratio classes of the 16 disc directions. A direction is the sign of the two axes plus the class
  * its angle falls in; the boundaries are the rationals 1/5, 2/3, 3/2 and 5, which are within 0.07 degrees
  * of the exact 22.5-degree sector boundaries (atan 1/5 = 11.31, atan 2/3 = 33.69, atan 3/2 = 56.31,
@@ -146,6 +151,16 @@ static ivs_retro_input_descriptor ivs_port_descriptors[IVS_LIBRETRO_DESCRIPTORS_
 
 static const size_t ivs_binding_count = sizeof ivs_bindings / sizeof ivs_bindings[0];
 
+/* The core options (D-122) as SET_VARIABLES takes them: "<description>; <values>", the first value being the
+ * default. This array is also the closed vocabulary a frontend's answer is compared with, so a value's position
+ * here is its index everywhere below and 0 is always the default. */
+static ivs_retro_variable ivs_variables[IVS_LIBRETRO_OPTIONS + 1u] = {
+    {"ivs_start_button", "START button; enter|key-1|key-2|key-3"},
+    {"ivs_disc_mode", "Disc directions; 16-way|8-way"},
+    {"ivs_disc_deadzone", "Disc dead zone; 8192|4096|12288|16384"},
+    {NULL, NULL},
+};
+
 typedef struct ivs_libretro_state {
   ivs_machine *machine;
   void *raw_storage; /* the malloc'd block; storage is an aligned address inside it */
@@ -182,6 +197,9 @@ typedef struct ivs_libretro_state {
   int rp_ready;
   ivs_info info;
   int have_info;
+  unsigned opt_start;     /* index in the ivs_start_button values; 0 keeps START on ENTER */
+  unsigned opt_disc_mode; /* index in the ivs_disc_mode values; 0 is 16-way */
+  unsigned opt_deadzone;  /* index in the ivs_disc_deadzone values; 0 is 8192 */
 } ivs_libretro_state;
 
 static ivs_libretro_state libretro;
@@ -373,6 +391,10 @@ static lr_read lr_read_file(const char *path, uint8_t *buf, size_t cap, size_t *
  * guest decodes as `disc_ene` (Phase 31 review CR-01; tests/ivs_libretro_input.c presses every row). */
 static uint32_t lr_disc_word(int x, int y)
 {
+  /* The dead zone, in the frontend's signed 16-bit axis units, in the order of the ivs_disc_deadzone values:
+   * below it on both axes a direction is not pressed. */
+  static const int thresholds[] = {8192, 4096, 12288, 16384};
+  const int threshold = thresholds[libretro.opt_deadzone];
   int ax = x < 0 ? -x : x;
   int ay = y < 0 ? -y : y;
   int sx = (x > 0) - (x < 0);
@@ -384,10 +406,13 @@ static uint32_t lr_disc_word(int x, int y)
   uint32_t bit = 0u;
   size_t i;
 
-  if (ax < IVS_LIBRETRO_DISC_THRESHOLD && ay < IVS_LIBRETRO_DISC_THRESHOLD) {
+  if (ax < threshold && ay < threshold) {
     return 0u;
   }
-  if (5 * ay < ax) {
+  if (libretro.opt_disc_mode != 0u) {
+    /* 8-way: 12*ay < 5*ax and its mirror are the rational boundaries near 22.5 and 67.5 degrees. */
+    cls = (12 * ay < 5 * ax || 12 * ax < 5 * ay) ? IVS_LIBRETRO_DISC_AXIS : IVS_LIBRETRO_DISC_DIAG;
+  } else if (5 * ay < ax) {
     cls = IVS_LIBRETRO_DISC_AXIS; /* the horizontal axis */
   } else if (3 * ay < 2 * ax) {
     cls = IVS_LIBRETRO_DISC_SHALLOW;
@@ -421,6 +446,27 @@ static uint32_t lr_disc_word(int x, int y)
     }
   }
   return bit;
+}
+
+/* The word with the START role applied: under key-1, key-2 or key-3 the ENTER bit and that key's bit change
+ * places, so ENTER stays reachable on the button that gave the key. */
+static uint32_t lr_start_role(uint32_t word)
+{
+  static const uint32_t keys[] = {IVS_CTRL_KEY_ENTER, IVS_CTRL_KEY_1, IVS_CTRL_KEY_2, IVS_CTRL_KEY_3};
+  const uint32_t key = keys[libretro.opt_start];
+  uint32_t out;
+
+  if (key == IVS_CTRL_KEY_ENTER) {
+    return word;
+  }
+  out = word & ~(uint32_t)(IVS_CTRL_KEY_ENTER | key);
+  if ((word & IVS_CTRL_KEY_ENTER) != 0u) {
+    out |= key;
+  }
+  if ((word & key) != 0u) {
+    out |= IVS_CTRL_KEY_ENTER;
+  }
+  return out;
 }
 
 /* Samples every binding once per read port and appends an event when the words changed. The poll callback is the
@@ -463,6 +509,7 @@ static void lr_sample_input(void)
           words[p] |= b->bit;
         }
       }
+      words[p] = lr_start_role(words[p]);
     }
   }
   for (i = 0u; i < IVS_INPUT_CONTROLLER_WORDS; i++) {
@@ -645,6 +692,43 @@ IVS_API void retro_deinit(void)
   memset(&libretro, 0, sizeof libretro);
 }
 
+/* The bit a joypad button id carries in the generated table, 0 when the table has no such button. */
+static uint32_t lr_joypad_bit(unsigned id)
+{
+  size_t i;
+  for (i = 0u; i < ivs_binding_count; i++) {
+    const ivs_libretro_binding *b = &ivs_bindings[i];
+    if (b->port == 0u && b->kind == IVS_LIBRETRO_BIND_JOYPAD && (unsigned)b->id == id) {
+      return b->bit;
+    }
+  }
+  return 0u;
+}
+
+/* The label of one template row under the START role: a joypad button takes the label of the control its bit
+ * is swapped with. */
+static const char *lr_label(const ivs_retro_input_descriptor *d)
+{
+  uint32_t bit;
+  uint32_t shown;
+  size_t i;
+
+  if (d->device != IVS_RETRO_DEVICE_JOYPAD) {
+    return d->description;
+  }
+  bit = lr_joypad_bit(d->id);
+  shown = lr_start_role(bit);
+  if (shown == bit) {
+    return d->description;
+  }
+  for (i = 0u; i < IVS_LIBRETRO_TEMPLATE_ROWS; i++) {
+    if (ivs_descriptors[i].device == IVS_RETRO_DEVICE_JOYPAD && lr_joypad_bit(ivs_descriptors[i].id) == shown) {
+      return ivs_descriptors[i].description;
+    }
+  }
+  return d->description;
+}
+
 /* Fills ivs_port_descriptors. The summaries follow each port's disc rows, which all name the X axis, so a
  * frontend that keeps one label per axis shows the summary and not one direction. */
 static void lr_build_descriptors(void)
@@ -663,6 +747,7 @@ static void lr_build_descriptors(void)
     for (i = 0u; i < IVS_LIBRETRO_TEMPLATE_ROWS; i++, n++) {
       ivs_port_descriptors[n] = ivs_descriptors[i];
       ivs_port_descriptors[n].port = p;
+      ivs_port_descriptors[n].description = lr_label(&ivs_descriptors[i]);
     }
     for (i = 0u; i < IVS_LIBRETRO_STICK_SUMMARIES; i++, n++) {
       ivs_port_descriptors[n] = summaries[i];
@@ -670,6 +755,96 @@ static void lr_build_descriptors(void)
     }
   }
   memset(&ivs_port_descriptors[n], 0, sizeof ivs_port_descriptors[n]);
+}
+
+/* The position of `value` among the '|' separated values of a SET_VARIABLES declaration, or -1. The compare
+ * walks a declared value and stops at the first difference, so it never reads past the frontend string's NUL
+ * and never further than the longest declared value. */
+static int lr_option_index(const char *declaration, const char *value)
+{
+  const char *p = declaration;
+  int index = 0;
+
+  while (*p != ';') {
+    p++;
+  }
+  p += 2; /* "; " */
+  for (;;) {
+    size_t n = 0u;
+    while (p[n] != '\0' && p[n] != '|' && value[n] == p[n]) {
+      n++;
+    }
+    if ((p[n] == '\0' || p[n] == '|') && value[n] == '\0') {
+      return index;
+    }
+    while (p[n] != '\0' && p[n] != '|') {
+      n++;
+    }
+    if (p[n] == '\0') {
+      return -1;
+    }
+    p += n + 1u;
+    index++;
+  }
+}
+
+/* Names a value outside the vocabulary. The value is a foreign string: at most IVS_LIBRETRO_ECHO_MAX bytes of
+ * it are copied, stopping at its NUL, non-printable bytes become '?', and it reaches the log only as a %s
+ * argument. */
+static void lr_refuse_option(const ivs_retro_variable *declared, const char *value)
+{
+  char echo[IVS_LIBRETRO_ECHO_MAX + 1u];
+  char detail[96];
+  const char *first = declared->value;
+  int first_len = 0;
+  size_t i;
+
+  for (i = 0u; i < IVS_LIBRETRO_ECHO_MAX && value[i] != '\0'; i++) {
+    echo[i] = value[i] >= ' ' && value[i] <= '~' ? value[i] : '?';
+  }
+  echo[i] = '\0';
+  while (*first != ';') {
+    first++;
+  }
+  first += 2;
+  while (first[first_len] != '\0' && first[first_len] != '|') {
+    first_len++;
+  }
+  (void)snprintf(detail, sizeof detail, "%s=%s; using %.*s", declared->key, echo, first_len, first);
+  lr_log(IVS_RETRO_LOG_WARN, "core option value refused", detail);
+}
+
+/* Reads all three options from the frontend, starting from the defaults, and hands over the descriptors that
+ * match them. A frontend with no options answers 0 and nothing is logged. */
+static void lr_read_options(void)
+{
+  unsigned chosen[IVS_LIBRETRO_OPTIONS] = {0u, 0u, 0u};
+  unsigned i;
+
+  if (libretro.env != NULL) {
+    for (i = 0u; i < IVS_LIBRETRO_OPTIONS; i++) {
+      ivs_retro_variable variable;
+      int index;
+      variable.key = ivs_variables[i].key;
+      variable.value = NULL;
+      if (libretro.env(IVS_RETRO_ENVIRONMENT_GET_VARIABLE, &variable) == 0 || variable.value == NULL) {
+        continue;
+      }
+      index = lr_option_index(ivs_variables[i].value, variable.value);
+      if (index < 0) {
+        lr_refuse_option(&ivs_variables[i], variable.value);
+        continue;
+      }
+      chosen[i] = (unsigned)index;
+    }
+  }
+  libretro.opt_start = chosen[IVS_LIBRETRO_OPT_START];
+  libretro.opt_disc_mode = chosen[IVS_LIBRETRO_OPT_DISC_MODE];
+  libretro.opt_deadzone = chosen[IVS_LIBRETRO_OPT_DEADZONE];
+  if (libretro.env != NULL) {
+    lr_build_descriptors();
+    (void)libretro.env(IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, ivs_port_descriptors);
+  }
 }
 
 IVS_API void retro_set_environment(ivs_retro_environment_t cb)
@@ -693,6 +868,11 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
   if (cb(IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &log_cb) != 0 && log_cb.log != NULL) {
     libretro.log = log_cb.log;
   }
+  libretro.opt_start = 0u;
+  libretro.opt_disc_mode = 0u;
+  libretro.opt_deadzone = 0u;
+  /* The options are declared here, before init; their values are read at load and on a reported update. */
+  (void)cb(IVS_RETRO_ENVIRONMENT_SET_VARIABLES, ivs_variables);
   /* The input descriptors ARE ANSWERED HERE, before init and with no machine state: the array is static and
    * NULL-terminated, built from the table generated from the pin, and a frontend reads it to show the user what
    * each control does on each of the two ports. */
@@ -842,6 +1022,13 @@ IVS_API void retro_run(void)
     return;
   }
   now = libretro.info.time_ticks;
+  {
+    bool updated = false;
+    if (libretro.env != NULL && libretro.env(IVS_RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) != 0 &&
+        updated) {
+      lr_read_options();
+    }
+  }
   lr_sample_input();
   /* The documented capacity formulas (ivs/ivs_run.h), with one frame in flight: IVS_RUN_F_STOP_ON_FRAME
    * completes at most one frame whatever the target, so the video capacity is one slot plus the profile's
@@ -1114,6 +1301,7 @@ IVS_API int retro_load_game(const ivs_retro_game_info *game)
     lr_log(IVS_RETRO_LOG_ERROR, "retro_load_game refused", "the frontend did not accept XRGB8888");
     return 0;
   }
+  lr_read_options(); /* before the content-free path returns, so the demo has its options too */
   if (game == NULL) {
     return lr_load_images(ivs_img_boot_stub_2, sizeof ivs_img_boot_stub_2, demo_grom, sizeof demo_grom,
                           ivs_img_lamp_tone, sizeof ivs_img_lamp_tone);
