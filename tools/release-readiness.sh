@@ -90,6 +90,9 @@
 # script's directory.
 # Exit: 0 ok, 1 a check failed or a new finding, 2 usage error, refusal (dirty tree) or a missing tool.
 LC_ALL=C; export LC_ALL
+# The repository that is judged must be the one that is read: drop what a hook or a shell exported.
+unset $(git rev-parse --local-env-vars)
+unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 
 usage() {
   sed -n '3,91p' "$0" | sed 's/^# \{0,1\}//'
@@ -1307,7 +1310,14 @@ selftest() {
       && grep -q -F 'release: refused: build/release does not exist' "$st_tmp/wr.out" \
       || st_bad="$st_bad clean"
     st_planning_origins w-repo || st_bad="$st_bad origins"
+    # A leaked GIT_DIR must not change which repository release.sh reads.
+    st_repo_new w-other || st_bad="$st_bad other-setup"
+    st_other="$st_repo"
+    st_repo="$st_tmp/w-repo"
+    GIT_DIR="$st_other/.git"
+    export GIT_DIR
     st_wiring_run 2 --release --no-gate
+    unset GIT_DIR
     grep -q -x -F 'release: provenance=ancestor-of-main' "$st_tmp/wr.out" \
       && grep -q '^-- FAIL release-planning-absent: ' "$st_tmp/wr.out" || st_bad="$st_bad release"
     # A planning commit that is not on the planning origin/main: release mode, not the plain check.
@@ -1345,7 +1355,12 @@ selftest() {
     printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
     stplan commit -q -a -m close > /dev/null 2>&1 && st_planning_record && st_planning_push \
       || st_bad="$st_bad later"
-    IVS_READINESS_ROOT="$st_repo" sh "$self" --release > "$st_tmp/qr.out" 2>&1 < /dev/null || :
+    # A leaked GIT_DIR must not move the tag lookup to another repository.
+    st_q="$st_repo"
+    st_repo_new q-other || st_bad="$st_bad other-setup"
+    ( GIT_DIR="$st_repo/.git"; export GIT_DIR; IVS_READINESS_ROOT="$st_q" sh "$self" --release ) \
+      > "$st_tmp/qr.out" 2>&1 < /dev/null || :
+    st_repo="$st_q"
     grep -q -x -F 'release-planning: ref=v1.2.3' "$st_tmp/qr.out" \
       && grep -q "^release-planning: attested commit=$st_p outer=" "$st_tmp/qr.out" \
       || st_bad="$st_bad tag"

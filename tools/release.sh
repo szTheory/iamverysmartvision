@@ -40,6 +40,9 @@
 # written into an asset (the install tree is scanned for the checkout path).
 # Exit: 0 ok, 1 a check failed, 2 usage error or refusal.
 LC_ALL=C; export LC_ALL
+# The repository that is judged must be the one that is read: drop what a hook or a shell exported.
+unset $(git rev-parse --local-env-vars)
+unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 
 usage() {
   sed -n '3,41p' "$0" | sed 's/^# \{0,1\}//'
