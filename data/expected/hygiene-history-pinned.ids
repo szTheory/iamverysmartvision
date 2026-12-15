@@ -169,9 +169,6 @@
 #   hygiene-history-home-path 8aadde395a
 #   hygiene-history-home-path 5f564755a0
 # THE PRODUCED PAIRS, one per line. 119 home-path, 4 message-home-path, 1 identity.
-hygiene-history-home-path d02585b267
-hygiene-history-home-path 90ecd4e9be
-hygiene-history-home-path 66f9a7d2ca
 hygiene-history-home-path 29659d1333
 hygiene-history-home-path 4de5bf8a44
 hygiene-history-home-path 70b7a8aae2
@@ -305,3 +302,19 @@ hygiene-identity identity-not-noreply
 # baseline moves to that scanned commit, so the Phase 64/65 commits are inside the full-scan equality
 # claim; a later full scan rewrites this line and the incremental limb scans from it.
 scanned-through=3fb096755da893e87948caf0ea369757eb3ab897
+
+# Phase 76 P2 reconciliation after the owner-approved correction of four legacy tags.
+# Restore the nine previously reviewed, reachable scratch and tilde-relative examples.
+# Retire the three pairs whose commits are outside the current published-ref set.
+#   hygiene-history-home-path 66f9a7d2ca
+#   hygiene-history-home-path 90ecd4e9be
+#   hygiene-history-home-path d02585b267
+hygiene-history-home-path 0b61a62aed
+hygiene-history-home-path 345c48dd7f
+hygiene-history-home-path 92c4dc7d37
+hygiene-history-home-path b78af4fb9f
+hygiene-history-home-path cccdfefdce
+hygiene-history-home-path eaa832e3d3
+hygiene-history-home-path f0dcd460cc
+hygiene-history-home-path f3a6c67a53
+hygiene-message-home-path 955c13fa02
