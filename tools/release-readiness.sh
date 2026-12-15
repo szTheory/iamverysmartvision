@@ -352,16 +352,44 @@ st_planning_record() {
   stgit update-index --add --cacheinfo "160000,$_spr,.planning" && stgit commit -q -m record > /dev/null 2>&1
 }
 
+# The planning cases share git fixtures: each shape is built once under $st_fx and copied per case, so a
+# case still owns every byte it changes. The origins live inside the git directories and are named by a
+# relative URL, so a copy fetches from and pushes to its own origins.
+#
+# st_copy <shape> <name>: $st_repo becomes a fresh copy of that shape.
+st_copy() {
+  st_repo="$st_tmp/$2"
+  [ -d "$st_fx/$1" ] && cp -R "$st_fx/$1" "$st_repo"
+}
+
 # st_planning_new <name>: a throwaway outer repository with a nested repository at .planning whose
 # committed HEAD is recorded as its gitlink (no submodule add).
 st_planning_new() {
-  st_repo_new "$1" || return 1
-  mkdir "$st_repo/.planning" || return 1
-  stplan init -q --template= || return 1
-  printf 'project\n' > "$st_repo/.planning/PROJECT.md" || return 1
-  printf 'requirements\n' > "$st_repo/.planning/REQUIREMENTS.md" || return 1
-  stplan add PROJECT.md REQUIREMENTS.md && stplan commit -q -m seed > /dev/null 2>&1 || return 1
-  st_planning_record
+  st_copy plan "$1"
+}
+
+# st_fixtures: the shapes. plan: the record. origins: plan with both origins. attest: origins with one
+# content commit on a side branch `rel` that is on origin/rel and not on origin/main. attested: attest
+# with the attestation committed. st_base is the outer branch that attest started from.
+st_fixtures() {
+  git init -q --bare --template= "$st_fx/bare.git" || return 1
+  st_repo_new fx/plan \
+    && mkdir "$st_repo/.planning" \
+    && stplan init -q --template= \
+    && printf 'project\n' > "$st_repo/.planning/PROJECT.md" \
+    && printf 'requirements\n' > "$st_repo/.planning/REQUIREMENTS.md" \
+    && stplan add PROJECT.md REQUIREMENTS.md && stplan commit -q -m seed > /dev/null 2>&1 \
+    && st_planning_record || return 1
+  cp -R "$st_fx/plan" "$st_fx/origins" && st_repo="$st_fx/origins" && st_planning_origins || return 1
+  cp -R "$st_fx/origins" "$st_fx/attest" && st_repo="$st_fx/attest" \
+    && st_base=$(stgit rev-parse --abbrev-ref HEAD) \
+    && stgit checkout -q -b rel > /dev/null 2>&1 \
+    && printf 'content\n' > "$st_repo/content.txt" \
+    && stgit add content.txt \
+    && stgit commit -q -m content > /dev/null 2>&1 \
+    && stgit push -q origin rel > /dev/null 2>&1 || return 1
+  cp -R "$st_fx/attest" "$st_fx/attested" && st_repo="$st_fx/attested" \
+    && sh "$st_ps" attest --root "$st_repo" > /dev/null 2>&1 < /dev/null && st_att_commit
 }
 
 # st_ps_refused <limb> <token> <detail-prefix>: the helper on $st_repo must exit 1, print that refusal
@@ -403,13 +431,13 @@ st_ps_optout() {
   fi
 }
 
-# st_planning_origins <name>: local bare repositories as the origin of the outer and of the nested
-# repository of $st_repo, each holding its HEAD as refs/heads/main.
+# st_planning_origins: a bare repository as the origin of the outer and of the nested repository of
+# $st_repo, each holding its HEAD as refs/heads/main.
 st_planning_origins() {
-  git init -q --bare --template= "$st_tmp/$1-outer.git" \
-    && git init -q --bare --template= "$st_tmp/$1-planning.git" \
-    && stgit remote add origin "$st_tmp/$1-outer.git" \
-    && stplan remote add origin "$st_tmp/$1-planning.git" \
+  cp -R "$st_fx/bare.git" "$st_repo/.git/st-origin.git" \
+    && cp -R "$st_fx/bare.git" "$st_repo/.planning/.git/st-origin.git" \
+    && stgit remote add origin .git/st-origin.git \
+    && stplan remote add origin .git/st-origin.git \
     && st_planning_push
 }
 
@@ -439,15 +467,9 @@ st_att_refused() {
 }
 
 # st_attest_new <name>: a pushed repository on a side branch `rel` that holds one unpushed-to-main
-# content commit, pushed as origin/rel. st_base is the outer branch it started from.
+# content commit, pushed as origin/rel.
 st_attest_new() {
-  st_planning_new "$1" && st_planning_origins "$1" \
-    && st_base=$(stgit rev-parse --abbrev-ref HEAD) \
-    && stgit checkout -q -b rel > /dev/null 2>&1 \
-    && printf 'content\n' > "$st_repo/content.txt" \
-    && stgit add content.txt \
-    && stgit commit -q -m content > /dev/null 2>&1 \
-    && stgit push -q origin rel > /dev/null 2>&1
+  st_copy attest "$1"
 }
 
 # st_wiring_run <exit> <release.sh args>: the copied release.sh of $st_repo, outside any CI publish
@@ -485,6 +507,13 @@ st_gate_run() {
   _gr_s=0
   ( unset GITHUB_STEP_SUMMARY; sh "$st_repo/tools/gate.sh" ) > "$st_tmp/gr.out" 2>&1 < /dev/null || _gr_s=$?
   [ "$_gr_s" -eq "$1" ] || st_bad="$st_bad exit-$_gr_s"
+}
+
+# st_lane <name>: the first command of a planning case's subshell: its name and its own temp directory.
+st_lane() {
+  st_name=$1
+  st_tmp="$st_tmp/$1"
+  mkdir "$st_tmp"
 }
 
 # selftest: twenty-six cases on synthetic inputs; every temporary path is under one mktemp directory.
@@ -933,10 +962,19 @@ selftest() {
       "$st_name" "$st_s" "$st_s2"
   fi
 
+  # ---- the planning cases ----------------------------------------------------------------------
+  # Each runs in its own subshell and temp directory beside the others, so their cost is that of the
+  # slowest one; the results are replayed below in this order, and a case that printed no ok line fails.
+  st_ps="$here/check/planning-state.sh"
+  st_att=data/expected/planning-attestation.ids
+  st_fx="$st_tmp/fx"
+  mkdir "$st_fx" && st_fixtures || printf 'selftest fixtures FAIL: the shared planning fixtures\n'
+  trap 'wait; exit 2' HUP INT TERM
+
   # planning-state-checked: a committed gitlink that equals the nested HEAD is checked, and a GIT_DIR
   # that names another repository (what a hook leaks) does not change the answer.
-  st_name=planning-state-checked
-  st_ps="$here/check/planning-state.sh"
+  (
+  st_lane planning-state-checked
   st_s=1
   st_s2=1
   st_want=
@@ -957,9 +995,11 @@ selftest() {
   else
     printf 'selftest %s FAIL: exit %s, with GIT_DIR exit %s\n' "$st_name" "$st_s" "$st_s2"
   fi
+  ) > "$st_fx/planning-state-checked.result" 2>&1 &
 
   # planning-state-refusals: one limb per refusal, each on a fresh throwaway repository.
-  st_name=planning-state-refusals
+  (
+  st_lane planning-state-refusals
   st_bad=
 
   if st_planning_new r-modified && printf 'more\n' >> "$st_repo/.planning/REQUIREMENTS.md"; then
@@ -1051,10 +1091,12 @@ selftest() {
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-state-refusals.result" 2>&1 &
 
   # planning-state-flip (GATE-04): a Pending row flipped to Complete only in the working tree is not
   # evidence; it counts once it is committed and the gitlink follows.
-  st_name=planning-state-flip
+  (
+  st_lane planning-state-flip
   st_bad=
   if st_planning_new r-flip \
     && printf '| X-01 | Phase 1 | Pending |\n' > "$st_repo/.planning/REQUIREMENTS.md" \
@@ -1072,10 +1114,12 @@ selftest() {
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-state-flip.result" 2>&1 &
 
   # planning-state-optout: the opt-out relaxes dirty, skew and unborn, never absent, is refused under
   # CI, and gate.sh refuses it with --public and refuses any argument it does not know.
-  st_name=planning-state-optout
+  (
+  st_lane planning-state-optout
   st_bad=
 
   if st_planning_new o-clean; then
@@ -1143,13 +1187,15 @@ selftest() {
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-state-optout.result" 2>&1 &
 
   # planning-release-unpushed: release mode accepts a planning commit that is on the planning
   # origin/main and refuses one that is not, and an origin that cannot be read. The plain check passes
   # in both refused states, so it did not fetch.
-  st_name=planning-release-unpushed
+  (
+  st_lane planning-release-unpushed
   st_bad=
-  if st_planning_new u-repo && st_planning_origins u-repo; then
+  if st_copy origins u-repo; then
     _ru_s=0
     sh "$st_ps" check --release --root "$st_repo" > "$st_tmp/ru.out" 2>&1 < /dev/null || _ru_s=$?
     [ "$_ru_s" -eq 0 ] \
@@ -1172,12 +1218,13 @@ selftest() {
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-release-unpushed.result" 2>&1 &
 
   # planning-attest-merge: attest, commit the file alone, merge with a merge commit; the merge commit
   # verifies.
-  st_name=planning-attest-merge
+  (
+  st_lane planning-attest-merge
   st_bad=
-  st_att=data/expected/planning-attestation.ids
   if st_attest_new m-repo; then
     st_p=$(stplan rev-parse HEAD)
     st_o=$(stgit rev-parse HEAD)
@@ -1211,10 +1258,12 @@ selftest() {
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-attest-merge.result" 2>&1 &
 
   # planning-attest-refusals: the refusals of attest and of verify, each by token. The squash limb has
   # a tree equal to the attested one, so only the ancestor test can refuse it.
-  st_name=planning-attest-refusals
+  (
+  st_lane planning-attest-refusals
   st_bad=
 
   if st_attest_new a-dirty && printf 'new\n' > "$st_repo/new.txt"; then
@@ -1228,7 +1277,7 @@ selftest() {
   else st_bad="$st_bad attest-unpushed-setup"; fi
 
   # The branch is gone on origin and the local tracking ref of it is stale.
-  if st_attest_new a-gone && git -C "$st_tmp/a-gone-outer.git" update-ref -d refs/heads/rel; then
+  if st_attest_new a-gone && git -C "$st_repo/.git/st-origin.git" update-ref -d refs/heads/rel; then
     st_att_refused attest-gone-branch release-planning-unpushed attest
     [ ! -e "$st_repo/$st_att" ] || st_bad="$st_bad attest-gone-branch-wrote"
   else st_bad="$st_bad attest-gone-branch-setup"; fi
@@ -1244,8 +1293,7 @@ selftest() {
     st_att_refused two-lines release-planning-absent verify HEAD
   else st_bad="$st_bad absent-setup"; fi
 
-  if st_attest_new a-later \
-    && sh "$st_ps" attest --root "$st_repo" > /dev/null 2>&1 < /dev/null && st_att_commit; then
+  if st_copy attested a-later; then
     st_good=$(stgit rev-parse HEAD)
     sh "$st_ps" verify "$st_good" --root "$st_repo" > /dev/null 2>&1 < /dev/null \
       || st_bad="$st_bad later-control"
@@ -1258,16 +1306,14 @@ selftest() {
     st_att_refused later-gitlink release-planning-mismatch verify HEAD
   else st_bad="$st_bad later-setup"; fi
 
-  if st_attest_new a-squash \
-    && sh "$st_ps" attest --root "$st_repo" > /dev/null 2>&1 < /dev/null && st_att_commit \
+  if st_copy attested a-squash \
     && stgit checkout -q "$st_base" > /dev/null 2>&1 \
     && stgit merge -q --squash rel > /dev/null 2>&1 \
     && stgit commit -q -m squash > /dev/null 2>&1; then
     st_att_refused squash release-planning-stale verify HEAD
   else st_bad="$st_bad squash-setup"; fi
 
-  if st_attest_new a-rebase \
-    && sh "$st_ps" attest --root "$st_repo" > /dev/null 2>&1 < /dev/null && st_att_commit \
+  if st_copy attested a-rebase \
     && stgit checkout -q "$st_base" > /dev/null 2>&1 \
     && stgit commit -q --allow-empty -m moved > /dev/null 2>&1 \
     && stgit checkout -q rel > /dev/null 2>&1 \
@@ -1280,11 +1326,13 @@ selftest() {
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-attest-refusals.result" 2>&1 &
 
   # planning-release-wiring: copies of release.sh and its two helpers in a synthetic repository, run
   # with --no-gate. The planning record is checked anyway, the public path is not taken, and --release
   # refuses without an attestation.
-  st_name=planning-release-wiring
+  (
+  st_lane planning-release-wiring
   st_bad=
   if st_planning_new w-repo \
     && mkdir -p "$st_repo/tools/check" "$st_repo/core/include/ivs" \
@@ -1309,7 +1357,7 @@ selftest() {
     grep -q -x -F "gate-planning: checked commit=$(stplan rev-parse HEAD)" "$st_tmp/wr.out" \
       && grep -q -F 'release: refused: build/release does not exist' "$st_tmp/wr.out" \
       || st_bad="$st_bad clean"
-    st_planning_origins w-repo || st_bad="$st_bad origins"
+    st_planning_origins || st_bad="$st_bad origins"
     # A leaked GIT_DIR must not change which repository release.sh reads.
     st_repo_new w-other || st_bad="$st_bad other-setup"
     st_other="$st_repo"
@@ -1332,18 +1380,20 @@ selftest() {
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-release-wiring.result" 2>&1 &
 
   # planning-readiness-release: --release refuses without the attestation; with it, and after a later
   # commit moved only the gitlink, the tag of the header version is what is verified. A tag off the
   # history of HEAD, or any other commit after the tag, makes HEAD the judged commit.
-  st_name=planning-readiness-release
+  (
+  st_lane planning-readiness-release
   st_bad=
   if st_planning_new q-repo \
     && mkdir -p "$st_repo/core/include/ivs" \
     && printf '#define IVS_API_VERSION_MAJOR 1u\n#define IVS_API_VERSION_MINOR 2u\n#define IVS_API_VERSION_PATCH 3u\n' \
       > "$st_repo/core/include/ivs/ivs.h" \
     && stgit add core && stgit commit -q -m header > /dev/null 2>&1 \
-    && st_planning_origins q-repo; then
+    && st_planning_origins; then
     _qr_s=0
     IVS_READINESS_ROOT="$st_repo" sh "$self" --release > "$st_tmp/qr.out" 2>&1 < /dev/null || _qr_s=$?
     [ "$_qr_s" -eq 2 ] && grep -q -x -F 'release-planning: ref=HEAD' "$st_tmp/qr.out" \
@@ -1387,10 +1437,12 @@ selftest() {
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-readiness-release.result" 2>&1 &
 
   # planning-gate-binding: copies of gate.sh in a synthetic repository. A dirty record is refused before
   # any step starts; a change made while the steps run is caught before the summary.
-  st_name=planning-gate-binding
+  (
+  st_lane planning-gate-binding
   st_bad=
   if st_gate_repo; then
     st_gate_run 0
@@ -1423,6 +1475,20 @@ MUTATE
   else
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
+  ) > "$st_fx/planning-gate-binding.result" 2>&1 &
+
+  wait
+  for st_name in planning-state-checked planning-state-refusals planning-state-flip \
+    planning-state-optout planning-release-unpushed planning-attest-merge \
+    planning-attest-refusals planning-release-wiring planning-readiness-release \
+    planning-gate-binding; do
+    cat "$st_fx/$st_name.result"
+    if grep -q -x -F "selftest $st_name ok" "$st_fx/$st_name.result"; then
+      st_ok=$((st_ok + 1))
+    elif ! grep -q "^selftest $st_name FAIL" "$st_fx/$st_name.result"; then
+      printf 'selftest %s FAIL: no result\n' "$st_name"
+    fi
+  done
 
   printf 'selftest %s/26\n' "$st_ok"
   [ "$st_ok" -eq 26 ]
