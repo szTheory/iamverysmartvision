@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: MIT
 # The one judge of committed planning state (D-121, GATE-01, GATE-02) and of the tag-bound
 # attestation of it. It never commits. Plain `check` and `verify` fetch and write nothing; `check
-# --release` and `attest` fetch origin/main inside .planning; only `attest` writes a file.
+# --release` and `attest` fetch origin/main inside .planning, `attest` also fetches and prunes the
+# origin of the repository, and only `attest` writes a file. No fetch may prompt for a credential
+# (GIT_TERMINAL_PROMPT=0; an ssh passphrase prompt is outside git and is not covered).
 #
 #   sh tools/check/planning-state.sh check [--root DIR] [--allow-uncommitted | --release]
 #   sh tools/check/planning-state.sh attest [--root DIR]
@@ -32,7 +34,8 @@
 # It does not combine with --allow-uncommitted (exit 2).
 #
 # attest: check --release, then the outer tree must be clean, untracked files included
-# (release-planning-dirty), and the outer HEAD contained in an origin ref (release-planning-unpushed).
+# (release-planning-dirty), and the outer HEAD contained in a freshly fetched origin ref
+# (release-planning-unpushed, also when that fetch fails).
 # It writes the one line `planning=checked commit=<P> outer=<O>` to
 # data/expected/planning-attestation.ids; the caller commits that file alone.
 #
@@ -164,7 +167,7 @@ allowed none
 
 # The release limb: the planning commit must already be on the planning remote's main.
 if [ "$release" -eq 1 ] || [ "$cmd" = attest ]; then
-  git -C "$plan" fetch --quiet origin '+refs/heads/main:refs/remotes/origin/main' > /dev/null 2>&1 < /dev/null \
+  GIT_TERMINAL_PROMPT=0 git -C "$plan" fetch --quiet origin '+refs/heads/main:refs/remotes/origin/main' > /dev/null 2>&1 < /dev/null \
     || fail release-planning-main-unreadable "the fetch of origin/main in .planning failed"
   git -C "$plan" merge-base --is-ancestor "$pinned" refs/remotes/origin/main 2> /dev/null \
     || fail release-planning-unpushed "the planning commit is not on origin/main of the planning repository"
@@ -175,6 +178,9 @@ printf 'gate-planning: checked commit=%s\n' "$pinned"
 out=$(git --no-optional-locks -C "$root" status --porcelain --untracked-files=all --ignore-submodules=none) \
   || fail release-planning-dirty "the status of the repository is unreadable"
 [ -z "$out" ] || fail release-planning-dirty "the repository has uncommitted or untracked files"
+# A tracking ref of a deleted or rewritten branch must not count as pushed.
+GIT_TERMINAL_PROMPT=0 git -C "$root" fetch --quiet --prune --no-tags origin > /dev/null 2>&1 < /dev/null \
+  || fail release-planning-unpushed "the fetch of origin in the repository failed"
 out=$(git -C "$root" for-each-ref --contains "$head_commit" refs/remotes/origin) \
   || fail release-planning-unpushed "the origin refs of the repository are unreadable"
 [ -n "$out" ] || fail release-planning-unpushed "HEAD is in no origin ref (push it first)"

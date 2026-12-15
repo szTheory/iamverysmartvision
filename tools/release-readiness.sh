@@ -1178,8 +1178,15 @@ selftest() {
   if st_attest_new m-repo; then
     st_p=$(stplan rev-parse HEAD)
     st_o=$(stgit rev-parse HEAD)
+    # The upload-pack of each origin records what the fetching side allows: no terminal prompt.
+    printf 'printf "%%s\\n" "${GIT_TERMINAL_PROMPT-unset}" >> "%s"\nexec git upload-pack "$@"\n' "$st_tmp/prompts" \
+      > "$st_tmp/upload-pack.sh"
+    stplan config remote.origin.uploadpack "sh '$st_tmp/upload-pack.sh'" \
+      && stgit config remote.origin.uploadpack "sh '$st_tmp/upload-pack.sh'" || st_bad="$st_bad upload-pack"
     _am_s=0
-    sh "$st_ps" attest --root "$st_repo" > "$st_tmp/am.out" 2>&1 < /dev/null || _am_s=$?
+    ( unset GIT_TERMINAL_PROMPT; sh "$st_ps" attest --root "$st_repo" ) > "$st_tmp/am.out" 2>&1 < /dev/null \
+      || _am_s=$?
+    [ "$(tr '\n' ' ' < "$st_tmp/prompts")" = '0 0 ' ] || st_bad="$st_bad prompt"
     [ "$_am_s" -eq 0 ] \
       && grep -q -x -F "release-planning: wrote $st_att commit=$st_p outer=$st_o" "$st_tmp/am.out" \
       && [ "$(cat "$st_repo/$st_att")" = "planning=checked commit=$st_p outer=$st_o" ] \
@@ -1216,6 +1223,12 @@ selftest() {
     st_att_refused attest-unpushed release-planning-unpushed attest
     [ ! -e "$st_repo/$st_att" ] || st_bad="$st_bad attest-unpushed-wrote"
   else st_bad="$st_bad attest-unpushed-setup"; fi
+
+  # The branch is gone on origin and the local tracking ref of it is stale.
+  if st_attest_new a-gone && git -C "$st_tmp/a-gone-outer.git" update-ref -d refs/heads/rel; then
+    st_att_refused attest-gone-branch release-planning-unpushed attest
+    [ ! -e "$st_repo/$st_att" ] || st_bad="$st_bad attest-gone-branch-wrote"
+  else st_bad="$st_bad attest-gone-branch-setup"; fi
 
   if st_attest_new a-absent && mkdir -p "$st_repo/data/expected"; then
     st_att_refused no-file release-planning-absent verify HEAD
