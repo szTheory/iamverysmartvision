@@ -302,8 +302,8 @@ exits 0 for a result, 77 for a not-run reason that is a skip and 2 for a refusal
 is read from the lane pin: nine reasons, `owner-paused` among them. [nc]
 
 The harness rules are these. The frontend's status command is never sent. The null menu driver is never
-used. Only the extracted release module is loaded. One bounded attempt set of three applies and nothing
-loops: a manifest kept after a crash blocks the next launch until the operator removes it. The local run
+used. Only the extracted release module is loaded. One bounded attempt set of three applies, the version query
+included, and nothing loops: a manifest kept after a crash blocks the next launch until the operator removes it. The local run
 manifest records the pid, executable, module, config and log path, is written before content loads, is
 kept outside the repository only after a crash, is never read by any tool and is never committed or put
 in a packet. The window title is `RetroArch - IamVerySmartVision - <check>` where the frontend allows
