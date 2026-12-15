@@ -1015,6 +1015,11 @@ selftest() {
     if printf 'x\n' > "$st_repo/.planning/phases/01-a/01-SECURITY.md"; then
       st_ps_unseen ignored-gitignore
       st_ps_refused ignored-gitignore gate-planning-dirty ignored-record
+      # A leaked pathspec variable must not turn the listing into literal names.
+      GIT_LITERAL_PATHSPECS=1
+      export GIT_LITERAL_PATHSPECS
+      st_ps_refused literal-pathspecs gate-planning-dirty ignored-record
+      unset GIT_LITERAL_PATHSPECS
     else st_bad="$st_bad ignored-gitignore-setup"; fi
   else st_bad="$st_bad ignored-gitignore-setup"; fi
 

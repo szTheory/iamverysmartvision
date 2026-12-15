@@ -42,8 +42,10 @@
 # O and the commit (release-planning-stale). A squash or rebase of the attested commit is stale.
 LC_ALL=C; export LC_ALL
 # A hook or a shell may export GIT_DIR and friends; they would point every call below at another
-# repository.
+# repository. The pathspec variables are not in that list; GIT_LITERAL_PATHSPECS would make the
+# :(glob) listing of ignored records match nothing and still succeed.
 unset $(git rev-parse --local-env-vars)
+unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 
 usage() {
   printf 'usage: planning-state.sh check [--root DIR] [--allow-uncommitted | --release]\n' >&2
