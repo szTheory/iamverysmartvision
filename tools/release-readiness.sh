@@ -1263,7 +1263,8 @@ selftest() {
   fi
 
   # planning-readiness-release: --release refuses without the attestation; with it, and after a later
-  # commit moved the gitlink, the tag of the header version is what is verified.
+  # commit moved only the gitlink, the tag of the header version is what is verified. A tag off the
+  # history of HEAD, or any other commit after the tag, makes HEAD the judged commit.
   st_name=planning-readiness-release
   st_bad=
   if st_planning_new q-repo \
@@ -1287,6 +1288,23 @@ selftest() {
     grep -q -x -F 'release-planning: ref=v1.2.3' "$st_tmp/qr.out" \
       && grep -q "^release-planning: attested commit=$st_p outer=" "$st_tmp/qr.out" \
       || st_bad="$st_bad tag"
+    # A tag that is no ancestor of HEAD, with the very tree of HEAD but for the gitlink, is not used.
+    st_tagged=$(stgit rev-parse 'refs/tags/v1.2.3^{commit}')
+    st_orphan=$(stgit commit-tree -m orphan "$st_tagged^{tree}") && stgit tag -f v1.2.3 "$st_orphan" > /dev/null 2>&1 \
+      || st_bad="$st_bad orphan-setup"
+    _qr_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --release > "$st_tmp/qr.out" 2>&1 < /dev/null || _qr_s=$?
+    [ "$_qr_s" -eq 2 ] && grep -q -x -F 'release-planning: ref=HEAD' "$st_tmp/qr.out" \
+      || st_bad="$st_bad tag-off-history"
+    # The tag back in place, then a commit of anything but the gitlink: HEAD is judged and refused.
+    stgit tag -f v1.2.3 "$st_tagged" > /dev/null 2>&1 \
+      && printf 'unattested\n' > "$st_repo/unattested.txt" && stgit add unattested.txt \
+      && stgit commit -q -m unattested > /dev/null 2>&1 || st_bad="$st_bad unattested-setup"
+    _qr_s=0
+    IVS_READINESS_ROOT="$st_repo" sh "$self" --release > "$st_tmp/qr.out" 2>&1 < /dev/null || _qr_s=$?
+    [ "$_qr_s" -eq 2 ] && grep -q -x -F 'release-planning: ref=HEAD' "$st_tmp/qr.out" \
+      && grep -q '^-- FAIL release-planning-' "$st_tmp/qr.out" \
+      && ! grep -q '^# Release readiness' "$st_tmp/qr.out" || st_bad="$st_bad past-tag"
   else st_bad="$st_bad setup"; fi
   if [ -z "$st_bad" ]; then
     st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
@@ -1398,15 +1416,21 @@ if [ -n "$dirty" ] && [ "$allow_dirty" -eq 0 ]; then
   refuse "tracked files differ from HEAD (commit them, or pass --allow-dirty for a local look)"
 fi
 # --release refuses without a checked planning record and its attestation, before any report output
-# (D-121). The tag of the header version is verified when it exists: at a milestone close the records
-# commit has moved the gitlink past the released one. --allow-dirty does not relax it.
+# (D-121). The tag of the header version is verified when HEAD differs from it only in the gitlink: at a
+# milestone close the records commit has moved it past the released one. --allow-dirty does not relax it.
 if [ "$release" -eq 1 ]; then
   rr_hdr=core/include/ivs/ivs.h
   rr_ver=$(for k in MAJOR MINOR PATCH; do
     sed -n "s/^#define IVS_API_VERSION_$k \([0-9][0-9]*\)[uU]\{0,1\}\$/\1/p" "$rr_hdr" 2> /dev/null
   done | awk 'NR > 1 { printf "." } { printf "%s", $0 } END { if (NR != 3) printf "-incomplete" }')
+  # The tag stands for HEAD only when it is an ancestor and nothing but the planning pointer moved since;
+  # otherwise HEAD holds content that the attestation of the tag says nothing about.
   rr_ref=HEAD
-  if git rev-parse --verify -q "refs/tags/v$rr_ver^{commit}" > /dev/null; then rr_ref=v$rr_ver; fi
+  if git rev-parse --verify -q "refs/tags/v$rr_ver^{commit}" > /dev/null \
+    && git merge-base --is-ancestor "v$rr_ver" HEAD 2> /dev/null \
+    && git diff --quiet --no-ext-diff --ignore-submodules=none "v$rr_ver" HEAD -- . ':(exclude).planning'; then
+    rr_ref=v$rr_ver
+  fi
   sh "$here/check/planning-state.sh" check --release --root "$root" || refuse "the planning record was refused"
   printf 'release-planning: ref=%s\n' "$rr_ref"
   sh "$here/check/planning-state.sh" verify "$rr_ref" --root "$root" \

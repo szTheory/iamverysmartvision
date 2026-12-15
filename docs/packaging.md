@@ -349,8 +349,9 @@ version bump.
 
 **Records.** The release decision records both the local `gate-planning: checked commit=<sha>` line
 and the tag job's `gate-planning: absent` line. The milestone close verifies against the tag
-(`sh tools/release-readiness.sh --release` verifies `v<header version>` when that tag exists), because
-the closing records commit moves the gitlink.
+(`sh tools/release-readiness.sh --release` verifies `v<header version>` when that tag is an ancestor of
+`HEAD` and only the gitlink differs from it, else `HEAD`), because the closing records commit moves the
+gitlink.
 
 **The stated limit.** The attestation shows the planning state at O and that nothing drifted later. It
 does not show that the full gate succeeded there; the rehearsal is that evidence. It is a convention
