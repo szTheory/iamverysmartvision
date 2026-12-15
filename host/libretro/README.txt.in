@@ -123,5 +123,6 @@ Remaps (optional, project-authored)
   This archive also carries remap/ivs-core.rmp, a core-level controller remap, and
   remap/make-content-remap.sh, which writes a per-content remap named after the basename of your own
   content file into config/remaps/ivs/ under the frontend's configuration directory. A core-level
-  copy goes there as ivs.rmp. Both are optional. Neither carries a stick entry, so the frontend's own
+  copy goes there as ivs.rmp. The script refuses to replace a different file already at that path
+  unless you pass --force. Both are optional. Neither carries a stick entry, so the frontend's own
   stick handling applies to the disc.

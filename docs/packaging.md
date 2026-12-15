@@ -363,7 +363,9 @@ that catches accidents. It is not proof against a hand-written line.
 `input_player1_btn_<joypad-id>`. This supersedes the earlier key form.
 
 **The remap directory.** `remap/make-content-remap.sh` writes into `config/remaps/ivs/` under the
-frontend's configuration directory.
+frontend's configuration directory. It keeps a file already there only when the file equals the generated
+table, refuses a different one unless `--force` is given, writes through a temporary file in that directory
+and renames it into place, and refuses a symlinked `config`, `remaps` or `ivs` component.
 
 **DOWN.** The statement under A-67-01 that no control uses DOWN holds for the default scheme; under
 `ivs_dpad_first` the D-pad, DOWN included, drives the disc.

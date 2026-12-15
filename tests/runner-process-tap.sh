@@ -7089,6 +7089,52 @@ else
   else
     _rm_ref=$((_rm_ref + 1))
   fi
+  # An existing target that differs is refused by name and left byte-identical; --force replaces it through a
+  # temporary file renamed into place, so no scratch file is left behind.
+  _rm_diff_dir="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/ivs"
+  _rm_diff="$_rm_diff_dir/content-b.rmp"
+  printf '# a remap saved from the frontend\ninput_player1_btn_b = "5"\n' > "$_rm_diff"
+  cp "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp" || ok=0
+  _r=0
+  HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-b.ivsc > "$tmp/runs/remaps-diff.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'target-exists-differs' "$tmp/runs/remaps-diff.out" ||
+    ! cmp -s "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp"; then
+    ok=0; why libretro-remaps-generator 'an existing different remap was not refused by name and kept'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  _r=0
+  HOME="$_rm_home" sh "$_rm_gen" --force --content /nonexistent/content-b.ivsc > "$tmp/runs/remaps-force.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 0 ] || ! cmp -s "$_rm_diff" "$_rm_base"; then
+    ok=0; why libretro-remaps-generator 'the --force run did not replace the different remap with the generic table'
+  fi
+  if [ -n "$(find "$_rm_diff_dir" -name '.ivs-remap.*' 2> /dev/null)" ]; then
+    ok=0; why libretro-remaps-generator 'the write left a temporary file behind'
+  fi
+  # A symlinked config or remaps component is refused by name, and nothing lands behind it.
+  for _rm_comp in config remaps; do
+    _rm_c_home="$tmp/remaps-$_rm_comp-home"
+    _rm_c_dest="$tmp/remaps-$_rm_comp-dest"
+    _rm_c_ra="$_rm_c_home/.var/app/org.libretro.RetroArch/config/retroarch"
+    rm -rf "$_rm_c_home" "$_rm_c_dest"
+    if [ "$_rm_comp" = config ]; then
+      _rm_c_parent="$_rm_c_ra"
+    else
+      _rm_c_parent="$_rm_c_ra/config"
+    fi
+    if ! mkdir -p "$_rm_c_parent" "$_rm_c_dest" || ! ln -s "$_rm_c_dest" "$_rm_c_parent/$_rm_comp"; then
+      ok=0; why libretro-remaps-generator "the symlinked $_rm_comp directory could not be prepared"
+      continue
+    fi
+    _r=0
+    HOME="$_rm_c_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-$_rm_comp.out" 2>&1 || _r=$?
+    if [ "$_r" -ne 2 ] || ! grep -q "$_rm_comp directory is a symlink" "$tmp/runs/remaps-$_rm_comp.out" ||
+      [ -n "$(find "$_rm_c_dest" -type f 2> /dev/null)" ]; then
+      ok=0; why libretro-remaps-generator "a symlinked $_rm_comp directory was not refused by name"
+    else
+      _rm_ref=$((_rm_ref + 1))
+    fi
+  done
   if [ "$ok" -eq 1 ]; then
     remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
       "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")

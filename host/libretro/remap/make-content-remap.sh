@@ -7,23 +7,28 @@
 # byte-identical content of ivs-core.rmp. The per-title profiles are neutral selectors and
 # are `declared-not-run` until an owner-confirmed pass, so asking for one refuses and writes nothing.
 # Usage: sh make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>]
-#                                 [--retroarch-dir <dir>] [--dry-run] [--help]
+#                                 [--retroarch-dir <dir>] [--dry-run] [--force] [--help]
+# An existing target that differs from the generated table is refused unless --force is given, so a remap
+# saved from the frontend's own screen is never replaced by accident. The write goes to a temporary file in
+# the same directory and is renamed into place. A symlinked config, remaps or ivs component is refused.
 # Exit: 0 wrote or would write; 2 a refusal or usage error.
 LC_ALL=C; export LC_ALL
 unset CDPATH
 die() { printf 'make-content-remap: %s\n' "$1" >&2; exit 2; }
-usage='usage: make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>] [--retroarch-dir <dir>] [--dry-run] [--help]'
+usage='usage: make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>] [--retroarch-dir <dir>] [--dry-run] [--force] [--help]'
 
 content=
 profile=generic
 ra_dir=
 dry=0
+force=0
 while [ "$#" -gt 0 ]; do
   case $1 in
     --content) [ "$#" -ge 2 ] || die "$usage"; content=$2; shift 2 ;;
     --profile) [ "$#" -ge 2 ] || die "$usage"; profile=$2; shift 2 ;;
     --retroarch-dir) [ "$#" -ge 2 ] || die "$usage"; ra_dir=$2; shift 2 ;;
     --dry-run) dry=1; shift ;;
+    --force) force=1; shift ;;
     --help) printf '%s\n' "$usage"; exit 0 ;;
     *) die "$usage" ;;
   esac
@@ -58,6 +63,8 @@ fi
 outdir="$ra_dir/config/remaps/ivs"
 target="$outdir/$stem.rmp"
 [ -L "$outdir" ] && die "remap directory is a symlink: $outdir"
+[ -L "$ra_dir/config" ] && die "config directory is a symlink: $ra_dir/config"
+[ -L "$ra_dir/config/remaps" ] && die "remaps directory is a symlink: $ra_dir/config/remaps"
 
 # A target that is a directory or a symlink is refused, and so is a target whose nearest existing
 # parent resolves inside this script's own directory (the asset tree).
@@ -84,7 +91,8 @@ if top=$(git -C "$sdir" rev-parse --show-toplevel 2> /dev/null) && [ -n "$top" ]
 fi
 
 tmpd=$(mktemp -d "${TMPDIR:-/tmp}/ivs-remap.XXXXXX") || die 'cannot create a scratch directory'
-trap 'rm -rf "$tmpd"' EXIT
+tmpf=
+trap 'rm -rf "$tmpd"; [ -z "$tmpf" ] || rm -f "$tmpf"' EXIT
 trap 'exit 2' HUP INT TERM
 cat > "$tmpd/table" <<'TABLE'
 # The generic (core-level) controller remap for the ivs libretro core (plan 67-02, DECK-02, T-67-04).
@@ -119,6 +127,11 @@ TABLE
 targets=$(grep -c '^input_player1_btn_' "$tmpd/table" | tr -d ' ')
 [ "$targets" -gt 0 ] || die 'the generic table holds no assignment'
 
+# An existing different file is the user's: refuse it unless --force names the overwrite.
+if [ -e "$target" ] && { [ ! -f "$target" ] || ! cmp -s "$tmpd/table" "$target"; } && [ "$force" -ne 1 ]; then
+  die "target-exists-differs: $target (use --force to replace it)"
+fi
+
 if [ "$dry" -eq 1 ]; then
   printf 'output=%s\n' "$target"
   printf 'targets=%s\n' "$targets"
@@ -128,7 +141,11 @@ mkdir -p "$outdir" || die "cannot create $outdir"
 if [ -f "$target" ] && cmp -s "$tmpd/table" "$target"; then
   :
 else
-  cp "$tmpd/table" "$target" || die "cannot write $target"
+  tmpf=$(mktemp "$outdir/.ivs-remap.XXXXXX") || die "cannot write $target"
+  cp "$tmpd/table" "$tmpf" || die "cannot write $target"
+  chmod 644 "$tmpf" || die "cannot write $target"
+  mv -f "$tmpf" "$target" || die "cannot write $target"
+  tmpf=
 fi
 printf 'output=%s\n' "$target"
 printf 'targets=%s\n' "$targets"
