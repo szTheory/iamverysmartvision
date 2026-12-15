@@ -54,7 +54,7 @@ if [ -z "$ra_dir" ]; then
   [ "$home" = "/" ] && die 'HOME is /: refusing the default retroarch directory'
   ra_dir="$home/.var/app/org.libretro.RetroArch/config/retroarch"
 fi
-# The frontend looks for a content remap in a directory named after the core.
+# The frontend reads a content remap from a directory named after the core.
 outdir="$ra_dir/config/remaps/ivs"
 target="$outdir/$stem.rmp"
 [ -L "$outdir" ] && die "remap directory is a symlink: $outdir"
