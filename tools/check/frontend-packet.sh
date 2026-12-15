@@ -14,6 +14,7 @@
 # WHAT IT CHECKS (one `-- FAIL <token>: <detail>` line per defect; a finding NEVER echoes a value, and never echoes a key
 # the pin does not list, because either may be private):
 #   an input is not a regular file, or the pin has a malformed row  -> frontend-packet-inventory-missing: <role>  (exit 2)
+#     (a `when` row naming an unpinned field, or an enum value outside its set, is a malformed pin row)
 #   a value that is a home path                                      -> frontend-packet-home-path: <field>
 #   a value that is a digest or names a digest algorithm             -> frontend-packet-digest: <field>
 #   a value that is an owner-media name                              -> frontend-packet-owner-media: <field>
@@ -112,6 +113,13 @@ BEGIN {
     nfld++; fname[nfld] = $1; fkind[$1] = kind; pinned[$1] = nfld
   }
   close(pinf)
+  # a coherence row must name pinned fields and, for an enum field, a member of its set: a misspelled row would otherwise be skipped
+  # silently (its field never has a value verdict), so it is a malformed pin
+  for (i = 1; i <= nwhen; i++) {
+    if (!(wf[i] in pinned) || !(tg[i] in pinned)) { bad = 1; continue }
+    if (fkind[wf[i]] == "enum" && !((wf[i], wv[i]) in inset)) bad = 1
+    if (fkind[tg[i]] == "enum" && !((tg[i], tw[i]) in inset)) bad = 1
+  }
   if (bad || nfld == 0) { role_fail("pin"); exit 2 }
   if (lanebad) { role_fail("lane-pin"); exit 2 }
   # the packet

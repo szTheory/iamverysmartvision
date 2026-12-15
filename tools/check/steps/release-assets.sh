@@ -621,6 +621,16 @@ run_case() {
           || { detail="inventory stand-in $1 was not refused as $5 with exit 2"; return 1; }
         return 0
       }
+      # a misspelled coherence row (an unpinned field, then an out-of-set value) is a malformed pin, never a silently skipped check
+      awk '$1 == "when" && !done { sub(/lane=/, "lanee="); done = 1 } { print }' "$fp_pin" > "$fp_d/pin-when-field"
+      awk '$1 == "when" && !done { sub(/=ran /, "=rann "); done = 1 } { print }' "$fp_pin" > "$fp_d/pin-when-value"
+      awk '$1 == "when" && !done { sub(/reason=-$/, "reasonn=-"); done = 1 } { print }' "$fp_pin" > "$fp_d/pin-when-target"
+      cmp -s "$fp_pin" "$fp_d/pin-when-field" && { detail="the misspelled-field pin was not built"; return 1; }
+      cmp -s "$fp_pin" "$fp_d/pin-when-value" && { detail="the misspelled-value pin was not built"; return 1; }
+      cmp -s "$fp_pin" "$fp_d/pin-when-target" && { detail="the misspelled-target pin was not built"; return 1; }
+      fp_inv when-field "$fp_d/pin-when-field" "$fp_lane" "$fp_d/good" pin || return 1
+      fp_inv when-value "$fp_d/pin-when-value" "$fp_lane" "$fp_d/good" pin || return 1
+      fp_inv when-target "$fp_d/pin-when-target" "$fp_lane" "$fp_d/good" pin || return 1
       fp_inv no-pin "$fp_d/absent" "$fp_lane" "$fp_d/good" pin || return 1
       fp_inv no-lane "$fp_pin" "$fp_d/absent" "$fp_d/good" lane-pin || return 1
       fp_inv no-packet "$fp_pin" "$fp_lane" "$fp_d/absent" packet || return 1
