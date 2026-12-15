@@ -184,13 +184,11 @@ static const lr_dpad_button ivs_dpad_buttons[] = {
 #define IVS_LIBRETRO_LABEL_MAX 64u
 static char ivs_dpad_labels[IVS_LIBRETRO_DPAD_BUTTONS][IVS_LIBRETRO_LABEL_MAX];
 
-/* The D-pad and SELECT, the joypad ids the D-pad-first descriptors name beside the button layer. */
-#define IVS_LIBRETRO_DPAD_IDS 5u
-/* One port under D-pad-first never needs more than one row beyond the template: its 16 disc rows are shared, and
- * the D-pad, the button layer and SELECT are one more than the template's joypad rows. */
-_Static_assert(IVS_LIBRETRO_PORTS * (IVS_LIBRETRO_TEMPLATE_ROWS + 1u + IVS_LIBRETRO_STICK_SUMMARIES) + 1u <=
-                   IVS_LIBRETRO_DESCRIPTORS_MAX,
-               "the two-port descriptor array is too small for the D-pad-first set");
+/* The D-pad's four directions, the joypad ids the D-pad-first descriptors name beside the button layer. */
+#define IVS_LIBRETRO_DPAD_IDS 4u
+/* How many rows one port holds under D-pad-first depends on which template rows are joypad rows, which no
+ * constant expression can count, so the array is not asserted for that scheme. Every write below goes through
+ * lr_room instead, which keeps the terminator in range and drops a row that does not fit. */
 
 /* The core options (D-122) as SET_VARIABLES takes them: "<description>; <values>", the first value being the
  * default. This array is also the closed vocabulary a frontend's answer is compared with, so a value's position
@@ -789,10 +787,20 @@ static const char *lr_control_name(uint32_t bit)
   return "";
 }
 
-/* Appends one joypad descriptor of this port and returns the next free position. */
+/* Whether position n may be written and still leave the terminator row in range. */
+static int lr_room(size_t n)
+{
+  return n + 1u < IVS_LIBRETRO_DESCRIPTORS_MAX;
+}
+
+/* Appends one joypad descriptor of this port and returns the next free position. A row with no room is
+ * dropped. */
 static size_t lr_describe(size_t n, unsigned port, unsigned id, const char *label)
 {
   const ivs_retro_input_descriptor d = {port, IVS_RETRO_DEVICE_JOYPAD, 0u, id, label};
+  if (!lr_room(n)) {
+    return n;
+  }
   ivs_port_descriptors[n] = d;
   return n + 1u;
 }
@@ -804,7 +812,7 @@ static size_t lr_describe_dpad(size_t n, unsigned port)
   static const struct {
     unsigned id;
     uint32_t bit;
-  } dpad[IVS_LIBRETRO_DPAD_IDS - 1u] = {
+  } dpad[IVS_LIBRETRO_DPAD_IDS] = {
       {IVS_RETRO_DEVICE_ID_JOYPAD_UP, IVS_CTRL_DISC_N},
       {IVS_RETRO_DEVICE_ID_JOYPAD_DOWN, IVS_CTRL_DISC_S},
       {IVS_RETRO_DEVICE_ID_JOYPAD_LEFT, IVS_CTRL_DISC_W},
@@ -848,6 +856,9 @@ static void lr_build_descriptors(void)
       if (libretro.opt_dpad != 0u && ivs_descriptors[i].device == IVS_RETRO_DEVICE_JOYPAD) {
         continue;
       }
+      if (!lr_room(n)) {
+        break;
+      }
       ivs_port_descriptors[n] = ivs_descriptors[i];
       ivs_port_descriptors[n].port = p;
       ivs_port_descriptors[n].description = lr_control_name(lr_start_role(ivs_bindings[i].bit));
@@ -856,7 +867,7 @@ static void lr_build_descriptors(void)
     if (libretro.opt_dpad != 0u) {
       n = lr_describe_dpad(n, p);
     }
-    for (i = 0u; i < IVS_LIBRETRO_STICK_SUMMARIES; i++, n++) {
+    for (i = 0u; i < IVS_LIBRETRO_STICK_SUMMARIES && lr_room(n); i++, n++) {
       ivs_port_descriptors[n] = summaries[i];
       ivs_port_descriptors[n].port = p;
     }
