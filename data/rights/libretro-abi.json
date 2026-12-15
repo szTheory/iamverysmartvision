@@ -6,5 +6,5 @@
   "source": "SRC-libretro-api-docs",
   "taken": "nothing",
   "tokens": ["libretro"],
-  "note": "The project writes its own subset of the frontend entry points and vendors nothing (D-48): no header, no stub, no copy of the upstream interface file, so `taken` is `nothing`. The reading that makes this row cleared is the Libretro Docs core development page, recorded as SRC-libretro-api-docs in data/sources.json; it states that the API is free to implement and MIT-licensed while the reference frontend is GPLv3. This row says the item may be named, never that anything about it is true."
+  "note": "The project writes its own subset of the frontend entry points and vendors nothing (D-48): no header, no stub, no copy of the upstream interface file, so `taken` is `nothing`. The reading that makes this row cleared is the Libretro Docs core development page, recorded as SRC-libretro-api-docs in data/sources.json; it states that the API is free to implement and MIT-licensed while the reference frontend is GPLv3. This row says the item may be named, never that anything about it is true. On 2026-12-14 (Phase 75, D-122) the numbers and the two-pointer layout of the three core-option environment calls were read as interface facts from the public libretro-common header; nothing was copied or vendored."
 }
