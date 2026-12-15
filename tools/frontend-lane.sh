@@ -354,6 +354,13 @@ lane_main() {
   if [ "$SELFTEST" = 1 ]; then
     TIMEOUT=${IVS_LANE_ST_TIMEOUT:-$TIMEOUT}; GRACE=${IVS_LANE_ST_GRACE:-$GRACE}; ATTEMPTS=${IVS_LANE_ST_ATTEMPTS:-$ATTEMPTS}
   fi
+  # every limit is a positive integer of at most six digits: a missing or non-numeric row must never read as "no timeout"
+  for lv in "$TIMEOUT" "$GRACE" "$ATTEMPTS" "$(limit frames-load)" "$(limit frames-state)" "$(limit udp-port)"; do
+    case $lv in
+      '' | *[!0-9]* | 0*) internal 'a limit of the pin is missing or not a positive integer' ;;
+    esac
+    [ "${#lv}" -le 6 ] || internal 'a limit of the pin is too long'
+  done
   # (3) host class
   HOSTC=$(host_class) || { printf 'frontend-lane: unknown host\n' >&2; exit 2; }
   [ "$(pin_rows host-class | grep -cx -- "$HOSTC")" -eq 1 ] || { printf 'frontend-lane: unpinned host class\n' >&2; exit 2; }
@@ -821,6 +828,20 @@ eq "$(wc -l < "$ST/stub-calls" | tr -d ' ')" "$(limit attempts)" 'crash executio
   t 'the XDG base directories are set' sh -c 'for v in XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME XDG_CONFIG_HOME; do grep -q "^$v=" "$1" || exit 1; done' x "$ST/stub-env"
   t 'HOME is still passed' grep -qx 'HOME' "$ST/stub-envnames"
   fin frontend-env-scrubbed
+  # limits-validated (IN-05): a non-numeric or zero limit is an internal error before any launch
+  for bl in IVS_LANE_ST_TIMEOUT=abc IVS_LANE_ST_ATTEMPTS=0 IVS_LANE_ST_GRACE=1x; do
+    X_EXTRA="${bl%%=*}=${bl#*=}; export ${bl%%=*}"
+    runlane
+    eq "$RC" 1 "limit $bl exit"
+    eq "$OUT" '' "limit $bl prints no result line"
+    t "limit $bl launches nothing" test ! -e "$ST/stub-calls"
+  done
+  grep -v '^limit timeout-s ' "$PIN" > "$ST/pin-nolimit"
+  X_EXTRA="PIN=$ST/pin-nolimit"; runlane
+  eq "$RC" 1 'a missing timeout row exit'
+  eq "$OUT" '' 'a missing timeout row prints no result line'
+  t 'a missing timeout row launches nothing' test ! -e "$ST/stub-calls"
+  fin limits-validated
   # listener-loopback (WR-04): only a listener bound to a loopback address may receive the state commands
   lsl='COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME'
   lb_ok=$(printf '%s\nfe 1 u 5u IPv4 0x1 0t0 UDP 127.0.0.1:55497\n' "$lsl" | listener_loopback && echo y || echo n)
