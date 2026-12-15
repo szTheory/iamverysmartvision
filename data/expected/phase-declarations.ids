@@ -141,4 +141,5 @@ limit historical-draft 14
 72 security not-applicable records-only
 73 validation historical-draft
 73 security not-applicable records-only
-74 validation draft-declared phase-executor validated-at-plan-74-04
+74 validation validated
+74 security present
