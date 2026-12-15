@@ -172,6 +172,13 @@ static int analog_dead; /* set while a lane's analog queries answer 0 under `joy
 static int analog_standin = ANALOG_STANDIN_PASS;
 static unsigned analog_queries;
 
+/* --mode ports (D-122): every mapped row driven on controller port 1, then on port 0, then on port 1 again with
+ * port 1 set to NONE. The stand-ins are the probe's own injections: `none` sets port 1 to NONE for the port-1
+ * lane, and `port0-only` answers 0 to every query for a port other than 0, which is what a module that reads one
+ * port would see. */
+enum { PORTS_STANDIN_PASS = 0, PORTS_STANDIN_NONE = 1, PORTS_STANDIN_PORT0_ONLY = 2 };
+static int ports_standin = PORTS_STANDIN_PASS;
+
 /* ---- Phase 58 objective observation (separate from the Phase 55 demo state) ----------- */
 /* --mode objective sets demo_capture = 0, so the demo callback branches stay inert, and this
  * state records only what the objective judge reads: per-slot pixels at ids-named coordinates,
@@ -399,6 +406,9 @@ static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned
     return (int16_t)0;
   }
   if (drive_active == 0) {
+    return (int16_t)0;
+  }
+  if (ports_standin == PORTS_STANDIN_PORT0_ONLY && port != 0u) {
     return (int16_t)0;
   }
   if (drive_joypad != 0) {
@@ -1330,6 +1340,137 @@ out:
   return ok == 1 ? 0 : 1;
 }
 
+/* The counts one --mode ports lane adds to: `target` presses that moved the pressed port's word, `cross` that
+ * moved the other of words 0 and 1, `upper` that moved word 2 or 3. */
+typedef struct ports_tally {
+  unsigned target;
+  unsigned cross;
+  unsigned upper;
+} ports_tally;
+
+/* Presses every mapped row once on `port` and compares the four controller words before and after. */
+static void ports_lane(const probe_api *api, const probe_table *table, const uint8_t *s0, uint8_t *sa, uint8_t *si,
+                       size_t len, size_t row_off, unsigned port, ports_tally *t, int *ok)
+{
+  size_t i;
+
+  memset(t, 0, sizeof *t);
+  for (i = 0u; i < table->n; i++) {
+    const probe_row *r = &table->row[i];
+    unsigned changed[4];
+    unsigned w;
+    if (strcmp(r->state, "mapped") != 0) {
+      continue;
+    }
+    if (!api->unserialize(s0, len)) {
+      printf("-- FAIL libretro-ports: row=%u (the neutral snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    drive_active = 0;
+    api->run();
+    if (!api->serialize(sa, len)) {
+      printf("-- FAIL libretro-ports: row=%u (the before-snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    if (!row_prepare(r)) {
+      drive_active = 0;
+      printf("-- FAIL libretro-ports: row=%u (the row names an input the callback cannot answer)\n",
+             (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    drive_port = port; /* the table is the port-0 template; the lane names the port it presses */
+    api->run();
+    drive_active = 0;
+    if (!api->serialize(si, len)) {
+      printf("-- FAIL libretro-ports: row=%u (the after-snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    /* The row is a u32 count and then four u32 words. */
+    for (w = 0u; w < 4u; w++) {
+      size_t off = row_off + 4u + 4u * (size_t)w;
+      changed[w] = be32(sa + off) != be32(si + off) ? 1u : 0u;
+    }
+    t->target += changed[port];
+    t->cross += changed[port == 0u ? 1u : 0u];
+    t->upper += (changed[2] | changed[3]);
+  }
+}
+
+/* --mode ports: port 1 drives controller word 1 and port 0 word 0, neither moves another word, and a NONE port 1
+ * moves nothing (D-122). */
+static int mode_ports(const probe_api *api, const probe_ids *lit, const probe_table *table)
+{
+  size_t len;
+  uint8_t *s0 = NULL;
+  uint8_t *sa = NULL;
+  uint8_t *si = NULL;
+  size_t sec_off = 0u;
+  size_t row_off = 0u;
+  size_t row_bytes = 0u;
+  ports_tally one;
+  ports_tally zero;
+  ports_tally off;
+  unsigned rows = 0u;
+  unsigned cross;
+  unsigned upper;
+  size_t i;
+  int ok = 1;
+
+  for (i = 0u; i < table->n; i++) {
+    if (strcmp(table->row[i].state, "mapped") == 0) {
+      rows++;
+    }
+  }
+  len = api->serialize_size();
+  if (len == 0u) {
+    printf("-- FAIL libretro-ports: the module reports a snapshot size of 0\n");
+    return 1;
+  }
+  s0 = (uint8_t *)malloc(len);
+  sa = (uint8_t *)malloc(len);
+  si = (uint8_t *)malloc(len);
+  if (s0 == NULL || sa == NULL || si == NULL) {
+    printf("-- FAIL libretro-ports: no storage for the three snapshot buffers\n");
+    free(s0);
+    free(sa);
+    free(si);
+    return 1;
+  }
+  if (!api->serialize(s0, len)) {
+    printf("-- FAIL libretro-ports: the module refused the neutral snapshot\n");
+    ok = 0;
+    goto out;
+  }
+  if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-ports-anchor")) {
+    ok = 0;
+    goto out;
+  }
+  if (ports_standin == PORTS_STANDIN_NONE) {
+    api->set_controller_port_device(1u, IVS_RETRO_DEVICE_NONE);
+  }
+  ports_lane(api, table, s0, sa, si, len, row_off, 1u, &one, &ok);
+  ports_lane(api, table, s0, sa, si, len, row_off, 0u, &zero, &ok);
+  api->set_controller_port_device(1u, IVS_RETRO_DEVICE_NONE);
+  ports_lane(api, table, s0, sa, si, len, row_off, 1u, &off, &ok);
+  cross = one.cross + zero.cross + off.cross;
+  upper = one.upper + zero.upper + off.upper;
+  if (rows == 0u || zero.target != rows || one.target != rows || cross != 0u || upper != 0u || off.target != 0u) {
+    ok = 0;
+  }
+  printf("-- libretro-ports rows=%u port0=%u port1=%u cross=%u upper=%u none=%u\n", rows, zero.target, one.target,
+         cross, upper, off.target);
+out:
+  drive_active = 0;
+  free(s0);
+  free(sa);
+  free(si);
+  return ok == 1 ? 0 : 1;
+}
+
 /* --mode state: the round-trip, its determinism, its liveness clause, the cross-build refusal and the restored
  * controller (Phase 32 review WR-04). */
 static int mode_state(const probe_api *api, const probe_ids *lit, const probe_ids *st, const probe_table *table)
@@ -2185,10 +2326,11 @@ static int mode_objective(const probe_api *api, const probe_ids *ids, const char
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
-         "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n");
+         "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
+         "       [--ports-standin pass|none|port0-only]\n");
 }
 
 int main(int argc, char **argv)
@@ -2203,6 +2345,7 @@ int main(int argc, char **argv)
   const char *objective_ids = NULL;
   const char *objective_role = NULL;
   const char *analog_standin_arg = NULL;
+  const char *ports_standin_arg = NULL;
   const char *demo_standin_kind = NULL;
   void *handle;
   probe_api api;
@@ -2291,6 +2434,13 @@ int main(int argc, char **argv)
       }
       i++;
       analog_standin_arg = argv[i];
+    } else if (strcmp(argv[i], "--ports-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      ports_standin_arg = argv[i];
     } else if (strcmp(argv[i], "--standin") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -2305,7 +2455,8 @@ int main(int argc, char **argv)
   }
   /* A mode that is not one of the known modes is a usage error, never a silent `frame`. */
   if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
-      strcmp(mode, "analog") != 0 && strcmp(mode, "state") != 0 && strcmp(mode, "descriptors") != 0 &&
+      strcmp(mode, "analog") != 0 && strcmp(mode, "ports") != 0 && strcmp(mode, "state") != 0 &&
+      strcmp(mode, "descriptors") != 0 &&
       strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
       strcmp(mode, "demo-reload") != 0) {
@@ -2355,6 +2506,28 @@ int main(int argc, char **argv)
     }
   } else if (analog_standin_arg != NULL) {
     printf("-- FAIL libretro-probe-usage: --analog-standin is accepted only with --mode analog\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "ports") == 0) {
+    if (input_table == NULL || ivsn_literals == NULL) {
+      printf("-- FAIL libretro-probe-usage: --mode ports needs --input-table and --ivsn-literals\n");
+      usage();
+      return 1;
+    }
+    if (ports_standin_arg == NULL || strcmp(ports_standin_arg, "pass") == 0) {
+      ports_standin = PORTS_STANDIN_PASS;
+    } else if (strcmp(ports_standin_arg, "none") == 0) {
+      ports_standin = PORTS_STANDIN_NONE;
+    } else if (strcmp(ports_standin_arg, "port0-only") == 0) {
+      ports_standin = PORTS_STANDIN_PORT0_ONLY;
+    } else {
+      printf("-- FAIL libretro-probe-usage: unknown --ports-standin %s\n", ports_standin_arg);
+      usage();
+      return 1;
+    }
+  } else if (ports_standin_arg != NULL) {
+    printf("-- FAIL libretro-probe-usage: --ports-standin is accepted only with --mode ports\n");
     usage();
     return 1;
   }
@@ -2736,6 +2909,16 @@ int main(int argc, char **argv)
         return 1;
       }
       rc = mode_analog(&api, &lit, &table);
+    } else if (strcmp(mode, "ports") == 0) {
+      probe_table table;
+      probe_ids lit;
+      if (!table_load(input_table, &table) || !ids_load(ivsn_literals, &lit)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_ports(&api, &lit, &table);
     } else if (strcmp(mode, "objective") == 0) {
       probe_ids ids;
       if (!ids_load(objective_ids, &ids)) {

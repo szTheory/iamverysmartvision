@@ -558,13 +558,14 @@ runner-process.libretro.cases
 #   retro_set_environment BEFORE init (the probe prints it before api.init()). The shared checker
 #   tools/check/libretro-descriptors.sh derives every label by stripping `IVS_CTRL_` and replacing `_` with a
 #   space (the same rule the generator implements), reads every numeric device/index/id from the header, and
-#   requires the probe's own `n=` to equal the pin's mapped-row count. `<m>` is the pin's mapped-row count,
-#   never typed. Prints `# -- libretro-descriptors descriptors=<n>/<m>`.
-# runner-process.judge.libretro-descriptors: the descriptor checker's must-fail control. A scratch copy of the
-#   probe output with ONE `id=` moved to a value the pin does not carry must be refused by exactly
-#   `libretro-descriptors-id`, through the SAME check_descriptors the accept case ran, and the limb refuses
-#   itself by name when the mutation changes nothing. Prints
-#   `# -- libretro-descriptors-judge limbs=1 bad-id=1`.
+#   requires each mapped row on ports 0 and 1 plus two left-stick summaries per port (D-122), so the probe's own
+#   `n=` equals twice the pin's mapped-row count plus 4. `<m>` is the pin's mapped-row count, never typed. Prints
+#   `# -- libretro-descriptors descriptors=<m>/<m> ports=2 summaries=4`.
+# runner-process.judge.libretro-descriptors: the descriptor checker's three-limb must-fail control, each a
+#   scratch copy of the probe output through the SAME check_descriptors the accept case ran: one `id=` moved to a
+#   value the pin does not carry, one port-0 descriptor line deleted and one port-1 line deleted (each with `n=`
+#   lowered by one, refused as having no descriptor). A limb refuses itself by name when the mutation changes
+#   nothing. Prints `# -- libretro-descriptors-judge limbs=3 bad-id=1 dropped=1 dropped-port1=1`.
 runner-process.libretro.descriptors
 runner-process.judge.libretro-descriptors
 # Plan 65-02 (DESC-02): the widened device contract and the disc lane. D-122 supersedes DESC-02's
@@ -582,6 +583,15 @@ runner-process.judge.libretro-descriptors
 #   `# -- libretro-analog-judge limbs=3 never=1 always=1 joypad-dead=1`.
 runner-process.libretro.analog
 runner-process.judge.libretro-analog
+# D-122: the second port. libretro.ports presses every mapped row on controller port 1, then on port 0, then on
+#   port 1 set to NONE, and compares the four controller words: each port moves only its own word of words 0 and 1,
+#   words 2 and 3 never move, NONE moves nothing. Prints
+#   `# -- libretro-ports rows=<m> port0=<m> port1=<m> cross=0 upper=0 none=0`.
+# judge.libretro-ports: two limbs through the same check_ports, each held to port1=0: `none` sets port 1 to NONE
+#   for the port-1 lane, `port0-only` answers only port 0, as a module that reads one port would see. Prints
+#   `# -- libretro-ports-judge limbs=2 none=1 port0-only=1`.
+runner-process.libretro.ports
+runner-process.judge.libretro-ports
 runner-process.boot-transfer
 runner-process.judge.boot-transfer-missed
 runner-process.scenario.beacon-catch-objective

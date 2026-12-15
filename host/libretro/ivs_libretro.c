@@ -91,6 +91,12 @@
 #define IVS_LIBRETRO_DISC_SHALLOW 1
 #define IVS_LIBRETRO_DISC_DIAG 2
 #define IVS_LIBRETRO_DISC_STEEP 3
+/* The frontend ports this module reads: port p fills controller word p (D-122). Words 2 and 3 stay zero. */
+#define IVS_LIBRETRO_PORTS 2u
+/* The capacity of the descriptor array handed to the frontend. */
+#define IVS_LIBRETRO_DESCRIPTORS_MAX 80u
+/* The left-stick summaries each port carries beside the generated descriptors: one per axis. */
+#define IVS_LIBRETRO_STICK_SUMMARIES 2u
 /* The two binding kinds the generated table carries. */
 #define IVS_LIBRETRO_BIND_JOYPAD 0
 #define IVS_LIBRETRO_BIND_ANALOG 1
@@ -122,10 +128,19 @@ static const ivs_libretro_binding ivs_bindings[] = {
  * host/CMakeLists.txt (plan 65-03, DESC-03). A STATIC array, because SET_INPUT_DESCRIPTORS is answered from
  * retro_set_environment BEFORE init, when no machine state exists and a runtime-built table would be empty.
  * The array is NULL-terminated; a descriptor's label is its control name with IVS_CTRL_ stripped and `_`
- * replaced by a space. */
+ * replaced by a space. These are the port-0 template: lr_build_descriptors copies them to both ports. */
 static const ivs_retro_input_descriptor ivs_descriptors[] = {
 #include "ivs_libretro_descriptors.inc"
 };
+
+/* The generated array's rows without its NULL terminator, and the array the frontend is handed: for each port
+ * the template rows and then the two stick summaries, then one terminator. Static storage, because a frontend
+ * keeps the pointer. */
+#define IVS_LIBRETRO_TEMPLATE_ROWS (sizeof ivs_descriptors / sizeof ivs_descriptors[0] - 1u)
+_Static_assert(IVS_LIBRETRO_PORTS * (IVS_LIBRETRO_TEMPLATE_ROWS + IVS_LIBRETRO_STICK_SUMMARIES) + 1u <=
+                   IVS_LIBRETRO_DESCRIPTORS_MAX,
+               "the two-port descriptor array is too small for the generated table");
+static ivs_retro_input_descriptor ivs_port_descriptors[IVS_LIBRETRO_DESCRIPTORS_MAX];
 
 #include "ivs_libretro_demo_images.inc"
 
@@ -408,47 +423,45 @@ static uint32_t lr_disc_word(int x, int y)
   return bit;
 }
 
-/* Samples every binding once and appends an event when the words changed. The poll callback is the
- * frontend's "now read your inputs" signal; the state callback answers each button and axis. Reads are gated
- * per port by the device the frontend named: NONE reads nothing; JOYPAD (the default) and ANALOG both read the
- * joypad bindings plus the disc computed from THAT port's own left axis pair. */
+/* Samples every binding once per read port and appends an event when the words changed. The poll callback is the
+ * frontend's "now read your inputs" signal; the state callback answers each button and axis. Port p fills
+ * controller word p for the two ports this module reads (D-122); the generated rows name port 0 and are the
+ * template for both. Reads are gated per port by the device the frontend named: NONE reads nothing; JOYPAD (the
+ * default) and ANALOG both read the joypad bindings plus the disc computed from THAT port's own left axis pair. */
 static void lr_sample_input(void)
 {
   uint32_t words[IVS_INPUT_CONTROLLER_WORDS];
-  uint32_t disc[IVS_INPUT_CONTROLLER_WORDS];
   size_t i;
   unsigned p;
   int changed = 0;
 
   memset(words, 0, sizeof words);
-  memset(disc, 0, sizeof disc);
   if (libretro.poll != NULL) {
     libretro.poll();
   }
   if (libretro.state != NULL) {
-    for (p = 0u; p < IVS_INPUT_CONTROLLER_WORDS; p++) {
-      if (libretro.device[p] != IVS_RETRO_DEVICE_NONE) {
-        disc[p] = lr_disc_word(
-            (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
-                                IVS_RETRO_DEVICE_ID_ANALOG_X),
-            (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
-                                IVS_RETRO_DEVICE_ID_ANALOG_Y));
-      }
-    }
-    for (i = 0u; i < ivs_binding_count; i++) {
-      const ivs_libretro_binding *b = &ivs_bindings[i];
-      if (b->port >= IVS_INPUT_CONTROLLER_WORDS) {
-        continue;
-      }
-      if (libretro.device[b->port] == IVS_RETRO_DEVICE_NONE) {
+    for (p = 0u; p < IVS_LIBRETRO_PORTS; p++) {
+      uint32_t disc;
+      if (libretro.device[p] == IVS_RETRO_DEVICE_NONE) {
         continue; /* an unplugged port reads nothing */
       }
-      if (b->kind == IVS_LIBRETRO_BIND_JOYPAD) {
-        if (libretro.state(b->port, IVS_RETRO_DEVICE_JOYPAD, 0u, (unsigned)b->id) != 0) {
-          words[b->port] |= b->bit;
+      disc = lr_disc_word(
+          (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
+                              IVS_RETRO_DEVICE_ID_ANALOG_X),
+          (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
+                              IVS_RETRO_DEVICE_ID_ANALOG_Y));
+      for (i = 0u; i < ivs_binding_count; i++) {
+        const ivs_libretro_binding *b = &ivs_bindings[i];
+        if (b->port != 0u) {
+          continue;
         }
-      } else if ((disc[b->port] & b->bit) != 0u) {
-        words[b->port] |= b->bit;
+        if (b->kind == IVS_LIBRETRO_BIND_JOYPAD) {
+          if (libretro.state(p, IVS_RETRO_DEVICE_JOYPAD, 0u, (unsigned)b->id) != 0) {
+            words[p] |= b->bit;
+          }
+        } else if ((disc & b->bit) != 0u) {
+          words[p] |= b->bit;
+        }
       }
     }
   }
@@ -632,6 +645,33 @@ IVS_API void retro_deinit(void)
   memset(&libretro, 0, sizeof libretro);
 }
 
+/* Fills ivs_port_descriptors. The summaries follow each port's disc rows, which all name the X axis, so a
+ * frontend that keeps one label per axis shows the summary and not one direction. */
+static void lr_build_descriptors(void)
+{
+  static const ivs_retro_input_descriptor summaries[IVS_LIBRETRO_STICK_SUMMARIES] = {
+      {0u, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, IVS_RETRO_DEVICE_ID_ANALOG_X,
+       "DISC (LEFT STICK, X)"},
+      {0u, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT, IVS_RETRO_DEVICE_ID_ANALOG_Y,
+       "DISC (LEFT STICK, Y)"},
+  };
+  size_t n = 0u;
+  size_t i;
+  unsigned p;
+
+  for (p = 0u; p < IVS_LIBRETRO_PORTS; p++) {
+    for (i = 0u; i < IVS_LIBRETRO_TEMPLATE_ROWS; i++, n++) {
+      ivs_port_descriptors[n] = ivs_descriptors[i];
+      ivs_port_descriptors[n].port = p;
+    }
+    for (i = 0u; i < IVS_LIBRETRO_STICK_SUMMARIES; i++, n++) {
+      ivs_port_descriptors[n] = summaries[i];
+      ivs_port_descriptors[n].port = p;
+    }
+  }
+  memset(&ivs_port_descriptors[n], 0, sizeof ivs_port_descriptors[n]);
+}
+
 IVS_API void retro_set_environment(ivs_retro_environment_t cb)
 {
   unsigned char can_dupe = 0u;
@@ -654,11 +694,10 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
     libretro.log = log_cb.log;
   }
   /* The input descriptors ARE ANSWERED HERE, before init and with no machine state: the array is static and
-   * NULL-terminated, generated from the pin, and a frontend reads it to show the user what each control does.
-   * The command needs nothing this module builds at run time. The interface's callback takes `void *`, so the
-   * read-only array is handed over through an integer round-trip rather than a cast that drops const-qualification
-   * (which -Wcast-qual refuses under -Werror). */
-  (void)cb(IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, (void *)(uintptr_t)ivs_descriptors);
+   * NULL-terminated, built from the table generated from the pin, and a frontend reads it to show the user what
+   * each control does on each of the two ports. */
+  lr_build_descriptors();
+  (void)cb(IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, ivs_port_descriptors);
   /* This ABI capability is set only from retro_set_environment. The exact-NULL demo is the sole
    * supported content-free launch path; the frontend must see the real bool before init or load. */
   (void)cb(IVS_RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME, &supports_no_game);

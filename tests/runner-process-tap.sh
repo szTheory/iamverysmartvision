@@ -5974,6 +5974,104 @@ fi
 result runner-process.judge.libretro-analog
 [ -z "$analog_judge_token" ] || printf '%s\n' "$analog_judge_token" >> "$tmp/results"
 
+# check_ports <probe-output> <m>: holds the probe's `-- libretro-ports` line to <m>, the pin's mapped-row count,
+# read by the case. Records one `libretro-ports` finding naming the field. Used by the accept case and its judge.
+check_ports() {
+  _cp_line=$(sed -n 's/^-- libretro-ports \(.*\)$/\1/p' "$1" | head -n 1)
+  if [ -z "$_cp_line" ]; then
+    why libretro-ports 'the probe printed no -- libretro-ports line'
+    return 1
+  fi
+  _cp_want="rows=$2 port0=$2 port1=$2 cross=0 upper=0 none=0"
+  if [ "$_cp_line" != "$_cp_want" ]; then
+    why libretro-ports "the probe reports '$_cp_line' and '$_cp_want' is required"
+    return 1
+  fi
+  return 0
+}
+
+# runner-process.libretro.ports (D-122): port 1 drives controller word 1 and port 0 word 0. The probe presses
+# every mapped row on port 1, then on port 0, then on port 1 set to NONE, and compares the four controller words.
+# `port0` and `port1` count presses that moved their own word, `cross` the other of words 0 and 1, `upper` words
+# 2 or 3, `none` presses that moved word 1 under NONE.
+: > "$tmp/why"
+ok=1
+ports_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$input_table" ] ||
+  [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-ports 'the probe, module, content, input table or ivsn literals is missing, so the case cannot run'
+elif ! modes_prepare; then
+  ok=0; why libretro-ports 'the scratch system directory could not be prepared'
+else
+  _po_m=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
+  if [ "$_po_m" -eq 0 ]; then
+    ok=0; why libretro-ports 'the input pin names no mapped row, so the case would compare nothing'
+  else
+    run_one "$tmp" libretro-ports "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode ports --ports-standin pass --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    _pof="$tmp/runs/libretro-ports.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-ports 'the ports case did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-ports "exit $rc: $(sed -n 's/^-- FAIL //p;s/^-- libretro-ports //p' "$_pof" | head -n 1)"
+    elif check_ports "$_pof" "$_po_m"; then
+      ports_token="# $(sed -n '/^-- libretro-ports /p' "$_pof" | head -n 1)"
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.libretro.ports
+[ -z "$ports_token" ] || printf '%s\n' "$ports_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-ports (D-122): the ports case's must-fail control, two limbs through the SAME
+# check_ports. `none` sets port 1 to NONE for the port-1 lane; `port0-only` answers only port 0, as a module that
+# reads one port would see. Each is first held to port1=0, so a crash cannot pass as the expected refusal.
+: > "$tmp/why"
+ok=1
+ports_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$input_table" ] ||
+  [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-ports 'the probe, module, content, input table or ivsn literals is missing, so no limb can run'
+elif ! modes_prepare; then
+  ok=0; why libretro-ports 'the scratch system directory could not be prepared'
+else
+  _pj_m=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
+  _pj_none=0
+  _pj_port0=0
+  : > "$tmp/ports-judge.limb.why"
+  for _pj_limb in none port0-only; do
+    run_one "$tmp" "libretro-ports-$_pj_limb" "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode ports --ports-standin "$_pj_limb" --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    _pjf="$tmp/runs/libretro-ports-$_pj_limb.out"
+    _pj_p1=$(sed -n 's/^-- libretro-ports .* port1=\([0-9][0-9]*\) .*$/\1/p' "$_pjf" | head -n 1)
+    : > "$tmp/why"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-ports "the $_pj_limb stand-in did not return"
+      cat "$tmp/why" >> "$tmp/ports-judge.limb.why"
+    elif [ "$_pj_p1" != 0 ]; then
+      ok=0; why libretro-ports "the $_pj_limb stand-in did not stop port 1 (port1=${_pj_p1:-none})"
+      cat "$tmp/why" >> "$tmp/ports-judge.limb.why"
+    else
+      self_control_run libretro-ports libretro-ports check_ports "$_pjf" "$_pj_m"
+      if [ "$_sc" != ok ]; then
+        ok=0; cat "$tmp/why" >> "$tmp/ports-judge.limb.why"
+      elif [ "$_pj_limb" = none ]; then
+        _pj_none=1
+      else
+        _pj_port0=1
+      fi
+    fi
+  done
+  : > "$tmp/why"
+  cat "$tmp/ports-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    ports_judge_token="# -- libretro-ports-judge limbs=2 none=$_pj_none port0-only=$_pj_port0"
+  fi
+fi
+result runner-process.judge.libretro-ports
+[ -z "$ports_judge_token" ] || printf '%s\n' "$ports_judge_token" >> "$tmp/results"
+
 # runner-process.libretro.state (plan 32-01, FE-02, T-32-04): the savestate round-trip, its determinism and the
 # cross-build refusal - with the LIVENESS clause the review round demanded. S1 != S2 across two runs and S1 == S1 are
 # required BEFORE any round-trip comparison, so a constant serializer cannot pass. The refusal is at the PARAMS DIGEST
@@ -6264,7 +6362,8 @@ result runner-process.judge.libretro-info
 # runner-process.libretro.descriptors: the module answers SET_INPUT_DESCRIPTORS from a STATIC array generated
 # from the pin, BEFORE init (the probe prints it before api.init()). The shared checker derives every label from
 # the same `mapped` rows and reads every numeric id from the header, so no button number is typed; `<n>` is the
-# probe's own count and `<m>` the pin's mapped-row count, both read here and required equal. The token is printed
+# probe's own count and `<m>` the pin's mapped-row count, both read here. Each row is carried on ports 0 and 1 and
+# each port adds two left-stick summaries (D-122), so `<n>` must equal twice `<m>` plus 4. The token is printed
 # only after the checker accepts, so a failing case cannot also print a passing line (the libretro-cases view
 # requires an `ok` result followed by a `# -- libretro` line for every counted id).
 check_descriptors() {
@@ -6308,10 +6407,10 @@ else
       ok=0; why libretro-descriptors "exit $rc: $(sed -n 's/^-- FAIL //p' "$_df" | head -n 1)"
     elif [ -z "$_desc_n" ]; then
       ok=0; why libretro-descriptors 'the probe printed no -- libretro-descriptors n= line'
-    elif [ "$_desc_n" -ne "$_desc_m" ]; then
-      ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s)"
+    elif [ "$_desc_n" -ne $((2 * _desc_m + 4)) ]; then
+      ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s) on two ports plus 4 summaries"
     elif check_descriptors "$_df" "$input_table" "$desc_header"; then
-      descriptors_token="# -- libretro-descriptors descriptors=$_desc_n/$_desc_m"
+      descriptors_token="# -- libretro-descriptors descriptors=$_desc_m/$_desc_m ports=2 summaries=4"
     else
       ok=0
     fi
@@ -6320,33 +6419,63 @@ fi
 result runner-process.libretro.descriptors
 [ -z "$descriptors_token" ] || printf '%s\n' "$descriptors_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03): the descriptor checker's must-fail control.
-# One limb: a scratch copy of the committed probe output with ONE `id=` moved to a value the pin does not carry
-# (999). The copy is `cmp -s`-refused if the mutation changed nothing, then driven through the SAME
-# check_descriptors the accept case ran. check_descriptors turns every checker finding into one
-# `why libretro-descriptors <text>` line, so the judge's declared token is exactly `libretro-descriptors`; a limb
-# that passed (self_control_run reports judge-vacuous) or failed for a second reason (judge-wrong-reason) is a
-# finding, not a pass.
+# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03; D-122): the descriptor checker's must-fail
+# control, three limbs, each driven through the SAME check_descriptors the accept case ran. `bad-id` is a scratch
+# copy of the committed probe output with ONE `id=` moved to a value the pin does not carry (999). `dropped` and
+# `dropped-port1` delete one descriptor line, on port 0 and on port 1, and lower `n=` by one, so each must be
+# refused for the missing descriptor. Every copy is `cmp -s`-refused if the mutation changed nothing.
+# check_descriptors turns every checker finding into one `why libretro-descriptors <text>` line, so the judge's
+# declared token is exactly `libretro-descriptors`; a limb that passed (judge-vacuous) or failed for a second
+# reason (judge-wrong-reason) is a finding, not a pass.
 : > "$tmp/why"
 ok=1
 descriptors_judge_token=
 if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ]; then
-  ok=0; why libretro-descriptors 'the probe, module, pin, checker or header is missing, so the limb cannot run'
+  ok=0; why libretro-descriptors 'the probe, module, pin, checker or header is missing, so no limb can run'
 elif [ ! -f "$tmp/runs/libretro-descriptors.out" ]; then
-  ok=0; why libretro-descriptors 'the accept case left no probe output, so no id could be changed'
+  ok=0; why libretro-descriptors 'the accept case left no probe output, so there is nothing to mutate'
 else
+  _dj_src="$tmp/runs/libretro-descriptors.out"
+  _dj_bad=0; _dj_drop=0; _dj_drop1=0
+  : > "$tmp/descriptors-judge.limb.why"
   awk '/^-- libretro-descriptor port=/ { n++; if (n == 1) sub(/ id=[0-9]+/, " id=999") } { print }' \
-    "$tmp/runs/libretro-descriptors.out" > "$tmp/descriptors-bad.out"
-  if cmp -s "$tmp/runs/libretro-descriptors.out" "$tmp/descriptors-bad.out"; then
-    ok=0; why libretro-descriptors 'changing one id to 999 changed nothing, so the limb would compare nothing'
-  else
-    : > "$tmp/why"
-    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$tmp/descriptors-bad.out" "$input_table" "$desc_header"
-    if [ "$_sc" = ok ]; then
-      descriptors_judge_token="# -- libretro-descriptors-judge limbs=1 bad-id=1"
-    else
-      ok=0
+    "$_dj_src" > "$tmp/descriptors-bad.out"
+  _dj_n=$(sed -n 's/^-- libretro-descriptors n=\([0-9][0-9]*\)$/\1/p' "$_dj_src" | head -n 1)
+  for _dj_p in 0 1; do
+    awk -v p="$_dj_p" -v n="$((${_dj_n:-0} - 1))" '
+      /^-- libretro-descriptors n=[0-9]+$/ { sub(/n=[0-9]+/, "n=" n); print; next }
+      !done && index($0, "-- libretro-descriptor port=" p " ") == 1 { done = 1; next }
+      { print }' "$_dj_src" > "$tmp/descriptors-drop$_dj_p.out"
+  done
+  for _dj_limb in bad drop0 drop1; do
+    _dj_copy="$tmp/descriptors-$_dj_limb.out"
+    # A dropped-line copy must be shorter: rewriting `n=` alone would already differ.
+    if cmp -s "$_dj_src" "$_dj_copy" ||
+      { [ "$_dj_limb" != bad ] && [ "$(grep -c . "$_dj_copy")" -ne $(($(grep -c . "$_dj_src") - 1)) ]; }; then
+      ok=0; why libretro-descriptors "the $_dj_limb mutation did not change what it names, so the limb would compare nothing"
+      cat "$tmp/why" >> "$tmp/descriptors-judge.limb.why"; : > "$tmp/why"
+      continue
     fi
+    : > "$tmp/why"
+    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$desc_header"
+    if [ "$_sc" = ok ] && [ "$_dj_limb" != bad ] && ! grep -q 'has no descriptor' "$tmp/why"; then
+      _sc=wrong-reason
+      why libretro-descriptors "the $_dj_limb limb was refused without naming the missing descriptor"
+    fi
+    if [ "$_sc" != ok ]; then
+      ok=0; cat "$tmp/why" >> "$tmp/descriptors-judge.limb.why"
+    else
+      case $_dj_limb in
+        bad) _dj_bad=1 ;;
+        drop0) _dj_drop=1 ;;
+        drop1) _dj_drop1=1 ;;
+      esac
+    fi
+  done
+  : > "$tmp/why"
+  cat "$tmp/descriptors-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    descriptors_judge_token="# -- libretro-descriptors-judge limbs=3 bad-id=$_dj_bad dropped=$_dj_drop dropped-port1=$_dj_drop1"
   fi
 fi
 result runner-process.judge.libretro-descriptors

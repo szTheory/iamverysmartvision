@@ -17,20 +17,27 @@
 # IVS_RETRO_DEVICE_ID_JOYPAD_<BUTTON>; an analog row expects IVS_RETRO_DEVICE_ANALOG, the LEFT axis index and
 # IVS_RETRO_DEVICE_ID_ANALOG_X (the pair's first axis). No button number is typed here.
 #
+# THE PIN'S ROWS ARE THE PORT-0 TEMPLATE (D-122): each mapped row is expected once on port 0 and once on port 1,
+# keyed by (port, label). Each of those two ports also carries two left-stick summaries, `DISC (LEFT STICK, X)`
+# and `DISC (LEFT STICK, Y)`: the analog device, the left index and the matching axis id, placed after that port's
+# analog-row descriptors.
+#
 # WHAT IT CHECKS:
 #   no `-- libretro-descriptors n=` line                -> libretro-descriptors-count
-#   declared n, printed lines and pin rows disagree     -> libretro-descriptors-count
-#   a mapped row with no descriptor                     -> libretro-descriptors-count
-#   a descriptor label no mapped row derives            -> libretro-descriptors-label
-#   a descriptor port that disagrees with its row       -> libretro-descriptors-port
-#   a descriptor device/index/id that disagrees with its row,
+#   declared n, printed lines and 2 x rows + 4 disagree -> libretro-descriptors-count
+#   a mapped row or a summary with no descriptor on a port,
+#     or carried twice on one                           -> libretro-descriptors-count
+#   a descriptor label no row or summary derives        -> libretro-descriptors-label
+#   a descriptor port other than 0 or 1                 -> libretro-descriptors-port
+#   a descriptor device/index/id that disagrees with its row or summary,
 #     including an id the pin does not carry            -> libretro-descriptors-id
+#   a summary before an analog-row descriptor of its port -> libretro-descriptors-order
 #   a missing or non-regular <probe-output>, <pin>, <header>,
 #     a pin with no mapped row, or a header missing a
 #     constant the mapped rows use                      -> libretro-descriptors-inventory-missing
 # Stat before open (W21): a non-regular file at any of the three paths is refused by name and never opened.
-# Pass: -- libretro-descriptors n=<n>/<m>, where <m> is the pin's own mapped-row count, read here and never
-#   quoted from a plan or a SUMMARY, and <n> is the number of descriptors that matched.
+# Pass: -- libretro-descriptors n=<n>/<m> ports=2 summaries=4, where <m> is the pin's own mapped-row count, read
+#   here and never quoted from a plan or a SUMMARY, and <n> is the number of rows matched on each port.
 # Exit: 0 pass, 1 a finding, 2 a usage error or an unusable input.
 LC_ALL=C; export LC_ALL
 usage() {
@@ -65,7 +72,8 @@ if [ ! -s "$tmp/defs" ]; then
   exit 2
 fi
 
-# The expected descriptor per mapped row: label, port, device, index, id, with every number read from the header.
+# The expected descriptor per mapped row: label, binding kind, device, index, id, with every number read from the
+# header. The two summaries follow as kind `summary`.
 if ! awk '
   FNR == NR { def[$1] = $2; next }
   {
@@ -83,10 +91,26 @@ if ! awk '
       id = def["IVS_RETRO_DEVICE_ID_ANALOG_X"]
     }
     if (dev == "" || idx == "" || id == "") { miss = 1; exit 1 }
-    printf "%s\t%s\t%s\t%s\t%s\n", label, parts[2], dev, idx, id
+    printf "%s\t%s\t%s\t%s\t%s\n", label, parts[1], dev, idx, id
   }
 ' "$tmp/defs" "$tmp/pin.mapped" > "$tmp/expected"; then
   printf -- '-- FAIL libretro-descriptors-inventory-missing: %s does not name every constant the mapped rows use\n' "$header"
+  exit 2
+fi
+
+if ! awk '
+  { def[$1] = $2 }
+  END {
+    dev = def["IVS_RETRO_DEVICE_ANALOG"]
+    idx = def["IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT"]
+    x = def["IVS_RETRO_DEVICE_ID_ANALOG_X"]
+    y = def["IVS_RETRO_DEVICE_ID_ANALOG_Y"]
+    if (dev == "" || idx == "" || x == "" || y == "") exit 1
+    printf "DISC (LEFT STICK, X)\tsummary\t%s\t%s\t%s\n", dev, idx, x
+    printf "DISC (LEFT STICK, Y)\tsummary\t%s\t%s\t%s\n", dev, idx, y
+  }
+' "$tmp/defs" >> "$tmp/expected"; then
+  printf -- '-- FAIL libretro-descriptors-inventory-missing: %s does not name the left-stick constants\n' "$header"
   exit 2
 fi
 
@@ -96,12 +120,12 @@ if ! awk '
   BEGIN { FS = "\t" }
   function fail(t, d) { printf "-- FAIL %s: %s\n", t, d; nfail++ }
   FNR == NR {
-    exp_port[$1] = $2
+    exp_kind[$1] = $2
     exp_dev[$1] = $3
     exp_idx[$1] = $4
     exp_id[$1] = $5
-    order[++m] = $1
-    seen[$1] = 0
+    order[++total] = $1
+    if ($2 == "summary") nsum++; else m++
     next
   }
   /^-- libretro-descriptors n=[0-9]+$/ {
@@ -123,34 +147,48 @@ if ! awk '
     sub(/^[^ ]* label=/, "", line)
     label = line
     c++
-    if (!(label in exp_port)) {
-      fail("libretro-descriptors-label", "label \"" label "\" names no mapped row")
+    if (!(label in exp_kind)) {
+      fail("libretro-descriptors-label", "label \"" label "\" names no mapped row and no summary")
       next
     }
-    seen[label] = 1
-    if (port + 0 != exp_port[label] + 0) {
-      fail("libretro-descriptors-port", "\"" label "\" port " port ", the pin maps port " exp_port[label])
+    if (port != "0" && port != "1") {
+      fail("libretro-descriptors-port", "\"" label "\" port " port ", only ports 0 and 1 are read")
       next
     }
+    if (seen[port, label]++) {
+      fail("libretro-descriptors-count", "\"" label "\" is carried twice on port " port)
+      next
+    }
+    if (exp_kind[label] == "analog" && summary_seen[port]) {
+      fail("libretro-descriptors-order", "\"" label "\" follows a left-stick summary on port " port)
+      next
+    }
+    if (exp_kind[label] == "summary") summary_seen[port] = 1
     if (dev + 0 != exp_dev[label] + 0 || idx + 0 != exp_idx[label] + 0 || id + 0 != exp_id[label] + 0) {
-      fail("libretro-descriptors-id", "\"" label "\" device/index/id " dev "/" idx "/" id \
-        ", the pin maps " exp_dev[label] "/" exp_idx[label] "/" exp_id[label])
+      fail("libretro-descriptors-id", "\"" label "\" port " port " device/index/id " dev "/" idx "/" id \
+        ", expected " exp_dev[label] "/" exp_idx[label] "/" exp_id[label])
       next
     }
-    matched++
+    if (exp_kind[label] == "summary") summaries++; else matched++
     next
   }
   END {
+    want = 2 * (m + nsum)
     if (!have_declared) {
       fail("libretro-descriptors-count", "no -- libretro-descriptors n= line")
-    } else if ((declared + 0) != m || c != m) {
-      fail("libretro-descriptors-count", "declared n=" declared ", " c " descriptor line(s), the pin maps " m " row(s)")
+    } else if ((declared + 0) != want || c != want) {
+      fail("libretro-descriptors-count", "declared n=" declared ", " c " descriptor line(s), expected " want)
     }
-    for (i = 1; i <= m; i++) {
-      if (!seen[order[i]]) fail("libretro-descriptors-count", "mapped row \"" order[i] "\" has no descriptor")
+    for (p = 0; p <= 1; p++) {
+      for (i = 1; i <= total; i++) {
+        if (!((p "", order[i]) in seen)) {
+          what = exp_kind[order[i]] == "summary" ? "summary" : "mapped row"
+          fail("libretro-descriptors-count", what " \"" order[i] "\" has no descriptor on port " p)
+        }
+      }
     }
     if (nfail == 0) {
-      printf "-- libretro-descriptors n=%d/%d\n", matched, m
+      printf "-- libretro-descriptors n=%d/%d ports=2 summaries=%d\n", matched / 2, m, summaries
       exit 0
     }
     exit 1
