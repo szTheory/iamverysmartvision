@@ -71,7 +71,10 @@ export DEBIAN_FRONTEND=noninteractive
 { apt-get update -q && apt-get install -y -q \
     cmake ninja-build gcc g++ dash git ca-certificates python3 coreutils; } > /apt.log 2>&1 \
   || { tail -n 20 /apt.log; echo "gate-linux: apt-get failed"; exit 2; }
-git init -q && git add -A || exit 2
+git init -q && mkdir -p .git/info || exit 2
+# On the host .planning is a gitlink that the gate drops from its file list. Here it arrives as
+# plain files: the gate reads them, but they must not be listed or scanned as public files.
+printf "/.planning/\n" >> .git/info/exclude && git add -A || exit 2
 echo "gate-linux: $(uname -m), $(gcc --version | head -n 1), $(cmake --version | head -n 1)"
 # The copied tree has no commit, so the planning record cannot be checked here.
 sh tools/gate.sh --allow-uncommitted-planning'
