@@ -1389,3 +1389,15 @@ claims control phase-records-complete-draft GATE-03
 claims control phase-records-missing-row GATE-04
 claims control phase-records-stale-baseline GATE-04
 release-provenance mutant readiness-selftest GATE-04
+# Phase 75 (CTL-01..CTL-05, D-122): the five ids became Complete at the Phase 75 close, so the derived accepted set
+# includes them. Each row names an existing gate name and a runner-process judge case that can fail, so `gates` does
+# not move and `lines` moves by eight. D-122 supersedes the DESC-02 behaviour (zero under JOYPAD) whose row above
+# stays: its judge now holds the superseding behaviour. No toy registry row and no exclusion row.
+libretro-info mutant runner-process.judge.libretro-info CTL-01
+libretro-input mutant runner-process.judge.libretro-options CTL-01
+libretro-input mutant runner-process.judge.libretro-input-gap CTL-02
+libretro-info mutant runner-process.judge.libretro-descriptors CTL-02
+libretro-input mutant runner-process.judge.libretro-analog CTL-02
+libretro-input mutant runner-process.judge.libretro-options CTL-03
+libretro-input mutant runner-process.judge.libretro-ports CTL-04
+libretro-info mutant runner-process.judge.libretro-controls-card CTL-05
