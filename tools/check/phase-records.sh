@@ -16,6 +16,10 @@
 # NN is two or more digits with an optional .digits suffix; owner, reversal, reason and name are
 # one token of letters, digits, dot, underscore and hyphen.
 #
+# A security row is held to its record. `present` needs threats_open 0 or an accepted_risk line with a
+# value (none, n/a, false, [] and the like are no value). `accepted-risk` stands alone only while no
+# record exists; once one does, the record itself needs that line.
+#
 # Full mode (.planning/milestones is a directory) compares the rows with the phase directories
 # under .planning/phases/ and .planning/milestones/*-phases/. Without it (the public checkout)
 # only the grammar, the limit and the cutoff are checked and no pass line is printed.
@@ -68,6 +72,8 @@ discover | awk -v max="$HIST_MAX" -v full="$full" '
     sub(/[ \t]+$/, "", line)
     return line
   }
+  # A value that says there is no accepted risk is no acceptance.
+  function is_none(s) { return tolower(s) ~ /^(none|n\/a|na|no|false|null|~|-|\[\])?$/ }
   # status and threats_open come from the first frontmatter block only; an accepted_risk line may
   # stand anywhere, the rule the claims step already applies to the retro security records.
   function read_record(path,    line, n, infm) {
@@ -81,7 +87,7 @@ discover | awk -v max="$HIST_MAX" -v full="$full" '
       }
       if (infm && line ~ /^status:/ && fm_status == "") fm_status = value(line)
       if (infm && line ~ /^threats_open:/ && fm_open == "") fm_open = value(line)
-      if (line ~ /^accepted_risk:/ && risk == "") risk = value(line)
+      if (line ~ /^accepted_risk:/ && risk == "" && !is_none(value(line))) risk = value(line)
     }
     close(path)
   }
@@ -198,6 +204,12 @@ discover | awk -v max="$HIST_MAX" -v full="$full" '
         if (s == "present") {
           if (!present) fail("phase-records-stale", nn " " kind)
           else if (fm_open != "0" && risk == "") fail("phase-records-security-open", nn)
+        } else if (s == "accepted-risk" && present) {
+          # The record itself must carry the acceptance; a closed record is declared present.
+          if (risk == "") {
+            if (fm_open != "0") fail("phase-records-security-open", nn)
+            else fail("phase-records-stale", nn " " kind)
+          }
         } else if (s == "not-applicable" && present) fail("phase-records-stale", nn " " kind)
       }
     }
