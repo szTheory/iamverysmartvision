@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: MIT
+# The local frontend lane pin (plan 76-01, LANE-01, D-123 Lane): the only spelling source for the closed
+# vocabularies of tools/frontend-lane.sh. The script reads every limit, reason, host class, version,
+# confirmation token, application-bundle location, menu-driver rule, check name and title prefix from here
+# and types none of them. Comments start with `#`; one row per line; the first field is the row kind.
+#
+# A frontend version outside this pin is `not-run`, never a quiet `ran`. A frontend is never started
+# without the confirmation token below in the environment: the lane's default result is `owner-paused`
+# (76-CRASH-FINDINGS.md). The real-frontend input stage stays a named reopening gate: `input` is always
+# `not-observed`.
+#
+# Grammar:
+#   frontend-name <name>
+#   frontend-version <x.y.z>                  one row per pinned version
+#   host-class <class>                        one row per class the lane may report
+#   reason <token> <refuse|skip>              refuse exits 2, skip exits 77
+#   token <word>                              the observation vocabulary
+#   obs <name>                                the fixed order of the lane line
+#   limit <name> <integer>
+#   launch-confirm <value>                    the value IVS_LANE_CONFIRM must equal before any frontend starts
+#   bundle-executable <path>                  the one application-bundle location the lookup may test, never run
+#   menu-driver <value>                       the menu driver the isolated config selects
+#   menu-driver-refused <value>               a menu driver that crashes the frontend; never selected
+#   window-title-key <config key|none>        none: no config key is verified for this frontend version
+#   window-title-prefix <text>                the rest of the line; the title is the prefix, a space and the check name
+#   check <name>                              one per launch stage
+frontend-name retroarch
+frontend-version 1.22.2
+host-class macos-arm64
+host-class macos-x86_64
+host-class linux-x86_64
+host-class linux-arm64
+reason no-frontend skip
+reason frontend-version-unpinned skip
+reason frontend-unstable skip
+reason module-not-staged skip
+reason module-sanitizer-linked skip
+reason no-display skip
+reason owner-paused skip
+reason ci-environment refuse
+reason unsafe-output-path refuse
+token yes
+token no
+token match
+token mismatch
+token not-observed
+obs loaded
+obs frames
+obs state
+obs options
+obs geometry
+obs input
+limit attempts 3
+limit frames-load 120
+limit frames-state 600
+limit timeout-s 40
+limit grace-s 3
+limit udp-port 55497
+launch-confirm owner-cleared-crash-investigation
+bundle-executable /Applications/RetroArch.app/Contents/MacOS/RetroArch
+menu-driver rgui
+menu-driver-refused null
+window-title-key none
+window-title-prefix RetroArch - IamVerySmartVision -
+check stage-1-load
+check stage-2-state
