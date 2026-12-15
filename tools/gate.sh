@@ -1,6 +1,11 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# The single local/CI command: sh tools/gate.sh (no arguments). See SKELETON.md section 1.
+# The single local/CI command: sh tools/gate.sh [--public | --allow-uncommitted-planning] (any
+# other argument, and the two together, exit 2). See SKELETON.md section 1. Without --public,
+# tools/check/planning-state.sh binds the run to the committed .planning gitlink, before any step
+# or control starts and again before the summary. --allow-uncommitted-planning is for interim local
+# runs and the container copy: it is refused under CI and never prints `checked`, so a run with it
+# is no evidence about the committed record.
 # Measurement lines (not tokens; the summary line ignores them): `step-time <name> <s>` per step,
 # then `gate-env ncpu=<n> cc=<id>-<version>` and `gate-cpu user=<s> sys=<s>` (children CPU from
 # POSIX `times`, read in this shell after the controls `wait`), then `gate-time total=<s>`.
@@ -42,7 +47,18 @@ CHECK_DIR="$ROOT/tools/check"
 # that read .planning (directly or through the rights/files cmake libraries) are skipped with a
 # named gate-planning line; the full gate (no flag) runs every step locally.
 PUBLIC=0
-for arg in "$@"; do [ "$arg" = "--public" ] && PUBLIC=1; done
+ALLOW_UNCOMMITTED=0
+for arg in "$@"; do
+  case $arg in
+    --public) PUBLIC=1 ;;
+    --allow-uncommitted-planning) ALLOW_UNCOMMITTED=1 ;;
+    *) printf 'gate: refused: unknown argument %s\n' "$arg" >&2; exit 2 ;;
+  esac
+done
+if [ "$PUBLIC" -eq 1 ] && [ "$ALLOW_UNCOMMITTED" -eq 1 ]; then
+  printf 'gate: refused: --allow-uncommitted-planning cannot be combined with --public\n' >&2
+  exit 2
+fi
 GATE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/gate.XXXXXX") || exit 1
 ctl_pid=
 # The declared overlap pair (see the header contract). Both must be producers or the overlap
@@ -85,6 +101,24 @@ step_time() {
 command -v cmake >/dev/null 2>&1 || { bad gate-no-cmake cmake; early_exit; }
 command -v ninja >/dev/null 2>&1 || { bad gate-no-ninja ninja; early_exit; }
 command -v "${CC:-cc}" >/dev/null 2>&1 || { bad gate-no-cc "${CC:-cc}"; early_exit; }
+
+# The committed planning record (D-121), judged before anything reads .planning.
+planning_check() {
+  if [ "$ALLOW_UNCOMMITTED" -eq 1 ]; then
+    sh "$CHECK_DIR/planning-state.sh" check --root "$ROOT" --allow-uncommitted > "$1"
+  else
+    sh "$CHECK_DIR/planning-state.sh" check --root "$ROOT" > "$1"
+  fi
+}
+if [ "$PUBLIC" -eq 0 ]; then
+  if planning_check "$GATE_TMP/planning.first"; then
+    cat "$GATE_TMP/planning.first"
+  else
+    cat "$GATE_TMP/planning.first"
+    keep_fails "$GATE_TMP/planning.first"
+    early_exit
+  fi
+fi
 
 # FILELIST: tracked plus untracked-not-ignored paths. A failing git must not read as a clean list.
 cd "$ROOT" || exit 1
@@ -322,6 +356,18 @@ printf 'gate-env ncpu=%s cc=%s\n' "$ncpu" "$cc_id" > "$GATE_TMP/measure.lines"
 command times > "$GATE_TMP/times.out"
 sh "$CHECK_DIR/ci-summary.sh" --cpu < "$GATE_TMP/times.out" >> "$GATE_TMP/measure.lines"
 cat "$GATE_TMP/measure.lines"
+
+# The record must not have moved while the gate ran. An identical success prints nothing, so the
+# checked line appears once. Under the opt-out only a refusal counts.
+if [ "$PUBLIC" -eq 0 ]; then
+  if ! planning_check "$GATE_TMP/planning.last"; then
+    cat "$GATE_TMP/planning.last"
+    keep_fails "$GATE_TMP/planning.last"
+    fail=1
+  elif [ "$ALLOW_UNCOMMITTED" -eq 0 ] && [ "$(cat "$GATE_TMP/planning.first")" != "$(cat "$GATE_TMP/planning.last")" ]; then
+    bad gate-planning-gitlink-skew "the checked commit moved during the run"
+  fi
+fi
 
 status=PASS
 [ "$fail" -eq 0 ] || status=FAIL

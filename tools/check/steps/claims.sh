@@ -21,6 +21,9 @@
 # extra row, a duplicate and a wrong disposition are each a named finding in both directions. A
 # control of the count would prove the count rather than the ledger, and GUARDRAILS 2.4 asks a new
 # control only for a new check - this step adds none.
+# The step also runs tools/check/phase-records.sh: every phase record directory declares its
+# validation and security state in data/expected/phase-declarations.ids, and a draft, missing or
+# stale record is refused by phase number. Its pass line counts the declaration rows.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
 : "${CHECK_DIR:?CHECK_DIR is not set}"
@@ -208,6 +211,10 @@ sec_policy_token '## Builds and checksums' 'SHA256SUMS'
 sec_policy_token '## Firmware and content' 'EXEC'
 sec_policy_token '## Firmware and content' 'GROM'
 sec_policy_token '## Network, subprocess and privilege' 'sudo'
+
+# The phase-record declarations (GATE-03, GATE-04, D-121). Its lines print before the claims pass
+# line, which stays last.
+sh "$CHECK_DIR/phase-records.sh" || sec_fail=1
 
 [ "$sec_fail" -eq 0 ] || exit 1
 printf -- '-- claims pass %s handoffs=%s security=%s/%s\n' "$stats" "$handoff_rows" "$sec_n" "$sec_m"

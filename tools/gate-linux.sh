@@ -12,8 +12,10 @@
 # the host work tree is mounted and nothing in the working tree is written except the log. The
 # container's working directory /w is a named volume (ivs-gate-linux by default, not an
 # anonymous container layer), which this script removes on every exit path. Inside, the helper
-# installs the packages, makes the copy a git work tree (git init, git add) and runs the gate.
-# Prints every `-- FAIL` line, the gate-time line and the summary line, then
+# installs the packages, makes the copy a git work tree (git init, git add) and .planning an empty
+# repository of its own, and runs the gate with --allow-uncommitted-planning, because the copy has no
+# commit to bind the planning record to.
+# Prints the gate-planning line, every `-- FAIL` line, the gate-time line and the summary line, then
 # `gate-linux: exit <status>`; the full log is build/gate-linux.log (build/ is ignored).
 # Exit: the gate's exit status; 2 when docker is missing, the tree cannot be listed, a container
 #   of the chosen name is already in use, or the working volume cannot be created.
@@ -65,19 +67,26 @@ set -- run --rm -i --name "$name" -v "$volume:/w"
 [ -n "$platform" ] && set -- "$@" --platform "$platform"
 # The container script: unpack the tree from stdin, install the toolchain, run the gate.
 inner='set -u
-mkdir -p /w && cd /w && tar -xf - || exit 2
+mkdir -p /w && cd /w && tar --no-same-owner -xf - || exit 2
 export DEBIAN_FRONTEND=noninteractive
 { apt-get update -q && apt-get install -y -q \
     cmake ninja-build gcc g++ dash git ca-certificates python3 coreutils; } > /apt.log 2>&1 \
   || { tail -n 20 /apt.log; echo "gate-linux: apt-get failed"; exit 2; }
-git init -q && git add -A || exit 2
+git init -q && mkdir -p .git/info || exit 2
+# On the host .planning is a gitlink that the gate drops from its file list. Here it arrives as
+# plain files: the gate reads them, but they must not be listed or scanned as public files.
+printf "/.planning/\n" >> .git/info/exclude && git add -A || exit 2
+# The opt-out never relaxes "not a repository of its own", and the submodule pointer does not work
+# in the copy, so the plain files become an empty repository.
+if [ -d .planning ]; then rm -rf .planning/.git && git -C .planning init -q || exit 2; fi
 echo "gate-linux: $(uname -m), $(gcc --version | head -n 1), $(cmake --version | head -n 1)"
-sh tools/gate.sh'
+# The copied tree has no commit, so the planning record cannot be checked here.
+sh tools/gate.sh --allow-uncommitted-planning'
 # Paths of the list are relative to ROOT; tar reads them from the list file. COPYFILE_DISABLE
 # keeps macOS tar from adding AppleDouble ._ entries.
 COPYFILE_DISABLE=1; export COPYFILE_DISABLE
 st=0
 tar -cf - -T "$list" | docker "$@" "$image" sh -c "$inner" > "$log" 2>&1 || st=$?
-grep -e '^gate-linux: ' -e '^-- FAIL ' -e '^gate-time ' -e '^gate: ' "$log"
+grep -e '^gate-linux: ' -e '^gate-planning: ' -e '^-- FAIL ' -e '^gate-time ' -e '^gate: ' "$log"
 printf 'gate-linux: exit %s (log %s)\n' "$st" "$log"
 exit "$st"

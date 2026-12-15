@@ -1,0 +1,8 @@
+# Toy declarations: three security rows that their records do not back.
+limit historical-draft 1
+01 validation validated
+01 security accepted-risk toy-owner
+02 validation historical-draft
+02 security present
+03 validation not-applicable records-only
+03 security accepted-risk toy-owner

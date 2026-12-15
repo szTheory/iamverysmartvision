@@ -1,0 +1,6 @@
+# Toy phase-record declarations for the control tree.
+limit historical-draft 1
+01 validation validated
+01 security present
+02 validation historical-draft
+02 security not-applicable records-only
