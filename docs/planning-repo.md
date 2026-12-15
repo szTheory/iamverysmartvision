@@ -42,6 +42,24 @@ CI does not check out the private submodule. The gate's seven planning-dependent
 `sh tools/gate.sh --public` with a named `gate-planning: absent` line. The full gate (no flag)
 executes every step locally and must be green before a push.
 
+The full gate requires the submodule to be committed and to match the gitlink of `HEAD`.
+`tools/check/planning-state.sh` judges this before any step starts and again before the summary, and
+prints `gate-planning: checked commit=<sha>`. It refuses with one of three names:
+
+- `gate-planning-absent`: `.planning` is missing, holds no `PROJECT.md`, or is not its own repository;
+- `gate-planning-gitlink-skew`: the gitlink of `HEAD`, the index and the submodule `HEAD` differ;
+- `gate-planning-dirty`: the planning tree has uncommitted, untracked or hidden changes.
+
+For interim local work there is a flag, `sh tools/gate.sh --allow-uncommitted-planning`. No
+environment variable stands for it. It is refused under CI and with `--public`, it never relaxes
+`gate-planning-absent`, and it prints `gate-planning: uncommitted-allowed reason=...` instead of
+`checked`, so its log is no evidence about the committed record. The release scripts do not pass it.
+
+The hook and `tools/planning-sync.sh` move the pointer only when they made the submodule commit
+themselves. After committing inside `.planning` by hand, push it and bump the pointer by hand:
+`git add .planning`, then commit. The release-time attestation of this state is described in
+`docs/packaging.md`, amendment A-74-01.
+
 ## What this does not do
 
 Public history through v0.19.0 already contains `.planning` from earlier milestones. This layout

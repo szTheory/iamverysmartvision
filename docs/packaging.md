@@ -311,3 +311,47 @@ refusal after `provenance_check` removed) and the D-119 history-pin re-baseline 
 **What does not move.** The player archive stays at ten members, pinned in
 `data/expected/libretro-asset-members.ids`; its inner `SHA256SUMS` holds nine lines, and the library
 install archive stays at eleven paths with no shared object. No claim or evidence tier is added.
+
+## Appended amendment A-74-01 (Phase 74, 2026-12-14): the planning record and its attestation
+
+This amendment supersedes the paragraph headed "The release gate mode when `.planning` is absent" in
+the appended amendments above: an absent `.planning` no longer selects the public gate for a local
+caller.
+
+**The check.** `tools/release.sh` judges the planning record itself with
+`tools/check/planning-state.sh`, also with `--no-gate`, and refuses a dirty, skewed or absent record
+by name. Only CI publish (`--publish` on a checkout without `.planning/PROJECT.md`) takes the public
+path, and its public gate prints `gate-planning: absent`. Release mode (`--release`) also refuses a
+planning commit that is not on the planning repository's `origin/main`
+(`release-planning-unpushed`, `release-planning-main-unreadable`).
+
+**The attestation.** The tag job has no private submodule, so it reads a committed file,
+`data/expected/planning-attestation.ids`, holding the one line
+`planning=checked commit=<P> outer=<O>`. `tools/release.sh --release`, and so the tag job, refuses
+with `release-planning-absent`, `release-planning-mismatch` or `release-planning-stale` unless P is
+the `.planning` gitlink of the candidate, O is an ancestor of it, and nothing but the file differs
+between O and the candidate.
+
+**The release-prep order.**
+
+1. Commit every piece of release content first: the six-file version bump with its CHANGELOG section,
+   and any other change.
+2. Sync the gitlink.
+3. Push the planning repository and the public branch.
+4. `sh tools/check/planning-state.sh attest` (it refuses an unclean tree, `release-planning-dirty`,
+   and an unpushed `HEAD`).
+5. Commit the attestation file alone.
+6. Merge with a merge commit. A squash or a rebase is refused.
+
+No other commit follows `attest`: any later change is refused as `release-planning-stale`, and a fix
+made after that point means attesting again. The attestation file is separate from the six-file
+version bump.
+
+**Records.** The release decision records both the local `gate-planning: checked commit=<sha>` line
+and the tag job's `gate-planning: absent` line. The milestone close verifies against the tag
+(`sh tools/release-readiness.sh --release` verifies `v<header version>` when that tag exists), because
+the closing records commit moves the gitlink.
+
+**The stated limit.** The attestation shows the planning state at O and that nothing drifted later. It
+does not show that the full gate succeeded there; the rehearsal is that evidence. It is a convention
+that catches accidents. It is not proof against a hand-written line.
