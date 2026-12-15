@@ -67,6 +67,7 @@ ivs_disc_deadzone: 8192|4096|12288|16384 (default 8192)
 ivs_dpad_first: disabled|enabled (default disabled)
 A key-1, key-2 or key-3 START role exchanges the two controls: START gives that key, and the
 button that gave the key gives ENTER.
+Under D-pad-first, ENTER moves to SELECT plus that key's button.
 ```
 
 ## Two controllers

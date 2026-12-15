@@ -3,9 +3,10 @@
 # The core-option check (plan 75-02, CTL-01, CTL-03, D-122). Not a gate step: called by the runner-process case
 # runner-process.libretro.options and by its three-limb stand-in runner-process.judge.libretro-options.
 # Usage: sh libretro-options.sh words <probe-output> <pin> <input-bits>
-#        sh libretro-options.sh card <pin> <file>...   (plan 75-04, CTL-05)
+#        sh libretro-options.sh card <pin> <input-pin> <file>...   (plan 75-04, CTL-05)
 #   <probe-output> the output of ivs_libretro_probe --mode options
 #   <pin>          data/expected/libretro-options.ids
+#   <input-pin>    data/expected/libretro-input.ids (card mode)
 #   <input-bits>   data/expected/input-bits.ids
 #   Any other argument list is a usage error (exit 2).
 #
@@ -28,44 +29,112 @@
 # Stat before open: a non-regular file is refused by name and never opened.
 # Pass: -- libretro-options keys=<k> cases=<n>/<n> unknown-refused=<u> visible=<sets>, every count read from the pin.
 # Exit: 0 pass, 1 a finding, 2 a usage error or a missing input.
-# MODE card: the controls card. Each <file> carries, for each pin `key` row, at least one line that reads (leading
-#   blanks aside) `<key>: <v1|v2|...> (default <v1>)`, and no other line starting `<key>:`. The values and the
-#   default are the pin's. A miss is libretro-card-option: <file> <key>; a pin with no key row is
-#   libretro-options-inventory-missing.
-# Pass: -- libretro-card files=<f> keys=<k>.
+# MODE card: the controls card. Each <file> is held to the pins in two ways.
+#   Option lines: for each pin `key` row, at least one line that reads (leading blanks aside)
+#   `<key>: <v1|v2|...> (default <v1>)`, and no other line starting `<key>:`. A miss is
+#   libretro-card-option: <file> <key>.
+#   Tables: the default-scheme and the D-pad-first tables are compared row by row, after collapsing blanks, with
+#   what the pins give: the default rows from the input pin (the control a joypad id maps to, the disc directions
+#   in order, the count of them), the D-pad-first rows and the SELECT row from the options pin's `case` rows
+#   (plain control, and the control with SELECT held). A row of a table that no pin row gives, and a pin row the
+#   table lacks, is libretro-card-table: <file> <detail>.
+#   Sentences: the D-pad-over-stick sentence and the ENTER-under-D-pad-first sentence must each appear as a whole
+#   line while the pin's `case` rows still say so; otherwise libretro-card-sentence: <file> <detail>.
+#   A pin with no key row, or no input row, is libretro-options-inventory-missing.
+# Pass: -- libretro-card files=<f> keys=<k> rows=<r>.
 LC_ALL=C; export LC_ALL
 usage() {
-  printf 'usage: sh libretro-options.sh words <probe-output> <pin> <input-bits> | card <pin> <file>...\n' >&2
+  printf 'usage: sh libretro-options.sh words <probe-output> <pin> <input-bits> | card <pin> <input-pin> <file>...\n' >&2
   exit 2
 }
 if [ "${1:-}" = card ]; then
-  [ "$#" -ge 3 ] || usage
+  [ "$#" -ge 4 ] || usage
   shift
-  for _f in "$@"; do
+  pin=$1
+  inpin=$2
+  shift 2
+  for _f in "$pin" "$inpin" "$@"; do
     if [ ! -f "$_f" ]; then
       printf -- '-- FAIL libretro-options-inventory-missing: %s (not a regular file)\n' "$_f"
       exit 2
     fi
   done
-  pin=$1
-  shift
   keys=$(awk '$1 == "key" && NF == 3' "$pin" | grep -c .)
   if [ "$keys" -eq 0 ]; then
     printf -- '-- FAIL libretro-options-inventory-missing: the pin has no key row\n'
     exit 2
   fi
+  if ! awk '$1 ~ /^IVS_CTRL_/ && $3 == "mapped"' "$inpin" | grep -q .; then
+    printf -- '-- FAIL libretro-options-inventory-missing: the input pin has no mapped row\n'
+    exit 2
+  fi
   rc=0
+  rows=0
   for _f in "$@"; do
-    awk -v name="$_f" '
-      FILENAME == ARGV[1] {
+    _r=$(awk -v name="$_f" '
+      function disp(x) { gsub(/_/, " ", x); return x }
+      function norm(x) { gsub(/[ \t]+/, " ", x); sub(/^ /, "", x); sub(/ $/, "", x); return x }
+      function tbad(detail) { printf "-- FAIL libretro-card-table: %s %s\n", name, detail; rc = 1 }
+      function sbad(detail) { printf "-- FAIL libretro-card-sentence: %s %s\n", name, detail; rc = 1 }
+      FNR == 1 { fi++ }
+      fi == 1 {
         if ($1 == "key" && NF == 3) {
           nk++; key[nk] = $2
           first = $3; sub(/[|].*$/, "", first)
           want[nk] = $2 ": " $3 " (default " first ")"
+        } else if ($1 == "case" && NF == 5) {
+          cexp[$2] = $5
+          if ($2 ~ /^dpad-(n|ne|e|se|s|sw|w|nw)$/) { nd8++; d8[nd8] = $5; sub(/^DISC_/, "", d8[nd8]) }
         }
         next
       }
-      {
+      fi == 2 {
+        if ($1 ~ /^IVS_CTRL_/ && $3 == "mapped") {
+          ctl = substr($1, 10)
+          if ($2 ~ /^joypad:0:/) { jn = substr($2, 10); defl[jn] = disp(ctl) }
+          else if ($2 ~ /^analog:0:left:/) { nd16++; d16[nd16] = ctl; sub(/^DISC_/, "", d16[nd16]) }
+          else if ($2 ~ /^analog:0:right/) right = 1
+        }
+        next
+      }
+      fi == 3 && FNR == 1 {
+        # Build the expected table rows once per file.
+        n1 = split("B Y A X L R L2 R2 L3 R3 SELECT START UP LEFT RIGHT", jl, " ")
+        for (i = 1; i <= n1; i++) {
+          j = jl[i]
+          if (!(j in defl)) { tbad("the input pin has no row for joypad " j); continue }
+          head = j
+          if (j == "UP" || j == "LEFT" || j == "RIGHT") head = "D-pad " j
+          w1[head " " defl[j]] = 1
+        }
+        if (cexp["dpad-off-down"] == "-") w1["D-pad DOWN nothing"] = 1
+        else tbad("the pin gives D-pad DOWN a control under the default scheme")
+        list16 = ""
+        for (i = 1; i <= nd16; i++) list16 = list16 (i > 1 ? " " : "") d16[i]
+        w1["Left stick the " nd16 " disc directions: " list16] = 1
+        if (!right) w1["Right stick nothing"] = 1
+        list8 = ""
+        for (i = 1; i <= nd8; i++) list8 = list8 (i > 1 ? " " : "") d8[i]
+        w2["D-pad " nd8 " disc directions: " list8] = 1
+        w2["Left stick the " nd16 " disc directions, while the D-pad is neutral"] = 1
+        n2 = split("Y B A X L R L2 R2 L3 R3 START", bl, " ")
+        for (i = 1; i <= n2; i++) {
+          b = bl[i]; lb = tolower(b)
+          if (!(("dpad-" lb) in cexp)) { tbad("the pin has no case dpad-" lb); continue }
+          plain = disp(cexp["dpad-" lb])
+          layer = (("dpad-select-" lb) in cexp) ? disp(cexp["dpad-select-" lb]) : plain
+          w2[b " " plain " " layer] = 1
+        }
+        if (cexp["dpad-select"] == "-") w2["SELECT the key layer while held, no control of its own"] = 1
+        else tbad("the pin gives SELECT alone a control under D-pad-first")
+        s_over = (cexp["dpad-up-down"] == "-" && cexp["dpad-left-right"] == "-" && cexp["dpad-over-stick"] == "DISC_N")
+        s_enter = (cexp["start-key1-b"] == "KEY_ENTER" && cexp["dpad-key1-select-b"] == "KEY_ENTER")
+        if (!s_over) sbad("the pin no longer gives the D-pad-over-stick sentence")
+        if (!s_enter) sbad("the pin no longer gives the ENTER-under-D-pad-first sentence")
+        sentence_over = "A non-neutral D-pad replaces the stick'"'"'s disc, and opposite D-pad directions cancel."
+        sentence_enter = "Under D-pad-first, ENTER moves to SELECT plus that key'"'"'s button."
+      }
+      fi == 3 {
         line = $0; sub(/^[ \t]+/, "", line)
         for (i = 1; i <= nk; i++) {
           if (index(line, key[i] ":") == 1) {
@@ -73,6 +142,16 @@ if [ "${1:-}" = card ]; then
             else wrong[i] = line
           }
         }
+        t = norm($0); sub(/^#+ /, "", t)
+        if (t ~ /^Default scheme/) { sect = 1; next }
+        if (t ~ /^D-pad-first scheme/) { sect = 2; next }
+        if (t ~ /^(Options|Two controllers|Notes|Remaps|Quick start|Controls)/) { sect = 0; next }
+        if (t == sentence_over) seen_over++
+        if (t == sentence_enter) seen_enter++
+        if (sect == 0 || t ~ /^A non-neutral/) next
+        if (t !~ /^(B|Y|A|X|L|R|L2|R2|L3|R3|SELECT|START|D-pad|Left stick|Right stick) /) next
+        if (sect == 1) { if (t in w1) got1[t]++; else tbad("default-scheme row not in the pins: \"" t "\"") }
+        if (sect == 2) { if (t in w2) got2[t]++; else tbad("D-pad-first row not in the pins: \"" t "\"") }
       }
       END {
         for (i = 1; i <= nk; i++) {
@@ -81,12 +160,20 @@ if [ "${1:-}" = card ]; then
             rc = 1
           }
         }
+        nrows = 0
+        for (t in w1) { nrows++; if (got1[t] != 1) tbad("default-scheme row missing or repeated: \"" t "\"") }
+        for (t in w2) { nrows++; if (got2[t] != 1) tbad("D-pad-first row missing or repeated: \"" t "\"") }
+        if (s_over && seen_over < 1) sbad("missing sentence: " sentence_over)
+        if (s_enter && seen_enter < 1) sbad("missing sentence: " sentence_enter)
+        print "ROWS " nrows
         exit rc
       }
-    ' "$pin" "$_f" || rc=1
+    ' "$pin" "$inpin" "$_f") || rc=1
+    printf '%s\n' "$_r" | grep -v '^ROWS ' || :
+    rows=$(printf '%s\n' "$_r" | sed -n 's/^ROWS \([0-9]*\)$/\1/p' | head -n 1)
   done
   [ "$rc" -eq 0 ] || exit 1
-  printf -- '-- libretro-card files=%d keys=%d\n' "$#" "$keys"
+  printf -- '-- libretro-card files=%d keys=%d rows=%d\n' "$#" "$keys" "${rows:-0}"
   exit 0
 fi
 [ "$#" -eq 4 ] || usage

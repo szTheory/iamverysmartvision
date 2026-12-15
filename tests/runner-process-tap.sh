@@ -6200,7 +6200,7 @@ result runner-process.judge.libretro-options
 # check_card <file>...: the card mode of tools/check/libretro-options.sh as a judge, each finding one `why` line.
 check_card() {
   _cc_out="$tmp/runs/libretro-card-check.out"
-  if sh "$root/tools/check/libretro-options.sh" card "$_op_pin" "$@" > "$_cc_out" 2>&1; then
+  if sh "$root/tools/check/libretro-options.sh" card "$_op_pin" "$_op_input" "$@" > "$_cc_out" 2>&1; then
     return 0
   fi
   while IFS= read -r _l; do
@@ -6212,14 +6212,17 @@ check_card() {
 }
 
 # runner-process.libretro.controls-card (CTL-05): the asset README and docs/controls.md each carry every option
-# key of the pin with its values and its default.
+# key of the pin with its values and its default, the default-scheme and D-pad-first tables row for row with the
+# input and options pins (control per button, the disc direction list and count, the SELECT row), and the two
+# sentences the pins back (D-pad over stick, ENTER under D-pad-first).
+_op_input="$root/data/expected/libretro-input.ids"
 _card_readme="$root/host/libretro/README.txt.in"
 _card_doc="$root/docs/controls.md"
 : > "$tmp/why"
 ok=1
 card_token=
-if [ ! -f "$_op_pin" ] || [ ! -f "$_card_readme" ] || [ ! -f "$_card_doc" ]; then
-  ok=0; why libretro-card-option 'the options pin, the asset README or docs/controls.md is missing'
+if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_card_readme" ] || [ ! -f "$_card_doc" ]; then
+  ok=0; why libretro-card-option 'a pin, the asset README or docs/controls.md is missing'
 elif check_card "$_card_readme" "$_card_doc"; then
   card_token="# $(sed -n '/^-- libretro-card /p' "$tmp/runs/libretro-card-check.out" | head -n 1)"
 else
@@ -6228,41 +6231,52 @@ fi
 result runner-process.libretro.controls-card
 [ -z "$card_token" ] || printf '%s\n' "$card_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-controls-card: the card case's must-fail control, two limbs through the SAME
-# check_card, each on a scratch copy of docs/controls.md: `8-way` removed from the disc-mode line, and the disc
-# mode's printed default changed to the other listed value. Each limb refuses itself when it changed nothing.
+# runner-process.judge.libretro-controls-card: the card case's must-fail control, six limbs through the SAME
+# check_card, each on a scratch copy of docs/controls.md, each declaring its COMPLETE finding-token set:
+#   dropped   `8-way` removed from the disc-mode line                      -> libretro-card-option
+#   default   the disc mode's printed default changed                     -> libretro-card-option
+#   mapping   the default-scheme B row given KEY 2                        -> libretro-card-table
+#   count     the disc direction count changed from 16 to 15              -> libretro-card-table
+#   select    the SELECT row's layer statement reworded                   -> libretro-card-table
+#   enter     the ENTER-under-D-pad-first sentence removed                -> libretro-card-sentence
+# Each limb refuses itself when its mutation changed nothing.
 : > "$tmp/why"
 ok=1
 card_judge_token=
-if [ ! -f "$_op_pin" ] || [ ! -f "$_card_doc" ]; then
-  ok=0; why libretro-card-option 'the options pin or docs/controls.md is missing, so no limb can run'
+if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_card_doc" ]; then
+  ok=0; why libretro-card-option 'a pin or docs/controls.md is missing, so no limb can run'
 else
-  _kj_value=0
-  _kj_default=0
+  _kj_n=0
   : > "$tmp/card-judge.limb.why"
   sed 's/^ivs_disc_mode: 16-way|8-way /ivs_disc_mode: 16-way /' "$_card_doc" > "$tmp/card-dropped.md"
   sed 's/^\(ivs_disc_mode: 16-way|8-way\) (default 16-way)$/\1 (default 8-way)/' "$_card_doc" > "$tmp/card-default.md"
-  for _kj_limb in dropped default; do
+  sed 's/^B  *KEY 1$/B                    KEY 2/' "$_card_doc" > "$tmp/card-mapping.md"
+  sed 's/^Left stick  *the 16 disc directions: /Left stick           the 15 disc directions: /' "$_card_doc" > "$tmp/card-count.md"
+  sed 's/the key layer while held/the key layer while tapped/' "$_card_doc" > "$tmp/card-select.md"
+  sed '/^Under D-pad-first, ENTER moves/d' "$_card_doc" > "$tmp/card-enter.md"
+  for _kj_limb in dropped default mapping count select enter; do
     : > "$tmp/why"
+    case $_kj_limb in
+      enter) _kj_tok=libretro-card-sentence ;;
+      mapping | count | select) _kj_tok=libretro-card-table ;;
+      *) _kj_tok=libretro-card-option ;;
+    esac
     if cmp -s "$_card_doc" "$tmp/card-$_kj_limb.md"; then
       ok=0; why libretro-card-option "the $_kj_limb limb's mutation changed nothing"
       cat "$tmp/why" >> "$tmp/card-judge.limb.why"
       continue
     fi
-    self_control_run libretro-card-option libretro-card-option check_card "$tmp/card-$_kj_limb.md"
+    self_control_run libretro-card-$_kj_limb "$_kj_tok" check_card "$tmp/card-$_kj_limb.md"
     if [ "$_sc" != ok ]; then
       ok=0; cat "$tmp/why" >> "$tmp/card-judge.limb.why"
       continue
     fi
-    case $_kj_limb in
-      dropped) _kj_value=1 ;;
-      default) _kj_default=1 ;;
-    esac
+    _kj_n=$((_kj_n + 1))
   done
   : > "$tmp/why"
   cat "$tmp/card-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    card_judge_token="# -- libretro-card-judge limbs=2 dropped-value=$_kj_value changed-default=$_kj_default"
+    card_judge_token="# -- libretro-card-judge limbs=$_kj_n dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1"
   fi
 fi
 result runner-process.judge.libretro-controls-card

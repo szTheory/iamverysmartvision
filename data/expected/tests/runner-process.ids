@@ -604,11 +604,15 @@ runner-process.judge.libretro-ports
 runner-process.libretro.options
 runner-process.judge.libretro-options
 # Plan 75-04 (CTL-05): the controls card. libretro.controls-card requires each option key of the pin, with its
-#   values and default, on one line of the asset README and of docs/controls.md. Prints
-#   `# -- libretro-card files=2 keys=4`.
-# judge.libretro-controls-card: two limbs through the same check, on scratch copies of docs/controls.md: a removed
-#   value and a changed printed default, each refused as libretro-card-option. Prints
-#   `# -- libretro-card-judge limbs=2 dropped-value=1 changed-default=1`.
+#   values and default, on one line of the asset README and of docs/controls.md, the default-scheme and
+#   D-pad-first tables row for row with data/expected/libretro-input.ids and the options pin's case rows (control
+#   per button, the disc direction list and count, the SELECT row), and the two sentences those pins back (D-pad
+#   over stick, ENTER under D-pad-first). Prints `# -- libretro-card files=2 keys=4 rows=32`.
+# judge.libretro-controls-card: six limbs through the same check, on scratch copies of docs/controls.md, each
+#   declaring its complete finding-token set: a removed value and a changed printed default
+#   (libretro-card-option), a changed button row, a changed disc direction count and a reworded SELECT row
+#   (libretro-card-table), and a removed ENTER sentence (libretro-card-sentence). Prints
+#   `# -- libretro-card-judge limbs=6 dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1`.
 runner-process.libretro.controls-card
 runner-process.judge.libretro-controls-card
 runner-process.boot-transfer
