@@ -100,6 +100,7 @@
 #define IVS_LIBRETRO_DISC_STEEP 3
 /* The frontend ports this module reads: port p fills controller word p (D-122). Words 2 and 3 stay zero. */
 #define IVS_LIBRETRO_PORTS 2u
+_Static_assert(IVS_LIBRETRO_PORTS <= IVS_INPUT_CONTROLLER_WORDS, "a frontend port has no controller word to fill");
 /* The capacity of the descriptor array handed to the frontend. */
 #define IVS_LIBRETRO_DESCRIPTORS_MAX 80u
 /* The left-stick summaries each port carries beside the generated descriptors: one per axis. */
