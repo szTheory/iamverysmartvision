@@ -6197,6 +6197,77 @@ fi
 result runner-process.judge.libretro-options
 [ -z "$options_judge_token" ] || printf '%s\n' "$options_judge_token" >> "$tmp/results"
 
+# check_card <file>...: the card mode of tools/check/libretro-options.sh as a judge, each finding one `why` line.
+check_card() {
+  _cc_out="$tmp/runs/libretro-card-check.out"
+  if sh "$root/tools/check/libretro-options.sh" card "$_op_pin" "$@" > "$_cc_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_cc_out"
+  return 1
+}
+
+# runner-process.libretro.controls-card (CTL-05): the asset README and docs/controls.md each carry every option
+# key of the pin with its values and its default.
+_card_readme="$root/host/libretro/README.txt.in"
+_card_doc="$root/docs/controls.md"
+: > "$tmp/why"
+ok=1
+card_token=
+if [ ! -f "$_op_pin" ] || [ ! -f "$_card_readme" ] || [ ! -f "$_card_doc" ]; then
+  ok=0; why libretro-card-option 'the options pin, the asset README or docs/controls.md is missing'
+elif check_card "$_card_readme" "$_card_doc"; then
+  card_token="# $(sed -n '/^-- libretro-card /p' "$tmp/runs/libretro-card-check.out" | head -n 1)"
+else
+  ok=0
+fi
+result runner-process.libretro.controls-card
+[ -z "$card_token" ] || printf '%s\n' "$card_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-controls-card: the card case's must-fail control, two limbs through the SAME
+# check_card, each on a scratch copy of docs/controls.md: `8-way` removed from the disc-mode line, and the disc
+# mode's printed default changed to the other listed value. Each limb refuses itself when it changed nothing.
+: > "$tmp/why"
+ok=1
+card_judge_token=
+if [ ! -f "$_op_pin" ] || [ ! -f "$_card_doc" ]; then
+  ok=0; why libretro-card-option 'the options pin or docs/controls.md is missing, so no limb can run'
+else
+  _kj_value=0
+  _kj_default=0
+  : > "$tmp/card-judge.limb.why"
+  sed 's/^ivs_disc_mode: 16-way|8-way /ivs_disc_mode: 16-way /' "$_card_doc" > "$tmp/card-dropped.md"
+  sed 's/^\(ivs_disc_mode: 16-way|8-way\) (default 16-way)$/\1 (default 8-way)/' "$_card_doc" > "$tmp/card-default.md"
+  for _kj_limb in dropped default; do
+    : > "$tmp/why"
+    if cmp -s "$_card_doc" "$tmp/card-$_kj_limb.md"; then
+      ok=0; why libretro-card-option "the $_kj_limb limb's mutation changed nothing"
+      cat "$tmp/why" >> "$tmp/card-judge.limb.why"
+      continue
+    fi
+    self_control_run libretro-card-option libretro-card-option check_card "$tmp/card-$_kj_limb.md"
+    if [ "$_sc" != ok ]; then
+      ok=0; cat "$tmp/why" >> "$tmp/card-judge.limb.why"
+      continue
+    fi
+    case $_kj_limb in
+      dropped) _kj_value=1 ;;
+      default) _kj_default=1 ;;
+    esac
+  done
+  : > "$tmp/why"
+  cat "$tmp/card-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    card_judge_token="# -- libretro-card-judge limbs=2 dropped-value=$_kj_value changed-default=$_kj_default"
+  fi
+fi
+result runner-process.judge.libretro-controls-card
+[ -z "$card_judge_token" ] || printf '%s\n' "$card_judge_token" >> "$tmp/results"
+
 # runner-process.libretro.state (plan 32-01, FE-02, T-32-04): the savestate round-trip, its determinism and the
 # cross-build refusal - with the LIVENESS clause the review round demanded. S1 != S2 across two runs and S1 == S1 are
 # required BEFORE any round-trip comparison, so a constant serializer cannot pass. The refusal is at the PARAMS DIGEST

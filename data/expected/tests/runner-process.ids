@@ -603,6 +603,14 @@ runner-process.judge.libretro-ports
 #   `# -- libretro-options-judge limbs=4 default=1 vocabulary=1 silent=1 visible=1`.
 runner-process.libretro.options
 runner-process.judge.libretro-options
+# Plan 75-04 (CTL-05): the controls card. libretro.controls-card requires each option key of the pin, with its
+#   values and default, on one line of the asset README and of docs/controls.md. Prints
+#   `# -- libretro-card files=2 keys=4`.
+# judge.libretro-controls-card: two limbs through the same check, on scratch copies of docs/controls.md: a removed
+#   value and a changed printed default, each refused as libretro-card-option. Prints
+#   `# -- libretro-card-judge limbs=2 dropped-value=1 changed-default=1`.
+runner-process.libretro.controls-card
+runner-process.judge.libretro-controls-card
 runner-process.boot-transfer
 runner-process.judge.boot-transfer-missed
 runner-process.scenario.beacon-catch-objective

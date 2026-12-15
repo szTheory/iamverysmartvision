@@ -3,6 +3,7 @@
 # The core-option check (plan 75-02, CTL-01, CTL-03, D-122). Not a gate step: called by the runner-process case
 # runner-process.libretro.options and by its three-limb stand-in runner-process.judge.libretro-options.
 # Usage: sh libretro-options.sh words <probe-output> <pin> <input-bits>
+#        sh libretro-options.sh card <pin> <file>...   (plan 75-04, CTL-05)
 #   <probe-output> the output of ivs_libretro_probe --mode options
 #   <pin>          data/expected/libretro-options.ids
 #   <input-bits>   data/expected/input-bits.ids
@@ -27,11 +28,67 @@
 # Stat before open: a non-regular file is refused by name and never opened.
 # Pass: -- libretro-options keys=<k> cases=<n>/<n> unknown-refused=<u> visible=<sets>, every count read from the pin.
 # Exit: 0 pass, 1 a finding, 2 a usage error or a missing input.
+# MODE card: the controls card. Each <file> carries, for each pin `key` row, at least one line that reads (leading
+#   blanks aside) `<key>: <v1|v2|...> (default <v1>)`, and no other line starting `<key>:`. The values and the
+#   default are the pin's. A miss is libretro-card-option: <file> <key>; a pin with no key row is
+#   libretro-options-inventory-missing.
+# Pass: -- libretro-card files=<f> keys=<k>.
 LC_ALL=C; export LC_ALL
 usage() {
-  printf 'usage: sh libretro-options.sh words <probe-output> <pin> <input-bits>\n' >&2
+  printf 'usage: sh libretro-options.sh words <probe-output> <pin> <input-bits> | card <pin> <file>...\n' >&2
   exit 2
 }
+if [ "${1:-}" = card ]; then
+  [ "$#" -ge 3 ] || usage
+  shift
+  for _f in "$@"; do
+    if [ ! -f "$_f" ]; then
+      printf -- '-- FAIL libretro-options-inventory-missing: %s (not a regular file)\n' "$_f"
+      exit 2
+    fi
+  done
+  pin=$1
+  shift
+  keys=$(awk '$1 == "key" && NF == 3' "$pin" | grep -c .)
+  if [ "$keys" -eq 0 ]; then
+    printf -- '-- FAIL libretro-options-inventory-missing: the pin has no key row\n'
+    exit 2
+  fi
+  rc=0
+  for _f in "$@"; do
+    awk -v name="$_f" '
+      FILENAME == ARGV[1] {
+        if ($1 == "key" && NF == 3) {
+          nk++; key[nk] = $2
+          first = $3; sub(/[|].*$/, "", first)
+          want[nk] = $2 ": " $3 " (default " first ")"
+        }
+        next
+      }
+      {
+        line = $0; sub(/^[ \t]+/, "", line)
+        for (i = 1; i <= nk; i++) {
+          if (index(line, key[i] ":") == 1) {
+            if (line == want[i]) good[i]++
+            else wrong[i] = line
+          }
+        }
+      }
+      END {
+        for (i = 1; i <= nk; i++) {
+          if (!good[i] || (i in wrong)) {
+            printf "-- FAIL libretro-card-option: %s %s (want \"%s\")\n", name, key[i], want[i]
+            rc = 1
+          }
+        }
+        exit rc
+      }
+    ' "$pin" "$_f" || rc=1
+  done
+  [ "$rc" -eq 0 ] || exit 1
+  printf -- '-- libretro-card files=%d keys=%d\n' "$#" "$keys"
+  exit 0
+fi
 [ "$#" -eq 4 ] || usage
 [ "$1" = words ] || usage
 out=$2
