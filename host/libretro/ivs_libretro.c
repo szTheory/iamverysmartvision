@@ -241,6 +241,11 @@ typedef struct ivs_libretro_state {
   unsigned opt_disc_mode; /* index in the ivs_disc_mode values; 0 is 16-way */
   unsigned opt_deadzone;  /* index in the ivs_disc_deadzone values; 0 is 8192 */
   unsigned opt_dpad;      /* index in the ivs_dpad_first values; 0 is disabled */
+  /* The echo of the value last refused for each option, valid only while refused_on is set (cleared when the
+   * last read was accepted or absent), so a refusal is logged once per change and not again when an unrelated
+   * option updates. */
+  char refused[IVS_LIBRETRO_OPTIONS][IVS_LIBRETRO_ECHO_MAX + 1u];
+  unsigned char refused_on[IVS_LIBRETRO_OPTIONS];
 } ivs_libretro_state;
 
 static ivs_libretro_state libretro;
@@ -906,10 +911,20 @@ static int lr_option_index(const char *declaration, const char *value)
   }
 }
 
+/* Whether two NUL-terminated strings are equal. Written here so the module imports no further libc symbol. */
+static int lr_same_text(const char *a, const char *b)
+{
+  size_t k = 0u;
+  while (a[k] != '\0' && a[k] == b[k]) {
+    k++;
+  }
+  return a[k] == b[k];
+}
+
 /* Names a value outside the vocabulary. The value is a foreign string: at most IVS_LIBRETRO_ECHO_MAX bytes of
  * it are copied, stopping at its NUL, non-printable bytes become '?', and it reaches the log only as a %s
  * argument. */
-static void lr_refuse_option(const ivs_retro_variable *declared, const char *value)
+static void lr_refuse_option(unsigned slot, const ivs_retro_variable *declared, const char *value)
 {
   char echo[IVS_LIBRETRO_ECHO_MAX + 1u];
   char detail[96];
@@ -921,6 +936,11 @@ static void lr_refuse_option(const ivs_retro_variable *declared, const char *val
     echo[i] = value[i] >= ' ' && value[i] <= '~' ? value[i] : '?';
   }
   echo[i] = '\0';
+  if (libretro.refused_on[slot] != 0u && lr_same_text(libretro.refused[slot], echo)) {
+    return; /* the same refused value as the last read: already named */
+  }
+  (void)memcpy(libretro.refused[slot], echo, i + 1u);
+  libretro.refused_on[slot] = 1u;
   while (*first != ';') {
     first++;
   }
@@ -946,13 +966,15 @@ static void lr_read_options(void)
       variable.key = ivs_variables[i].key;
       variable.value = NULL;
       if (libretro.env(IVS_RETRO_ENVIRONMENT_GET_VARIABLE, &variable) == 0 || variable.value == NULL) {
+        libretro.refused_on[i] = 0u;
         continue;
       }
       index = lr_option_index(ivs_variables[i].value, variable.value);
       if (index < 0) {
-        lr_refuse_option(&ivs_variables[i], variable.value);
+        lr_refuse_option(i, &ivs_variables[i], variable.value);
         continue;
       }
+      libretro.refused_on[i] = 0u;
       chosen[i] = (unsigned)index;
     }
   }
@@ -991,6 +1013,8 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
   libretro.opt_disc_mode = 0u;
   libretro.opt_deadzone = 0u;
   libretro.opt_dpad = 0u;
+  memset(libretro.refused, 0, sizeof libretro.refused);
+  memset(libretro.refused_on, 0, sizeof libretro.refused_on);
   /* The options are declared here, before init; their values are read at load and on a reported update. */
   (void)cb(IVS_RETRO_ENVIRONMENT_SET_VARIABLES, ivs_variables);
   /* The input descriptors ARE ANSWERED HERE, before init and with no machine state: the array is static and
