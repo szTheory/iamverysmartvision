@@ -57,7 +57,7 @@
 #               of the header macros in CHANGELOG.md ("P4: ok", or "P4: FAIL release-changelog-section-missing"
 #               and exit 1); without --release the row reads "P4: not checked".
 # The working tree must be clean (tracked files equal HEAD) unless --allow-dirty is given: exit 2 otherwise.
-# --selftest runs twenty-five cases on synthetic inputs and prints "selftest <ok>/25" as its last line: a
+# --selftest runs twenty-six cases on synthetic inputs and prints "selftest <ok>/26" as its last line: a
 # measured-hardware claim, a new history finding, the pinned history findings, a dirty tree, the seven
 # history-range cases (a planted home-path commit AFTER the baseline is reported as new; the baseline's
 # own findings are not; an identity finding and a `.env` on a SIDE BRANCH outside the range are not the
@@ -81,7 +81,8 @@
 # verifies on a merge commit) and planning-attest-refusals (dirty, unpushed, absent, malformed, stale,
 # mismatch, squash and rebase), planning-release-wiring (release.sh checks the record itself, also with
 # --no-gate) and planning-readiness-release (--release here refuses without the attestation and verifies
-# the tag).
+# the tag), and planning-gate-binding (gate.sh refuses a dirty record before any step starts and catches a
+# record that changes or moves while the steps run).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -91,7 +92,7 @@
 LC_ALL=C; export LC_ALL
 
 usage() {
-  sed -n '3,90p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,91p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -457,7 +458,33 @@ st_wiring_run() {
   [ "$_wr_s" -eq "$_wr_want" ] || st_bad="$st_bad exit-$_wr_s"
 }
 
-# selftest: twenty-five cases on synthetic inputs; every temporary path is under one mktemp directory.
+# st_gate_repo: a synthetic repository holding copies of gate.sh and the helpers it calls, a toy
+# controls runner and three toy steps. The toy probe step marks that a step started and runs
+# .git/toy-mutate when present, to change the planning record while the gate is running.
+st_gate_repo() {
+  st_planning_new g-repo \
+    && mkdir -p "$st_repo/tools/check/steps" "$st_repo/data/expected/gate-steps" \
+    && cp "$here/gate.sh" "$st_repo/tools/" \
+    && cp "$here/check/planning-state.sh" "$here/check/pass-line.sh" "$st_repo/tools/check/" \
+    && printf 'echo controls=1/1\n' > "$st_repo/tools/check/run-controls.sh" \
+    && printf '# writes build/\necho "-- c-faults pass faults=1"\n' > "$st_repo/tools/check/steps/c-faults.sh" \
+    && printf '# writes build/\necho "-- c-tests pass tests=1"\n' > "$st_repo/tools/check/steps/c-tests.sh" \
+    && printf ': > "$ROOT/.git/toy-started"\n[ ! -f "$ROOT/.git/toy-mutate" ] || sh "$ROOT/.git/toy-mutate"\necho "-- probe pass probe=1"\n' \
+      > "$st_repo/tools/check/steps/probe.sh" \
+    && printf 'c-faults\nc-tests\nprobe\n' > "$st_repo/data/expected/gate-steps/toy.ids" \
+    && stgit add tools data && stgit commit -q -m gate > /dev/null 2>&1
+}
+
+# st_gate_run <exit>: the copied full gate; output in $st_tmp/gr.out. Another exit status appends to
+# st_bad.
+st_gate_run() {
+  rm -f "$st_repo/.git/toy-started"
+  _gr_s=0
+  ( unset GITHUB_STEP_SUMMARY; sh "$st_repo/tools/gate.sh" ) > "$st_tmp/gr.out" 2>&1 < /dev/null || _gr_s=$?
+  [ "$_gr_s" -eq "$1" ] || st_bad="$st_bad exit-$_gr_s"
+}
+
+# selftest: twenty-six cases on synthetic inputs; every temporary path is under one mktemp directory.
 selftest() {
   st_root=${IVS_READINESS_ROOT:-$(cd "$(dirname "$self")/.." && pwd)} || exit 2
   st_tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-readiness.XXXXXX") || exit 2
@@ -1255,6 +1282,12 @@ selftest() {
     st_wiring_run 2 --release --no-gate
     grep -q -x -F 'release: provenance=ancestor-of-main' "$st_tmp/wr.out" \
       && grep -q '^-- FAIL release-planning-absent: ' "$st_tmp/wr.out" || st_bad="$st_bad release"
+    # A planning commit that is not on the planning origin/main: release mode, not the plain check.
+    printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
+    stplan commit -q -a -m local > /dev/null 2>&1 && st_planning_record \
+      && stgit push -q origin HEAD:refs/heads/main > /dev/null 2>&1 || st_bad="$st_bad local-setup"
+    st_wiring_run 2 --release --no-gate
+    grep -q '^-- FAIL release-planning-unpushed: ' "$st_tmp/wr.out" || st_bad="$st_bad release-mode"
   else st_bad="$st_bad setup"; fi
   if [ -z "$st_bad" ]; then
     st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
@@ -1312,8 +1345,44 @@ selftest() {
     printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
   fi
 
-  printf 'selftest %s/25\n' "$st_ok"
-  [ "$st_ok" -eq 25 ]
+  # planning-gate-binding: copies of gate.sh in a synthetic repository. A dirty record is refused before
+  # any step starts; a change made while the steps run is caught before the summary.
+  st_name=planning-gate-binding
+  st_bad=
+  if st_gate_repo; then
+    st_gate_run 0
+    grep -q -x -F "gate-planning: checked commit=$(stplan rev-parse HEAD)" "$st_tmp/gr.out" \
+      && grep -q '^gate: PASS steps=3/3 controls=1/1 ' "$st_tmp/gr.out" || st_bad="$st_bad clean"
+    printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
+    st_gate_run 1
+    grep -q '^-- FAIL gate-planning-dirty: ' "$st_tmp/gr.out" \
+      && [ ! -e "$st_repo/.git/toy-started" ] || st_bad="$st_bad first-check"
+    stplan checkout -q -- PROJECT.md || st_bad="$st_bad restore"
+    printf 'printf "more\\n" >> "$ROOT/.planning/PROJECT.md"\n' > "$st_repo/.git/toy-mutate"
+    st_gate_run 1
+    grep -q '^-- FAIL gate-planning-dirty: ' "$st_tmp/gr.out" \
+      && [ -e "$st_repo/.git/toy-started" ] || st_bad="$st_bad last-check"
+    stplan checkout -q -- PROJECT.md || st_bad="$st_bad restore-2"
+    # The record moves to another committed, clean state during the run.
+    cat > "$st_repo/.git/toy-mutate" <<'MUTATE'
+p="$ROOT/.planning"
+printf 'more\n' >> "$p/PROJECT.md"
+git -C "$p" -c user.name=ctl -c user.email=noreply@github.com -c commit.gpgsign=false commit -q -a -m moved
+git -C "$ROOT" update-index --cacheinfo "160000,$(git -C "$p" rev-parse HEAD),.planning"
+git -C "$ROOT" -c user.name=ctl -c user.email=noreply@github.com -c commit.gpgsign=false commit -q -m moved
+MUTATE
+    st_gate_run 1
+    grep -q '^-- FAIL gate-planning-gitlink-skew: the checked commit moved during the run' "$st_tmp/gr.out" \
+      || st_bad="$st_bad moved"
+  else st_bad="$st_bad setup"; fi
+  if [ -z "$st_bad" ]; then
+    st_ok=$((st_ok + 1)); printf 'selftest %s ok\n' "$st_name"
+  else
+    printf 'selftest %s FAIL:%s\n' "$st_name" "$st_bad"
+  fi
+
+  printf 'selftest %s/26\n' "$st_ok"
+  [ "$st_ok" -eq 26 ]
 }
 
 # hosted: read-only GitHub calls for sections B and C of the close record. ORCHESTRATOR ONLY.
