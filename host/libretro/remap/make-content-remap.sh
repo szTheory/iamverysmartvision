@@ -7,23 +7,28 @@
 # byte-identical content of ivs-core.rmp. The per-title profiles are neutral selectors and
 # are `declared-not-run` until an owner-confirmed pass, so asking for one refuses and writes nothing.
 # Usage: sh make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>]
-#                                 [--retroarch-dir <dir>] [--dry-run] [--help]
+#                                 [--retroarch-dir <dir>] [--dry-run] [--force] [--help]
+# An existing target that differs from the generated table is refused unless --force is given, so a remap
+# saved from the frontend's own screen is never replaced by accident. The write goes to a temporary file in
+# the same directory and is renamed into place. A symlinked config, remaps or ivs component is refused.
 # Exit: 0 wrote or would write; 2 a refusal or usage error.
 LC_ALL=C; export LC_ALL
 unset CDPATH
 die() { printf 'make-content-remap: %s\n' "$1" >&2; exit 2; }
-usage='usage: make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>] [--retroarch-dir <dir>] [--dry-run] [--help]'
+usage='usage: make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>] [--retroarch-dir <dir>] [--dry-run] [--force] [--help]'
 
 content=
 profile=generic
 ra_dir=
 dry=0
+force=0
 while [ "$#" -gt 0 ]; do
   case $1 in
     --content) [ "$#" -ge 2 ] || die "$usage"; content=$2; shift 2 ;;
     --profile) [ "$#" -ge 2 ] || die "$usage"; profile=$2; shift 2 ;;
     --retroarch-dir) [ "$#" -ge 2 ] || die "$usage"; ra_dir=$2; shift 2 ;;
     --dry-run) dry=1; shift ;;
+    --force) force=1; shift ;;
     --help) printf '%s\n' "$usage"; exit 0 ;;
     *) die "$usage" ;;
   esac
@@ -54,8 +59,12 @@ if [ -z "$ra_dir" ]; then
   [ "$home" = "/" ] && die 'HOME is /: refusing the default retroarch directory'
   ra_dir="$home/.var/app/org.libretro.RetroArch/config/retroarch"
 fi
-outdir="$ra_dir/remaps"
+# The frontend reads a content remap from a directory named after the core.
+outdir="$ra_dir/config/remaps/ivs"
 target="$outdir/$stem.rmp"
+[ -L "$outdir" ] && die "remap directory is a symlink: $outdir"
+[ -L "$ra_dir/config" ] && die "config directory is a symlink: $ra_dir/config"
+[ -L "$ra_dir/config/remaps" ] && die "remaps directory is a symlink: $ra_dir/config/remaps"
 
 # A target that is a directory or a symlink is refused, and so is a target whose nearest existing
 # parent resolves inside this script's own directory (the asset tree).
@@ -82,40 +91,46 @@ if top=$(git -C "$sdir" rev-parse --show-toplevel 2> /dev/null) && [ -n "$top" ]
 fi
 
 tmpd=$(mktemp -d "${TMPDIR:-/tmp}/ivs-remap.XXXXXX") || die 'cannot create a scratch directory'
-trap 'rm -rf "$tmpd"' EXIT
+tmpf=
+trap 'rm -rf "$tmpd"; [ -z "$tmpf" ] || rm -f "$tmpf"' EXIT
 trap 'exit 2' HUP INT TERM
 cat > "$tmpd/table" <<'TABLE'
 # The generic (core-level) controller remap for the ivs libretro core (plan 67-02, DECK-02, T-67-04).
-# Project-authored. The key suffix and the value range were pinned from ONE bounded read under the
-# committed `retroarch-interface` rights row (D-113) on 2026-12-11; nothing was copied from it.
-#   key grammar:  input_player1_<joypad-id>_btn = "<physical-button-number>"
+# Project-authored. The value range (2026-12-11, D-113) and the key form (2026-12-14, D-122) are
+# interface facts read under the committed `retroarch-interface` rights row; nothing was copied.
+#   key grammar:  input_player1_btn_<joypad-id> = "<physical-button-number>"
 #   value range:  a decimal 0..15, the frontend's RetroPad digital button id
 # Every target id below is a `mapped` joypad row of data/expected/libretro-input.ids, which
-# tools/check/libretro-remaps.sh proves. DOWN is absent because no control of this core uses it. The
-# analog disc is read from the left axis pair and is not expressible in a .rmp file, so no assignment
-# names it.
+# tools/check/libretro-remaps.sh proves. DOWN is absent: the default scheme gives it no control. This
+# file carries no stick entry, so the frontend's own stick handling applies to the disc.
 #
-# Owner: copy this file to <core>.rmp for a core-level remap, or use remap/make-content-remap.sh to
-# write a per-content remap named after your own content file. This file carries no title name.
-input_player1_b_btn = "0"
-input_player1_y_btn = "1"
-input_player1_select_btn = "2"
-input_player1_start_btn = "3"
-input_player1_up_btn = "4"
-input_player1_left_btn = "6"
-input_player1_right_btn = "7"
-input_player1_a_btn = "8"
-input_player1_x_btn = "9"
-input_player1_l_btn = "10"
-input_player1_r_btn = "11"
-input_player1_l2_btn = "12"
-input_player1_r2_btn = "13"
-input_player1_l3_btn = "14"
-input_player1_r3_btn = "15"
+# Owner: a core-level copy goes to config/remaps/ivs/ivs.rmp under the frontend's configuration
+# directory, or use remap/make-content-remap.sh to write a per-content remap named after your own
+# content file. This file carries no title name.
+input_player1_btn_b = "0"
+input_player1_btn_y = "1"
+input_player1_btn_select = "2"
+input_player1_btn_start = "3"
+input_player1_btn_up = "4"
+input_player1_btn_left = "6"
+input_player1_btn_right = "7"
+input_player1_btn_a = "8"
+input_player1_btn_x = "9"
+input_player1_btn_l = "10"
+input_player1_btn_r = "11"
+input_player1_btn_l2 = "12"
+input_player1_btn_r2 = "13"
+input_player1_btn_l3 = "14"
+input_player1_btn_r3 = "15"
 TABLE
 
-targets=$(grep -c '^input_player1_' "$tmpd/table" | tr -d ' ')
+targets=$(grep -c '^input_player1_btn_' "$tmpd/table" | tr -d ' ')
 [ "$targets" -gt 0 ] || die 'the generic table holds no assignment'
+
+# An existing different file is the user's: refuse it unless --force names the overwrite.
+if [ -e "$target" ] && { [ ! -f "$target" ] || ! cmp -s "$tmpd/table" "$target"; } && [ "$force" -ne 1 ]; then
+  die "target-exists-differs: $target (use --force to replace it)"
+fi
 
 if [ "$dry" -eq 1 ]; then
   printf 'output=%s\n' "$target"
@@ -126,7 +141,11 @@ mkdir -p "$outdir" || die "cannot create $outdir"
 if [ -f "$target" ] && cmp -s "$tmpd/table" "$target"; then
   :
 else
-  cp "$tmpd/table" "$target" || die "cannot write $target"
+  tmpf=$(mktemp "$outdir/.ivs-remap.XXXXXX") || die "cannot write $target"
+  cp "$tmpd/table" "$tmpf" || die "cannot write $target"
+  chmod 644 "$tmpf" || die "cannot write $target"
+  mv -f "$tmpf" "$target" || die "cannot write $target"
+  tmpf=
 fi
 printf 'output=%s\n' "$target"
 printf 'targets=%s\n' "$targets"

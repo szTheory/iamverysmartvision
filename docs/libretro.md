@@ -262,3 +262,19 @@ at it. It is prose a person reads, and it is tier `none`.
 Empty. A prose difference found later is an appended line under this heading and a recorded deviation,
 never an edit of the text above it. Phase 33 may append at most one line here; it may not rewrite a
 section.
+
+**Appended 2026-12-15 (Phase 75, D-122), superseding "Controls".** The module reads the left stick on a
+port set to JOYPAD, the default, and on a port set to ANALOG; a port set to NONE reads nothing. Under the
+default scheme it hands over 31 control descriptors and 2 left-stick summaries for each of two ports.
+Under the `ivs_dpad_first` option a hand-written table in the module replaces the generated button rows
+and the descriptors follow it. The controls card is [controls.md](controls.md). [nc]
+
+**Appended 2026-12-15 (Phase 75, D-122), superseding "The device mapping" and the sentence about the first
+controller port in "The build-only no-content demo".** The module reads two joypad ports: RetroPad 1
+fills controller word 0 and RetroPad 2 fills controller word 1, with the same mapping. Words 2 and 3 stay
+zero. [nc]
+
+**Appended 2026-12-15 (Phase 75, D-122), on core options.** The module answers the three core-option
+calls (`SET_VARIABLES`, `GET_VARIABLE`, `GET_VARIABLE_UPDATE`) with four options: `ivs_start_button`,
+`ivs_disc_mode`, `ivs_disc_deadzone` and `ivs_dpad_first`, whose values and defaults are in
+[controls.md](controls.md). An unknown value is named in one warning line and the default applies. [nc]

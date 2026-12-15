@@ -11,8 +11,8 @@
 # THE SURFACE IS EXACTLY TWO FILES: ivs-core.rmp and make-content-remap.sh. Any other entry,
 # or a `.rmp` under another name, is a surface finding. The directory is iterated, never assumed.
 #
-# THE ASSIGNMENT GRAMMAR is pinned from the one bounded read under the committed retroarch-interface
-# rights row (D-113): `input_player1_<joypad-id>_btn = "<physical-button-number>"`. The libretro id is
+# THE ASSIGNMENT GRAMMAR is pinned from the reads recorded in the committed retroarch-interface
+# rights row (D-113, D-122): `input_player1_btn_<joypad-id> = "<physical-button-number>"`. The libretro id is
 # uppercased and required to be a `mapped` row of the input pin as `joypad:0:<ID>`; a target the pin does
 # not map (DOWN is the live example, because no control uses it) is refused by name.
 #
@@ -94,14 +94,14 @@ if [ "$have_rmp" -eq 1 ]; then
     _file_targets=0
     while IFS= read -r _l || [ -n "$_l" ]; do
       case $_l in '' | '#'*) continue ;; esac
-      _id=$(printf '%s\n' "$_l" | sed -n 's/^input_player1_\([a-z0-9][a-z0-9]*\)_btn = "\([0-9][0-9]*\)"$/\1/p')
+      _id=$(printf '%s\n' "$_l" | sed -n 's/^input_player1_btn_\([a-z0-9][a-z0-9]*\) = "\([0-9][0-9]*\)"$/\1/p')
       if [ -z "$_id" ]; then
         bad libretro-remaps-key "$_fb: $_l"
         continue
       fi
       # The value is the frontend's RetroPad digital button id: a decimal 0..15. A hand-edited or
       # corrupted binding such as "99" names no such id, so it is refused by value, not just by shape.
-      _val=$(printf '%s\n' "$_l" | sed -n 's/^input_player1_\([a-z0-9][a-z0-9]*\)_btn = "\([0-9][0-9]*\)"$/\2/p')
+      _val=$(printf '%s\n' "$_l" | sed -n 's/^input_player1_btn_\([a-z0-9][a-z0-9]*\) = "\([0-9][0-9]*\)"$/\2/p')
       case $_val in
         0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15) ;;
         *)

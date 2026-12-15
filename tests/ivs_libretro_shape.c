@@ -118,8 +118,8 @@ int main(void)
   row_enum("IVS_RETRO_MEMORY_SYSTEM_RAM", (unsigned long long)IVS_RETRO_MEMORY_SYSTEM_RAM);
   row_enum("IVS_RETRO_MEMORY_VIDEO_RAM", (unsigned long long)IVS_RETRO_MEMORY_VIDEO_RAM);
 
-  /* The six environment commands the module issues: five pinned here, SET_INPUT_DESCRIPTORS appended below
-   * in the pin's order. */
+  /* The nine environment commands the module issues: five pinned here, SET_INPUT_DESCRIPTORS and the three
+   * core-option commands appended below in the pin's order. */
   row_enum("IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE", (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_CAN_DUPE);
   row_enum("IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY",
            (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY);
@@ -146,6 +146,15 @@ int main(void)
   row_offset("ivs_retro_input_descriptor.description", offsetof(ivs_retro_input_descriptor, description));
   row_enum("IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS",
            (unsigned long long)IVS_RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS);
+
+  /* The core-option struct and its three environment commands (D-122), appended in the pin's order. */
+  row_size("ivs_retro_variable", sizeof(ivs_retro_variable));
+  row_offset("ivs_retro_variable.key", offsetof(ivs_retro_variable, key));
+  row_offset("ivs_retro_variable.value", offsetof(ivs_retro_variable, value));
+  row_enum("IVS_RETRO_ENVIRONMENT_GET_VARIABLE", (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_VARIABLE);
+  row_enum("IVS_RETRO_ENVIRONMENT_SET_VARIABLES", (unsigned long long)IVS_RETRO_ENVIRONMENT_SET_VARIABLES);
+  row_enum("IVS_RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE",
+           (unsigned long long)IVS_RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE);
 
   printf("-- libretro-shape rows=%u pointer=%llu\n", rows, (unsigned long long)sizeof(void *));
   return 0;

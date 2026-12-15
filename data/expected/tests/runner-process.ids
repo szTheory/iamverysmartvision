@@ -558,27 +558,63 @@ runner-process.libretro.cases
 #   retro_set_environment BEFORE init (the probe prints it before api.init()). The shared checker
 #   tools/check/libretro-descriptors.sh derives every label by stripping `IVS_CTRL_` and replacing `_` with a
 #   space (the same rule the generator implements), reads every numeric device/index/id from the header, and
-#   requires the probe's own `n=` to equal the pin's mapped-row count. `<m>` is the pin's mapped-row count,
-#   never typed. Prints `# -- libretro-descriptors descriptors=<n>/<m>`.
-# runner-process.judge.libretro-descriptors: the descriptor checker's must-fail control. A scratch copy of the
-#   probe output with ONE `id=` moved to a value the pin does not carry must be refused by exactly
-#   `libretro-descriptors-id`, through the SAME check_descriptors the accept case ran, and the limb refuses
-#   itself by name when the mutation changes nothing. Prints
-#   `# -- libretro-descriptors-judge limbs=1 bad-id=1`.
+#   requires each mapped row on ports 0 and 1 plus two left-stick summaries per port (D-122), so the probe's own
+#   `n=` equals twice the pin's mapped-row count plus 4. `<m>` is the pin's mapped-row count, never typed. Prints
+#   `# -- libretro-descriptors descriptors=<m>/<m> ports=2 summaries=4`.
+# runner-process.judge.libretro-descriptors: the descriptor checker's three-limb must-fail control, each a
+#   scratch copy of the probe output through the SAME check_descriptors the accept case ran: one `id=` moved to a
+#   value the pin does not carry, one port-0 descriptor line deleted and one port-1 line deleted (each with `n=`
+#   lowered by one, refused as having no descriptor). A limb refuses itself by name when the mutation changes
+#   nothing. Prints `# -- libretro-descriptors-judge limbs=3 bad-id=1 dropped=1 dropped-port1=1`.
 runner-process.libretro.descriptors
 runner-process.judge.libretro-descriptors
-# Plan 65-02 (DESC-02): the widened device contract and the disc lane. libretro.analog sets
-#   port 0 to ANALOG, provokes the named refusal with an out-of-set id, and drives every `mapped` analog row:
-#   all must move the controller word under ANALOG, none under JOYPAD or NONE. `<m>` is the pin's mapped-analog
-#   row count, never typed. Prints `# -- libretro-analog accept=1 refuse=1 analog=<m> nonzero=<m> joypad_zero=<m>
-#   none_zero=<m>`; the same case carries the second `# -- libretro-input-drive-analog analog=<m> nonzero=<m>
-#   joypad_zero=<m> none_zero=<m>` line beside its unchanged 31-row input-drive token.
-# judge.libretro-analog: the analog lane's two-limb must-fail control, each through the same
+# Plan 65-02 (DESC-02): the widened device contract and the disc lane. D-122 supersedes DESC-02's
+#   zero-under-JOYPAD rule: the disc is read under JOYPAD and ANALOG. libretro.analog drives every `mapped` analog
+#   row with no setter call, then sets port 0 to ANALOG, provokes the named refusal with an out-of-set id, and
+#   drives the rows under ANALOG, JOYPAD and NONE: all move the controller word unset, under ANALOG and under
+#   JOYPAD, none under NONE. `<m>` is the pin's mapped-analog row count, never typed. Prints
+#   `# -- libretro-analog accept=1 refuse=1 analog=<m> nonzero=<m> unset_moved=<m> joypad_moved=<m>
+#   none_zero=<m>`; runner-process.libretro.input-drive carries the second `# -- libretro-input-drive-analog
+#   analog=<m> nonzero=<m> unset_moved=<m> joypad_moved=<m> none_zero=<m>` line beside its unchanged 31-row token.
+# judge.libretro-analog: the analog lane's three-limb must-fail control, each through the same
 #   check_analog. The `never` stand-in answers 0 and drops the nonzero lane; the `always` stand-in reports the
-#   zero lanes moved after the ANALOG lane proved analog queries occurred, so neither zero limb is vacuous.
-#   Prints `# -- libretro-analog-judge limbs=2 never=1 always=1`.
+#   NONE lane moved after the earlier lanes proved analog queries occurred, so the zero limb is not vacuous; the
+#   `joypad-dead` stand-in answers 0 in the unset and JOYPAD lanes. Prints
+#   `# -- libretro-analog-judge limbs=3 never=1 always=1 joypad-dead=1`.
 runner-process.libretro.analog
 runner-process.judge.libretro-analog
+# D-122: the second port. libretro.ports presses every mapped row on controller port 1, then on port 0, then on
+#   port 1 set to NONE, and compares the four controller words: each port moves only its own word of words 0 and 1,
+#   words 2 and 3 never move, NONE moves nothing. Prints
+#   `# -- libretro-ports rows=<m> port0=<m> port1=<m> cross=0 upper=0 none=0`.
+# judge.libretro-ports: two limbs through the same check_ports, each held to port1=0: `none` sets port 1 to NONE
+#   for the port-1 lane, `port0-only` answers only port 0, as a module that reads one port would see. Prints
+#   `# -- libretro-ports-judge limbs=2 none=1 port0-only=1`.
+runner-process.libretro.ports
+runner-process.judge.libretro-ports
+# D-122 (plan 75-02): the core options. libretro.options holds the module's declared variables, the controller
+#   word of every case, its refusal log lines, descriptor labels and, per `visible` row, that all 31 controls are
+#   named on both ports, to data/expected/libretro-options.ids, and requires the two unit lines of the input
+#   binary. Prints `# -- libretro-options keys=<k> cases=<n>/<n> unknown-refused=<u> visible=<sets>`,
+#   `# -- libretro-input-options deadzones=4 eight=8 start=3 ok=1` and
+#   `# -- libretro-input-schemes dpad=8 stick=16 combos=16 ok=1`.
+# judge.libretro-options: four limbs through the same check_options - a changed default, a pin without `8-way`,
+#   an output without the option log lines, and an output that lost a D-pad-first control on port 0. Prints
+#   `# -- libretro-options-judge limbs=4 default=1 vocabulary=1 silent=1 visible=1`.
+runner-process.libretro.options
+runner-process.judge.libretro-options
+# Plan 75-04 (CTL-05): the controls card. libretro.controls-card requires each option key of the pin, with its
+#   values and default, on one line of the asset README and of docs/controls.md, the default-scheme and
+#   D-pad-first tables row for row with data/expected/libretro-input.ids and the options pin's case rows (control
+#   per button, the disc direction list and count, the SELECT row), and the two sentences those pins back (D-pad
+#   over stick, ENTER under D-pad-first). Prints `# -- libretro-card files=2 keys=4 rows=32`.
+# judge.libretro-controls-card: six limbs through the same check, on scratch copies of docs/controls.md, each
+#   declaring its complete finding-token set: a removed value and a changed printed default
+#   (libretro-card-option), a changed button row, a changed disc direction count and a reworded SELECT row
+#   (libretro-card-table), and a removed ENTER sentence (libretro-card-sentence). Prints
+#   `# -- libretro-card-judge limbs=6 dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1`.
+runner-process.libretro.controls-card
+runner-process.judge.libretro-controls-card
 runner-process.boot-transfer
 runner-process.judge.boot-transfer-missed
 runner-process.scenario.beacon-catch-objective
@@ -646,15 +682,18 @@ runner-process.judge.deck-tables
 #   the two scope-named files and every `.rmp` target is a `mapped` joypad row of
 #   data/expected/libretro-input.ids; it then drives make-content-remap.sh in a scratch HOME against a
 #   content path that does not exist, compares the generic output byte for byte with the committed
-#   `.rmp`, runs it twice for idempotence, and refuses profile-a and a `..` stem by name. Prints
+#   `.rmp`, runs it twice for idempotence, and refuses profile-a, a `..` stem, a symlinked `ivs`, `remaps` or
+#   `config` directory and an existing different target by name (a --force run replaces it through a temporary
+#   file and leaves none behind). Prints
 #   `# -- libretro-remaps remaps=1 targets=15` and
-#   `# -- libretro-remap-generator refusals=2 idempotent=1 targets=15`.
-# runner-process.judge.libretro-remaps: the checker's THREE-limb must-fail control. Each limb works on
+#   `# -- libretro-remap-generator refusals=6 idempotent=1 targets=15`.
+# runner-process.judge.libretro-remaps: the checker's FOUR-limb must-fail control. Each limb works on
 #   a scratch directory carrying the committed `.rmp` and a copy of the generator, mutates ONE thing,
 #   refuses itself by name when the mutation changed nothing, and drives the copy through the SAME
 #   check_remaps the accept case ran, each declaring its COMPLETE finding-token set - a DOWN target
-#   (libretro-remaps-target), a duplicated target (libretro-remaps-duplicate), and a comments-only file
-#   (libretro-remaps-empty). The three aggregate into ONE `ok` and ONE result, printing
-#   `# -- libretro-remaps-judge limbs=3 target=1 duplicate=1 empty=1`.
+#   (libretro-remaps-target), a duplicated target (libretro-remaps-duplicate), a comments-only file
+#   (libretro-remaps-empty) and one line in the old `_<id>_btn` key form (libretro-remaps-key). The four
+#   aggregate into ONE `ok` and ONE result, printing
+#   `# -- libretro-remaps-judge limbs=4 target=1 duplicate=1 empty=1 old-form=1`.
 runner-process.libretro.remaps
 runner-process.judge.libretro-remaps

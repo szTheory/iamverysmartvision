@@ -356,3 +356,25 @@ gitlink.
 **The stated limit.** The attestation shows the planning state at O and that nothing drifted later. It
 does not show that the full gate succeeded there; the rehearsal is that evidence. It is a convention
 that catches accidents. It is not proof against a hand-written line.
+
+## Appended amendment A-75-01 (Phase 75, 2026-12-15): the remap form, the remap directory and core options
+
+**The remap key form.** Each assignment in the generic `.rmp` and in a generated file reads
+`input_player1_btn_<joypad-id>`. This supersedes the earlier key form.
+
+**The remap directory.** `remap/make-content-remap.sh` writes into `config/remaps/ivs/` under the
+frontend's configuration directory. It keeps a file already there only when the file equals the generated
+table, refuses a different one unless `--force` is given, writes through a temporary file in that directory
+and renames it into place, and refuses a symlinked `config`, `remaps` or `ivs` component.
+
+**DOWN.** The statement under A-67-01 that no control uses DOWN holds for the default scheme; under
+`ivs_dpad_first` the D-pad, DOWN included, drives the disc.
+
+**The stick.** The generic file carries no stick entry. This supersedes the sentence under A-67-01 that
+says the analog disc is not expressible in a `.rmp`: no statement about what the format can express is
+made here. [nc]
+
+**The metadata file.** `ivs_retro_libretro.info` states `core_options = "true"`.
+
+**Member counts.** The player archive stays at ten members and the library install archive at eleven
+paths.

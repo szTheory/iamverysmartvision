@@ -5696,21 +5696,23 @@ result runner-process.judge.libretro-av-aspect
 # pin-derived analog-row count. <m> is the number of `mapped` analog rows in data/expected/libretro-input.ids,
 # read by the case, never typed. Returns 0 when the lane is green and otherwise records exactly one
 # `libretro-analog` finding (the four lanes and the accept/refuse pair share that one token; the detail names
-# the failing field). Used by the analog accept case, its two-limb judge, and the input-drive analog lane.
+# the failing field). The disc must move with no setter call, under JOYPAD and under ANALOG, and not under
+# NONE (D-122). Used by the analog accept case, its three-limb judge, and the input-drive analog lane.
 check_analog() {
   _ca_line=$(sed -n 's/^-- libretro-analog \(.*\)$/\1/p' "$1" | head -n 1)
   if [ -z "$_ca_line" ]; then
     why libretro-analog 'the probe printed no -- libretro-analog line'
     return 1
   fi
-  _ca_accept=; _ca_refuse=; _ca_analog=; _ca_nonzero=; _ca_joypad=; _ca_none=
+  _ca_accept=; _ca_refuse=; _ca_analog=; _ca_nonzero=; _ca_unset=; _ca_joypad=; _ca_none=
   for _ca_f in $_ca_line; do
     case $_ca_f in
       accept=*) _ca_accept=${_ca_f#accept=} ;;
       refuse=*) _ca_refuse=${_ca_f#refuse=} ;;
       analog=*) _ca_analog=${_ca_f#analog=} ;;
       nonzero=*) _ca_nonzero=${_ca_f#nonzero=} ;;
-      joypad_zero=*) _ca_joypad=${_ca_f#joypad_zero=} ;;
+      unset_moved=*) _ca_unset=${_ca_f#unset_moved=} ;;
+      joypad_moved=*) _ca_joypad=${_ca_f#joypad_moved=} ;;
       none_zero=*) _ca_none=${_ca_f#none_zero=} ;;
     esac
   done
@@ -5722,8 +5724,10 @@ check_analog() {
     why libretro-analog "analog=$_ca_analog but the input pin names $2 mapped analog rows"
   elif [ "$_ca_nonzero" != "$2" ]; then
     why libretro-analog "nonzero=$_ca_nonzero of $2 analog rows moved under ANALOG"
+  elif [ "$_ca_unset" != "$2" ]; then
+    why libretro-analog "unset_moved=$_ca_unset of $2 analog rows moved with no setter call"
   elif [ "$_ca_joypad" != "$2" ]; then
-    why libretro-analog "joypad_zero=$_ca_joypad of $2 analog rows stayed zero under JOYPAD"
+    why libretro-analog "joypad_moved=$_ca_joypad of $2 analog rows moved under JOYPAD"
   elif [ "$_ca_none" != "$2" ]; then
     why libretro-analog "none_zero=$_ca_none of $2 analog rows stayed zero under NONE"
   else
@@ -5826,7 +5830,7 @@ else
   fi
   # The ANALOG LANE (plan 65-02, DESC-02): the same input table's disc rows, driven through --mode analog, so
   # the case carries both the unchanged 31-row joypad-plus-analog drive and the device accept/refuse contract
-  # with its 16/16 nonzero and 16/16 zero under JOYPAD and NONE. Its token is additive; a failing lane prints
+  # with every disc row moved unset, under JOYPAD and under ANALOG, and zero under NONE. Its token is additive; a failing lane prints
   # neither token because both are gated on `ok`.
   if [ "$ok" -eq 1 ]; then
     _id_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
@@ -5838,7 +5842,7 @@ else
     elif [ "$rc" -ne 0 ]; then
       ok=0; why libretro-input-drive-analog "exit $rc: $(sed -n 's/^-- FAIL //p' "$_idal" | head -n 1)"
     elif check_analog "$_idal" "$_id_m"; then
-      input_drive_analog_token="# -- libretro-input-drive-analog analog=$_id_m nonzero=$_id_m joypad_zero=$_id_m none_zero=$_id_m"
+      input_drive_analog_token="# -- libretro-input-drive-analog analog=$_id_m nonzero=$_id_m unset_moved=$_id_m joypad_moved=$_id_m none_zero=$_id_m"
     else
       ok=0
     fi
@@ -5857,11 +5861,12 @@ result runner-process.libretro.input-drive
 [ -z "$input_drive_token" ] || printf '%s\n' "$input_drive_token" >> "$tmp/results"
 [ -z "$input_drive_analog_token" ] || printf '%s\n' "$input_drive_analog_token" >> "$tmp/results"
 
-# runner-process.libretro.analog (plan 65-02, DESC-02): the device contract and the disc lane. The probe sets
-# port 0 to ANALOG, provokes the named refusal with an out-of-set id (9999) and reads the frontend's own log for
-# the refused number and the accepted set, then drives every `mapped` analog row: all of them must move the
-# controller word under ANALOG, and none under JOYPAD or NONE. `<m>` is the pin's mapped-analog-row count, read
-# here and never typed. check_analog holds all six fields to it.
+# runner-process.libretro.analog (plan 65-02, DESC-02; behaviour superseded by D-122): the device contract and the
+# disc lane. The probe first drives every `mapped` analog row with no setter call, then sets port 0 to ANALOG,
+# provokes the named refusal with an out-of-set id (9999) and reads the frontend's own log for the refused number
+# and the accepted set, and drives the rows under ANALOG, JOYPAD and NONE: all move the controller word unset,
+# under ANALOG and under JOYPAD, and none under NONE. `<m>` is the pin's mapped-analog-row count, read here and
+# never typed. check_analog holds all seven fields to it.
 : > "$tmp/why"
 ok=1
 analog_token=
@@ -5888,7 +5893,7 @@ else
     elif [ "$rc" -ne 0 ]; then
       ok=0; why libretro-analog "exit $rc: $(sed -n 's/^-- FAIL //p' "$_af" | head -n 1)"
     elif check_analog "$_af" "$_a_m"; then
-      analog_token="# -- libretro-analog accept=1 refuse=1 analog=$_a_m nonzero=$_a_m joypad_zero=$_a_m none_zero=$_a_m"
+      analog_token="# -- libretro-analog accept=1 refuse=1 analog=$_a_m nonzero=$_a_m unset_moved=$_a_m joypad_moved=$_a_m none_zero=$_a_m"
     else
       ok=0
     fi
@@ -5897,12 +5902,13 @@ fi
 result runner-process.libretro.analog
 [ -z "$analog_token" ] || printf '%s\n' "$analog_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-analog (plan 65-02, DESC-02): the analog lane's two-limb must-fail control, both
-# driven through the SAME check_analog the accept case ran. The `never` stand-in answers 0 and must drop the
-# nonzero lane; the `always` stand-in reports every zero-lane row moved (only after the ANALOG lane proved the
-# module issued analog queries) and must drop joypad_zero or none_zero. Each limb declares exactly the single
-# `libretro-analog` token, and each is also held to its INTENDED lane before it is judged, so a missing line or a
-# crash cannot masquerade as the expected failure. One result line; the two limbs are one mechanism.
+# runner-process.judge.libretro-analog (plan 65-02, DESC-02; D-122): the analog lane's three-limb must-fail
+# control, all driven through the SAME check_analog the accept case ran. The `never` stand-in answers 0 and must
+# drop the nonzero lane; the `always` stand-in reports every NONE-lane row moved (only after the earlier lanes
+# proved the module issued analog queries) and must drop none_zero; the `joypad-dead` stand-in answers 0 in the
+# unset and JOYPAD lanes and must drop joypad_moved. Each limb declares exactly the single `libretro-analog`
+# token, and each is also held to its INTENDED lane before it is judged, so a missing line or a crash cannot
+# masquerade as the expected failure. One result line; the three limbs are one mechanism.
 : > "$tmp/why"
 ok=1
 analog_judge_token=
@@ -5915,6 +5921,7 @@ else
   _aj_m=$(awk '!/^#/ && NF && $3 == "mapped" && $2 ~ /^analog:/' "$input_table" | grep -c .)
   _aj_never=0
   _aj_always=0
+  _aj_dead=0
   : > "$tmp/analog-judge.limb.why"
   # Limb 1 - never: it answers 0, so `nonzero` must fall below the row count.
   run_one "$tmp" libretro-analog-never "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
@@ -5930,31 +5937,350 @@ else
     self_control_run libretro-analog libretro-analog check_analog "$_ajn" "$_aj_m"
     if [ "$_sc" = ok ]; then _aj_never=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
   fi
-  # Limb 2 - always: it reports the zero lanes moved, so joypad_zero or none_zero must fall below the row count.
+  # Limb 2 - always: it reports the NONE lane moved, so none_zero must fall below the row count.
   run_one "$tmp" libretro-analog-always "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
     --mode analog --analog-standin always --input-table "$input_table" --ivsn-literals "$ivsn_literals"
   _aja="$tmp/runs/libretro-analog-always.out"
-  _aja_jz=$(sed -n 's/^-- libretro-analog .*joypad_zero=\([0-9][0-9]*\).*$/\1/p' "$_aja" | head -n 1)
   _aja_nz=$(sed -n 's/^-- libretro-analog .*none_zero=\([0-9][0-9]*\).*$/\1/p' "$_aja" | head -n 1)
   if [ "$hung" -eq 1 ]; then
     ok=0; why libretro-analog 'the always stand-in did not return'
-  elif [ -z "$_aja_jz" ] || [ -z "$_aja_nz" ] ||
-    { [ "$_aja_jz" -ge "$_aj_m" ] && [ "$_aja_nz" -ge "$_aj_m" ]; }; then
-    ok=0
-    why libretro-analog "the always stand-in did not drop a zero lane (joypad_zero=${_aja_jz:-none} none_zero=${_aja_nz:-none} of $_aj_m)"
+  elif [ -z "$_aja_nz" ] || [ "$_aja_nz" -ge "$_aj_m" ]; then
+    ok=0; why libretro-analog "the always stand-in did not drop the NONE lane (none_zero=${_aja_nz:-none} of $_aj_m)"
   else
     : > "$tmp/why"
     self_control_run libretro-analog libretro-analog check_analog "$_aja" "$_aj_m"
     if [ "$_sc" = ok ]; then _aj_always=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
   fi
+  # Limb 3 - joypad-dead: the stick is dead unset and under JOYPAD, so joypad_moved must fall below the row count.
+  run_one "$tmp" libretro-analog-joypad-dead "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode analog --analog-standin joypad-dead --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+  _ajd="$tmp/runs/libretro-analog-joypad-dead.out"
+  _ajd_jm=$(sed -n 's/^-- libretro-analog .*joypad_moved=\([0-9][0-9]*\).*$/\1/p' "$_ajd" | head -n 1)
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-analog 'the joypad-dead stand-in did not return'
+  elif [ -z "$_ajd_jm" ] || [ "$_ajd_jm" -ge "$_aj_m" ]; then
+    ok=0; why libretro-analog "the joypad-dead stand-in did not drop the JOYPAD lane (joypad_moved=${_ajd_jm:-none} of $_aj_m)"
+  else
+    : > "$tmp/why"
+    self_control_run libretro-analog libretro-analog check_analog "$_ajd" "$_aj_m"
+    if [ "$_sc" = ok ]; then _aj_dead=1; else ok=0; cat "$tmp/why" >> "$tmp/analog-judge.limb.why"; fi
+  fi
   : > "$tmp/why"
   cat "$tmp/analog-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    analog_judge_token="# -- libretro-analog-judge limbs=2 never=$_aj_never always=$_aj_always"
+    analog_judge_token="# -- libretro-analog-judge limbs=3 never=$_aj_never always=$_aj_always joypad-dead=$_aj_dead"
   fi
 fi
 result runner-process.judge.libretro-analog
 [ -z "$analog_judge_token" ] || printf '%s\n' "$analog_judge_token" >> "$tmp/results"
+
+# check_ports <probe-output> <m>: holds the probe's `-- libretro-ports` line to <m>, the pin's mapped-row count,
+# read by the case. Records one `libretro-ports` finding naming the field. Used by the accept case and its judge.
+check_ports() {
+  _cp_line=$(sed -n 's/^-- libretro-ports \(.*\)$/\1/p' "$1" | head -n 1)
+  if [ -z "$_cp_line" ]; then
+    why libretro-ports 'the probe printed no -- libretro-ports line'
+    return 1
+  fi
+  _cp_want="rows=$2 port0=$2 port1=$2 cross=0 upper=0 none=0"
+  if [ "$_cp_line" != "$_cp_want" ]; then
+    why libretro-ports "the probe reports '$_cp_line' and '$_cp_want' is required"
+    return 1
+  fi
+  return 0
+}
+
+# runner-process.libretro.ports (D-122): port 1 drives controller word 1 and port 0 word 0. The probe presses
+# every mapped row on port 1, then on port 0, then on port 1 set to NONE, and compares the four controller words.
+# `port0` and `port1` count presses that moved their own word, `cross` the other of words 0 and 1, `upper` words
+# 2 or 3, `none` presses that moved word 1 under NONE.
+: > "$tmp/why"
+ok=1
+ports_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$input_table" ] ||
+  [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-ports 'the probe, module, content, input table or ivsn literals is missing, so the case cannot run'
+elif ! modes_prepare; then
+  ok=0; why libretro-ports 'the scratch system directory could not be prepared'
+else
+  _po_m=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
+  if [ "$_po_m" -eq 0 ]; then
+    ok=0; why libretro-ports 'the input pin names no mapped row, so the case would compare nothing'
+  else
+    run_one "$tmp" libretro-ports "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode ports --ports-standin pass --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    _pof="$tmp/runs/libretro-ports.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-ports 'the ports case did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-ports "exit $rc: $(sed -n 's/^-- FAIL //p;s/^-- libretro-ports //p' "$_pof" | head -n 1)"
+    elif check_ports "$_pof" "$_po_m"; then
+      ports_token="# $(sed -n '/^-- libretro-ports /p' "$_pof" | head -n 1)"
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.libretro.ports
+[ -z "$ports_token" ] || printf '%s\n' "$ports_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-ports (D-122): the ports case's must-fail control, two limbs through the SAME
+# check_ports. `none` sets port 1 to NONE for the port-1 lane; `port0-only` answers only port 0, as a module that
+# reads one port would see. Each is first held to port1=0, so a crash cannot pass as the expected refusal.
+: > "$tmp/why"
+ok=1
+ports_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$input_table" ] ||
+  [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-ports 'the probe, module, content, input table or ivsn literals is missing, so no limb can run'
+elif ! modes_prepare; then
+  ok=0; why libretro-ports 'the scratch system directory could not be prepared'
+else
+  _pj_m=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
+  _pj_none=0
+  _pj_port0=0
+  : > "$tmp/ports-judge.limb.why"
+  for _pj_limb in none port0-only; do
+    run_one "$tmp" "libretro-ports-$_pj_limb" "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode ports --ports-standin "$_pj_limb" --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    _pjf="$tmp/runs/libretro-ports-$_pj_limb.out"
+    _pj_p1=$(sed -n 's/^-- libretro-ports .* port1=\([0-9][0-9]*\) .*$/\1/p' "$_pjf" | head -n 1)
+    : > "$tmp/why"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-ports "the $_pj_limb stand-in did not return"
+      cat "$tmp/why" >> "$tmp/ports-judge.limb.why"
+    elif [ "$_pj_p1" != 0 ]; then
+      ok=0; why libretro-ports "the $_pj_limb stand-in did not stop port 1 (port1=${_pj_p1:-none})"
+      cat "$tmp/why" >> "$tmp/ports-judge.limb.why"
+    else
+      self_control_run libretro-ports libretro-ports check_ports "$_pjf" "$_pj_m"
+      if [ "$_sc" != ok ]; then
+        ok=0; cat "$tmp/why" >> "$tmp/ports-judge.limb.why"
+      elif [ "$_pj_limb" = none ]; then
+        _pj_none=1
+      else
+        _pj_port0=1
+      fi
+    fi
+  done
+  : > "$tmp/why"
+  cat "$tmp/ports-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    ports_judge_token="# -- libretro-ports-judge limbs=2 none=$_pj_none port0-only=$_pj_port0"
+  fi
+fi
+result runner-process.judge.libretro-ports
+[ -z "$ports_judge_token" ] || printf '%s\n' "$ports_judge_token" >> "$tmp/results"
+
+# check_options <probe-output> <pin>: tools/check/libretro-options.sh as a judge, each of its findings becoming one
+# `why` line. Used by the accept case and its judge.
+check_options() {
+  _oc_out="$tmp/runs/libretro-options-check.out"
+  if sh "$root/tools/check/libretro-options.sh" words "$1" "$2" "$input_bits" > "$_oc_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-options-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_oc_out"
+  return 1
+}
+
+# runner-process.libretro.options (D-122, CTL-01, CTL-03): the probe answers each case of the options pin and
+# prints what the module declared, delivered, logged and described; the checker holds it to the pin. The unit
+# lines of the source-included input binary cover every dead zone, 8-way boundary, START role and the D-pad-first
+# scheme.
+_op_pin="$root/data/expected/libretro-options.ids"
+: > "$tmp/why"
+ok=1
+options_token=
+options_unit_token=
+options_schemes_token=
+if [ -z "$frame_probe" ] || [ -z "$bind_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] ||
+  [ ! -f "$_op_pin" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-options 'a probe, the module, content, options pin or literals is missing, so the case cannot run'
+elif ! modes_prepare; then
+  ok=0; why libretro-options 'the scratch system directory could not be prepared'
+else
+  run_one "$tmp" libretro-options "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode options --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
+  _opf="$tmp/runs/libretro-options.out"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-options 'the options case did not return'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-options "exit $rc: $(sed -n 's/^-- FAIL //p' "$_opf" | head -n 1)"
+  elif check_options "$_opf" "$_op_pin"; then
+    options_token="# $(sed -n '/^-- libretro-options /p' "$tmp/runs/libretro-options-check.out" | head -n 1)"
+  else
+    ok=0
+  fi
+  run_one "$tmp" libretro-options-unit "$bind_probe"
+  options_unit_token=$(grep -x -F -- '-- libretro-input-options deadzones=4 eight=8 start=3 ok=1' "$tmp/runs/libretro-options-unit.out" | head -n 1)
+  options_schemes_token=$(grep -x -F -- '-- libretro-input-schemes dpad=8 stick=16 combos=16 ok=1' "$tmp/runs/libretro-options-unit.out" | head -n 1)
+  if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ] || [ -z "$options_unit_token" ] || [ -z "$options_schemes_token" ]; then
+    ok=0; why libretro-options "the unit probes did not pass: exit $rc, $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-options-unit.out" | head -n 1)"
+  fi
+fi
+result runner-process.libretro.options
+[ "$ok" -ne 1 ] ||
+  printf '%s\n# %s\n# %s\n' "$options_token" "$options_unit_token" "$options_schemes_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-options: the options case's must-fail control, four limbs through the SAME
+# check_options. A changed default (every `-` case answered ivs_start_button=key-1), a pin that lost `8-way` (so
+# the declaration and the two cases' silence both disagree), an output with the option log lines removed, and an
+# output whose D-pad-first port-0 descriptor naming KEY 2 is removed.
+# Each limb refuses itself when its mutation changed nothing.
+: > "$tmp/why"
+ok=1
+options_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_op_pin" ] ||
+  [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-options 'the probe, module, content, options pin or literals is missing, so no limb can run'
+elif ! modes_prepare; then
+  ok=0; why libretro-options 'the scratch system directory could not be prepared'
+else
+  _oj_default=0
+  _oj_vocab=0
+  _oj_silent=0
+  _oj_visible=0
+  : > "$tmp/options-judge.limb.why"
+  run_one "$tmp" libretro-options-judged "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode options --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
+  _ojf="$tmp/runs/libretro-options-judged.out"
+  run_one "$tmp" libretro-options-changed "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode options --options-standin changed-default --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
+  _ojc="$tmp/runs/libretro-options-changed.out"
+  sed 's/^key ivs_disc_mode 16-way|8-way$/key ivs_disc_mode 16-way/' "$_op_pin" > "$tmp/options-no-8way.ids"
+  sed '/^-- libretro-option-log /d' "$_ojf" > "$tmp/options-silent.out"
+  sed '/^-- libretro-option-desc set=dpad port=0 label=.*KEY 2/d' "$_ojf" > "$tmp/options-hidden.out"
+  for _oj_limb in default vocabulary silent visible; do
+    case $_oj_limb in
+      default) _oj_a=$_ojc; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_ojc; _oj_set=libretro-options-word ;;
+      vocabulary)
+        _oj_a=$_ojf; _oj_p="$tmp/options-no-8way.ids"; _oj_from=$_op_pin; _oj_to=$_oj_p
+        _oj_set='libretro-options-vocabulary libretro-options-refusal'
+        ;;
+      silent)
+        _oj_a="$tmp/options-silent.out"; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_oj_a
+        _oj_set=libretro-options-refusal
+        ;;
+      visible)
+        _oj_a="$tmp/options-hidden.out"; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_oj_a
+        _oj_set=libretro-options-visible
+        ;;
+    esac
+    : > "$tmp/why"
+    if cmp -s "$_oj_from" "$_oj_to"; then
+      ok=0; why libretro-options "the $_oj_limb limb's mutation changed nothing"
+      cat "$tmp/why" >> "$tmp/options-judge.limb.why"
+      continue
+    fi
+    self_control_run libretro-options "$_oj_set" check_options "$_oj_a" "$_oj_p"
+    if [ "$_sc" != ok ]; then
+      ok=0; cat "$tmp/why" >> "$tmp/options-judge.limb.why"
+      continue
+    fi
+    case $_oj_limb in
+      default) _oj_default=1 ;;
+      vocabulary) _oj_vocab=1 ;;
+      silent) _oj_silent=1 ;;
+      visible) _oj_visible=1 ;;
+    esac
+  done
+  : > "$tmp/why"
+  cat "$tmp/options-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    options_judge_token="# -- libretro-options-judge limbs=4 default=$_oj_default vocabulary=$_oj_vocab silent=$_oj_silent visible=$_oj_visible"
+  fi
+fi
+result runner-process.judge.libretro-options
+[ -z "$options_judge_token" ] || printf '%s\n' "$options_judge_token" >> "$tmp/results"
+
+# check_card <file>...: the card mode of tools/check/libretro-options.sh as a judge, each finding one `why` line.
+check_card() {
+  _cc_out="$tmp/runs/libretro-card-check.out"
+  if sh "$root/tools/check/libretro-options.sh" card "$_op_pin" "$_op_input" "$@" > "$_cc_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_cc_out"
+  return 1
+}
+
+# runner-process.libretro.controls-card (CTL-05): the asset README and docs/controls.md each carry every option
+# key of the pin with its values and its default, the default-scheme and D-pad-first tables row for row with the
+# input and options pins (control per button, the disc direction list and count, the SELECT row), and the two
+# sentences the pins back (D-pad over stick, ENTER under D-pad-first).
+_op_input="$root/data/expected/libretro-input.ids"
+_card_readme="$root/host/libretro/README.txt.in"
+_card_doc="$root/docs/controls.md"
+: > "$tmp/why"
+ok=1
+card_token=
+if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_card_readme" ] || [ ! -f "$_card_doc" ]; then
+  ok=0; why libretro-card-option 'a pin, the asset README or docs/controls.md is missing'
+elif check_card "$_card_readme" "$_card_doc"; then
+  card_token="# $(sed -n '/^-- libretro-card /p' "$tmp/runs/libretro-card-check.out" | head -n 1)"
+else
+  ok=0
+fi
+result runner-process.libretro.controls-card
+[ -z "$card_token" ] || printf '%s\n' "$card_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-controls-card: the card case's must-fail control, six limbs through the SAME
+# check_card, each on a scratch copy of docs/controls.md, each declaring its COMPLETE finding-token set:
+#   dropped   `8-way` removed from the disc-mode line                      -> libretro-card-option
+#   default   the disc mode's printed default changed                     -> libretro-card-option
+#   mapping   the default-scheme B row given KEY 2                        -> libretro-card-table
+#   count     the disc direction count changed from 16 to 15              -> libretro-card-table
+#   select    the SELECT row's layer statement reworded                   -> libretro-card-table
+#   enter     the ENTER-under-D-pad-first sentence removed                -> libretro-card-sentence
+# Each limb refuses itself when its mutation changed nothing.
+: > "$tmp/why"
+ok=1
+card_judge_token=
+if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_card_doc" ]; then
+  ok=0; why libretro-card-option 'a pin or docs/controls.md is missing, so no limb can run'
+else
+  _kj_n=0
+  : > "$tmp/card-judge.limb.why"
+  sed 's/^ivs_disc_mode: 16-way|8-way /ivs_disc_mode: 16-way /' "$_card_doc" > "$tmp/card-dropped.md"
+  sed 's/^\(ivs_disc_mode: 16-way|8-way\) (default 16-way)$/\1 (default 8-way)/' "$_card_doc" > "$tmp/card-default.md"
+  sed 's/^B  *KEY 1$/B                    KEY 2/' "$_card_doc" > "$tmp/card-mapping.md"
+  sed 's/^Left stick  *the 16 disc directions: /Left stick           the 15 disc directions: /' "$_card_doc" > "$tmp/card-count.md"
+  sed 's/the key layer while held/the key layer while tapped/' "$_card_doc" > "$tmp/card-select.md"
+  sed '/^Under D-pad-first, ENTER moves/d' "$_card_doc" > "$tmp/card-enter.md"
+  for _kj_limb in dropped default mapping count select enter; do
+    : > "$tmp/why"
+    case $_kj_limb in
+      enter) _kj_tok=libretro-card-sentence ;;
+      mapping | count | select) _kj_tok=libretro-card-table ;;
+      *) _kj_tok=libretro-card-option ;;
+    esac
+    if cmp -s "$_card_doc" "$tmp/card-$_kj_limb.md"; then
+      ok=0; why libretro-card-option "the $_kj_limb limb's mutation changed nothing"
+      cat "$tmp/why" >> "$tmp/card-judge.limb.why"
+      continue
+    fi
+    self_control_run libretro-card-$_kj_limb "$_kj_tok" check_card "$tmp/card-$_kj_limb.md"
+    if [ "$_sc" != ok ]; then
+      ok=0; cat "$tmp/why" >> "$tmp/card-judge.limb.why"
+      continue
+    fi
+    _kj_n=$((_kj_n + 1))
+  done
+  : > "$tmp/why"
+  cat "$tmp/card-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    card_judge_token="# -- libretro-card-judge limbs=$_kj_n dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1"
+  fi
+fi
+result runner-process.judge.libretro-controls-card
+[ -z "$card_judge_token" ] || printf '%s\n' "$card_judge_token" >> "$tmp/results"
 
 # runner-process.libretro.state (plan 32-01, FE-02, T-32-04): the savestate round-trip, its determinism and the
 # cross-build refusal - with the LIVENESS clause the review round demanded. S1 != S2 across two runs and S1 == S1 are
@@ -6246,7 +6572,8 @@ result runner-process.judge.libretro-info
 # runner-process.libretro.descriptors: the module answers SET_INPUT_DESCRIPTORS from a STATIC array generated
 # from the pin, BEFORE init (the probe prints it before api.init()). The shared checker derives every label from
 # the same `mapped` rows and reads every numeric id from the header, so no button number is typed; `<n>` is the
-# probe's own count and `<m>` the pin's mapped-row count, both read here and required equal. The token is printed
+# probe's own count and `<m>` the pin's mapped-row count, both read here. Each row is carried on ports 0 and 1 and
+# each port adds two left-stick summaries (D-122), so `<n>` must equal twice `<m>` plus 4. The token is printed
 # only after the checker accepts, so a failing case cannot also print a passing line (the libretro-cases view
 # requires an `ok` result followed by a `# -- libretro` line for every counted id).
 check_descriptors() {
@@ -6290,10 +6617,10 @@ else
       ok=0; why libretro-descriptors "exit $rc: $(sed -n 's/^-- FAIL //p' "$_df" | head -n 1)"
     elif [ -z "$_desc_n" ]; then
       ok=0; why libretro-descriptors 'the probe printed no -- libretro-descriptors n= line'
-    elif [ "$_desc_n" -ne "$_desc_m" ]; then
-      ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s)"
+    elif [ "$_desc_n" -ne $((2 * _desc_m + 4)) ]; then
+      ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s) on two ports plus 4 summaries"
     elif check_descriptors "$_df" "$input_table" "$desc_header"; then
-      descriptors_token="# -- libretro-descriptors descriptors=$_desc_n/$_desc_m"
+      descriptors_token="# -- libretro-descriptors descriptors=$_desc_m/$_desc_m ports=2 summaries=4"
     else
       ok=0
     fi
@@ -6302,33 +6629,63 @@ fi
 result runner-process.libretro.descriptors
 [ -z "$descriptors_token" ] || printf '%s\n' "$descriptors_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03): the descriptor checker's must-fail control.
-# One limb: a scratch copy of the committed probe output with ONE `id=` moved to a value the pin does not carry
-# (999). The copy is `cmp -s`-refused if the mutation changed nothing, then driven through the SAME
-# check_descriptors the accept case ran. check_descriptors turns every checker finding into one
-# `why libretro-descriptors <text>` line, so the judge's declared token is exactly `libretro-descriptors`; a limb
-# that passed (self_control_run reports judge-vacuous) or failed for a second reason (judge-wrong-reason) is a
-# finding, not a pass.
+# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03; D-122): the descriptor checker's must-fail
+# control, three limbs, each driven through the SAME check_descriptors the accept case ran. `bad-id` is a scratch
+# copy of the committed probe output with ONE `id=` moved to a value the pin does not carry (999). `dropped` and
+# `dropped-port1` delete one descriptor line, on port 0 and on port 1, and lower `n=` by one, so each must be
+# refused for the missing descriptor. Every copy is `cmp -s`-refused if the mutation changed nothing.
+# check_descriptors turns every checker finding into one `why libretro-descriptors <text>` line, so the judge's
+# declared token is exactly `libretro-descriptors`; a limb that passed (judge-vacuous) or failed for a second
+# reason (judge-wrong-reason) is a finding, not a pass.
 : > "$tmp/why"
 ok=1
 descriptors_judge_token=
 if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ]; then
-  ok=0; why libretro-descriptors 'the probe, module, pin, checker or header is missing, so the limb cannot run'
+  ok=0; why libretro-descriptors 'the probe, module, pin, checker or header is missing, so no limb can run'
 elif [ ! -f "$tmp/runs/libretro-descriptors.out" ]; then
-  ok=0; why libretro-descriptors 'the accept case left no probe output, so no id could be changed'
+  ok=0; why libretro-descriptors 'the accept case left no probe output, so there is nothing to mutate'
 else
+  _dj_src="$tmp/runs/libretro-descriptors.out"
+  _dj_bad=0; _dj_drop=0; _dj_drop1=0
+  : > "$tmp/descriptors-judge.limb.why"
   awk '/^-- libretro-descriptor port=/ { n++; if (n == 1) sub(/ id=[0-9]+/, " id=999") } { print }' \
-    "$tmp/runs/libretro-descriptors.out" > "$tmp/descriptors-bad.out"
-  if cmp -s "$tmp/runs/libretro-descriptors.out" "$tmp/descriptors-bad.out"; then
-    ok=0; why libretro-descriptors 'changing one id to 999 changed nothing, so the limb would compare nothing'
-  else
-    : > "$tmp/why"
-    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$tmp/descriptors-bad.out" "$input_table" "$desc_header"
-    if [ "$_sc" = ok ]; then
-      descriptors_judge_token="# -- libretro-descriptors-judge limbs=1 bad-id=1"
-    else
-      ok=0
+    "$_dj_src" > "$tmp/descriptors-bad.out"
+  _dj_n=$(sed -n 's/^-- libretro-descriptors n=\([0-9][0-9]*\)$/\1/p' "$_dj_src" | head -n 1)
+  for _dj_p in 0 1; do
+    awk -v p="$_dj_p" -v n="$((${_dj_n:-0} - 1))" '
+      /^-- libretro-descriptors n=[0-9]+$/ { sub(/n=[0-9]+/, "n=" n); print; next }
+      !done && index($0, "-- libretro-descriptor port=" p " ") == 1 { done = 1; next }
+      { print }' "$_dj_src" > "$tmp/descriptors-drop$_dj_p.out"
+  done
+  for _dj_limb in bad drop0 drop1; do
+    _dj_copy="$tmp/descriptors-$_dj_limb.out"
+    # A dropped-line copy must be shorter: rewriting `n=` alone would already differ.
+    if cmp -s "$_dj_src" "$_dj_copy" ||
+      { [ "$_dj_limb" != bad ] && [ "$(grep -c . "$_dj_copy")" -ne $(($(grep -c . "$_dj_src") - 1)) ]; }; then
+      ok=0; why libretro-descriptors "the $_dj_limb mutation did not change what it names, so the limb would compare nothing"
+      cat "$tmp/why" >> "$tmp/descriptors-judge.limb.why"; : > "$tmp/why"
+      continue
     fi
+    : > "$tmp/why"
+    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$desc_header"
+    if [ "$_sc" = ok ] && [ "$_dj_limb" != bad ] && ! grep -q 'has no descriptor' "$tmp/why"; then
+      _sc=wrong-reason
+      why libretro-descriptors "the $_dj_limb limb was refused without naming the missing descriptor"
+    fi
+    if [ "$_sc" != ok ]; then
+      ok=0; cat "$tmp/why" >> "$tmp/descriptors-judge.limb.why"
+    else
+      case $_dj_limb in
+        bad) _dj_bad=1 ;;
+        drop0) _dj_drop=1 ;;
+        drop1) _dj_drop1=1 ;;
+      esac
+    fi
+  done
+  : > "$tmp/why"
+  cat "$tmp/descriptors-judge.limb.why" > "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    descriptors_judge_token="# -- libretro-descriptors-judge limbs=3 bad-id=$_dj_bad dropped=$_dj_drop dropped-port1=$_dj_drop1"
   fi
 fi
 result runner-process.judge.libretro-descriptors
@@ -6652,8 +7009,8 @@ result runner-process.esde.install
 # files, every assignment to match the pinned grammar, and every target to be a `mapped` joypad row of
 # data/expected/libretro-input.ids. After it accepts, the content-stem generator is driven in a scratch
 # HOME against a content path that does not exist (so the file is never opened), its `generic` output is
-# compared byte for byte with the committed `.rmp`, a second run is compared for idempotence, and the two
-# declared-not-run profiles and a `..` stem are refused by name. Both `# -- libretro` lines print only
+# compared byte for byte with the committed `.rmp`, a second run is compared for idempotence, and a
+# declared-not-run profile, a `..` stem and a symlinked `ivs` remap directory are refused by name. Both `# -- libretro` lines print only
 # after every limb passes, so a failing case cannot also print a passing line.
 check_remaps() {
   _rr_out="$tmp/runs/libretro-remaps-judge.out"
@@ -6697,13 +7054,13 @@ else
   _rm_home="$tmp/remaps-home"
   rm -rf "$_rm_home"
   mkdir -p "$_rm_home" || { ok=0; why libretro-remaps-generator "cannot create $_rm_home"; }
-  _rm_out="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/remaps/content-a.rmp"
+  _rm_out="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/ivs/content-a.rmp"
   _rm_ref=0
   if HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-gen-1.out" 2>&1; then
     if [ ! -f "$_rm_out" ] || ! cmp -s "$_rm_out" "$_rm_base"; then
       ok=0; why libretro-remaps-generator 'the generic output is not byte-identical to the committed .rmp'
     fi
-    _rm_gen_targets=$(grep -c '^input_player1_' "$_rm_out" 2> /dev/null || printf '0')
+    _rm_gen_targets=$(grep -c '^input_player1_btn_' "$_rm_out" 2> /dev/null || printf '0')
     if [ "$_rm_gen_targets" -ne 15 ]; then
       ok=0; why libretro-remaps-generator "the generic output holds $_rm_gen_targets assignment(s), expected 15"
     fi
@@ -6730,6 +7087,68 @@ else
   else
     _rm_ref=$((_rm_ref + 1))
   fi
+  # A second scratch HOME whose `ivs` remap directory is a symlink: refused, and nothing lands behind it.
+  _rm_link_home="$tmp/remaps-link-home"
+  _rm_link_dest="$tmp/remaps-link-dest"
+  _rm_link_dir="$_rm_link_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps"
+  rm -rf "$_rm_link_home" "$_rm_link_dest"
+  if ! mkdir -p "$_rm_link_dir" "$_rm_link_dest" || ! ln -s "$_rm_link_dest" "$_rm_link_dir/ivs"; then
+    ok=0; why libretro-remaps-generator 'the symlinked ivs directory could not be prepared'
+  fi
+  _r=0
+  HOME="$_rm_link_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-link.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'remap directory is a symlink' "$tmp/runs/remaps-link.out" ||
+    [ -e "$_rm_link_dest/content-a.rmp" ]; then
+    ok=0; why libretro-remaps-generator 'a symlinked ivs directory was not refused by name'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  # An existing target that differs is refused by name and left byte-identical; --force replaces it through a
+  # temporary file renamed into place, so no scratch file is left behind.
+  _rm_diff_dir="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/ivs"
+  _rm_diff="$_rm_diff_dir/content-b.rmp"
+  printf '# a remap saved from the frontend\ninput_player1_btn_b = "5"\n' > "$_rm_diff"
+  cp "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp" || ok=0
+  _r=0
+  HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-b.ivsc > "$tmp/runs/remaps-diff.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 2 ] || ! grep -q 'target-exists-differs' "$tmp/runs/remaps-diff.out" ||
+    ! cmp -s "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp"; then
+    ok=0; why libretro-remaps-generator 'an existing different remap was not refused by name and kept'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  _r=0
+  HOME="$_rm_home" sh "$_rm_gen" --force --content /nonexistent/content-b.ivsc > "$tmp/runs/remaps-force.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 0 ] || ! cmp -s "$_rm_diff" "$_rm_base"; then
+    ok=0; why libretro-remaps-generator 'the --force run did not replace the different remap with the generic table'
+  fi
+  if [ -n "$(find "$_rm_diff_dir" -name '.ivs-remap.*' 2> /dev/null)" ]; then
+    ok=0; why libretro-remaps-generator 'the write left a temporary file behind'
+  fi
+  # A symlinked config or remaps component is refused by name, and nothing lands behind it.
+  for _rm_comp in config remaps; do
+    _rm_c_home="$tmp/remaps-$_rm_comp-home"
+    _rm_c_dest="$tmp/remaps-$_rm_comp-dest"
+    _rm_c_ra="$_rm_c_home/.var/app/org.libretro.RetroArch/config/retroarch"
+    rm -rf "$_rm_c_home" "$_rm_c_dest"
+    if [ "$_rm_comp" = config ]; then
+      _rm_c_parent="$_rm_c_ra"
+    else
+      _rm_c_parent="$_rm_c_ra/config"
+    fi
+    if ! mkdir -p "$_rm_c_parent" "$_rm_c_dest" || ! ln -s "$_rm_c_dest" "$_rm_c_parent/$_rm_comp"; then
+      ok=0; why libretro-remaps-generator "the symlinked $_rm_comp directory could not be prepared"
+      continue
+    fi
+    _r=0
+    HOME="$_rm_c_home" sh "$_rm_gen" --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-$_rm_comp.out" 2>&1 || _r=$?
+    if [ "$_r" -ne 2 ] || ! grep -q "$_rm_comp directory is a symlink" "$tmp/runs/remaps-$_rm_comp.out" ||
+      [ -n "$(find "$_rm_c_dest" -type f 2> /dev/null)" ]; then
+      ok=0; why libretro-remaps-generator "a symlinked $_rm_comp directory was not refused by name"
+    else
+      _rm_ref=$((_rm_ref + 1))
+    fi
+  done
   if [ "$ok" -eq 1 ]; then
     remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
       "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
@@ -6738,7 +7157,7 @@ fi
 result runner-process.libretro.remaps
 [ -z "$remaps_token" ] || printf '%s\n' "$remaps_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04): the remap checker's three-limb
+# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04): the remap checker's four-limb
 # must-fail control. Each limb works on a scratch directory that carries the committed `.rmp` and a copy
 # of the generator (so the surface rule is satisfied), mutates ONE thing in the `.rmp`, refuses itself by
 # name when the mutation changed nothing (cmp -s), and drives the copy through the SAME check_remaps the
@@ -6746,8 +7165,9 @@ result runner-process.libretro.remaps
 #   limb 1 - one target replaced by a DOWN target the pin does not map  -> libretro-remaps-target
 #   limb 2 - one target renamed to duplicate another                   -> libretro-remaps-duplicate
 #   limb 3 - a comments-only `.rmp`                                    -> libretro-remaps-empty
+#   limb 4 - one line back in the form the frontend does not read       -> libretro-remaps-key
 # A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
-# not a pass; the three aggregate into ONE result and ONE token.
+# not a pass; the four aggregate into ONE result and ONE token.
 : > "$tmp/why"
 ok=1
 remaps_judge_token=
@@ -6760,11 +7180,12 @@ else
   _rj_target=0
   _rj_duplicate=0
   _rj_empty=0
+  _rj_old=0
   # Limb 1: a DOWN target the pin does not map.
   rm -rf "$tmp/remaps-target-dir"
   mkdir -p "$tmp/remaps-target-dir"
   cp "$_rm_gen" "$tmp/remaps-target-dir/make-content-remap.sh"
-  sed 's/^input_player1_b_btn = "0"$/input_player1_down_btn = "0"/' "$_rm_base" > "$tmp/remaps-target-dir/ivs-core.rmp"
+  sed 's/^input_player1_btn_b = "0"$/input_player1_btn_down = "0"/' "$_rm_base" > "$tmp/remaps-target-dir/ivs-core.rmp"
   if cmp -s "$_rm_base" "$tmp/remaps-target-dir/ivs-core.rmp"; then
     ok=0; why libretro-remaps-target 'the DOWN-target mutation changed nothing, so the limb would compare nothing'
   else
@@ -6780,7 +7201,7 @@ else
   rm -rf "$tmp/remaps-dup-dir"
   mkdir -p "$tmp/remaps-dup-dir"
   cp "$_rm_gen" "$tmp/remaps-dup-dir/make-content-remap.sh"
-  sed 's/^input_player1_y_btn = "1"$/input_player1_b_btn = "1"/' "$_rm_base" > "$tmp/remaps-dup-dir/ivs-core.rmp"
+  sed 's/^input_player1_btn_y = "1"$/input_player1_btn_b = "1"/' "$_rm_base" > "$tmp/remaps-dup-dir/ivs-core.rmp"
   if cmp -s "$_rm_base" "$tmp/remaps-dup-dir/ivs-core.rmp"; then
     ok=0; why libretro-remaps-duplicate 'the duplicate mutation changed nothing, so the limb would compare nothing'
   else
@@ -6808,10 +7229,26 @@ else
       ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
     fi
   fi
+  # Limb 4: one assignment back in the old key form.
+  rm -rf "$tmp/remaps-old-dir"
+  mkdir -p "$tmp/remaps-old-dir"
+  cp "$_rm_gen" "$tmp/remaps-old-dir/make-content-remap.sh"
+  sed 's/^input_player1_btn_b = "0"$/input_player1_b_btn = "0"/' "$_rm_base" > "$tmp/remaps-old-dir/ivs-core.rmp"
+  if cmp -s "$_rm_base" "$tmp/remaps-old-dir/ivs-core.rmp"; then
+    ok=0; why libretro-remaps-key 'the old-form mutation changed nothing, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run remaps-old-form libretro-remaps-key check_remaps "$tmp/remaps-old-dir" "$_rm_input"
+    if [ "$_sc" = ok ]; then
+      _rj_limbs=$((_rj_limbs + 1)); _rj_old=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+    fi
+  fi
   cat "$tmp/remaps-judge.accept.why" > "$tmp/why"
   cat "$tmp/remaps-judge.limb.why" >> "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty"
+    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty old-form=$_rj_old"
   fi
 fi
 result runner-process.judge.libretro-remaps

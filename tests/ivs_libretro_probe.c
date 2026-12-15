@@ -16,7 +16,7 @@
  * SHA-256 in a test - would be a copied constant table and a second implementation of a security-relevant
  * digest, so it is refused (R17).
  *
- * THE FOUR MODES (plan 32-01). Today's invocation and --refuse-format stay byte-identical; --mode defaults to
+ * THE MODES (plan 32-01, extended since; the ones described here, and usage() lists them all). Today's invocation and --refuse-format stay byte-identical; --mode defaults to
  * `frame`, so an old command line runs exactly what it ran before.
  *   --mode frame   the Phase 31 one-frame case, plus exactly one line: `-- libretro-system-info name=<n>
  *                  version=<v>` from the module's OWN answer, so 32-02's .info checker compares the metadata
@@ -26,6 +26,11 @@
  *                  profile - two programs, no new pin. fps and rate have no second reader in this tree, so the
  *                  case requires them finite and strictly positive and docs/libretro.md's unmeasured list says so.
  *   --mode input   all 31 rows driven THROUGH the module, comparing obs.input.words and nothing else.
+ *   --mode options the core options (D-122): the declared variables, the controller word of every case of
+ *                  data/expected/libretro-options.ids, its refusal log lines, descriptor labels and, per `visible`
+ *                  row, every handed-over descriptor. Only the
+ *                  options and stimulus columns are read here; tools/check/libretro-options.sh holds the verdict.
+ *                  Every other mode answers no option value, so it stays an optionless frontend.
  *   --mode state   the savestate round-trip, its determinism, its liveness clause, the cross-build refusal and
  *                  the restored controller: a held button must reach obs.input.words on the frame after a load.
  *
@@ -48,13 +53,15 @@
  * claim this milestone refuses.
  *
  * Usage: ivs_libretro_probe <module> <system dir> <cart path> [options]
- *   --mode <frame|av|input|state>   default frame
+ *   --mode <mode>                   default frame; usage() lists the modes
  *   --refuse-format                 answer SET_PIXEL_FORMAT with 0
  *   --input-table <path>            data/expected/libretro-input.ids        (--mode input, --mode state)
  *   --state-ids <path>              data/expected/libretro-state.ids        (--mode state)
- *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, --mode state)
+ *   --options-ids <path>            data/expected/libretro-options.ids      (--mode options)
+ *   --options-standin changed-default   answer every `-` case with ivs_start_button=key-1
+ *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, state, options)
  * Every path is an ARGUMENT, never a sibling-directory guess (T-31-10). An unknown option, a missing mode value
- * or a missing required path is a usage error naming the four modes, exit 1 - never a silent `frame`.
+ * or a missing required path is a usage error naming the modes, exit 1 - never a silent `frame`.
  * Output: `-- libretro-load rc=<n> ms=<n>`, `-- libretro-levels ...`, and one line per mode; plus one `LOG:` line
  * per log line the module wrote. Exit 0 only when the mode's own verdict holds; a missing argument or a module
  * that will not load is a finding (exit 1 with a `-- FAIL` line), never a skip.
@@ -162,13 +169,98 @@ static int drive_y;
 
 /* --mode analog (plan 65-02, DESC-02): the analog lane's own state. `analog_mode` makes the state callback
  * answer the left axis pair with the row's drive values whenever the module asks for the ANALOG device, and
- * counts those queries so the zero-under-JOYPAD/NONE limbs are a measurement rather than an absence. The
- * stand-ins are the probe's own injections: `never` answers 0, `always` reports every zero-lane row as moved
- * after the ANALOG lane proved a query happened. */
-enum { ANALOG_STANDIN_PASS = 0, ANALOG_STANDIN_NEVER = 1, ANALOG_STANDIN_ALWAYS = 2 };
+ * counts those queries so the zero-under-NONE limb is a measurement rather than an absence. The stand-ins are
+ * the probe's own injections: `never` answers 0, `always` reports every NONE-lane row as moved after the earlier
+ * lanes proved a query happened, and `joypad-dead` answers 0 during the unset and JOYPAD lanes only (the
+ * module that reads the stick under ANALOG alone, D-122). */
+enum { ANALOG_STANDIN_PASS = 0, ANALOG_STANDIN_NEVER = 1, ANALOG_STANDIN_ALWAYS = 2, ANALOG_STANDIN_JOYPAD_DEAD = 3 };
 static int analog_mode;
+static int analog_dead; /* set while a lane's analog queries answer 0 under `joypad-dead` */
 static int analog_standin = ANALOG_STANDIN_PASS;
 static unsigned analog_queries;
+
+/* --mode ports (D-122): every mapped row driven on controller port 1, then on port 0, then on port 1 again with
+ * port 1 set to NONE. The stand-ins are the probe's own injections: `none` sets port 1 to NONE for the port-1
+ * lane, and `port0-only` answers 0 to every query for a port other than 0, which is what a module that reads one
+ * port would see. */
+enum { PORTS_STANDIN_PASS = 0, PORTS_STANDIN_NONE = 1, PORTS_STANDIN_PORT0_ONLY = 2 };
+static int ports_standin = PORTS_STANDIN_PASS;
+
+/* --mode options (D-122): what this frontend answers for the core options. `options_answer` is the current
+ * case's options column; the update flag is raised once per case. */
+#define OPTION_KEYS_MAX 8u
+#define OPTION_LONG_BYTES 300u
+#define OPTION_DESCRIPTORS_MAX 128u
+static int options_mode;
+static const ivs_retro_variable *option_variables; /* the SET_VARIABLES array */
+static const char *options_answer = "-";
+static char option_value[OPTION_LONG_BYTES + 1u];
+static int options_updated;
+static const char *option_case_id = "-";
+static unsigned option_joypad_mask;
+static unsigned option_set_calls;
+static unsigned option_get_calls;
+static unsigned option_update_calls;
+/* The last handed-over descriptors, COPIED at the hand-over: the module rewrites its array in place, so reading
+ * its pointer later would not show whether it handed the new labels over. */
+static ivs_retro_input_descriptor handed[OPTION_DESCRIPTORS_MAX];
+static unsigned handed_n;
+
+/* Answers one GET_VARIABLE from the current options column: `-` is no option (0), `null` is 1 with a NULL value,
+ * otherwise the value of this key in the comma-joined list, `@long` being OPTION_LONG_BYTES `z`. */
+static int option_get(ivs_retro_variable *v)
+{
+  const char *p = options_answer;
+  size_t key_len;
+
+  if (strcmp(p, "-") == 0) {
+    return 0;
+  }
+  if (strcmp(p, "null") == 0) {
+    v->value = NULL;
+    return 1;
+  }
+  if (strncmp(p, "load:", 5u) == 0) {
+    p += 5;
+  }
+  key_len = strlen(v->key);
+  while (p != NULL && *p != '\0') {
+    if (strncmp(p, v->key, key_len) == 0 && p[key_len] == '=') {
+      const char *value = p + key_len + 1u;
+      size_t n = strcspn(value, ",");
+      if (n == 5u && strncmp(value, "@long", 5u) == 0) {
+        memset(option_value, 'z', OPTION_LONG_BYTES);
+        n = OPTION_LONG_BYTES;
+      } else {
+        if (n > OPTION_LONG_BYTES) {
+          n = OPTION_LONG_BYTES;
+        }
+        memcpy(option_value, value, n);
+      }
+      option_value[n] = '\0';
+      v->value = option_value;
+      return 1;
+    }
+    p = strchr(p, ',');
+    if (p != NULL) {
+      p++;
+    }
+  }
+  return 0;
+}
+
+/* One line per log line that names a declared option key. */
+static void option_log(int level, const char *line)
+{
+  size_t i;
+  for (i = 0u; option_variables != NULL && i < OPTION_KEYS_MAX && option_variables[i].key != NULL; i++) {
+    if (strstr(line, option_variables[i].key) != NULL) {
+      printf("-- libretro-option-log id=%s level=%d bytes=%u line=%s\n", option_case_id, level,
+             (unsigned)strlen(line), line);
+      return;
+    }
+  }
+}
 
 /* ---- Phase 58 objective observation (separate from the Phase 55 demo state) ----------- */
 /* --mode objective sets demo_capture = 0, so the demo callback branches stay inert, and this
@@ -389,7 +481,7 @@ static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned
     if (device == IVS_RETRO_DEVICE_ANALOG && index == IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT &&
         (id == IVS_RETRO_DEVICE_ID_ANALOG_X || id == IVS_RETRO_DEVICE_ID_ANALOG_Y)) {
       analog_queries++;
-      if (drive_active == 0 || port != drive_port || analog_standin == ANALOG_STANDIN_NEVER) {
+      if (drive_active == 0 || port != drive_port || analog_standin == ANALOG_STANDIN_NEVER || analog_dead != 0) {
         return (int16_t)0;
       }
       return id == IVS_RETRO_DEVICE_ID_ANALOG_X ? (int16_t)drive_x : (int16_t)drive_y;
@@ -397,6 +489,19 @@ static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned
     return (int16_t)0;
   }
   if (drive_active == 0) {
+    return (int16_t)0;
+  }
+  if (options_mode != 0) {
+    /* One case presses any number of port-0 buttons and may push the left stick at the same time. */
+    if (port == 0u && device == IVS_RETRO_DEVICE_JOYPAD && index == 0u) {
+      return id < 16u && ((option_joypad_mask >> id) & 1u) != 0u ? (int16_t)1 : (int16_t)0;
+    }
+    if (port == 0u && device == IVS_RETRO_DEVICE_ANALOG && index == IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT) {
+      return id == IVS_RETRO_DEVICE_ID_ANALOG_X ? (int16_t)drive_x : (int16_t)drive_y;
+    }
+    return (int16_t)0;
+  }
+  if (ports_standin == PORTS_STANDIN_PORT0_ONLY && port != 0u) {
     return (int16_t)0;
   }
   if (drive_joypad != 0) {
@@ -448,6 +553,9 @@ static void on_log(int level, const char *fmt, ...)
   /* Printed, never swallowed: a case that must see the NAMED refusal reads it from here, so the module's
    * own text is the evidence and not the callback's return value. */
   printf("LOG: %s\n", line);
+  if (options_mode != 0) {
+    option_log(level, line);
+  }
 }
 
 /* Milliseconds on a monotonic clock, -1 when the clock cannot be read. The one place this probe measures
@@ -478,7 +586,8 @@ static void print_levels(void)
 }
 
 /* The environment channel, answered the way a frontend answers it: all five commands the module issues,
- * including SET_SUPPORT_NO_GAME, and 0 for everything else. */
+ * including SET_SUPPORT_NO_GAME, and 0 for everything else. SET_VARIABLES is taken in every mode; the option
+ * values are answered in --mode options alone, so every other mode is a frontend with no options. */
 static int on_environment(unsigned cmd, void *data)
 {
   switch (cmd) {
@@ -536,8 +645,31 @@ static int on_environment(unsigned cmd, void *data)
       }
       input_descriptors = d;
       input_descriptor_n = n;
+      handed_n = n < OPTION_DESCRIPTORS_MAX ? n : OPTION_DESCRIPTORS_MAX;
+      memcpy(handed, d, (size_t)handed_n * sizeof handed[0]);
       return 1;
     }
+    case IVS_RETRO_ENVIRONMENT_SET_VARIABLES:
+      if (data == NULL) {
+        return 0;
+      }
+      option_variables = (const ivs_retro_variable *)data;
+      option_set_calls++;
+      return 1;
+    case IVS_RETRO_ENVIRONMENT_GET_VARIABLE:
+      if (options_mode == 0 || data == NULL) {
+        return 0;
+      }
+      option_get_calls++;
+      return option_get((ivs_retro_variable *)data);
+    case IVS_RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
+      if (options_mode == 0 || data == NULL) {
+        return 0;
+      }
+      option_update_calls++;
+      *(bool *)data = options_updated != 0;
+      options_updated = 0;
+      return 1;
     default:
       return 0;
   }
@@ -1102,9 +1234,8 @@ static int mode_input(const probe_api *api, const probe_ids *lit, const probe_ta
   if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-input-anchor")) {
     goto out;
   }
-  /* The drive runs port 0 under ANALOG so the per-port gating keeps every row alive: ANALOG reads the joypad
-   * bindings AND the disc, so the 15 joypad rows and the 16 analog rows both reach obs.input.words. A JOYPAD
-   * device would leave the 16 analog rows unread and shrink `moved`. */
+  /* The drive names ANALOG on port 0: the module reads the joypad bindings and the disc there, so the 15 joypad
+   * rows and the 16 analog rows both reach obs.input.words. JOYPAD reads the same set (D-122). */
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
   /* The CONTROL ROW. Two clearing frames and no input: the compared bytes must not move, or the comparison is
    * not a measurement of the pressed bit and no row's `moved` could mean anything. */
@@ -1234,8 +1365,9 @@ static unsigned analog_lane(const probe_api *api, const probe_table *table, cons
   return moved;
 }
 
-/* --mode analog: prove the device accept/refuse contract on the log and drive every disc direction under
- * ANALOG, then re-drive them under JOYPAD and NONE and require zero. */
+/* --mode analog: drive every disc direction before any setter call (the "unset" lane, a frontend that never
+ * names a device), prove the device accept/refuse contract on the log, then drive the directions under ANALOG and
+ * JOYPAD, which must all move, and under NONE, where none may (D-122). */
 static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_table *table)
 {
   size_t len;
@@ -1247,9 +1379,9 @@ static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_t
   size_t row_bytes = 0u;
   unsigned analog = 0u;
   unsigned nonzero;
+  unsigned unset_moved;
   unsigned joypad_moved;
   unsigned none_moved;
-  unsigned joypad_zero;
   unsigned none_zero;
   int accept;
   int refuse;
@@ -1283,6 +1415,11 @@ static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_t
   if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-analog-anchor")) {
     goto out;
   }
+  /* The UNSET lane, first: no setter has been called, so the module is on its own default device. */
+  analog_mode = 1;
+  analog_dead = analog_standin == ANALOG_STANDIN_JOYPAD_DEAD ? 1 : 0;
+  unset_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes, 0, &ok);
+  analog_dead = 0;
   /* Accept/refuse, proved on the frontend's log: an accepted ANALOG logs nothing, while any id outside the
    * accepted set is refused by name with the refused number and the accepted set. */
   last_log[0] = '\0';
@@ -1298,21 +1435,22 @@ static int mode_analog(const probe_api *api, const probe_ids *lit, const probe_t
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
   analog_mode = 1;
   nonzero = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes, 0, &ok);
-  /* JOYPAD: reads joypad only, so no analog row can move. `always` reports them moved. */
+  /* JOYPAD: the stick is read here too, so every direction must move. */
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
-  joypad_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes,
-                             analog_standin == ANALOG_STANDIN_ALWAYS && analog_queries > 0u, &ok);
+  analog_dead = analog_standin == ANALOG_STANDIN_JOYPAD_DEAD ? 1 : 0;
+  joypad_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes, 0, &ok);
+  analog_dead = 0;
   /* NONE: the port is unplugged, so nothing is read at all. */
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_NONE);
   none_moved = analog_lane(api, table, s0, sa, si, len, row_off, row_bytes,
                            analog_standin == ANALOG_STANDIN_ALWAYS && analog_queries > 0u, &ok);
-  joypad_zero = analog - joypad_moved;
   none_zero = analog - none_moved;
-  if (accept != 1 || refuse != 1 || nonzero != analog || joypad_zero != analog || none_zero != analog) {
+  if (accept != 1 || refuse != 1 || nonzero != analog || unset_moved != analog || joypad_moved != analog ||
+      none_zero != analog) {
     ok = 0;
   }
-  printf("-- libretro-analog accept=%d refuse=%d analog=%u nonzero=%u joypad_zero=%u none_zero=%u\n", accept,
-         refuse, analog, nonzero, joypad_zero, none_zero);
+  printf("-- libretro-analog accept=%d refuse=%d analog=%u nonzero=%u unset_moved=%u joypad_moved=%u none_zero=%u\n",
+         accept, refuse, analog, nonzero, unset_moved, joypad_moved, none_zero);
 out:
   analog_mode = 0;
   drive_active = 0;
@@ -1320,6 +1458,304 @@ out:
   free(sa);
   free(si);
   return ok == 1 ? 0 : 1;
+}
+
+/* The counts one --mode ports lane adds to: `target` presses that moved the pressed port's word, `cross` that
+ * moved the other of words 0 and 1, `upper` that moved word 2 or 3. */
+typedef struct ports_tally {
+  unsigned target;
+  unsigned cross;
+  unsigned upper;
+} ports_tally;
+
+/* Presses every mapped row once on `port` and compares the four controller words before and after. */
+static void ports_lane(const probe_api *api, const probe_table *table, const uint8_t *s0, uint8_t *sa, uint8_t *si,
+                       size_t len, size_t row_off, unsigned port, ports_tally *t, int *ok)
+{
+  size_t i;
+
+  memset(t, 0, sizeof *t);
+  for (i = 0u; i < table->n; i++) {
+    const probe_row *r = &table->row[i];
+    unsigned changed[4];
+    unsigned w;
+    if (strcmp(r->state, "mapped") != 0) {
+      continue;
+    }
+    if (!api->unserialize(s0, len)) {
+      printf("-- FAIL libretro-ports: row=%u (the neutral snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    drive_active = 0;
+    api->run();
+    if (!api->serialize(sa, len)) {
+      printf("-- FAIL libretro-ports: row=%u (the before-snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    if (!row_prepare(r)) {
+      drive_active = 0;
+      printf("-- FAIL libretro-ports: row=%u (the row names an input the callback cannot answer)\n",
+             (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    drive_port = port; /* the table is the port-0 template; the lane names the port it presses */
+    api->run();
+    drive_active = 0;
+    if (!api->serialize(si, len)) {
+      printf("-- FAIL libretro-ports: row=%u (the after-snapshot was refused)\n", (unsigned)(i + 1u));
+      *ok = 0;
+      continue;
+    }
+    /* The row is a u32 count and then four u32 words. */
+    for (w = 0u; w < 4u; w++) {
+      size_t off = row_off + 4u + 4u * (size_t)w;
+      changed[w] = be32(sa + off) != be32(si + off) ? 1u : 0u;
+    }
+    t->target += changed[port];
+    t->cross += changed[port == 0u ? 1u : 0u];
+    t->upper += (changed[2] | changed[3]);
+  }
+}
+
+/* --mode ports: port 1 drives controller word 1 and port 0 word 0, neither moves another word, and a NONE port 1
+ * moves nothing (D-122). */
+static int mode_ports(const probe_api *api, const probe_ids *lit, const probe_table *table)
+{
+  size_t len;
+  uint8_t *s0 = NULL;
+  uint8_t *sa = NULL;
+  uint8_t *si = NULL;
+  size_t sec_off = 0u;
+  size_t row_off = 0u;
+  size_t row_bytes = 0u;
+  ports_tally one;
+  ports_tally zero;
+  ports_tally off;
+  unsigned rows = 0u;
+  unsigned cross;
+  unsigned upper;
+  size_t i;
+  int ok = 1;
+
+  for (i = 0u; i < table->n; i++) {
+    if (strcmp(table->row[i].state, "mapped") == 0) {
+      rows++;
+    }
+  }
+  len = api->serialize_size();
+  if (len == 0u) {
+    printf("-- FAIL libretro-ports: the module reports a snapshot size of 0\n");
+    return 1;
+  }
+  s0 = (uint8_t *)malloc(len);
+  sa = (uint8_t *)malloc(len);
+  si = (uint8_t *)malloc(len);
+  if (s0 == NULL || sa == NULL || si == NULL) {
+    printf("-- FAIL libretro-ports: no storage for the three snapshot buffers\n");
+    free(s0);
+    free(sa);
+    free(si);
+    return 1;
+  }
+  if (!api->serialize(s0, len)) {
+    printf("-- FAIL libretro-ports: the module refused the neutral snapshot\n");
+    ok = 0;
+    goto out;
+  }
+  if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-ports-anchor")) {
+    ok = 0;
+    goto out;
+  }
+  if (ports_standin == PORTS_STANDIN_NONE) {
+    api->set_controller_port_device(1u, IVS_RETRO_DEVICE_NONE);
+  }
+  ports_lane(api, table, s0, sa, si, len, row_off, 1u, &one, &ok);
+  ports_lane(api, table, s0, sa, si, len, row_off, 0u, &zero, &ok);
+  api->set_controller_port_device(1u, IVS_RETRO_DEVICE_NONE);
+  ports_lane(api, table, s0, sa, si, len, row_off, 1u, &off, &ok);
+  cross = one.cross + zero.cross + off.cross;
+  upper = one.upper + zero.upper + off.upper;
+  if (rows == 0u || zero.target != rows || one.target != rows || cross != 0u || upper != 0u || off.target != 0u) {
+    ok = 0;
+  }
+  printf("-- libretro-ports rows=%u port0=%u port1=%u cross=%u upper=%u none=%u\n", rows, zero.target, one.target,
+         cross, upper, off.target);
+out:
+  drive_active = 0;
+  free(s0);
+  free(sa);
+  free(si);
+  return ok == 1 ? 0 : 1;
+}
+
+/* ---- The options mode (plan 75-02, CTL-01, CTL-03) ----------------------------------- */
+
+/* Sets the stimulus column on the state callback: joypad names and `stick:<x>:<y>`, `+`-joined. 1 on success. */
+static int option_stimulus(char *s)
+{
+  char *p = s;
+
+  option_joypad_mask = 0u;
+  drive_x = 0;
+  drive_y = 0;
+  while (p != NULL) {
+    char *next = strchr(p, '+');
+    if (next != NULL) {
+      *next = '\0';
+      next++;
+    }
+    if (strncmp(p, "stick:", 6u) == 0) {
+      char *end = NULL;
+      drive_x = (int)strtol(p + 6, &end, 10);
+      if (end == NULL || *end != ':') {
+        return 0;
+      }
+      drive_y = (int)strtol(end + 1, NULL, 10);
+    } else {
+      const int id = button_id(p);
+      if (id < 0) {
+        return 0;
+      }
+      option_joypad_mask |= 1u << (unsigned)id;
+    }
+    p = next;
+  }
+  return 1;
+}
+
+/* Prints what the module declared, then drives every `case`, `label` and `visible` row of the options pin. A case answers
+ * its options, raises the update flag once (or reloads, for `load:`), restores the neutral snapshot, runs a
+ * clearing frame and a driven frame, and prints controller word 0. */
+static int mode_options(const probe_api *api, const probe_ids *lit, const char *pin,
+                        const ivs_retro_game_info *game, int changed_default)
+{
+  FILE *f = NULL;
+  uint8_t *s0 = NULL;
+  uint8_t *si = NULL;
+  size_t len;
+  size_t sec_off = 0u;
+  size_t row_off = 0u;
+  size_t row_bytes = 0u;
+  char line[512];
+  size_t i;
+  int rc = 1;
+
+  if (option_variables == NULL) {
+    printf("-- FAIL libretro-options: the module declared no variables\n");
+    return 1;
+  }
+  for (i = 0u; i < OPTION_KEYS_MAX && option_variables[i].key != NULL; i++) {
+    const char *values = option_variables[i].value == NULL ? NULL : strstr(option_variables[i].value, "; ");
+    printf("-- libretro-option-decl key=%s values=%s\n", option_variables[i].key,
+           values == NULL ? "" : values + 2);
+  }
+  len = api->serialize_size();
+  s0 = len == 0u ? NULL : (uint8_t *)malloc(len);
+  si = len == 0u ? NULL : (uint8_t *)malloc(len);
+  if (s0 == NULL || si == NULL || !api->serialize(s0, len)) {
+    printf("-- FAIL libretro-options: no neutral snapshot\n");
+    goto out;
+  }
+  if (!anchor_input(s0, len, lit, &sec_off, &row_off, &row_bytes, "libretro-options-anchor")) {
+    goto out;
+  }
+  f = fopen(pin, "r");
+  if (f == NULL) {
+    printf("-- FAIL libretro-options: cannot read %s\n", pin);
+    goto out;
+  }
+  while (fgets(line, (int)sizeof line, f) != NULL) {
+    char *kind = strtok(line, " \t\n");
+    char *first;
+    char *second;
+    char *third;
+
+    if (kind == NULL ||
+        (strcmp(kind, "case") != 0 && strcmp(kind, "label") != 0 && strcmp(kind, "visible") != 0)) {
+      continue;
+    }
+    first = strtok(NULL, " \t\n");
+    second = strtok(NULL, " \t\n");
+    third = strtok(NULL, " \t\n");
+    if (kind[0] == 'v' && first != NULL && second != NULL) {
+      /* <id> <options>: every descriptor handed over under these options. */
+      unsigned n;
+      drive_active = 0;
+      option_case_id = "visible";
+      options_answer = second;
+      options_updated = 1;
+      api->run();
+      for (n = 0u; n < handed_n; n++) {
+        printf("-- libretro-option-desc set=%s port=%u label=%s\n", first, handed[n].port, handed[n].description);
+      }
+      continue;
+    }
+    if (first == NULL || second == NULL || third == NULL) {
+      printf("-- FAIL libretro-options: a %s row with too few columns\n", kind);
+      goto out;
+    }
+    drive_active = 0;
+    if (strcmp(kind, "label") == 0) {
+      /* <options> <joypad name> <control_name>: the control name is the checker's column. */
+      const int id = button_id(second);
+      unsigned n;
+      option_case_id = "label";
+      options_answer = first;
+      options_updated = 1;
+      api->run();
+      for (n = 0u; n < handed_n; n++) {
+        if (handed[n].port == 0u && handed[n].device == IVS_RETRO_DEVICE_JOYPAD && (int)handed[n].id == id) {
+          printf("-- libretro-option-label options=%s button=%s label=%s\n", first, second, handed[n].description);
+          break;
+        }
+      }
+      continue;
+    }
+    /* <id> <options> <stimulus> <expect>: the expect column is never read. */
+    option_case_id = first;
+    options_answer = changed_default != 0 && strcmp(second, "-") == 0 ? "ivs_start_button=key-1" : second;
+    if (strncmp(second, "load:", 5u) == 0) {
+      api->unload_game();
+      if (api->load_game(game) != 1) {
+        printf("-- FAIL libretro-options: id=%s the reload was refused\n", first);
+        goto out;
+      }
+    } else {
+      options_updated = 1;
+    }
+    if (!api->unserialize(s0, len)) {
+      printf("-- FAIL libretro-options: id=%s the neutral snapshot was refused\n", first);
+      goto out;
+    }
+    api->run();
+    if (!option_stimulus(third)) {
+      printf("-- FAIL libretro-options: id=%s the stimulus names an unknown input\n", first);
+      goto out;
+    }
+    drive_active = 1;
+    api->run();
+    drive_active = 0;
+    if (!api->serialize(si, len)) {
+      printf("-- FAIL libretro-options: id=%s the after-snapshot was refused\n", first);
+      goto out;
+    }
+    /* The row is a u32 count and then four u32 words. */
+    printf("-- libretro-option-case id=%s word=%08" PRIx32 "\n", first, be32(si + row_off + 4u));
+  }
+  printf("-- libretro-option-calls set=%u get=%u update=%u\n", option_set_calls, option_get_calls,
+         option_update_calls);
+  rc = 0;
+out:
+  if (f != NULL) {
+    (void)fclose(f);
+  }
+  drive_active = 0;
+  free(s0);
+  free(si);
+  return rc;
 }
 
 /* --mode state: the round-trip, its determinism, its liveness clause, the cross-build refusal and the restored
@@ -2177,10 +2613,11 @@ static int mode_objective(const probe_api *api, const probe_ids *ids, const char
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
-         "       [--analog-standin pass|never|always] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
-         "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n");
+         "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
+         "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
+         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n");
 }
 
 int main(int argc, char **argv)
@@ -2195,6 +2632,9 @@ int main(int argc, char **argv)
   const char *objective_ids = NULL;
   const char *objective_role = NULL;
   const char *analog_standin_arg = NULL;
+  const char *ports_standin_arg = NULL;
+  const char *options_ids = NULL;
+  const char *options_standin_arg = NULL;
   const char *demo_standin_kind = NULL;
   void *handle;
   probe_api api;
@@ -2248,6 +2688,20 @@ int main(int argc, char **argv)
       }
       i++;
       input_table = argv[i];
+    } else if (strcmp(argv[i], "--options-ids") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      options_ids = argv[i];
+    } else if (strcmp(argv[i], "--options-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      options_standin_arg = argv[i];
     } else if (strcmp(argv[i], "--state-ids") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -2283,6 +2737,13 @@ int main(int argc, char **argv)
       }
       i++;
       analog_standin_arg = argv[i];
+    } else if (strcmp(argv[i], "--ports-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      ports_standin_arg = argv[i];
     } else if (strcmp(argv[i], "--standin") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -2297,7 +2758,9 @@ int main(int argc, char **argv)
   }
   /* A mode that is not one of the known modes is a usage error, never a silent `frame`. */
   if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
-      strcmp(mode, "analog") != 0 && strcmp(mode, "state") != 0 && strcmp(mode, "descriptors") != 0 &&
+      strcmp(mode, "analog") != 0 && strcmp(mode, "ports") != 0 && strcmp(mode, "state") != 0 &&
+      strcmp(mode, "options") != 0 &&
+      strcmp(mode, "descriptors") != 0 &&
       strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
       strcmp(mode, "demo-reload") != 0) {
@@ -2338,6 +2801,8 @@ int main(int argc, char **argv)
       analog_standin = ANALOG_STANDIN_NEVER;
     } else if (strcmp(analog_standin_arg, "always") == 0) {
       analog_standin = ANALOG_STANDIN_ALWAYS;
+    } else if (strcmp(analog_standin_arg, "joypad-dead") == 0) {
+      analog_standin = ANALOG_STANDIN_JOYPAD_DEAD;
     } else {
       printf("-- FAIL libretro-probe-usage: unknown --analog-standin %s\n", analog_standin_arg);
       usage();
@@ -2345,6 +2810,45 @@ int main(int argc, char **argv)
     }
   } else if (analog_standin_arg != NULL) {
     printf("-- FAIL libretro-probe-usage: --analog-standin is accepted only with --mode analog\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "ports") == 0) {
+    if (input_table == NULL || ivsn_literals == NULL) {
+      printf("-- FAIL libretro-probe-usage: --mode ports needs --input-table and --ivsn-literals\n");
+      usage();
+      return 1;
+    }
+    if (ports_standin_arg == NULL || strcmp(ports_standin_arg, "pass") == 0) {
+      ports_standin = PORTS_STANDIN_PASS;
+    } else if (strcmp(ports_standin_arg, "none") == 0) {
+      ports_standin = PORTS_STANDIN_NONE;
+    } else if (strcmp(ports_standin_arg, "port0-only") == 0) {
+      ports_standin = PORTS_STANDIN_PORT0_ONLY;
+    } else {
+      printf("-- FAIL libretro-probe-usage: unknown --ports-standin %s\n", ports_standin_arg);
+      usage();
+      return 1;
+    }
+  } else if (ports_standin_arg != NULL) {
+    printf("-- FAIL libretro-probe-usage: --ports-standin is accepted only with --mode ports\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "options") == 0) {
+    if (options_ids == NULL || ivsn_literals == NULL) {
+      printf("-- FAIL libretro-probe-usage: --mode options needs --options-ids and --ivsn-literals\n");
+      usage();
+      return 1;
+    }
+    if (options_standin_arg != NULL && strcmp(options_standin_arg, "changed-default") != 0) {
+      printf("-- FAIL libretro-probe-usage: unknown --options-standin %s\n", options_standin_arg);
+      usage();
+      return 1;
+    }
+    options_mode = 1;
+  } else if (options_standin_arg != NULL) {
+    printf("-- FAIL libretro-probe-usage: --options-standin is accepted only with --mode options\n");
     usage();
     return 1;
   }
@@ -2436,7 +2940,10 @@ int main(int argc, char **argv)
   api.set_audio_sample_batch(on_audio_batch);
   api.set_input_poll(on_poll);
   api.set_input_state(on_state);
-  api.set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
+  /* --mode analog starts with no setter call at all: its first lane is the frontend that never names a device. */
+  if (strcmp(mode, "analog") != 0) {
+    api.set_controller_port_device(0u, IVS_RETRO_DEVICE_JOYPAD);
+  }
 
   /* The metadata the module itself answers, on ONE line. 32-02's .info checker compares the metadata file's
    * cells to this, so a hand-typed cell in that file is red until it equals what the build produced. Printed for
@@ -2723,6 +3230,25 @@ int main(int argc, char **argv)
         return 1;
       }
       rc = mode_analog(&api, &lit, &table);
+    } else if (strcmp(mode, "ports") == 0) {
+      probe_table table;
+      probe_ids lit;
+      if (!table_load(input_table, &table) || !ids_load(ivsn_literals, &lit)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_ports(&api, &lit, &table);
+    } else if (strcmp(mode, "options") == 0) {
+      probe_ids lit;
+      if (!ids_load(ivsn_literals, &lit)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_options(&api, &lit, options_ids, &game, options_standin_arg != NULL);
     } else if (strcmp(mode, "objective") == 0) {
       probe_ids ids;
       if (!ids_load(objective_ids, &ids)) {

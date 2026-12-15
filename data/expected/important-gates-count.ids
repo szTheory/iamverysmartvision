@@ -175,8 +175,11 @@
 # Plan 74-04 (GATE-01..GATE-04, D-121): six rows under the existing `release-provenance` and `claims` gate
 # names move `lines` 549 -> 555 and leave `gates` at 180. Both were recomputed from the registry after the
 # append with the awk command above, never incremented by hand. No toy registry moves.
+# Plan 75-04 (CTL-01..CTL-05, D-122): eight rows under the existing `libretro-info` and `libretro-input` gate
+# names move `lines` 555 -> 563 and leave `gates` at 180. Both were recomputed from the registry after the append
+# with the awk command above, never incremented by hand. No toy registry moves.
 gates 180
-lines 555
+lines 563
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:

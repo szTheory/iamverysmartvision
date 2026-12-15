@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: MIT
+# The core-option pin (plan 75-02, CTL-01, CTL-03, D-122): the closed vocabularies and the controller word each
+# option setting must produce. Written by hand from D-122, never from module output.
+# tools/check/libretro-options.sh compares it with what tests/ivs_libretro_probe --mode options observed. The probe
+# reads the options and stimulus columns only; the expect column is read by the checker alone.
+#
+# Grammar, one row per line:
+#   key <name> <v1|v2|...>                      a declared option and its values, in order, default first
+#   case <id> <options> <stimulus> <expect>
+#   label <options> <joypad name> <control_name>  the descriptor label of one joypad button on port 0
+#   visible <id> <options>                      under these options each of the 31 controls is a whole segment of
+#                                               some descriptor label (split at ", SELECT: ") on port 0 and port 1
+# <options>  `-` (GET_VARIABLE answers false), `null` (answers true with NULL), `k=v` comma-joined, or
+#            `load:k=v` (answered before retro_load_game with no update flag). The value `@long` is 300 `z`.
+# <stimulus> joypad names and `stick:<x>:<y>` (frontend axis units, y positive downward), `+`-joined.
+# <expect>   control names without IVS_CTRL_, `+`-joined, or `-` for no control.
+# Under 16-way the stick at (20000,-8000) is ENE; 8-way has one boundary near 22.5 and one near 67.5 degrees.
+key ivs_start_button enter|key-1|key-2|key-3
+key ivs_disc_mode 16-way|8-way
+key ivs_disc_deadzone 8192|4096|12288|16384
+key ivs_dpad_first disabled|enabled
+case default-start - START KEY_ENTER
+case default-b - B KEY_1
+case default-stick-north - stick:0:-20000 DISC_N
+case default-stick-ene - stick:20000:-8000 DISC_ENE
+case no-value null START+stick:0:-20000 KEY_ENTER+DISC_N
+case start-key1-start ivs_start_button=key-1 START KEY_1
+case start-key1-b ivs_start_button=key-1 B KEY_ENTER
+case start-key2-y ivs_start_button=key-2 Y KEY_ENTER
+case start-key3-a ivs_start_button=key-3 A KEY_ENTER
+case eight-e ivs_disc_mode=8-way stick:20000:-8000 DISC_E
+case eight-ne-shallow ivs_disc_mode=8-way stick:20000:-8400 DISC_NE
+case eight-n ivs_disc_mode=8-way stick:8000:-20000 DISC_N
+case eight-ne-steep ivs_disc_mode=8-way stick:8400:-20000 DISC_NE
+case zone-4096-below ivs_disc_deadzone=4096 stick:4095:0 -
+case zone-4096-at ivs_disc_deadzone=4096 stick:4096:0 DISC_E
+case zone-8192-below ivs_disc_deadzone=8192 stick:8191:0 -
+case zone-8192-at ivs_disc_deadzone=8192 stick:8192:0 DISC_E
+case zone-12288-below ivs_disc_deadzone=12288 stick:12287:0 -
+case zone-12288-at ivs_disc_deadzone=12288 stick:12288:0 DISC_E
+case zone-16384-below ivs_disc_deadzone=16384 stick:16383:0 -
+case zone-16384-at ivs_disc_deadzone=16384 stick:16384:0 DISC_E
+case load-start-key1 load:ivs_start_button=key-1 START KEY_1
+case unknown-mode ivs_disc_mode=zzz stick:20000:-8000 DISC_ENE
+case unknown-deadzone ivs_disc_deadzone=@long stick:8192:0 DISC_E
+case dpad-off-up ivs_dpad_first=disabled UP SIDE_TOP
+case dpad-off-down ivs_dpad_first=disabled DOWN -
+case dpad-n ivs_dpad_first=enabled UP DISC_N
+case dpad-ne ivs_dpad_first=enabled UP+RIGHT DISC_NE
+case dpad-e ivs_dpad_first=enabled RIGHT DISC_E
+case dpad-se ivs_dpad_first=enabled DOWN+RIGHT DISC_SE
+case dpad-s ivs_dpad_first=enabled DOWN DISC_S
+case dpad-sw ivs_dpad_first=enabled DOWN+LEFT DISC_SW
+case dpad-w ivs_dpad_first=enabled LEFT DISC_W
+case dpad-nw ivs_dpad_first=enabled UP+LEFT DISC_NW
+case dpad-up-down ivs_dpad_first=enabled UP+DOWN -
+case dpad-left-right ivs_dpad_first=enabled LEFT+RIGHT -
+case dpad-up-down-left ivs_dpad_first=enabled UP+DOWN+LEFT DISC_W
+case dpad-over-stick ivs_dpad_first=enabled UP+stick:0:20000 DISC_N
+case dpad-cancel-stick ivs_dpad_first=enabled UP+DOWN+stick:20000:0 DISC_E
+case dpad-stick-ene ivs_dpad_first=enabled stick:20000:-8000 DISC_ENE
+case dpad-y ivs_dpad_first=enabled Y SIDE_TOP
+case dpad-b ivs_dpad_first=enabled B SIDE_LOWER_LEFT
+case dpad-a ivs_dpad_first=enabled A SIDE_LOWER_RIGHT
+case dpad-x ivs_dpad_first=enabled X KEY_CLEAR
+case dpad-l ivs_dpad_first=enabled L KEY_5
+case dpad-r ivs_dpad_first=enabled R KEY_6
+case dpad-l2 ivs_dpad_first=enabled L2 KEY_7
+case dpad-r2 ivs_dpad_first=enabled R2 KEY_8
+case dpad-l3 ivs_dpad_first=enabled L3 KEY_9
+case dpad-r3 ivs_dpad_first=enabled R3 KEY_0
+case dpad-start ivs_dpad_first=enabled START KEY_ENTER
+case dpad-select ivs_dpad_first=enabled SELECT -
+case dpad-select-b ivs_dpad_first=enabled SELECT+B KEY_1
+case dpad-select-y ivs_dpad_first=enabled SELECT+Y KEY_2
+case dpad-select-a ivs_dpad_first=enabled SELECT+A KEY_3
+case dpad-select-x ivs_dpad_first=enabled SELECT+X KEY_4
+case dpad-key1-start ivs_start_button=key-1,ivs_dpad_first=enabled START KEY_1
+case dpad-key1-select-b ivs_start_button=key-1,ivs_dpad_first=enabled SELECT+B KEY_ENTER
+label - START KEY_ENTER
+label - B KEY_1
+label ivs_start_button=key-1 START KEY_1
+label ivs_start_button=key-1 B KEY_ENTER
+label ivs_dpad_first=enabled UP DISC_N
+label ivs_dpad_first=enabled Y SIDE_TOP,_SELECT:_KEY_2
+label ivs_dpad_first=enabled SELECT KEY_LAYER_(HOLD)
+label ivs_start_button=key-1,ivs_dpad_first=enabled B SIDE_LOWER_LEFT,_SELECT:_KEY_ENTER
+visible default -
+visible dpad ivs_dpad_first=enabled
