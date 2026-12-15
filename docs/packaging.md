@@ -76,7 +76,7 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.5 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.7.6 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
@@ -378,3 +378,13 @@ made here. [nc]
 
 **Member counts.** The player archive stays at ten members and the library install archive at eleven
 paths.
+
+## Appended amendment A-76-01 (Phase 76, 2026-12-15): the 0.7.6 patch bump
+
+**The figure.** The software version is 0.7.6. The bump touches exactly six files in one commit: the `IVS_API_VERSION_PATCH` macro of `ivs.h` (the only change under `core/` for the milestone), the matching assertion in `tests/machine/machine_create.c`, the package golden line, the `display_version` of the metadata template, the version-today figure in this page, and `CHANGELOG.md`. The installed-consumer minor request (0.7) does not move.
+
+**Members.** No member changes: the player archive stays at ten members and the library install archive at eleven paths.
+
+**The claims block.** It moved from the 0.7.4 section of `CHANGELOG.md` to the new 0.7.6 section, so it appears once. The already published 0.7.4 notes are unchanged. The release-contents bullet was corrected in place by plan 76-03.
+
+**After the tag.** The only outer changes after the tag are the records pull request's gitlink bump and the requirement REL-01's own two registry rows with their count line (option A, by design, after the readiness run recorded at the merge commit). `tools/release-readiness.sh --release` judges the tag at the merge commit and later judges HEAD, so it refuses `release-planning-stale` by design; the durable offline answer is `sh tools/check/planning-state.sh verify v0.7.6`.
