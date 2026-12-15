@@ -1378,3 +1378,14 @@ release-assets-inner mutant shipped-digest SHIP-05
 # by two.
 release-assets-inner mutant packet QUAL-01
 claims control claims-handoff-row QUAL-02
+# Phase 74 (GATE-01..GATE-04, D-121): the planning record binding and the phase-record declarations.
+# The four ids became Complete at the Phase 74 close, so the derived accepted set includes them. Every
+# mechanism already exists (the readiness selftest and the three phase-records controls) and the rows
+# reuse existing gate names, so `gates` does not move and `lines` moves by six. The GATE-04 readiness
+# row is the working-tree flip case. No toy registry row and no exclusion row.
+release-provenance mutant readiness-selftest GATE-01
+release-provenance mutant readiness-selftest GATE-02
+claims control phase-records-complete-draft GATE-03
+claims control phase-records-missing-row GATE-04
+claims control phase-records-stale-baseline GATE-04
+release-provenance mutant readiness-selftest GATE-04
