@@ -1114,6 +1114,16 @@ selftest() {
       && ! grep -q '^gate-planning: ' "$st_tmp/ps.out" || st_bad="$st_bad empty"
   else st_bad="$st_bad empty-setup"; fi
 
+  # A directory that is no repository of its own is absent, also while the pointer is off.
+  if st_planning_new o-plain && rm -rf "$st_repo/.planning/.git" \
+    && stgit update-index --force-remove .planning; then
+    _so_s=0
+    ( unset CI GITHUB_ACTIONS; sh "$st_ps" check --root "$st_repo" --allow-uncommitted ) \
+      > "$st_tmp/ps.out" 2>&1 < /dev/null || _so_s=$?
+    [ "$_so_s" -eq 1 ] && grep -q '^-- FAIL gate-planning-absent: ' "$st_tmp/ps.out" \
+      && ! grep -q '^gate-planning: ' "$st_tmp/ps.out" || st_bad="$st_bad plain-directory"
+  else st_bad="$st_bad plain-directory-setup"; fi
+
   # A compiler that does not exist: a broken argument parse then stops at the compiler check
   # (exit 1) and never starts a nested gate.
   _so_s=0

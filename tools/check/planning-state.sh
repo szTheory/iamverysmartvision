@@ -128,6 +128,10 @@ pgit() { git --no-optional-locks -c core.excludesFile=/dev/null -C "$plan" "$@";
 
 # PROJECT.md, not REQUIREMENTS.md: a milestone close removes REQUIREMENTS.md.
 [ -d "$plan" ] && [ -f "$plan/PROJECT.md" ] || absent ".planning is missing or holds no PROJECT.md"
+top=$(git -C "$plan" rev-parse --show-toplevel 2> /dev/null) || absent ".planning is not a repository"
+top=$(cd "$top" 2> /dev/null && pwd -P) || absent ".planning is not a repository"
+want=$(cd "$plan" 2> /dev/null && pwd -P) || absent ".planning is unreadable"
+[ "$top" = "$want" ] || absent ".planning is not the top level of its own repository"
 
 head_commit=$(git -C "$root" rev-parse --verify -q 'HEAD^{commit}') || skew "unborn: HEAD resolves to no commit"
 entry=$(git -C "$root" ls-tree "$head_commit" -- .planning) || skew "pointer: the HEAD entry is unreadable"
@@ -138,11 +142,6 @@ case $entry in
 esac
 staged=$(git -C "$root" ls-files --stage -- .planning) || skew "pointer: the index entry is unreadable"
 [ "$staged" = "160000 $pinned 0	.planning" ] || skew "pointer: the index entry differs from the HEAD gitlink"
-
-top=$(git -C "$plan" rev-parse --show-toplevel 2> /dev/null) || absent ".planning is not a repository"
-top=$(cd "$top" 2> /dev/null && pwd -P) || absent ".planning is not a repository"
-want=$(cd "$plan" 2> /dev/null && pwd -P) || absent ".planning is unreadable"
-[ "$top" = "$want" ] || absent ".planning is not the top level of its own repository"
 
 sub=$(git -C "$plan" rev-parse --verify -q 'HEAD^{commit}') || skew "skew: the submodule HEAD resolves to no commit"
 [ "$sub" = "$pinned" ] || skew "skew: the submodule HEAD differs from the gitlink of HEAD"
