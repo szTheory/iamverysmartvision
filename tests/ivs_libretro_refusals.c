@@ -77,6 +77,7 @@
  * build alone could not have caught its absence. */
 #define _POSIX_C_SOURCE 200809L
 
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -124,6 +125,31 @@ static int on_planted(const char *path)
   return path != NULL && planted_path != NULL && strcmp(path, planted_path) == 0;
 }
 
+/* Optional watches for the ordinary firmware pair. Only callbacks through the adapter
+ * contribute to these observations. */
+typedef struct file_watch {
+  const char *path;
+  unsigned stats;
+  unsigned missing_stats;
+  unsigned opens;
+  size_t bytes;
+} file_watch;
+
+static file_watch *watched_files[3];
+static file_watch *watched_stream;
+static const char *expected_directory;
+static unsigned matching_directory_replies;
+
+static file_watch *watch_for(const char *path)
+{
+  for (size_t i = 0u; i < sizeof watched_files / sizeof watched_files[0]; i++) {
+    if (watched_files[i] != NULL && strcmp(watched_files[i]->path, path) == 0) {
+      return watched_files[i];
+    }
+  }
+  return NULL;
+}
+
 static FILE *wrap_fopen(const char *path, const char *mode)
 {
   FILE *f;
@@ -131,6 +157,10 @@ static FILE *wrap_fopen(const char *path, const char *mode)
 
   calls_total++;
   f_is_planted = 0;
+  watched_stream = watch_for(path);
+  if (watched_stream != NULL) {
+    watched_stream->opens++;
+  }
   if (planted) {
     calls_planted++;
     if (fail_open) {
@@ -154,7 +184,11 @@ static size_t wrap_fread(void *ptr, size_t size, size_t n, FILE *f)
   if (f_is_planted) {
     calls_planted++;
   }
-  return fread(ptr, size, n, f);
+  const size_t items = fread(ptr, size, n, f);
+  if (watched_stream != NULL && ferror(f) == 0) {
+    watched_stream->bytes += items * size;
+  }
+  return items;
 }
 
 static int wrap_fclose(FILE *f)
@@ -164,6 +198,7 @@ static int wrap_fclose(FILE *f)
     calls_planted++;
   }
   f_is_planted = 0;
+  watched_stream = NULL;
   if (io_stream != NULL && f == io_stream) {
     /* A stream this program opened, not the adapter: closing it here would free a buffer this file still owns. */
     return 0;
@@ -177,7 +212,15 @@ static int wrap_stat(const char *path, struct stat *sb)
   if (on_planted(path)) {
     calls_planted++;
   }
-  return stat(path, sb);
+  file_watch *watch = watch_for(path);
+  const int status = stat(path, sb);
+  if (watch != NULL) {
+    watch->stats++;
+    if (status != 0 && errno == ENOENT) {
+      watch->missing_stats++;
+    }
+  }
+  return status;
 }
 
 /* Function-like only: `struct stat sb;` survives because no `(` follows the name there. */
@@ -242,6 +285,10 @@ static int on_environment(unsigned cmd, void *data)
         return 0;
       }
       *(const char **)data = system_dir_arg;
+      if (expected_directory != NULL && system_dir_arg != NULL &&
+          strcmp(expected_directory, system_dir_arg) == 0) {
+        matching_directory_replies++;
+      }
       return 1;
     case IVS_RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
       if (data == NULL) {
@@ -713,6 +760,7 @@ typedef struct directory_observation {
   unsigned queries;
   unsigned files;
   unsigned cartridge_files;
+  unsigned load_video;
   unsigned video;
   unsigned frames;
   unsigned errors;
@@ -723,6 +771,7 @@ static int observe_directory_load(const char *cartridge, int decline, directory_
 {
   const ivs_retro_game_info game = {.path = cartridge};
   unsigned frames_before_run;
+  unsigned files_before_run;
   int run_quiet;
 
   decline_system_directory = decline;
@@ -754,11 +803,16 @@ static int observe_directory_load(const char *cartridge, int decline, directory_
   seen->load_attempts++;
   seen->queries = system_directory_queries;
   seen->errors = error_logs;
+  seen->load_video = video_callbacks;
+  /* File watches describe the load. Follow-up callbacks are recorded separately. */
+  memset(watched_files, 0, sizeof watched_files);
+  files_before_run = calls_total;
   frames_before_run = video_frames;
   for (unsigned i = 0u; i < 11u; i++) {
     retro_run();
   }
-  run_quiet = seen->queries == system_directory_queries && seen->errors == error_logs;
+  run_quiet = seen->queries == system_directory_queries && seen->errors == error_logs &&
+              (expected_directory == NULL || calls_total == files_before_run);
   seen->files = calls_total;
   seen->cartridge_files = calls_planted;
   seen->video = video_callbacks;
@@ -767,7 +821,7 @@ static int observe_directory_load(const char *cartridge, int decline, directory_
   retro_unload_game();
   retro_deinit();
   if (!run_quiet) {
-    printf("-- FAIL libretro-system-directory: directory query or error during follow-up run\n");
+    printf("-- FAIL libretro-system-directory: directory query, error or unexpected file access during follow-up run\n");
     return 0;
   }
   return 1;
@@ -864,6 +918,162 @@ static int run_system_directory_refusal(const char *cartridge)
   return 0;
 }
 
+/* Judge the ordinary path with the authored EXEC present and then absent. */
+static const char missing_exec_error[] =
+  "ivs: retro_load_game refused: exec.bin is absent from the system directory";
+
+typedef struct exec_observation {
+  directory_observation load;
+  file_watch cartridge;
+  file_watch exec;
+  file_watch grom;
+  unsigned directory_replies;
+} exec_observation;
+
+static int observe_exec(const char *cartridge, const char *directory, const char *exec_path,
+                        const char *grom_path, exec_observation *seen)
+{
+  int observed;
+  seen->cartridge.path = cartridge;
+  seen->exec.path = exec_path;
+  seen->grom.path = grom_path;
+  watched_files[0] = &seen->cartridge;
+  watched_files[1] = &seen->exec;
+  watched_files[2] = &seen->grom;
+  expected_directory = directory;
+  matching_directory_replies = 0u;
+  observed = observe_directory_load(cartridge, 0, &seen->load);
+  seen->directory_replies = matching_directory_replies;
+  expected_directory = NULL;
+  memset(watched_files, 0, sizeof watched_files);
+  return observed;
+}
+
+static const char *missing_exec_failure(const exec_observation *seen)
+{
+  if (seen->load.load_attempts != 1u) {
+    return "load-attempt";
+  }
+  if (seen->load.queries != 1u || seen->directory_replies != 1u) {
+    return "directory-query";
+  }
+  if (seen->load.load_result != 0) {
+    return "load-result";
+  }
+  if (seen->load.errors != 1u || strcmp(seen->load.first_error, missing_exec_error) != 0) {
+    return "error-log";
+  }
+  if (seen->cartridge.bytes == 0u) {
+    return "cartridge-read";
+  }
+  if (seen->exec.missing_stats == 0u || seen->exec.opens != 0u || seen->exec.bytes != 0u) {
+    return "exec-lookup";
+  }
+  if (seen->grom.stats != 0u || seen->grom.opens != 0u || seen->grom.bytes != 0u) {
+    return "grom-access";
+  }
+  if (seen->load.video != 0u || seen->load.frames != 0u) {
+    return "video-effect";
+  }
+  return NULL;
+}
+
+static int expect_exec_failure(const exec_observation *seen, const char *expected)
+{
+  const char *failure = missing_exec_failure(seen);
+  if (failure == NULL || strcmp(failure, expected) != 0) {
+    printf("-- FAIL libretro-missing-exec: control expected %s, got %s\n",
+           expected, failure == NULL ? "pass" : failure);
+    return 0;
+  }
+  return 1;
+}
+
+static int run_missing_exec(const char *directory, const char *sibling, const char *cartridge)
+{
+  char exec_path[4096], grom_path[4096], sibling_exec[4096];
+  exec_observation accepted = {0}, refused = {0}, misrouted = {0}, misplanted = {0};
+  const char *failure;
+
+  if (snprintf(exec_path, sizeof exec_path, "%s/exec.bin", directory) >= (int)sizeof exec_path ||
+      snprintf(grom_path, sizeof grom_path, "%s/grom.bin", directory) >= (int)sizeof grom_path ||
+      snprintf(sibling_exec, sizeof sibling_exec, "%s/exec.bin", sibling) >= (int)sizeof sibling_exec) {
+    printf("-- FAIL libretro-missing-exec: fixture path too long\n");
+    return 1;
+  }
+  system_dir_arg = directory;
+  if (!observe_exec(cartridge, directory, exec_path, grom_path, &accepted) ||
+      accepted.load.load_attempts != 1u || accepted.load.load_result != 1 ||
+      accepted.load.queries != 1u || accepted.directory_replies != 1u || accepted.load.errors != 0u ||
+      accepted.cartridge.bytes == 0u || accepted.exec.bytes != IVS_LIBRETRO_EXEC_BYTES ||
+      accepted.load.frames == 0u) {
+    printf("-- FAIL libretro-missing-exec: supported load or frame liveness\n");
+    return 1;
+  }
+
+  /* Keep both frontend paths fixed. Moving the stub makes it available only at a sibling path. */
+  if (rename(exec_path, sibling_exec) != 0 ||
+      !observe_exec(cartridge, directory, exec_path, grom_path, &refused)) {
+    printf("-- FAIL libretro-missing-exec: could not observe the absent variant\n");
+    return 1;
+  }
+  failure = missing_exec_failure(&refused);
+  if (failure != NULL) {
+    printf("-- FAIL libretro-missing-exec: %s (load=%d queries=%u errors=%u first-error=%s)\n",
+           failure, refused.load.load_result, refused.load.queries, refused.load.errors, refused.load.first_error);
+    return 1;
+  }
+
+  system_dir_arg = sibling;
+  if (!observe_exec(cartridge, directory, exec_path, grom_path, &misrouted) ||
+      misrouted.load.load_result != 1 || !expect_exec_failure(&misrouted, "directory-query")) {
+    return 1;
+  }
+  system_dir_arg = directory;
+  if (!observe_exec(cartridge, directory, sibling_exec, grom_path, &misplanted) ||
+      !expect_exec_failure(&misplanted, "exec-lookup")) {
+    return 1;
+  }
+
+  exec_observation skipped_load = refused;
+  exec_observation skipped_query = refused;
+  exec_observation false_success = refused;
+  exec_observation missing_log = refused;
+  exec_observation wrong_log = refused;
+  exec_observation skipped_lookup = refused;
+  exec_observation grom_access = refused;
+  exec_observation fabricated_video = refused;
+  skipped_load.load.load_attempts = 0u;
+  skipped_query.load.queries = 0u;
+  false_success.load.load_result = 1;
+  missing_log.load.errors = 0u;
+  (void)snprintf(wrong_log.load.first_error, sizeof wrong_log.load.first_error, "%s!",
+                 missing_exec_error);
+  skipped_lookup.exec.missing_stats = 0u;
+  grom_access.grom.stats = accepted.grom.stats;
+  fabricated_video.load.video = accepted.load.video;
+
+  if (!expect_exec_failure(&skipped_load, "load-attempt") ||
+      !expect_exec_failure(&skipped_query, "directory-query") ||
+      !expect_exec_failure(&false_success, "load-result") ||
+      !expect_exec_failure(&missing_log, "error-log") ||
+      !expect_exec_failure(&wrong_log, "error-log") ||
+      !expect_exec_failure(&skipped_lookup, "exec-lookup") ||
+      !expect_exec_failure(&grom_access, "grom-access") ||
+      !expect_exec_failure(&fabricated_video, "video-effect")) {
+    return 1;
+  }
+
+  printf("-- libretro-missing-exec result=pass load=%d queries=%u cart-bytes=%zu exec-absent=%u "
+         "grom-accesses=%u errors=%u load-video=%u run-video=%u accepted-cart-bytes=%zu "
+         "accepted-exec-bytes=%zu accepted-frames=%u controls=10\n",
+         refused.load.load_result, refused.load.queries, refused.cartridge.bytes, refused.exec.missing_stats,
+         refused.grom.stats + refused.grom.opens, refused.load.errors, refused.load.load_video,
+         refused.load.video - refused.load.load_video, accepted.cartridge.bytes, accepted.exec.bytes,
+         accepted.load.frames);
+  return 0;
+}
+
 int main(int argc, char **argv)
 {
   const char *sysdir;
@@ -879,12 +1089,15 @@ int main(int argc, char **argv)
   int failures = 0;
   size_t i;
 
+  if (argc == 5 && strcmp(argv[3], "--missing-exec") == 0) {
+    return run_missing_exec(argv[1], argv[2], argv[4]);
+  }
   if (argc == 5 && strcmp(argv[3], "--decline-system-directory") == 0) {
     system_dir_arg = argv[1];
     return run_system_directory_refusal(argv[4]);
   }
   if (argc < 3 || argc > 4) {
-    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle|--decline-system-directory <cartridge>]\n");
+    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle|--decline-system-directory <cartridge>|--missing-exec <cartridge>]\n");
     return 2;
   }
   if (argc == 4) {
@@ -901,7 +1114,7 @@ int main(int argc, char **argv)
     } else if (strcmp(argv[3], "--demo-null-lifecycle") == 0) {
       demo_null_lifecycle = 1;
     } else {
-      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle|--decline-system-directory <cartridge>]\n");
+      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle|--decline-system-directory <cartridge>|--missing-exec <cartridge>]\n");
       return 2;
     }
   }

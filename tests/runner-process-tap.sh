@@ -5492,6 +5492,33 @@ fi
 result runner-process.judge.libretro-system-directory-refusal
 [ -z "$system_directory_token" ] || printf '# %s\n' "$system_directory_token" >> "$tmp/results"
 
+# The supported load and missing EXEC use one system directory. Keep it separate
+# from the matrix's shared firmware because this probe moves its stub to a sibling.
+: > "$tmp/why"
+ok=1
+missing_exec_token=
+missing_exec_sys="$tmp/libretro-missing-exec/system"
+missing_exec_sibling="$tmp/libretro-missing-exec/sibling"
+if [ -z "$refusals_probe" ] || [ ! -f "$images/lamp-tone.ivsc" ] ||
+   ! mkdir -p "$missing_exec_sys" "$missing_exec_sibling" ||
+   ! cp "$images/boot-stub-2.exec" "$missing_exec_sys/exec.bin"; then
+  ok=0; why libretro-missing-exec 'the probe or authored fixtures could not be prepared'
+else
+  run_one "$tmp" libretro-missing-exec "$refusals_probe" "$missing_exec_sys" "$missing_exec_sibling" \
+    --missing-exec "$images/lamp-tone.ivsc"
+  _me="$tmp/runs/libretro-missing-exec.out"
+  if [ "$hung" -ne 0 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-missing-exec 'the paired load did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ] || [ -s "$tmp/runs/libretro-missing-exec.err" ]; then
+    ok=0; why libretro-missing-exec "exit $rc: $(sed -n 's/^-- FAIL //p' "$_me" | head -n 1)"
+  else
+    missing_exec_token=$(grep -x -E -- '-- libretro-missing-exec result=pass load=0 queries=1 cart-bytes=[1-9][0-9]* exec-absent=[1-9][0-9]* grom-accesses=0 errors=1 load-video=0 run-video=0 accepted-cart-bytes=[1-9][0-9]* accepted-exec-bytes=8192 accepted-frames=[1-9][0-9]* controls=10' "$_me")
+    [ -n "$missing_exec_token" ] || { ok=0; why libretro-missing-exec 'the paired load or controls produced no pass evidence'; }
+  fi
+fi
+result runner-process.judge.libretro-missing-exec
+[ -z "$missing_exec_token" ] || printf '# %s\n' "$missing_exec_token" >> "$tmp/results"
+
 # Phase 82. The genuine positive is checked against the authored diagnostic's
 # checked expectations before its firmware identities become refusal expectations.
 cart_directory_fields() {
