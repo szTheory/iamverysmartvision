@@ -169,3 +169,6 @@ INTAKE-02 source_review_only_frozen_candidate_selection
 
 # Phase 79 qualifies a documented branch with a disposable probe.
 SYSDIR-01 disposable_probe_qualification_record
+
+# Phase 81: the normal-entry qualification used a disposable probe.
+SLOT-01 disposable_probe_qualification_record

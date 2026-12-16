@@ -1422,3 +1422,7 @@ release-provenance mutant readiness-selftest INTAKE-04
 # Phase 80: the directory-decline observation and six same-judge stand-ins share one case.
 runner-record mutant runner-process.judge.libretro-system-directory-refusal SYSDIR-02
 release-provenance mutant readiness-selftest SYSDIR-03
+
+# Phase 82: one runner-process case groups the observation and refusal controls.
+runner-process mutant runner-process.judge.cart-directory-refusal SLOT-02
+release-provenance mutant readiness-selftest SLOT-03

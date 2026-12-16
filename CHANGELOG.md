@@ -7,9 +7,9 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
-## [0.7.8]
+## [0.7.9]
 
-Prerelease player preview for Linux x86_64. The runner-process suite now verifies the ordinary libretro load when the frontend declines the system directory request. The source-included adapter returns the named refusal with zero file or video calls through a bounded follow-up run. With a directory available, the same authored cartridge loads and produces frames.
+Prerelease player preview for Linux x86_64. The runner-process suite checks the documented refusal when an ordinary directory occupies the cartridge path. The test observes both firmware loads, an unattempted cartridge and no guest step. The same scenario with the authored regular cartridge reaches its halt and satisfies its assertions.
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -46,6 +46,10 @@ Prerelease player preview for Linux x86_64. The runner-process suite now verifie
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.7.8]
+
+Prerelease player preview for Linux x86_64. The runner-process suite now verifies the ordinary libretro load when the frontend declines the system directory request. The source-included adapter returns the named refusal with zero file or video calls through a bounded follow-up run. With a directory available, the same authored cartridge loads and produces frames.
 
 ## [0.7.7]
 
