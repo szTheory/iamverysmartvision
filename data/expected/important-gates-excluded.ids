@@ -175,3 +175,7 @@ SLOT-01 disposable_probe_qualification_record
 
 # Phase 83: qualification precedes the recurring check.
 FWREF-01 disposable_probe_qualification_record
+
+# v0.28.0 used a disposable judge. Historical replay did not run after the no-go.
+CIREUSE-01 disposable_qualification_and_refusal_controls
+CIREUSE-02 close_record_only_historical_replay_declared_not_run
