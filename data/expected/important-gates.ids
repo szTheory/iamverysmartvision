@@ -1414,3 +1414,7 @@ release-provenance control release-assets-claims-drift REL-02
 # Phase 76 publication requirements after the verified prerelease.
 release-provenance mutant readiness-selftest REL-01
 release-assets-inner mutant changelog-section-missing REL-01
+
+# Phase 78 refusal control and committed candidate provenance.
+runner-record mutant runner-process.judge.replay-version-refusal INTAKE-03
+release-provenance mutant readiness-selftest INTAKE-04

@@ -110,7 +110,7 @@ The parser keeps no pointer into the container and allocates nothing.
 
 ## Wrap tool refusals
 
-The build-only tool `ivs_flatwrap` writes a container from a flat image, and it prints one token when it refuses
+The `ivs_flatwrap` tool from the player archive or a source build writes a container from a flat image. It prints one token when it refuses
 an input. The eight tokens below are the whole set, and the list is append-only: a token that changes re-opens
 every case that cites it. Each token states the condition that triggers it and the boundary case that must still
 be accepted, because the rule is one-sided without both.

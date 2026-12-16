@@ -22,7 +22,7 @@ extern "C" {
 
 #define IVS_API_VERSION_MAJOR 0u
 #define IVS_API_VERSION_MINOR 7u
-#define IVS_API_VERSION_PATCH 6u
+#define IVS_API_VERSION_PATCH 7u
 /* Packed: major << 16 | minor << 8 | patch. */
 #define IVS_API_VERSION ((IVS_API_VERSION_MAJOR << 16) | (IVS_API_VERSION_MINOR << 8) | IVS_API_VERSION_PATCH)
 

@@ -7,27 +7,9 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
-## [0.7.6]
+## [0.7.7]
 
-Prerelease player preview for Linux x86_64, a patch release from green `main`. The separate `ivs-<tag>-linux-x86_64-libretro.tar.gz` asset keeps its ten members and its inner `SHA256SUMS` keeps nine lines; the library install archive keeps eleven paths and no shared object. Every change is in the host and verification layer; the only change under `core/` is the version macro. No compatibility claim or evidence tier is added.
-
-### Player
-
-- The module reads two RetroPad ports. RetroPad 1 fills controller word 0 and RetroPad 2 fills controller word 1 with the same mapping; a port set to NONE reads nothing.
-- The module hands the frontend 31 control descriptors and two left-stick summaries for each port, and declares four core options: `ivs_start_button`, `ivs_disc_mode`, `ivs_disc_deadzone` and `ivs_dpad_first`. The metadata file states `core_options = "true"`; an unknown option value is named in one warning line and the default applies.
-- A generic controls card, written for this project and naming no title, is in the asset README and in `docs/controls.md`.
-- The generated remap file uses the key form `input_player1_btn_<joypad-id>` and the helper writes into `config/remaps/ivs/`, keeping a file already there only when it equals the generated table.
-
-### Verification and records
-
-- A local script that would load the staged module in a frontend and compare frame geometry and input response with the runner's own report was not performed for this release: the owner paused real-frontend use while a crash investigation of the frontend is open, and its reopening gate is `control-core-mouse-moved-isolation`. The script is checked against a stub frontend only, no release step launches a frontend, and real-frontend input is not observed. This statement is a project note, not a gate, not a tag precondition and not evidence for any claim.
-- One command writes a note of fixed fields to a path the operator names outside the repository: the lane result and its reason, the pinned frontend version, the host class, the module version, the attempt and crash counts and a yes, no or not-observed answer for load, frames, state snapshot, option registration and geometry; input is always not-observed. It refuses a home path, a digest, owner media and any field outside the set by name, and nothing it writes is committed.
-- The full gate and the release rehearsal check the planning record at the committed `.planning` revision and refuse a dirty, skewed or absent record by name; the tag job checks a committed attestation of that revision. Each phase record declares its validation and security state in `data/expected/phase-declarations.ids`.
-- Stale statements in `docs/libretro.md`, `docs/packaging.md` and `docs/RIGHTS.md` and two pins are corrected.
-
-### Rights
-
-No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or binary is included or required. The player needs the owner's own EXEC (`exec.bin`, 8192 bytes) and GROM (`grom.bin`, 2048 bytes) in the frontend's system directory, and the owner's own cartridges wrapped into IVSC v1 containers with the included `ivs_flatwrap`. The module is build-only and is not installed by the library package. The frontend a local lane would use is the operator's own installation; it is neither included nor required.
+Prerelease player preview for Linux x86_64. The runner process suite now verifies that an unsupported IVSL version reports the exact refusal and leaves the requested video output absent. The supported replay consumes six authored events and writes its requested output. The existing player archive includes the libretro module, its metadata and `ivs_flatwrap`. The library install archive contains eleven paths.
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -64,6 +46,28 @@ No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.7.6]
+
+Prerelease player preview for Linux x86_64, a patch release from green `main`. The separate `ivs-<tag>-linux-x86_64-libretro.tar.gz` asset keeps its ten members and its inner `SHA256SUMS` keeps nine lines; the library install archive keeps eleven paths and no shared object. Every change is in the host and verification layer; the only change under `core/` is the version macro. No compatibility claim or evidence tier is added.
+
+### Player
+
+- The module reads two RetroPad ports. RetroPad 1 fills controller word 0 and RetroPad 2 fills controller word 1 with the same mapping; a port set to NONE reads nothing.
+- The module hands the frontend 31 control descriptors and two left-stick summaries for each port, and declares four core options: `ivs_start_button`, `ivs_disc_mode`, `ivs_disc_deadzone` and `ivs_dpad_first`. The metadata file states `core_options = "true"`; an unknown option value is named in one warning line and the default applies.
+- A generic controls card, written for this project and naming no title, is in the asset README and in `docs/controls.md`.
+- The generated remap file uses the key form `input_player1_btn_<joypad-id>` and the helper writes into `config/remaps/ivs/`, keeping a file already there only when it equals the generated table.
+
+### Verification and records
+
+- A local script that would load the staged module in a frontend and compare frame geometry and input response with the runner's own report was not performed for this release: the owner paused real-frontend use while a crash investigation of the frontend is open, and its reopening gate is `control-core-mouse-moved-isolation`. The script is checked against a stub frontend only, no release step launches a frontend, and real-frontend input is not observed. This statement is a project note, not a gate, not a tag precondition and not evidence for any claim.
+- One command writes a note of fixed fields to a path the operator names outside the repository: the lane result and its reason, the pinned frontend version, the host class, the module version, the attempt and crash counts and a yes, no or not-observed answer for load, frames, state snapshot, option registration and geometry; input is always not-observed. It refuses a home path, a digest, owner media and any field outside the set by name, and nothing it writes is committed.
+- The full gate and the release rehearsal check the planning record at the committed `.planning` revision and refuse a dirty, skewed or absent record by name; the tag job checks a committed attestation of that revision. Each phase record declares its validation and security state in `data/expected/phase-declarations.ids`.
+- Stale statements in `docs/libretro.md`, `docs/packaging.md` and `docs/RIGHTS.md` and two pins are corrected.
+
+### Rights
+
+No EXEC, GROM, commercial ROM, manual, overlay or third-party emulator source or binary is included or required. The player needs the owner's own EXEC (`exec.bin`, 8192 bytes) and GROM (`grom.bin`, 2048 bytes) in the frontend's system directory, and the owner's own cartridges wrapped into IVSC v1 containers with the included `ivs_flatwrap`. The module is build-only and is not installed by the library package. The frontend a local lane would use is the operator's own installation; it is neither included nor required.
 
 ## [0.7.5]
 

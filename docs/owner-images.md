@@ -73,7 +73,7 @@ Create `refs/` in the unpacked tree and place your system images and flat cartri
 mkdir -p refs
 ```
 
-2. Wrap the owner's flat cartridge image at the address the owner states, using the build-only tool documented in `docs/packaging.md`. The release preset builds the tool from the source archive at `build/release/tools/flatwrap/ivs_flatwrap`.
+2. Wrap the owner's flat cartridge image at the address the owner states, using `ivs_flatwrap` from the player archive or a source build, as documented in `docs/packaging.md`. The release preset builds the tool from the source archive at `build/release/tools/flatwrap/ivs_flatwrap`.
 The flat file is one contiguous segment of 16-bit big-endian pairs, each holding a 10-bit word in the range `0000`–`03FF`. Give the tool a four-digit hexadecimal base from `4000` through `FFFF` without a prefix. The segment must end at or before `FFFF`.
 Use `--word-order hi-first` when each pair starts with the high byte. Use `lo-first` for the reverse byte order. The tool prints the digest of the container it writes.
 

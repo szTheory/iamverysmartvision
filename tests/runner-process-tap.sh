@@ -2132,6 +2132,54 @@ else
 fi
 result runner-process.record.command-line
 
+# Both invocations request a new artifact. The supported replay makes the
+# absence of the refused replay's artifact an observable boundary.
+replay_version_live() {
+  judge "$1" 0 pass - "" &&
+    [ "$(rkey "$tmp/runs/$1.out" input.consumed)" = 6 ] &&
+    [ -s "$2" ]
+}
+replay_version_refused() {
+  judge "$1" 14 - - '--replay-input: line 1 reason version' &&
+    [ ! -e "$2" ] && [ ! -L "$2" ]
+}
+: > "$tmp/why"
+ok=1
+_live_raw="$tmp/rec/version-live.vraw"
+_refused_raw="$tmp/rec/version-refused.vraw"
+sed '1s/^ivsl 1$/ivsl 2/' "$rec_log" > "$tmp/rec/version-unsupported.ivsl"
+run_one "$tmp" rec-version-live "$ivs_run" --content-dir "$content" --replay-input "$rec_log" \
+  --video-raw "$_live_raw" "$tmp/rec/pass-noinput.ivss"
+replay_version_live rec-version-live "$_live_raw" || {
+  ok=0; why replay-version-live "supported replay did not consume six events and create an artifact"
+}
+# Keep a valid-looking pass report and a real artifact, and remove only the
+# observation that establishes that replay consumed input.
+sed '/^input\.consumed /s/ 6$/ 0/' "$tmp/runs/rec-version-live.out" > "$tmp/runs/rec-version-skipped.out"
+cp "$tmp/runs/rec-version-live.err" "$tmp/runs/rec-version-skipped.err"
+if (whytarget="$tmp/rec/version-controls"; replay_version_live rec-version-skipped "$_live_raw"); then
+  ok=0; why replay-version-control "accepted a run that consumed no replay events"
+fi
+
+run_one "$tmp" rec-version-refused "$ivs_run" --content-dir "$content" \
+  --replay-input "$tmp/rec/version-unsupported.ivsl" --video-raw "$_refused_raw" "$tmp/rec/pass-noinput.ivss"
+replay_version_refused rec-version-refused "$_refused_raw" || {
+  ok=0; why replay-version-refusal "unsupported replay did not refuse before creating the requested artifact"
+}
+cp "$tmp/runs/rec-version-refused.out" "$tmp/runs/rec-version-wrong.out"
+printf '%s\n' 'ivs-run: --replay-input: line 1 reason arity' > "$tmp/runs/rec-version-wrong.err"
+: > "$tmp/rec/version-created.vraw"
+if (whytarget="$tmp/rec/version-controls"; rc=0; replay_version_refused rec-version-refused "$_refused_raw"); then
+  ok=0; why replay-version-control "accepted a successful exit instead of a refusal"
+fi
+if (whytarget="$tmp/rec/version-controls"; replay_version_refused rec-version-wrong "$_refused_raw"); then
+  ok=0; why replay-version-control "accepted the wrong refusal reason"
+fi
+if (whytarget="$tmp/rec/version-controls"; replay_version_refused rec-version-refused "$tmp/rec/version-created.vraw"); then
+  ok=0; why replay-version-control "accepted a refusal that created the requested output"
+fi
+result runner-process.judge.replay-version-refusal
+
 # The metamorphic judge (plan 07-07, D-23, D-06, A-16): per line `<idA> <idB> differ=<keys> equal=<keys>` of
 # data/expected/scenario-pairs.ids, the reports of the two scenario cases above are related to each other (no expected value).
 pairs="$root/data/expected/scenario-pairs.ids"

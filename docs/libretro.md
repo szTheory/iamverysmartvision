@@ -172,9 +172,8 @@ disagree with the reason table.
 
 `host/libretro/ivs_retro_libretro.info.in` is the tracked source template for the file a libretro
 frontend's own parser reads. CMake generates `ivs_retro_libretro.info` beside the module under
-`build/<preset>/host/`; that generated copy and the module have matching stems. The frontend consumes
-the build-tree pair. Both remain build-only: no install rule, package inventory or release asset includes
-either one.
+`build/<preset>/host/`; that generated copy and the module have matching stems. The frontend consumes either
+the build-tree pair or the pair in the separate player archive. Both are outside the library install archive.
 
 Every value in it is a fact this tree can print, and every value is a double-quoted string — the spelling
 a frontend's parser reads. The keys are pinned in `data/expected/libretro-info.ids`: one row per key,
