@@ -475,6 +475,9 @@ runner-process.judge.libretro-demo-access
 #   refusal before any intercepted file call, frontend directory query, or video callback. Prints the observed zeroes.
 runner-process.libretro.null-path-refusal
 runner-process.judge.libretro-system-directory-refusal
+# Phase 82 pairs the authored boot diagnostic with an ordinary directory at the same cartridge path.
+# The refusal and its altered-report controls share the judgment of firmware, CART and step effects.
+runner-process.judge.cart-directory-refusal
 # Phase 55: exact-NULL demo load, unload, and reload in one initialized fake frontend; each session passes the shared
 # bounded Lamp Tone output judge, and an unloaded run yields no video.
 runner-process.libretro.lamp-tone-no-content

@@ -5492,6 +5492,131 @@ fi
 result runner-process.judge.libretro-system-directory-refusal
 [ -z "$system_directory_token" ] || printf '# %s\n' "$system_directory_token" >> "$tmp/results"
 
+# Phase 82. The genuine positive is checked against the authored diagnostic's
+# checked expectations before its firmware identities become refusal expectations.
+cart_directory_fields() {
+  awk -v refusal="$3" '
+    function expect(key, value) {
+      if (seen[key] != 1 || actual[key] != value) print key
+    }
+    NR == FNR {
+      if ($1 ~ /^slot\./ || $1 ~ /^step\.1\.assert\./)
+        reference[$1] = substr($0, length($1) + 2)
+      next
+    }
+    { seen[$1]++; actual[$1] = substr($0, length($1) + 2) }
+    END {
+      for (key in seen) if (seen[key] != 1) print "duplicate " key
+      for (key in seen) if (key ~ /^step\.1\.assert\./ && !(key in reference)) print "unexpected " key
+      for (key in reference) if (key ~ /^step\.1\.assert\./) assertions++
+      if (assertions != 18) print "assertion inventory"
+      expect("scenario.id", "diag-boot-pass")
+      expect("scenario.profile", "intv-2609-ntsc-family-p1")
+      expect("step.1.expected_stop", "halted")
+      split("exec grom cart", roles, " ")
+      for (i = 1; i <= (refusal ? 2 : 3); i++) {
+        slot = "slot." roles[i]
+        expect(slot ".loaded", "1")
+        expect(slot ".status", "ok")
+        expect(slot ".reason", "0")
+        for (j = 1; j <= 2; j++) {
+          key = slot (j == 1 ? ".length_bytes" : ".sha256")
+          value = reference[key]
+          if (j == 1 ? value !~ /^[1-9][0-9]*$/ : length(value) != 64 || value ~ /[^0-9a-f]/)
+            print "invalid reference " key
+          expect(key, value)
+        }
+      }
+      for (key in reference) {
+        if (key !~ /^step\.1\.assert\./) continue
+        if (!refusal) expect(key, reference[key])
+        else {
+          value = reference[key]
+          sub(/^pass /, "not-run ", value)
+          sub(/ got [^ ]+$/, " got -", value)
+          expect(key, value)
+        }
+      }
+      if (refusal) {
+        expect("slot.cart.loaded", "0"); expect("slot.cart.length_bytes", "0")
+        expect("slot.cart.sha256", "-"); expect("slot.cart.status", "-"); expect("slot.cart.reason", "-")
+        expect("step.1.now_ticks", "-"); expect("step.1.overshoot_ticks", "-")
+        expect("step.1.stop_reason", "-"); expect("host.calls", "2")
+      } else {
+        expect("step.1.stop_reason", "halted")
+        if (seen["step.1.now_ticks"] != 1 || actual["step.1.now_ticks"] !~ /^[1-9][0-9]*$/)
+          print "step.1.now_ticks"
+      }
+    }
+  ' "$1" "$2"
+}
+
+check_cart_directory_refusal() {
+  judge "$1" 13 missing-fixture 'not-regular role=cart path=diag-cpu-1.ivsc' '' || :
+  cart_bad_fields=$(cart_directory_fields "$tmp/runs/cart-dir-regular.out" "$tmp/runs/$1.out" 1) || why cart-directory-fields "could not read the reports"
+  [ -z "$cart_bad_fields" ] || why cart-directory-fields "$cart_bad_fields"
+  [ ! -s "$tmp/runs/$1.err" ] || why cart-directory-stderr 'runner wrote stderr'
+  [ "$found" -eq 0 ]
+}
+
+cart_directory_control() {
+  (
+    whytarget="$tmp/cart-dir-control.why"
+    : > "$whytarget"
+    awk -v field="$1" -v value="$2" '
+      $1 == field {
+        if ($0 != field " " value) changed++
+        print field " " value
+        next
+      }
+      { print }
+      END { if (changed != 1) exit 1 }
+    ' "$tmp/runs/cart-dir-refusal.out" > "$tmp/runs/cart-dir-control.out" || exit 1
+    : > "$tmp/runs/cart-dir-control.err"
+    rc=$3
+    if check_cart_directory_refusal cart-dir-control; then exit 1; fi
+    [ "$(cat "$whytarget")" = "$4" ]
+  ) || { ok=0; why cart-directory-control "control $1 did not fail solely at $4"; }
+}
+
+: > "$tmp/why"
+ok=1
+cart_dir="$tmp/cart-directory"
+cart_path="$cart_dir/diag-cpu-1.ivsc"
+if ! mkdir "$cart_dir" ||
+   ! cp "$images/boot-stub.exec" "$images/diag-cpu-1.ivsc" "$cart_dir/" ||
+   [ ! -f "$cart_path" ] || [ -L "$cart_path" ]; then
+  ok=0; why cart-directory-fixture 'could not prepare the authored regular file'
+else
+  run_one "$tmp" cart-dir-regular "$ivs_run" --content-dir "$cart_dir" "$scen/diag-boot-pass.ivss"
+  judge cart-dir-regular 0 pass '-' '' || ok=0
+  cart_bad_fields=$(cart_directory_fields "$root/data/golden/diag-cpu-1.digests" "$tmp/runs/cart-dir-regular.out" 0) || { ok=0; why cart-directory-positive "could not read the reports"; }
+  [ -z "$cart_bad_fields" ] || { ok=0; why cart-directory-positive "$cart_bad_fields"; }
+  if ! mv "$cart_path" "$cart_dir/regular.ivsc" || ! mkdir "$cart_path" ||
+     [ ! -d "$cart_path" ] || [ -L "$cart_path" ]; then
+    ok=0; why cart-directory-fixture 'could not substitute an ordinary directory'
+  elif [ "$ok" -eq 1 ]; then
+    run_one "$tmp" cart-dir-refusal "$ivs_run" --content-dir "$cart_dir" "$scen/diag-boot-pass.ivss"
+    if check_cart_directory_refusal cart-dir-refusal; then
+      cart_directory_control host.calls 1 13 'cart-directory-fields: host.calls'
+      cart_directory_control outcome.detail 'missing role=cart path=diag-cpu-1.ivsc' 13 \
+        "detail: outcome.detail 'missing role=cart path=diag-cpu-1.ivsc', expected 'not-regular role=cart path=diag-cpu-1.ivsc'"
+      cart_directory_control slot.exec.loaded 0 13 'cart-directory-fields: slot.exec.loaded'
+      cart_directory_control slot.cart.status IVS_E_FORMAT 13 'cart-directory-fields: slot.cart.status'
+      cart_directory_control slot.cart.loaded 1 13 'cart-directory-fields: slot.cart.loaded'
+      cart_directory_control step.1.now_ticks 1 13 'cart-directory-fields: step.1.now_ticks'
+      (rc=0; whytarget="$tmp/cart-dir-false-success.why"
+       : > "$whytarget"
+       if check_cart_directory_refusal cart-dir-refusal; then exit 1; fi
+       [ "$(cat "$whytarget")" = 'exit-code: exit 0, expected 13' ]) ||
+        { ok=0; why cart-directory-control 'false process success did not fail solely at exit-code'; }
+    else
+      ok=0
+    fi
+  fi
+fi
+result runner-process.judge.cart-directory-refusal
+
 # Phase 55: the dynamic module unloads ordinary content, rejects an unloaded run, then loads exact NULL twice in the
 # same init session. Both null sessions use the shared output judge and report zero path observations.
 : > "$tmp/why"
