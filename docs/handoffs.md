@@ -195,8 +195,7 @@ The project makes no statement about any real dump's byte layout: it does not kn
 
 ## H30-1: a real libretro frontend loading the build-only module
 
-The module is build-only: it has no install rule, it is never installed and never shipped, and it is not one of the installed package's paths (`docs/packaging.md`, I16).
-The metadata file beside it is build-only in the same way and for the same reason.
+The module and its metadata are available in the build tree and the separate player archive. The library install archive excludes both (see `docs/packaging.md`).
 From the repository root, with the release preset:
 
 ```
