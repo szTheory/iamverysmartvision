@@ -249,6 +249,9 @@ runner-process.roundtrip.refuse-range
 # rights grep on the real file with its stand-in, and the two `content ... user` refusal blocks naming exactly the five
 # derived-art options. Not skip-ok: it needs no operator image.
 runner-process.record.command-line
+# IVSL v1 consumes the authored events and creates a fresh artifact. An unsupported
+# version gets the exact CLI refusal before creating the requested artifact.
+runner-process.judge.replay-version-refusal
 runner-process.pair.demo-lamp-tone-pass.demo-lamp-tone-idle
 runner-process.pair.demo-lamp-tone-pass.demo-lamp-tone-shift
 runner-process.pair.diag-stic2-idle-pass.diag-stic2-mob-pass
