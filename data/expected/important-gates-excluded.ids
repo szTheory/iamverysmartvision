@@ -172,3 +172,6 @@ SYSDIR-01 disposable_probe_qualification_record
 
 # Phase 81: the normal-entry qualification used a disposable probe.
 SLOT-01 disposable_probe_qualification_record
+
+# Phase 83: qualification precedes the recurring check.
+FWREF-01 disposable_probe_qualification_record
