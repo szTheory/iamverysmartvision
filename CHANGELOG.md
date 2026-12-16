@@ -7,9 +7,9 @@ The text step scans this file for claim words like the README and `docs/`.
 
 Nothing is unreleased yet.
 
-## [0.7.9]
+## [0.7.10]
 
-Prerelease player preview for Linux x86_64. The runner-process suite checks the documented refusal when an ordinary directory occupies the cartridge path. The test observes both firmware loads, an unattempted cartridge and no guest step. The same scenario with the authored regular cartridge reaches its halt and satisfies its assertions.
+Prerelease player preview for Linux x86_64. The runner-process suite exercises an ordinary libretro cartridge load with an authored EXEC stub present and absent. The missing EXEC returns the documented diagnostic and produces no video. The paired load with the stub installed delivers frames.
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -46,6 +46,10 @@ Prerelease player preview for Linux x86_64. The runner-process suite checks the 
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.7.9]
+
+Prerelease player preview for Linux x86_64. The runner-process suite checks the documented refusal when an ordinary directory occupies the cartridge path. The test observes both firmware loads, an unattempted cartridge and no guest step. The same scenario with the authored regular cartridge reaches its halt and satisfies its assertions.
 
 ## [0.7.8]
 
