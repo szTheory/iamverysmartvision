@@ -166,3 +166,6 @@ LANE-03 close_record_only_declared_not_run_no_real_frontend_observation_so_no_ho
 # Phase 77 census and frozen selection are verified source records.
 INTAKE-01 source_review_only_refusal_contract_census
 INTAKE-02 source_review_only_frozen_candidate_selection
+
+# Phase 79 qualifies a documented branch with a disposable probe.
+SYSDIR-01 disposable_probe_qualification_record

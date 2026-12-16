@@ -1418,3 +1418,7 @@ release-assets-inner mutant changelog-section-missing REL-01
 # Phase 78 refusal control and committed candidate provenance.
 runner-record mutant runner-process.judge.replay-version-refusal INTAKE-03
 release-provenance mutant readiness-selftest INTAKE-04
+
+# Phase 80: the directory-decline observation and six same-judge stand-ins share one case.
+runner-record mutant runner-process.judge.libretro-system-directory-refusal SYSDIR-02
+release-provenance mutant readiness-selftest SYSDIR-03

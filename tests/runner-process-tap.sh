@@ -5470,6 +5470,28 @@ fi
 result runner-process.libretro.null-path-refusal
 [ -z "$null_path_token" ] || printf '# %s\n' "$null_path_token" >> "$tmp/results"
 
+# A live authored load and a declined system directory share the source-included adapter seam.
+: > "$tmp/why"
+ok=1
+system_directory_token=
+if [ -z "$refusals_probe" ] || ! refusals_prepare || [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-system-directory 'the probe or authored fixtures could not be prepared'
+else
+  run_one "$tmp" libretro-system-directory "$refusals_probe" "$refusal_sys" "$refusal_scratch" \
+    --decline-system-directory "$images/lamp-tone.ivsc"
+  _sd="$tmp/runs/libretro-system-directory.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-system-directory 'the paired load did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-system-directory "exit $rc: $(sed -n 's/^-- FAIL //p' "$_sd" | head -n 1)"
+  else
+    system_directory_token=$(grep -x -E -- '-- libretro-system-directory result=pass load=0 queries=1 errors=1 files=0 video=0 accepted-files=[1-9][0-9]* accepted-frames=[1-9][0-9]* controls=6' "$_sd" | head -n 1)
+    [ -n "$system_directory_token" ] || { ok=0; why libretro-system-directory 'the paired load or controls produced no pass evidence'; }
+  fi
+fi
+result runner-process.judge.libretro-system-directory-refusal
+[ -z "$system_directory_token" ] || printf '# %s\n' "$system_directory_token" >> "$tmp/results"
+
 # Phase 55: the dynamic module unloads ordinary content, rejects an unloaded run, then loads exact NULL twice in the
 # same init session. Both null sessions use the shared output judge and report zero path observations.
 : > "$tmp/why"
