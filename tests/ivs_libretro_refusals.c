@@ -43,6 +43,7 @@
  *   guess (T-31-10).
  *   --misplant hands the adapter a SIBLING path (`<scratch>/content-other.ivsc`) while still counting the
  *   planted one, which is W25's stand-in verbatim: a case that intercepted nothing must FAIL, not pass.
+ *   --decline-system-directory <cartridge> measures regular content with accepted and declined system directory.
  * Output: one line per case,
  *   `-- libretro-refusals case=<class>/<limb> named=<0|1> intercepted=<n> total=<m> reason=<IVS_REASON_n|->`
  *   followed by that case's own `LOG:` echo lines.
@@ -89,6 +90,7 @@ static unsigned calls_planted;
 static unsigned calls_total;
 static unsigned system_directory_queries;
 static unsigned video_callbacks;
+static unsigned video_frames;
 
 /* The path this case planted, and the stream state the wrappers share. The adapter reads one file at a time, so
  * a single `f_is_planted` flag is enough to attribute a `fread`/`fclose` to the planted path: `wrap_fopen` is
@@ -112,6 +114,8 @@ static unsigned char io_buf[64];
 #define RF_LOG_LEN 256u
 static char case_log[RF_LOG_MAX][RF_LOG_LEN];
 static unsigned case_log_n;
+static unsigned error_logs;
+static char first_error[RF_LOG_LEN];
 
 /* 1 when `path` IS the planted path. Compared as strings: the adapter concatenates `exec_path` and `grom_path`,
  * so a pointer comparison would attribute every firmware read to nothing. */
@@ -192,6 +196,7 @@ static int wrap_stat(const char *path, struct stat *sb)
 /* ---- The frontend side --------------------------------------------------------------- */
 
 static const char *system_dir_arg;
+static int decline_system_directory;
 
 /* The log channel: buffered per case, printed after the case line. The text is FORMATTED here, exactly as a
  * frontend's log writer would, so "the refusal was named" is a fact about the text and not about the format
@@ -201,13 +206,18 @@ static void on_log(int level, const char *fmt, ...)
   char line[RF_LOG_LEN];
   va_list ap;
 
-  (void)level;
   if (fmt == NULL) {
     return;
   }
   va_start(ap, fmt);
   (void)vsnprintf(line, sizeof line, fmt, ap);
   va_end(ap);
+  if (level == IVS_RETRO_LOG_ERROR) {
+    if (error_logs == 0u) {
+      (void)snprintf(first_error, sizeof first_error, "%s", line);
+    }
+    error_logs++;
+  }
   if (case_log_n < RF_LOG_MAX) {
     (void)snprintf(case_log[case_log_n], (size_t)RF_LOG_LEN, "%s", line);
     case_log_n++;
@@ -228,7 +238,7 @@ static int on_environment(unsigned cmd, void *data)
     case IVS_RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
       /* Count the request before validating its response pointer: the query itself crosses this seam. */
       system_directory_queries++;
-      if (data == NULL) {
+      if (data == NULL || decline_system_directory) {
         return 0;
       }
       *(const char **)data = system_dir_arg;
@@ -255,10 +265,9 @@ static int on_environment(unsigned cmd, void *data)
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
   video_callbacks++;
-  (void)data;
-  (void)width;
-  (void)height;
-  (void)pitch;
+  if (data != NULL && width != 0u && height != 0u && pitch != 0u) {
+    video_frames++;
+  }
 }
 
 static void on_audio(int16_t left, int16_t right)
@@ -698,6 +707,163 @@ static int run_demo_null_lifecycle(void)
   return 0;
 }
 
+typedef struct directory_observation {
+  unsigned load_attempts;
+  int load_result;
+  unsigned queries;
+  unsigned files;
+  unsigned cartridge_files;
+  unsigned video;
+  unsigned frames;
+  unsigned errors;
+  char first_error[RF_LOG_LEN];
+} directory_observation;
+
+static int observe_directory_load(const char *cartridge, int decline, directory_observation *seen)
+{
+  const ivs_retro_game_info game = {.path = cartridge};
+  unsigned frames_before_run;
+  int run_quiet;
+
+  decline_system_directory = decline;
+  planted_path = cartridge;
+  calls_planted = 0u;
+  calls_total = 0u;
+  system_directory_queries = 0u;
+  video_callbacks = 0u;
+  video_frames = 0u;
+  error_logs = 0u;
+  first_error[0] = '\0';
+  case_log_n = 0u;
+  retro_init();
+  retro_set_environment(on_environment);
+  retro_set_video_refresh(on_video);
+  retro_set_audio_sample(on_audio);
+  retro_set_audio_sample_batch(on_audio_batch);
+  retro_set_input_poll(on_poll);
+  retro_set_input_state(on_state);
+
+  /* Keep setup effects separate from the load and the runs that follow it. */
+  if (calls_total != 0u || system_directory_queries != 0u || video_callbacks != 0u || error_logs != 0u) {
+    retro_deinit();
+    printf("-- FAIL libretro-system-directory: unexpected setup effects\n");
+    return 0;
+  }
+
+  seen->load_result = retro_load_game(&game);
+  seen->load_attempts++;
+  seen->queries = system_directory_queries;
+  seen->errors = error_logs;
+  frames_before_run = video_frames;
+  for (unsigned i = 0u; i < 11u; i++) {
+    retro_run();
+  }
+  run_quiet = seen->queries == system_directory_queries && seen->errors == error_logs;
+  seen->files = calls_total;
+  seen->cartridge_files = calls_planted;
+  seen->video = video_callbacks;
+  seen->frames = video_frames - frames_before_run;
+  (void)snprintf(seen->first_error, sizeof seen->first_error, "%s", first_error);
+  retro_unload_game();
+  retro_deinit();
+  if (!run_quiet) {
+    printf("-- FAIL libretro-system-directory: directory query or error during follow-up run\n");
+    return 0;
+  }
+  return 1;
+}
+
+static const char *directory_refusal_failure(const directory_observation *seen)
+{
+  if (seen->load_attempts != 1u) {
+    return "load-attempt";
+  }
+  if (seen->queries != 1u) {
+    return "directory-query";
+  }
+  if (seen->load_result != 0) {
+    return "load-result";
+  }
+  if (seen->errors != 1u ||
+      strcmp(seen->first_error, "ivs: retro_load_game refused: the frontend named no system directory") != 0) {
+    return "error-log";
+  }
+  if (seen->files != 0u) {
+    return "file-effect";
+  }
+  if (seen->video != 0u) {
+    return "video-effect";
+  }
+  return NULL;
+}
+
+static int check_directory_control(const directory_observation *control, const char *expected)
+{
+  const char *failure = directory_refusal_failure(control);
+  if (failure == NULL || strcmp(failure, expected) != 0) {
+    printf("-- FAIL libretro-system-directory: control expected %s, got %s\n",
+           expected, failure == NULL ? "pass" : failure);
+    return 0;
+  }
+  return 1;
+}
+
+static int run_system_directory_refusal(const char *cartridge)
+{
+  directory_observation accepted = {0};
+  directory_observation refused = {0};
+  const char *failure;
+
+  if (!observe_directory_load(cartridge, 0, &accepted) ||
+      !observe_directory_load(cartridge, 1, &refused)) {
+    return 1;
+  }
+  if (accepted.load_attempts != 1u || accepted.load_result != 1 || accepted.queries != 1u ||
+      accepted.errors != 0u || accepted.cartridge_files == 0u || accepted.files <= accepted.cartridge_files ||
+      accepted.frames == 0u) {
+    printf("-- FAIL libretro-system-directory: accepted path load=%d queries=%u files=%u cartridge-files=%u "
+           "frames=%u errors=%u\n", accepted.load_result, accepted.queries, accepted.files,
+           accepted.cartridge_files, accepted.frames, accepted.errors);
+    return 1;
+  }
+  failure = directory_refusal_failure(&refused);
+  if (failure != NULL) {
+    printf("-- FAIL libretro-system-directory: refusal %s (load=%d queries=%u files=%u video=%u "
+           "errors=%u first-error=%s)\n", failure, refused.load_result, refused.queries,
+           refused.files, refused.video, refused.errors, refused.first_error);
+    return 1;
+  }
+
+  /* Change one field per stand-in so every predicate must reject on its own. */
+  directory_observation skipped_load = refused;
+  directory_observation skipped_query = refused;
+  directory_observation false_success = refused;
+  directory_observation file_call = refused;
+  directory_observation frame = refused;
+  skipped_load.load_attempts = 0u;
+  skipped_query.queries = 0u;
+  false_success.load_result = 1;
+  directory_observation wrong_message = refused;
+  (void)snprintf(wrong_message.first_error, sizeof wrong_message.first_error,
+                 "ivs: retro_load_game refused: the frontend named no system directory or firmware");
+  file_call.files = accepted.files;
+  frame.video = accepted.video;
+  if (!check_directory_control(&skipped_load, "load-attempt") ||
+      !check_directory_control(&skipped_query, "directory-query") ||
+      !check_directory_control(&false_success, "load-result") ||
+      !check_directory_control(&wrong_message, "error-log") ||
+      !check_directory_control(&file_call, "file-effect") ||
+      !check_directory_control(&frame, "video-effect")) {
+    return 1;
+  }
+
+  printf("-- libretro-system-directory result=pass load=%d queries=%u errors=%u files=%u video=%u "
+         "accepted-files=%u accepted-frames=%u controls=6\n",
+         refused.load_result, refused.queries, refused.errors, refused.files, refused.video,
+         accepted.files, accepted.frames);
+  return 0;
+}
+
 int main(int argc, char **argv)
 {
   const char *sysdir;
@@ -713,8 +879,12 @@ int main(int argc, char **argv)
   int failures = 0;
   size_t i;
 
+  if (argc == 5 && strcmp(argv[3], "--decline-system-directory") == 0) {
+    system_dir_arg = argv[1];
+    return run_system_directory_refusal(argv[4]);
+  }
   if (argc < 3 || argc > 4) {
-    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle]\n");
+    printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle|--decline-system-directory <cartridge>]\n");
     return 2;
   }
   if (argc == 4) {
@@ -731,7 +901,7 @@ int main(int argc, char **argv)
     } else if (strcmp(argv[3], "--demo-null-lifecycle") == 0) {
       demo_null_lifecycle = 1;
     } else {
-      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle]\n");
+      printf("usage: ivs_libretro_refusals <system dir> <scratch dir> [--misplant|--demo-access-standin|--demo-access-stat|--demo-access-query|--null-path|--demo-null-lifecycle|--decline-system-directory <cartridge>]\n");
       return 2;
     }
   }
