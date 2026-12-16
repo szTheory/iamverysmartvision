@@ -51,42 +51,6 @@ Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardwa
 
 Prerelease player preview for Linux x86_64. The runner process suite now verifies that an unsupported IVSL version reports the exact refusal and leaves the requested video output absent. The supported replay consumes six authored events and writes its requested output. The existing player archive includes the libretro module, its metadata and `ivs_flatwrap`. The library install archive contains eleven paths.
 
-<!-- claims-table-begin -->
-| Claim | Tier | Standing | Artifact |
-|---|---|---|---|
-| CL-0001 | source-expectation | provisional | docs/cp1610/reference-notes.md |
-| CL-0002 | source-expectation | established | data/profiles/intv-2609-ntsc-family-p1.json |
-| CL-0003 | source-expectation | provisional | data/profiles/intv-2609-ntsc-family-p1.json |
-| CL-0004 | source-expectation | provisional | docs/cp1610/reference-notes.md |
-| CL-0005 | source-expectation | provisional | data/cp1610/opcode-families.json |
-| CL-0006 | source-expectation | provisional | data/memmap/intv-2609-ntsc-family-p1.literal.txt |
-| CL-0007 | source-expectation | provisional | docs/formats/ivsc-v1.md |
-| CL-0008 | original-diagnostic | provisional | fixtures/FX-diag-cpu-1/diag-cpu-1.listing.txt |
-| CL-0009 | source-expectation | provisional | data/input/intv-2609-ntsc-family-p1.literal.txt |
-| CL-0010 | source-expectation | provisional | data/input/intv-2609-ntsc-family-p1.literal.txt |
-| CL-0011 | deterministic-repeatability | provisional | docs/input/controller-notes.md |
-| CL-0012 | source-expectation | provisional | data/psg/rules.json |
-| CL-0013 | deterministic-repeatability | provisional | docs/psg/reference-notes.md |
-| CL-0014 | original-diagnostic | provisional | fixtures/FX-diag-ctrl-psg-1/diag-ctrl-psg-1.listing.txt |
-| CL-0015 | installed-host-behavior | provisional | tests/installed-consumer/main.c |
-| CL-0016 | source-expectation | provisional | data/stic/intv-2609-ntsc-family-p1.regmap.literal.txt |
-| CL-0017 | deterministic-repeatability | provisional | docs/stic/timing-notes.md |
-| CL-0018 | source-expectation | provisional | data/video/geometry.literal.txt |
-| CL-0019 | source-expectation | provisional | docs/video/frame-derivations.md |
-| CL-0020 | original-diagnostic | provisional | fixtures/FX-diag-stic-1/diag-stic-1.listing.txt |
-| CL-0021 | deterministic-repeatability | provisional | docs/stic/reference-notes.md |
-| CL-0022 | installed-host-behavior | provisional | tests/installed-consumer/main.c |
-| CL-0023 | playable-guest-progress | provisional | data/golden/demo-lamp-tone-pass.expect |
-| CL-0024 | installed-host-behavior | provisional | tests/installed-consumer/main.c |
-| CL-0025 | source-expectation | provisional | tests/video/video_mob.c |
-| CL-0026 | source-expectation | provisional | tests/video/video_collision.c |
-| CL-0027 | original-diagnostic | provisional | fixtures/FX-diag-stic-2/diag-stic-2.listing.txt |
-| CL-0028 | deterministic-repeatability | provisional | tests/state/state_cut.c |
-| CL-0029 | deterministic-repeatability | provisional | tests/host/ivs_host_harness.c |
-
-Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
-<!-- claims-table-end -->
-
 ## [0.7.6]
 
 Prerelease player preview for Linux x86_64, a patch release from green `main`. The separate `ivs-<tag>-linux-x86_64-libretro.tar.gz` asset keeps its ten members and its inner `SHA256SUMS` keeps nine lines; the library install archive keeps eleven paths and no shared object. Every change is in the host and verification layer; the only change under `core/` is the version macro. No compatibility claim or evidence tier is added.
