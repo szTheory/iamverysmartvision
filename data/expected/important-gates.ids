@@ -1410,3 +1410,7 @@ libretro-info mutant runner-process.judge.libretro-controls-card CTL-05
 release-assets-inner mutant packet LANE-02
 claim-ledger control claims-overstated-standing REL-02
 release-provenance control release-assets-claims-drift REL-02
+
+# Phase 76 publication requirements after the verified prerelease.
+release-provenance mutant readiness-selftest REL-01
+release-assets-inner mutant changelog-section-missing REL-01
