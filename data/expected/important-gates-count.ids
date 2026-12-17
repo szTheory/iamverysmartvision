@@ -184,7 +184,9 @@
 # Plan 88-03 (PIC-02, PIC-03, 2026-12-17): two rows under the existing `libretro-abi` gate name move `lines` 577 -> 579 and leave `gates`
 # at 180. Both were recomputed from the registry after the append with the awk command above, never incremented by hand. No toy registry moves.
 gates 180
-lines 579
+# +5: the ci-parity controls of the platform lane (release needs, platform jobs, shell override).
+# Merged with phase 88 (+2): recomputed from the merged registry with the awk command above.
+lines 584
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:

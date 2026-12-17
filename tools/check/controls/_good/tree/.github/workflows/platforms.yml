@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT
+# macOS and Windows. Not run on pull requests or pushes: release.yml calls this file and publishes
+# only after both jobs pass; it also runs weekly when main has changed and on manual dispatch.
+# The ci-parity step holds this file to its own table. Timeouts are provisional until measured.
+# macos-26, not macos-15: its AppleClang 17 does not turn the loop of the control core-purity-strlen
+# into a strlen call, so that control cannot fail there.
+name: platforms
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --version
+      - run: sh tools/platform-gate.sh
+        shell: bash
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --version
+      - run: sh tools/platform-gate.sh
+        shell: bash

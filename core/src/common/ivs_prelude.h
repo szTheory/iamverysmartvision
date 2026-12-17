@@ -11,6 +11,14 @@
 #include <stdint.h>
 #include <string.h>
 
+/* MSVC has no __builtin_trap: end the process the same way. The poison pragma is GCC and Clang
+ * only; the c-purity step holds the float ban for every host. */
+#ifdef _MSC_VER
+__declspec(noreturn) void __fastfail(unsigned int code);
+#pragma intrinsic(__fastfail)
+#define __builtin_trap() __fastfail(7u)
+#else
 #pragma GCC poison float double
+#endif
 
 #endif
