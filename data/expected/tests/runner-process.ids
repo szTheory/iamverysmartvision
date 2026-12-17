@@ -513,7 +513,7 @@ runner-process.libretro.lamp-tone-content-reload
 #   pressed) must leave the bytes unchanged, and a scratch table whose first row presses the one joypad id NO row uses
 #   must be refused, so `moved=31` is a measurement and not a token that can only print its maximum. The record says
 #   only "the pressed bit reached obs.input.words" - an IVSN state row - and never a guest semantic. Prints
-#   `# -- libretro-input-drive rows=31 moved=31 bytes=4299 negative=2`.
+#   `# -- libretro-input-drive rows=31 moved=31 bytes=4303 negative=2`.
 # runner-process.libretro.state: `roundtrip=1 determinism=1 cross-build=refused` with a LIVENESS clause (S1 != S2
 #   across two runs and S1 == S1, refused BEFORE any round-trip comparison, so a constant serializer cannot pass) and
 #   a refusal at the PARAMS DIGEST by resealing the trailer. The mode proves BOTH directions - the unresealed flip
@@ -521,7 +521,7 @@ runner-process.libretro.lamp-tone-content-reload
 #   api-reasons.ids, so neither is a typed number. Every offset is anchored against ivsn-literals.ids before it is
 #   used. Prints `# -- libretro-state roundtrip=1 determinism=1 cross-build=refused` EXACTLY as the roadmap spells it
 #   (the phase exit line greps it byte for byte) and the detail line
-#   `# -- libretro-state-detail frames=<k> bytes=4299 reason=IVS_REASON_74 unsealed=IVS_REASON_70 liveness=1` beside
+#   `# -- libretro-state-detail frames=<k> bytes=4303 reason=IVS_REASON_74 unsealed=IVS_REASON_70 liveness=1` beside
 #   it, so both the verdict and the two reasons are visible.
 # The two ids given tokens here are runner-process.libretro.refusals (`# -- libretro-refusal-fifo ms=<n>`) and
 # runner-process.libretro.input-bindings (`# -- libretro-input-bindings rows=<n> probes=<n> ok=<n>`); 32-02's

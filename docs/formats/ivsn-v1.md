@@ -104,7 +104,7 @@ The trailer is a plain SHA-256 over every byte before it. It is integrity, not a
 ## Schema digest
 
 The schema digest is the SHA-256 of the exact bytes of `data/state/schema.literal.txt` [planned].
-That text is the canonical descriptor of the 88 rows: the first line `IVSSCHEMA 1`, then one line per row in table order, `<name> <width> <count> <domain> <kind> <class>`, with decimal numbers, the kind as UINT, PROFILE, MAGIC or PAD and the class as STATE, IMAGE_BEARING, BOUND or PAD.
+That text is the canonical descriptor of the 88 rows: the first line `IVSSCHEMA 2`, then one line per row in table order, `<name> <width> <count> <domain> <kind> <class>`, with decimal numbers, the kind as UINT, PROFILE, MAGIC or PAD and the class as STATE, IMAGE_BEARING, BOUND or PAD.
 Offsets are never part of it, because they depend on the host layout.
 The writer produces the same text from the table descriptors; a state field added without a deliberate bump of the schema version changes the digest, and the pinned literal in `data/expected/ivsn-literals.ids` then breaks.
 The gate step `state` recomputes the digest of the literal file and compares it with the pin, and compares the literal with the table text row by row.
@@ -472,3 +472,18 @@ No other rule moves. INV-2's event tick is overflow checked and INV-3's sample i
 The rows that pin it: `state.restore.refuse-content-validators` and `state.fuzz.semantic-lies` hold one refusal one above the bound, now derived from the profile's `psg.max_unit_ticks` (it was 2^63 + 1, which lies inside the new bound and is accepted); `state.restore.roundtrip-fixed-point` now also restores a snapshot at 2^63 - 1, makes one public call to `IVS_RUN_TARGET_MAX`, saves that state and restores it again, and the second restore is accepted and re-encodes to the same bytes. Against the previous bound that scenario fails with MALFORMED, reason 78 at the `time_ticks` row, which is the record that the case can fail.
 
 The same rule is restated in `docs/state/hidden-state-checklist.md` (clause 5 of the invariants there). That document is the sweep's oracle and is not edited; this note is the correction of record for the bound it states.
+
+## Appended amendment (2026-12-17, discrepancy C91): schema version 2
+
+The sections above describe schema version 1. Schema version 2 turns the pad row `stic.reserved0` into the STATE row `stic.irq_accepted` (u32, 0 or 1: the CPU has accepted the interrupt request of this frame), and the composite digest version moves from 3 to 4. The format version stays 1 and the layout rules do not change. The figures that move:
+
+| Figure | Version 1 | Version 2 |
+|---|---|---|
+| total_bytes | 4,299 (`00 00 10 CB`) | 4,303 (`00 00 10 CF`) |
+| schema version field | `00 00 00 01` | `00 00 00 02` |
+| INSTANCE section length | 615 | 619 |
+| sections total | 3,655 | 3,659 |
+| offsets of VIDEO, AUDIO, INPUT, PSGLOG, trailer | 4,023, 4,074, 4,137, 4,216, 4,267 | 4,027, 4,078, 4,141, 4,220, 4,271 |
+
+A state saved with schema version 1 is refused with reason 65. There is no migration: the format is exact-build and not archival.
+

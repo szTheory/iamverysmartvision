@@ -148,7 +148,7 @@ static const ivs_digest_field ivs_digest_fields[] = {
         IVS_DF("stic.blocked_writes", stic.blocked_writes, 4u, 1u, IVS_DIGEST_INSTANCE, IVS_DIGEST_KIND_UINT, IVS_SNAP_STATE),
         IVS_DF("stic.late_grants", stic.late_grants, 4u, 1u, IVS_DIGEST_INSTANCE, IVS_DIGEST_KIND_UINT, IVS_SNAP_STATE),
         IVS_DF("stic.grants_in_frame", stic.grants_in_frame, 4u, 1u, IVS_DIGEST_INSTANCE, IVS_DIGEST_KIND_UINT, IVS_SNAP_STATE),
-        IVS_DF("stic.reserved0", stic.reserved0, 4u, 1u, IVS_DIGEST_INSTANCE, IVS_DIGEST_KIND_PAD, IVS_SNAP_PAD),
+        IVS_DF("stic.irq_accepted", stic.irq_accepted, 4u, 1u, IVS_DIGEST_INSTANCE, IVS_DIGEST_KIND_UINT, IVS_SNAP_STATE),
         IVS_DF("stic.row_latch", stic.row_latch, 2u, IVS_STIC_LATCH_ROWS * IVS_STIC_ROW_WORDS, IVS_DIGEST_INSTANCE,
                IVS_DIGEST_KIND_UINT, IVS_SNAP_STATE),)
     IVS_DF("obs.video.chain", obs.video.chain, 1u, 32u, IVS_DF_VIDEO_DOMAIN, IVS_DIGEST_KIND_UINT, IVS_SNAP_STATE),
@@ -405,7 +405,7 @@ ivs_status ivs_machine_state_digest(const ivs_machine *m, uint32_t domain, uint8
   uint8_t with_id = 1u;
   uint32_t comp_version = IVS_DIGEST_COMPOSITE_VERSION;
 #ifdef IVS_FAULT_DIGEST_COMPOSITE_VERSION_STALE
-  comp_version = 2u; /* the composite keeps the Phase 5 version although the STIC rows joined domains 2 and 4 */
+  comp_version = 3u; /* the composite keeps the previous version although stic.irq_accepted joined domain 4 */
 #endif
   if (out_sha256 == NULL || (domain != IVS_DIGEST_COMPOSITE && ivs_digest_domain_known(domain) == 0u)) {
     return IVS_E_BAD_ARG;

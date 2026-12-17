@@ -143,7 +143,8 @@ _Static_assert(sizeof(struct ivs_machine) == IVS_MACHINE_BYTES,
  * sit with. Domain preimage: "IVSD" || u8 domain || u16 IVS_DIGEST_DOMAIN_VERSION || the domain's
  * rows in table order. Composite: "IVSSTATE" || u16 IVS_DIGEST_COMPOSITE_VERSION || for domains
  * 1..4: u8 domain || its 32-byte SHA-256. Domains 16..19 (VIDEO, AUDIO, INPUT, PSGLOG) have their
- * own digests and are not in the composite (D-10, D-18). Composite version 3 (plan 06-05,
+ * own digests and are not in the composite (D-10, D-18). Composite version 4 (discrepancy C91): the STIC word
+ * stic.irq_accepted joined domain 4 as a STATE row. Version 3 (plan 06-05,
  * deliberate, D-16): the STIC register file (MEM) and the STIC device state (INSTANCE) joined
  * domains 2 and 4, so guest-visible STIC state can never differ with equal composites; the framing
  * is unchanged, the row content changed and the version is in the preimage. Version 2 (plan 05-03,
@@ -154,7 +155,7 @@ _Static_assert(sizeof(struct ivs_machine) == IVS_MACHINE_BYTES,
 #define IVS_DIGEST_KIND_MAGIC 3u
 #define IVS_DIGEST_KIND_PAD 4u
 #define IVS_DIGEST_DOMAIN_VERSION 1u
-#define IVS_DIGEST_COMPOSITE_VERSION 3u
+#define IVS_DIGEST_COMPOSITE_VERSION 4u
 
 /* Snapshot class of a row (plan 08-10, D-11, docs/formats/ivsn-v1.md "Classes"): the table is the single
  * serializer, so each row also says what a snapshot does with it. STATE: written into the section of its

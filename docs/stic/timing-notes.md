@@ -37,7 +37,7 @@ Windows are half-open: a time `t` is inside a window that opens at `a` and close
 | FRAME_START: INTRM level asserted, display latch cleared, both access windows open | 0 | 0 | timeline event |
 | REG_CLOSE: register window closes | 2,000 | 8,000 | timeline event, gate STIC_REGS |
 | GMEM_CLOSE: graphics-memory window closes | 3,780 | 15,120 | timeline event, gate GMEM |
-| INTRM level released | 3,791 | 15,164 | pure function of the frame position |
+| INTRM level released (at the latest) | 3,791 | 15,164 | frame position, or the CPU accepting the request earlier (amendment A-91 at the end of this page) |
 | Bus window i starts, i = 0..12, only if the display latch is set | 3,791 + 912 i | 15,164 + 3,648 i | pure function (BUSRQ level) |
 | ROW_FETCH(i), i = 0..11 | 3,848 + 912 i | 15,392 + 3,648 i | timeline event |
 | Bus window i ends | 3,905 + 912 i | 15,620 + 3,648 i | pure function |
@@ -119,3 +119,14 @@ The bullet above that opens *"With C41 = 0 a service routine that does not start
 **The 15-cycle period and the closed form are unchanged and still held to account.** `stic.irq.level-held-reentry-c41-0` now states the field explicitly as 0 on the stepper rig and holds the same closed-form count of entries in the level of 3,791 cycles, while its machine-level half holds the profile's value 1 to exactly one entry. `stic.irq.c41-both-values` keeps its four-way sweep of both settings crossed with a DIS-first and a not DIS-first routine.
 
 The value is still an `unknown-default-chosen` field with C41 open: it is chosen on an owner-local observation and it is not a hardware finding.
+
+## Appended amendment A-91 (2026-12-17): the request is released when the CPU accepts it
+
+The statements above that the interrupt level is held for 3,791 cycles from each frame start, and that the acknowledge-driven release is not modelled, describe the model before this amendment.
+
+**What moved (C91).** The CPU's interrupt entry releases the request for the rest of that frame; the next frame start raises it again. A request that is not accepted still falls at 3,791 cycles (`stic.irq_low_cpu_cycles`), so the sampling rule reads: INTRM is seen at a boundary `b` of frame k when `S_k + 4 <= b <= S_k + 4 x 3,791` and no interrupt entry of frame k lies before `b`.
+
+**Why.** A guest interrupt routine that enables interrupts again before 3,791 cycles have passed was entered a second time for one frame start. The fixture `tests/run/stub2-irq-probe.asm` shows it: with the held level its frames 1, 3 and 5 lose their display strobe, and with the release every frame is displayed (`run.stub2.irq-release`).
+
+**Standing.** A chosen default (`unknown-default-chosen`), not a hardware finding: no source prints the release, and nothing was measured. The recorded alternative is a shorter request width with no release. A measurement of the request line against the interrupt acknowledge resolves it.
+

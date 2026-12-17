@@ -18,12 +18,12 @@ Outside the instance, by design, are the three caller-owned output buffers (vide
 ## The four classes
 
 <!-- The classes are defined in docs/formats/ivsn-v1.md, section Classes; this is the same definition in one line each. -->
-- STATE: serialized and restored byte for byte. 51 rows.
+- STATE: serialized and restored byte for byte. 52 rows.
 - IMAGE_BEARING: the loaded image arrays (`mem.exec`, `mem.grom`, `mem.cart`, 110,592 bytes, never serialized, rights). 3 rows.
 - BOUND: identity checked against the live instance, never serialized, never written by restore: the handle magic, the two profile indices, the four image-structure rows of the memory system and the 21 slot rows. 28 rows.
-- PAD: the six reserved words, never serialized, zeroed by restore. 6 rows.
+- PAD: the five reserved words, never serialized, zeroed by restore. 5 rows.
 
-The class rule is a decision of this plan that the research text did not state: the research listed `magic` with the pads, but a restore zeroes the PAD rows and must never touch the magic of the handle, so `magic` is BOUND. The counts 51, 3, 28 and 6 sum to 88.
+The class rule is a decision of this plan that the research text did not state: the research listed `magic` with the pads, but a restore zeroes the PAD rows and must never touch the magic of the handle, so `magic` is BOUND. The counts 52, 3, 28 and 5 sum to 88.
 How a witness is read: a fresh target holds zeros, so a row that is zero or default at a cut would look right whether it was restored or not. Every STATE row therefore names a cut at which its bytes differ from the power-on state of the program and at which a wrong value changes the continuation.
 
 ## The per-struct tables
@@ -96,7 +96,7 @@ The collision bits, the MOB registers, the border-extension registers and the de
 | `stic.blocked_reads`, `stic.blocked_writes` | STATE | saturating counters of register accesses that met a closed window | HP-LATCH: the loop touches the registers outside the window | zero counts |
 | `stic.late_grants` | STATE | bus windows that ended without a grant, added at FRAME_END | HP-STEAL-B; see the open point below | zero |
 | `stic.grants_in_frame` | STATE | grants of the frame in progress; FRAME_END adds `bus_count - grants_in_frame` to the late count | HP-STEAL-C: the unit after a release, at least one grant counted | zero grants |
-| `stic.reserved0` | PAD | stale bytes | none | zero |
+| `stic.irq_accepted` | STATE | the accepted interrupt request of the frame (C91): the request stays released until the next frame start | HP-REARM: interrupts are on again inside the request window | zero raises the released request again and the routine is entered twice |
 | `stic.row_latch` | STATE | the latched BACKTAB copy (12 rows of 20 words): a guest store after a row's fetch must not change that frame's row, so recomputing it from BACKTAB on restore is wrong | HP-LATCH: the guest rewrites a word of an already fetched row | a zero latch renders a blank row |
 
 Open point for `stic.late_grants`: it becomes nonzero only after a frame in which a bus window ended without a grant. Lamp Tone grants every window unless a non-interruptible stretch spans a whole hold; a stretch of at least 1,026 cycles (the window pitch 912 plus the hold 114) always covers one whole hold, and 94 consecutive stores of 11 cycles reach it. If plan 08-14 finds the row zero at HP-STEAL-B, it adds a cut with such a stretch or exempts the row with that argument; the number of exemptions at this plan is zero.
@@ -117,7 +117,7 @@ The 21 rows `slot.exec.*`, `slot.grom.*` and `slot.cartridge.*` (kind, loaded, l
 
 ## The choice of witness
 
-The 18 cuts are the inventory of `data/expected/state-cuts.ids`; each is the witness of at least one STATE row and a row names exactly one cut. A row with no good witness among the 18 would get a new cut line here, never a weak witness; no row needed one.
+The 19 cuts (18 when the checklist was written; HP-REARM added with C91) are the inventory of `data/expected/state-cuts.ids`; each is the witness of at least one STATE row and a row names exactly one cut. A row with no good witness among the 18 would get a new cut line here, never a weak witness; one row (`stic.irq_accepted`) needed one.
 
 - `cpu.r`: HP-INT-ENTRY is the unit boundary after the interrupt entry unit. R6 (the stack pointer, pushed by one) and R7 (the interrupt vector) are both nonzero and both decide what executes next; a restore that replayed or skipped the entry shows in R7 at once.
 - `cpu.status`: the flags are read only by a branch or a status read, so the cut must stand between a flag-setting unit and its reader. In P-HLT the counting loop ends with DECR (sets Z) and BNZE (reads it, not taken); the HLT unit sets only the stop latch and leaves the flags; the instruction that follows the HLT always executes (HLT is not interruptible) and is a BZE that reads Z. At HP-HLT the flags are Z set and the rest clear, which is not the power-on value, and a restore that lost the flags makes the BZE fall through and execute a store that the true run skips.
@@ -252,3 +252,8 @@ The limits, listed and not hidden:
 - Two acceptances are pinned and not closed: a STIC register word with a bit outside the write mask of its register, and machine time not tied to a unit boundary (`docs/formats/ivsn-v1.md`, Fuzzing as built).
 - The applied-event count of an instance has no public getter: the host keeps the count its run calls reported beside the snapshot, as the runner hook and the installed consumer do.
 - Nothing here is a hardware measurement, and the checklist and the field table are inference checked by tests (D10 and D11 are not performed).
+
+## Appended note (2026-12-17, discrepancy C91): the request-accepted word
+
+`stic.reserved0` (PAD) became `stic.irq_accepted` (STATE). The counts of STATE rows in the two appended sections above are those of their build: the sweep now takes 52 STATE rows, 9 of them exempt as before. The new row is inert at HP-INT-ENTRY, where interrupts are still off, so it has its own cut, HP-REARM, at which a lost word enters the interrupt routine a second time. The IVSN schema version is 2.
+

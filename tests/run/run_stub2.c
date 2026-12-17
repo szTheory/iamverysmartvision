@@ -22,7 +22,11 @@
  *                        unit (one entry at 1004, R7 5004 with interrupts off after the vector, R6 0341, marker 03C5,
  *                        counter 0001, R7 500D at the end of the frame). The old premise -- more than one entry, interrupts
  *                        still on after the vector, R6 above 0341, "a plain J is a trap" (D-10) -- is what that flip deletes,
- *                        and returning cpu.interrupt_accept_clears_intff to 0 restores it. */
+ *                        and returning cpu.interrupt_accept_clears_intff to 0 restores it.
+ *   run.stub2.irq-release  (discrepancy C91) with the probe tests/run/stub2-irq-probe.asm, whose routine turns interrupts on
+ *                        again while the frame's request window is open: six frames, each with exactly one entry (the
+ *                        counter word reads k + 1 after frame k), each displayed, and no STIC write refused. The values
+ *                        follow from the chosen rule that acceptance releases the request, not from a measurement. */
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -350,10 +354,66 @@ done:
   return rc;
 }
 
+#define RS2_IRQ_FRAMES 6u
+
+static int rs2_irq_release(void)
+{
+  ivs_ms_inst x;
+  ivs_info info;
+  uint8_t *video = NULL;
+  uint32_t k;
+  int rc = IVS_TEST_FAIL;
+  IVS_CHECK(ivs_ms_new(&x, RS2_POISON));
+  RS2_CHECK(ivs_ms_load(x.m, IVS_KIND_EXEC, rs2_copy(ivs_img_boot_stub_2, IVS_IMG_BOOT_STUB_2_BYTES), IVS_IMG_BOOT_STUB_2_BYTES));
+  RS2_CHECK(ivs_ms_load(x.m, IVS_KIND_GROM, calloc(RS2_ZERO_GROM_BYTES, 1u), RS2_ZERO_GROM_BYTES));
+  RS2_CHECK(ivs_ms_load(x.m, IVS_KIND_CARTRIDGE, rs2_copy(ivs_img_stub2_irq_probe, IVS_IMG_STUB2_IRQ_PROBE_BYTES),
+                        IVS_IMG_STUB2_IRQ_PROBE_BYTES));
+  RS2_CHECK(ivs_machine_reset(x.m, IVS_RESET_POWER_ON) == IVS_OK);
+  memset(&info, 0, sizeof info);
+  info.struct_size = (uint32_t)sizeof info;
+  RS2_CHECK(ivs_machine_info(x.m, &info) == IVS_OK);
+  video = malloc(info.video_slot_bytes);
+  RS2_CHECK(video != NULL);
+  for (k = 0u; k < RS2_IRQ_FRAMES; k++) {
+    ivs_run_request q;
+    ivs_run_report rep;
+    ivs_stic_report stic;
+    uint32_t displayed;
+    uint16_t count;
+    memset(&q, 0, sizeof q);
+    memset(&rep, 0, sizeof rep);
+    memset(&stic, 0, sizeof stic);
+    q.struct_size = (uint32_t)sizeof q;
+    rep.struct_size = (uint32_t)sizeof rep;
+    stic.struct_size = (uint32_t)sizeof stic;
+    q.flags = IVS_RUN_F_STOP_ON_HALT | IVS_RUN_F_STOP_ON_FRAME;
+    q.target_ticks = IVS_RUN_TARGET_MAX;
+    q.video = video;
+    q.video_capacity = info.video_slot_bytes;
+    RS2_CHECK(ivs_machine_run(x.m, &q, &rep) == IVS_OK && rep.stop_reason == IVS_STOP_FRAME);
+    RS2_CHECK(rep.video_bytes_written != 0u);
+    RS2_CHECK(ivs_machine_stic_state(x.m, &stic) == IVS_OK);
+    /* The frame slot's flag word: a big-endian u32 at offset 24 (docs/video). */
+    displayed = (((uint32_t)video[27]) & IVS_FRAME_F_DISPLAYED) != 0u;
+    count = rs2_peek(x.m, 0x02F1u);
+    if (displayed == 0u || stic.blocked_writes != 0u || count != k + 1u) {
+      ivs_test_diag("frame %u: displayed %u, blocked writes %u, entries %u (want 1, 0, %u)", (unsigned)k, (unsigned)displayed,
+                    (unsigned)stic.blocked_writes, (unsigned)count, (unsigned)(k + 1u));
+      goto done;
+    }
+  }
+  rc = IVS_TEST_PASS;
+done:
+  free(video);
+  ivs_ms_free(&x);
+  return rc;
+}
+
 const ivs_test_case ivs_run_stub2_cases[] = {
     {"run.stub2.path", rs2_path, NULL},
     {"run.stub2.handoff", rs2_handoff, NULL},
     {"run.stub2.jd-as-j", rs2_jd_as_j, NULL},
+    {"run.stub2.irq-release", rs2_irq_release, NULL},
 };
 
 const size_t ivs_run_stub2_count = sizeof ivs_run_stub2_cases / sizeof ivs_run_stub2_cases[0];

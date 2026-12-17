@@ -14,6 +14,7 @@
  *                            frame 0 ends at 59,736 and 70,000 is 10,264 idle ticks past it, so a slot is delivered and windows are granted
  *   HP-FAULTED    1,540      the fault boundary (tick 540) plus 1,000
  *   HP-RESETPEND  119,472    two frames of the Lamp Tone after the reset
+ *   HP-REARM      238,944    four frames: the cut is early in frame 0
  *   the lamp cuts, HP-LATCH, HP-MOB 238,944   four frames: the cuts lie in frame 1 or 2, so two or more frames complete after the cut
  *   HP-PSG-MID    238,944    four frames (the cut is at tick 66,336: the first reload of the tone counters is at tick 65,536, see docs/state/hard-points.md)
  *   HP-ENV-MID, HP-LOG 119,472    two frames
@@ -54,6 +55,12 @@ static const uint16_t sc_p_psg[] = {0x02B8u, 0x0034u, 0x0240u, 0x01F8u, 0x02B8u,
                                     0x02B8u, 0x000Au, 0x0240u, 0x01FAu, 0x02B9u, 0x00C8u, 0x0011u, 0x022Cu, 0x0002u, 0x02B8u, 0x0031u, 0x0240u,
                                     0x01F0u, 0x02B8u, 0x0057u, 0x0240u, 0x01F1u, 0x02B9u, 0x00C8u, 0x0011u, 0x022Cu, 0x0002u, 0x0220u, 0x0001u};
 
+/* P-REARM (13 words, discrepancy C91): $1000 B main; $1004 the interrupt routine INCR R2, EIS, B self; main at $1008: MVII #$02F0, R6,
+ * EIS, B self. The routine turns interrupts on inside the frame's request window, so only the accepted request keeps it from being entered
+ * again. */
+static const uint16_t sc_p_rearm[] = {0x0200u, 0x0006u, 0x0000u, 0x0000u, 0x000Au, 0x0002u, 0x0220u,
+                                      0x0001u, 0x02BEu, 0x02F0u, 0x0002u, 0x0220u, 0x0001u};
+
 #define SC_N(a) (sizeof(a) / sizeof((a)[0]))
 
 static const sc_run sc_runs[] = {
@@ -62,6 +69,7 @@ static const sc_run sc_runs[] = {
     {"P-FAULT", SC_NO_SCENARIO, sc_p_fault, SC_N(sc_p_fault)},
     {"P-LATCH", SC_NO_SCENARIO, sc_p_latch, SC_N(sc_p_latch)},
     {"P-PSG", SC_NO_SCENARIO, sc_p_psg, SC_N(sc_p_psg)},
+    {"P-REARM", SC_NO_SCENARIO, sc_p_rearm, SC_N(sc_p_rearm)},
     {"lamp-idle", SU_SC_LAMP_IDLE, NULL, 0u},
     {"lamp-pass", SU_SC_LAMP_PASS, NULL, 0u},
     {"diag-stic-2-collision", SU_SC_STIC2_COLLISION, NULL, 0u},
@@ -141,6 +149,7 @@ static const sc_end sc_ends[] = {
     {"HP-OPEN", 4u, 0u},
     {"HP-CLOSED", 4u, 0u},
     {"HP-INT-ENTRY", 4u, 0u},
+    {"HP-REARM", 4u, 0u},
     {"HP-HLT", 1u, 10264u},
     {"HP-HALTED", 1u, 10264u},
     {"HP-FAULTED", 0u, 1540u},

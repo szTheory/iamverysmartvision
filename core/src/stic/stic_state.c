@@ -20,7 +20,7 @@ ivs_status ivs_stic_state_validate(const ivs_stic_state *s)
     return IVS_E_BAD_ARG;
   }
   if (s->event_index >= IVS_STIC_EVENT_MAX || s->display_latch > 1u || s->windows_active > 1u || s->mode > 1u ||
-      s->cs_ptr >= 4u || s->reserved0 != 0u) {
+      s->cs_ptr >= 4u || s->irq_accepted > 1u) {
     return IVS_E_BAD_STATE;
   }
   return IVS_OK;

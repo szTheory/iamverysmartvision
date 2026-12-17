@@ -349,7 +349,7 @@ IVS_API ivs_status ivs_machine_info(const ivs_machine *m, ivs_info *out);
 
 /* SHA-256 of the canonical state (D-35) of one domain (IVS_DIGEST_CPU, _MEM, _IMAGES, _INSTANCE,
  * _VIDEO, _AUDIO, _INPUT, _PSGLOG) or of the composite of the first four (IVS_DIGEST_COMPOSITE,
- * composite version 3, plan 06-05; the observation domains are not in it, D-10, D-18). The serialization is field by field and
+ * composite version 4; 3 from plan 06-05, 4 from the request-accepted word of C91; the observation domains are not in it, D-10, D-18). The serialization is field by field and
  * big-endian, so the value does not depend on struct layout, padding or host byte order; it
  * excludes the magic and padding. BAD_ARG: out NULL or any other domain; then BAD_HANDLE; then
  * BAD_ARG: out overlapping the instance storage.

@@ -45,6 +45,7 @@
 # Review WR-03: a damaged stored profile index (outside the registry, or the memory system's
 # differing) makes the handle invalid: every handle-taking call is BAD_HANDLE on a relocated copy
 # (machine.refuse.handle.*, family reset).
+# Discrepancy C91: machine.digest.composite-v3-framing is renamed machine.digest.composite-v4-framing (stic.irq_accepted joined INSTANCE).
 machine.sha256.fips-empty
 machine.sha256.fips-abc
 machine.sha256.fips-448
@@ -126,7 +127,7 @@ machine.digest.class-image-rows
 machine.digest.class-pad-iff-kind
 machine.digest.composite-excludes-16-18
 machine.digest.composite-framing
-machine.digest.composite-v3-framing
+machine.digest.composite-v4-framing
 machine.digest.coverage
 machine.digest.cpu-images-independent-of-psg
 machine.digest.cpu-images-unchanged

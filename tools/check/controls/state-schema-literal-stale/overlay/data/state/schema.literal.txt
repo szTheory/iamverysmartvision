@@ -1,4 +1,4 @@
-IVSSCHEMA 1
+IVSSCHEMA 2
 toy.magic 4 1 4 MAGIC BOUND
 toy.counter 4 1 1 UINT BOUND
 toy.ram 2 16 2 UINT STATE

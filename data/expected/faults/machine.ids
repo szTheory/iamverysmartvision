@@ -106,13 +106,13 @@ DIGEST_DOMAIN_SWAPPED machine.digest.composite-excludes-16-18 machine.digest. ma
 # (machine_digest.c) removes the PSG register, pull-down and device-state rows from the field
 # table, so those instance bytes are covered by no row (machine.digest.coverage reports them) and
 # the PSG-row sensitivity cases see no change; DIGEST_COMPOSITE_VERSION_STALE (machine_digest.c)
-# keeps the previous composite framing (plan 06-05: version 2 under the define, since the composite is now
-# version 3; machine.digest.composite-v3-framing and every composite literal fail by the same rule); PSG_STATE_NOT_RESET_ON_POWER_ON (machine_run.c) skips
+# keeps the previous composite framing (version 3 under the define, since the composite is now
+# version 4; machine.digest.composite-v4-framing and every composite literal fail by the same rule); PSG_STATE_NOT_RESET_ON_POWER_ON (machine_run.c) skips
 # the reset call of the PSG state struct, so a dirtied state survives a power cycle (from plan 05-06 the
 # state also starts at step 1, so a machine that skipped the call steps from 0 and the stepped
 # literals and the reset equivalence of two powered instances differ too).
 DIGEST_PSG_ROWS_OMITTED machine.digest.coverage machine.digest. machine.create.ok-info-destroy
-DIGEST_COMPOSITE_VERSION_STALE machine.digest.composite-v3-framing machine.digest. machine.create.ok-info-destroy
+DIGEST_COMPOSITE_VERSION_STALE machine.digest.composite-v4-framing machine.digest. machine.create.ok-info-destroy
 PSG_STATE_NOT_RESET_ON_POWER_ON machine.reset.psg-state-cleared machine.reset.psg-state-cleared|machine.reset.equivalence|machine.digest.stepped-literals machine.create.ok-info-destroy
 # STIC storage faults (plan 06-05, D-04, D-16), one site each. DIGEST_STIC_ROWS_OMITTED (machine_digest.c)
 # removes the STIC register and device-state rows from the field table, so those instance bytes are covered by

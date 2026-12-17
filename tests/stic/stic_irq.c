@@ -3,7 +3,7 @@
  * each frame start; the stepper accepts it only at an interruptible boundary with INTFF set (EIS). Amendment, plan 14-02 (D-51): the
  * profile's cpu.interrupt_accept_clears_intff is now 1, so acceptance clears INTFF and a service routine without DIS is entered once;
  * the re-entry storm of the not-cleared setting is shown by the rig with the field stated explicitly as 0. The stand-ins are the
- * programs of stic_cases.h.
+ * programs of stic_cases.h. Since C91 the machine also releases the request on acceptance; the rig computes the level without it.
  * Expectations are relations to the parameters (an entry starts at or after the frame start plus the sampling lag and its sample is
  * inside the INTRM level) and to the guest's own counter (R2), never a policy number (D-02).
  *   stic.irq.one-per-frame         EIS and a DIS-first counting ISR: one interrupt entry per frame start crossed, each inside its level

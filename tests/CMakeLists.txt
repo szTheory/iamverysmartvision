@@ -165,15 +165,33 @@ add_custom_command(
   DEPENDS ivs_pack "${IVS_STUB2_PROBE_LISTING}"
   COMMENT "Packing the stub contract 2 probe cartridge into the build tree"
   VERBATIM)
+# The interrupt-release probe (discrepancy C91), a second build-time cartridge of the same kind.
+set(IVS_STUB2_IRQ_SRC "tests/run/stub2-irq-probe.asm")
+set(IVS_STUB2_IRQ_LISTING "${CMAKE_CURRENT_BINARY_DIR}/stub2-irq-probe.listing.txt")
+set(IVS_STUB2_IRQ_IVSC "${CMAKE_CURRENT_BINARY_DIR}/stub2-irq-probe.ivsc")
+add_custom_command(
+  OUTPUT "${IVS_STUB2_IRQ_LISTING}"
+  COMMAND ivs_asm "${IVS_STUB2_IRQ_SRC}" "${IVS_STUB2_IRQ_LISTING}"
+  WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+  DEPENDS ivs_asm "${PROJECT_SOURCE_DIR}/${IVS_STUB2_IRQ_SRC}"
+  COMMENT "Assembling the interrupt-release probe cartridge into the build tree"
+  VERBATIM)
+add_custom_command(
+  OUTPUT "${IVS_STUB2_IRQ_IVSC}"
+  COMMAND ivs_pack --ivsc "${IVS_STUB2_IRQ_LISTING}" "${IVS_STUB2_IRQ_IVSC}"
+  DEPENDS ivs_pack "${IVS_STUB2_IRQ_LISTING}"
+  COMMENT "Packing the interrupt-release probe cartridge into the build tree"
+  VERBATIM)
 set(IVS_IMAGES_INC "${CMAKE_CURRENT_BINARY_DIR}/ivs_images.inc")
 add_custom_command(
   OUTPUT "${IVS_IMAGES_INC}"
   COMMAND ivs_pack --c-include "${IVS_IMAGES_INC}" "boot_stub=${IVS_BOOT_STUB_EXEC}"
           "diag_cpu_1=${IVS_DIAG_CPU_1_IVSC}" "diag_ctrl_psg_1=${IVS_DIAG_CTRL_PSG_1_IVSC}"
           "diag_stic_1=${IVS_DIAG_STIC_1_IVSC}" "boot_stub_2=${IVS_BOOT_STUB_2_EXEC}"
-          "stub2_probe=${IVS_STUB2_PROBE_IVSC}"
+          "stub2_probe=${IVS_STUB2_PROBE_IVSC}" "stub2_irq_probe=${IVS_STUB2_IRQ_IVSC}"
   DEPENDS ivs_pack ivs_images "${IVS_BOOT_STUB_EXEC}" "${IVS_DIAG_CPU_1_IVSC}" "${IVS_DIAG_CTRL_PSG_1_IVSC}"
           "${IVS_DIAG_STIC_1_IVSC}" "${IVS_BOOT_STUB_2_EXEC}" "${IVS_STUB2_PROBE_IVSC}"
+          "${IVS_STUB2_IRQ_IVSC}"
   COMMENT "Generating the build-tree image include"
   VERBATIM)
 set(IVS_DIAG_EXPECT "${PROJECT_SOURCE_DIR}/data/golden/diag-cpu-1.expect")

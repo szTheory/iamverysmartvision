@@ -5,7 +5,7 @@
 # the digest field table, the preimage of the schema digest in the container header). The gate step state recomputes it with cmake -E
 # sha256sum (token state-schema-stale), so a change of the literal without a deliberate re-pin fails the gate; plan 08-11 requires the
 # writer to produce the same digest from the table.
-schema-digest-sha256 6cd4932f5ebf0b0fc2377555ca079d0313bb27a4df1a4fda9e15f37c6eb1d193
+schema-digest-sha256 3e9eab119c3d988d0617956f64605c5f43eefc4d8bf66d32364e688394ff3dbe
 #
 # Plan 08-09 task 2: the sizes of the container, derived on paper from the table text (docs/formats/ivsn-v1.md, "Size derivation"). A section is
 # 7 bytes of frame (the text IVSD, the domain, the domain version) plus its STATE rows; an array row costs 4 bytes of count plus count x width.
@@ -13,31 +13,31 @@ schema-digest-sha256 6cd4932f5ebf0b0fc2377555ca079d0313bb27a4df1a4fda9e15f37c6eb
 header-bytes 612
 # trailer-bytes: one SHA-256 over every earlier byte.
 trailer-bytes 32
-# section-bytes.<name>: CPU 7 + (4 + 8 x 2) + 8 x 1 = 35; MEM 7 + 8 + 1028 + 516 + 1028 + 36 + 6 + 132 = 2761; INSTANCE 7 + 12 + 68 + 528 = 615;
+# section-bytes.<name>: CPU 7 + (4 + 8 x 2) + 8 x 1 = 35; MEM 7 + 8 + 1028 + 516 + 1028 + 36 + 6 + 132 = 2761; INSTANCE 7 + 12 + 68 + 532 = 619;
 # VIDEO 7 + 36 + 8 = 51; AUDIO 7 + 36 + 8 + 8 + 4 = 63; INPUT 7 + 20 + 8 + 8 + 36 = 79; PSGLOG 7 + 36 + 8 = 51.
 section-bytes.cpu 35
 section-bytes.mem 2761
-section-bytes.instance 615
+section-bytes.instance 619
 section-bytes.video 51
 section-bytes.audio 63
 section-bytes.input 79
 section-bytes.psglog 51
-# sections-total-bytes: 35 + 2761 + 615 + 51 + 63 + 79 + 51.
-sections-total-bytes 3655
-# total-bytes: 612 + 3655 + 32.
-total-bytes 4299
-# section-offset.<name>: 612 plus the lengths of the sections before it, in the order cpu, mem, instance, video, audio, input, psglog; the trailer starts at 4267.
+# sections-total-bytes: 35 + 2761 + 619 + 51 + 63 + 79 + 51.
+sections-total-bytes 3659
+# total-bytes: 612 + 3659 + 32.
+total-bytes 4303
+# section-offset.<name>: 612 plus the lengths of the sections before it, in the order cpu, mem, instance, video, audio, input, psglog; the trailer starts at 4271.
 section-offset.cpu 612
 section-offset.mem 647
 section-offset.instance 3408
-section-offset.video 4023
-section-offset.audio 4074
-section-offset.input 4137
-section-offset.psglog 4216
-trailer-offset 4267
-# header-prefix-hex: the first 24 header bytes, written by hand: the magic 89 49 56 53 4E 0D 0A 1A, format version 0001, flags 0000, total_bytes 000010CB (4299),
-# schema version 00000001 and section count 00000007.
-header-prefix-hex 894956534E0D0A1A00010000000010CB0000000100000007
+section-offset.video 4027
+section-offset.audio 4078
+section-offset.input 4141
+section-offset.psglog 4220
+trailer-offset 4271
+# header-prefix-hex: the first 24 header bytes, written by hand: the magic 89 49 56 53 4E 0D 0A 1A, format version 0001, flags 0000, total_bytes 000010CF (4303),
+# schema version 00000002 and section count 00000007.
+header-prefix-hex 894956534E0D0A1A00010000000010CF0000000200000007
 #
 # Plan 08-11 Task 1 (appended; every line above is frozen oracle data of plan 08-09 and is not edited): the profile parameter digest of the registered
 # profile, the SHA-256 over the four ASCII bytes IVSP, a big-endian u16 1 and the four table body digests in the order memory map, PSG, STIC, controller
@@ -48,6 +48,11 @@ header-prefix-hex 894956534E0D0A1A00010000000010CB0000000100000007
 # it and to a second rebuild of the preimage.
 # Re-pinned 2026-12-17 (plan 88-01, PIC-02): video.delay_exposed_fill moved from 0 to 1, which changes the STIC table digest and with it the
 # parameter digest, the stepped snapshot and the three cut snapshots below. Self-recorded repeatability pins, never evidence of correctness.
+# Re-pinned for discrepancy C91 (acceptance releases the interrupt request): stic.reserved0 (PAD) became stic.irq_accepted (STATE),
+# so the schema version is 2, the schema text and digest changed, the INSTANCE section grew by 4 bytes (every later offset and the total by 4),
+# and the stepped and cut snapshot digests below moved with them. The profile parameter digest did not move (no profile value changed).
+# Checked before re-pinning: each of the four snapshots equals the schema 1 build's snapshot section for section once the new word is
+# removed from INSTANCE (the word is 1 at hp-frame-mid and hp-mob, 0 at the other two).
 params-digest-sha256 50c33eb8acd6900b67eace0f0b0824a2adcf6d0153a3015e93d9401510e72012
 #
 # Plan 08-11 Task 3 (appended; every line above is frozen oracle data of plan 08-09 and is not edited): the SHA-256 of the whole snapshot of the stepped
@@ -56,10 +61,10 @@ params-digest-sha256 50c33eb8acd6900b67eace0f0b0824a2adcf6d0153a3015e93d9401510e
 # the third frame, after a write to every array the program touches). Repeatability only, a self-recorded value, never evidence of correctness:
 # the value was produced by the writer it holds to account, and it passes unchanged in the dev and the release preset, which shows that the snapshot
 # bytes are identical across the two builds. The test state.save.canonical-stream-literal compares it.
-stepped-snapshot-sha256 b39340a162f529cddbae8549d77b016c0eb4796f5712fafde8cb362a56232e32
+stepped-snapshot-sha256 5d83d9d3dc0017cdf6ac8a26d27b6f3c10c1b3bf4e0d834803f9d88e104a07d8
 # Plan 08-14 (D-12, 08-DISCUSS-state 7.3 item 7): the SHA-256 of the snapshot bytes at three hard-point cuts of data/expected/state-cuts.ids, found by running the instance to the
 # pinned tick of the cut and saving: repeatability only, self-recorded, never evidence of correctness. The dev and release presets and every host build must give the same bytes,
 # which state.cut.fixed-point-and-canonical checks; the keys are the cut ids in lower case.
-cut-snapshot-sha256.hp-frame-mid e697a9d795fba7c1003dd6af2dae0b7516ae8a7e2510168f0d3b8674f3a7bfa9
-cut-snapshot-sha256.hp-latch e213759148a967b732f1879c66ad546a34d066f84513c2cef97ac6210031a3c2
-cut-snapshot-sha256.hp-mob e8fce92648d71011d3fcaf1b36db8fb1f8e40d7f2db83b9b980c99aeedf2f51c
+cut-snapshot-sha256.hp-frame-mid 10629af5bd4dd79cca588e07bad0134d044469a3fece6389d90ec437696b0b42
+cut-snapshot-sha256.hp-latch 76750b4fe9b3070c310a3b2cb97d6802731c5af3ec0c42c1ce7f1fffe7c5d304
+cut-snapshot-sha256.hp-mob 1dbbd27a957255719b7983b125453523e8567ebff100b1662b057d81b8f5c08e

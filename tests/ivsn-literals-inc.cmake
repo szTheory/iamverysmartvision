@@ -12,7 +12,7 @@
 # FORM=schema reads data/state/schema.literal.txt (the canonical descriptor text of the 88 table rows, the preimage of the schema
 # digest) and writes IVSN_SOURCE("<repo path>", "<sha256>") then IVSN_SCHEMA_LINE("<line>") per line, the line without its newline; a
 # line may hold only letters, digits, dots, underscores and single blanks, so nothing needs C escaping. The first line must be
-# `IVSSCHEMA 1`, so a file that is not the schema stops the build.
+# `IVSSCHEMA 2`, so a file that is not the schema stops the build.
 # The SHA-256 of the file travels with it so that the result file of the suite can carry a `# source` line that the gate step
 # tests-inventory re-hashes: the oracle that the test read is the oracle that is in the tree.
 cmake_minimum_required(VERSION 3.25)
@@ -58,8 +58,8 @@ foreach(l IN LISTS lines)
     list(APPEND seen "${key}")
     string(APPEND body "IVSN_LIT(\"${key}\", \"${val}\")\n")
   else()
-    if(lineno EQUAL 1 AND NOT l STREQUAL "IVSSCHEMA 1")
-      message(FATAL_ERROR "ivsn-literals-inc: ${IN}:1: the first line must be 'IVSSCHEMA 1' (got: ${l})")
+    if(lineno EQUAL 1 AND NOT l STREQUAL "IVSSCHEMA 2")
+      message(FATAL_ERROR "ivsn-literals-inc: ${IN}:1: the first line must be 'IVSSCHEMA 2' (got: ${l})")
     endif()
     if(NOT l MATCHES "^[A-Za-z0-9._]+( [A-Za-z0-9._]+)*$")
       message(FATAL_ERROR "ivsn-literals-inc: ${IN}:${lineno}: unsupported line: ${l}")

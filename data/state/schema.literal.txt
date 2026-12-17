@@ -1,4 +1,4 @@
-IVSSCHEMA 1
+IVSSCHEMA 2
 magic 4 1 4 MAGIC BOUND
 profile 4 1 4 PROFILE BOUND
 phase 4 1 4 UINT STATE
@@ -51,7 +51,7 @@ stic.blocked_reads 4 1 4 UINT STATE
 stic.blocked_writes 4 1 4 UINT STATE
 stic.late_grants 4 1 4 UINT STATE
 stic.grants_in_frame 4 1 4 UINT STATE
-stic.reserved0 4 1 4 PAD PAD
+stic.irq_accepted 4 1 4 UINT STATE
 stic.row_latch 2 240 4 UINT STATE
 obs.video.chain 1 32 16 UINT STATE
 obs.video.count 8 1 16 UINT STATE

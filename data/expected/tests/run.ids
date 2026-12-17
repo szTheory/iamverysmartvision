@@ -250,6 +250,7 @@ run.stub.halt-needs-follower
 run.stub2.path
 run.stub2.handoff
 run.stub2.jd-as-j
+run.stub2.irq-release
 # Family diag (plan 04-16, D-27, D-31, RUN-06): ivs-diag-cpu-1 behind the boot stub from a
 # power-on reset; one run with STOP_ON_HALT to a 4000-CPU-cycle bound stops CPU_HALTED and meets
 # the hand-derived predicate read from data/golden/diag-cpu-1.expect (halted, R0-R6, ten words).

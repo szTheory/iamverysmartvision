@@ -834,7 +834,7 @@ static int mc_layout_sizes(void)
   IVS_CHECK(offsetof(ivs_stic_state, blocked_writes) == 32u);
   IVS_CHECK(offsetof(ivs_stic_state, late_grants) == 36u);
   IVS_CHECK(offsetof(ivs_stic_state, grants_in_frame) == 40u);
-  IVS_CHECK(offsetof(ivs_stic_state, reserved0) == 44u);
+  IVS_CHECK(offsetof(ivs_stic_state, irq_accepted) == 44u);
   IVS_CHECK(offsetof(ivs_stic_state, row_latch) == 48u);
   IVS_CHECK(sizeof(((ivs_stic_state *)0)->row_latch) == 480u);
   memset(&r, 0xA5, sizeof r);

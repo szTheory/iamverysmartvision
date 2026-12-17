@@ -52,8 +52,10 @@
 #   SCN-SOUND-UNGATED    506B   0204  0208  the BZE that skips the gate when no port changed becomes NOPP (same length, never taken): the gate
 #                                          (value 0) is written in every routine, so the idle log has 19 records instead of 6; judged under
 #                                          the IDLE scenario, so the idle control is shown able to fail; guest state, frames and silence hold
-#   SCN-REARM-SHORT      508F   01F4  0064  the delay N = 500 becomes 100 (below the lower edge of rule R-E): two routines per frame, the
-#                                          frame counter reads 6 where 3 is derived
+#   SCN-REARM-SHORT      508F   01F4  0064  the delay N = 500 becomes 100 (below the lower edge of rule R-E). Re-expressed with discrepancy
+#                                          C91: the accepted request is released, so the early EIS finds no request and the frame still has
+#                                          one routine. The row now pins that observation (the scenario passes, exit 0) and fails again when
+#                                          the release is lost (two routines per frame, the frame counter reads 6 where 3 is derived)
 #   SCN-REARM-LONG       508F   01F4  03FF  N = 500 becomes 1,023 (above the upper edge): only every second frame has a routine, the frame
 #                                          counter reads 2 where 3 is derived
 #   SCN-STROBE-LATE      5005   0020  0022  the operand of the display strobe becomes the reserved register 0022: the write is dropped, as a
@@ -82,7 +84,7 @@ SCN-PROGRESS-STORE demo-lamp-tone-pass 5031 02F3 02F8 mem 02F3 == 0001 got 0000 
 SCN-LAMP-COMPLEMENT demo-lamp-tone-pass 507E 0019 0034 frame 3 hash == 63c0aacc9a452441a1b643f469d04077bb3359a347c7d431f6dda3e2975c5d52 guest-fail 10 fails=4.32,4.33,4.34,4.35,4.36,4.37,4.38,4.39,4.40
 SCN-AMP-VALUE demo-lamp-tone-pass 5074 000F 000E psglog 7 addr=13 value=000F source=cpu-write guest-fail 10 fails=4.46,4.51,4.52,4.54,4.55
 SCN-SOUND-UNGATED demo-lamp-tone-idle 506B 0204 0208 psglog count == 6 got 19 guest-fail 10 fails=1.20
-SCN-REARM-SHORT demo-lamp-tone-pass 508F 01F4 0064 mem 02F1 == 0003 got 0006 guest-fail 10
+SCN-REARM-SHORT demo-lamp-tone-pass 508F 01F4 0064 - pass 0
 SCN-REARM-LONG demo-lamp-tone-pass 508F 01F4 03FF mem 02F1 == 0003 got 0002 guest-fail 10
 SCN-STROBE-LATE demo-lamp-tone-pass 5005 0020 0022 frame 3 displayed == yes got no guest-fail 10 fails=4.30,4.31,4.32,4.33,4.34,4.35,4.36,4.37,4.38,4.39,4.40
 SCN-NO-EIS demo-lamp-tone-pass 5093 0002 0034 mem 02F1 == 0003 got 0000 guest-fail 10
