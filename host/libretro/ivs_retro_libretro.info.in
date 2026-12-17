@@ -27,6 +27,7 @@
 # HARDWARE, which every core names, and both words already appear factually in data/sources.json.
 display_name = "ivs"
 authors = "ivs"
+license = "MIT"
 corename = "ivs"
 manufacturer = "Mattel"
 systemname = "Intellivision"

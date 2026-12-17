@@ -391,3 +391,10 @@ paths.
 **The claims block.** It moved from the 0.7.4 section of `CHANGELOG.md` to the new 0.7.6 section, so it appears once. The already published 0.7.4 notes are unchanged. The release-contents bullet was corrected in place by plan 76-03.
 
 **After the tag.** The only outer changes after the tag are the records pull request's gitlink bump and the requirement REL-01's own two registry rows with their count line (option A, by design, after the readiness run recorded at the merge commit). `tools/release-readiness.sh --release` judges the tag at the merge commit and later judges HEAD, so it refuses `release-planning-stale` by design; the durable offline answer is `sh tools/check/planning-state.sh verify v0.7.6`.
+
+## Appended amendment A-fix-01 (2026-12-17): the LICENSE member
+
+The player archive gains `LICENSE`, the repository's licence text staged from `HEAD`, so
+`data/expected/libretro-asset-members.ids` carries eleven rows and the inner `SHA256SUMS` holds ten
+lines. The core information template gains `license = "MIT"`. Published archives are not rebuilt.
+The library install archive does not change. [nc]

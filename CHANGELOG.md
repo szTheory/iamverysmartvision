@@ -5,6 +5,9 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
+- A button no longer stays stuck after a save-state load with nothing held, and a button held across a reset is no longer lost. [nc]
+- When the guest faults, the libretro module logs the reason once and keeps delivering one video callback per run. [nc]
+- The player archive and the core information file now carry the MIT licence. Earlier published archives lack the LICENSE file. [nc]
 - The libretro module and the operator PPM export use a project-chosen palette following the colour names in GI's AY-3-8915 table. The values are approximations and are not hardware colours. [nc]
 - Areas exposed by the delay registers now take the border colour. This is a chosen default, not verified on hardware. Save states made by earlier builds are refused. [nc]
 - In Foreground/Background mode sprites now use the low six bits of the card number. This follows a community rule and is not verified on hardware. [nc]

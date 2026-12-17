@@ -31,6 +31,7 @@
  *                  row, every handed-over descriptor. Only the
  *                  options and stimulus columns are read here; tools/check/libretro-options.sh holds the verdict.
  *                  Every other mode answers no option value, so it stays an optionless frontend.
+ *   --mode fault   a faulting cartridge: one video callback per run, the reason logged once per fault.
  *   --mode state   the savestate round-trip, its determinism, its liveness clause, the cross-build refusal and
  *                  the restored controller: a held button must reach obs.input.words on the frame after a load.
  *
@@ -106,6 +107,8 @@ typedef struct probe_counts {
   int refuse_level;     /* the level of the first line that is not the grom line, -1 when none */
   unsigned content_path_log_lines;
   unsigned firmware_log_lines;
+  unsigned fault_log_lines;       /* lines naming a guest fault */
+  unsigned refused_run_log_lines; /* lines refusing a retro_run */
   unsigned distinct;    /* distinct 32-bit pixel words over every delivered frame (capped) */
   unsigned null_frames; /* video_refresh calls that handed a NULL pixel pointer */
 } probe_counts;
@@ -568,6 +571,12 @@ static void on_log(int level, const char *fmt, ...)
   (void)vsnprintf(line, sizeof line, fmt, ap);
   va_end(ap);
   (void)snprintf(last_log, sizeof last_log, "%s", line);
+  if (strstr(line, "guest fault: IVS_CPU_FAULT_") != NULL) {
+    counts.fault_log_lines++;
+  }
+  if (strstr(line, "retro_run refused") != NULL) {
+    counts.refused_run_log_lines++;
+  }
   if (strstr(line, "content path") != NULL) {
     counts.content_path_log_lines++;
   }
@@ -1788,6 +1797,54 @@ out:
   return rc;
 }
 
+/* --mode fault: a cartridge whose CPU faults. Every retro_run still delivers exactly one video frame, the reason
+ * is logged once however long the fault lasts and however the input changes, and again after a reset. */
+#define PROBE_FAULT_RUNS 24u
+static int mode_fault(const probe_api *api, const probe_table *table)
+{
+  unsigned pass;
+  unsigned k;
+  size_t pressed = table->n;
+
+  for (k = 0u; k < table->n; k++) {
+    if (strncmp(table->row[k].fid, "joypad:", 7u) == 0) {
+      pressed = k;
+      break;
+    }
+  }
+  if (pressed == table->n) {
+    printf("-- FAIL libretro-fault: the input table names no joypad row\n");
+    return 1;
+  }
+  for (pass = 1u; pass <= 2u; pass++) {
+    for (k = 0u; k < PROBE_FAULT_RUNS; k++) {
+      const unsigned before = counts.frames;
+      if ((k & 1u) != 0u) {
+        if (!row_prepare(&table->row[pressed])) {
+          return 1;
+        }
+      } else {
+        drive_active = 0;
+      }
+      api->run();
+      if (counts.frames != before + 1u || counts.null_frames != 0u) {
+        drive_active = 0;
+        printf("-- FAIL libretro-fault: pass %u run %u delivered %u video frames\n", pass, k, counts.frames - before);
+        return 1;
+      }
+    }
+    drive_active = 0;
+    if (counts.fault_log_lines != pass || counts.refused_run_log_lines != 0u) {
+      printf("-- FAIL libretro-fault: pass %u logged %u guest faults and %u refused runs\n", pass,
+             counts.fault_log_lines, counts.refused_run_log_lines);
+      return 1;
+    }
+    api->reset();
+  }
+  printf("-- libretro-fault result=pass runs=%u logs=2\n", PROBE_FAULT_RUNS * 2u);
+  return 0;
+}
+
 /* --mode state: the round-trip, its determinism, its liveness clause, the cross-build refusal and the restored
  * controller (Phase 32 review WR-04). */
 static int mode_state(const probe_api *api, const probe_ids *lit, const probe_ids *st, const probe_table *table)
@@ -2032,6 +2089,32 @@ static int mode_state(const probe_api *api, const probe_ids *lit, const probe_id
     }
     if (memcmp(s4 + row_off, s3 + row_off, row_bytes) != 0) {
       printf("-- FAIL libretro-state-input: the state load dropped a button the frontend is still holding\n");
+      ok = 0;
+      goto out;
+    }
+    /* 6. NOTHING HELD AT THE LOAD: a state saved with a button down must not keep it down. */
+    if (!api->unserialize(s3, len)) {
+      printf("-- FAIL libretro-state-input: the module refused the pressed snapshot on load\n");
+      ok = 0;
+      goto out;
+    }
+    api->run();
+    if (!api->serialize(s4, len) || memcmp(s4 + row_off, s1 + row_off, row_bytes) != 0) {
+      printf("-- FAIL libretro-state-input: a button stayed stuck after a state load with nothing held\n");
+      ok = 0;
+      goto out;
+    }
+    /* 7. HELD ACROSS A RESET: the same button, held before and after retro_reset. */
+    if (!row_prepare(&table->row[pressed])) {
+      ok = 0;
+      goto out;
+    }
+    api->run();
+    api->reset();
+    api->run();
+    drive_active = 0;
+    if (!api->serialize(s4, len) || memcmp(s4 + row_off, s3 + row_off, row_bytes) != 0) {
+      printf("-- FAIL libretro-state-input: retro_reset dropped a button the frontend is still holding\n");
       ok = 0;
       goto out;
     }
@@ -3134,7 +3217,7 @@ static int mode_picture(probe_api *api, picture_scene scene, const char *standin
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|fault]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
@@ -3319,7 +3402,8 @@ int main(int argc, char **argv)
       strcmp(mode, "descriptors") != 0 &&
       strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
-      strcmp(mode, "demo-reload") != 0 && strcmp(mode, "colours") != 0 && strcmp(mode, "picture") != 0) {
+      strcmp(mode, "demo-reload") != 0 && strcmp(mode, "colours") != 0 && strcmp(mode, "picture") != 0 &&
+      strcmp(mode, "fault") != 0) {
     usage();
     return 1;
   }
@@ -3342,6 +3426,11 @@ int main(int argc, char **argv)
   }
   if (strcmp(mode, "input") == 0 && (input_table == NULL || ivsn_literals == NULL)) {
     printf("-- FAIL libretro-probe-usage: --mode input needs --input-table and --ivsn-literals\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "fault") == 0 && input_table == NULL) {
+    printf("-- FAIL libretro-probe-usage: --mode fault needs --input-table\n");
     usage();
     return 1;
   }
@@ -3832,6 +3921,15 @@ int main(int argc, char **argv)
         return 1;
       }
       rc = mode_analog(&api, &lit, &table);
+    } else if (strcmp(mode, "fault") == 0) {
+      probe_table table;
+      if (!table_load(input_table, &table)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_fault(&api, &table);
     } else if (strcmp(mode, "ports") == 0) {
       probe_table table;
       probe_ids lit;
