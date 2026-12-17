@@ -301,6 +301,21 @@
       "authority_tier": "tier5-emulator-hint",
       "local_path": null,
       "note": "Named by the Phase 64 authorisation commit on 2026-12-10, BEFORE any page was opened (GUARDRAILS W12.1): the 2026-12-10 date is the authorisation date, not a fetch date. Not hashed because the read is bounded and nothing is taken: no copy, no vendor, no digest. The read learns flag, remap and core-info field names only. The registry rights cell stays unknown; the ledger row retroarch-interface records the disposition."
+    },
+    {
+      "id": "SRC-stic-clone-notes",
+      "title": "Public notes on the STIC of a later clone chip",
+      "url": "https://docs.google.com/document/d/13ApQEm1Xw_DcCAaXcQvpFot_BvrzSzeUo95EXCf41uc/pub",
+      "wayback": null,
+      "accessed": "2026-12-16",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier4-community",
+      "local_path": null,
+      "note": "A community report about another chip, used only as the lead for the Foreground/Background card limit. No text is copied. Not hashed because it is a moving web document."
     }
   ]
 }

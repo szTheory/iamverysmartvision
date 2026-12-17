@@ -62,6 +62,8 @@
  *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, state, options)
  *   --colour-names <path>           data/expected/colour-names.ids          (--mode colours)
  *   --colours-standin <kind>        old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank (--mode colours)
+ *   --picture-scene <name>          delay|delay-zero|card-fgbg|card-cs      (--mode picture)
+ *   --picture-standin <kind>        magenta|exposed-card|interior|delayed|card74|fgbg|ram-drop|short (--mode picture)
  * Every path is an ARGUMENT, never a sibling-directory guess (T-31-10). An unknown option, a missing mode value
  * or a missing required path is a usage error naming the modes, exit 1 - never a silent `frame`.
  * Output: `-- libretro-load rc=<n> ms=<n>`, `-- libretro-levels ...`, and one line per mode; plus one `LOG:` line
@@ -2955,16 +2957,190 @@ static int mode_colours(probe_api *api, const char *names_path, const char *stan
   return colour_judge(names_path);
 }
 
+/* ---- --mode picture (plan 88-01, PIC-02 and PIC-03) ------------------------------------ */
+
+/* The expected words are typed here, not read from the converter. They were frozen with the scenes, before the
+ * profile or the renderer changed (docs/video/diag-stic-2-derivation.md, the Phase 88 amendment). */
+#define PICTURE_INDEX0 UINT32_C(0x000000)
+#define PICTURE_INDEX1 UINT32_C(0x1040E0)
+#define PICTURE_INDEX2 UINT32_C(0xD02020)
+#define PICTURE_INDEX5 UINT32_C(0x30C040)
+#define PICTURE_BLANK UINT32_C(0xFF00FF)
+
+typedef enum picture_scene { PICTURE_DELAY, PICTURE_DELAY_ZERO, PICTURE_CARD_FGBG, PICTURE_CARD_CS } picture_scene;
+
+static const char *const picture_scenes[] = {"delay", "delay-zero", "card-fgbg", "card-cs"};
+static const char *const picture_standins[] = {"magenta", "exposed-card", "interior", "delayed",
+                                               "card74",  "fgbg",         "ram-drop", "short"};
+
+static int picture_name_index(const char *name, const char *const *names, unsigned count)
+{
+  unsigned i;
+  for (i = 0u; i < count; i++) {
+    if (strcmp(name, names[i]) == 0) {
+      return (int)i;
+    }
+  }
+  return -1;
+}
+
+/* The positions that horizontal delay 3 and vertical delay 2 expose. */
+static int picture_exposed(unsigned x, unsigned y) { return x < 3u || y < 2u; }
+
+static uint32_t picture_expected_word(picture_scene scene, unsigned x, unsigned y)
+{
+  const unsigned sprite0 = scene == PICTURE_CARD_FGBG ? 44u : 40u;
+  if (scene == PICTURE_DELAY) {
+    return picture_exposed(x, y) ? PICTURE_INDEX2 : PICTURE_INDEX1;
+  }
+  if (scene == PICTURE_DELAY_ZERO) {
+    return PICTURE_INDEX1;
+  }
+  if (y >= 40u && y < 48u) {
+    if (x >= sprite0 && x < sprite0 + 4u) {
+      return PICTURE_INDEX2;
+    }
+    if (x >= 80u && x < 84u) {
+      return PICTURE_INDEX5;
+    }
+  }
+  return PICTURE_INDEX0;
+}
+
+static void picture_fill_rows(unsigned x0, uint32_t word)
+{
+  unsigned x;
+  unsigned y;
+  for (y = 40u; y < 48u; y++) {
+    for (x = x0; x < x0 + 4u; x++) {
+      colour_frame[y * COLOUR_WIDTH + x] = word;
+    }
+  }
+}
+
+/* A stand-in never depends on the picture the module drew: the whole frame is replaced by the expected frame of
+ * the scene, one defect is applied, and the same judge reads it. */
+static void picture_paint(picture_scene scene, const char *standin)
+{
+  unsigned x;
+  unsigned y;
+  for (y = 0u; y < COLOUR_HEIGHT; y++) {
+    for (x = 0u; x < COLOUR_WIDTH; x++) {
+      uint32_t word = picture_expected_word(scene, x, y);
+      if (picture_exposed(x, y)) {
+        if (strcmp(standin, "magenta") == 0) {
+          word = PICTURE_BLANK;
+        } else if (strcmp(standin, "exposed-card") == 0) {
+          word = PICTURE_INDEX1;
+        } else if (strcmp(standin, "delayed") == 0) {
+          word = PICTURE_INDEX2;
+        }
+      }
+      colour_frame[y * COLOUR_WIDTH + x] = word;
+    }
+  }
+  if (strcmp(standin, "interior") == 0) {
+    colour_frame[2u * COLOUR_WIDTH + 3u] = PICTURE_INDEX2;
+  } else if (strcmp(standin, "card74") == 0) {
+    picture_fill_rows(40u, PICTURE_INDEX2);
+    picture_fill_rows(44u, PICTURE_INDEX0);
+  } else if (strcmp(standin, "fgbg") == 0) {
+    picture_fill_rows(40u, PICTURE_INDEX0);
+    picture_fill_rows(44u, PICTURE_INDEX2);
+  } else if (strcmp(standin, "ram-drop") == 0) {
+    picture_fill_rows(80u, PICTURE_INDEX0);
+  }
+}
+
+/* The one judge, used for the module's frame and for every stand-in. Every count printed is taken from the
+ * judged frame. */
+static int picture_judge(picture_scene scene)
+{
+  const unsigned total = COLOUR_WIDTH * COLOUR_HEIGHT;
+  unsigned at;
+  unsigned count = 0u;
+
+  if (colour_bad_geometry != 0 || colour_have == 0) {
+    printf("-- FAIL libretro-picture-geometry: bad-geometry=%d frame=%d\n", colour_bad_geometry, colour_have);
+    return 1;
+  }
+  if (scene == PICTURE_DELAY) {
+    unsigned exposed = 0u;
+    for (at = 0u; at < total; at++) {
+      count += colour_frame[at] == PICTURE_BLANK ? 1u : 0u;
+    }
+    if (count != 0u) {
+      printf("-- FAIL libretro-picture-delay-magenta: count=%u\n", count);
+      return 1;
+    }
+    for (at = 0u; at < total; at++) {
+      if (picture_exposed(at % COLOUR_WIDTH, at / COLOUR_WIDTH) && colour_frame[at] != PICTURE_INDEX2) {
+        printf("-- FAIL libretro-picture-delay-exposed: x=%u y=%u is %08" PRIX32 ", expected %08" PRIX32 "\n",
+               at % COLOUR_WIDTH, at / COLOUR_WIDTH, colour_frame[at], PICTURE_INDEX2);
+        return 1;
+      }
+    }
+    for (at = 0u; at < total; at++) {
+      if (!picture_exposed(at % COLOUR_WIDTH, at / COLOUR_WIDTH) && colour_frame[at] != PICTURE_INDEX1) {
+        printf("-- FAIL libretro-picture-delay-card: x=%u y=%u is %08" PRIX32 ", expected %08" PRIX32 "\n",
+               at % COLOUR_WIDTH, at / COLOUR_WIDTH, colour_frame[at], PICTURE_INDEX1);
+        return 1;
+      }
+    }
+    for (at = 0u; at < total; at++) {
+      exposed += colour_frame[at] == PICTURE_INDEX2 ? 1u : 0u;
+      count += colour_frame[at] == PICTURE_INDEX1 ? 1u : 0u;
+    }
+    printf("-- libretro-picture result=pass scene=delay exposed=%u card=%u\n", exposed, count);
+    return 0;
+  }
+  for (at = 0u; at < total; at++) {
+    const uint32_t want = picture_expected_word(scene, at % COLOUR_WIDTH, at / COLOUR_WIDTH);
+    if (colour_frame[at] != want) {
+      printf("-- FAIL libretro-picture-%s: x=%u y=%u is %08" PRIX32 ", expected %08" PRIX32 "\n",
+             scene == PICTURE_DELAY_ZERO ? "delay-zero" : "card", at % COLOUR_WIDTH, at / COLOUR_WIDTH,
+             colour_frame[at], want);
+      return 1;
+    }
+  }
+  for (at = 0u; at < total; at++) {
+    count += colour_frame[at] != PICTURE_INDEX0 ? 1u : 0u;
+  }
+  printf("-- libretro-picture result=pass scene=%s %s=%u\n", picture_scenes[scene],
+         scene == PICTURE_DELAY_ZERO ? "card" : "sprite", count);
+  return 0;
+}
+
+static int mode_picture(probe_api *api, picture_scene scene, const char *standin)
+{
+  unsigned call;
+  colour_capture = 1;
+  for (call = 0u; call < COLOUR_RUNS; call++) {
+    colour_have = 0; /* the frame judged is the one the last run delivered */
+    api->run();
+  }
+  colour_capture = 0;
+  if (standin != NULL && colour_have != 0) {
+    if (strcmp(standin, "short") == 0) {
+      colour_have = 0;
+    } else {
+      picture_paint(scene, standin);
+    }
+  }
+  return picture_judge(scene);
+}
+
 /* ---- main ---------------------------------------------------------------------------- */
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
          "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
-         "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank]\n");
+         "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank]\n"
+         "       [--picture-scene delay|delay-zero|card-fgbg|card-cs] [--picture-standin magenta|exposed-card|interior|delayed|card74|fgbg|ram-drop|short]\n");
 }
 
 int main(int argc, char **argv)
@@ -2985,6 +3161,9 @@ int main(int argc, char **argv)
   const char *demo_standin_kind = NULL;
   const char *colour_names = NULL;
   const char *colours_standin = NULL;
+  const char *picture_scene_arg = NULL;
+  const char *picture_standin = NULL;
+  int picture_scene_index = -1;
   void *handle;
   probe_api api;
   ivs_retro_game_info game;
@@ -3107,6 +3286,20 @@ int main(int argc, char **argv)
       }
       i++;
       colours_standin = argv[i];
+    } else if (strcmp(argv[i], "--picture-scene") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      picture_scene_arg = argv[i];
+    } else if (strcmp(argv[i], "--picture-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      picture_standin = argv[i];
     } else if (strcmp(argv[i], "--standin") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -3126,7 +3319,7 @@ int main(int argc, char **argv)
       strcmp(mode, "descriptors") != 0 &&
       strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
-      strcmp(mode, "demo-reload") != 0 && strcmp(mode, "colours") != 0) {
+      strcmp(mode, "demo-reload") != 0 && strcmp(mode, "colours") != 0 && strcmp(mode, "picture") != 0) {
     usage();
     return 1;
   }
@@ -3251,6 +3444,29 @@ int main(int argc, char **argv)
     }
   } else if (colour_names != NULL || colours_standin != NULL) {
     printf("-- FAIL libretro-probe-usage: --colour-names and --colours-standin are accepted only with --mode colours\n");
+    usage();
+    return 1;
+  }
+
+  if (strcmp(mode, "picture") == 0) {
+    if (picture_scene_arg == NULL) {
+      printf("-- FAIL libretro-probe-usage: --mode picture needs --picture-scene\n");
+      usage();
+      return 1;
+    }
+    picture_scene_index = picture_name_index(picture_scene_arg, picture_scenes, 4u);
+    if (picture_scene_index < 0) {
+      printf("-- FAIL libretro-probe-usage: unknown --picture-scene %s\n", picture_scene_arg);
+      usage();
+      return 1;
+    }
+    if (picture_standin != NULL && picture_name_index(picture_standin, picture_standins, 8u) < 0) {
+      printf("-- FAIL libretro-probe-usage: unknown --picture-standin %s\n", picture_standin);
+      usage();
+      return 1;
+    }
+  } else if (picture_scene_arg != NULL || picture_standin != NULL) {
+    printf("-- FAIL libretro-probe-usage: --picture-scene and --picture-standin are accepted only with --mode picture\n");
     usage();
     return 1;
   }
@@ -3637,6 +3853,8 @@ int main(int argc, char **argv)
       rc = mode_options(&api, &lit, options_ids, &game, options_standin_arg != NULL);
     } else if (strcmp(mode, "colours") == 0) {
       rc = mode_colours(&api, colour_names, colours_standin);
+    } else if (strcmp(mode, "picture") == 0) {
+      rc = mode_picture(&api, (picture_scene)picture_scene_index, picture_standin);
     } else if (strcmp(mode, "objective") == 0) {
       probe_ids ids;
       if (!ids_load(objective_ids, &ids)) {
