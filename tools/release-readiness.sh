@@ -47,10 +47,8 @@
 # and no findings line, because an empty range is not agreement (W23). A pin line that is absent, blank
 # or not 40 hex, a baseline that does not resolve, and a baseline that is not an ancestor of HEAD are
 # each refused by name (`history-scan-refused: ...`) with exit 1 and no scan. It is NOT a gate step: the
-# full scan costs 6,927.64 local cpu-s (measured over 1,063 commits at e7db6980; the figure and its
-# `/usr/bin/time -p` command are recorded in data/expected/hygiene-history-pinned.ids) and the container
-# is history-blind. 5,114 cpu-s is the v0.6.0 close's measurement of a shorter history and is superseded
-# here rather than quoted (WR-04, 30-REVIEW; GUARDRAILS-v0.7 W28 still cites it as a frozen citation).
+# full scan reads the whole published history and the gate clone may be shallow. Since 2026-12-17 the
+# scanner reads each distinct blob once, so the full scan takes minutes (about 1 h before).
 # With --release the planning record is checked first (tools/check/planning-state.sh check --release and
 # verify on the tag of the header version, else HEAD; `release-planning: ref=<ref>`; exit 2 on refusal).
 #   P4          with --release: row P4 of the release checklist, which requires a section for the version
@@ -95,7 +93,7 @@ unset $(git rev-parse --local-env-vars)
 unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 
 usage() {
-  sed -n '3,91p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,89p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
