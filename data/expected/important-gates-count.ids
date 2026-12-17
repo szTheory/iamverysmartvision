@@ -182,7 +182,7 @@
 # names move `lines` 563 -> 566 and leave `gates` at 180. Both were recomputed from the registry after the append with the awk command above,
 # never incremented by hand. No toy registry moves.
 gates 180
-lines 576
+lines 577
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:
@@ -219,3 +219,5 @@ lines 576
 # and their DIFFERENCE stays 1: `lines (printed 64, expected 65)` becomes `lines (printed 65, expected 66)`.
 # The two toy requirement records gain `| FE-03 | Phase 33 | Complete |`, because the toy accepted set is
 # derived the same way and a toy row naming an id the toy record does not accept is important-gates-unknown-id.
+# Phase 87 (PIC-01, 2026-12-16): one `mutant` row under the existing `libretro-abi` gate name moves `lines` 576 -> 577 and leaves `gates` at 180.
+# Both were recomputed from the registry after the append with the awk command above, never incremented by hand. No toy registry moves.
