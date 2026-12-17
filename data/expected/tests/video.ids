@@ -127,6 +127,11 @@ video.mob.slice-invariant
 video.mob.default-pinned.prio-set
 video.mob.default-pinned.sampling-y1x
 video.mob.default-pinned.sampling-8x16
+# Plan 88-02 (PIC-03, rule STIC-R51): in Foreground/Background mode a moving object takes the low six bits of its card number, on the overlay, the card-row collision, the edge collision and the delay margin (video.hdelay.), each case refusing the Color Stack render of the same registers.
+video.mob.card-limit-overlay
+video.mob.card-limit-collision
+video.mob.card-limit-edge
+video.hdelay.card-limit-margin
 video.judge.mob-frame-corrupt
 video.judge.mob-role-swapped
 # Plan 08-05 task 1 (VID-05, D-06, rule STIC-R44): the collision registers $0018 to $001F, tracer: two overlapping MOBs set the bit of the other MOB and never their own, the bits go into the register file at the frame end and are never visible inside the frame they describe (a CPU write of 0 then clears), and the register file, the chain and the whole machine do not depend on a video buffer (video.collision.*).

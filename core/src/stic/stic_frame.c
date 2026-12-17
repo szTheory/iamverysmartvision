@@ -126,7 +126,7 @@ uint32_t ivs_stic_compose_card_row(const ivs_stic_params *p, const ivs_stic_stat
   if (n == 0u || displayed == 0u || ivs_stic_cards_drawable(p, cr) == 0u) {
     return n; /* a display-off row is the border fill and draws no MOB */
   }
-  n_on = ivs_stic_mob_decode(p, mem, mobs);
+  n_on = ivs_stic_mob_decode(p, mem, s->mode, mobs);
   for (k = 0u; k < IVS_STIC_MOBS; k++) {
     n_act += mobs[k].act;
     need_mask |= (mobs[k].on != 0u && (mobs[k].flags & IVS_STIC_MOB_F_PRIO) != 0u) ? 1u : 0u;
@@ -274,7 +274,7 @@ static void ivs_stic_rows_mob_margin(const ivs_stic_rows *r, uint8_t *row, uint3
   if (r->work_w > sizeof tmp) {
     return; /* unreachable for a geometry the card decoder draws (20 columns of 8 positions) */
   }
-  (void)ivs_stic_mob_decode(r->p, r->mem, mobs);
+  (void)ivs_stic_mob_decode(r->p, r->mem, r->s->mode, mobs);
   for (k = 0u; k < IVS_STIC_MOBS; k++) {
     mobs[k].left = (int16_t)(mobs[k].left + r->sh);
     mobs[k].top = (int16_t)(mobs[k].top + (int32_t)r->p->video_row_lines * r->sv);
@@ -478,9 +478,9 @@ void ivs_stic_frame_deliver(const ivs_stic_params *p, ivs_stic_state *s, ivs_mem
    * MOB against MOB bits); a frame with the display off evaluates nothing unless video_collision_display_off asks for it, and then over the whole
    * grid with no card layer. */
   if (displayed != 0u && ivs_stic_cards_drawable(p, 0u) != 0u) {
-    ivs_stic_collide_edges(p, mem, 0u, hit);
+    ivs_stic_collide_edges(p, mem, s->mode, 0u, hit);
   } else if (displayed == 0u && p->video_collision_display_off != 0u) {
-    ivs_stic_collide_edges(p, mem, 1u, hit);
+    ivs_stic_collide_edges(p, mem, s->mode, 1u, hit);
   }
   /* The collision of the frame goes into the register file here, at the end of the frame, whatever the sink is (D-06): the OR is not
    * conditional on a buffer, so the machine state does not depend on one. The picture above was a function of the registers as they were

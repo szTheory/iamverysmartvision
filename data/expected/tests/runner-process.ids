@@ -715,3 +715,8 @@ runner-process.judge.libretro-colours
 #   `# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1`.
 runner-process.libretro.picture-delay
 runner-process.judge.libretro-picture-delay
+# Plan 88-02 (PIC-03): the built module's sprite card number in Foreground/Background and Color Stack mode, and the three stand-ins the
+#   same judge refuses. Prints `# -- libretro-picture-card fgbg=10,6 cs=74,6` and
+#   `# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1`.
+runner-process.libretro.picture-card
+runner-process.judge.libretro-picture-card

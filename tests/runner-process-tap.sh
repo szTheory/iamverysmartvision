@@ -7797,6 +7797,89 @@ fi
 result runner-process.judge.libretro-picture-delay
 [ -z "$picture_judge_token" ] || printf '%s\n' "$picture_judge_token" >> "$tmp/results"
 
+# runner-process.libretro.picture-card (plan 88-02, PIC-03): the two card scenes through the built module, with an authored graphics ROM
+#   holding card 10 (rows 0F) and card 74 (rows F0) and nothing else: Foreground/Background draws card 10 and graphics RAM card 6, Color
+#   Stack draws card 74. Prints `# -- libretro-picture-card fgbg=10,6 cs=74,6`.
+# runner-process.judge.libretro-picture-card: the SAME judge refuses three painted or swapped stand-ins. Prints
+#   `# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1`.
+_card_ready=0
+_card_reason=$_pic_reason
+# card_rows <octal byte>: eight graphics ROM rows of that byte.
+card_rows() {
+  _cr_i=0
+  while [ "$_cr_i" -lt 8 ]; do
+    printf "\\$1"
+    _cr_i=$((_cr_i + 1))
+  done
+}
+if [ "$_pic_ready" -eq 1 ]; then
+  if ! { dd if=/dev/zero of="$_pic_sys/grom.bin" bs=2048 count=1 2> /dev/null &&
+    card_rows 017 | dd of="$_pic_sys/grom.bin" bs=1 seek=80 conv=notrunc 2> /dev/null &&
+    card_rows 360 | dd of="$_pic_sys/grom.bin" bs=1 seek=592 conv=notrunc 2> /dev/null &&
+    [ "$(wc -c < "$_pic_sys/grom.bin" | tr -d ' ')" = 2048 ]; }; then
+    _card_reason='the authored graphics ROM could not be written'
+  else
+    _card_ready=1
+    for _pc in fgbg cs; do
+      if ! cp "$root/tests/video/picture-card-$_pc.asm" "$tmp/picture-card-$_pc.asm" ||
+        ! (cd "$tmp" && "$asm" "picture-card-$_pc.asm" "picture-card-$_pc.listing") 2> "$tmp/picture-card.err" ||
+        ! "$pack" --ivsc "$tmp/picture-card-$_pc.listing" "$content/picture-card-$_pc.ivsc" 2> "$tmp/picture-card.err"; then
+        _card_ready=0; _card_reason="the $_pc card scene did not build: $(sed -n '1p' "$tmp/picture-card.err")"
+      fi
+    done
+  fi
+fi
+: > "$tmp/why"
+ok=1
+picture_card_token=
+if [ "$_card_ready" -ne 1 ]; then
+  ok=0; why libretro-picture-card "$_card_reason"
+else
+  for _pc in "fgbg:sprite=64" "cs:sprite=64"; do
+    _pc_scene=card-${_pc%%:*}
+    run_one "$tmp" "libretro-picture-$_pc_scene" "$frame_probe" "$module" "$_pic_sys" "$content/picture-$_pc_scene.ivsc" \
+      --mode picture --picture-scene "$_pc_scene"
+    _po="$tmp/runs/libretro-picture-$_pc_scene.out"
+    if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-picture-card "$_pc_scene: exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_po" | head -n 1)"
+    elif ! grep -q -x -F -- "-- libretro-picture result=pass scene=$_pc_scene ${_pc#*:}" "$_po"; then
+      ok=0; why libretro-picture-card "$_pc_scene: the exact success line is missing"
+    fi
+  done
+  [ "$ok" -ne 1 ] || picture_card_token='# -- libretro-picture-card fgbg=10,6 cs=74,6'
+fi
+result runner-process.libretro.picture-card
+[ -z "$picture_card_token" ] || printf '%s\n' "$picture_card_token" >> "$tmp/results"
+
+# card_limb <name> <scene> <cart> <stand-in> <expected FAIL line>
+card_limb() {
+  run_one "$tmp" "libretro-picture-$1" "$frame_probe" "$module" "$_pic_sys" "$3" --mode picture --picture-scene "$2" \
+    --picture-standin "$4"
+  _cl_got=$(grep -- '^-- FAIL' "$tmp/runs/libretro-picture-$1.out")
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -eq 0 ] || [ -s "$tmp/runs/libretro-picture-$1.err" ] ||
+     [ "$_cl_got" != "$5" ]; then
+    ok=0; why libretro-picture-card-judge "$1: exit $rc, hung $hung, got '$_cl_got', expected '$5'"
+  fi
+}
+
+: > "$tmp/why"
+ok=1
+picture_card_judge_token=
+if [ "$_card_ready" -ne 1 ]; then
+  ok=0; why libretro-picture-card-judge "$_card_reason"
+else
+  card_limb card74 card-fgbg "$content/picture-card-fgbg.ivsc" card74 \
+    '-- FAIL libretro-picture-card: x=40 y=40 is 00D02020, expected 00000000'
+  card_limb fgbg-as-cs card-cs "$content/picture-card-cs.ivsc" fgbg \
+    '-- FAIL libretro-picture-card: x=40 y=40 is 00000000, expected 00D02020'
+  card_limb ram-drop card-fgbg "$content/picture-card-fgbg.ivsc" ram-drop \
+    '-- FAIL libretro-picture-card: x=80 y=40 is 00000000, expected 0030C040'
+  [ "$ok" -ne 1 ] ||
+    picture_card_judge_token='# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1'
+fi
+result runner-process.judge.libretro-picture-card
+[ -z "$picture_card_judge_token" ] || printf '%s\n' "$picture_card_judge_token" >> "$tmp/results"
+
 # runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
 # VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed
 # id RAN; it cannot see an id that ran `ok` and printed no exit token, because its parser skips `^#`. That is the
