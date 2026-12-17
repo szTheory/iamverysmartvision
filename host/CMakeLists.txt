@@ -29,12 +29,19 @@ target_include_directories(ivs_host_frame_export PRIVATE "${PROJECT_SOURCE_DIR}/
 target_link_libraries(ivs_host_frame_export PRIVATE ivs_warnings ivs_san)
 set_target_properties(ivs_host_frame_export PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# The export spelling of the two host modules.
+if(MSVC)
+  set(ivs_host_api "__declspec(dllexport)")
+else()
+  set(ivs_host_api "__attribute__((visibility(\"default\")))")
+endif()
+
 add_library(ivs_retro_shim SHARED ivs_retro_shim.c $<TARGET_OBJECTS:ivs_host_frame_export>)
 target_include_directories(ivs_retro_shim PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 # The only place in the tree where IVS_API is defined (D-35). The escaped quotes are required: the flag
 # must reach the compiler with its parentheses intact.
-target_compile_definitions(ivs_retro_shim PRIVATE "IVS_API=__attribute__((visibility(\"default\")))")
+target_compile_definitions(ivs_retro_shim PRIVATE "IVS_API=${ivs_host_api}")
 target_link_libraries(ivs_retro_shim PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)
 set_target_properties(ivs_retro_shim PROPERTIES OUTPUT_NAME ivs_retro PREFIX "lib")
 
@@ -89,7 +96,7 @@ target_include_directories(ivs_retro_libretro PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/libretro" "${CMAKE_CURRENT_BINARY_DIR}"
   "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 target_compile_definitions(ivs_retro_libretro PRIVATE
-  "IVS_API=__attribute__((visibility(\"default\")))"
+  "IVS_API=${ivs_host_api}"
   "IVS_RETRO_BUILD_VERSION=\"${PROJECT_VERSION}\"")
 target_link_libraries(ivs_retro_libretro PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)
 set_target_properties(ivs_retro_libretro PROPERTIES OUTPUT_NAME ivs_retro_libretro PREFIX "")
