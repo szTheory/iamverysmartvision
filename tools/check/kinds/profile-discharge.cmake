@@ -7,10 +7,9 @@
 #
 # The one named mapping `ascii-render`, defined here and named in data/expected/discharge-rules.ids'
 # header: a rule id's U+2032 prime becomes `-prime`, then any other non-ASCII byte becomes `-`. It is
-# applied to the guardrail prose this hook reads and to every `.planning` mirror under
-# tools/check/controls/_good/tree/, because tools/check/integrity.cmake refuses a non-ASCII byte in a
-# path under tools/ (measured: 71 non-ASCII lines in the guardrail, 94 in STATE.md, 191 in the audit
-# record, 48 in the close record). It is a SPELLING normalization, not a filter: the derivation's two
+# applied to the guardrail prose this hook reads; the synthetic `.planning` stand-ins under
+# tools/check/controls/_good/tree/ are already ASCII, because tools/check/integrity.cmake refuses a
+# non-ASCII byte in a path under tools/. It is a SPELLING normalization, not a filter: the derivation's two
 # halves stay 7 and 11 either way. No literal prime byte appears in this file -- the byte is built
 # with string(ASCII 226 128 178) -- because integrity would refuse it.
 #

@@ -1,1 +1,1 @@
-FAIL ci-parity-platform-job: .github/workflows/platforms.yml
+FAIL ci-parity-platform-job: .github/workflows/windows.yml
