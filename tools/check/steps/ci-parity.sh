@@ -159,7 +159,7 @@ while IFS= read -r p; do
           if (on1 < 0) on1 = ind
           if (ind == on1) {
             intags = (key == "schedule")
-            if (val == "" && (key == "workflow_call" || key == "workflow_dispatch" || key == "schedule" || key == "pull_request")) trig = trig " " key
+            if (val == "" && (key == "workflow_call" || key == "workflow_dispatch" || key == "schedule")) trig = trig " " key
             else emit("ci-parity-platform-trigger", NR)
           } else if (!(intags && key == "cron")) emit("ci-parity-platform-trigger", NR)
         }
@@ -243,7 +243,7 @@ while IFS= read -r p; do
       if (isrel && ntags != 1) printf "ci-parity-release-trigger %s:0\n", file
       if (isrel && !(relcall && relneeds)) printf "ci-parity-release-platforms %s\n", file
       if (isplat) {
-        if (split(trig, seen, " ") != 4) printf "ci-parity-platform-trigger %s:0\n", file
+        if (split(trig, seen, " ") != 3) printf "ci-parity-platform-trigger %s:0\n", file
         if (!(ran["macos"] && onrun["macos"] && ran["windows"] && onrun["windows"])) printf "ci-parity-platform-job %s\n", file
         if (!(timed["macos"] && timed["windows"])) printf "ci-parity-timeout %s\n", file
       }
