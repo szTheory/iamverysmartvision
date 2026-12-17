@@ -57,7 +57,7 @@ data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-co
 data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-collision-display-off.log cc665c15449f399ca80aa96d69902be528b6e42514eecca6cba998c4e33e6cec
 data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-collision-offscreen.log ed2183cbe4ce75e81534fca5af617ed3d7c098dfa2cb0f610ac546f20b704560
 data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-collision-x0-interacts.log f839ecf45a76459a5984f81b24f2e39557240ec549a5b10176bc3a81112cec05
-data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-delay-exposed-fill.log 57f736fc85a5f59a56b5772f7674ab6dfb172a5321a36fb25dab8c0f8439a9a2
+data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-delay-exposed-fill.log 5555f739ac12e5ac4ff5b3af4dc348b50d0ff392ac82d60b87ccb4c2ed3d45fb
 data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-delay-mob-in-exposed.log 3c00f7944041bc328c98b5a8d52cc26a24b84e147d6991ba2417bd004c64f5f1
 data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-mob-line-sample.log 0b5300a7fe06b77c30b532614fd7f22071f758a1d17031aca22bba2a0b61775f
 data/expected/profile-measurement-logs/intv-2609-ntsc-family-p1-variant-video-mob-prio-hides.log b143e788d46c3bea85a22ec253087cbc9ec5bce16593603ebb01cf958b395c57

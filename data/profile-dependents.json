@@ -430,7 +430,7 @@
       "discharge": "gate",
       "reason": "none",
       "observable": ".video_delay_exposed_fill",
-      "evidence": "accepted; the alternate 1 moves .video_delay_exposed_fill",
+      "evidence": "accepted; the alternate 0 moves .video_delay_exposed_fill",
       "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
     },
     {

@@ -3,11 +3,11 @@
   "rows": [
     {
       "id": "video.hdelay.default-pinned.exposed-area",
-      "observed": "video_delay_exposed_fill=1"
+      "observed": "video_delay_exposed_fill=0"
     },
     {
       "id": "video.vdelay.default-pinned.exposed-area",
-      "observed": "video_delay_exposed_fill=1"
+      "observed": "video_delay_exposed_fill=0"
     }
   ]
 }
