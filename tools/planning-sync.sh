@@ -10,6 +10,10 @@
 # Usage: tools/planning-sync.sh ["commit message"]
 set -eu
 
+# A hook runs with GIT_DIR and friends exported; they would point git -C "$PLAN" back at the public
+# repository and defeat the check below.
+unset $(git rev-parse --local-env-vars)
+
 ROOT=$(git rev-parse --show-toplevel) || exit 1
 PLAN="$ROOT/.planning"
 [ -d "$PLAN" ] || exit 0
