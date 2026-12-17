@@ -707,6 +707,6 @@ runner-process.libretro.remaps
 runner-process.judge.libretro-remaps
 # Plan 87-02 (PIC-01): the built module's sixteen colours against their cited names, and the seven stand-ins the same
 #   judge refuses. Prints `# -- libretro-colours indices=16 distinct=16` and
-#   `# -- libretro-colours-judge limbs=7 old-table=1 swaps=3 order=1 blank=1 names=1`.
+#   `# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1`.
 runner-process.libretro.colours
 runner-process.judge.libretro-colours

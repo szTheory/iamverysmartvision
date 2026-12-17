@@ -7599,7 +7599,9 @@ result runner-process.judge.deck-tables
 #   against the colour NAMES of data/expected/colour-names.ids. Prints `# -- libretro-colours indices=16 distinct=16`.
 # runner-process.judge.libretro-colours: the SAME judge refuses seven stand-ins - the old preview table, three
 #   two-colour swaps, a Blue / Light Blue pair only the order rule refuses, a blank frame and a name file with one row
-#   removed. Prints `# -- libretro-colours-judge limbs=7 old-table=1 swaps=3 order=1 blank=1 names=1`.
+#   removed. The name file must also equal the profile's video.color_names, index by index, and a copy with two
+#   names swapped must not. Prints
+#   `# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1`.
 _col_names="$root/data/expected/colour-names.ids"
 _col_cart="$content/colour-bars.ivsc"
 _col_ready=0
@@ -7654,6 +7656,24 @@ colour_limb() {
   fi
 }
 
+# colour_names_match <names file>: its rows are exactly the profile's video.color_names in index order, each with the
+# profile's tag. A profile the reader cannot parse yields no rows and so never matches.
+_col_profile="$root/data/profiles/intv-2609-ntsc-family-p1.json"
+colour_names_match() {
+  awk '
+    found {
+      if (sub(/^ *"value": \["/, "") && sub(/"\], *$/, "")) {
+        n = split($0, name, /", "/)
+        for (i = 1; i <= n; i++) print i - 1 " tier1-primary-doc " name[i]
+      }
+      exit
+    }
+    /^ *"video[.]color_names": [{]$/ { found = 1 }
+  ' "$_col_profile" > "$tmp/colour-names-profile.rows"
+  grep -v '^#' "$1" > "$tmp/colour-names-file.rows"
+  [ -s "$tmp/colour-names-profile.rows" ] && cmp -s "$tmp/colour-names-profile.rows" "$tmp/colour-names-file.rows"
+}
+
 : > "$tmp/why"
 ok=1
 colours_judge_token=
@@ -7675,7 +7695,16 @@ else
     colour_limb names "$tmp/colour-names-short.ids" \
       '-- FAIL libretro-colours-names: not every index from 0 to 15 has a row'
   fi
-  [ "$ok" -ne 1 ] || colours_judge_token='# -- libretro-colours-judge limbs=7 old-table=1 swaps=3 order=1 blank=1 names=1'
+  colour_names_match "$_col_names" ||
+    { ok=0; why libretro-colours-judge 'colour-names.ids differs from the profile field video.color_names'; }
+  sed -e 's/^14 tier1-primary-doc Yellow-Green$/14 tier1-primary-doc Purple/' \
+    -e 's/^15 tier1-primary-doc Purple$/15 tier1-primary-doc Yellow-Green/' "$_col_names" > "$tmp/colour-names-swapped.ids"
+  if cmp -s "$_col_names" "$tmp/colour-names-swapped.ids"; then
+    ok=0; why libretro-colours-judge 'the scratch swapped name file did not change'
+  elif colour_names_match "$tmp/colour-names-swapped.ids"; then
+    ok=0; why libretro-colours-judge 'a name file with two names swapped matched the profile'
+  fi
+  [ "$ok" -ne 1 ] || colours_judge_token='# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1'
 fi
 result runner-process.judge.libretro-colours
 [ -z "$colours_judge_token" ] || printf '%s\n' "$colours_judge_token" >> "$tmp/results"
