@@ -188,7 +188,8 @@ gates 180
 # Merged with phase 88 (+2): recomputed from the merged registry with the awk command above.
 # Phase 89 (FLK-06): one mutant row under the existing `runner-process` gate name moves `lines` 585 -> 586; `gates` stays 180.
 # Phase 89 (PICREL-01): one release-provenance row moves `lines` 586 -> 587; `gates` stays 180.
-lines 587
+# C91 (0.9.0): the SCN-REARM-SHORT row is removed because it must now pass; `lines` 587 -> 586, `gates` stays 180.
+lines 586
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:

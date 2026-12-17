@@ -6,7 +6,7 @@ step refuses by name.
 
 ## Supported versions
 
-The supported version is the latest published `0.8.x` prerelease.
+The supported version is the latest published `0.9.x` prerelease.
 
 ## Reporting a vulnerability
 
