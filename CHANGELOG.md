@@ -7,7 +7,7 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [0.8.0]
 
-Prerelease player preview for Linux x86_64. This release changes what the libretro module draws, fixes two input defects and the reporting of guest faults, and ships the licence file. The colours are approximations chosen by this project, and the picture defaults below are not verified on hardware. Save states made by 0.7.x builds are refused.
+Prerelease player preview for Linux x86_64. This release changes what the libretro module draws, fixes two input defects and the reporting of guest faults, and ships the licence file. The colours are approximations chosen by this project, and the picture defaults below are not verified on hardware. Save states made by 0.7.x builds are refused. [nc]
 
 - The libretro module and the operator PPM export use a project-chosen palette following the colour names in GI's AY-3-8915 table. The values are approximations and are not hardware colours. [nc]
 - Areas exposed by the delay registers now take the border colour. This is a chosen default, not verified on hardware. [nc]
