@@ -694,5 +694,5 @@ The delay immediate is a single 10-bit word, so the largest value a one-word pat
 
 ## Appended amendment A-91 (2026-12-17): the row SCN-REARM-SHORT
 
-Section (g) above derives two routines per frame for SCN-REARM-SHORT. That holds only while the interrupt request stays up after it is accepted. Since discrepancy C91 the request is released on acceptance, so the early `EIS` finds no request, the frame has one routine and the mutated program passes. The row now pins that outcome (pass, exit 0); it fails again if the release is lost. The lower edge of rule R-E is therefore no longer a behavioural edge in this model. The SCN-REARM-LONG row is unchanged.
+Section (g) above derives two routines per frame for SCN-REARM-SHORT. That holds only while the interrupt request stays up after it is accepted. Since discrepancy C91 the request is released on acceptance, so the early `EIS` finds no request, the frame has one routine and the mutated program passes. The row now pins that outcome (pass, exit 0); it fails again if the release is lost. The lower edge of rule R-E is therefore no longer a behavioural edge in this model. The SCN-REARM-LONG row is unchanged. [nc]
 
