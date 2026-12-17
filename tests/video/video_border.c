@@ -266,7 +266,8 @@ static int vb_pin_top_strip_unit(void)
  * default reproduces F-M5 (horizontal delay 3: the strip is the columns 0 to 7) and F-M6 (vertical delay 3: the strip is the rows 0 to 7). With the field
  * flipped in a copy the strips are painted on the undelayed picture and move with it: under the horizontal delay 3 the left strip covers the columns 3
  * to 10 and the columns 0 to 2 are exposed (the not-displayed value, in every row, also the rows of the top strip); under the vertical delay 3 the top
- * strip covers the rows 3 to 10 and the rows 0 to 2 are exposed. The probes were derived by hand from R46 and R49. */
+ * strip covers the rows 3 to 10 and the rows 0 to 2 are exposed. The flipped copy also
+ * sets video.delay_exposed_fill to 0, so that an exposed position is not the border color of the strips. The probes were derived by hand from R46 and R49. */
 static int vb_pin_follows_delay(void)
 {
   uint32_t k;
@@ -287,6 +288,7 @@ static int vb_pin_follows_delay(void)
     memcpy(base, vm_plane_buf(), VF_PLANE_BYTES);
     q = *p;
     q.video_border_follows_delay = 1u; /* the one-field flip */
+    q.video_delay_exposed_fill = 0u;   /* exposed positions blank, so the probes below tell them from the border-colored strips */
     VC_CHECK(vm_render(&q, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
     VC_CHECK(vm_planes_differ(vm_plane_buf(), base));
     if (k == 5u) {

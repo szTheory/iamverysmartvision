@@ -710,3 +710,8 @@ runner-process.judge.libretro-remaps
 #   `# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1`.
 runner-process.libretro.colours
 runner-process.judge.libretro-colours
+# Plan 88-01 (PIC-02): the built module's delayed frame shows the border color where a delay exposes it, and the five
+#   stand-ins the same judge refuses. Prints `# -- libretro-picture-delay exposed=600 card=14664 zero=15264` and
+#   `# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1`.
+runner-process.libretro.picture-delay
+runner-process.judge.libretro-picture-delay

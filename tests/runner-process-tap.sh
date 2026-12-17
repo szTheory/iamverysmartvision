@@ -7709,6 +7709,94 @@ fi
 result runner-process.judge.libretro-colours
 [ -z "$colours_judge_token" ] || printf '%s\n' "$colours_judge_token" >> "$tmp/results"
 
+# runner-process.libretro.picture-delay (plan 88-01, PIC-02): the built module delivers the authored scene
+#   tests/video/picture-delay.asm (assembled and packed here) and the probe's --mode picture judges every delivered word:
+#   the exposed positions hold the border color under delays 3 and 2, and the same scene with both delays 0 is uniform.
+#   Prints `# -- libretro-picture-delay exposed=600 card=14664 zero=15264`.
+# runner-process.judge.libretro-picture-delay: the SAME judge refuses five painted stand-ins. Prints
+#   `# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1`.
+_pic_sys="$tmp/picture-sys"
+_pic_cart="$content/picture-delay.ivsc"
+_pic_zero="$tmp/picture-zero"
+_pic_ready=0
+_pic_reason=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  _pic_reason='the ivs_libretro_probe or ivs_retro_libretro argument is missing'
+elif [ -z "$asm" ] || [ ! -x "$asm" ]; then
+  _pic_reason='the sixteenth argument (ivs_asm) is missing or not executable'
+elif [ ! -f "$root/tests/video/picture-delay.asm" ]; then
+  _pic_reason='tests/video/picture-delay.asm is missing'
+elif ! mkdir -p "$_pic_sys" "$_pic_zero" || ! cp "$images/boot-stub-2.exec" "$_pic_sys/exec.bin"; then
+  _pic_reason='the scratch system directory could not be prepared'
+elif ! cp "$root/tests/video/picture-delay.asm" "$tmp/picture-delay.asm"; then
+  _pic_reason='the scene source could not be copied'
+elif ! sed -e 's/^HDLY    EQU   3/HDLY    EQU   0/' -e 's/^VDLY    EQU   2/VDLY    EQU   0/' \
+  "$tmp/picture-delay.asm" > "$_pic_zero/picture-delay.asm" || cmp -s "$tmp/picture-delay.asm" "$_pic_zero/picture-delay.asm"; then
+  _pic_reason='the delay-0 variant did not change'
+elif ! (cd "$tmp" && "$asm" picture-delay.asm picture-delay.listing) 2> "$tmp/picture-delay.asm.err"; then
+  _pic_reason="ivs_asm failed: $(sed -n '1p' "$tmp/picture-delay.asm.err")"
+elif ! (cd "$_pic_zero" && "$asm" picture-delay.asm picture-delay.listing) 2> "$tmp/picture-delay.asm.err"; then
+  _pic_reason="ivs_asm failed on the delay-0 variant: $(sed -n '1p' "$tmp/picture-delay.asm.err")"
+elif ! "$pack" --ivsc "$tmp/picture-delay.listing" "$_pic_cart" 2> "$tmp/picture-delay.pack.err" ||
+  ! "$pack" --ivsc "$_pic_zero/picture-delay.listing" "$_pic_zero/picture-delay.ivsc" 2> "$tmp/picture-delay.pack.err"; then
+  _pic_reason="ivs_pack failed: $(sed -n '1p' "$tmp/picture-delay.pack.err")"
+else
+  _pic_ready=1
+fi
+
+: > "$tmp/why"
+ok=1
+picture_token=
+if [ "$_pic_ready" -ne 1 ]; then
+  ok=0; why libretro-picture-delay "$_pic_reason"
+else
+  for _pd in "delay:$_pic_cart:exposed=600 card=14664" "delay-zero:$_pic_zero/picture-delay.ivsc:card=15264"; do
+    _pd_scene=${_pd%%:*}; _pd_rest=${_pd#*:}; _pd_cart=${_pd_rest%:*}; _pd_counts=${_pd_rest##*:}
+    run_one "$tmp" "libretro-picture-$_pd_scene" "$frame_probe" "$module" "$_pic_sys" "$_pd_cart" --mode picture \
+      --picture-scene "$_pd_scene"
+    _po="$tmp/runs/libretro-picture-$_pd_scene.out"
+    if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-picture-delay "$_pd_scene: exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_po" | head -n 1)"
+    elif ! grep -q -x -F -- "-- libretro-picture result=pass scene=$_pd_scene $_pd_counts" "$_po"; then
+      ok=0; why libretro-picture-delay "$_pd_scene: the exact success line is missing"
+    fi
+  done
+  [ "$ok" -ne 1 ] || picture_token='# -- libretro-picture-delay exposed=600 card=14664 zero=15264'
+fi
+result runner-process.libretro.picture-delay
+[ -z "$picture_token" ] || printf '%s\n' "$picture_token" >> "$tmp/results"
+
+# picture_limb <name> <scene> <cart> <stand-in> <expected FAIL line>
+picture_limb() {
+  run_one "$tmp" "libretro-picture-$1" "$frame_probe" "$module" "$_pic_sys" "$3" --mode picture \
+    --picture-scene "$2" --picture-standin "$4"
+  _pl_got=$(grep -- '^-- FAIL' "$tmp/runs/libretro-picture-$1.out")
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -eq 0 ] || [ -s "$tmp/runs/libretro-picture-$1.err" ] ||
+     [ "$_pl_got" != "$5" ]; then
+    ok=0; why libretro-picture-delay-judge "$1: exit $rc, hung $hung, got '$_pl_got', expected '$5'"
+  fi
+}
+
+: > "$tmp/why"
+ok=1
+picture_judge_token=
+if [ "$_pic_ready" -ne 1 ]; then
+  ok=0; why libretro-picture-delay-judge "$_pic_reason"
+else
+  picture_limb magenta delay "$_pic_cart" magenta '-- FAIL libretro-picture-delay-magenta: count=600'
+  picture_limb exposed delay "$_pic_cart" exposed-card \
+    '-- FAIL libretro-picture-delay-exposed: x=0 y=0 is 001040E0, expected 00D02020'
+  picture_limb interior delay "$_pic_cart" interior \
+    '-- FAIL libretro-picture-delay-card: x=3 y=2 is 00D02020, expected 001040E0'
+  picture_limb delayed delay-zero "$_pic_zero/picture-delay.ivsc" delayed \
+    '-- FAIL libretro-picture-delay-zero: x=0 y=0 is 00D02020, expected 001040E0'
+  picture_limb short delay "$_pic_cart" short '-- FAIL libretro-picture-geometry: bad-geometry=0 frame=0'
+  [ "$ok" -ne 1 ] ||
+    picture_judge_token='# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1'
+fi
+result runner-process.judge.libretro-picture-delay
+[ -z "$picture_judge_token" ] || printf '%s\n' "$picture_judge_token" >> "$tmp/results"
+
 # runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
 # VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed
 # id RAN; it cannot see an id that ran `ok` and printed no exit token, because its parser skips `^#`. That is the

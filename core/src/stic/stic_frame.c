@@ -29,8 +29,8 @@
  * shift (rule STIC-R46: cards and MOBs move together, one plane position per step, right for the horizontal register and down for the vertical
  * register, clipped at the plane edges) and the two border-extension strips (rule STIC-R48, painted last over cards and MOBs). No second buffer and
  * no carry exist: output row y shows source row y - v, so a vertical delay only changes which source row feeds which output row, every source row
- * is consumed once and in order, and the bottom v source rows are never published. The columns and rows a delay exposes show the not-displayed
- * value unless a profile field says otherwise (rule STIC-R47). Collision is evaluated on the undelayed scene (the card layer and the MOBs together),
+ * is consumed once and in order, and the bottom v source rows are never published. The columns and rows a delay exposes show the border
+ * color unless a profile field says otherwise (rule STIC-R47). Collision is evaluated on the undelayed scene (the card layer and the MOBs together),
  * so a delay never changes a collision bit, and nothing here reads a delay register for timing: the schedule of stic_events.c and stic_lines.c is a
  * function of the profile and the state only (D-07, C92). Named fault DELAY_DIRECTION (plan 08-06): both delays shift the opposite way, left and up.
  *
@@ -240,7 +240,7 @@ static void ivs_stic_rows_strips(const ivs_stic_rows *r, uint8_t *row, uint32_t 
   }
 }
 
-/* The value of the positions a delay exposes (rule STIC-R47, pinned): the not-displayed value, or the border color with video_delay_exposed_fill. */
+/* The value of the positions a delay exposes (rule STIC-R47, pinned): the border color with video_delay_exposed_fill, else the not-displayed value. */
 static uint8_t ivs_stic_rows_exposed_value(const ivs_stic_rows *r)
 {
   return r->p->video_delay_exposed_fill != 0u ? (uint8_t)r->border : (uint8_t)r->p->video_blank_value;

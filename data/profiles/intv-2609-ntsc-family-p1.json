@@ -1642,14 +1642,14 @@
       "note": "Policy selector 0 or 1: with 0 the strips are fixed to the display (painted after the delay shift, over the exposed area); with 1 they are painted on the undelayed picture and move with it, so the exposed area is not covered. Frames F-M5 and F-M6 are derived under 0; their probes avoid the positions this selector moves."
     },
     "video.delay_exposed_fill": {
-      "value": 0,
+      "value": 1,
       "tag": "unknown-default-chosen",
-      "cite": "none-found: the lineage says the blank area is filled with the background color as the display mode defines it, which names no single color index (rule STIC-R47)",
+      "cite": "none-found: the lineage says the blank area is filled with the background color as the display mode defines it, which names no single color index; the border color is a chosen default (rule STIC-R47)",
       "conflict": "C110",
       "resolving_evidence": "measurement: D10-VID-12 owner capture of the exposed area with the extension bits clear",
       "revisit_trigger": "a D10 capture of the area exposed by a delay or a primary page that prints its content",
       "decision": null,
-      "note": "Policy selector 0 or 1: the plane columns 0 to h - 1 and rows 0 to v - 1 that a delay of h columns and v rows exposes are published as the not-displayed value video.blank_value (0, the default, never a color) or as the border color index (1), unless an extension strip covers them. Frame F-M7 shows these positions as unknown."
+      "note": "Policy selector 0 or 1: the plane columns 0 to h - 1 and rows 0 to v - 1 that a delay of h columns and v rows exposes are published as the border color index (1, the default since Phase 88, chosen because no source names a color index) or as the not-displayed value video.blank_value (0, the earlier default, never a color), unless an extension strip covers them. Reversal: set the value back to 0. The frozen prediction record data/profiles/predictions/video.delay_exposed_fill.json names the variant value that is now the default and is deliberately not edited. Frame F-M7 shows these positions as unknown."
     },
     "video.delay_mob_in_exposed": {
       "value": 0,

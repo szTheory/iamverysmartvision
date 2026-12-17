@@ -245,6 +245,9 @@ The test `state.literal.schema-digest` compares the lines first and names the fi
 Its value for the registered profile is `efba85009a57e91ad21060742dadc34949b976829525bb5e18d6b0897af1425c`, pinned as `params-digest-sha256` in `data/expected/ivsn-literals.ids` as a repeatability pin of the current profile files, never as evidence that the tables are right.
 
 > **Amended 2026-11-26 (Phase 14, plan 14-02; GUARDRAILS V12, §2.10).** This paragraph previously stated `89ad65073a3e357acbdd687f6a29016457864a1666b953e9327b7559dc0c0522` as the current value, which was true before `cpu.interrupt_accept_clears_intff` moved from 0 to 1: the CPU table text carries that field, so the constant of the controller table — and with it the 134-byte preimage — moved. The old value is kept here as the record of what the pin read before the flip; the current pin is the digest above. The arithmetic that reproduces both is in `14-02-SUMMARY.md`.
+
+> **Amended 2026-12-17 (Phase 88, plan 88-01).** The current value of the digest is `50c33eb8acd6900b67eace0f0b0824a2adcf6d0153a3015e93d9401510e72012`, the value in `data/expected/ivsn-literals.ids`. `video.delay_exposed_fill` moved from 0 to 1, so the STIC table constant moved. The value the pin read before this change was `c82e4dbf41e5cc284a439ace210d10f6aaed53e75364dc37ad321f02e5a368c5`; the value named above this note was already stale before Phase 88. A state saved by an earlier build is refused. This is a repeatability pin, never evidence that the tables are right.
+
 The value was first computed by a scratch script outside the tree from the generated includes, and the test also rebuilds the preimage from the specification alone.
 An edit of one cite string of the profile file changed none of the four constants, an edit of one table value changed exactly the constant of its table.
 

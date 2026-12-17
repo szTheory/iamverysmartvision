@@ -742,7 +742,7 @@
     {
       "id": "STIC-R47",
       "family": "stic",
-      "statement": "Pinned: the plane columns 0 to dh - 1 and rows 0 to dv - 1 show the blank outer area of the object field and are published as not displayed (video.delay_exposed_fill, default not-displayed, flip border); a MOB is not drawn in the exposed columns or rows (video.delay_mob_in_exposed, default not-drawn, flip drawn); the delay range is the three-bit register width; vertical delay does not change the bus-window schedule (C92).",
+      "statement": "Pinned: the plane columns 0 to dh - 1 and rows 0 to dv - 1 show the blank outer area of the object field and are published as the border color (video.delay_exposed_fill, default border, flip not-displayed); a MOB is not drawn in the exposed columns or rows (video.delay_mob_in_exposed, default not-drawn, flip drawn); the delay range is the three-bit register width; vertical delay does not change the bus-window schedule (C92).",
       "basis": "default-unknown",
       "cite": "SRC-community-emu-docs@programming-stic-object-field",
       "fields": [
@@ -755,7 +755,7 @@
         "stic.reg."
       ],
       "conflict": "C110",
-      "note": "resolver: measurement D10-VID-12; trigger: a D10 capture of the exposed area with the extension bits clear and a MOB placed in it, and of the bus windows against vertical delay (C92). The source says the blank area is filled with the background color as the display mode defines it, which does not name one color index; the frame F-M7 therefore shows these positions as unknown."
+      "note": "resolver: measurement D10-VID-12; trigger: a D10 capture of the exposed area with the extension bits clear and a MOB placed in it, and of the bus windows against vertical delay (C92). The source says the blank area is filled with the background color as the display mode defines it, which does not name one color index; the frame F-M7 therefore shows these positions as unknown, and the border color is a chosen default (Phase 88)."
     },
     {
       "id": "STIC-R48",
