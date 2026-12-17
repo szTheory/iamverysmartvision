@@ -776,6 +776,10 @@ target_link_libraries(ivs_host_harness PRIVATE ivs_warnings ivs_san ${CMAKE_DL_L
 # counts the calls each fault case draws on its own planted path. It is a TARGET PATH for the same reason, and it must be
 # a separate binary rather than a mode of the dlopen probe: a dlopened object binds fopen/stat to libc, so counting through
 # dlopen would print intercepted=0 for every case and every refusal would pass on a real read (32-CONTEXT.md).
+# The counting probe (FLK-06): build-only, driven by the runner-process case and by tools/flicker-probe.sh --counts.
+add_executable(ivs_blank_probe ivs_blank_probe.c)
+target_link_libraries(ivs_blank_probe PRIVATE ivs_runner_lib ivs_core ivs_warnings ivs_san)
+
 add_test(NAME runner-process
   COMMAND sh "${CMAKE_SOURCE_DIR}/tests/runner-process-tap.sh" "${CMAKE_SOURCE_DIR}"
           "$<TARGET_FILE:ivs_run>" "$<TARGET_FILE:ivs_pack>" "${IVS_IMAGES_DIR}" "$<CONFIG>"
@@ -783,7 +787,7 @@ add_test(NAME runner-process
           "$<TARGET_FILE:ivs_inspect>" "$<TARGET_FILE:ivs_present>" "$<TARGET_FILE:ivs_retro_libretro>"
           "$<TARGET_FILE:ivs_libretro_shape>" "$<TARGET_FILE:ivs_libretro_probe>"
           "$<TARGET_FILE:ivs_libretro_input>" "$<TARGET_FILE:ivs_libretro_refusals>"
-          "$<TARGET_FILE:ivs_asm>")
+          "$<TARGET_FILE:ivs_asm>" "$<TARGET_FILE:ivs_blank_probe>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
 
 # The fake frontend (plan 31-01; --mode frame|av|input|state since plan 32-01, FE-02, T-32-04). ONE recorded

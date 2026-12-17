@@ -651,6 +651,8 @@ runner-process.flicker-probe.run-failure
 runner-process.flicker-probe.run-parse
 runner-process.flicker-probe.classify
 runner-process.judge.flicker-probe-wrong-reason
+# Phase 89 (FLK-06): the per-frame blocked-write counts, their ignores-the-counter stand-in and the --counts route.
+runner-process.judge.blank-counts
 # Plan 64-02 (ESDE-01, ESDE-02, T-64-06): the ES-DE custom-system fragment and its stand-in. Both ride the
 # existing suite as new ids, so no tests/CMakeLists.txt change and no new gate step; only tests-expected moves,
 # recomputed from this file. The fragment's required substrings live in data/expected/esde-fragment.ids and the

@@ -48,7 +48,7 @@
 LC_ALL=C; export LC_ALL
 unset CDPATH
 die() { printf 'flicker-probe: %s\n' "$1" >&2; exit 2; }
-usage='usage: flicker-probe.sh [--preset dev|release] [--frames <n>] [--replay-input <path>] --out <table> <exec> <grom> [<cart>] | --classify <report> [--expect yes,no,...]'
+usage='usage: flicker-probe.sh [--preset dev|release] [--counts] [--frames <n>] [--replay-input <path>] --out <table> <exec> <grom> [<cart>] | --classify <report> [--expect yes,no,...]'
 case $0 in */*) here=${0%/*} ;; *) here=. ;; esac
 root=$(cd -P -- "$here/.." 2> /dev/null && pwd -P) || die 'cannot find the repository root'
 
@@ -58,6 +58,7 @@ wall_bound=600
 run_wall_ms=20000
 
 preset=release
+counts=0
 out=
 frames=
 replay=
@@ -80,6 +81,7 @@ add_positional() {
 }
 while [ "$#" -gt 0 ]; do
   case $1 in
+    --counts) counts=1; shift ;;
     --preset) [ "$#" -ge 2 ] || die "$usage"; preset=$2; shift 2 ;;
     --out) [ "$#" -ge 2 ] || die "$usage"; out=$2; shift 2 ;;
     --frames) [ "$#" -ge 2 ] || die "$usage"; frames=$2; shift 2 ;;
@@ -102,6 +104,7 @@ set --
 if [ -n "$classify" ]; then
   [ "$#" -eq 0 ] || die "$usage"
   [ -z "$out" ] || die "$usage"
+  [ "$counts" -eq 0 ] || die "$usage"
   [ -f "$classify" ] || die "cannot read the report $classify"
   # Validate the synthetic grammar and compute the verdict in one pass. Fail closed: any deviation is one `fail report` line.
   awk -v expect="$expect" '
@@ -218,6 +221,18 @@ done
 if [ ! -e "$ex" ] && [ ! -e "$gr" ]; then
   printf 'SKIPPED flicker-probe: no operator images (D11)\n'
   exit 77
+fi
+if [ "$counts" -eq 1 ]; then
+  probe=$root/build/$preset/tests/ivs_blank_probe
+  [ -x "$probe" ] || die "no probe build/$preset/tests/ivs_blank_probe (cmake --build --preset $preset)"
+  set -- --frames "$frames" --exec "$ex" --grom "$gr"
+  [ -z "$cart" ] || set -- "$@" --cart "$cart"
+  [ -z "$replay" ] || set -- "$@" --replay-input "$replay"
+  # The rows are captured first, so a failed run leaves no table that reads as an observation.
+  rows=$("$probe" "$@" 2> /dev/null) || { printf 'flicker-probe: the run is not performed\n' >&2; exit 3; }
+  printf '# flicker-probe: counts, %s frames; a nonzero blocked-writes is a lead, not proof of a dropped write\n%s\n' \
+    "$frames" "$rows" > "$out" || { printf 'flicker-probe: cannot write the output %s\n' "$out" >&2; exit 1; }
+  exit 0
 fi
 run=$root/build/$preset/runner/ivs-run
 [ -x "$run" ] || die "no runner build/$preset/runner/ivs-run (cmake --build --preset $preset)"

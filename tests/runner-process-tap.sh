@@ -157,7 +157,7 @@
 # Env: IVS_TEST_NONCE, IVS_TEST_OUT_DIR, IVS_RUNNER_PROCESS_TIMEOUT.
 LC_ALL=C; export LC_ALL
 usage='usage: sh runner-process-tap.sh <source root> <ivs-run> <ivs_pack> <images dir> [<build configuration>] [<ivs_flatwrap>] [<libivs_retro>] [<ivs_host_harness>] [<ivs_inspect>] [<ivs_present>] [<ivs_retro_libretro>] [<ivs_libretro_shape>] [<ivs_libretro_probe>] [<ivs_libretro_input>] [<ivs_libretro_refusals>] [<ivs_asm>]'
-[ "$#" -ge 4 ] && [ "$#" -le 16 ] || { printf '%s\n' "$usage" >&2; exit 1; }
+[ "$#" -ge 4 ] && [ "$#" -le 17 ] || { printf '%s\n' "$usage" >&2; exit 1; }
 config=${5:-}
 flatwrap_arg=${6:-}
 shim_arg=${7:-}
@@ -170,6 +170,7 @@ frame_arg=${13:-}
 bind_arg=${14:-}
 refusals_arg=${15:-}
 asm_arg=${16:-}
+blank_arg=${17:-}
 # Absolute paths: the cwd case runs from another directory.
 abs_dir() { (cd "$1" 2> /dev/null && pwd -P); }
 abs_file() { _d=$(abs_dir "$(dirname "$1")") && printf '%s/%s\n' "$_d" "$(basename "$1")"; }
@@ -242,6 +243,11 @@ fi
 asm=
 if [ -n "$asm_arg" ]; then
   asm=$(abs_file "$asm_arg") || asm=
+fi
+# The counting probe (FLK-06): a target path like the assembler; absent, its case reports a finding rather than a skip.
+blank=
+if [ -n "$blank_arg" ]; then
+  blank=$(abs_file "$blank_arg") || blank=
 fi
 inv="$root/data/expected/runner-scenarios.ids"
 outcomes="$root/data/expected/runner-outcomes.ids"
@@ -3657,6 +3663,69 @@ fi
 fp_classify_check "$tmp/fp-right.txt" extra-blank \
   || { ok=0; why flicker-probe-judge "the exact stand-in for extra-blank was refused: $fp_reason"; }
 result runner-process.judge.flicker-probe-wrong-reason
+
+# The per-frame blocked-write counts (FLK-06). Expected rows are typed from docs/video/diag-flicker-1-derivation.md section (e),
+# frozen before the probe existed. The late and skip runs both show a blank frame and differ in its count. The stand-in is the
+# late run's own output with every count forced to 0, a probe that ignores the counter: the same judge must refuse it. The
+# last limb runs tools/flicker-probe.sh --counts in a scratch root and requires the same rows in the table it writes.
+: > "$tmp/why"
+ok=1
+: > "$tmp/bc-none"
+# bc_log <file> <c0 hex8>: a project-authored one-event input log.
+bc_log() {
+  printf 'ivsl 1\nscenario blank-counts\nprofile intv-2609-ntsc-family-p1\ncontent project\nat_tick 0 c0=%s c1=00000000\n' "$2" > "$1"
+}
+# bc_rows <row>...: each row is "<displayed> <count> <stop>", numbered from frame 0.
+bc_rows() {
+  _k=0
+  for _r in "$@"; do
+    # shellcheck disable=SC2086
+    set -- $_r
+    printf 'frame %s displayed %s blocked-writes %s stop IVS_STOP_%s\n' "$_k" "$1" "$2" "$3"
+    _k=$((_k + 1))
+  done
+}
+# bc_judge <expected> <observed>: 0 when the observed rows are exactly the expected ones.
+bc_judge() { cmp -s "$1" "$2"; }
+bc_rows 'no 0 FRAME' 'no 1 FRAME' 'yes 0 FRAME' '- 0 CPU_HALTED' > "$tmp/bc-late.exp"
+bc_rows 'no 1 FRAME' 'no 0 FRAME' 'yes 0 FRAME' '- 0 CPU_HALTED' > "$tmp/bc-early.exp"
+bc_rows 'no 0 FRAME' 'yes 0 FRAME' 'no 0 FRAME' 'yes 0 FRAME' > "$tmp/bc-skip.exp"
+bc_rows 'no 0 FRAME' 'yes 0 FRAME' 'yes 0 FRAME' 'yes 0 FRAME' > "$tmp/bc-steady.exp"
+if [ -z "$blank" ] || [ ! -x "$blank" ]; then
+  ok=0; why blank-counts-absent 'no built ivs_blank_probe'
+else
+  dd if=/dev/zero of="$tmp/bc-grom" bs=2048 count=1 2> /dev/null || exit 1
+  bc_log "$tmp/bc-late.ivsl" 00000002
+  bc_log "$tmp/bc-early.ivsl" 00000004
+  bc_log "$tmp/bc-skip.ivsl" 00000001
+  for _bc in 'late boot-stub.exec flicker-edge.ivsc' 'early boot-stub.exec flicker-edge.ivsc' \
+    'skip boot-stub-2.exec flicker-vbl.ivsc' 'steady boot-stub-2.exec flicker-vbl.ivsc'; do
+    # shellcheck disable=SC2086
+    set -- $_bc
+    _log=
+    [ "$1" = steady ] || _log="$tmp/bc-$1.ivsl"
+    run_one "$tmp" "bc-$1" "$blank" --frames 4 --exec "$content/$2" --grom "$tmp/bc-grom" --cart "$content/$3" \
+      ${_log:+--replay-input} ${_log:+"$_log"}
+    [ "$hung" -eq 0 ] && [ "$rc" -eq 0 ] || { ok=0; why blank-counts-run "$1: exit $rc"; }
+    bc_judge "$tmp/bc-$1.exp" "$tmp/runs/bc-$1.out" \
+      || { ok=0; why blank-counts-rows "$1: $(tr '\n' ';' < "$tmp/runs/bc-$1.out")"; }
+  done
+  sed 's/blocked-writes [0-9][0-9]*/blocked-writes 0/' "$tmp/runs/bc-late.out" > "$tmp/bc-ignores"
+  [ -s "$tmp/bc-ignores" ] || { ok=0; why blank-counts-vacuous 'the stand-in is empty'; }
+  ! bc_judge "$tmp/bc-late.exp" "$tmp/bc-ignores" || { ok=0; why judge-vacuous 'a probe that ignores the counter was accepted'; }
+  fp_scratch
+  mkdir -p "$sr/build/release/tests" || exit 1
+  ln -s "$blank" "$sr/build/release/tests/ivs_blank_probe" || exit 1
+  cp "$content/boot-stub.exec" "$sr/refs/e.bin" && cp "$tmp/bc-grom" "$sr/refs/g.bin" \
+    && cp "$content/flicker-edge.ivsc" "$sr/refs/c.ivsc" && cp "$tmp/bc-late.ivsl" "$sr/refs/i.ivsl" || exit 1
+  fp_run counts '' '' --counts --frames 4 --replay-input "$sr/refs/i.ivsl" --out "$sr/refs/counts.txt" \
+    "$sr/refs/e.bin" "$sr/refs/g.bin" "$sr/refs/c.ivsc"
+  fp_judge counts 0 '' '' || ok=0
+  sed '/^#/d' "$sr/refs/counts.txt" > "$tmp/bc-table" 2> /dev/null || : > "$tmp/bc-table"
+  bc_judge "$tmp/bc-late.exp" "$tmp/bc-table" || { ok=0; why blank-counts-table "$(tr '\n' ';' < "$tmp/bc-table")"; }
+  fp_end
+fi
+result runner-process.judge.blank-counts
 
 # The output-vs-input guard (review CR-01): the header is written with `> "$out"` before any run, so an --out that names an
 # input image would truncate it first, and a symlink at an allowed refs/ path would redirect that write onto its target. The
