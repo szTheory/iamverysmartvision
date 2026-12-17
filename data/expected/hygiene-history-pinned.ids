@@ -169,47 +169,6 @@
 #   hygiene-history-home-path 8aadde395a
 #   hygiene-history-home-path 5f564755a0
 # THE PRODUCED PAIRS, one per line. 119 home-path, 4 message-home-path, 1 identity.
-hygiene-history-home-path 29659d1333
-hygiene-history-home-path 4de5bf8a44
-hygiene-history-home-path 70b7a8aae2
-hygiene-history-home-path 9438a4be70
-hygiene-history-home-path b582c524b9
-hygiene-history-home-path c16c100ef2
-hygiene-history-home-path 6b338bd00b
-hygiene-history-home-path 2bc1029258
-hygiene-history-home-path c723f09c89
-hygiene-history-home-path 540e1aaffc
-hygiene-history-home-path fafa0cacb7
-hygiene-history-home-path 0aa91e3263
-hygiene-history-home-path 24f7d37fa1
-hygiene-history-home-path dcaec75cf7
-hygiene-history-home-path c7407395ee
-hygiene-history-home-path f91f274888
-hygiene-history-home-path f73bbc9818
-hygiene-history-home-path 172d14bc23
-hygiene-history-home-path 6fdee292b5
-hygiene-history-home-path 9ec9a7a154
-hygiene-history-home-path d799ffac80
-hygiene-history-home-path 96a54cfb8e
-hygiene-history-home-path c9060731e0
-hygiene-history-home-path 56368fb512
-hygiene-history-home-path 33ea967261
-hygiene-history-home-path 5528401d86
-hygiene-history-home-path 18fe927af3
-hygiene-history-home-path 2af9beb7cf
-hygiene-history-home-path dab7757668
-hygiene-history-home-path 3b1f3a5264
-hygiene-history-home-path 1b48edf496
-hygiene-history-home-path 6c776c869b
-hygiene-history-home-path 79c029149e
-hygiene-history-home-path c7096b6307
-hygiene-history-home-path 95348c500c
-hygiene-history-home-path 3063b51a02
-hygiene-history-home-path 85c9a33d98
-hygiene-history-home-path 8794444a14
-hygiene-history-home-path 2372241ea5
-hygiene-history-home-path d12bc7420e
-hygiene-history-home-path 2c55fd5e4e
 hygiene-history-home-path 0351d94168
 hygiene-history-home-path 82eceeebb0
 hygiene-history-home-path 992104df3b
@@ -287,7 +246,6 @@ hygiene-history-home-path 1cf5a37123
 hygiene-history-home-path 06a4a85adb
 hygiene-history-home-path b6fdb6ee12
 hygiene-history-home-path 37c37a4109
-hygiene-message-home-path 57437f8b58
 hygiene-message-home-path 1d711972ee
 hygiene-identity identity-not-noreply
 #
@@ -301,7 +259,7 @@ hygiene-identity identity-not-noreply
 # unchanged. Measured cost: 1,256.40 s wall, 11,285.45 s user + 313.72 s sys (11,599.17 s cpu). The
 # baseline moves to that scanned commit, so the Phase 64/65 commits are inside the full-scan equality
 # claim; a later full scan rewrites this line and the incremental limb scans from it.
-scanned-through=3fb096755da893e87948caf0ea369757eb3ab897
+scanned-through=d37eaea7d72ecc30e8375b2890180c27aa628dc6
 
 # Phase 76 P2 reconciliation after the owner-approved correction of four legacy tags.
 # Restore the nine previously reviewed, reachable scratch and tilde-relative examples.
@@ -318,3 +276,49 @@ hygiene-history-home-path eaa832e3d3
 hygiene-history-home-path f0dcd460cc
 hygiene-history-home-path f3a6c67a53
 hygiene-message-home-path 955c13fa02
+
+# 2026-12-17: old gsd/* branches were pruned. The full scan of a fresh clone at the scanned-through
+# commit below the Phase 71 block (2,498 published commits) produced 88 of the 130 active pairs and
+# no new one. The other 42 are reachable from no published branch or tag; their values are kept here.
+#   hygiene-history-home-path 0aa91e3263
+#   hygiene-history-home-path 172d14bc23
+#   hygiene-history-home-path 18fe927af3
+#   hygiene-history-home-path 1b48edf496
+#   hygiene-history-home-path 2372241ea5
+#   hygiene-history-home-path 24f7d37fa1
+#   hygiene-history-home-path 29659d1333
+#   hygiene-history-home-path 2af9beb7cf
+#   hygiene-history-home-path 2bc1029258
+#   hygiene-history-home-path 2c55fd5e4e
+#   hygiene-history-home-path 3063b51a02
+#   hygiene-history-home-path 33ea967261
+#   hygiene-history-home-path 3b1f3a5264
+#   hygiene-history-home-path 4de5bf8a44
+#   hygiene-history-home-path 540e1aaffc
+#   hygiene-history-home-path 5528401d86
+#   hygiene-history-home-path 56368fb512
+#   hygiene-history-home-path 6b338bd00b
+#   hygiene-history-home-path 6c776c869b
+#   hygiene-history-home-path 6fdee292b5
+#   hygiene-history-home-path 70b7a8aae2
+#   hygiene-history-home-path 79c029149e
+#   hygiene-history-home-path 85c9a33d98
+#   hygiene-history-home-path 8794444a14
+#   hygiene-history-home-path 9438a4be70
+#   hygiene-history-home-path 95348c500c
+#   hygiene-history-home-path 96a54cfb8e
+#   hygiene-history-home-path 9ec9a7a154
+#   hygiene-history-home-path b582c524b9
+#   hygiene-history-home-path c16c100ef2
+#   hygiene-history-home-path c7096b6307
+#   hygiene-history-home-path c723f09c89
+#   hygiene-history-home-path c7407395ee
+#   hygiene-history-home-path c9060731e0
+#   hygiene-history-home-path d12bc7420e
+#   hygiene-history-home-path d799ffac80
+#   hygiene-history-home-path dab7757668
+#   hygiene-history-home-path dcaec75cf7
+#   hygiene-history-home-path f73bbc9818
+#   hygiene-history-home-path f91f274888
+#   hygiene-history-home-path fafa0cacb7
+#   hygiene-message-home-path 57437f8b58
