@@ -68,3 +68,6 @@ H64-3 not-performed evidence: none
 # Phase 87 added H87-1: the owner may look at the sixteen colours in a real frontend. Its packet is
 # docs/handoffs.md `## H87-1`. Like every row here it is never a pass, never evidence and never a criterion.
 H87-1 not-performed evidence: none
+# Phase 88 added H88-1: the owner may look at scrolling in a real frontend. Its packet is
+# docs/handoffs.md `## H88-1`. Like every row here it is never a pass, never evidence and never a criterion.
+H88-1 not-performed evidence: none

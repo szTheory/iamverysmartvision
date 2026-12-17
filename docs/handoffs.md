@@ -430,3 +430,11 @@ A claim may not cite this row or the ledger that holds it. The mechanism is the 
 The owner may look at the sixteen colours in a real frontend. It needs the owner's eyes and a real frontend, so no tool on this host performs it. The answer is a lead with `evidence: none`, never an exit criterion of any phase and never a claim citation. [nc]
 
 Nothing from the look is kept in the repository: no image, digest or path. A later milestone does not ask for it again. [nc]
+
+## H88-1: the owner's look at scrolling
+
+`H88-1 not-performed evidence: none`
+
+The owner may look at scrolling in a real frontend. It needs the owner's eyes and a real frontend, so no tool on this host performs it. The answer is a lead with `evidence: none`, never an exit criterion of any phase and never a claim citation. [nc]
+
+Nothing from the look is kept in the repository: no image, digest or path. A later milestone does not ask for it again. [nc]

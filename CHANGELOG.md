@@ -6,6 +6,8 @@ The text step scans this file for claim words like the README and `docs/`.
 ## [Unreleased]
 
 - The libretro module and the operator PPM export use a project-chosen palette following the colour names in GI's AY-3-8915 table. The values are approximations and are not hardware colours. [nc]
+- Areas exposed by the delay registers now take the border colour. This is a chosen default, not verified on hardware. Save states made by earlier builds are refused. [nc]
+- In Foreground/Background mode sprites now use the low six bits of the card number. This follows a community rule and is not verified on hardware. [nc]
 
 ## [0.7.10]
 
