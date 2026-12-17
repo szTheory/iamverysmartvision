@@ -6572,6 +6572,26 @@ else
     fi
   fi
 fi
+# The faulted guest, in the same case: tests/host/guest-fault.asm (assembled and packed here) faults before its
+# first frame. Every retro_run still delivers one video frame and the reason is logged once per fault.
+if [ "$ok" -eq 1 ]; then
+  if [ -z "$asm" ] || [ ! -x "$asm" ]; then
+    ok=0; why libretro-fault 'the sixteenth argument (ivs_asm) is missing or not executable'
+  elif ! cp "$root/tests/host/guest-fault.asm" "$tmp/guest-fault.asm" ||
+       ! (cd "$tmp" && "$asm" guest-fault.asm guest-fault.listing) 2> "$tmp/guest-fault.asm.err" ||
+       ! "$pack" --ivsc "$tmp/guest-fault.listing" "$content/guest-fault.ivsc" 2> "$tmp/guest-fault.pack.err"; then
+    ok=0; why libretro-fault "the faulting cartridge could not be built: $(cat "$tmp/guest-fault.asm.err" "$tmp/guest-fault.pack.err" 2> /dev/null | head -n 1)"
+  else
+    run_one "$tmp" libretro-fault "$frame_probe" "$module" "$modes_sys" "$content/guest-fault.ivsc" \
+      --mode fault --input-table "$input_table"
+    _ft="$tmp/runs/libretro-fault.out"
+    if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ] || ! grep -q -x -F -- '-- libretro-fault result=pass runs=48 logs=2' "$_ft"; then
+      ok=0; why libretro-fault "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_ft" | head -n 1)"
+      state_token=
+      state_detail_token=
+    fi
+  fi
+fi
 result runner-process.libretro.state
 [ -z "$state_token" ] || printf '%s\n' "$state_token" >> "$tmp/results"
 [ -z "$state_detail_token" ] || printf '%s\n' "$state_detail_token" >> "$tmp/results"

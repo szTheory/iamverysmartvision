@@ -237,6 +237,8 @@ typedef struct ivs_libretro_state {
   int16_t *stereo;
   size_t stereo_cap;
   ivs_refpcm_state rp;
+  int have_frame;   /* xrgb holds a picture of the loaded game */
+  int fault_logged; /* the guest fault in force has been named */
   int rp_ready;
   ivs_info info;
   int have_info;
@@ -339,6 +341,32 @@ static int lr_read_info(void)
   return 1;
 }
 
+/* Takes the controller words the machine has in force as the last sample, so that sampling queues an event when
+ * the frontend's answer differs from them. A run whose target is the present executes nothing and reports them. A
+ * state load and a reset replace the words the machine holds: without this a button held in the replaced timeline
+ * stays stuck, or one still held is never delivered again. */
+static void lr_sync_words(void)
+{
+  ivs_run_request q;
+  ivs_run_report rep;
+
+  libretro.sched_n = 0u;
+  libretro.consumed = 0u;
+  if (!lr_read_info()) {
+    return;
+  }
+  memset(&q, 0, sizeof q);
+  q.struct_size = (uint32_t)sizeof q;
+  q.target_ticks = libretro.info.time_ticks;
+  memset(&rep, 0, sizeof rep);
+  rep.struct_size = (uint32_t)sizeof rep;
+  if (ivs_machine_run(libretro.machine, &q, &rep) != IVS_OK) {
+    lr_log(IVS_RETRO_LOG_ERROR, "controller resync refused", "the core refused an empty run");
+    return;
+  }
+  memcpy(libretro.words, rep.controller_now, sizeof libretro.words);
+}
+
 /* Defaults every controller port to JOYPAD, the device a frontend that never calls the setter has always had.
  * A memset would be NONE (0), which is the unplugged state, so the default is stated rather than left to zero. */
 static void lr_default_devices(void)
@@ -366,6 +394,8 @@ static void lr_teardown_machine(void)
   libretro.consumed = 0u;
   libretro.rp_ready = 0;
   libretro.have_info = 0;
+  libretro.have_frame = 0;
+  libretro.fault_logged = 0;
   memset(libretro.words, 0, sizeof libretro.words);
   lr_default_devices();
 }
@@ -623,6 +653,26 @@ static void lr_sample_input(void)
   libretro.sched_n++;
 }
 
+/* Delivers the last completed picture again, black when there is none: a run that completed no frame (a faulted
+ * guest executes nothing) still owes the frontend its one video callback. 1 on success. */
+static int lr_repeat_video(void)
+{
+  unsigned w = (unsigned)libretro.info.video_width;
+  unsigned h = (unsigned)libretro.info.video_height;
+  size_t npix = (size_t)w * (size_t)h;
+
+  if (npix == 0u || !lr_reserve_pixels(&libretro.xrgb, &libretro.xrgb_cap, npix)) {
+    return 0;
+  }
+  if (!libretro.have_frame) {
+    memset(libretro.xrgb, 0, npix * sizeof *libretro.xrgb);
+  }
+  if (libretro.video != NULL) {
+    libretro.video(libretro.xrgb, w, h, (size_t)w * IVS_LIBRETRO_PIXEL_BYTES);
+  }
+  return 1;
+}
+
 /* Delivers the completed frame slots at the declared pitch, one video_refresh per frame. 1 on success,
  * 0 on a slot that is not a palette index (a core change, never something to render anyway). */
 static int lr_deliver_video(uint64_t bytes)
@@ -634,15 +684,12 @@ static int lr_deliver_video(uint64_t bytes)
   size_t npix;
   size_t stride;
 
-  if (bytes == 0u) {
-    return 1;
-  }
   if (libretro.info.video_slot_bytes == 0u || w == 0u || h == 0u) {
     return 0;
   }
   frames = bytes / libretro.info.video_slot_bytes;
   if (frames == 0u) {
-    return 1;
+    return lr_repeat_video();
   }
   npix = (size_t)w * (size_t)h;
   if (!lr_reserve_pixels(&libretro.xrgb, &libretro.xrgb_cap, npix)) {
@@ -661,6 +708,7 @@ static int lr_deliver_video(uint64_t bytes)
       }
       libretro.xrgb[k] = ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | (uint32_t)rgb[2];
     }
+    libretro.have_frame = 1;
     if (libretro.video != NULL) {
       libretro.video(libretro.xrgb, w, h, stride * IVS_LIBRETRO_PIXEL_BYTES);
     }
@@ -1137,10 +1185,9 @@ IVS_API void retro_reset(void)
     lr_log(IVS_RETRO_LOG_ERROR, "retro_reset refused", "the core refused the power-on reset");
     return;
   }
-  libretro.sched_n = 0u;
-  libretro.consumed = 0u;
   libretro.rp_ready = 0;
-  (void)lr_read_info();
+  libretro.fault_logged = 0;
+  lr_sync_words();
   if (libretro.have_info) {
     libretro.rp_ready = ivs_refpcm_init(&libretro.rp, libretro.info.crystal_hz_num, libretro.info.crystal_hz_den,
                                         libretro.info.audio_sample_ticks, IVS_LIBRETRO_SAMPLE_RATE) == IVS_REFPCM_OK;
@@ -1216,6 +1263,21 @@ IVS_API void retro_run(void)
     libretro.sched_n = 0u;
     libretro.consumed = 0u;
   }
+  if (rep.stop_reason == IVS_STOP_GUEST_FAULT) {
+    /* A faulted CPU is never stepped again, so no queued event will be consumed: they are dropped rather than
+     * left to fill the schedule. The reason is named once per fault. */
+    libretro.sched_n = 0u;
+    libretro.consumed = 0u;
+    if (!libretro.fault_logged) {
+      char detail[96];
+      (void)snprintf(detail, sizeof detail, "IVS_CPU_FAULT_%u; the game has stopped, reset to restart it",
+                     (unsigned)rep.cpu_fault_reason);
+      lr_log(IVS_RETRO_LOG_ERROR, "guest fault", detail);
+      libretro.fault_logged = 1;
+    }
+  } else {
+    libretro.fault_logged = 0;
+  }
   if (!lr_deliver_video(rep.video_bytes_written) || !lr_deliver_audio(rep.audio_bytes_written)) {
     lr_log(IVS_RETRO_LOG_ERROR, "retro_run refused", "the frame could not be delivered");
   }
@@ -1276,20 +1338,9 @@ IVS_API int retro_unserialize(const void *data, size_t size)
     lr_log(IVS_RETRO_LOG_ERROR, "retro_unserialize refused", detail);
     return 0;
   }
-  /* A RESTORED SNAPSHOT RE-READS THE CONTROLLER (Phase 32 review WR-04). The adapter caches the controller words
-   * it last sampled (`libretro.words`, which is how `lr_sample_input` detects a CHANGE) and queues input events for
-   * future ticks. Both belong to the timeline that was just replaced: leaving them stale makes the next frame
-   * compare the frontend's answer against a word the restored machine never had, so a button the user is STILL
-   * holding is never delivered again until it is released and re-pressed, and an event queued for a tick in the
-   * old timeline is applied at a tick that now means something else. Every other entry point that replaces the
-   * machine clears both (`lr_teardown_machine`, `lr_rebuild_machine`, `retro_reset`, `retro_load_game`); this one
-   * did not, which is the asymmetry the review names. Zeroing `words` is the correct post-restore semantics and
-   * not merely a reset: the next `lr_sample_input` re-derives the word from the frontend's CURRENT answer and
-   * queues an event only when that answer is non-zero. */
-  libretro.sched_n = 0u;
-  libretro.consumed = 0u;
-  memset(libretro.words, 0, sizeof libretro.words);
-  (void)lr_read_info();
+  /* A restored snapshot brings its own controller words (Phase 32 review WR-04): the queued events belong to the
+   * replaced timeline and the next sample is compared with what the machine now holds. */
+  lr_sync_words();
   return 1;
 }
 
@@ -1375,6 +1426,8 @@ static int lr_load_images(const uint8_t *exec, size_t exec_len, const uint8_t *g
   }
   libretro.rp_ready = 1;
   libretro.loaded = 1;
+  libretro.have_frame = 0;
+  libretro.fault_logged = 0;
   libretro.sched_n = 0u;
   libretro.consumed = 0u;
   memset(libretro.words, 0, sizeof libretro.words);

@@ -5,6 +5,7 @@
 # members=<n> is this file's non-comment, non-blank row count, never a typed literal. The inner
 # SHA256SUMS covers the other N-1 members (it cannot hash itself). Phase 66 pins the phase-current
 # eight members; the two remap members are contingent on Phase 67 and are never encoded here.
+LICENSE
 README.txt
 SHA256SUMS
 SOURCE-REVISION.txt
@@ -18,3 +19,4 @@ ivs_retro_libretro.info
 # kept above as history. members=<n> stays the non-comment, non-blank row count of this file.
 remap/ivs-core.rmp
 remap/make-content-remap.sh
+# APPENDED 2026-12-17: LICENSE (the repository MIT licence text) is a member; earlier published archives lack it.

@@ -75,8 +75,12 @@
 # at execution under the committed `retroarch-interface` rights row (basis D-113, `taken: nothing`); nothing was
 # copied. The reversal named at lines 60-63 is taken. The `firmware0_file` spelling in local records is NOT
 # used. The count is arithmetic, not a preference: 17 existing rows + 7 firmware rows = 24.
+#
+# APPENDED 2026-12-17: one row, `license`, so the core information a frontend shows names the licence the player
+# archive ships as LICENSE. The data-row count moves 24 -> 25.
 display_name ivs -
 authors ivs -
+license MIT MIT
 corename ivs -
 manufacturer Mattel -
 systemname Intellivision -
