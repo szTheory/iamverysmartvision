@@ -7597,9 +7597,9 @@ result runner-process.judge.deck-tables
 # runner-process.libretro.colours (plan 87-02, PIC-01): the built module delivers the authored sixteen-cell scene
 #   tests/video/colour-bars.asm (assembled and packed here) and the probe's --mode colours judges every delivered word
 #   against the colour NAMES of data/expected/colour-names.ids. Prints `# -- libretro-colours indices=16 distinct=16`.
-# runner-process.judge.libretro-colours: the SAME judge refuses six stand-ins - the old preview table, three
-#   two-colour swaps, a blank frame and a name file with one row removed. Prints
-#   `# -- libretro-colours-judge limbs=6 old-table=1 swaps=3 blank=1 names=1`.
+# runner-process.judge.libretro-colours: the SAME judge refuses seven stand-ins - the old preview table, three
+#   two-colour swaps, a Blue / Light Blue pair only the order rule refuses, a blank frame and a name file with one row
+#   removed. Prints `# -- libretro-colours-judge limbs=7 old-table=1 swaps=3 order=1 blank=1 names=1`.
 _col_names="$root/data/expected/colour-names.ids"
 _col_cart="$content/colour-bars.ivsc"
 _col_ready=0
@@ -7665,6 +7665,7 @@ else
   colour_limb swap-2-9 "$_col_names" '-- FAIL libretro-colours-class: indices=2,9' --colours-standin swap-2-9
   colour_limb swap-4-5 "$_col_names" '-- FAIL libretro-colours-class: indices=4,5' --colours-standin swap-4-5
   colour_limb swap-1-13 "$_col_names" '-- FAIL libretro-colours-class: indices=1,13' --colours-standin swap-1-13
+  colour_limb order-1-13 "$_col_names" '-- FAIL libretro-colours-class: indices=1,13' --colours-standin order-1-13
   colour_limb blank "$_col_names" '-- FAIL libretro-colours-cells: cells 0 and 1 hold the same word 00000000' \
     --colours-standin blank
   sed '/^15 /d' "$_col_names" > "$tmp/colour-names-short.ids"
@@ -7674,7 +7675,7 @@ else
     colour_limb names "$tmp/colour-names-short.ids" \
       '-- FAIL libretro-colours-names: not every index from 0 to 15 has a row'
   fi
-  [ "$ok" -ne 1 ] || colours_judge_token='# -- libretro-colours-judge limbs=6 old-table=1 swaps=3 blank=1 names=1'
+  [ "$ok" -ne 1 ] || colours_judge_token='# -- libretro-colours-judge limbs=7 old-table=1 swaps=3 order=1 blank=1 names=1'
 fi
 result runner-process.judge.libretro-colours
 [ -z "$colours_judge_token" ] || printf '%s\n' "$colours_judge_token" >> "$tmp/results"

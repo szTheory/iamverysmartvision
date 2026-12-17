@@ -61,7 +61,7 @@
  *   --options-standin changed-default   answer every `-` case with ivs_start_button=key-1
  *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, state, options)
  *   --colour-names <path>           data/expected/colour-names.ids          (--mode colours)
- *   --colours-standin <kind>        old-table|swap-2-9|swap-4-5|swap-1-13|blank (--mode colours)
+ *   --colours-standin <kind>        old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank (--mode colours)
  * Every path is an ARGUMENT, never a sibling-directory guess (T-31-10). An unknown option, a missing mode value
  * or a missing required path is a usage error naming the modes, exit 1 - never a silent `frame`.
  * Output: `-- libretro-load rc=<n> ms=<n>`, `-- libretro-levels ...`, and one line per mode; plus one `LOG:` line
@@ -2949,6 +2949,11 @@ static int mode_colours(probe_api *api, const char *names_path, const char *stan
         colour_fill_cell(swaps[i].b, a);
       }
     }
+    /* Both words satisfy Blue and Light Blue, with Blue (index 1) the lighter: only the order rule refuses them. */
+    if (strcmp(standin, "order-1-13") == 0) {
+      colour_fill_cell(1u, UINT32_C(0x6090F0));
+      colour_fill_cell(13u, UINT32_C(0x5080E8));
+    }
     if (strcmp(standin, "blank") == 0) {
       memset(colour_frame, 0, sizeof colour_frame);
     }
@@ -2965,7 +2970,7 @@ static void usage(void)
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
          "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
-         "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|blank]\n");
+         "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank]\n");
 }
 
 int main(int argc, char **argv)
@@ -3244,7 +3249,8 @@ int main(int argc, char **argv)
     }
     if (colours_standin != NULL && strcmp(colours_standin, "old-table") != 0 &&
         strcmp(colours_standin, "swap-2-9") != 0 && strcmp(colours_standin, "swap-4-5") != 0 &&
-        strcmp(colours_standin, "swap-1-13") != 0 && strcmp(colours_standin, "blank") != 0) {
+        strcmp(colours_standin, "swap-1-13") != 0 && strcmp(colours_standin, "order-1-13") != 0 &&
+        strcmp(colours_standin, "blank") != 0) {
       printf("-- FAIL libretro-probe-usage: unknown --colours-standin %s\n", colours_standin);
       usage();
       return 1;
