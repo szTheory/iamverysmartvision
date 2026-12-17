@@ -1501,6 +1501,16 @@
       "decision": null,
       "note": "Color indices 0..15; the display-off blank value must be outside this range of cut-off values."
     },
+    "video.color_names": {
+      "value": ["Black", "Blue", "Red", "Tan", "Grass Green", "Green", "Yellow", "White", "Gray", "Cyan", "Orange", "Brown", "Magenta", "Light Blue", "Yellow-Green", "Purple"],
+      "tag": "tier1-primary-doc",
+      "cite": "SRC-gi-1980-catalog pdf 211 (printed 5-30) and SRC-gi-1982-catalog pdf 476 (printed 9-57): the AY-3-8915 color names in input code order",
+      "conflict": null,
+      "resolving_evidence": null,
+      "revisit_trigger": null,
+      "decision": null,
+      "note": "That STIC color index n matches AY-3-8915 input code n is an inference, not printed. The host RGB values are project-chosen from these names (delegated decision), copied from no emulator table and not derived from the GI amplitude figures. No core table reads this field. The divergence between the printed amplitude figures and the printed names is C111."
+    },
     "video.last_card_column_px": {
       "value": 7,
       "tag": "tier1-primary-doc",

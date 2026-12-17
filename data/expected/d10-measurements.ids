@@ -51,3 +51,4 @@ D10-VID-11 | C107 | priority against foreground and background pixels | #stic-mo
 D10-VID-12 | C110 | delay range, exposed area content, collision under delay and bus windows against vertical delay | #stic-delay-area
 D10-VID-13 | C109 | border-extension strip units and behaviour with delay | #stic-border-extension
 D10-VID-14 | C108 | half-height pixel structure of a MOB | #stic-half-height
+D10-VID-15 | C111 | the sixteen on-screen colours with the capture conditions | #stic-colour-values
