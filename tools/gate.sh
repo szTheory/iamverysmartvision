@@ -17,6 +17,9 @@
 # step is a producer because it checks a generated fixture listing under build/<preset>/images; it
 # runs after c-build has produced that file. The partition is printed before any step runs, so a
 # step that starts reading the results directory shows up as a change of class in the log.
+# Preflight lanes: the preflight steps run $pf_lanes at a time (they share no state), each claiming
+# the next unclaimed name. A step that fails, in either group, has its output printed at once, every
+# line prefixed `gate-early <name>:`, and again in its usual place in the replay; nothing stops.
 # Overlap pair (Phase 16 cost-only lever): `c-tests` and `c-faults` are the two producers whose
 # results subdirectories are disjoint (<results>/{dev,release} versus <results>/faults) and whose
 # stdout is already buffered per step and replayed in steps.have order, so they run at the same
@@ -30,10 +33,10 @@
 # `gate-overlap pair=c-faults+c-tests` before any step runs, so a log alone shows the overlap
 # happened; it is a measurement line, never a token. Both step scripts take one mkdir build lock
 # (their `build-lock` blocks) because the two share build/dev.
-# The OUTPUT order is unchanged: each step's whole stdout+stderr is buffered in
+# The replay's OUTPUT order is unchanged: each step's whole stdout+stderr is buffered in
 # $GATE_TMP/step.out.<name> (one reused file cannot hold 38 bodies) and replayed after both groups in
 # steps.have order, so `cat`, keep_fails, the bad lines, the tokens and step-time are all emitted in
-# the sorted-name order a reader of an earlier log expects. Nothing is emitted during execution.
+# the sorted-name order a reader of an earlier log expects. Only a failed step is shown early.
 # Job summary (D-42): when GITHUB_STEP_SUMMARY is non-empty, the EXIT trap runs
 # tools/check/ci-summary.sh on the files kept in $GATE_TMP (summary.line, measure.lines,
 # step.times, fail.lines) before the temp dir is removed. It prints nothing and its status is
@@ -68,7 +71,10 @@ overlap_fg=c-tests
 bg_pid=
 bg_name=
 bg_t0=
+pf_lanes=4
+lane_pids=
 on_exit() {
+  if [ -n "$lane_pids" ]; then kill $lane_pids 2> /dev/null; wait $lane_pids 2> /dev/null; fi
   if [ -n "$ctl_pid" ]; then kill "$ctl_pid" 2> /dev/null; wait "$ctl_pid" 2> /dev/null; fi
   # A background partner is killed the way the controls runner is: the TERM reaches it before the
   # temp dir holding its output buffer is removed.
@@ -217,12 +223,51 @@ printf 'gate-overlap pair=%s+%s\n' "$overlap_bg" "$overlap_fg"
 
 # rc.<name>: the status the sequential loop wrote, from an exit code or a wait status.
 record_rc() {
-  if [ "$2" -eq 0 ]; then printf '0\n' > "$GATE_TMP/rc.$1"; else printf '1\n' > "$GATE_TMP/rc.$1"; fi
+  if [ "$2" -eq 0 ]; then
+    printf '0\n' > "$GATE_TMP/rc.$1"
+  else
+    printf '1\n' > "$GATE_TMP/rc.$1"
+    sed "s/^/gate-early $1: /" "$GATE_TMP/step.out.$1"
+  fi
+}
+# One preflight lane: run every preflight step no other lane has claimed. The step runs in the
+# background so that the TERM of the EXIT trap stops it with its lane.
+lane() {
+  child=
+  trap 'if [ -n "$child" ]; then kill "$child" 2> /dev/null; wait "$child"; fi; exit 1' TERM
+  for name in $(cat "$GATE_TMP/preflight"); do
+    mkdir "$GATE_TMP/claim.$name" 2> /dev/null || continue
+    t0=$(date +%s)
+    sh "$CHECK_DIR/steps/$name.sh" > "$GATE_TMP/step.out.$name" 2>&1 < /dev/null &
+    child=$!
+    if wait "$child"; then record_rc "$name" 0; else record_rc "$name" 1; fi
+    child=
+    printf '%s %s\n' "$(date +%s)" "$t0" > "$GATE_TMP/t.$name"
+  done
 }
 # Run every step (sorted within each group, never stopping at the first failure), preflight first.
 # Output goes to a per-step buffer and nothing is printed here: the replay below does all of it.
 for group in preflight producers; do
-  for name in $(cat "$GATE_TMP/$group"); do
+  names=$(cat "$GATE_TMP/$group")
+  if [ "$group" = preflight ]; then
+    i=0
+    while [ "$i" -lt "$pf_lanes" ]; do
+      lane &
+      lane_pids="$lane_pids $!"
+      i=$((i + 1))
+    done
+    wait $lane_pids
+    lane_pids=
+    # A step no lane finished (a lane that died) is a failure, never a silent pass.
+    for name in $names; do
+      [ -s "$GATE_TMP/rc.$name" ] && continue
+      printf -- '-- FAIL gate-step-not-run: %s\n' "$name" >> "$GATE_TMP/step.out.$name"
+      record_rc "$name" 1
+      printf '0 0\n' > "$GATE_TMP/t.$name"
+    done
+    names=
+  fi
+  for name in $names; do
     # The declared pair's earlier member starts here and is joined after its partner (below).
     if [ "$group" = producers ] && [ "$name" = "$overlap_bg" ]; then
       bg_name=$name

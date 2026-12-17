@@ -130,5 +130,14 @@ for preset in dev release; do
 done
 ctest_pids=
 
+# Measurement lines, not tokens: each preset's ctest wall time and its five slowest tests.
+for preset in dev release; do
+  log="$tmp/$preset.ctest.log"
+  [ -f "$log" ] || continue
+  sed -n "s/^Total Test time (real) = *\([0-9.]*\) sec.*/ctest-total preset=$preset s=\1/p" "$log"
+  awk '/ Test +#[0-9]+: / && $NF == "sec" { s = $(NF - 1); sub(/.* Test +#[0-9]+: +/, ""); sub(/[ .*].*/, ""); print s, $0 }' \
+    "$log" | sort -rn | head -n 5 | sed "s/^\([0-9.]*\) /ctest-slow preset=$preset s=\1 test=/"
+done
+
 [ "$rc" -eq 0 ] || exit 1
 printf -- '-- c-tests pass ctest-runs=%s\n' "$runs"
