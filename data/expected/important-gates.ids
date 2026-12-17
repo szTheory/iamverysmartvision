@@ -1433,3 +1433,7 @@ release-provenance mutant readiness-selftest FWREF-03
 
 # Phase 87 (2026-12-16): the libretro colour judge and its stand-ins share one case.
 libretro-abi mutant runner-process.judge.libretro-colours PIC-01
+
+# Phase 88 (2026-12-17): the two libretro picture judges and their stand-ins, one case each.
+libretro-abi mutant runner-process.judge.libretro-picture-delay PIC-02
+libretro-abi mutant runner-process.judge.libretro-picture-card PIC-03
