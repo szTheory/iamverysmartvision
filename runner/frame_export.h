@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 /* Operator-side frame export (plan 06-12, D-17): one published plane (width x height index bytes, row-major, each a color number
  * 0..15 or IVS_PIXEL_BLANK) as the bytes of a binary PPM (P6, maxval 255), for an operator who wants to look at a frame
- * (ivs-run --frame-ppm). The palette is the operator preview palette, not STIC colour data: sixteen hues chosen by this project
- * so the sixteen indices and the blank value can be told apart on screen (one extra entry for the blank value); it was not
- * taken from any other emulator and it states nothing about the colours of any display. The exported file is never evidence: no
- * golden, claim, digest, CI upload or test reads it, and a viewer's judgement is never a test (the evidence is the index
+ * (ivs-run --frame-ppm). The palette is project-chosen approximate colours: sixteen values this project chose from the cited
+ * colour names (data/expected/colour-names.ids; the index numbering is an inference), plus one extra entry for the blank value.
+ * No value was taken from any other emulator and it states nothing about the colours of any display. The exported file is never
+ * evidence: no golden, claim, digest, CI upload or test reads it, and a viewer's judgement is never a test (the evidence is the index
  * plane, the chain and the hand-derived frames). Pure functions: no I/O, no allocation, no floats, no globals. */
 #ifndef IVS_RUNNER_FRAME_EXPORT_H
 #define IVS_RUNNER_FRAME_EXPORT_H
@@ -17,7 +17,7 @@
 #define IVS_FRAMEPPM_E_SPACE 2 /* the output capacity is below ivs_frameppm_bound */
 #define IVS_FRAMEPPM_E_PIXEL 3 /* a position that is neither a color 0..15 nor the blank value */
 
-/* Entries of the preview palette: indices 0..15, then the blank value. */
+/* Entries of the palette: indices 0..15, then the blank value. */
 #define IVS_FRAMEPPM_PALETTE_ENTRIES 17u
 
 /* The exact byte count of the PPM of a width x height plane (`P6`, the size line, `255`, then three bytes per position), 0 for a

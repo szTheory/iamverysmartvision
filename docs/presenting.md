@@ -177,3 +177,8 @@ operator and not an observation of hardware behaviour.
 Appended, never edited in place, because the freeze check is a byte-prefix comparison and no sentence
 above may move. Each note names the section it corrects, quotes the sentence it supersedes where there is
 one, and states what shipped.
+
+**2026-12-16 (Phase 87), "Command surface" and the palette label.** Superseded sentence: "The palette is the
+operator preview palette, and its label is the literal string `not STIC colour data`." The palette now holds
+project-chosen approximate colours following the cited names, and the label is the literal string
+`project-chosen approximate colours`. `docs/presentation.md` clause 2 remains its one home.

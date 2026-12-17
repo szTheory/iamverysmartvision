@@ -426,7 +426,7 @@ typedef struct ivs_runner_host {
    * error (harness-fail `video-out`); the byte bound is options.video_out_max_bytes (harness-fail
    * `video-out-max-bytes`). The library names no file: a scenario cannot ask for one. write_frame_ppm
    * (operator-only, NULL: not requested) gets once, after the last slice, the bytes of the binary PPM (P6) of the LAST
-   * delivered frame (runner/frame_export.h: the operator preview palette, not STIC colour data); it is called only
+   * delivered frame (runner/frame_export.h: project-chosen approximate colours); it is called only
    * when a frame was delivered, never for a scenario that names `content ... user` (that run is a harness failure,
    * `frame-ppm-user-content`, before anything runs), and its size counts against options.video_out_max_bytes
    * (`frame-ppm-out-max-bytes`); a write error is harness-fail `frame-ppm-out`. An exported frame is never evidence. */

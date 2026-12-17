@@ -2287,7 +2287,7 @@ done:
 }
 
 /* The frame export gets the PPM of the LAST delivered frame once, after the run: `P6`, `159 96`, `255`, then 3 x 15,264 bytes (45,806 in
- * all; a display-off frame of border 0 is all black through the preview palette); no frame, no call; the write error, the byte
+ * all; a display-off frame of border 0 is all black through the palette); no frame, no call; the write error, the byte
  * bound (smaller than the file) and a scenario that names `content exec user` are harness failures with their own details, the last
  * one before anything runs. */
 static int ex_operator_frame_ppm(void)
@@ -2347,7 +2347,7 @@ done:
   return rc;
 }
 
-/* The preview palette: the sixteen color indices and the blank value map to seventeen distinct triples (a viewer can tell every
+/* The palette: the sixteen color indices and the blank value map to seventeen distinct triples (a viewer can tell every
  * index and a blank position apart), an entry outside it is refused, and the first entry is black. */
 static int ex_frameppm_palette_covers_16(void)
 {

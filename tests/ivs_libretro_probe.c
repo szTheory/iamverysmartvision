@@ -2082,15 +2082,15 @@ static const char *demo_output_refusal(void)
       demo.held_port1 == 0u && demo.held_background == 0u) {
     return "libretro-demo-output-blank";
   }
-  if (demo.idle_lamp0 != UINT32_C(0x002222AA) || demo.idle_port1 != UINT32_C(0x002222AA) ||
-      demo.idle_background != UINT32_C(0x00000000) || demo.held_port1 != UINT32_C(0x002222AA) ||
+  if (demo.idle_lamp0 != UINT32_C(0x001040E0) || demo.idle_port1 != UINT32_C(0x001040E0) ||
+      demo.idle_background != UINT32_C(0x00000000) || demo.held_port1 != UINT32_C(0x001040E0) ||
       demo.held_background != UINT32_C(0x00000000)) {
     return "libretro-demo-output-pixels";
   }
   if (demo.key1_samples == 0u) {
     return "libretro-demo-output-input-sampling";
   }
-  if (demo.held_lamp0 != UINT32_C(0x00AA2222)) {
+  if (demo.held_lamp0 != UINT32_C(0x00D02020)) {
     return "libretro-demo-output-input-transition";
   }
   return NULL;
@@ -2147,8 +2147,8 @@ static int demo_standin(const char *kind)
     memset(frame, 0, sizeof frame);
     if (!blank) {
       demo_write_word(frame, pitch, 51u, 35u,
-                      pressed && !stuck && lamp0 != 0u ? UINT32_C(0x00AA2222) : UINT32_C(0x002222AA));
-      demo_write_word(frame, pitch, 107u, 59u, UINT32_C(0x002222AA));
+                      pressed && !stuck && lamp0 != 0u ? UINT32_C(0x00D02020) : UINT32_C(0x001040E0));
+      demo_write_word(frame, pitch, 107u, 59u, UINT32_C(0x001040E0));
     }
     on_video(frame, DEMO_WIDTH, DEMO_HEIGHT, pitch);
   }

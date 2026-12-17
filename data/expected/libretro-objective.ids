@@ -22,7 +22,7 @@
 #                 (XRGB8888 pack, stride = width, 4 bytes/pixel).
 #   pixels        fixtures/FX-beacon-catch-1/beacon-catch.asm:27-32 (cell addresses), :168-185
 #                 (catcher draw $084C), :145-166 (beacon draw $0855), :116 (score $085E),
-#                 :259-272 (glyph rows); runner/frame_export.c:12-15 (the one palette);
+#                 :259-272 (glyph rows); runner/frame_export.c:13-16 (the one palette);
 #                 data/scenarios/beacon-catch-objective.ivss:104-146 (the same scene).
 #   pcm           tools/pcm/ivs_refpcm.c:9-18 (DC coefficient and DAC table), :78-93 (emit),
 #                 :125-141 (feed); data/scenarios/beacon-catch-objective.ivss:29-40 (PSG tone
@@ -45,20 +45,20 @@ height 96
 pitch-min 636
 memory-view-ids 4
 distinct-words-min 2
-slot1-catcher-top 35,48,0x00228822
-slot1-beacon-top 91,48,0x0022AAAA
+slot1-catcher-top 35,48,0x00208030
+slot1-beacon-top 91,48,0x0030C040
 slot2-catcher-top 35,48,0x00000000
-slot2-catcher-bottom 35,64,0x00228822
-slot2-beacon-top 91,48,0x0022AAAA
+slot2-catcher-bottom 35,64,0x00208030
+slot2-beacon-top 91,48,0x0030C040
 slot3-beacon-top 91,48,0x00000000
-slot3-beacon-bottom 91,64,0x0022AAAA
+slot3-beacon-bottom 91,64,0x0030C040
 slot3-score 123,24,0x00000000
-slot4-score 123,24,0x00AA22AA
-slot4-beacon-bottom 91,64,0x0022AAAA
-slot7-score 123,24,0x00AA22AA
-slot7-beacon-top 91,48,0x0022AAAA
-slot7-catcher-bottom 35,64,0x00228822
-slot7-title 120,8,0x00CC8822
+slot4-score 123,24,0x00F0E020
+slot4-beacon-bottom 91,64,0x0030C040
+slot7-score 123,24,0x00F0E020
+slot7-beacon-top 91,48,0x0030C040
+slot7-catcher-bottom 35,64,0x00208030
+slot7-title 120,8,0x00D0B080
 pcm-prescore-index 3190
 pcm-prescore-value 0
 pcm-tone-high-index 4292

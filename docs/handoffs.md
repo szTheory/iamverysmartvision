@@ -56,6 +56,10 @@ assert frame 12 hash == a7b9889b136cf47b2586def7f992c7caaf19c451e043a9a676b2f838
 The preview palette is arbitrary: sixteen project-chosen colours plus one for a blank position, **operator preview palette, not STIC colour data**.
 What a person judges is whether the picture is the one the program intends; the colours in the file are not STIC colour data, and a judgement about them is not a statement about the chip.
 
+Amendment 2026-12-16 (Phase 87): the two sentences above about an arbitrary palette are superseded.
+The palette now holds project-chosen approximate colours following the cited colour names (`docs/presentation.md` clause 2).
+They are not measured chip colours, and a judgement about them is still not a statement about the chip.
+
 ## H8-3: the Phase 8 close record's id for the same two acts
 
 H8-3 is not a third act.

@@ -21,8 +21,8 @@
  * directory with `grep -h -o -E '"present-[a-z-]+"'`, and a token assembled from fragments would read as
  * an unreachable refusal.
  *
- * The palette label travels with the picture and with this file's header: the palette is the operator
- * preview palette, `not STIC colour data` (docs/presentation.md clause 2, cited by number and not
+ * The palette label travels with the picture and with this file's header: the palette is
+ * `project-chosen approximate colours` (docs/presentation.md clause 2, cited by number and not
  * restated). A picture or a sound a person judges is never evidence (clause 5): nothing in this limb
  * reads a pixel, a sample or a digest of either output.
  *
