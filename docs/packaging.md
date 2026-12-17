@@ -76,11 +76,11 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.8.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.9.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
-The config version file uses `SameMinorVersion`: `find_package(ivs 0.8)` accepts the 0.8.x line and refuses other minor lines.
+The config version file uses `SameMinorVersion`: `find_package(ivs 0.9)` accepts the 0.9.x line and refuses other minor lines.
 Before 1.0 a minor step may change the API; struct sizes and the append-only status and reason numbers let additions land without a break.
 
 Three values must agree, and the consumer prints all three on its `version` line:
@@ -407,3 +407,9 @@ restoring a state saved by a 0.7.10 build), so the next release is a minor step.
 the matching assertion, the package golden line, the module metadata `display_version`, the installed-consumer
 request (`find_package(ivs 0.8 CONFIG)`), the version-today figure above, the supported line of `SECURITY.md` and
 `CHANGELOG.md`, which now holds the claims block in its 0.8.0 section. The package member list does not change.
+
+## Appended amendment A-90-01 (2026-12-17): the 0.9.0 minor bump
+
+**The version figure is 0.9.0.** The C91 interrupt release added a state field and moved the snapshot schema
+version, so save states made by 0.8.0 and earlier builds are refused. Under D-30 a format change before 1.0 is a
+minor step. The bump moves the same files as A-89-01. The package member list does not change. [nc]

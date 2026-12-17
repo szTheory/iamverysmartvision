@@ -5,20 +5,13 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
-- The video chip's interrupt request is now released when the processor accepts it, so one frame can no longer interrupt twice and drop the next frame from the picture. This is a chosen default, not verified on hardware. Save states made by 0.8.0 and earlier are refused. [nc]
+## [0.9.0]
 
-## [0.8.0]
+Prerelease player preview for Linux x86_64. This release changes when the video chip's interrupt request ends. Some blank frames remain during controller input in at least one title, and their cause is not known. No hardware check and no graphical frontend check was done. Save states made by 0.8.0 and earlier builds are refused. [nc]
 
-Prerelease player preview for Linux x86_64. This release changes what the libretro module draws, fixes two input defects and the reporting of guest faults, and ships the licence file. The colours are approximations chosen by this project, and the picture defaults below are not verified on hardware. Save states made by 0.7.x builds are refused. [nc]
-
-- The libretro module and the operator PPM export use a project-chosen palette following the colour names in GI's AY-3-8915 table. The values are approximations and are not hardware colours. [nc]
-- Areas exposed by the delay registers now take the border colour. This is a chosen default, not verified on hardware. [nc]
-- In Foreground/Background mode sprites now use the low six bits of the card number. This follows a community rule and is not verified on hardware. [nc]
-- A button no longer stays stuck after a save-state load with nothing held, and a button held across a reset is no longer lost. [nc]
-- When the guest faults, the libretro module logs the reason once and keeps delivering one video callback per run. [nc]
-- The player archive and the core information file now carry the MIT licence. Earlier published archives lack the LICENSE file. [nc]
-- Save states made by 0.7.x builds are refused because a picture default changed the profile parameters. [nc]
-- Maintainers can count, per frame, the STIC writes that a closed gate refused (`tools/flicker-probe.sh --counts`, build from source). A nonzero count is a lead, not proof of a dropped write. [nc]
+- The video chip's interrupt request is now released when the processor accepts it. This removes the periodic blank frames that came from the same request interrupting twice. It does not remove every blank frame: some remain during controller input, and their cause is not known. [nc]
+- The release of the request is a default chosen by this project. The hardware behaviour has not been measured. [nc]
+- Save states made by 0.8.0 and earlier builds are refused because the saved state gained a field. [nc]
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -55,6 +48,19 @@ Prerelease player preview for Linux x86_64. This release changes what the libret
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.8.0]
+
+Prerelease player preview for Linux x86_64. This release changes what the libretro module draws, fixes two input defects and the reporting of guest faults, and ships the licence file. The colours are approximations chosen by this project, and the picture defaults below are not verified on hardware. Save states made by 0.7.x builds are refused. [nc]
+
+- The libretro module and the operator PPM export use a project-chosen palette following the colour names in GI's AY-3-8915 table. The values are approximations and are not hardware colours. [nc]
+- Areas exposed by the delay registers now take the border colour. This is a chosen default, not verified on hardware. [nc]
+- In Foreground/Background mode sprites now use the low six bits of the card number. This follows a community rule and is not verified on hardware. [nc]
+- A button no longer stays stuck after a save-state load with nothing held, and a button held across a reset is no longer lost. [nc]
+- When the guest faults, the libretro module logs the reason once and keeps delivering one video callback per run. [nc]
+- The player archive and the core information file now carry the MIT licence. Earlier published archives lack the LICENSE file. [nc]
+- Save states made by 0.7.x builds are refused because a picture default changed the profile parameters. [nc]
+- Maintainers can count, per frame, the STIC writes that a closed gate refused (`tools/flicker-probe.sh --counts`, build from source). A nonzero count is a lead, not proof of a dropped write. [nc]
 
 ## [0.7.10]
 

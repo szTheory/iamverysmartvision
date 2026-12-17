@@ -1309,7 +1309,7 @@
       "resolving_evidence": "test: stic.lines.* (plan 06-08) follow the profile field; measurement: a D10 line-edge probe",
       "revisit_trigger": "a schematic, a D10 line probe, or a primary page that prints the interrupt wiring",
       "decision": null,
-      "note": "The CPU line the vertical blank request drives. The generator accepts only INTRM (the maskable interrupt request, a level; acceptance does not clear it, C41)."
+      "note": "The CPU line the vertical blank request drives. The generator accepts only INTRM (the maskable interrupt request, a level; the CPU's acceptance releases it for the rest of the frame, C91)."
     },
     "stic.irq_low_cpu_cycles": {
       "value": 3791,
