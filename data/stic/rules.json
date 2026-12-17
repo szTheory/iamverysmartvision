@@ -640,7 +640,7 @@
         "video.mob."
       ],
       "conflict": "C81",
-      "note": "One lineage; the card rows are read through the same backing accessor as the background cards (CR-04, CR-05, CR-07)."
+      "note": "One lineage; the card rows are read through the same backing accessor as the background cards (CR-04, CR-05, CR-07). STIC-R51 narrows the graphics ROM card number in Foreground/Background mode."
     },
     {
       "id": "STIC-R41",
@@ -1075,6 +1075,22 @@
       ],
       "conflict": "C100",
       "note": "D-11; a BACKTAB write while the picture is drawn tears at row granularity (C100)."
+    },
+    {
+      "id": "STIC-R51",
+      "family": "stic",
+      "statement": "In Foreground/Background mode a MOB takes the low six bits of its card number (0..63), for graphics ROM and for graphics RAM, on the picture and in both collision paths; in Color Stack mode a graphics ROM card number keeps all eight bits as in STIC-R40.",
+      "basis": "tier4-community",
+      "cite": "SRC-stic-clone-notes@fgbg-card-limit",
+      "fields": [
+        "engine:stic-mob"
+      ],
+      "tests": [
+        "video.mob.",
+        "video.hdelay."
+      ],
+      "conflict": "C112",
+      "note": "A community report about another chip, applied to this profile by assumption; not a finding about hardware. Reversal: restore the eight-bit graphics ROM mask in Foreground/Background mode (C112, D10-VID-16)."
     }
   ]
 }

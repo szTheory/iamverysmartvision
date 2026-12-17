@@ -1111,6 +1111,16 @@
       "resolver": "measurement: D10-VID-15",
       "evidence": "SRC-gi-1980-catalog pdf 211 (printed 5-30) and SRC-gi-1982-catalog pdf 476 (printed 9-57) print the same names, code order and amplitude figures. Owner hand-off D10-VID-15 (not performed).",
       "note": "Raised by Phase 87 (plan 87-01, PIC-01). The names are recorded in profile field video.color_names."
+    },
+    {
+      "id": "C112",
+      "topic": "Sprite card number in Foreground/Background mode",
+      "sources": "The community lineage of rule STIC-R40 gives an 8-bit graphics ROM card number with no mode rule (SRC-community-emu-docs). A community report on a later clone chip gives a six-bit limit in Foreground/Background mode (SRC-stic-clone-notes). No tier 1 to 3 page prints either. Applying a report about another chip to this profile is an assumption.",
+      "status": "open",
+      "default_policy": "unknown-default-chosen: in Foreground/Background mode a moving object takes the low six bits of its card number, for graphics ROM and graphics RAM, and Color Stack mode takes all eight bits of a graphics ROM card. Reversal: restore the eight-bit graphics ROM mask in Foreground/Background mode.",
+      "resolver": "measurement: D10-VID-16",
+      "evidence": "Cases video.mob.card-limit-overlay, video.mob.card-limit-collision, video.mob.card-limit-edge and video.hdelay.card-limit-margin, and runner-process.libretro.picture-card with runner-process.judge.libretro-picture-card. The graphics RAM half was already masked to six bits at commit 04721374, so it is a regression guard only. No profile field was added. Owner hand-off D10-VID-16 (not performed).",
+      "note": "Raised by Phase 88 (plan 88-02, PIC-03, rule STIC-R51)."
     }
   ]
 }
