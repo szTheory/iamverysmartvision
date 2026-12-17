@@ -5,16 +5,18 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
+## [0.8.0]
+
+Prerelease player preview for Linux x86_64. This release changes what the libretro module draws, fixes two input defects and the reporting of guest faults, and ships the licence file. The colours are approximations chosen by this project, and the picture defaults below are not verified on hardware. Save states made by 0.7.x builds are refused.
+
+- The libretro module and the operator PPM export use a project-chosen palette following the colour names in GI's AY-3-8915 table. The values are approximations and are not hardware colours. [nc]
+- Areas exposed by the delay registers now take the border colour. This is a chosen default, not verified on hardware. [nc]
+- In Foreground/Background mode sprites now use the low six bits of the card number. This follows a community rule and is not verified on hardware. [nc]
 - A button no longer stays stuck after a save-state load with nothing held, and a button held across a reset is no longer lost. [nc]
 - When the guest faults, the libretro module logs the reason once and keeps delivering one video callback per run. [nc]
 - The player archive and the core information file now carry the MIT licence. Earlier published archives lack the LICENSE file. [nc]
-- The libretro module and the operator PPM export use a project-chosen palette following the colour names in GI's AY-3-8915 table. The values are approximations and are not hardware colours. [nc]
-- Areas exposed by the delay registers now take the border colour. This is a chosen default, not verified on hardware. Save states made by earlier builds are refused. [nc]
-- In Foreground/Background mode sprites now use the low six bits of the card number. This follows a community rule and is not verified on hardware. [nc]
-
-## [0.7.10]
-
-Prerelease player preview for Linux x86_64. The runner-process suite exercises an ordinary libretro cartridge load with an authored EXEC stub present and absent. The missing EXEC returns the documented diagnostic and produces no video. The paired load with the stub installed delivers frames.
+- Save states made by 0.7.x builds are refused because a picture default changed the profile parameters. [nc]
+- Maintainers can count, per frame, the STIC writes that a closed gate refused (`tools/flicker-probe.sh --counts`, build from source). A nonzero count is a lead, not proof of a dropped write. [nc]
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -51,6 +53,10 @@ Prerelease player preview for Linux x86_64. The runner-process suite exercises a
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.7.10]
+
+Prerelease player preview for Linux x86_64. The runner-process suite exercises an ordinary libretro cartridge load with an authored EXEC stub present and absent. The missing EXEC returns the documented diagnostic and produces no video. The paired load with the stub installed delivers frames.
 
 ## [0.7.9]
 
