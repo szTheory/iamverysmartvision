@@ -186,7 +186,7 @@
 gates 180
 # +5: the ci-parity controls of the platform lane (release needs, platform jobs, shell override).
 # Merged with phase 88 (+2): recomputed from the merged registry with the awk command above.
-lines 584
+lines 585
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:
@@ -225,3 +225,4 @@ lines 584
 # derived the same way and a toy row naming an id the toy record does not accept is important-gates-unknown-id.
 # Phase 87 (PIC-01, 2026-12-16): one `mutant` row under the existing `libretro-abi` gate name moves `lines` 576 -> 577 and leaves `gates` at 180.
 # Both were recomputed from the registry after the append with the awk command above, never incremented by hand. No toy registry moves.
+# Tidy (Windows manual-only): one control row under the existing `ci-parity` gate moves `lines` 584 -> 585; `gates` stays 180.

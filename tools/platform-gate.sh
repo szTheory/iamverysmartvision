@@ -1,6 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# The one command of the macOS and Windows jobs (.github/workflows/platforms.yml).
+# The one command of the macOS job (.github/workflows/platforms.yml) and of the manual Windows job
+# (.github/workflows/windows.yml).
 #   macOS    the same public gate as the pull-request job.
 #   Windows  MSVC: configure, build, ctest, install, then the installed consumer on the built images,
 #            compared with data/expected/pkg-consumer.golden. The POSIX gate steps and the sanitizers

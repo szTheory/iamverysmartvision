@@ -124,6 +124,7 @@ ci-parity control ci-parity-release-no-needs PKG-03
 ci-parity control ci-parity-release-platforms-uncalled PKG-03
 ci-parity control ci-parity-platform-pull-request PKG-03
 ci-parity control ci-parity-platform-windows-dropped PKG-03
+ci-parity control ci-parity-platform-windows-blocking PKG-03
 ci-parity control ci-parity-platform-fake-shell PKG-03
 ci-summary mutant render-headline PKG-03
 ci-summary mutant skips-none PKG-03

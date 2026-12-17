@@ -11,10 +11,10 @@
 #   - every `uses:` is pinned to a 40-hex commit SHA, and the only allowed action is
 #     `actions/checkout` (no cache, upload, setup or any other action; D-43)
 #   - no `secrets.` (or `secrets[`) reference and no `secrets` key; no `strategy` key (no matrix);
-#     every `runs-on` is `ubuntu-24.04` outside platforms.yml (D-41, D-43), so no pull request runs
-#     macOS or Windows
+#     every `runs-on` is `ubuntu-24.04` outside platforms.yml and windows.yml (D-41, D-43), so no pull
+#     request runs macOS or Windows
 #   - no `shell`, `defaults` or `working-directory` override (a custom shell can skip the command);
-#     platforms.yml alone may say `shell: bash`
+#     platforms.yml and windows.yml alone may say `shell: bash`
 #   - in gate.yml, the job `gate` has a job-level `timeout-minutes: 10`, and no `timeout-minutes`
 #     anywhere in gate.yml has another value (D-41, A-07)
 #   - no `continue-on-error`, no `if:`, no `pull_request_target`
@@ -22,7 +22,7 @@
 #     and any other `permissions` key (job level) is a block holding only `contents: read`
 #   - no flow-style `{` mapping outside `${{ ... }}` expressions (it would hide keys from the scan)
 # Per-file exemption table, keyed by file name (D-32): .github/workflows/release.yml (the `isrel`
-# branch of the awk program) and .github/workflows/platforms.yml (`isplat`) differ from the rules above;
+# branch of the awk program) and .github/workflows/platforms.yml (`isplat`) and windows.yml (`iswin`) differ from the rules above;
 # no other file gets any exemption. release.yml:
 #   - trigger: `on` holds only `push:` holding only `tags:` holding exactly one item, the strict glob
 #     `v[0-9]*.[0-9]*.[0-9]*` (D-31: a milestone label such as v1.0 must not match); any other key under
@@ -35,13 +35,16 @@
 #   - the job `release` has a job-level `timeout-minutes: 15`, and no `timeout-minutes` anywhere in the
 #     file has another value
 #   - the jobs are exactly `platforms` (it holds `uses: ./.github/workflows/platforms.yml`) and
-#     `release` (it holds the job-level `needs: platforms`), so publishing depends on macOS and Windows;
+#     `release` (it holds the job-level `needs: platforms`), so publishing depends on macOS and never on Windows;
 #     `if:` is banned above, so a failed or skipped platform job also skips the publish
 # platforms.yml (required):
 #   - `on` holds exactly `workflow_call`, `workflow_dispatch` and `schedule` (no pull request or push)
-#   - job `macos` runs on `macos-26` and job `windows` on `windows-2025`; both exist, both have
-#     `timeout-minutes: 20` (provisional) and the step `run: sh tools/platform-gate.sh`
+#   - the only job is `macos`, on `macos-26`, with `timeout-minutes: 20` (provisional) and the step
+#     `run: sh tools/platform-gate.sh`; a `windows` job here would make Windows block a release again
 #   - the `run:` allowlist is `cmake --version` and `sh tools/platform-gate.sh`
+# windows.yml (required, manual only):
+#   - `on` holds exactly `workflow_dispatch` (no schedule, call, pull request or push)
+#   - the only job is `windows`, on `windows-2025`, with the same timeout, step and `run:` allowlist
 # Limits: anchors, multi-document YAML and block-scalar bodies are not interpreted; a line inside
 # a `run: |` body that looks like a key is reported (fail closed).
 # Tokens: ci-parity-missing-workflow, ci-parity-missing-gate, ci-parity-extra-run: <file>:<line>,
@@ -64,7 +67,7 @@ rc=0
 bad() { printf -- '-- FAIL %s: %s\n' "$1" "$2"; rc=1; }
 
 grep -E '^[.]github/workflows/[^/]+$' "$FILELIST" | sort -u > "$tmp/wf"
-for w in gate platforms; do
+for w in gate platforms windows; do
   if ! grep -q -x -F ".github/workflows/$w.yml" "$tmp/wf" || [ ! -f "$ROOT/.github/workflows/$w.yml" ]; then
     bad ci-parity-missing-workflow ".github/workflows/$w.yml"
   fi
@@ -82,7 +85,9 @@ while IFS= read -r p; do
     function emit(tok, n) { printf "%s %s:%d\n", tok, file, n }
     BEGIN { sq = sprintf("%c", 39); uses = 0; gate = 0; topperm = 0; inperm = 0; permind = -1; permtop = 0; permok = 1; permseen = 0
       isgate = (file == ".github/workflows/gate.yml"); isrel = (file == ".github/workflows/release.yml")
-      isplat = (file == ".github/workflows/platforms.yml"); relcall = 0; relneeds = 0; trig = ""
+      isplat = (file == ".github/workflows/platforms.yml")
+      iswin = (file == ".github/workflows/windows.yml"); ispg = (isplat || iswin)
+      wantos = iswin ? "windows" : "macos"; wantrun = iswin ? "windows-2025" : "macos-26"; relcall = 0; relneeds = 0; trig = ""
       injobs = 0; jobind = -1; curjob = ""; jkind = -1; gatetimeout = 0; badtimeout = 0
       inon = 0; on1 = -1; on2 = -1; inpush = 0; intags = 0; ntags = 0 }
     {
@@ -150,23 +155,24 @@ while IFS= read -r p; do
           }
         }
       }
-      # platforms.yml triggers: exactly workflow_call, workflow_dispatch and schedule.
-      if (isplat) {
+      # platforms.yml triggers: exactly workflow_call, workflow_dispatch and schedule; windows.yml:
+      # exactly workflow_dispatch.
+      if (ispg) {
         if (ind == 0) {
           inon = (key == "on"); on1 = -1
           if (inon && val != "") emit("ci-parity-platform-trigger", NR)
         } else if (inon) {
           if (on1 < 0) on1 = ind
           if (ind == on1) {
-            intags = (key == "schedule")
-            if (val == "" && (key == "workflow_call" || key == "workflow_dispatch" || key == "schedule")) trig = trig " " key
+            intags = (key == "schedule" && isplat)
+            if (val == "" && (key == "workflow_dispatch" || (isplat && (key == "workflow_call" || key == "schedule")))) trig = trig " " key
             else emit("ci-parity-platform-trigger", NR)
           } else if (!(intags && key == "cron")) emit("ci-parity-platform-trigger", NR)
         }
-        if (injobs && ind == jobind && key != "macos" && key != "windows") emit("ci-parity-platform-job", NR)
+        if (injobs && ind == jobind && key != wantos) emit("ci-parity-platform-job", NR)
       }
       if (isrel && injobs && ind == jobind && key != "platforms" && key != "release") emit("ci-parity-release-platforms", NR)
-      if (key == "timeout-minutes" && isplat) {
+      if (key == "timeout-minutes" && ispg) {
         if (val != "20") emit("ci-parity-timeout", NR)
         else if (ind == jkind) timed[curjob] = 1
       }
@@ -194,7 +200,7 @@ while IFS= read -r p; do
         else emit("ci-permissions", NR)
       }
       else if (key == "run") {
-        if (isplat) {
+        if (ispg) {
           if (val == "sh tools/platform-gate.sh") ran[curjob] = 1
           else if (val != "cmake --version") emit("ci-parity-extra-run", NR)
         }
@@ -211,14 +217,14 @@ while IFS= read -r p; do
         rv = val
         gsub(/["\t ]/, "", rv)
         gsub(sq, "", rv)
-        if (isplat) {
-          if ((curjob == "macos" && rv == "macos-26") || (curjob == "windows" && rv == "windows-2025")) onrun[curjob] = 1
+        if (ispg) {
+          if (curjob == wantos && rv == wantrun) onrun[curjob] = 1
           else emit("ci-parity-runs-on", NR)
         }
         else if (rv != "ubuntu-24.04") emit("ci-parity-runs-on", NR)
       }
       else if (key == "shell" || key == "defaults" || key == "working-directory") {
-        if (!(isplat && key == "shell" && val == "bash")) emit("ci-parity-shell", NR)
+        if (!(ispg && key == "shell" && val == "bash")) emit("ci-parity-shell", NR)
       }
       else if (key == "needs") {
         if (isrel && curjob == "release" && ind == jkind && val == "platforms") relneeds = 1
@@ -242,10 +248,10 @@ while IFS= read -r p; do
       if ((isgate || isrel) && !gatetimeout && !badtimeout) printf "ci-parity-timeout %s\n", file
       if (isrel && ntags != 1) printf "ci-parity-release-trigger %s:0\n", file
       if (isrel && !(relcall && relneeds)) printf "ci-parity-release-platforms %s\n", file
-      if (isplat) {
-        if (split(trig, seen, " ") != 3) printf "ci-parity-platform-trigger %s:0\n", file
-        if (!(ran["macos"] && onrun["macos"] && ran["windows"] && onrun["windows"])) printf "ci-parity-platform-job %s\n", file
-        if (!(timed["macos"] && timed["windows"])) printf "ci-parity-timeout %s\n", file
+      if (ispg) {
+        if (split(trig, seen, " ") != (iswin ? 1 : 3)) printf "ci-parity-platform-trigger %s:0\n", file
+        if (!(ran[wantos] && onrun[wantos])) printf "ci-parity-platform-job %s\n", file
+        if (!timed[wantos]) printf "ci-parity-timeout %s\n", file
       }
       printf "USES %d GATE %d TOPPERM %d\n", uses, gate, topperm
     }
