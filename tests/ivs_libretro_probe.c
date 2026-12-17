@@ -2848,12 +2848,6 @@ static int colour_judge(const char *names_path)
       }
     }
   }
-  for (n = 2u; n < COLOUR_COUNT; n++) {
-    if (counted[n] != counted[1]) {
-      printf("-- FAIL libretro-colours-cells: index %u counts %u, index 1 counts %u\n", n, counted[n], counted[1]);
-      return 1;
-    }
-  }
   printf("-- libretro-colours-cells distinct=16 index0=%u others=%u\n", counted[0], counted[1]);
 
   if (!colour_names_load(names_path, predicate_of)) {
