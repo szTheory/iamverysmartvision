@@ -5,7 +5,7 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
-Nothing is unreleased yet.
+- The libretro module and the operator PPM export use a project-chosen palette following the colour names in GI's AY-3-8915 table. The values are approximations and are not hardware colours. [nc]
 
 ## [0.7.10]
 
