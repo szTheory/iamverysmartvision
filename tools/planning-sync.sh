@@ -14,6 +14,10 @@ ROOT=$(git rev-parse --show-toplevel) || exit 1
 PLAN="$ROOT/.planning"
 [ -d "$PLAN" ] || exit 0
 git -C "$PLAN" rev-parse --git-dir > /dev/null 2>&1 || exit 0
+# An uninitialised submodule (a linked worktree, a fresh clone) is an empty directory, where git -C
+# answers for the public repository: add -A and the push below would act on it. Require that
+# .planning is the top of its own repository.
+[ "$(cd "$PLAN" && git rev-parse --show-prefix)" = "" ] || exit 0
 
 if [ -z "$(git -C "$PLAN" status --porcelain)" ]; then
   exit 0
