@@ -389,7 +389,7 @@ cmd_corrupted() {
   _bad=0
   _cdir="$tmp/corrupted"
   mkdir -p "$_cdir" || return 1
-  sed 's/^slot1-catcher-top 35,48,0x00228822$/slot1-catcher-top 35,48,0x00228823/' "$ids" > "$_cdir/video.ids"
+  sed 's/^slot1-catcher-top 35,48,0x00208030$/slot1-catcher-top 35,48,0x00208031/' "$ids" > "$_cdir/video.ids"
   sed 's/^pcm-tone-high-max 8958$/pcm-tone-high-max 8000/' "$ids" > "$_cdir/pcm.ids"
   if cmp -s "$_cdir/video.ids" "$ids"; then
     fail corrupted-video 'the scratch ids copy did not change'

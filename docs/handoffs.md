@@ -56,6 +56,10 @@ assert frame 12 hash == a7b9889b136cf47b2586def7f992c7caaf19c451e043a9a676b2f838
 The preview palette is arbitrary: sixteen project-chosen colours plus one for a blank position, **operator preview palette, not STIC colour data**.
 What a person judges is whether the picture is the one the program intends; the colours in the file are not STIC colour data, and a judgement about them is not a statement about the chip.
 
+Amendment 2026-12-16 (Phase 87): the two sentences above about an arbitrary palette are superseded.
+The palette now holds project-chosen approximate colours following the cited colour names (`docs/presentation.md` clause 2).
+They are not measured chip colours, and a judgement about them is still not a statement about the chip.
+
 ## H8-3: the Phase 8 close record's id for the same two acts
 
 H8-3 is not a third act.
@@ -418,3 +422,19 @@ It names the check the owner performs. It carries no digest, size or path of any
 ### No claim cites this row
 
 A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
+
+## H87-1: the owner's look at the sixteen colours
+
+`H87-1 not-performed evidence: none`
+
+The owner may look at the sixteen colours in a real frontend. It needs the owner's eyes and a real frontend, so no tool on this host performs it. The answer is a lead with `evidence: none`, never an exit criterion of any phase and never a claim citation. [nc]
+
+Nothing from the look is kept in the repository: no image, digest or path. A later milestone does not ask for it again. [nc]
+
+## H88-1: the owner's look at scrolling
+
+`H88-1 not-performed evidence: none`
+
+The owner may look at scrolling in a real frontend. It needs the owner's eyes and a real frontend, so no tool on this host performs it. The answer is a lead with `evidence: none`, never an exit criterion of any phase and never a claim citation. [nc]
+
+Nothing from the look is kept in the repository: no image, digest or path. A later milestone does not ask for it again. [nc]

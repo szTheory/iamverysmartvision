@@ -25,8 +25,8 @@
  * carries the core's own slack of ceil(U / P) + 1 samples, so the per-call block already covers the last
  * unit's overshoot.
  *
- * The palette is the operator preview palette, and its label is the literal string `not STIC colour
- * data` (present.h carries it too; docs/presentation.md clause 2 is its one home). A picture or a sound a
+ * The palette label is the literal string `project-chosen approximate
+ * colours` (present.h carries it too; docs/presentation.md clause 2 is its one home). A picture or a sound a
  * person judges is never evidence (clause 5): nothing here reads a pixel, a sample or a digest of either
  * output, and nothing it produces is a golden, a fixture or a claim artifact. */
 

@@ -11,6 +11,8 @@
  *           picture), bit 9 visible, bit 10 double width (R38).
  *   Y word: bits 6..0 the Y coordinate (0 is not special, R37), bit 7 tall mode, bits 9 and 8 the Y size code, bit 10 X flip, bit 11 Y flip.
  *   Attribute word: bits 2..0 color, bits 10..3 card number, bit 11 graphics RAM (1) or ROM (0), bit 12 color bit 3, bit 13 priority.
+ *   The card number is the low six bits of its field for graphics RAM, and for graphics ROM too in Foreground/Background mode (rule
+ *   STIC-R51, a community rule, C112); Color Stack mode takes all eight bits of a graphics ROM card. The mode is that of the STIC state.
  *
  * Model (rules R37, R38, D-03): line-resolved. A MOB is an image of 8 (tall mode: 16) pattern rows of 8 pattern columns. Pattern row r
  * covers lpr television lines, lpr = 1 << (Y size code), and its first line is top + lpr r with top = video_row_lines x (Y - origin_y);
@@ -46,7 +48,7 @@
 #define IVS_STIC_MOB_REG_Y 0x08u
 #define IVS_STIC_MOB_REG_A 0x10u
 
-uint32_t ivs_stic_mob_decode(const ivs_stic_params *p, const ivs_memsys *mem, ivs_stic_mob *out)
+uint32_t ivs_stic_mob_decode(const ivs_stic_params *p, const ivs_memsys *mem, uint32_t mode, ivs_stic_mob *out)
 {
   uint32_t i;
   uint32_t n = 0u;
@@ -67,7 +69,7 @@ uint32_t ivs_stic_mob_decode(const ivs_stic_params *p, const ivs_memsys *mem, iv
     m->lpr = (uint8_t)(1u << ((yw >> 8) & 3u)); /* the Y size code: 1, 2, 4 or 8 television lines per pattern row (R38) */
     m->rows = (uint8_t)(((yw >> 7) & 1u) != 0u ? 16u : 8u); /* tall mode: two stacked cards (R40) */
     m->sel = (uint8_t)((aw >> 11) & 1u);
-    m->card = (uint8_t)((aw >> 3) & (m->sel != 0u ? 0x3Fu : 0xFFu));
+    m->card = (uint8_t)((aw >> 3) & (m->sel != 0u || mode == IVS_STIC_MODE_FGBG ? 0x3Fu : 0xFFu));
     m->color = (uint8_t)((aw & 7u) + 8u * ((aw >> 12) & 1u)); /* R40: the low three bits plus 8 times bit 12 */
     m->flags = (uint8_t)((((yw >> 7) & 1u) != 0u ? IVS_STIC_MOB_F_TALL : 0u) | (((aw >> 13) & 1u) != 0u ? IVS_STIC_MOB_F_PRIO : 0u));
 #ifdef IVS_FAULT_MOB_FLIP_SWAPPED
@@ -259,7 +261,7 @@ void ivs_stic_collide_lines(const ivs_stic_params *p, const ivs_memsys *mem, con
   }
 }
 
-void ivs_stic_collide_edges(const ivs_stic_params *p, const ivs_memsys *mem, uint32_t whole, uint32_t hit[IVS_STIC_MOBS])
+void ivs_stic_collide_edges(const ivs_stic_params *p, const ivs_memsys *mem, uint32_t mode, uint32_t whole, uint32_t hit[IVS_STIC_MOBS])
 {
   ivs_stic_mob mobs[IVS_STIC_MOBS];
   int32_t rl = (int32_t)p->video_row_lines;
@@ -268,7 +270,7 @@ void ivs_stic_collide_edges(const ivs_stic_params *p, const ivs_memsys *mem, uin
   int32_t fy1 = ((int32_t)p->video_grid_h - (int32_t)p->video_mob_origin_y) * rl;
   uint32_t i;
   uint32_t n_act = 0u;
-  (void)ivs_stic_mob_decode(p, mem, mobs);
+  (void)ivs_stic_mob_decode(p, mem, mode, mobs);
   for (i = 0u; i < IVS_STIC_MOBS; i++) {
     n_act += mobs[i].act;
   }

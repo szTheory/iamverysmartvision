@@ -81,6 +81,14 @@ Item `D10-VID-13`: with each extension bit set alone and both set, record the nu
 
 Item `D10-VID-14`: draw one object with the Y size bits clear and another in tall mode with the Y size bits clear, using a card whose rows differ, capture the picture line by line and record which pattern row each television line shows.
 
+### stic-colour-values
+
+Item `D10-VID-15`: show a screen with one area of each of the sixteen colour indices, capture the picture and record the on-screen colour of each index, with the capture conditions (console model, video path, display or capture device and its tint and saturation settings).
+
+### stic-fgbg-sprite-card
+
+Item `D10-VID-16`: in Foreground/Background mode draw one object with a graphics ROM card number of 64 or more, choosing a card whose rows differ from those of the card 64 below it (for example 74 and 10), and record which of the two cards is shown, then repeat in Color Stack mode.
+
 ## Owner system image
 
 ### owner-exec

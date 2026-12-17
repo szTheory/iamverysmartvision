@@ -163,7 +163,7 @@ typedef struct ivs_stic_mob {
   uint8_t lpr;    /* television lines per pattern row: 1, 2, 4 or 8 */
   uint8_t rows;   /* pattern rows: 8, or 16 in tall mode */
   uint8_t sel;    /* 1 graphics RAM, 0 graphics ROM */
-  uint8_t card;   /* the card number of the first (upper) card, bits 10..3 of the attribute word (bits 8..3 for graphics RAM) */
+  uint8_t card;   /* the card number of the first (upper) card, bits 10..3 of the attribute word (bits 8..3 for graphics RAM and in Foreground/Background mode) */
   uint8_t color;  /* the MOB color */
   uint8_t flags;  /* IVS_STIC_MOB_F_* */
   uint8_t act;    /* 1 when the MOB takes part in collision (plan 08-05, R44): the interaction enable (X word bit 8) is set and the X coordinate is not 0; the visible bit is NOT required */
@@ -174,9 +174,10 @@ typedef struct ivs_stic_mob {
 #define IVS_STIC_MOB_F_PRIO 8u
 
 /* Decodes the three registers of every MOB from the register file of mem into out[IVS_STIC_MOBS] (every member written) and returns the
- * number of MOBs with the on flag. A register at its reset value 0 decodes to a MOB that is neither on nor act. The act flag (plan 08-05)
+ * number of MOBs with the on flag. mode is the card mode (IVS_STIC_MODE_FGBG or IVS_STIC_MODE_COLOR_STACK), which decides the width of a
+ * graphics ROM card number. A register at its reset value 0 decodes to a MOB that is neither on nor act. The act flag (plan 08-05)
  * is independent of the visible bit: an invisible MOB still interacts (R44). */
-uint32_t ivs_stic_mob_decode(const ivs_stic_params *p, const ivs_memsys *mem, ivs_stic_mob *out);
+uint32_t ivs_stic_mob_decode(const ivs_stic_params *p, const ivs_memsys *mem, uint32_t mode, ivs_stic_mob *out);
 
 /* Overlays the MOBs of mobs[IVS_STIC_MOBS] onto plane row plane_y (0 .. height - 1) of the working plane: row is that plane row of the
  * working width (160 bytes); on_row is the 20-byte on-pixel mask of the same plane row (ivs_stic_cards_on_row layout), or NULL when no
@@ -194,10 +195,10 @@ void ivs_stic_overlay_mobs_row(const ivs_stic_params *p, const ivs_memsys *mem, 
  * never set. The evaluation is per television line (video_row_lines lines per plane row), so the answer does not depend on video_mob_line_sample. */
 void ivs_stic_collide_lines(const ivs_stic_params *p, const ivs_memsys *mem, const ivs_stic_mob *mobs, int32_t first_line, uint32_t nlines,
                             const uint8_t *on_rows, uint32_t hit[IVS_STIC_MOBS]);
-/* The television lines of the object grid that no card row owns (the lines above and below the plane), decoded from the register file of mem and
- * evaluated by ivs_stic_collide_lines with no card layer; with whole nonzero (a frame with the display off, video_collision_display_off) every line
+/* The television lines of the object grid that no card row owns (the lines above and below the plane), decoded from the register file of mem in the
+ * card mode and evaluated by ivs_stic_collide_lines with no card layer; with whole nonzero (a frame with the display off, video_collision_display_off) every line
  * of the grid. Nothing is evaluated when no MOB has the act flag. */
-void ivs_stic_collide_edges(const ivs_stic_params *p, const ivs_memsys *mem, uint32_t whole, uint32_t hit[IVS_STIC_MOBS]);
+void ivs_stic_collide_edges(const ivs_stic_params *p, const ivs_memsys *mem, uint32_t mode, uint32_t whole, uint32_t hit[IVS_STIC_MOBS]);
 
 /* Card row plus moving objects (plan 08-04, one composition path for the streamed slot and the whole plane): fills out as
  * ivs_stic_render_card_row does, then overlays the MOBs of the register file on each of the card_h plane rows of the card row. A display-off

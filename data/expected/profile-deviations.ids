@@ -19,4 +19,8 @@
 #
 # RECOMPUTE this figure from the file, never increment it by hand:
 #   awk '!/^#/ && NF && $1 == "rows" { print $2; exit }' data/expected/profile-deviations.ids
-rows 0
+# Phase 88 review fix (WR-01): video.delay_exposed_fill's default moved to 1, so its frozen alternate 1
+# became the default. The field was re-measured with alternate 0 (the census chain over a scratch copy
+# of the tree whose prediction holds 0; the frozen prediction is not edited). Its two dependent rows
+# now differ from the prediction. The 28 other logs keep the base value of their own census.
+rows 2

@@ -3,7 +3,7 @@
   "item": "the 1980 General Instrument data catalogue",
   "disposition": "owner-local-only",
   "source": "SRC-gi-1980-catalog",
-  "taken": "nothing",
+  "taken": "the sixteen AY-3-8915 colour names and their code order, taken as cited facts (pdf 211, printed 5-30)",
   "tokens": [],
-  "note": "Candidate row for 2026-11-27, before any page is opened (GUARDRAILS-v0.5 W12.1): no rights review of this document has been performed, `rights: unknown` in the registry does not move, and the owner-local-only arrangement is the one under which a local copy under the ignored refs/ may be read while nothing from it may be named. Nothing was taken, and this row refuses no spelling because a document is cited by source id and has none."
+  "note": "Names and code order only, cited by page: pdf 211, printed 5-30. No scan, render or amplitude table is committed. No rights review of this document has been performed, `rights: unknown` in the registry does not move, and a local copy is read only under the ignored refs/."
 }

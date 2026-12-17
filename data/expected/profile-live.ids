@@ -96,6 +96,7 @@ video.collision_border_bit intv-2609-ntsc-family-p1-variant-video-collision-bord
 video.collision_display_off intv-2609-ntsc-family-p1-variant-video-collision-display-off .video_collision_display_off 1
 video.collision_offscreen intv-2609-ntsc-family-p1-variant-video-collision-offscreen .video_collision_offscreen 1
 video.collision_x0_interacts intv-2609-ntsc-family-p1-variant-video-collision-x0-interacts .video_collision_x0_interacts 1
+# Re-measured in Phase 88: alternate 0 against default 1 (see profile-deviations.ids).
 video.delay_exposed_fill intv-2609-ntsc-family-p1-variant-video-delay-exposed-fill .video_delay_exposed_fill 1
 video.delay_mob_in_exposed intv-2609-ntsc-family-p1-variant-video-delay-mob-in-exposed .video_delay_mob_in_exposed 1
 video.mob_prio_hides intv-2609-ntsc-family-p1-variant-video-mob-prio-hides .video_mob_prio_hides 1

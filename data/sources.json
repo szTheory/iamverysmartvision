@@ -30,7 +30,7 @@
       "rights": "unknown",
       "authority_tier": "tier1-primary-doc",
       "local_path": "refs/SRC-gi-1980-catalog.pdf",
-      "note": "Hash and page readings recorded by the phase-1 research download (2026-11-09); research-era provenance, not re-read in this phase. The 8900 system section (STIC) was located at pdf 190-191 (printed 5-9 and 5-10) and the AY-3-8910 sound generator at pdf 204-209 during research. The text layer contains no 8914 entry. Phase 5 plan 05-01 (2026-11-12): fetched again into the gitignored cache and hash-verified (size and sha256 equal the values above); pdf 204-210 (printed 5-23..5-29, AY-3-8910/8912) re-read, see docs/psg/reference-notes.md."
+      "note": "Hash and page readings recorded by the phase-1 research download (2026-11-09); research-era provenance, not re-read in this phase. The 8900 system section (STIC) was located at pdf 190-191 (printed 5-9 and 5-10) and the AY-3-8910 sound generator at pdf 204-209 during research. The text layer contains no 8914 entry. Phase 5 plan 05-01 (2026-11-12): fetched again into the gitignored cache and hash-verified (size and sha256 equal the values above); pdf 204-210 (printed 5-23..5-29, AY-3-8910/8912) re-read, see docs/psg/reference-notes.md. Phase 87 plan 87-01: pdf 211 (printed 5-30, AY-3-8915 colour names and code order) read."
     },
     {
       "id": "SRC-gi-1982-catalog",
@@ -45,7 +45,7 @@
       "rights": "unknown",
       "authority_tier": "tier1-primary-doc",
       "local_path": "refs/SRC-gi-1982-catalog.pdf",
-      "note": "Hash and page readings recorded by the phase-1 research download (2026-11-09); research-era provenance, not re-read in this phase. Used as a second catalog edition for the CP1610 and STIC sections. Phase 5 plan 05-01 (2026-11-12): fetched again into the gitignored cache and hash-verified; pdf 299-305 carry the same AY-3-8910/8912/8913 text as the 1980 catalog (no closed-form frequency equations either)."
+      "note": "Hash and page readings recorded by the phase-1 research download (2026-11-09); research-era provenance, not re-read in this phase. Used as a second catalog edition for the CP1610 and STIC sections. Phase 5 plan 05-01 (2026-11-12): fetched again into the gitignored cache and hash-verified; pdf 299-305 carry the same AY-3-8910/8912/8913 text as the 1980 catalog (no closed-form frequency equations either). Phase 87 plan 87-01: pdf 476 (printed 9-57, AY-3-8915 colour names and code order) read."
     },
     {
       "id": "SRC-bsr-2609",
@@ -301,6 +301,21 @@
       "authority_tier": "tier5-emulator-hint",
       "local_path": null,
       "note": "Named by the Phase 64 authorisation commit on 2026-12-10, BEFORE any page was opened (GUARDRAILS W12.1): the 2026-12-10 date is the authorisation date, not a fetch date. Not hashed because the read is bounded and nothing is taken: no copy, no vendor, no digest. The read learns flag, remap and core-info field names only. The registry rights cell stays unknown; the ledger row retroarch-interface records the disposition."
+    },
+    {
+      "id": "SRC-stic-clone-notes",
+      "title": "Public notes on the STIC of a later clone chip",
+      "url": "https://docs.google.com/document/d/13ApQEm1Xw_DcCAaXcQvpFot_BvrzSzeUo95EXCf41uc/pub",
+      "wayback": null,
+      "accessed": "2026-12-16",
+      "capture": "reference-only",
+      "sha256": null,
+      "size_bytes": null,
+      "pages": null,
+      "rights": "unknown",
+      "authority_tier": "tier4-community",
+      "local_path": null,
+      "note": "A community report about another chip, used only as the lead for the Foreground/Background card limit. No text is copied. Not hashed because it is a moving web document."
     }
   ]
 }

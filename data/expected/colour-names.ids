@@ -1,0 +1,23 @@
+# Sixteen colour names by index, read by ivs_libretro_probe --mode colours (PIC-01). Authored from the printed
+# table, never from a converter or a run.
+# Cites: SRC-gi-1980-catalog pdf 211 (printed 5-30) and SRC-gi-1982-catalog pdf 476 (printed 9-57), the
+# AY-3-8915 input code table. That STIC colour index n equals 8915 input code n is an inference; neither page
+# prints it.
+# Row: <index> <tag> <name>. The name is the rest of the line. Tag tier1-primary-doc: the name is printed in a
+# manufacturer's catalogue.
+0 tier1-primary-doc Black
+1 tier1-primary-doc Blue
+2 tier1-primary-doc Red
+3 tier1-primary-doc Tan
+4 tier1-primary-doc Grass Green
+5 tier1-primary-doc Green
+6 tier1-primary-doc Yellow
+7 tier1-primary-doc White
+8 tier1-primary-doc Gray
+9 tier1-primary-doc Cyan
+10 tier1-primary-doc Orange
+11 tier1-primary-doc Brown
+12 tier1-primary-doc Magenta
+13 tier1-primary-doc Light Blue
+14 tier1-primary-doc Yellow-Green
+15 tier1-primary-doc Purple

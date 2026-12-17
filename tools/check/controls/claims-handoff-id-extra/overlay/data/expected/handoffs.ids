@@ -21,3 +21,7 @@ H64-1 not-performed evidence: none
 # tool on this host can perform them; both are `not-performed`, never a pass and never citable by a claim.
 H64-2 not-performed evidence: none
 H64-3 not-performed evidence: none
+H87-1 not-performed evidence: none
+# Phase 88 added H88-1: the owner may look at scrolling in a real frontend. Its packet is
+# docs/handoffs.md `## H88-1`. Like every row here it is never a pass, never evidence and never a criterion.
+H88-1 not-performed evidence: none

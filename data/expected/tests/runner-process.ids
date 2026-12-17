@@ -705,3 +705,18 @@ runner-process.judge.deck-tables
 #   `# -- libretro-remaps-judge limbs=4 target=1 duplicate=1 empty=1 old-form=1`.
 runner-process.libretro.remaps
 runner-process.judge.libretro-remaps
+# Plan 87-02 (PIC-01): the built module's sixteen colours against their cited names, and the seven stand-ins the same
+#   judge refuses. Prints `# -- libretro-colours indices=16 distinct=16` and
+#   `# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1`.
+runner-process.libretro.colours
+runner-process.judge.libretro-colours
+# Plan 88-01 (PIC-02): the built module's delayed frame shows the border color where a delay exposes it, and the five
+#   stand-ins the same judge refuses. Prints `# -- libretro-picture-delay exposed=600 card=14664 zero=15264` and
+#   `# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1`.
+runner-process.libretro.picture-delay
+runner-process.judge.libretro-picture-delay
+# Plan 88-02 (PIC-03): the built module's sprite card number in Foreground/Background and Color Stack mode, and the three stand-ins the
+#   same judge refuses. Prints `# -- libretro-picture-card fgbg=10,6 cs=74,6` and
+#   `# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1`.
+runner-process.libretro.picture-card
+runner-process.judge.libretro-picture-card

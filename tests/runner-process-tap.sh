@@ -5354,7 +5354,7 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-output "the positive output stand-in exited $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)"
   else
-    demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
+    demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
     [ -n "$demo_output_line" ] || { ok=0; why libretro-demo-output 'the positive output stand-in produced no complete observed witness'; }
   fi
   for demo_kind in blank missing stuck-idle bad-geometry; do
@@ -5663,7 +5663,7 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-null-lifecycle "exit $rc: $(sed -n 's/^-- FAIL //p' "$_nl" | head -n 1)"
   else
-    _null_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=null callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=0 content-path-logs=0 firmware-logs=0 idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$_nl" || true)
+    _null_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=null callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=0 content-path-logs=0 firmware-logs=0 idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_nl" || true)
     _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_nl" || true)
     _cycle=$(grep -c -F -- '-- libretro-demo-null-lifecycle result=pass launches=2 one-init=1 unloaded-video=0' "$_nl" || true)
     if [ "$_null_outputs" -ne 2 ] || [ "$_unloaded" -ne 2 ] || [ "$_cycle" -ne 1 ]; then
@@ -5719,7 +5719,7 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-content-reload "exit $rc: $(sed -n 's/^-- FAIL //p' "$_cr" | head -n 1)"
   else
-    _ordinary_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=002222AA,002222AA,00000000 held=00AA2222,002222AA,00000000$' "$_cr" || true)
+    _ordinary_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_cr" || true)
     _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_cr" || true)
     _cycle=$(grep -c -F -- '-- libretro-demo-content-reload result=pass sessions=2 one-init=1' "$_cr" || true)
     _grom=$(grep -c -F -- 'grom.bin' "$_cr" || true)
@@ -7593,6 +7593,292 @@ else
 fi
 result runner-process.judge.deck-tables
 [ -z "$deck_judge_token" ] || printf '%s\n' "$deck_judge_token" >> "$tmp/results"
+
+# runner-process.libretro.colours (plan 87-02, PIC-01): the built module delivers the authored sixteen-cell scene
+#   tests/video/colour-bars.asm (assembled and packed here) and the probe's --mode colours judges every delivered word
+#   against the colour NAMES of data/expected/colour-names.ids. Prints `# -- libretro-colours indices=16 distinct=16`.
+# runner-process.judge.libretro-colours: the SAME judge refuses seven stand-ins - the old preview table, three
+#   two-colour swaps, a Blue / Light Blue pair only the order rule refuses, a blank frame and a name file with one row
+#   removed. The name file must also equal the profile's video.color_names, index by index, and a copy with two
+#   names swapped must not. Prints
+#   `# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1`.
+_col_names="$root/data/expected/colour-names.ids"
+_col_cart="$content/colour-bars.ivsc"
+_col_ready=0
+_col_reason=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  _col_reason='the ivs_libretro_probe or ivs_retro_libretro argument is missing'
+elif [ -z "$asm" ] || [ ! -x "$asm" ]; then
+  _col_reason='the sixteenth argument (ivs_asm) is missing or not executable'
+elif [ ! -f "$root/tests/video/colour-bars.asm" ] || [ ! -f "$_col_names" ]; then
+  _col_reason='tests/video/colour-bars.asm or data/expected/colour-names.ids is missing'
+elif ! cp "$root/tests/video/colour-bars.asm" "$tmp/colour-bars.asm"; then
+  _col_reason='the scene source could not be copied'
+elif ! (cd "$tmp" && "$asm" colour-bars.asm colour-bars.listing) 2> "$tmp/colour-bars.asm.err"; then
+  _col_reason="ivs_asm failed: $(sed -n '1p' "$tmp/colour-bars.asm.err")"
+elif ! "$pack" --ivsc "$tmp/colour-bars.listing" "$_col_cart" 2> "$tmp/colour-bars.pack.err"; then
+  _col_reason="ivs_pack failed: $(sed -n '1p' "$tmp/colour-bars.pack.err")"
+elif ! modes_prepare; then
+  _col_reason='the scratch system directory could not be prepared'
+else
+  _col_ready=1
+fi
+
+: > "$tmp/why"
+ok=1
+colours_token=
+if [ "$_col_ready" -ne 1 ]; then
+  ok=0; why libretro-colours "$_col_reason"
+else
+  run_one "$tmp" libretro-colours "$frame_probe" "$module" "$modes_sys" "$_col_cart" --mode colours \
+    --colour-names "$_col_names"
+  _co="$tmp/runs/libretro-colours.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-colours "exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_co" | head -n 1)"
+  elif ! grep -q -x -F -- '-- libretro-colours result=pass indices=16 distinct=16' "$_co"; then
+    ok=0; why libretro-colours 'the exact success line is missing'
+  else
+    colours_token='# -- libretro-colours indices=16 distinct=16'
+  fi
+fi
+result runner-process.libretro.colours
+[ -z "$colours_token" ] || printf '%s\n' "$colours_token" >> "$tmp/results"
+
+# colour_limb <name> <names file> <expected FAIL line> [probe options...]
+colour_limb() {
+  _cl=$1; _cl_names=$2; _cl_want=$3; shift 3
+  run_one "$tmp" "libretro-colours-$_cl" "$frame_probe" "$module" "$modes_sys" "$_col_cart" --mode colours \
+    --colour-names "$_cl_names" "$@"
+  _cl_got=$(grep -- '^-- FAIL' "$tmp/runs/libretro-colours-$_cl.out")
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -eq 0 ] || [ -s "$tmp/runs/libretro-colours-$_cl.err" ] ||
+     [ "$_cl_got" != "$_cl_want" ]; then
+    ok=0; why libretro-colours-judge "$_cl: exit $rc, hung $hung, got '$_cl_got', expected '$_cl_want'"
+  fi
+}
+
+# colour_names_match <names file>: its rows are exactly the profile's video.color_names in index order, each with the
+# profile's tag. A profile the reader cannot parse yields no rows and so never matches.
+_col_profile="$root/data/profiles/intv-2609-ntsc-family-p1.json"
+colour_names_match() {
+  awk '
+    found {
+      if (sub(/^ *"value": \["/, "") && sub(/"\], *$/, "")) {
+        n = split($0, name, /", "/)
+        for (i = 1; i <= n; i++) print i - 1 " tier1-primary-doc " name[i]
+      }
+      exit
+    }
+    /^ *"video[.]color_names": [{]$/ { found = 1 }
+  ' "$_col_profile" > "$tmp/colour-names-profile.rows"
+  grep -v '^#' "$1" > "$tmp/colour-names-file.rows"
+  [ -s "$tmp/colour-names-profile.rows" ] && cmp -s "$tmp/colour-names-profile.rows" "$tmp/colour-names-file.rows"
+}
+
+: > "$tmp/why"
+ok=1
+colours_judge_token=
+if [ "$_col_ready" -ne 1 ]; then
+  ok=0; why libretro-colours-judge "$_col_reason"
+else
+  colour_limb old-table "$_col_names" '-- FAIL libretro-colours-class: indices=3,5,6,7,9,10,11,12,13,14,15' \
+    --colours-standin old-table
+  colour_limb swap-2-9 "$_col_names" '-- FAIL libretro-colours-class: indices=2,9' --colours-standin swap-2-9
+  colour_limb swap-4-5 "$_col_names" '-- FAIL libretro-colours-class: indices=4,5' --colours-standin swap-4-5
+  colour_limb swap-1-13 "$_col_names" '-- FAIL libretro-colours-class: indices=1,13' --colours-standin swap-1-13
+  colour_limb order-1-13 "$_col_names" '-- FAIL libretro-colours-class: indices=1,13' --colours-standin order-1-13
+  colour_limb blank "$_col_names" '-- FAIL libretro-colours-cells: cells 0 and 1 hold the same word 00000000' \
+    --colours-standin blank
+  sed '/^15 /d' "$_col_names" > "$tmp/colour-names-short.ids"
+  if cmp -s "$_col_names" "$tmp/colour-names-short.ids"; then
+    ok=0; why libretro-colours-judge 'the scratch name file did not change'
+  else
+    colour_limb names "$tmp/colour-names-short.ids" \
+      '-- FAIL libretro-colours-names: not every index from 0 to 15 has a row'
+  fi
+  colour_names_match "$_col_names" ||
+    { ok=0; why libretro-colours-judge 'colour-names.ids differs from the profile field video.color_names'; }
+  sed -e 's/^14 tier1-primary-doc Yellow-Green$/14 tier1-primary-doc Purple/' \
+    -e 's/^15 tier1-primary-doc Purple$/15 tier1-primary-doc Yellow-Green/' "$_col_names" > "$tmp/colour-names-swapped.ids"
+  if cmp -s "$_col_names" "$tmp/colour-names-swapped.ids"; then
+    ok=0; why libretro-colours-judge 'the scratch swapped name file did not change'
+  elif colour_names_match "$tmp/colour-names-swapped.ids"; then
+    ok=0; why libretro-colours-judge 'a name file with two names swapped matched the profile'
+  fi
+  [ "$ok" -ne 1 ] || colours_judge_token='# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1'
+fi
+result runner-process.judge.libretro-colours
+[ -z "$colours_judge_token" ] || printf '%s\n' "$colours_judge_token" >> "$tmp/results"
+
+# runner-process.libretro.picture-delay (plan 88-01, PIC-02): the built module delivers the authored scene
+#   tests/video/picture-delay.asm (assembled and packed here) and the probe's --mode picture judges every delivered word:
+#   the exposed positions hold the border color under delays 3 and 2, and the same scene with both delays 0 is uniform.
+#   Prints `# -- libretro-picture-delay exposed=600 card=14664 zero=15264`.
+# runner-process.judge.libretro-picture-delay: the SAME judge refuses five painted stand-ins. Prints
+#   `# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1`.
+_pic_sys="$tmp/picture-sys"
+_pic_cart="$content/picture-delay.ivsc"
+_pic_zero="$tmp/picture-zero"
+_pic_ready=0
+_pic_reason=
+if [ -z "$frame_probe" ] || [ -z "$module" ]; then
+  _pic_reason='the ivs_libretro_probe or ivs_retro_libretro argument is missing'
+elif [ -z "$asm" ] || [ ! -x "$asm" ]; then
+  _pic_reason='the sixteenth argument (ivs_asm) is missing or not executable'
+elif [ ! -f "$root/tests/video/picture-delay.asm" ]; then
+  _pic_reason='tests/video/picture-delay.asm is missing'
+elif ! mkdir -p "$_pic_sys" "$_pic_zero" || ! cp "$images/boot-stub-2.exec" "$_pic_sys/exec.bin"; then
+  _pic_reason='the scratch system directory could not be prepared'
+elif ! cp "$root/tests/video/picture-delay.asm" "$tmp/picture-delay.asm"; then
+  _pic_reason='the scene source could not be copied'
+elif ! sed -e 's/^HDLY    EQU   3/HDLY    EQU   0/' -e 's/^VDLY    EQU   2/VDLY    EQU   0/' \
+  "$tmp/picture-delay.asm" > "$_pic_zero/picture-delay.asm" || cmp -s "$tmp/picture-delay.asm" "$_pic_zero/picture-delay.asm"; then
+  _pic_reason='the delay-0 variant did not change'
+elif ! (cd "$tmp" && "$asm" picture-delay.asm picture-delay.listing) 2> "$tmp/picture-delay.asm.err"; then
+  _pic_reason="ivs_asm failed: $(sed -n '1p' "$tmp/picture-delay.asm.err")"
+elif ! (cd "$_pic_zero" && "$asm" picture-delay.asm picture-delay.listing) 2> "$tmp/picture-delay.asm.err"; then
+  _pic_reason="ivs_asm failed on the delay-0 variant: $(sed -n '1p' "$tmp/picture-delay.asm.err")"
+elif ! "$pack" --ivsc "$tmp/picture-delay.listing" "$_pic_cart" 2> "$tmp/picture-delay.pack.err" ||
+  ! "$pack" --ivsc "$_pic_zero/picture-delay.listing" "$_pic_zero/picture-delay.ivsc" 2> "$tmp/picture-delay.pack.err"; then
+  _pic_reason="ivs_pack failed: $(sed -n '1p' "$tmp/picture-delay.pack.err")"
+else
+  _pic_ready=1
+fi
+
+: > "$tmp/why"
+ok=1
+picture_token=
+if [ "$_pic_ready" -ne 1 ]; then
+  ok=0; why libretro-picture-delay "$_pic_reason"
+else
+  for _pd in "delay:$_pic_cart:exposed=600 card=14664" "delay-zero:$_pic_zero/picture-delay.ivsc:card=15264"; do
+    _pd_scene=${_pd%%:*}; _pd_rest=${_pd#*:}; _pd_cart=${_pd_rest%:*}; _pd_counts=${_pd_rest##*:}
+    run_one "$tmp" "libretro-picture-$_pd_scene" "$frame_probe" "$module" "$_pic_sys" "$_pd_cart" --mode picture \
+      --picture-scene "$_pd_scene"
+    _po="$tmp/runs/libretro-picture-$_pd_scene.out"
+    if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-picture-delay "$_pd_scene: exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_po" | head -n 1)"
+    elif ! grep -q -x -F -- "-- libretro-picture result=pass scene=$_pd_scene $_pd_counts" "$_po"; then
+      ok=0; why libretro-picture-delay "$_pd_scene: the exact success line is missing"
+    fi
+  done
+  [ "$ok" -ne 1 ] || picture_token='# -- libretro-picture-delay exposed=600 card=14664 zero=15264'
+fi
+result runner-process.libretro.picture-delay
+[ -z "$picture_token" ] || printf '%s\n' "$picture_token" >> "$tmp/results"
+
+# picture_limb <name> <scene> <cart> <stand-in> <expected FAIL line>
+picture_limb() {
+  run_one "$tmp" "libretro-picture-$1" "$frame_probe" "$module" "$_pic_sys" "$3" --mode picture \
+    --picture-scene "$2" --picture-standin "$4"
+  _pl_got=$(grep -- '^-- FAIL' "$tmp/runs/libretro-picture-$1.out")
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -eq 0 ] || [ -s "$tmp/runs/libretro-picture-$1.err" ] ||
+     [ "$_pl_got" != "$5" ]; then
+    ok=0; why libretro-picture-delay-judge "$1: exit $rc, hung $hung, got '$_pl_got', expected '$5'"
+  fi
+}
+
+: > "$tmp/why"
+ok=1
+picture_judge_token=
+if [ "$_pic_ready" -ne 1 ]; then
+  ok=0; why libretro-picture-delay-judge "$_pic_reason"
+else
+  picture_limb magenta delay "$_pic_cart" magenta '-- FAIL libretro-picture-delay-magenta: count=600'
+  picture_limb exposed delay "$_pic_cart" exposed-card \
+    '-- FAIL libretro-picture-delay-exposed: x=0 y=0 is 001040E0, expected 00D02020'
+  picture_limb interior delay "$_pic_cart" interior \
+    '-- FAIL libretro-picture-delay-card: x=3 y=2 is 00D02020, expected 001040E0'
+  picture_limb delayed delay-zero "$_pic_zero/picture-delay.ivsc" delayed \
+    '-- FAIL libretro-picture-delay-zero: x=0 y=0 is 00D02020, expected 001040E0'
+  picture_limb short delay "$_pic_cart" short '-- FAIL libretro-picture-geometry: bad-geometry=0 frame=0'
+  [ "$ok" -ne 1 ] ||
+    picture_judge_token='# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1'
+fi
+result runner-process.judge.libretro-picture-delay
+[ -z "$picture_judge_token" ] || printf '%s\n' "$picture_judge_token" >> "$tmp/results"
+
+# runner-process.libretro.picture-card (plan 88-02, PIC-03): the two card scenes through the built module, with an authored graphics ROM
+#   holding card 10 (rows 0F) and card 74 (rows F0) and nothing else: Foreground/Background draws card 10 and graphics RAM card 6, Color
+#   Stack draws card 74. Prints `# -- libretro-picture-card fgbg=10,6 cs=74,6`.
+# runner-process.judge.libretro-picture-card: the SAME judge refuses three painted or swapped stand-ins. Prints
+#   `# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1`.
+_card_ready=0
+_card_reason=$_pic_reason
+# card_rows <octal byte>: eight graphics ROM rows of that byte.
+card_rows() {
+  _cr_i=0
+  while [ "$_cr_i" -lt 8 ]; do
+    printf "\\$1"
+    _cr_i=$((_cr_i + 1))
+  done
+}
+if [ "$_pic_ready" -eq 1 ]; then
+  if ! { dd if=/dev/zero of="$_pic_sys/grom.bin" bs=2048 count=1 2> /dev/null &&
+    card_rows 017 | dd of="$_pic_sys/grom.bin" bs=1 seek=80 conv=notrunc 2> /dev/null &&
+    card_rows 360 | dd of="$_pic_sys/grom.bin" bs=1 seek=592 conv=notrunc 2> /dev/null &&
+    [ "$(wc -c < "$_pic_sys/grom.bin" | tr -d ' ')" = 2048 ]; }; then
+    _card_reason='the authored graphics ROM could not be written'
+  else
+    _card_ready=1
+    for _pc in fgbg cs; do
+      if ! cp "$root/tests/video/picture-card-$_pc.asm" "$tmp/picture-card-$_pc.asm" ||
+        ! (cd "$tmp" && "$asm" "picture-card-$_pc.asm" "picture-card-$_pc.listing") 2> "$tmp/picture-card.err" ||
+        ! "$pack" --ivsc "$tmp/picture-card-$_pc.listing" "$content/picture-card-$_pc.ivsc" 2> "$tmp/picture-card.err"; then
+        _card_ready=0; _card_reason="the $_pc card scene did not build: $(sed -n '1p' "$tmp/picture-card.err")"
+      fi
+    done
+  fi
+fi
+: > "$tmp/why"
+ok=1
+picture_card_token=
+if [ "$_card_ready" -ne 1 ]; then
+  ok=0; why libretro-picture-card "$_card_reason"
+else
+  for _pc in "fgbg:sprite=64" "cs:sprite=64"; do
+    _pc_scene=card-${_pc%%:*}
+    run_one "$tmp" "libretro-picture-$_pc_scene" "$frame_probe" "$module" "$_pic_sys" "$content/picture-$_pc_scene.ivsc" \
+      --mode picture --picture-scene "$_pc_scene"
+    _po="$tmp/runs/libretro-picture-$_pc_scene.out"
+    if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-picture-card "$_pc_scene: exit $rc, hung $hung: $(sed -n 's/^-- FAIL //p' "$_po" | head -n 1)"
+    elif ! grep -q -x -F -- "-- libretro-picture result=pass scene=$_pc_scene ${_pc#*:}" "$_po"; then
+      ok=0; why libretro-picture-card "$_pc_scene: the exact success line is missing"
+    fi
+  done
+  [ "$ok" -ne 1 ] || picture_card_token='# -- libretro-picture-card fgbg=10,6 cs=74,6'
+fi
+result runner-process.libretro.picture-card
+[ -z "$picture_card_token" ] || printf '%s\n' "$picture_card_token" >> "$tmp/results"
+
+# card_limb <name> <scene> <cart> <stand-in> <expected FAIL line>
+card_limb() {
+  run_one "$tmp" "libretro-picture-$1" "$frame_probe" "$module" "$_pic_sys" "$3" --mode picture --picture-scene "$2" \
+    --picture-standin "$4"
+  _cl_got=$(grep -- '^-- FAIL' "$tmp/runs/libretro-picture-$1.out")
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ] || [ "$rc" -eq 0 ] || [ -s "$tmp/runs/libretro-picture-$1.err" ] ||
+     [ "$_cl_got" != "$5" ]; then
+    ok=0; why libretro-picture-card-judge "$1: exit $rc, hung $hung, got '$_cl_got', expected '$5'"
+  fi
+}
+
+: > "$tmp/why"
+ok=1
+picture_card_judge_token=
+if [ "$_card_ready" -ne 1 ]; then
+  ok=0; why libretro-picture-card-judge "$_card_reason"
+else
+  card_limb card74 card-fgbg "$content/picture-card-fgbg.ivsc" card74 \
+    '-- FAIL libretro-picture-card: x=40 y=40 is 00D02020, expected 00000000'
+  card_limb fgbg-as-cs card-cs "$content/picture-card-cs.ivsc" fgbg \
+    '-- FAIL libretro-picture-card: x=40 y=40 is 00000000, expected 00D02020'
+  card_limb ram-drop card-fgbg "$content/picture-card-fgbg.ivsc" ram-drop \
+    '-- FAIL libretro-picture-card: x=80 y=40 is 00000000, expected 0030C040'
+  [ "$ok" -ne 1 ] ||
+    picture_card_judge_token='# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1'
+fi
+result runner-process.judge.libretro-picture-card
+[ -z "$picture_card_judge_token" ] || printf '%s\n' "$picture_card_judge_token" >> "$tmp/results"
 
 # runner-process.libretro.cases (plan 32-02, FE-02, W22, W19, I7, T-32-10): the phase's SECOND exit token, and a
 # VIEW of two existing refusals rather than a third inventory. The inventory (tests-inventory) proves every listed

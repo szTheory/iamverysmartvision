@@ -28,12 +28,23 @@ contradicts it in the open.
    value were chosen by this project only so the indices can be told apart on a
    screen; they are not STIC colour data and they state nothing about any display.
 
+   **Note appended 2026-12-16 (Phase 87).** The one palette, `fp_palette` at `runner/frame_export.c:13`
+   (declared function `ivs_frameppm_palette` at `runner/frame_export.h:28`), now holds project-chosen
+   approximate colours following the cited colour names. The label literal is
+   `project-chosen approximate colours` (`runner/frame_export.h:4`, printed in the `--frame-ppm` help text
+   at `runner/main.c:119`) and replaces `not STIC colour data`. The sentence above about hues chosen only
+   to tell the indices apart is superseded. It remains one host palette, not installed with the runner.
+
 3. The project makes **no colour claim** for any profile - not for the first
    profile and not for a future one. In practice that forbids three things: a
    rendered image offered as evidence of the machine, a golden that carries colour
    literals instead of indices, and a colour table inside the core. The rule is
    absolute for this project, so a colour value has no home here at all until
    clause 6 is satisfied.
+
+   **Note appended 2026-12-16 (Phase 87).** There is still no colour claim. `core/` holds no colour and no
+   golden of the machine holds RGB. The XRGB words in the libretro probe, the runner-process suite and the
+   local objective ids are witnesses of what the host delivers, not of the machine.
 
 4. A host chooses the palette, the scaling and the aspect. The same index frame
    may therefore appear at different sizes and different shapes on two hosts, and
@@ -57,6 +68,12 @@ contradicts it in the open.
    photographed screen with its conditions - is the only route by which a colour
    value could ever enter this project, and until such a field exists with such a
    tier there is nothing for a reader to cite.
+
+   **Note appended 2026-12-16 (Phase 87).** The colour names are profile field `video.color_names`
+   (tier `tier1-primary-doc`; GI 1980 catalog pdf 211 and GI 1982 catalog pdf 476; rights rows
+   `gi-1980-catalog` and `gi-1982-catalog`). That STIC colour index n matches AY-3-8915 input code n is an
+   inference. The RGB values are project-chosen from the printed names, copied from no emulator table and
+   not derived from GI amplitude figures. The related divergence is recorded as C111.
 
 ## Enforcement of clause 3
 

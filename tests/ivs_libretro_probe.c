@@ -60,6 +60,10 @@
  *   --options-ids <path>            data/expected/libretro-options.ids      (--mode options)
  *   --options-standin changed-default   answer every `-` case with ivs_start_button=key-1
  *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, state, options)
+ *   --colour-names <path>           data/expected/colour-names.ids          (--mode colours)
+ *   --colours-standin <kind>        old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank (--mode colours)
+ *   --picture-scene <name>          delay|delay-zero|card-fgbg|card-cs      (--mode picture)
+ *   --picture-standin <kind>        magenta|exposed-card|interior|delayed|card74|fgbg|ram-drop|short (--mode picture)
  * Every path is an ARGUMENT, never a sibling-directory guess (T-31-10). An unknown option, a missing mode value
  * or a missing required path is a usage error naming the modes, exit 1 - never a silent `frame`.
  * Output: `-- libretro-load rc=<n> ms=<n>`, `-- libretro-levels ...`, and one line per mode; plus one `LOG:` line
@@ -310,12 +314,38 @@ static unsigned obj_batch_frames_max;
 static obj_coord obj_coords[OBJ_COORD_MAX];
 static unsigned obj_coord_n;
 
+/* The colour judge's copy of the last delivered frame (plan 87-01, PIC-01). Bounded and static: the callback
+ * copies only a frame whose geometry it has checked, and reads nothing else. */
+#define COLOUR_WIDTH 159u
+#define COLOUR_HEIGHT 96u
+#define COLOUR_COUNT 16u
+#define COLOUR_RUNS 4u
+static uint32_t colour_frame[COLOUR_WIDTH * COLOUR_HEIGHT];
+static int colour_capture;
+static int colour_have;
+static int colour_bad_geometry;
+
 /* The six callbacks a frontend installs. Each counts what reached it, so "the module delivered nothing"
  * is a number and not an impression. */
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
   int invalid_demo_geometry = 0;
   int invalid_obj_geometry = 0;
+  if (colour_capture != 0) {
+    if (data == NULL || width != COLOUR_WIDTH || height != COLOUR_HEIGHT ||
+        pitch < (size_t)COLOUR_WIDTH * sizeof(uint32_t)) {
+      colour_bad_geometry = 1;
+      return;
+    }
+    {
+      unsigned row;
+      for (row = 0u; row < COLOUR_HEIGHT; row++) {
+        memcpy(colour_frame + (size_t)row * COLOUR_WIDTH, (const uint8_t *)data + (size_t)row * pitch,
+               (size_t)COLOUR_WIDTH * sizeof(uint32_t));
+      }
+      colour_have = 1;
+    }
+  }
   if (demo_capture != 0) {
     const unsigned ordinal = demo_current_call;
     demo.callbacks++;
@@ -2054,15 +2084,15 @@ static const char *demo_output_refusal(void)
       demo.held_port1 == 0u && demo.held_background == 0u) {
     return "libretro-demo-output-blank";
   }
-  if (demo.idle_lamp0 != UINT32_C(0x002222AA) || demo.idle_port1 != UINT32_C(0x002222AA) ||
-      demo.idle_background != UINT32_C(0x00000000) || demo.held_port1 != UINT32_C(0x002222AA) ||
+  if (demo.idle_lamp0 != UINT32_C(0x001040E0) || demo.idle_port1 != UINT32_C(0x001040E0) ||
+      demo.idle_background != UINT32_C(0x00000000) || demo.held_port1 != UINT32_C(0x001040E0) ||
       demo.held_background != UINT32_C(0x00000000)) {
     return "libretro-demo-output-pixels";
   }
   if (demo.key1_samples == 0u) {
     return "libretro-demo-output-input-sampling";
   }
-  if (demo.held_lamp0 != UINT32_C(0x00AA2222)) {
+  if (demo.held_lamp0 != UINT32_C(0x00D02020)) {
     return "libretro-demo-output-input-transition";
   }
   return NULL;
@@ -2119,8 +2149,8 @@ static int demo_standin(const char *kind)
     memset(frame, 0, sizeof frame);
     if (!blank) {
       demo_write_word(frame, pitch, 51u, 35u,
-                      pressed && !stuck && lamp0 != 0u ? UINT32_C(0x00AA2222) : UINT32_C(0x002222AA));
-      demo_write_word(frame, pitch, 107u, 59u, UINT32_C(0x002222AA));
+                      pressed && !stuck && lamp0 != 0u ? UINT32_C(0x00D02020) : UINT32_C(0x001040E0));
+      demo_write_word(frame, pitch, 107u, 59u, UINT32_C(0x001040E0));
     }
     on_video(frame, DEMO_WIDTH, DEMO_HEIGHT, pitch);
   }
@@ -2609,15 +2639,508 @@ static int mode_objective(const probe_api *api, const probe_ids *ids, const char
   return 0;
 }
 
+/* ---- --mode colours (plan 87-01, PIC-01) ---------------------------------------------- */
+
+/* The judge knows the colour NAMES, read from a file at run time, and integer class bounds per name. It does not
+ * see the converter or its table: what it judges is the frame the module delivered. */
+
+/* colour-predicates-frozen-begin */
+typedef struct colour_class {
+  int v;    /* max of R, G, B */
+  int c;    /* max minus min */
+  int min;  /* min of R, G, B */
+  int s;    /* 100 * c / v, 0 when v is 0 */
+  int h;    /* hue in degrees, -1 when c is 0 */
+  int luma; /* (299 R + 587 G + 114 B) / 1000 */
+} colour_class;
+
+static colour_class colour_classify(uint32_t word)
+{
+  const int r = (int)((word >> 16) & 0xFFu);
+  const int g = (int)((word >> 8) & 0xFFu);
+  const int b = (int)(word & 0xFFu);
+  colour_class k;
+  k.v = r > g ? (r > b ? r : b) : (g > b ? g : b);
+  k.min = r < g ? (r < b ? r : b) : (g < b ? g : b);
+  k.c = k.v - k.min;
+  k.s = k.v == 0 ? 0 : 100 * k.c / k.v;
+  k.h = -1;
+  if (k.c != 0) {
+    if (k.v == r) {
+      k.h = 60 * (g - b) / k.c;
+      if (k.h < 0) {
+        k.h += 360;
+      }
+    } else if (k.v == g) {
+      k.h = 120 + 60 * (b - r) / k.c;
+    } else {
+      k.h = 240 + 60 * (r - g) / k.c;
+    }
+  }
+  k.luma = (299 * r + 587 * g + 114 * b) / 1000;
+  return k;
+}
+
+static int hue_in(const colour_class *k, int low, int high)
+{
+  return k->h >= 0 && k->h >= low && k->h <= high;
+}
+
+static int is_black(const colour_class *k) { return k->v <= 32; }
+static int is_blue(const colour_class *k) { return hue_in(k, 210, 250) && k->c >= 128; }
+static int is_red(const colour_class *k)
+{
+  return (hue_in(k, 345, 359) || hue_in(k, 0, 15)) && k->c >= 128;
+}
+static int is_tan(const colour_class *k) { return hue_in(k, 25, 45) && k->v >= 160 && k->s >= 25 && k->s <= 60; }
+static int is_grass_green(const colour_class *k) { return hue_in(k, 90, 150) && k->c >= 80; }
+static int is_green(const colour_class *k) { return hue_in(k, 90, 150) && k->c >= 80; }
+static int is_yellow(const colour_class *k) { return hue_in(k, 48, 66) && k->c >= 128 && k->v >= 200; }
+static int is_white(const colour_class *k) { return k->min >= 224 && k->c <= 16; }
+static int is_gray(const colour_class *k) { return k->c <= 12 && k->v >= 64 && k->v <= 192; }
+static int is_cyan(const colour_class *k) { return hue_in(k, 170, 195) && k->c >= 128; }
+static int is_orange(const colour_class *k) { return hue_in(k, 18, 40) && k->c >= 160 && k->v >= 200; }
+static int is_brown(const colour_class *k) { return hue_in(k, 16, 45) && k->v >= 64 && k->v <= 150 && k->c >= 40; }
+static int is_magenta(const colour_class *k) { return hue_in(k, 290, 330) && k->c >= 128; }
+static int is_light_blue(const colour_class *k)
+{
+  return hue_in(k, 196, 230) && k->min >= 80 && k->c >= 60 && k->v >= 200;
+}
+static int is_yellow_green(const colour_class *k) { return hue_in(k, 68, 89) && k->c >= 80; }
+static int is_purple(const colour_class *k) { return hue_in(k, 260, 285) && k->c >= 80; }
+
+static const struct {
+  const char *name;
+  int (*holds)(const colour_class *);
+} colour_predicates[COLOUR_COUNT] = {
+    {"Black", is_black},           {"Blue", is_blue},     {"Red", is_red},
+    {"Tan", is_tan},               {"Grass Green", is_grass_green},
+    {"Green", is_green},           {"Yellow", is_yellow}, {"White", is_white},
+    {"Gray", is_gray},             {"Cyan", is_cyan},     {"Orange", is_orange},
+    {"Brown", is_brown},           {"Magenta", is_magenta},
+    {"Light Blue", is_light_blue}, {"Yellow-Green", is_yellow_green},
+    {"Purple", is_purple}};
+
+/* The two hue classes that hold two names each are told apart by order: the first name of a pair must be
+ * lighter than the second by at least the margin. A broken pair names both indices. */
+#define COLOUR_LUMA_MARGIN 32
+static const struct {
+  const char *lighter;
+  const char *darker;
+} colour_order[2] = {{"Green", "Grass Green"}, {"Light Blue", "Blue"}};
+/* colour-predicates-frozen-end */
+
+/* Parses the name file fail-closed: indices 0 to 15 once each, the one tag, a name with a predicate, and no
+ * name twice. `predicate_of[n]` receives the predicate row of index n. */
+static int colour_names_load(const char *path, unsigned predicate_of[COLOUR_COUNT])
+{
+  int seen_index[COLOUR_COUNT] = {0};
+  int seen_name[COLOUR_COUNT] = {0};
+  unsigned rows = 0u;
+  char line[256];
+  const char *why = NULL;
+  FILE *f = fopen(path, "r");
+  if (f == NULL) {
+    printf("-- FAIL libretro-colours-names: cannot open %s\n", path);
+    return 0;
+  }
+  while (why == NULL && fgets(line, (int)sizeof line, f) != NULL) {
+    static const char tag[] = " tier1-primary-doc ";
+    size_t len = strlen(line);
+    char *end = NULL;
+    const char *name;
+    unsigned long index;
+    unsigned p;
+    if (len == 0u || line[len - 1u] != '\n') {
+      why = "a line is too long or has no newline";
+      break;
+    }
+    line[len - 1u] = '\0';
+    if (line[0] == '#') {
+      continue;
+    }
+    if (line[0] < '0' || line[0] > '9') {
+      why = "a row does not start with an index";
+      break;
+    }
+    index = strtoul(line, &end, 10);
+    if (index >= COLOUR_COUNT || strncmp(end, tag, sizeof tag - 1u) != 0) {
+      why = "an index is out of range or a tag is not tier1-primary-doc";
+      break;
+    }
+    name = end + sizeof tag - 1u;
+    for (p = 0u; p < COLOUR_COUNT; p++) {
+      if (strcmp(name, colour_predicates[p].name) == 0) {
+        break;
+      }
+    }
+    if (p == COLOUR_COUNT) {
+      why = "a name has no predicate";
+    } else if (seen_index[index] != 0 || seen_name[p] != 0) {
+      why = "an index or a name is repeated";
+    } else {
+      seen_index[index] = 1;
+      seen_name[p] = 1;
+      predicate_of[index] = p;
+      rows++;
+    }
+  }
+  if (why == NULL && ferror(f) != 0) {
+    why = "read error";
+  }
+  (void)fclose(f);
+  if (why == NULL && rows != COLOUR_COUNT) {
+    why = "not every index from 0 to 15 has a row";
+  }
+  if (why != NULL) {
+    printf("-- FAIL libretro-colours-names: %s\n", why);
+    return 0;
+  }
+  return 1;
+}
+
+/* The one judge, used for the module's frame and for every stand-in. Guards first: a frame, then sixteen
+ * uniform cells with sixteen different words and nothing but cell 0's word outside them. Only then the classes. */
+static int colour_judge(const char *names_path)
+{
+  uint32_t cell[COLOUR_COUNT];
+  unsigned counted[COLOUR_COUNT] = {0u};
+  unsigned predicate_of[COLOUR_COUNT] = {0u};
+  unsigned lighter[2] = {0u, 0u};
+  unsigned darker[2] = {0u, 0u};
+  colour_class k[COLOUR_COUNT];
+  int wrong[COLOUR_COUNT] = {0};
+  int any = 0;
+  unsigned n;
+  unsigned m;
+  unsigned x;
+  unsigned y;
+
+  if (colour_bad_geometry != 0 || colour_have == 0) {
+    printf("-- FAIL libretro-colours-geometry: bad-geometry=%d frame=%d\n", colour_bad_geometry, colour_have);
+    return 1;
+  }
+  for (n = 0u; n < COLOUR_COUNT; n++) {
+    cell[n] = colour_frame[8u * n];
+  }
+  for (y = 0u; y < COLOUR_HEIGHT; y++) {
+    for (x = 0u; x < COLOUR_WIDTH; x++) {
+      const uint32_t word = colour_frame[y * COLOUR_WIDTH + x];
+      const int inside = y < 8u && x < 8u * COLOUR_COUNT;
+      n = inside ? x / 8u : 0u;
+      if (word != cell[n]) {
+        printf("-- FAIL libretro-colours-cells: x=%u y=%u is %08" PRIX32 ", expected %08" PRIX32 " of cell %u\n", x, y,
+               word, cell[n], n);
+        return 1;
+      }
+    }
+  }
+  for (n = 0u; n < COLOUR_COUNT; n++) {
+    for (m = n + 1u; m < COLOUR_COUNT; m++) {
+      if (cell[n] == cell[m]) {
+        printf("-- FAIL libretro-colours-cells: cells %u and %u hold the same word %08" PRIX32 "\n", n, m, cell[n]);
+        return 1;
+      }
+    }
+  }
+  for (x = 0u; x < COLOUR_WIDTH * COLOUR_HEIGHT; x++) {
+    for (n = 0u; n < COLOUR_COUNT; n++) {
+      if (colour_frame[x] == cell[n]) {
+        counted[n]++;
+      }
+    }
+  }
+  printf("-- libretro-colours-cells distinct=16 index0=%u others=%u\n", counted[0], counted[1]);
+
+  if (!colour_names_load(names_path, predicate_of)) {
+    return 1;
+  }
+  for (n = 0u; n < COLOUR_COUNT; n++) {
+    k[n] = colour_classify(cell[n]);
+    if (!colour_predicates[predicate_of[n]].holds(&k[n])) {
+      wrong[n] = 1;
+    }
+  }
+  for (m = 0u; m < 2u; m++) {
+    for (n = 0u; n < COLOUR_COUNT; n++) {
+      if (strcmp(colour_predicates[predicate_of[n]].name, colour_order[m].lighter) == 0) {
+        lighter[m] = n;
+      }
+      if (strcmp(colour_predicates[predicate_of[n]].name, colour_order[m].darker) == 0) {
+        darker[m] = n;
+      }
+    }
+    if (k[lighter[m]].luma < k[darker[m]].luma + COLOUR_LUMA_MARGIN) {
+      wrong[lighter[m]] = 1;
+      wrong[darker[m]] = 1;
+    }
+  }
+  for (n = 0u; n < COLOUR_COUNT; n++) {
+    if (wrong[n] != 0) {
+      printf("%s%u", any != 0 ? "," : "-- FAIL libretro-colours-class: indices=", n);
+      any = 1;
+    }
+  }
+  if (any != 0) {
+    printf("\n");
+    return 1;
+  }
+  printf("-- libretro-colours result=pass indices=16 distinct=16\n");
+  return 0;
+}
+
+static void colour_fill_cell(unsigned n, uint32_t word)
+{
+  unsigned x;
+  unsigned y;
+  for (y = 0u; y < 8u; y++) {
+    for (x = 0u; x < 8u; x++) {
+      colour_frame[y * COLOUR_WIDTH + 8u * n + x] = word;
+    }
+  }
+}
+
+/* The stand-in that needs no module: the sixteen words of the preview table the converter held at the freeze,
+ * typed here as test data, in a frame laid out as the scene lays it out. */
+static int colour_old_table_standin(const char *names_path)
+{
+  static const uint32_t old_words[COLOUR_COUNT] = {
+      UINT32_C(0x000000), UINT32_C(0x2222AA), UINT32_C(0xAA2222), UINT32_C(0xCC8822),
+      UINT32_C(0x228822), UINT32_C(0x22AAAA), UINT32_C(0xAA22AA), UINT32_C(0xDDDD33),
+      UINT32_C(0x555555), UINT32_C(0x6666EE), UINT32_C(0xEE6666), UINT32_C(0xFFBB66),
+      UINT32_C(0x66CC66), UINT32_C(0x66EEEE), UINT32_C(0xEE66EE), UINT32_C(0xFFFFFF)};
+  unsigned n;
+  unsigned x;
+  for (x = 0u; x < COLOUR_WIDTH * COLOUR_HEIGHT; x++) {
+    colour_frame[x] = old_words[0];
+  }
+  for (n = 0u; n < COLOUR_COUNT; n++) {
+    colour_fill_cell(n, old_words[n]);
+  }
+  colour_have = 1;
+  return colour_judge(names_path);
+}
+
+static int mode_colours(probe_api *api, const char *names_path, const char *standin)
+{
+  unsigned call;
+  colour_capture = 1;
+  for (call = 0u; call < COLOUR_RUNS; call++) {
+    colour_have = 0; /* the frame judged is the one the last run delivered */
+    api->run();
+  }
+  colour_capture = 0;
+  if (standin != NULL && colour_have != 0) {
+    static const struct {
+      const char *kind;
+      unsigned a;
+      unsigned b;
+    } swaps[3] = {{"swap-2-9", 2u, 9u}, {"swap-4-5", 4u, 5u}, {"swap-1-13", 1u, 13u}};
+    unsigned i;
+    for (i = 0u; i < 3u; i++) {
+      if (strcmp(standin, swaps[i].kind) == 0) {
+        const uint32_t a = colour_frame[8u * swaps[i].a];
+        const uint32_t b = colour_frame[8u * swaps[i].b];
+        colour_fill_cell(swaps[i].a, b);
+        colour_fill_cell(swaps[i].b, a);
+      }
+    }
+    /* Both words satisfy Blue and Light Blue, with Blue (index 1) the lighter: only the order rule refuses them. */
+    if (strcmp(standin, "order-1-13") == 0) {
+      colour_fill_cell(1u, UINT32_C(0x6090F0));
+      colour_fill_cell(13u, UINT32_C(0x5080E8));
+    }
+    if (strcmp(standin, "blank") == 0) {
+      memset(colour_frame, 0, sizeof colour_frame);
+    }
+  }
+  return colour_judge(names_path);
+}
+
+/* ---- --mode picture (plan 88-01, PIC-02 and PIC-03) ------------------------------------ */
+
+/* The expected words are typed here, not read from the converter. They were frozen with the scenes, before the
+ * profile or the renderer changed (docs/video/diag-stic-2-derivation.md, the Phase 88 amendment). */
+#define PICTURE_INDEX0 UINT32_C(0x000000)
+#define PICTURE_INDEX1 UINT32_C(0x1040E0)
+#define PICTURE_INDEX2 UINT32_C(0xD02020)
+#define PICTURE_INDEX5 UINT32_C(0x30C040)
+#define PICTURE_BLANK UINT32_C(0xFF00FF)
+
+typedef enum picture_scene { PICTURE_DELAY, PICTURE_DELAY_ZERO, PICTURE_CARD_FGBG, PICTURE_CARD_CS } picture_scene;
+
+static const char *const picture_scenes[] = {"delay", "delay-zero", "card-fgbg", "card-cs"};
+static const char *const picture_standins[] = {"magenta", "exposed-card", "interior", "delayed",
+                                               "card74",  "fgbg",         "ram-drop", "short"};
+
+static int picture_name_index(const char *name, const char *const *names, unsigned count)
+{
+  unsigned i;
+  for (i = 0u; i < count; i++) {
+    if (strcmp(name, names[i]) == 0) {
+      return (int)i;
+    }
+  }
+  return -1;
+}
+
+/* The positions that horizontal delay 3 and vertical delay 2 expose. */
+static int picture_exposed(unsigned x, unsigned y) { return x < 3u || y < 2u; }
+
+static uint32_t picture_expected_word(picture_scene scene, unsigned x, unsigned y)
+{
+  const unsigned sprite0 = scene == PICTURE_CARD_FGBG ? 44u : 40u;
+  if (scene == PICTURE_DELAY) {
+    return picture_exposed(x, y) ? PICTURE_INDEX2 : PICTURE_INDEX1;
+  }
+  if (scene == PICTURE_DELAY_ZERO) {
+    return PICTURE_INDEX1;
+  }
+  if (y >= 40u && y < 48u) {
+    if (x >= sprite0 && x < sprite0 + 4u) {
+      return PICTURE_INDEX2;
+    }
+    if (x >= 80u && x < 84u) {
+      return PICTURE_INDEX5;
+    }
+  }
+  return PICTURE_INDEX0;
+}
+
+static void picture_fill_rows(unsigned x0, uint32_t word)
+{
+  unsigned x;
+  unsigned y;
+  for (y = 40u; y < 48u; y++) {
+    for (x = x0; x < x0 + 4u; x++) {
+      colour_frame[y * COLOUR_WIDTH + x] = word;
+    }
+  }
+}
+
+/* A stand-in never depends on the picture the module drew: the whole frame is replaced by the expected frame of
+ * the scene, one defect is applied, and the same judge reads it. */
+static void picture_paint(picture_scene scene, const char *standin)
+{
+  unsigned x;
+  unsigned y;
+  for (y = 0u; y < COLOUR_HEIGHT; y++) {
+    for (x = 0u; x < COLOUR_WIDTH; x++) {
+      uint32_t word = picture_expected_word(scene, x, y);
+      if (picture_exposed(x, y)) {
+        if (strcmp(standin, "magenta") == 0) {
+          word = PICTURE_BLANK;
+        } else if (strcmp(standin, "exposed-card") == 0) {
+          word = PICTURE_INDEX1;
+        } else if (strcmp(standin, "delayed") == 0) {
+          word = PICTURE_INDEX2;
+        }
+      }
+      colour_frame[y * COLOUR_WIDTH + x] = word;
+    }
+  }
+  if (strcmp(standin, "interior") == 0) {
+    colour_frame[2u * COLOUR_WIDTH + 3u] = PICTURE_INDEX2;
+  } else if (strcmp(standin, "card74") == 0) {
+    picture_fill_rows(40u, PICTURE_INDEX2);
+    picture_fill_rows(44u, PICTURE_INDEX0);
+  } else if (strcmp(standin, "fgbg") == 0) {
+    picture_fill_rows(40u, PICTURE_INDEX0);
+    picture_fill_rows(44u, PICTURE_INDEX2);
+  } else if (strcmp(standin, "ram-drop") == 0) {
+    picture_fill_rows(80u, PICTURE_INDEX0);
+  }
+}
+
+/* The one judge, used for the module's frame and for every stand-in. Every count printed is taken from the
+ * judged frame. */
+static int picture_judge(picture_scene scene)
+{
+  const unsigned total = COLOUR_WIDTH * COLOUR_HEIGHT;
+  unsigned at;
+  unsigned count = 0u;
+
+  if (colour_bad_geometry != 0 || colour_have == 0) {
+    printf("-- FAIL libretro-picture-geometry: bad-geometry=%d frame=%d\n", colour_bad_geometry, colour_have);
+    return 1;
+  }
+  if (scene == PICTURE_DELAY) {
+    unsigned exposed = 0u;
+    for (at = 0u; at < total; at++) {
+      count += colour_frame[at] == PICTURE_BLANK ? 1u : 0u;
+    }
+    if (count != 0u) {
+      printf("-- FAIL libretro-picture-delay-magenta: count=%u\n", count);
+      return 1;
+    }
+    for (at = 0u; at < total; at++) {
+      if (picture_exposed(at % COLOUR_WIDTH, at / COLOUR_WIDTH) && colour_frame[at] != PICTURE_INDEX2) {
+        printf("-- FAIL libretro-picture-delay-exposed: x=%u y=%u is %08" PRIX32 ", expected %08" PRIX32 "\n",
+               at % COLOUR_WIDTH, at / COLOUR_WIDTH, colour_frame[at], PICTURE_INDEX2);
+        return 1;
+      }
+    }
+    for (at = 0u; at < total; at++) {
+      if (!picture_exposed(at % COLOUR_WIDTH, at / COLOUR_WIDTH) && colour_frame[at] != PICTURE_INDEX1) {
+        printf("-- FAIL libretro-picture-delay-card: x=%u y=%u is %08" PRIX32 ", expected %08" PRIX32 "\n",
+               at % COLOUR_WIDTH, at / COLOUR_WIDTH, colour_frame[at], PICTURE_INDEX1);
+        return 1;
+      }
+    }
+    for (at = 0u; at < total; at++) {
+      exposed += colour_frame[at] == PICTURE_INDEX2 ? 1u : 0u;
+      count += colour_frame[at] == PICTURE_INDEX1 ? 1u : 0u;
+    }
+    printf("-- libretro-picture result=pass scene=delay exposed=%u card=%u\n", exposed, count);
+    return 0;
+  }
+  for (at = 0u; at < total; at++) {
+    const uint32_t want = picture_expected_word(scene, at % COLOUR_WIDTH, at / COLOUR_WIDTH);
+    if (colour_frame[at] != want) {
+      printf("-- FAIL libretro-picture-%s: x=%u y=%u is %08" PRIX32 ", expected %08" PRIX32 "\n",
+             scene == PICTURE_DELAY_ZERO ? "delay-zero" : "card", at % COLOUR_WIDTH, at / COLOUR_WIDTH,
+             colour_frame[at], want);
+      return 1;
+    }
+  }
+  for (at = 0u; at < total; at++) {
+    count += colour_frame[at] != PICTURE_INDEX0 ? 1u : 0u;
+  }
+  printf("-- libretro-picture result=pass scene=%s %s=%u\n", picture_scenes[scene],
+         scene == PICTURE_DELAY_ZERO ? "card" : "sprite", count);
+  return 0;
+}
+
+static int mode_picture(probe_api *api, picture_scene scene, const char *standin)
+{
+  unsigned call;
+  colour_capture = 1;
+  for (call = 0u; call < COLOUR_RUNS; call++) {
+    colour_have = 0; /* the frame judged is the one the last run delivered */
+    api->run();
+  }
+  colour_capture = 0;
+  if (standin != NULL && colour_have != 0) {
+    if (strcmp(standin, "short") == 0) {
+      colour_have = 0;
+    } else {
+      picture_paint(scene, standin);
+    }
+  }
+  return picture_judge(scene);
+}
+
 /* ---- main ---------------------------------------------------------------------------- */
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
-         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n");
+         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
+         "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank]\n"
+         "       [--picture-scene delay|delay-zero|card-fgbg|card-cs] [--picture-standin magenta|exposed-card|interior|delayed|card74|fgbg|ram-drop|short]\n");
 }
 
 int main(int argc, char **argv)
@@ -2636,6 +3159,11 @@ int main(int argc, char **argv)
   const char *options_ids = NULL;
   const char *options_standin_arg = NULL;
   const char *demo_standin_kind = NULL;
+  const char *colour_names = NULL;
+  const char *colours_standin = NULL;
+  const char *picture_scene_arg = NULL;
+  const char *picture_standin = NULL;
+  int picture_scene_index = -1;
   void *handle;
   probe_api api;
   ivs_retro_game_info game;
@@ -2744,6 +3272,34 @@ int main(int argc, char **argv)
       }
       i++;
       ports_standin_arg = argv[i];
+    } else if (strcmp(argv[i], "--colour-names") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      colour_names = argv[i];
+    } else if (strcmp(argv[i], "--colours-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      colours_standin = argv[i];
+    } else if (strcmp(argv[i], "--picture-scene") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      picture_scene_arg = argv[i];
+    } else if (strcmp(argv[i], "--picture-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      picture_standin = argv[i];
     } else if (strcmp(argv[i], "--standin") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -2763,7 +3319,7 @@ int main(int argc, char **argv)
       strcmp(mode, "descriptors") != 0 &&
       strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
-      strcmp(mode, "demo-reload") != 0) {
+      strcmp(mode, "demo-reload") != 0 && strcmp(mode, "colours") != 0 && strcmp(mode, "picture") != 0) {
     usage();
     return 1;
   }
@@ -2872,6 +3428,49 @@ int main(int argc, char **argv)
     }
   }
 
+  if (strcmp(mode, "colours") == 0) {
+    if (colour_names == NULL) {
+      printf("-- FAIL libretro-probe-usage: --mode colours needs --colour-names\n");
+      usage();
+      return 1;
+    }
+    if (colours_standin != NULL && strcmp(colours_standin, "old-table") != 0 &&
+        strcmp(colours_standin, "swap-2-9") != 0 && strcmp(colours_standin, "swap-4-5") != 0 &&
+        strcmp(colours_standin, "swap-1-13") != 0 && strcmp(colours_standin, "order-1-13") != 0 &&
+        strcmp(colours_standin, "blank") != 0) {
+      printf("-- FAIL libretro-probe-usage: unknown --colours-standin %s\n", colours_standin);
+      usage();
+      return 1;
+    }
+  } else if (colour_names != NULL || colours_standin != NULL) {
+    printf("-- FAIL libretro-probe-usage: --colour-names and --colours-standin are accepted only with --mode colours\n");
+    usage();
+    return 1;
+  }
+
+  if (strcmp(mode, "picture") == 0) {
+    if (picture_scene_arg == NULL) {
+      printf("-- FAIL libretro-probe-usage: --mode picture needs --picture-scene\n");
+      usage();
+      return 1;
+    }
+    picture_scene_index = picture_name_index(picture_scene_arg, picture_scenes, 4u);
+    if (picture_scene_index < 0) {
+      printf("-- FAIL libretro-probe-usage: unknown --picture-scene %s\n", picture_scene_arg);
+      usage();
+      return 1;
+    }
+    if (picture_standin != NULL && picture_name_index(picture_standin, picture_standins, 8u) < 0) {
+      printf("-- FAIL libretro-probe-usage: unknown --picture-standin %s\n", picture_standin);
+      usage();
+      return 1;
+    }
+  } else if (picture_scene_arg != NULL || picture_standin != NULL) {
+    printf("-- FAIL libretro-probe-usage: --picture-scene and --picture-standin are accepted only with --mode picture\n");
+    usage();
+    return 1;
+  }
+
   memset(&counts, 0, sizeof counts);
   counts.grom_level = -1;
   counts.refuse_level = -1;
@@ -2881,6 +3480,9 @@ int main(int argc, char **argv)
 
   if (strcmp(mode, "demo-output") == 0) {
     return demo_standin(demo_standin_kind);
+  }
+  if (colours_standin != NULL && strcmp(colours_standin, "old-table") == 0) {
+    return colour_old_table_standin(colour_names);
   }
 
   handle = dlopen(module, RTLD_NOW | RTLD_LOCAL);
@@ -3249,6 +3851,10 @@ int main(int argc, char **argv)
         return 1;
       }
       rc = mode_options(&api, &lit, options_ids, &game, options_standin_arg != NULL);
+    } else if (strcmp(mode, "colours") == 0) {
+      rc = mode_colours(&api, colour_names, colours_standin);
+    } else if (strcmp(mode, "picture") == 0) {
+      rc = mode_picture(&api, (picture_scene)picture_scene_index, picture_standin);
     } else if (strcmp(mode, "objective") == 0) {
       probe_ids ids;
       if (!ids_load(objective_ids, &ids)) {

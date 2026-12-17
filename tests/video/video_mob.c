@@ -1111,6 +1111,151 @@ static int vm_pin_sampling_8x16(void)
   return vm_pin_sampling(&vm_frames[9], 0x0200u + 48u, 0x0080u + 32u, VM_A_TALL4);
 }
 
+/* ---- the sprite card number by card mode (plan 88-02, PIC-03, rule STIC-R51, discrepancy C112) ---- */
+
+/* The scenes and every expected position and register word are those of the Phase 88 amendment of docs/video/diag-stic-2-derivation.md, written
+ * before the renderer changed. MOB0 takes graphics ROM card 74 (card field 0252, colour 2) at X 48, Y word 0130; the partner MOB1 is graphics RAM
+ * card 1 with all eight rows 0F, colour 5, at the same place. The graphics ROM holds card 10 (rows 0F, the right half) and card 74 (rows F0, the
+ * left half) and nothing else, and the card layer (word 0000 in every cell) has no on pixel. Each case applies one check to both modes: it holds in
+ * Foreground/Background and is refused for the Color Stack render of the same registers, so the check is shown to fail. */
+#define VM_REG_HDLY 0x30u
+#define VM_REG_COLL 0x18u
+#define VM_A_ROM74 0x0252u
+#define VM_A_PARTNER 0x080Du
+
+static const ivs_stic_params *vm_card_limit_scene(uint32_t mode)
+{
+  static const uint8_t right[8] = {0x0Fu, 0x0Fu, 0x0Fu, 0x0Fu, 0x0Fu, 0x0Fu, 0x0Fu, 0x0Fu};
+  static uint8_t grom[2048];
+  uint32_t y;
+  (void)ivs_memsys_init(&vm_mem, SC_PROFILE);
+  for (y = 0u; y < 8u; y++) {
+    grom[10u * 8u + y] = 0x0Fu;
+    grom[74u * 8u + y] = 0xF0u;
+  }
+  ivs_memsys_install_grom(&vm_mem, grom);
+  vf_poke_gram_card(&vm_mem, 1u, right);
+  memset(&vm_state, 0, sizeof vm_state);
+  vm_state.mode = mode;
+  return ivs_stic_params_get(SC_PROFILE);
+}
+
+/* The number of positions of the block x0..x0+3, y 40..47 that hold color col. */
+static uint32_t vm_block(uint32_t x0, uint32_t col)
+{
+  uint32_t x;
+  uint32_t y;
+  uint32_t n = 0u;
+  for (y = 40u; y < 48u; y++) {
+    for (x = x0; x < x0 + 4u; x++) {
+      n += vm_plane[y * VF_PLANE_W + x] == col ? 1u : 0u;
+    }
+  }
+  return n;
+}
+
+static int vm_card_limit_overlay(void)
+{
+  static const uint32_t modes[2] = {IVS_STIC_MODE_FGBG, IVS_STIC_MODE_COLOR_STACK};
+  int held[2];
+  uint32_t k;
+  for (k = 0u; k < 2u; k++) {
+    const ivs_stic_params *p = vm_card_limit_scene(modes[k]);
+    VC_CHECK(p != NULL);
+    vm_put(0u, 0x0230u, 0x0130u, VM_A_ROM74);
+    VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
+    held[k] = vm_count(2u) == 32u && vm_block(44u, 2u) == 32u;
+    if (k == 1u) {
+      VC_CHECK(vm_count(2u) == 32u && vm_block(40u, 2u) == 32u);
+    }
+  }
+  VC_CHECK(held[0]);
+  VC_CHECK(!held[1]);
+  return IVS_TEST_PASS;
+}
+
+/* Delivers one frame of the two MOBs (X word 0330: visible and interacting) with the Y word yw and reads the eight collision registers. */
+static int vm_card_limit_frame(uint32_t mode, uint32_t yw, uint32_t coll[8])
+{
+  const ivs_stic_params *p = vm_card_limit_scene(mode);
+  ivs_stic_video_row row;
+  uint32_t k;
+  if (p == NULL) {
+    return 0;
+  }
+  vm_put(0u, 0x0330u, yw, VM_A_ROM74);
+  vm_put(1u, 0x0330u, yw, VM_A_PARTNER);
+  vm_state.windows_active = 1u;
+  memset(&row, 0, sizeof row);
+  ivs_video_chain_init(&row);
+  ivs_stic_frame_deliver(p, &vm_state, &vm_mem, &row, NULL, 59736u);
+  for (k = 0u; k < 8u; k++) {
+    coll[k] = (uint32_t)vm_mem.stic_reg[VM_REG_COLL + k] & 0x03FFu;
+  }
+  return 1;
+}
+
+/* 1 when registers 0 and 1 read a and b and registers 2 to 7 read zero. */
+static int vm_coll_is(const uint32_t coll[8], uint32_t a, uint32_t b)
+{
+  uint32_t k;
+  uint32_t rest = 0u;
+  for (k = 2u; k < 8u; k++) {
+    rest |= coll[k];
+  }
+  return coll[0] == a && coll[1] == b && rest == 0u;
+}
+
+static int vm_card_limit_collision(void)
+{
+  uint32_t fgbg[8];
+  uint32_t cs[8];
+  VC_CHECK(vm_card_limit_frame(IVS_STIC_MODE_FGBG, 0x0130u, fgbg));
+  VC_CHECK(vm_card_limit_frame(IVS_STIC_MODE_COLOR_STACK, 0x0130u, cs));
+  VC_CHECK(vm_coll_is(fgbg, 0x0002u, 0x0001u));
+  VC_CHECK(!vm_coll_is(cs, 0x0002u, 0x0001u));
+  VC_CHECK(vm_coll_is(cs, 0u, 0u));
+  return IVS_TEST_PASS;
+}
+
+static int vm_card_limit_edge(void)
+{
+  uint32_t fgbg[8];
+  uint32_t cs[8];
+  VC_CHECK(vm_card_limit_frame(IVS_STIC_MODE_FGBG, 0x0100u, fgbg));
+  VC_CHECK(vm_card_limit_frame(IVS_STIC_MODE_COLOR_STACK, 0x0100u, cs));
+  VC_CHECK(vm_coll_is(fgbg, 0x0202u, 0x0201u));
+  VC_CHECK(!vm_coll_is(cs, 0x0202u, 0x0201u));
+  VC_CHECK(vm_coll_is(cs, 0x0200u, 0x0200u));
+  return IVS_TEST_PASS;
+}
+
+/* video.hdelay.card-limit-margin: MOB0 at X 5 under a horizontal delay of 3 with video_delay_mob_in_exposed flipped to 1, so the margin pixels are
+ * decoded a second time (the delay margin path) and must take the same card. */
+static int vm_card_limit_margin(void)
+{
+  static const uint32_t modes[2] = {IVS_STIC_MODE_FGBG, IVS_STIC_MODE_COLOR_STACK};
+  int held[2];
+  uint32_t k;
+  for (k = 0u; k < 2u; k++) {
+    const ivs_stic_params *p = vm_card_limit_scene(modes[k]);
+    ivs_stic_params q;
+    VC_CHECK(p != NULL);
+    q = *p;
+    q.video_delay_mob_in_exposed = 1u;
+    vm_put(0u, 0x0205u, 0x0130u, VM_A_ROM74);
+    vm_mem.stic_reg[VM_REG_HDLY] = 3u;
+    VC_CHECK(vm_render(&q, 1u, vm_plane) == VF_PLANE_BYTES);
+    held[k] = vm_count(2u) == 32u && vm_block(4u, 2u) == 32u;
+    if (k == 1u) {
+      VC_CHECK(vm_count(2u) == 32u && vm_block(0u, 2u) == 32u);
+    }
+  }
+  VC_CHECK(held[0]);
+  VC_CHECK(!held[1]);
+  return IVS_TEST_PASS;
+}
+
 /* ---- the judges: a comparison that cannot fail proves nothing ---- */
 
 /* video.judge.mob-frame-corrupt: a copy of the literal F-M1 with one expected position changed makes the comparison report a mismatch at exactly
@@ -1183,6 +1328,10 @@ const ivs_test_case ivs_video_mob_cases[] = {
     {"video.mob.default-pinned.prio-set", vm_pin_prio_set, NULL},
     {"video.mob.default-pinned.sampling-y1x", vm_pin_sampling_y1x, NULL},
     {"video.mob.default-pinned.sampling-8x16", vm_pin_sampling_8x16, NULL},
+    {"video.mob.card-limit-overlay", vm_card_limit_overlay, NULL},
+    {"video.mob.card-limit-collision", vm_card_limit_collision, NULL},
+    {"video.mob.card-limit-edge", vm_card_limit_edge, NULL},
+    {"video.hdelay.card-limit-margin", vm_card_limit_margin, NULL},
     {"video.judge.mob-frame-corrupt", vm_judge_frame_corrupt, NULL},
     {"video.judge.mob-role-swapped", vm_judge_role_swapped, NULL},
 };

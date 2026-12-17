@@ -8,8 +8,8 @@
  * four-file split whose only seam is an implicit one would be a prototype written twice; the header is
  * the decision, and this paragraph is where the decision is recorded rather than left to be noticed.
  *
- * The palette label travels with the picture and with this header, verbatim: the palette is the operator
- * preview palette, `not STIC colour data`. It is `docs/presentation.md` clause 2, cited by number rather
+ * The palette label travels with the picture and with this header, verbatim: the palette is
+ * `project-chosen approximate colours`. It is `docs/presentation.md` clause 2, cited by number rather
  * than restated so the frozen policy keeps one home. And the clause that governs every reading of either
  * output is `docs/presentation.md` clause 5: a picture or a sound a person judges is never evidence.
  *

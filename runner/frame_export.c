@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
-/* Operator-side frame export (plan 06-12, D-17); the contract and the palette note are in frame_export.h: operator preview
- * palette, not STIC colour data. Integer only; no I/O, no allocation, no globals beyond the constant palette. */
+/* Operator-side frame export (plan 06-12, D-17); the contract and the palette note are in frame_export.h:
+ * project-chosen approximate colours. Integer only; no I/O, no allocation, no globals beyond the constant palette. */
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -8,11 +8,12 @@
 #include "frame_export.h"
 #include "ivs/ivs.h"
 
-/* Project-authored, arbitrary values (a hue ramp with a dark and a light end), chosen only to be mutually distinct. */
+/* Project-chosen approximate colours following the AY-3-8915 names in data/expected/colour-names.ids; that STIC colour
+ * index n is 8915 code n is an inference. Not hardware colours. Entry 16 marks a blank pixel. */
 static const uint8_t fp_palette[IVS_FRAMEPPM_PALETTE_ENTRIES][3] = {
-    {0u, 0u, 0u},       {34u, 34u, 170u},   {170u, 34u, 34u},   {204u, 136u, 34u},  {34u, 136u, 34u},   {34u, 170u, 170u},
-    {170u, 34u, 170u},  {221u, 221u, 51u},  {85u, 85u, 85u},    {102u, 102u, 238u}, {238u, 102u, 102u}, {255u, 187u, 102u},
-    {102u, 204u, 102u}, {102u, 238u, 238u}, {238u, 102u, 238u}, {255u, 255u, 255u}, {255u, 0u, 255u}};
+    {0u, 0u, 0u},       {16u, 64u, 224u},   {208u, 32u, 32u},   {208u, 176u, 128u}, {32u, 128u, 48u},   {48u, 192u, 64u},
+    {240u, 224u, 32u},  {255u, 255u, 255u}, {144u, 144u, 144u}, {32u, 208u, 224u},  {240u, 128u, 16u},  {128u, 80u, 32u},
+    {224u, 32u, 192u},  {128u, 184u, 255u}, {160u, 208u, 32u},  {128u, 48u, 192u},  {255u, 0u, 255u}};
 
 static size_t fp_digits(uint32_t v)
 {

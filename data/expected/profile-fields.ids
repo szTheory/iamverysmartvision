@@ -138,6 +138,7 @@ video.card_rows
 video.card_size_px
 video.object_grid
 video.colors
+video.color_names
 video.last_card_column_px
 video.last_card_column_drop
 video.row_lines
