@@ -16,7 +16,7 @@ The same schema and flags are printed by `tools/flicker-probe.sh --classify` ove
 
 ## The authored mechanism
 
-Four authored, project-owned scenarios drive the display-enable strobe through the machine path and assert hand-derived `displayed` vectors and per-frame content-versus-border pixels (`data/scenarios/diag-flicker-1-{steady,skip,late,early}.ivss`, derived before the first run in `docs/video/diag-flicker-1-derivation.md`). An in-process case (`stic.window.reg-edges`) reads the blocked-write counter and the display latch at the exact register-window boundary, because the runner report has no blocked-write key.
+Four authored, project-owned scenarios drive the display-enable strobe through the machine path and assert hand-derived `displayed` vectors and per-frame content-versus-border pixels (`data/scenarios/diag-flicker-1-{steady,skip,late,early}.ivss`, derived before the first run in `docs/video/diag-flicker-1-derivation.md`). An in-process case (`stic.window.reg-edges`) reads the blocked-write counter and the display latch at the exact register-window boundary, because the runner report has no blocked-write key. Since Phase 89 `tools/flicker-probe.sh --counts` reads the counter per frame through the public API (`docs/video/diag-flicker-1-derivation.md` section (e)). [nc]
 
 The boundary has five limbs: before open (`S_k - 4`), at open (`S_k`), last inside (`S_k + reg_window_ticks - 4`), at close (`S_k + reg_window_ticks`), after close (`S_k + reg_window_ticks + 4`). Two of them are the ones a first reading confuses, so they are named here once:
 
