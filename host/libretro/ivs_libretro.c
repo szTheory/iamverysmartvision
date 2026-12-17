@@ -50,6 +50,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#if !defined(S_ISREG) /* MSVC */
+#define S_ISREG(m) (((m) & _S_IFMT) == _S_IFREG)
+#endif
 
 #include "frame_export.h"
 #include "ivs/ivs.h"

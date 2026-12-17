@@ -3,7 +3,8 @@
 # does one thing: sh tools/release.sh --publish (gate, assets, content check, consumer against the
 # shipped archive, SHA256SUMS, then a draft pre-release). The ci-parity step holds this file to a
 # per-file exemption table: this trigger, write permission on the one job only, these two run lines,
-# GITHUB_TOKEN as the only secret, timeout 15.
+# GITHUB_TOKEN as the only secret, timeout 15. The publish job needs the macOS and Windows jobs of
+# platforms.yml: a failed or skipped platform job means no release is created.
 name: release
 on:
   push:
@@ -12,7 +13,10 @@ on:
 permissions:
   contents: read
 jobs:
+  platforms:
+    uses: ./.github/workflows/platforms.yml
   release:
+    needs: platforms
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

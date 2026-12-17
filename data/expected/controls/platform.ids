@@ -1,0 +1,6 @@
+# ci-parity: the macOS and Windows lane and the release dependency on it.
+ci-parity-release-no-needs
+ci-parity-release-platforms-uncalled
+ci-parity-platform-pull-request
+ci-parity-platform-windows-dropped
+ci-parity-platform-fake-shell
