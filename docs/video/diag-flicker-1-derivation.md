@@ -326,3 +326,19 @@ title: the per-title table is the owner's act (handoff H63-1, `not-performed` in
 title classification is `unknown` until that table exists. The register-window policy that the
 in-process edge test can move (`access_gating_when_off = 0`, the test-only broad alternate) is exercised
 only inside plan 63-02's test, never by these scenarios and never by a profile change.
+
+## (e) Expected per-frame blocked-write counts (Phase 89, FLK-06)
+
+Added 2026-12-17, derived from sections (a) and (b) and frozen before the counting probe was written. A frame's count is
+the number of STIC writes refused by a closed gate between the end of the previous frame and the end of this one.
+
+| Run | Frame 0 | Frame 1 | Frame 2 | Frame 3 |
+|---|---|---|---|---|
+| `flicker-edge`, late (`KEY_2`) | blank, 0 | blank, 1 | content, 0 | not delivered (halt), 0 |
+| `flicker-edge`, early (`KEY_3`) | blank, 1 | blank, 0 | content, 0 | not delivered (halt), 0 |
+| `flicker-vbl`, skip (`KEY_1`) | blank, 0 | content, 0 | blank, 0 | content, 0 |
+| `flicker-vbl`, steady | blank, 0 | content, 0 | content, 0 | content, 0 |
+
+The late and the skip run each show a blank frame and differ in its count. The early write is stamped at `S_1 - 4`, so
+it counts in frame 0, one frame before the blank it causes: read a nonzero count together with the following frame. A
+nonzero count is a lead, not proof of a dropped strobe, because the counter covers every refused STIC write.
