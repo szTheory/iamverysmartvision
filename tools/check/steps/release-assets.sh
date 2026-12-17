@@ -376,7 +376,11 @@ run_case() {
       mkdir -p "$tmp/$c" || { detail="cannot build the inputs"; return 1; }
       rd_st=0
       sh "$rd" --selftest > "$tmp/$c/lib.out" 2>&1 < /dev/null || rd_st=$?
-      [ "$rd_st" -eq 0 ] || { detail="readiness selftest exit $rd_st, want 0"; return 1; }
+      if [ "$rd_st" -ne 0 ]; then
+        grep '^selftest .* FAIL' "$tmp/$c/lib.out" # which case, for a failure only seen on a runner
+        detail="readiness selftest exit $rd_st, want 0"
+        return 1
+      fi
       [ "$(tail -n 1 "$tmp/$c/lib.out")" = 'selftest 26/26' ] \
         || { detail="last line is not 'selftest 26/26'"; return 1; }
       ;;
