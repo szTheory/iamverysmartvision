@@ -439,7 +439,7 @@ static uint32_t r_run_rows(const r_tab *t, uint32_t *produced)
 static void r_build_header(r_tab *t)
 {
   static const uint32_t fv[] = {0u, 2u, 0xFFFFu, 0x0100u, 0x8001u, 0x0101u};
-  static const uint32_t sv[] = {0u, 2u, 0xFFFFFFFFu, 0x01000000u, 0x00010000u, 0x00000100u, 0x80000001u};
+  static const uint32_t sv[] = {0u, 1u, 0xFFFFFFFFu, 0x01000000u, 0x00010000u, 0x00000100u, 0x80000001u};
   static const uint32_t sc[] = {0u, 1u, 6u, 8u, 0xFFFFFFFFu, 0x01000007u, 0x00010007u, 0x00000107u, 0x80000007u};
   uint32_t k;
   r_row *r;
@@ -509,7 +509,7 @@ static void r_build_header(r_tab *t)
   r_set32(t, r, R_O_SCHEMA, 2u);
   r_expect(r, 64u, R_O_FLAGS, R_NONE);
   r = r_add(t, "order: schema version and schema digest");
-  r_set32(t, r, R_O_SCHEMA, 2u);
+  r_set32(t, r, R_O_SCHEMA, 3u);
   r_xor(t, r, R_O_SDIG, 0x01u);
   r_expect(r, 65u, R_O_SCHEMA, R_NONE);
   r = r_add(t, "order: schema digest and a total below the length");
@@ -517,7 +517,7 @@ static void r_build_header(r_tab *t)
   r_set32(t, r, R_O_TOTAL, 4000u);
   r_expect(r, 66u, R_O_SDIG, R_NONE);
   r = r_add(t, "order: a total above the length and a wrong section count");
-  r_set32(t, r, R_O_TOTAL, 4300u);
+  r_set32(t, r, R_O_TOTAL, 4304u);
   r_set32(t, r, R_O_COUNT, 8u);
   r_expect(r, 61u, r_base_n, R_NONE);
   r = r_add(t, "order: a total below the length and a wrong section count");
@@ -545,8 +545,8 @@ static void r_build_header(r_tab *t)
 
 static void r_build_length(r_tab *t)
 {
-  static const uint32_t cut[] = {0u, 1u, 7u, 8u, 11u, 12u, 15u, 16u, 23u, 24u, 100u, 303u, 304u, 611u, 612u, 643u, 644u, 645u, 700u, 2000u, 4000u, 4266u, 4267u};
-  static const uint64_t big[] = {16385u, 16386u, 20000u, 65536u, 0xFFFFFFFFu, 0x100000000ull, 0x1000010CBull, 0x7FFFFFFFFFFFFFFFull,
+  static const uint32_t cut[] = {0u, 1u, 7u, 8u, 11u, 12u, 15u, 16u, 23u, 24u, 100u, 303u, 304u, 611u, 612u, 643u, 644u, 645u, 700u, 2000u, 4000u, 4270u, 4271u};
+  static const uint64_t big[] = {16385u, 16386u, 20000u, 65536u, 0xFFFFFFFFu, 0x100000000ull, 0x1000010CFull, 0x7FFFFFFFFFFFFFFFull,
                                  0x8000000000000000ull, 0xFFFFFFFFFFFFFFFFull};
   uint32_t k;
   r_row *r;
@@ -582,21 +582,21 @@ static void r_build_length(r_tab *t)
   r->len = 400u;
   r_xor(t, r, R_O_SDIG, 0x01u);
   r_expect(r, 61u, 400u, R_NONE);
-  r = r_add(t, "length 4298 (one byte short)");
+  r = r_add(t, "length 4302 (one byte short)");
   r->has_len = 1u;
   r->len = (uint32_t)r_base_n - 1u;
   r_expect(r, 61u, r_base_n - 1u, R_NONE);
   /* a claimed total above the supplied length: truncated, whatever the claim */
-  r = r_add(t, "total 4300 claimed, 4299 supplied");
-  r_set32(t, r, R_O_TOTAL, 4300u);
+  r = r_add(t, "total 4304 claimed, 4303 supplied");
+  r_set32(t, r, R_O_TOTAL, 4304u);
   r_expect(r, 61u, r_base_n, R_NONE);
-  r = r_add(t, "total 16385 claimed, 4299 supplied");
+  r = r_add(t, "total 16385 claimed, 4303 supplied");
   r_set32(t, r, R_O_TOTAL, 16385u);
   r_expect(r, 61u, r_base_n, R_NONE);
-  r = r_add(t, "total FFFFFFFF claimed, 4299 supplied");
+  r = r_add(t, "total FFFFFFFF claimed, 4303 supplied");
   r_set32(t, r, R_O_TOTAL, 0xFFFFFFFFu);
   r_expect(r, 61u, r_base_n, R_NONE);
-  r = r_add(t, "total 80000000 claimed, 4299 supplied");
+  r = r_add(t, "total 80000000 claimed, 4303 supplied");
   r_set32(t, r, R_O_TOTAL, 0x80000000u);
   r_expect(r, 61u, r_base_n, R_NONE);
   r = r_add(t, "total 5000 claimed, 700 supplied");
@@ -605,8 +605,8 @@ static void r_build_length(r_tab *t)
   r->len = 700u;
   r_expect(r, 61u, 700u, R_NONE);
   /* a claimed total below the supplied length, or a total that is not the size this build derives: total length */
-  r = r_add(t, "total 4298 claimed, 4299 supplied");
-  r_set32(t, r, R_O_TOTAL, 4298u);
+  r = r_add(t, "total 4302 claimed, 4303 supplied");
+  r_set32(t, r, R_O_TOTAL, 4302u);
   r_expect(r, 67u, R_O_TOTAL, R_NONE);
   r = r_add(t, "total 0 claimed");
   r_set32(t, r, R_O_TOTAL, 0u);
@@ -617,27 +617,27 @@ static void r_build_length(r_tab *t)
   r = r_add(t, "total 4000 claimed");
   r_set32(t, r, R_O_TOTAL, 4000u);
   r_expect(r, 67u, R_O_TOTAL, R_NONE);
-  r = r_add(t, "4300 supplied with the total 4299 (a byte after the container)");
+  r = r_add(t, "4304 supplied with the total 4303 (a byte after the container)");
   r->has_len = 1u;
-  r->len = 4300u;
+  r->len = 4304u;
   r_expect(r, 67u, R_O_TOTAL, R_NONE);
-  r = r_add(t, "4299 + 32 supplied with the total 4299");
+  r = r_add(t, "4303 + 32 supplied with the total 4303");
   r->has_len = 1u;
   r->len = 4331u;
   r_expect(r, 67u, R_O_TOTAL, R_NONE);
-  r = r_add(t, "16384 supplied with the total 4299");
+  r = r_add(t, "16384 supplied with the total 4303");
   r->has_len = 1u;
   r->len = R_MAX;
   r_expect(r, 67u, R_O_TOTAL, R_NONE);
-  r = r_add(t, "4300 supplied and 4300 claimed: not the size this build derives");
+  r = r_add(t, "4304 supplied and 4304 claimed: not the size this build derives");
   r->has_len = 1u;
-  r->len = 4300u;
-  r_set32(t, r, R_O_TOTAL, 4300u);
+  r->len = 4304u;
+  r_set32(t, r, R_O_TOTAL, 4304u);
   r_expect(r, 67u, R_O_TOTAL, R_NONE);
-  r = r_add(t, "4298 supplied and 4298 claimed");
+  r = r_add(t, "4302 supplied and 4302 claimed");
   r->has_len = 1u;
-  r->len = 4298u;
-  r_set32(t, r, R_O_TOTAL, 4298u);
+  r->len = 4302u;
+  r_set32(t, r, R_O_TOTAL, 4302u);
   r_expect(r, 67u, R_O_TOTAL, R_NONE);
   r = r_add(t, "644 supplied and 644 claimed");
   r->has_len = 1u;
@@ -655,7 +655,7 @@ static void r_build_length(r_tab *t)
 
 static void r_build_trailer(r_tab *t)
 {
-  static const uint32_t payload[] = {612u, 613u, 646u, 647u, 1000u, 3407u, 3408u, 4022u, 4023u, 4215u, 4216u, 4266u};
+  static const uint32_t payload[] = {612u, 613u, 646u, 647u, 1000u, 3407u, 3408u, 4026u, 4027u, 4219u, 4220u, 4270u};
   static const uint32_t header[] = {R_O_PARAMS, R_O_PARAMS + 31u, R_O_SLOTS, R_O_SLOTS + 3u, R_O_SLOTS + 4u, R_O_SLOTS + 39u, R_O_SLOTS + 40u,
                                     R_O_SLOTS + 119u, R_O_COMP, R_O_COMP + 31u, R_O_TABLE + 12u, R_O_TABLE + 43u, R_O_TABLE + 44u * 6u + 12u,
                                     R_O_TABLE + 44u * 6u + 43u, R_O_ID, R_O_ID + 23u};
@@ -697,7 +697,7 @@ static void r_build_trailer(r_tab *t)
   r_set32(t, r, R_O_COUNT, 6u);
   r_expect(r, 68u, R_O_COUNT, R_NONE);
   r = r_add(t, "the total wrong, trailer stale");
-  r_set32(t, r, R_O_TOTAL, 4298u);
+  r_set32(t, r, R_O_TOTAL, 4302u);
   r_expect(r, 67u, R_O_TOTAL, R_NONE);
   r = r_add(t, "the schema digest wrong, trailer stale");
   r_xor(t, r, R_O_SDIG + 5u, 0x01u);
@@ -761,8 +761,8 @@ static void r_build_ok(r_tab *t)
  * sections. The test state.read.describe-refuse-section-table first holds these typed numbers to the literals of
  * data/expected/ivsn-literals.ids and to the table of the base snapshot, so a row below always mutates the entry it names. */
 static const uint8_t r_dom[7] = {1u, 2u, 4u, 16u, 17u, 18u, 19u};
-static const uint32_t r_soff[7] = {612u, 647u, 3408u, 4023u, 4074u, 4137u, 4216u};
-static const uint32_t r_slen[7] = {35u, 2761u, 615u, 51u, 63u, 79u, 51u};
+static const uint32_t r_soff[7] = {612u, 647u, 3408u, 4027u, 4078u, 4141u, 4220u};
+static const uint32_t r_slen[7] = {35u, 2761u, 619u, 51u, 63u, 79u, 51u};
 
 /* A row of the section table family: resealed, so that it is the table that is refused and never the trailer. The convention for the
  * report of a table defect (the reader and the header of ivs/ivs_state.h): section_index is the entry whose rule failed first, entry by
@@ -789,7 +789,7 @@ static void r_build_table(r_tab *t)
 {
   static const uint8_t odd[] = {5u, 0xFFu, 20u, 3u, 0x80u, 0x11u};
   static const uint32_t off0[] = {611u, 613u, 0u, 0xFFFFFFFFu, 0x100u, 0x00010264u, 0x80000264u};
-  static const uint32_t off3[] = {4024u, 4022u, 0u, 0xFFFFFFFFu, 0xFFFFFFFCu, 0x00010FB7u, 0x80000FB7u};
+  static const uint32_t off3[] = {4028u, 4026u, 0u, 0xFFFFFFFFu, 0xFFFFFFFCu, 0x00010FBBu, 0x80000FBBu};
   static const uint32_t big[] = {0xFFFFFFFFu, 0xFFFFFFFEu, 0x80000000u, 0x7FFFFFFFu, 0x00100000u, 0x00010000u};
   uint32_t i;
   uint32_t k;
@@ -892,12 +892,12 @@ static void r_build_table(r_tab *t)
     r_set32(t, r, R_ENTRY(6) + 8u, big[k]);
   }
   /* the 32-bit sum of the offset and the length wraps onto the next offset, but the offset is not the end of the entry before */
-  r = r_tab_row(t, 2u, 4u, "entry 2: offset %u with length %u wrapping to the next offset", 0xFFFFFFF0u, 4039u);
+  r = r_tab_row(t, 2u, 4u, "entry 2: offset %u with length %u wrapping to the next offset", 0xFFFFFFF0u, 4043u);
   r_set32(t, r, R_ENTRY(2) + 4u, 0xFFFFFFF0u);
-  r_set32(t, r, R_ENTRY(2) + 8u, 4039u);
-  r = r_tab_row(t, 6u, 4u, "entry 6: offset %u with length %u wrapping to the trailer start", 0xFFFFFF00u, 4523u);
+  r_set32(t, r, R_ENTRY(2) + 8u, 4043u);
+  r = r_tab_row(t, 6u, 4u, "entry 6: offset %u with length %u wrapping to the trailer start", 0xFFFFFF00u, 4527u);
   r_set32(t, r, R_ENTRY(6) + 4u, 0xFFFFFF00u);
-  r_set32(t, r, R_ENTRY(6) + 8u, 4523u);
+  r_set32(t, r, R_ENTRY(6) + 8u, 4527u);
   r = r_tab_row(t, 0u, 0u, "the whole table zero");
   r_fill(r, R_O_TABLE, R_ENTRY(7) - R_O_TABLE, 0u);
   r = r_tab_row(t, 0u, 0u, "the whole table FF");
@@ -1097,7 +1097,7 @@ static int r_overlap_row(const char *name, size_t rep_at, size_t buf_at, uint64_
 static int r_args(uint32_t *produced)
 {
   static const uint32_t bad_size[] = {0u, 1u, 4u, 8u, 359u, 4097u, 4098u, 8192u, 65536u, 0x7FFFFFFFu, 0x80000000u, 0xFFFFFFFFu};
-  static const uint64_t nulllen[] = {1u, 100u, 4299u, 16384u, 16385u, 0x100000000ull, 0xFFFFFFFFFFFFFFFFull};
+  static const uint64_t nulllen[] = {1u, 100u, 4303u, 16384u, 16385u, 0x100000000ull, 0xFFFFFFFFFFFFFFFFull};
   uint64_t raw[600]; /* 4800 bytes: room for the largest struct_size the call accepts */
   uint64_t pre[600];
   uint8_t *snap = r_heap_copy(r_base, r_base_n);
@@ -1206,7 +1206,7 @@ static int r_check_live(ivs_ms_inst *x, const char *label, uint32_t units)
   }
   ST_REQ(ok, rep.r.struct_size == R_REP && rep.r.reason == 0u);
   ST_REQ(ok, rep.r.format_version == r_be16(prefix + R_O_FORMAT) && rep.r.format_version == 1u);
-  ST_REQ(ok, rep.r.schema_version == r_be32(prefix + R_O_SCHEMA) && rep.r.schema_version == 1u);
+  ST_REQ(ok, rep.r.schema_version == r_be32(prefix + R_O_SCHEMA) && rep.r.schema_version == 2u);
   ST_REQ(ok, rep.r.total_bytes == total_lit && rep.r.byte_offset == 0u && rep.r.section_index == R_NONE && rep.r.kind == 0u);
   ST_REQ(ok, memcmp(rep.r.profile_id, id, sizeof id) == 0);
   ST_REQ(ok, memcmp(rep.r.profile_params_sha256, params, sizeof params) == 0);

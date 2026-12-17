@@ -1,6 +1,6 @@
 # Hard points of the snapshot suite
 
-This note defines the 18 named cuts of `data/expected/state-cuts.ids` (STA-02; plan 08-09, D-17): the predicate over the instance after a unit that makes a cut a cut, the program that reaches it, what is non-default there and which rows of `data/expected/state-checklist.ids` it witnesses.
+This note defines the 19 named cuts of `data/expected/state-cuts.ids` (STA-02; plan 08-09, D-17): the predicate over the instance after a unit that makes a cut a cut, the program that reaches it, what is non-default there and which rows of `data/expected/state-checklist.ids` it witnesses.
 It also holds the five stand-in programs P-SDBD, P-HLT, P-FAULT, P-LATCH and P-PSG with their decles. No program was executed to write it: every decle is derived from the printed encodings of `data/cp1610/opcode-families.json` and agrees with the vectors of `data/cp1610/vectors`; the project assembler `ivs_asm`, built from `tools/asm/asm.c` into a scratch directory outside the tree, was used as a second encoding of the same instructions and produced the same decles word for word, and nothing was read back from the core.
 Cycle and tick arithmetic uses the printed instruction cycles, the unit conventions of the stepper and the profile fields named below; it is an expectation, not a measurement, and the scan of plan 08-14 pins the real tick.
 Claims about these cuts are limited to the deterministic repeatability of one build and one profile. [nc]
@@ -32,7 +32,7 @@ All values are fields of `data/profiles/intv-2609-ntsc-family-p1.json` or consta
 - diag-stic-2-collision: the scenario `diag-stic2-collision-pass`, the image `diag-stic-2.ivsc`, controller word `BD` at tick 0.
 Nothing else about these programs is restated here.
 
-## The 18 cuts
+## The 19 cuts
 
 Each cut lists its program, its family, its predicate (the state after the unit), the occurrence rule, what is non-default there, and the rows of the checklist that name it as their witness.
 
@@ -67,8 +67,8 @@ Each cut lists its program, its family, its predicate (the state after the unit)
 - Witness: `cpu.prev_interruptible`.
 
 ### HP-CLOSED (lamp-idle, cpu-points)
-- Predicate: `cpu.prev_interruptible == 0`, the unit just run is an instruction (not an entry) and the INTRM level sampled for the next unit is low: a due interrupt that a closed boundary forgets, because nothing is latched.
-- Occurrence: the first such boundary after the interrupt entry of a displayed frame: the first instruction of the interrupt routine is the display strobe `MVO R0, $0020`, which is not interruptible, and the level is low for the first 3,791 cycles of the frame.
+- Predicate: `cpu.prev_interruptible == 0`, the unit just run is an instruction (not an entry) and the next unit samples the line inside the frame's request window. Acceptance releases the request (discrepancy C91), so the line is already high again here; before C91 changed, this predicate read the line level itself.
+- Occurrence: the first such boundary after the interrupt entry of a displayed frame: the first instruction of the interrupt routine is the display strobe `MVO R0, $0020`, which is not interruptible, and the request window is the first 3,791 cycles of the frame.
 - Non-default: `stic.display_latch == 1` with `stic.windows_active == 0` (the strobe came inside the register window and the decision at the close of the graphics window is still ahead).
 - Witness: `stic.display_latch`. A restore that loses the latch hides the whole frame: no windows, no grants, no picture.
 
@@ -77,6 +77,14 @@ Each cut lists its program, its family, its predicate (the state after the unit)
 - Occurrence: the first interrupt entry of the run, the unit that follows the boundary of HP-OPEN (9 cycles).
 - Non-default: R6 and R7 and the stack word that holds the return address in system RAM.
 - Witness: `cpu.r`. A restore that replays or skips the entry shows in R7 at once.
+
+### HP-REARM (P-REARM, cpu-points; added with discrepancy C91)
+- Predicate: `stic.irq_accepted == 1`, `cpu.intff == 1`, `cpu.prev_interruptible == 1` and the next unit samples the line inside the frame's request window.
+- Occurrence: the first such boundary. The program's interrupt routine turns interrupts on again early in the frame and waits.
+- Non-default: `stic.irq_accepted == 1`.
+- Witness: `stic.irq_accepted`. A restore that loses it raises the released request again, so the routine is entered a second time: R2, R6 and the stack differ.
+
+P-REARM (13 words at `$1000`): `B main`; at `$1004` `INCR R2`, `EIS`, `B self`; at `main` (`$1008`) `MVII #$02F0, R6`, `EIS`, `B self`.
 
 ### HP-HLT (P-HLT, cpu-points)
 - Predicate: `cpu.halt_pending == 1` and `cpu.run_state == RUNNING`: the HLT unit has just run; the next instruction still executes, because HLT is not interruptible.
@@ -249,6 +257,7 @@ All eleven predicates held in their programs, where the document expected them, 
 | HP-OPEN | lamp-idle | 59,772 | 1,750 | frame 1 starts at 59,736 and INTRM is asserted from its start; a unit sees the line 4 ticks before its start, so the first boundary at or after 59,740 with the enable set and the boundary open is 59,772 (the idle loop's units are 9 cycles, 36 ticks) |
 | HP-INT-ENTRY | lamp-idle | 59,808 | 1,751 | the unit after HP-OPEN: an interrupt entry is 9 cycles, 36 ticks: 59,772 + 36 |
 | HP-CLOSED | lamp-idle | 59,900 | 1,753 | the interrupt routine's first two instructions (the jump to the handler, 12 cycles, and the display strobe MVO, 11 cycles, 92 ticks together) after the entry: 59,808 + 92 |
+| HP-REARM | P-REARM | 252 | 9 | the reset entry 5, `B` 9, `MVII` 8, `EIS` 4, one idle branch 9, the entry 9, `INCR` 6, `EIS` 4 and one branch 9: 63 cycles, times 4 |
 | HP-HLT | P-HLT | 372 | 12 | the document's 93 cycles, times 4 |
 | HP-HALTED | P-HLT | 15,168 | 3,703 | the first window of frame 0 starts at cycle 3,791 (tick 15,164); the next unit sees the line one cycle (4 ticks) later: 15,164 + 4 |
 | HP-FAULTED | P-FAULT | 540 | 19 | the document's 135 cycles, times 4; 19 units: the reset entry, MVII, eight DECR, eight branches (seven taken, one not) and the fault unit |

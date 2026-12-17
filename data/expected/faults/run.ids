@@ -112,3 +112,6 @@ RUN_PSGLOG_OVERLAP_UNCHECKED run.buffers.psglog-overlap run.buffers.psglog-overl
 # UNSUPPORTED; the refusal case sees it, and so does run.input.extra-word-zero-ok, whose last step calls the validation
 # with one connected controller and expects the same refusal.
 INPUT_EXTRA_CONTROLLER_UNCHECKED run.input.refuse.extra-controller-word run.input.refuse.|run.input.extra-word- run.slice.halt.fixed-7
+# STIC_IRQ_HELD_AFTER_ACCEPT (core/src/stic/stic_lines.c, discrepancy C91): the request stays asserted after the CPU accepted it, the
+# behaviour before the release on acceptance; an interrupt routine that re-enables interrupts inside the window is entered a second time.
+STIC_IRQ_HELD_AFTER_ACCEPT run.stub2.irq-release run.stub2.irq-release run.stub2.path

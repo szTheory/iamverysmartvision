@@ -19,7 +19,7 @@
  *   blocked_writes   u32  at  32   writes dropped by a closed gate (D-06), saturating
  *   late_grants      u32  at  36   bus windows that ended without a grant (T-6)
  *   grants_in_frame  u32  at  40   grants of the frame in progress
- *   reserved0        u32  at  44   0, a PAD row of the digest table (never serialized)
+ *   irq_accepted     u32  at  44   1 once the CPU has accepted this frame's interrupt request (C91), cleared at FRAME_START
  *   row_latch   u16[12][20] at 48  the BACKTAB row latches, 12 rows x 20 words = 480 bytes (A-05: window 12
  *                                  fetches nothing, so 12 rows and not 13), ending at 528
  * Total 528 = 8 + 10 x 4 + 480, a multiple of 8 (the u64 member makes the struct 8-aligned). */
@@ -48,7 +48,7 @@ typedef struct ivs_stic_state {
   uint32_t blocked_writes;
   uint32_t late_grants;
   uint32_t grants_in_frame;
-  uint32_t reserved0; /* 0 */
+  uint32_t irq_accepted; /* 0 or 1 */
   uint16_t row_latch[IVS_STIC_LATCH_ROWS][IVS_STIC_ROW_WORDS];
 } ivs_stic_state;
 
@@ -60,7 +60,7 @@ _Static_assert(sizeof(ivs_stic_state) == 528u, "ivs_stic_state must be 528 bytes
 void ivs_stic_state_reset(ivs_stic_state *s, const ivs_stic_params *p);
 
 /* IVS_OK when every member is in range (the cursor below IVS_STIC_EVENT_MAX, display_latch and
- * windows_active 0 or 1, mode 0 or 1, cs_ptr below 4, reserved0 0; frame_index, the counters and the
+ * windows_active 0 or 1, mode 0 or 1, cs_ptr below 4, irq_accepted 0 or 1; frame_index, the counters and the
  * row latches are any value), IVS_E_BAD_STATE otherwise, IVS_E_BAD_ARG for NULL. In the style of
  * ivs_cp1610_state_validate: a Phase 8 snapshot reload refuses a state this function does not accept. */
 ivs_status ivs_stic_state_validate(const ivs_stic_state *s);
@@ -244,7 +244,7 @@ typedef struct ivs_stic_line_levels {
 
 /* The levels at machine tick `tick` of the frame in progress: S_k = frame_phase_ticks + frame_index x F from the state, rel = tick - S_k.
  * A tick before S_k is in the previous frame, where both levels are 0 (INTRM ended and the last window closed before the frame end).
- * INTRM is 0 <= rel < irq_low_ticks, independent of the display latch; BUSRQ needs windows_active and window index
+ * INTRM is 0 <= rel < irq_low_ticks while irq_accepted is 0 (acceptance releases the request, C91), independent of the display latch; BUSRQ needs windows_active and window index
  * (rel - first_start) / pitch below bus_count with (rel - first_start) % pitch < hold. Pure: it reads the state and never advances it
  * (the event cursor is the only clock, D-07), so the machine seam may call it at any unit start whatever the host's slicing. */
 ivs_stic_line_levels ivs_stic_lines(const ivs_stic_params *p, const ivs_stic_state *s, uint64_t tick);

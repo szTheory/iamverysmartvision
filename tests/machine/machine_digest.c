@@ -111,9 +111,8 @@ static struct ivs_machine *md_fresh(void)
  * then the u32 rows noise_counter, noise_lfsr, env_counter, env_level, env_dir, env_held and
  * env_cycles, then (plan 06-05, D-16, table order) the STIC rows: frame_index (u64), the nine u32
  * rows event_index, display_latch, windows_active, mode, cs_ptr, blocked_reads, blocked_writes,
- * late_grants and grants_in_frame, then row_latch (u32 count 240 and 240 u16); reserved0 is a PAD
- * row and is not serialized. md_inst_stream is the head up to machine time; the PSG tail (68
- * bytes) and the STIC tail (528 bytes: 8 + 36 + 4 + 480) follow. */
+ * late_grants, grants_in_frame and irq_accepted, then row_latch (u32 count 240 and 240 u16). md_inst_stream is the head up to machine time; the PSG tail (68
+ * bytes) and the STIC tail (532 bytes: 8 + 40 + 4 + 480) follow. */
 static const uint8_t md_inst_stream[47] = {
     0x49, 0x56, 0x53, 0x44, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x18, 'i',  'n',  't',  'v',  '-',
     '2',  '6',  '0',  '9',  '-',  'n',  't',  's',  'c',  '-',  'f',  'a',  'm',  'i',  'l',  'y',
@@ -131,13 +130,13 @@ static const uint8_t md_inst_psg_fresh[68] = {
     0x00, 0x00, 0x00, 0x00,
 };
 /* The STIC tail of a fresh instance (528 bytes): all zero except the u32 count 240 of row_latch, whose
- * last byte is at stream offset 47 (8 + 36 + 3). */
-static const uint8_t md_inst_stic_fresh[528] = {
-    [47] = 0xF0,
+ * last byte is at stream offset 51 (8 + 40 + 3). */
+static const uint8_t md_inst_stic_fresh[532] = {
+    [51] = 0xF0,
 };
 static const uint8_t md_inst_sha[32] = {
-    0x37, 0xdb, 0xa9, 0xae, 0x7e, 0x1c, 0x13, 0xae, 0x59, 0x68, 0x92, 0x83, 0x14, 0x24, 0x30, 0xfe,
-    0x6d, 0x1a, 0x2d, 0xe5, 0xbc, 0x99, 0xf0, 0xa4, 0x95, 0xf9, 0xa1, 0x2a, 0x55, 0x7e, 0x65, 0x64,
+    0x76, 0x03, 0x7c, 0xb4, 0x8a, 0xcb, 0xe6, 0x69, 0x91, 0xe9, 0x51, 0xa5, 0x14, 0x2c, 0x26, 0xd7,
+    0xcb, 0x6b, 0x10, 0xf3, 0xd4, 0xb3, 0x95, 0x5d, 0x2e, 0x14, 0x91, 0x71, 0x50, 0x90, 0x33, 0x81,
 };
 
 /* The PSG tail of a synthetic state: next_sample 0102030405060708, tone counters 11121314,
@@ -155,13 +154,13 @@ static const uint8_t md_inst_psg_synth[68] = {
 /* The STIC tail of a synthetic state (plan 06-05): frame_index 1112131415161718, then the nine u32 rows
  * 21222324, 31323334, 41424344, 51525354, 61626364, 71727374, 81828384, 91929394, A1A2A3A4 (event_index,
  * display_latch, windows_active, mode, cs_ptr, blocked_reads, blocked_writes, late_grants,
- * grants_in_frame), the u32 count 000000F0, then 240 u16 row-latch words, all zero except row 0 words 0 and
- * 1 (A1B2, C3D4), row 5 word 7 (E5F6) and row 11 word 19 (0718), at stream offsets 48, 50, 262 and 526;
- * reserved0 EEEEEEEE (not serialized). Every named word differs, so a row order or width slip shows. */
-static const uint8_t md_inst_stic_synth[528] = {
+ * grants_in_frame), irq_accepted 00000001, the u32 count 000000F0, then 240 u16 row-latch words, all zero except row 0 words 0 and
+ * 1 (A1B2, C3D4), row 5 word 7 (E5F6) and row 11 word 19 (0718), at stream offsets 52, 54, 266 and 530.
+ * Every named word differs, so a row order or width slip shows. */
+static const uint8_t md_inst_stic_synth[532] = {
     0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x21, 0x22, 0x23, 0x24, 0x31, 0x32, 0x33, 0x34,
     0x41, 0x42, 0x43, 0x44, 0x51, 0x52, 0x53, 0x54, 0x61, 0x62, 0x63, 0x64, 0x71, 0x72, 0x73, 0x74,
-    0x81, 0x82, 0x83, 0x84, 0x91, 0x92, 0x93, 0x94, 0xa1, 0xa2, 0xa3, 0xa4, 0x00, 0x00, 0x00, 0xf0,
+    0x81, 0x82, 0x83, 0x84, 0x91, 0x92, 0x93, 0x94, 0xa1, 0xa2, 0xa3, 0xa4, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0xf0,
     0xa1, 0xb2, 0xc3, 0xd4, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -194,8 +193,8 @@ static const uint8_t md_inst_stic_synth[528] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x18,
 };
 static const uint8_t md_inst_synth_sha[32] = {
-    0x70, 0xdc, 0xdb, 0x97, 0xa3, 0x3a, 0xc3, 0x2e, 0x1e, 0xb4, 0xd0, 0x7a, 0xc8, 0xa3, 0xb4, 0x1d,
-    0x5e, 0x62, 0x4e, 0x1f, 0x5e, 0x36, 0x77, 0xab, 0x0d, 0x3c, 0x11, 0x3d, 0xa3, 0xb7, 0x80, 0x38,
+    0x72, 0xac, 0xa8, 0x26, 0xa5, 0xfe, 0x4b, 0x74, 0xb8, 0xa1, 0xb5, 0x9f, 0xb5, 0x78, 0x2a, 0x23,
+    0x33, 0x0a, 0xc0, 0xf5, 0xee, 0x35, 0xcd, 0xf9, 0xda, 0x93, 0x4a, 0xf2, 0xc6, 0x86, 0xae, 0xa0,
 };
 
 /* PSGLOG preimage of a fresh instance (domain 19, plan 05-03): tag, domain 19, version 1, the
@@ -250,13 +249,13 @@ static int md_stream_check(const struct ivs_machine *m, uint32_t domain, const u
   return IVS_TEST_PASS;
 }
 
-/* head || PSG tail || STIC tail into out (at most 704 bytes); returns the length (643). */
-static size_t md_inst_join(uint8_t out[704], const uint8_t psg[68], const uint8_t stic[528])
+/* head || PSG tail || STIC tail into out (at most 704 bytes); returns the length (647). */
+static size_t md_inst_join(uint8_t out[704], const uint8_t psg[68], const uint8_t stic[532])
 {
   memcpy(out, md_inst_stream, sizeof md_inst_stream);
   memcpy(out + sizeof md_inst_stream, psg, 68u);
-  memcpy(out + sizeof md_inst_stream + 68u, stic, 528u);
-  return sizeof md_inst_stream + 68u + 528u;
+  memcpy(out + sizeof md_inst_stream + 68u, stic, 532u);
+  return sizeof md_inst_stream + 68u + 532u;
 }
 
 static int md_stream_instance(void)
@@ -306,7 +305,7 @@ static int md_stream_instance_psg(void)
   m->stic.blocked_writes = 0x81828384u;
   m->stic.late_grants = 0x91929394u;
   m->stic.grants_in_frame = 0xA1A2A3A4u;
-  m->stic.reserved0 = 0xEEEEEEEEu;
+  m->stic.irq_accepted = 0x00000001u;
   m->stic.row_latch[0][0] = 0xA1B2u;
   m->stic.row_latch[0][1] = 0xC3D4u;
   m->stic.row_latch[5][7] = 0xE5F6u;
@@ -420,7 +419,7 @@ static int md_composite_framing(void)
   IVS_CHECK(m != NULL);
   memcpy(pre, tag, 8u);
   pre[8] = 0x00;
-  pre[9] = 0x03; /* composite version 3 (plan 06-05, D-16) */
+  pre[9] = 0x04; /* composite version 4 (discrepancy C91) */
   for (d = 1u; ok && d <= 4u; d++) {
     pre[10u + 33u * (d - 1u)] = (uint8_t)d;
     ok = ivs_machine_state_digest(m, d, &pre[11u + 33u * (d - 1u)]) == IVS_OK;
@@ -433,15 +432,15 @@ static int md_composite_framing(void)
   return IVS_TEST_PASS;
 }
 
-/* Composite version 3 (plan 06-05, D-16), rebuilt from independent pieces: the version bytes are
- * the literal 00 03; domains 1 and 4 are hashed here from the literal preimage streams (the CPU
+/* Composite version 4 (discrepancy C91; version 3 was plan 06-05, D-16), rebuilt from independent pieces: the version bytes are
+ * the literal 00 04; domains 1 and 4 are hashed here from the literal preimage streams (the CPU
  * head above and the INSTANCE head plus PSG and STIC tails), domains 2 and 3 from the preimage seam
  * hashed here with the repo's SHA-256 (the core's digest path is not used for any domain). The
- * framing is IVSSTATE || 00 03 || 01 || d1 || 02 || d2 || 03 || d3 || 04 || d4: unchanged since
+ * framing is IVSSTATE || 00 04 || 01 || d1 || 02 || d2 || 03 || d3 || 04 || d4: unchanged since
  * version 2, only the content (the STIC rows) and the version moved. */
-static int md_composite_v3_framing(void)
+static int md_composite_v4_framing(void)
 {
-  static const uint8_t head[10] = {'I', 'V', 'S', 'S', 'T', 'A', 'T', 'E', 0x00, 0x03};
+  static const uint8_t head[10] = {'I', 'V', 'S', 'S', 'T', 'A', 'T', 'E', 0x00, 0x04};
   uint8_t pre[10 + 4 * 33];
   uint8_t stream[704];
   uint8_t want[32];
@@ -484,16 +483,16 @@ static int md_composite_v3_framing(void)
 }
 
 /* Repeatability only (not an accuracy claim): the composite of a fresh instance of the profile,
- * composite version 3 (plan 06-05: the STIC rows are in domains 2 and 4 and the framing version is
- * 3). Recorded from the new tree after machine.digest.composite-v3-framing showed the composite
+ * composite version 4 (discrepancy C91: stic.irq_accepted is in domain 4; before it, version 3,
+ * 02c86009...440369). Recorded from the new tree after machine.digest.composite-v3-framing showed the composite
  * equals the framing rebuilt by hand from the literal preimage streams. The Phase 5 value
  * (composite version 2) was 107bd1cb61bc92cc3cec4e3d3406ebe7a1a0829c5a3f4a89dfc80d704466043c
  * (data/expected/digest-v2-literals.ids, test.fresh-composite) and the Phase 4 value (version 1)
  * ac794821fa80a0230db1d21aaf86a7ecdc695ca5515aa42ceb8dc3e85ea5d137
  * (data/expected/digest-v1-literals.ids). */
 static const uint8_t md_fresh_composite[32] = {
-    0x02, 0xc8, 0x60, 0x09, 0x92, 0x52, 0x14, 0x21, 0xdc, 0x0b, 0xa7, 0x92, 0x77, 0xf7, 0x93, 0x23,
-    0x95, 0x41, 0xbb, 0x96, 0xcf, 0x60, 0xac, 0x3d, 0x15, 0x18, 0xe3, 0xfa, 0x76, 0x44, 0x03, 0x69,
+    0x20, 0x0d, 0xe5, 0x0d, 0x2d, 0x02, 0xbe, 0xf4, 0xf6, 0xd8, 0xe0, 0xfa, 0x35, 0x1f, 0xd7, 0x09,
+    0x51, 0x67, 0x2e, 0xe3, 0xd7, 0x21, 0xc9, 0x6e, 0x0b, 0xff, 0xc1, 0x17, 0x37, 0xdd, 0xf4, 0x89,
 };
 
 static int md_fresh_composite_case(void)
@@ -542,12 +541,15 @@ static int md_fresh_composite_case(void)
  * 61f846a1...46367a3, aafd4969...ed52a03 and 886dda2e...1831830.
  * Plan 06-06 re-recorded the composite and INSTANCE again (the STIC timeline cursor advances at every unit end: the
  * 100 units of program A end at frame 0, event index 1 or more); CPU, MEM and IMAGES are byte for byte the plan 06-05
- * values (no gate closes inside 100 units, so MEM is unchanged). */
+ * values (no gate closes inside 100 units, so MEM is unchanged).
+ * Discrepancy C91 (composite version 4) re-recorded the composite and INSTANCE: the only change is the 4 zero bytes of
+ * stic.irq_accepted in domain 4 and the version byte, checked by removing them from the new domain 4 preimage, which gives
+ * the version 3 domain 4 and composite values back byte for byte. */
 
 static const uint8_t md_stepped[5][32] = {
     {
-        0x00, 0x8a, 0x15, 0x17, 0xec, 0x5d, 0xfa, 0x68, 0x18, 0xcf, 0x4b, 0x8c, 0x9c, 0xcd, 0x19, 0x50,
-        0xe7, 0xf7, 0xcb, 0xcf, 0xa6, 0x04, 0xaf, 0x2a, 0xa4, 0x0e, 0x0d, 0xc2, 0x29, 0x48, 0x69, 0xa9,
+        0x27, 0x33, 0xc3, 0xa1, 0x0e, 0x74, 0xc4, 0xe9, 0x8f, 0x89, 0x6c, 0x57, 0x1c, 0xb9, 0xcb, 0x5b,
+        0x12, 0x2c, 0x76, 0x47, 0x7f, 0x3c, 0x91, 0x23, 0x7e, 0xa3, 0xd1, 0x7b, 0xca, 0xab, 0xaa, 0xef,
     },
     {
         0x88, 0x10, 0x55, 0xb7, 0x67, 0x26, 0x5a, 0x9e, 0xc9, 0x3b, 0x94, 0x3e, 0xd1, 0x9e, 0x54, 0x7f,
@@ -562,8 +564,8 @@ static const uint8_t md_stepped[5][32] = {
         0xd0, 0x89, 0xd9, 0x05, 0x0e, 0xe8, 0x5c, 0x2f, 0xc3, 0x28, 0xb0, 0xca, 0x83, 0x99, 0x5d, 0xfe,
     },
     {
-        0xd8, 0x1b, 0x97, 0x5e, 0x3a, 0x2b, 0x7f, 0x2d, 0xb9, 0x5e, 0x88, 0x85, 0x2d, 0x0c, 0x71, 0x24,
-        0x5e, 0x15, 0x2e, 0xa1, 0x5c, 0xf6, 0xcb, 0xbd, 0xdf, 0xfe, 0xa2, 0xef, 0x93, 0xdd, 0x62, 0x28,
+        0x52, 0xf5, 0x3f, 0x49, 0xd1, 0x97, 0x19, 0xa6, 0xc7, 0x12, 0x58, 0x09, 0x94, 0xe6, 0xb2, 0xbc,
+        0x40, 0x4e, 0x5b, 0x37, 0x4b, 0x69, 0x5b, 0xf1, 0xa1, 0x8c, 0x7e, 0xaf, 0x40, 0x72, 0x7a, 0x74,
     },
 };
 
@@ -973,8 +975,8 @@ static int md_mem_rows_psg_regs(void)
 /* ---- STIC storage rows (plan 06-05, D-04, D-16, A-05) ---- */
 
 /* The STIC register file is one MEM row (64 x u16) and every member of the 528-byte STIC state is an
- * INSTANCE row: eleven UINT rows (frame_index, the nine u32 members, the 240 row-latch words as one u16
- * group) and the reserved0 PAD row, which together cover the 528 bytes of the member exactly once.
+ * INSTANCE row: twelve UINT rows (frame_index, the ten u32 members, the 240 row-latch words as one u16
+ * group), which together cover the 528 bytes of the member exactly once.
  * Flipping the first and the last byte of each UINT row changes its domain's digest and the composite and
  * no other domain's preimage (the CPU and IMAGES preimages included): guest-visible STIC state can never
  * differ with equal composites. Named fault DIGEST_STIC_ROWS_OMITTED removes every one of these rows. */
@@ -1037,8 +1039,8 @@ static int md_stic_rows_in_mem_and_instance(void)
   md_base_free(&b);
   IVS_CHECK(ok);
   IVS_CHECK(mem_rows == 1u);
-  IVS_CHECK(inst_rows == 11u);
-  IVS_CHECK(pad_rows == 1u);
+  IVS_CHECK(inst_rows == 12u);
+  IVS_CHECK(pad_rows == 0u);
   IVS_CHECK(covered == sizeof(ivs_stic_state));
   return IVS_TEST_PASS;
 }
@@ -1364,29 +1366,29 @@ static int md_video_h0_create_and_reset(void)
  * oracle document, then literal, then code: a class edit or a row edit in the table that the oracle does not
  * carry fails here, and the gate step state fails it too (state-class-drift, state-shape-drift). */
 #define MD_SNAP_ROW_COUNT 88u   /* rows of the digest field table (checklist lines) */
-#define MD_SNAP_STATE_ROWS 51u  /* class STATE */
+#define MD_SNAP_STATE_ROWS 52u  /* class STATE */
 #define MD_SNAP_IMAGE_ROWS 3u   /* class IMAGE_BEARING: mem.exec, mem.grom, mem.cart */
 #define MD_SNAP_BOUND_ROWS 28u  /* class BOUND */
-#define MD_SNAP_PAD_ROWS 6u     /* class PAD */
+#define MD_SNAP_PAD_ROWS 5u     /* class PAD */
 
 /* Section length, in bytes, of the state preimage of each domain that has a snapshot section: the frame of 7
  * bytes ("IVSD", the domain, the u16 domain version) plus the STATE rows (data/expected/ivsn-literals.ids
- * section-bytes.cpu 35, .mem 2761, .instance 615, .video 51, .audio 63, .input 79, .psglog 51). */
+ * section-bytes.cpu 35, .mem 2761, .instance 619, .video 51, .audio 63, .input 79, .psglog 51). */
 typedef struct md_section_len {
   uint32_t domain;
   size_t bytes;
 } md_section_len;
 
 static const md_section_len md_section_lens[] = {
-    {IVS_DIGEST_CPU, 35u},    {IVS_DIGEST_MEM, 2761u},  {IVS_DIGEST_INSTANCE, 615u}, {IVS_DIGEST_VIDEO, 51u},
+    {IVS_DIGEST_CPU, 35u},    {IVS_DIGEST_MEM, 2761u},  {IVS_DIGEST_INSTANCE, 619u}, {IVS_DIGEST_VIDEO, 51u},
     {IVS_DIGEST_AUDIO, 63u},  {IVS_DIGEST_INPUT, 79u},  {IVS_DIGEST_PSGLOG, 51u},
 };
 #define MD_SECTION_COUNT (sizeof md_section_lens / sizeof md_section_lens[0])
-#define MD_SECTIONS_TOTAL 3655u /* sections-total-bytes of the same file: 35 + 2761 + 615 + 51 + 63 + 79 + 51 */
+#define MD_SECTIONS_TOTAL 3659u /* sections-total-bytes of the same file: 35 + 2761 + 619 + 51 + 63 + 79 + 51 */
 #define MD_FRAME_BYTES 7u       /* "IVSD" + u8 domain + u16 domain version */
 
 /* machine.digest.class-column-valid: every row of the table has a class from 1 to 4, the four classes occur
- * exactly as often as the checklist says (51, 3, 28, 6 over 88 rows), the constants have the values the
+ * exactly as often as the checklist says (52, 3, 28, 5 over 88 rows), the constants have the values the
  * container specification uses, and the member that carries the class took the place of the old reserved
  * member without growing the struct. */
 static int md_class_column_valid(void)
@@ -1519,7 +1521,7 @@ static int md_class_pad_iff_kind(void)
     uints += f->kind == IVS_DIGEST_KIND_UINT ? 1u : 0u;
   }
   IVS_CHECK(pads == MD_SNAP_PAD_ROWS);
-  IVS_CHECK(uints == 79u); /* 79 UINT rows, 2 PROFILE, 1 MAGIC, 6 PAD (plan 08-09, by kind) */
+  IVS_CHECK(uints == 80u); /* 80 UINT rows, 2 PROFILE, 1 MAGIC, 5 PAD (by kind; C91 moved stic.irq_accepted from PAD to UINT) */
   return IVS_TEST_PASS;
 }
 
@@ -1876,7 +1878,7 @@ const ivs_test_case ivs_machine_digest_cases[] = {
     {"machine.digest.class-pad-iff-kind", md_class_pad_iff_kind, NULL},
     {"machine.digest.composite-excludes-16-18", md_composite_excludes, NULL},
     {"machine.digest.composite-framing", md_composite_framing, NULL},
-    {"machine.digest.composite-v3-framing", md_composite_v3_framing, NULL},
+    {"machine.digest.composite-v4-framing", md_composite_v4_framing, NULL},
     {"machine.digest.coverage", md_coverage, NULL},
     {"machine.digest.cpu-images-independent-of-psg", md_cpu_images_independent_of_psg, NULL},
     {"machine.digest.cpu-images-unchanged", md_cpu_images_unchanged, NULL},

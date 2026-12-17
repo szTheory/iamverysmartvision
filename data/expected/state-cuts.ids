@@ -2,7 +2,7 @@
 # The cut ids and their predicates over the instance after a unit are defined in docs/state/hard-points.md; the hidden-state checklist
 # data/expected/state-checklist.ids names one of these ids as the witness of every STATE row, and the gate step state requires every cut here
 # to be the witness of at least one row (token state-cut-unused) and every witness there to be a cut here (token state-witness-unknown).
-# program: P-SDBD, P-HLT, P-FAULT, P-LATCH and P-PSG are the stand-in guests of docs/state/hard-points.md; lamp-idle and lamp-pass are the runs of
+# program: P-SDBD, P-HLT, P-FAULT, P-LATCH, P-PSG and P-REARM are the stand-in guests of docs/state/hard-points.md; lamp-idle and lamp-pass are the runs of
 #   the scenarios demo-lamp-tone-idle and demo-lamp-tone-pass; diag-stic-2-collision is the scenario diag-stic2-collision-pass (controller word BD
 #   at tick 0); none means that the cut is taken before any unit runs (HP-RESETPEND). The continuation of a none cut is the lamp-idle run.
 # pinned-tick: the exact token pending-08-14 until plan 08-14 finds the first unit boundary where the predicate holds (a witness scan over the
@@ -17,6 +17,7 @@ HP-STEAL-C lamp-idle 79016 cpu-points
 HP-OPEN lamp-idle 59772 cpu-points
 HP-CLOSED lamp-idle 59900 cpu-points
 HP-INT-ENTRY lamp-idle 59808 cpu-points
+HP-REARM P-REARM 252 cpu-points
 HP-HLT P-HLT 372 cpu-points
 HP-HALTED P-HLT 15168 cpu-points
 HP-FAULTED P-FAULT 540 cpu-points

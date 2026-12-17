@@ -538,7 +538,7 @@ static int mr_stic_state(void)
       bad.cs_ptr = 4u;
       break;
     default:
-      bad.reserved0 = 1u;
+      bad.irq_accepted = 2u;
       break;
     }
     if (ivs_stic_state_validate(&bad) != IVS_E_BAD_STATE) {

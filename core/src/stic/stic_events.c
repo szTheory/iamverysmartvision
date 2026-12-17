@@ -12,7 +12,7 @@
  * by FRAME_START of the next frame, which is the next event of the loop). Named fault STIC_WINDOW_OFF_BY_ONE
  * applies an event only when its tick is strictly below to_tick.
  * Events (this plan; the renderer events arrive with the timeline plans):
- *   FRAME_START  clears display_latch, windows_active and grants_in_frame and opens the register gate and the
+ *   FRAME_START  clears display_latch, windows_active, grants_in_frame and irq_accepted and opens the register gate and the
  *                graphics-memory gate. cs_ptr is NOT cleared here: it keeps the final pointer of the last
  *                rendered frame and the renderer starts each frame at 0.
  *   REG_CLOSE    closes the register gate (the STIC registers can no longer be reached). The register gate keeps the
@@ -67,6 +67,7 @@ void ivs_stic_catch_up(const ivs_stic_params *p, ivs_stic_state *s, ivs_memsys *
       }
       s->windows_active = 0u;
       s->grants_in_frame = 0u;
+      s->irq_accepted = 0u; /* a new request (C91) */
       ivs_memsys_set_gate_internal(mem, IVS_MEMSYS_GATE_STIC_REGS, 1u);
       ivs_memsys_set_gate_internal(mem, IVS_MEMSYS_GATE_GMEM, 1u);
       break;

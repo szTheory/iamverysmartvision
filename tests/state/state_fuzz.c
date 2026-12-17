@@ -1148,7 +1148,7 @@ static void fz_build_lies(su_tab *t)
    * judged before the trailer, so a recomputed trailer changes nothing. A total above the supplied length is a truncation (61, offset the
    * length); a total below it, or any other total that is not the size this build derives, is the total length reason (67, offset 12). */
   {
-    static const uint32_t totals[] = {0u, 1u, 643u, 644u, 4298u, 4300u, 8598u, 16384u, 16385u, 0x00010000u + 4299u, 0x80000000u, 0xFFFFFFFFu};
+    static const uint32_t totals[] = {0u, 1u, 643u, 644u, 4302u, 4304u, 8598u, 16384u, 16385u, 0x00010000u + 4303u, 0x80000000u, 0xFFFFFFFFu};
     for (i = 0u; i < sizeof totals / sizeof totals[0]; i++) {
       uint32_t v = totals[i];
       r = fz_lie(t, v > n ? 61u : 67u, v > n ? n : IVS_SNAP_OFF_TOTAL, FZ_NONE, 0u, "total_bytes %u", (unsigned)v);
@@ -1161,7 +1161,7 @@ static void fz_build_lies(su_tab *t)
   r = fz_lie(t, 61u, n - 1u, FZ_NONE, 0u, "a buffer one byte short");
   r->trunc = n - 1u;
   {
-    static const uint32_t extra[] = {1u, 8u, 64u, 4096u, 16384u - 4299u};
+    static const uint32_t extra[] = {1u, 8u, 64u, 4096u, 16384u - 4303u};
     for (i = 0u; i < sizeof extra / sizeof extra[0]; i++) {
       r = fz_lie(t, 67u, IVS_SNAP_OFF_TOTAL, FZ_NONE, 0u, "%u extra bytes after the trailer", (unsigned)extra[i]);
       r->trunc = n + extra[i];
@@ -1178,7 +1178,7 @@ static void fz_build_lies(su_tab *t)
   /* the versions, the flags, the schema version, the section count and the magic */
   {
     static const uint32_t versions[] = {0u, 2u, 0xFFFFu};
-    static const uint32_t schemas[] = {0u, 2u, 0x00010000u, 0xFFFFFFFFu};
+    static const uint32_t schemas[] = {0u, 1u, 0x00010000u, 0xFFFFFFFFu};
     static const uint32_t counts[] = {0u, 1u, 6u, 8u, 0xFFFFu, 0x00010007u, 0xFFFFFFFFu};
     for (i = 0u; i < sizeof versions / sizeof versions[0]; i++) {
       r = fz_lie(t, 63u, IVS_SNAP_OFF_FORMAT, FZ_NONE, 0u, "format version %u", (unsigned)versions[i]);

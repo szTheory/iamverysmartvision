@@ -3,7 +3,8 @@
  * BUSRQ levels. The machine step seam (machine_run.c) samples it at every unit start, one sampling lag before the start, and hands
  * the levels to the CPU stepper, which is unchanged: the stall of a bus window is the stepper's own BUS_GRANT unit sequence.
  * Nothing here advances state or holds static data: the frame in progress comes from the state (frame_index), never from tick / F.
- * Named faults (plan 06-08): STIC_IRQ_LEVEL_NEVER_RELEASED (INTRM stays asserted to the frame end) and STIC_BUSRQ_WHEN_DISPLAY_OFF
+ * Named faults (plan 06-08): STIC_IRQ_LEVEL_NEVER_RELEASED (INTRM stays asserted to the frame end), STIC_IRQ_HELD_AFTER_ACCEPT
+ * (acceptance does not release it) and STIC_BUSRQ_WHEN_DISPLAY_OFF
  * (windows_active is ignored, so a frame whose display latch was never strobed still drives bus requests). */
 #include "common/ivs_prelude.h"
 
@@ -21,8 +22,13 @@ ivs_stic_line_levels ivs_stic_lines(const ivs_stic_params *p, const ivs_stic_sta
     return l; /* the previous frame: both levels are 0 there */
   }
   rel = tick - sk;
+  /* Discrepancy C91 (unknown-default-chosen, not measured on hardware): the request ends when the CPU accepts it, and after
+   * irq_low_ticks if it is never accepted. The recorded alternative is a shorter width with no release. */
   if (rel < (uint64_t)p->irq_low_ticks) {
-    l.intrm = 1u;
+    l.intrm = s->irq_accepted == 0u ? 1u : 0u;
+#ifdef IVS_FAULT_STIC_IRQ_HELD_AFTER_ACCEPT
+    l.intrm = 1u; /* named fault: acceptance does not release the request */
+#endif
   }
 #ifdef IVS_FAULT_STIC_IRQ_LEVEL_NEVER_RELEASED
   if (rel < (uint64_t)p->frame_ticks) {

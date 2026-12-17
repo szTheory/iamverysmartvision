@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Turns data/expected/state-cuts.ids (the 18 named hard-point cuts and their pinned ticks) into a C include of X-macro lines, so the tests of
+# Turns data/expected/state-cuts.ids (the 19 named hard-point cuts and their pinned ticks) into a C include of X-macro lines, so the tests of
 # suite state read every cut id, program, tick and family from the reviewed data file and never retype a tick (plan 08-14, D-16, D-17,
 # threat T-08-35; the precedent is tests/ivsn-literals-inc.cmake). Pure: no host path, no time, no core input. Build output only, never
 # committed.

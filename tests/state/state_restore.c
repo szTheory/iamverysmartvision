@@ -129,8 +129,8 @@ static void rs_build_structure(su_tab *t)
   r = su_add(t, "64 flags 1");
   su_set(t, r, 11u, 1u);
   su_expect(r, 64u, 10u, RS_NONE, 0u);
-  r = su_add(t, "65 schema version 2");
-  su_set(t, r, 19u, 2u);
+  r = su_add(t, "65 schema version 3");
+  su_set(t, r, 19u, 3u);
   su_expect(r, 65u, 16u, RS_NONE, 0u);
   r = su_add(t, "66 schema digest, first byte");
   su_xor(t, r, 24u, 0x01u);
@@ -894,7 +894,7 @@ static int rs_args(uint32_t *produced, int poisoned)
         {"81 the buffer across the start of the instance", -100},
         {"81 the buffer across the end of the instance", (long)IVS_MACHINE_BYTES - 100},
         {"81 the buffer starting on the last byte of the instance", (long)IVS_MACHINE_BYTES - 1},
-        {"81 the buffer ending on the first byte of the instance", -4298},
+        {"81 the buffer ending on the first byte of the instance", -4302},
     };
     size_t i;
     for (i = 0u; i < sizeof rows / sizeof rows[0]; i++) {

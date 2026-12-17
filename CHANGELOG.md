@@ -5,6 +5,8 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
+- The video chip's interrupt request is now released when the processor accepts it, so one frame can no longer interrupt twice and drop the next frame from the picture. This is a chosen default, not verified on hardware. Save states made by 0.8.0 and earlier are refused. [nc]
+
 ## [0.8.0]
 
 Prerelease player preview for Linux x86_64. This release changes what the libretro module draws, fixes two input defects and the reporting of guest faults, and ships the licence file. The colours are approximations chosen by this project, and the picture defaults below are not verified on hardware. Save states made by 0.7.x builds are refused. [nc]

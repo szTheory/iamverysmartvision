@@ -265,7 +265,7 @@ END {
 # Normalised inputs.
 : > "$tmp/schema"
 awk -v findfile="$find" '
-NR == 1 { if ($0 != "IVSSCHEMA 1") printf "-- FAIL state-schema-form: line 1 is not IVSSCHEMA 1\n" >> findfile; next }
+NR == 1 { if ($0 != "IVSSCHEMA 2") printf "-- FAIL state-schema-form: line 1 is not IVSSCHEMA 2\n" >> findfile; next }
 {
   if (NF != 6 || $0 != $1 " " $2 " " $3 " " $4 " " $5 " " $6 || $0 ~ /\r/) { printf "-- FAIL state-schema-form: line %d\n", NR >> findfile; next }
   print

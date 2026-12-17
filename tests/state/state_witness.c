@@ -194,17 +194,34 @@ static int sc_st_open(sc_ctx *c)
   return sc_next_unit_kind(c) == IVS_CP1610_UNIT_INT_ENTRY;
 }
 
-/* HP-CLOSED: a closed boundary (prev_interruptible 0) after an instruction, INTRM asserted for the next unit, the display latch set by the
+/* The next unit samples the line inside the frame's request window, whether or not the request was already accepted (C91). */
+static int sc_in_request_window(const struct ivs_machine *m)
+{
+  const ivs_stic_params *sp = ivs_stic_params_get(m->profile);
+  ivs_stic_state pending = m->stic;
+  pending.irq_accepted = 0u;
+  return sp != NULL && m->time_ticks >= (uint64_t)sp->line_sample_lag_ticks &&
+         ivs_stic_lines(sp, &pending, m->time_ticks - (uint64_t)sp->line_sample_lag_ticks).intrm != 0u;
+}
+
+/* HP-CLOSED: a closed boundary (prev_interruptible 0) after an instruction inside the frame's request window, the display latch set by the
  * strobe of the interrupt routine and the window decision still ahead. */
 static int sc_st_closed(sc_ctx *c)
 {
   const struct ivs_machine *m = sc_im(c);
   return m->cpu.prev_interruptible == 0u && m->cpu.run_state == IVS_CP1610_RS_RUNNING && m->stic.display_latch == 1u &&
-         m->stic.windows_active == 0u && sc_next_lines(m).intrm != 0u;
+         m->stic.windows_active == 0u && sc_in_request_window(m);
 }
 static int sc_un_closed(const sc_ctx *c)
 {
   return c->last.unit_kind == IVS_CP1610_UNIT_INSTR;
+}
+
+/* HP-REARM: the request accepted, interrupts on again at an open boundary inside the same frame's request window (C91). */
+static int sc_st_rearm(sc_ctx *c)
+{
+  const struct ivs_machine *m = sc_im(c);
+  return m->stic.irq_accepted == 1u && m->cpu.intff == 1u && m->cpu.prev_interruptible == 1u && sc_in_request_window(m);
 }
 
 /* HP-INT-ENTRY: the unit just run was an interrupt entry: R6 one above where it was, R7 the vector, a closed boundary. */
@@ -328,9 +345,11 @@ static const sc_def sc_defs[] = {
     {"HP-OPEN", NULL, sc_st_open, NULL, 0,
      "the first open boundary with the interrupt enable set at which the next unit is an interrupt entry"},
     {"HP-CLOSED", "HP-INT-ENTRY", sc_st_closed, sc_un_closed, 1,
-     "the first closed boundary after HP-INT-ENTRY that follows an instruction with INTRM asserted, the display latch set and the windows not yet decided"},
+     "the first closed boundary after HP-INT-ENTRY that follows an instruction inside the request window, the display latch set and the windows not yet decided"},
     {"HP-INT-ENTRY", NULL, sc_st_int_entry, sc_un_int_entry, 1,
      "the first interrupt entry unit of the run: R6 one above its earlier value, R7 $1004, a closed boundary"},
+    {"HP-REARM", NULL, sc_st_rearm, NULL, 0,
+     "the first open boundary with the frame's request accepted, the interrupt enable set again and the next sample inside the request window"},
     {"HP-HLT", NULL, sc_st_hlt, NULL, 0,
      "the first boundary with the stop latch set and the CPU RUNNING (the HLT unit has just run); arithmetic: 93 cycles, tick 372"},
     {"HP-HALTED", NULL, sc_st_halted, NULL, 0,

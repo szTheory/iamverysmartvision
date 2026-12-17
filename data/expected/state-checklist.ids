@@ -67,7 +67,7 @@ stic.blocked_reads STATE HP-LATCH state.cut.stic-points ROW
 stic.blocked_writes STATE HP-LATCH state.cut.stic-points ROW
 stic.late_grants STATE HP-STEAL-B state.cut.cpu-points ROW
 stic.grants_in_frame STATE HP-STEAL-C state.cut.cpu-points ROW
-stic.reserved0 PAD - state.restore.poisoned-target-equals-source -
+stic.irq_accepted STATE HP-REARM state.cut.cpu-points ROW
 stic.row_latch STATE HP-LATCH state.cut.stic-points ROW
 obs.video.chain STATE HP-FRAME-MID state.cut.stic-points ROW
 obs.video.count STATE HP-FRAME-MID state.cut.stic-points ROW

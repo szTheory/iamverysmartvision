@@ -69,7 +69,7 @@ const char *ivsn_lit(const char *key);
 int ivsn_lit_u32(const char *key, uint32_t *out);
 int ivsn_lit_hex(const char *key, uint8_t *out, size_t n);
 
-/* The lines of data/state/schema.literal.txt without their newlines: line 0 is `IVSSCHEMA 1`, line i the descriptor of table row i - 1. */
+/* The lines of data/state/schema.literal.txt without their newlines: line 0 is `IVSSCHEMA 2`, line i the descriptor of table row i - 1. */
 size_t ivsn_schema_line_count(void);
 const char *ivsn_schema_line(size_t i);
 

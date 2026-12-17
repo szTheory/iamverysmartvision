@@ -313,3 +313,8 @@ Two sentences above are left as written (GUARDRAILS §2.10) and now carry inline
 **Measured, so this note is checkable.** With `cpu.interrupt_accept_clears_intff` returned to 0 the same control fails on the `J` half: 179 entries against the `JD` half's one, with the observation this page states restored. No re-expression exists in which a plain `J` takes *more* entries than `JD` at the profile's value 1, and the measurement says why: an entry clears the enable, so the vector always executes with the enable clear, where a `J` and a `JD` are indistinguishable. A re-arm (`EIS`) added to the probe's `5004` routine was measured too: it gives both halves 47 entries, so it discriminates nothing, and it breaks `run.stub2.handoff`, so the probe source is unchanged.
 
 **No claim is minted.** The observation moves a default; the tag stays `unknown-default-chosen`, `C41` stays open and no tier changes.
+
+## Appended amendment A-91 (2026-12-17): one entry per frame start
+
+The interrupt request is now released when the CPU accepts it (discrepancy C91; `docs/stic/timing-notes.md`, amendment A-91). The re-arm rule of form B above keeps its band, so the diagnostic programs are unchanged, but its reason has moved: an `EIS` before frame cycle 3,777 no longer gives a second routine in the same frame, because the accepted request is already gone. The row of the control table that states two routines per frame for such an `EIS` describes the model before this amendment.
+

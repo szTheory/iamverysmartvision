@@ -276,27 +276,27 @@ static int st_save_ladder(const st_arena *a, const st_arena *off, uint64_t total
   memset(buf, 0xC3, 16384u + 64u);
 
   /* argument pointers: BAD_ARG, before the handle */
-  ST_REQ(ok, st_save_row("out_written NULL", a, a->m, buf, 4299u, NULL, 4299u, IVS_E_BAD_ARG, 0, 0u));
+  ST_REQ(ok, st_save_row("out_written NULL", a, a->m, buf, 4303u, NULL, 4303u, IVS_E_BAD_ARG, 0, 0u));
   ST_REQ(ok, st_save_row("buf NULL with cap", a, a->m, NULL, 10u, &out, 0u, IVS_E_BAD_ARG, 0, 0u));
   ST_REQ(ok, st_save_row("NULL handle and buf NULL with cap", a, NULL, NULL, 10u, &out, 0u, IVS_E_BAD_ARG, 0, 0u));
   ST_REQ(ok, st_save_row("out_written inside the buffer", a, a->m, buf, 4304u, (uint64_t *)(void *)(buf + 8u), 4304u, IVS_E_BAD_ARG, 0, 0u));
   ST_REQ(ok, st_save_row("out_written at the buffer start", a, a->m, buf, 4304u, (uint64_t *)(void *)buf, 4304u, IVS_E_BAD_ARG, 0, 0u));
   /* the handle */
-  ST_REQ(ok, st_save_row("NULL handle", a, NULL, buf, 4299u, &out, 4299u, IVS_E_BAD_HANDLE, 0, 0u));
-  ST_REQ(ok, st_save_row("destroyed handle", a, destroyed, buf, 4299u, &out, 4299u, IVS_E_BAD_HANDLE, 0, 0u));
+  ST_REQ(ok, st_save_row("NULL handle", a, NULL, buf, 4303u, &out, 4303u, IVS_E_BAD_HANDLE, 0, 0u));
+  ST_REQ(ok, st_save_row("destroyed handle", a, destroyed, buf, 4303u, &out, 4303u, IVS_E_BAD_HANDLE, 0, 0u));
   /* outputs and buffers against the instance: BAD_ARG, nothing written into the instance */
-  ST_REQ(ok, st_save_row("out_written inside the instance", a, a->m, buf, 4299u, inside, 4299u, IVS_E_BAD_ARG, 0, 0u));
-  ST_REQ(ok, st_save_row("buffer is the instance", a, a->m, a->inst, 4299u, &out, 0u, IVS_E_BAD_ARG, 0, 0u));
-  ST_REQ(ok, st_save_row("buffer starts inside the instance", a, a->m, a->inst + 1000u, 4299u, &out, 0u, IVS_E_BAD_ARG, 0, 0u));
+  ST_REQ(ok, st_save_row("out_written inside the instance", a, a->m, buf, 4303u, inside, 4303u, IVS_E_BAD_ARG, 0, 0u));
+  ST_REQ(ok, st_save_row("buffer is the instance", a, a->m, a->inst, 4303u, &out, 0u, IVS_E_BAD_ARG, 0, 0u));
+  ST_REQ(ok, st_save_row("buffer starts inside the instance", a, a->m, a->inst + 1000u, 4303u, &out, 0u, IVS_E_BAD_ARG, 0, 0u));
   ST_REQ(ok, st_save_row("buffer holds the last instance byte", a, a->m, a->inst + IVS_MACHINE_BYTES - 1u, 2u, &out, 0u, IVS_E_BAD_ARG, 0, 0u));
   ST_REQ(ok, st_save_row("buffer reaches into the instance", a, a->m, a->inst - 100u, 101u, &out, 100u, IVS_E_BAD_ARG, 0, 0u));
-  ST_REQ(ok, st_save_row("buffer reaches into the instance, cap 4300", a, a->m, a->inst - 4299u, 4300u, &out, 4299u, IVS_E_BAD_ARG, 0, 0u));
+  ST_REQ(ok, st_save_row("buffer reaches into the instance, cap 4304", a, a->m, a->inst - 4303u, 4304u, &out, 4303u, IVS_E_BAD_ARG, 0, 0u));
   ST_REQ(ok, st_save_row("capacity runs past the address space", a, a->m, buf, UINT64_MAX, &out, 0u, IVS_E_BAD_ARG, 0, 0u));
   /* the phase: OFF, after the overlap rules and before the capacity */
-  ST_REQ(ok, st_save_row("OFF", off, off->m, buf, 4299u, &out, 4299u, IVS_E_BAD_STATE, 0, 0u));
+  ST_REQ(ok, st_save_row("OFF", off, off->m, buf, 4303u, &out, 4303u, IVS_E_BAD_STATE, 0, 0u));
   ST_REQ(ok, st_save_row("OFF with a small capacity", off, off->m, buf, 1u, &out, 1u, IVS_E_BAD_STATE, 0, 0u));
   ST_REQ(ok, st_save_row("OFF with cap 0", off, off->m, NULL, 0u, &out, 0u, IVS_E_BAD_STATE, 0, 0u));
-  ST_REQ(ok, st_save_row("OFF with out_written inside the instance", off, off->m, buf, 4299u, (uint64_t *)(void *)(off->inst + 64u), 4299u,
+  ST_REQ(ok, st_save_row("OFF with out_written inside the instance", off, off->m, buf, 4303u, (uint64_t *)(void *)(off->inst + 64u), 4303u,
                          IVS_E_BAD_ARG, 0, 0u));
   /* the capacity: BUFFER_TOO_SMALL reports the exact size and never writes the buffer */
   ST_REQ(ok, st_save_row("cap one below the size", a, a->m, buf, total - 1u, &out, n, IVS_E_BUFFER_TOO_SMALL, 1, total));
@@ -346,14 +346,14 @@ static int st_save_ladder(const st_arena *a, const st_arena *off, uint64_t total
   ST_REQ(ok, ivs_machine_snapshot_save(a->m, buf, 4304u, (uint64_t *)(void *)(buf + 4304u)) == IVS_OK);
   ST_REQ(ok, *(uint64_t *)(void *)(buf + 4304u) == total);
   ST_REQ(ok, memcmp(buf, ref, n) == 0);
-  memset(a->inst - 4299u, 0xC3, 4299u);
-  ST_REQ(ok, ivs_machine_snapshot_save(a->m, a->inst - 4299u, 4299u, &out) == IVS_OK);
+  memset(a->inst - 4303u, 0xC3, 4303u);
+  ST_REQ(ok, ivs_machine_snapshot_save(a->m, a->inst - 4303u, 4303u, &out) == IVS_OK);
   ST_REQ(ok, out == total);
-  ST_REQ(ok, memcmp(a->inst - 4299u, ref, n) == 0);
+  ST_REQ(ok, memcmp(a->inst - 4303u, ref, n) == 0);
   ST_REQ(ok, memcmp(a->inst, a->ref, IVS_MACHINE_BYTES) == 0);
-  memset(a->inst + IVS_MACHINE_BYTES, 0xC3, 4299u);
+  memset(a->inst + IVS_MACHINE_BYTES, 0xC3, 4303u);
   out = seed;
-  ST_REQ(ok, ivs_machine_snapshot_save(a->m, a->inst + IVS_MACHINE_BYTES, 4299u, &out) == IVS_OK);
+  ST_REQ(ok, ivs_machine_snapshot_save(a->m, a->inst + IVS_MACHINE_BYTES, 4303u, &out) == IVS_OK);
   ST_REQ(ok, out == total);
   ST_REQ(ok, memcmp(a->inst + IVS_MACHINE_BYTES, ref, n) == 0);
   ST_REQ(ok, memcmp(a->inst, a->ref, IVS_MACHINE_BYTES) == 0);
@@ -899,8 +899,8 @@ static int st_judge_header_corrupt(void)
       {152u + 40u + 9u, 7, "a slot record byte (the GROM sha256)"},
       {272u + 5u, 8, "a composite digest byte"},
       {304u + 44u * 2u + 20u, 9, "a section digest byte"},
-      {4299u - 1u, 10, "the last trailer byte"},
-      {4299u - 32u, 10, "the first trailer byte"},
+      {4303u - 1u, 10, "the last trailer byte"},
+      {4303u - 32u, 10, "the first trailer byte"},
       {(size_t)-1, 1, "the length (one byte short)"},
   };
   ivs_ms_inst x;

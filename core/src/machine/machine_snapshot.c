@@ -14,7 +14,7 @@
  *   272  32  composite digest (informational)    304 308  seven section entries of 44: u8 domain, 3 zero bytes, u32 offset,
  *                                                         u32 length, 32 bytes full-domain digest (informational)
  *   612      the sections, in table order, adjacent; then a 32-byte SHA-256 trailer over every earlier byte.
- * The size of the first profile is 612 + 3,655 + 32 = 4,299 bytes (sections 35, 2,761, 615, 51, 63, 79 and 51). The size is not a
+ * The size of the first profile is 612 + 3,659 + 32 = 4,303 bytes (sections 35, 2,761, 619, 51, 63, 79 and 51). The size is not a
  * constant of this file: it is the header, the lengths of the seven state-only walks (a counting pass over the table, no buffer) and
  * the trailer, so a state row added to the table changes it and the schema digest together.
  * Refusals (ivs/ivs_state.h): size and save both refuse in the order BAD_ARG for the argument pointers, BAD_HANDLE, BAD_ARG for a buffer

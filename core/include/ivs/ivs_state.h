@@ -35,10 +35,10 @@ extern "C" {
 
 /* The format version and the schema version of the container this build writes. A build reads and writes exactly one pair. */
 #define IVS_SNAPSHOT_FORMAT_VERSION 1u
-#define IVS_SNAPSHOT_SCHEMA_VERSION 1u
+#define IVS_SNAPSHOT_SCHEMA_VERSION 2u
 
 /* The largest length of a snapshot a call of this API accepts as input: a longer one is refused before any byte is read. The first
- * profile writes 4,299 bytes; the bound leaves room for later sections. */
+ * profile writes 4,303 bytes; the bound leaves room for later sections. */
 #define IVS_SNAPSHOT_MAX_BYTES 16384u
 
 /* The v1 size of ivs_snapshot_report, the smallest struct_size the calls that fill it accept (append-only growth). */
