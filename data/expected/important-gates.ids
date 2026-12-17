@@ -1443,3 +1443,6 @@ libretro-abi mutant runner-process.judge.libretro-colours PIC-01
 # Phase 88 (2026-12-17): the two libretro picture judges and their stand-ins, one case each.
 libretro-abi mutant runner-process.judge.libretro-picture-delay PIC-02
 libretro-abi mutant runner-process.judge.libretro-picture-card PIC-03
+
+# Phase 89 (2026-12-17): the per-frame blocked-write counts and their ignores-the-counter stand-in share one case.
+runner-process mutant runner-process.judge.blank-counts FLK-06

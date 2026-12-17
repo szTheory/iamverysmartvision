@@ -186,7 +186,8 @@
 gates 180
 # +5: the ci-parity controls of the platform lane (release needs, platform jobs, shell override).
 # Merged with phase 88 (+2): recomputed from the merged registry with the awk command above.
-lines 585
+# Phase 89 (FLK-06): one mutant row under the existing `runner-process` gate name moves `lines` 585 -> 586; `gates` stays 180.
+lines 586
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:
