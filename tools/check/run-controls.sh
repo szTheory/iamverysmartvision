@@ -77,7 +77,7 @@ stop_tree() {
   wait
 }
 trap 'rm -rf "$tmp"' EXIT
-trap 'stop_tree; exit 1' HUP INT TERM
+trap 'stop_tree; printf -- "-- FAIL control-interrupted: signal\\n"; exit 1' HUP INT TERM
 JOBS=4
 bad=0
 total=0
@@ -346,7 +346,11 @@ set --
 each=0
 for step in $(cat "$tmp/goodsteps"); do
   if [ -f "$tmp/good_one/$step/result" ]; then set -- "$@" "$tmp/good_one/$step/result"; else each=1; fi
-  [ -f "$tmp/good_one/$step/ok" ] || bad=1
+  # A lane that died leaves no marker and no FAIL line of its own: name it, or the exit is silent.
+  if [ ! -f "$tmp/good_one/$step/ok" ]; then
+    grep -q '^-- FAIL ' "$tmp/good_one/$step/result" 2> /dev/null || fail control-unmarked "_good/$step"
+    bad=1
+  fi
 done
 if [ "$each" -eq 0 ]; then
   if [ "$#" -gt 0 ]; then cat "$@" 2> /dev/null || fail control-good-failed results; fi
@@ -363,7 +367,12 @@ each=0
 for n in $(cat "$tmp/ctl.have"); do
   total=$((total + 1))
   if [ -f "$tmp/ctl_one/$n/result" ]; then set -- "$@" "$tmp/ctl_one/$n/result"; else each=1; fi
-  if [ -f "$tmp/ctl_one/$n/ok" ]; then ok=$((ok + 1)); else bad=1; fi
+  if [ -f "$tmp/ctl_one/$n/ok" ]; then
+    ok=$((ok + 1))
+  else
+    grep -q '^-- FAIL ' "$tmp/ctl_one/$n/result" 2> /dev/null || fail control-unmarked "$n"
+    bad=1
+  fi
 done
 if [ "$each" -eq 0 ]; then
   if [ "$#" -gt 0 ]; then cat "$@" 2> /dev/null || fail control-build results; fi
