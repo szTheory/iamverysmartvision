@@ -56,7 +56,7 @@ if(APPLE)
   file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/host-exports.txt" CONTENT "${ivs_host_exports}")
   target_link_options(ivs_retro_shim PRIVATE
     "LINKER:-exported_symbols_list,${CMAKE_CURRENT_BINARY_DIR}/host-exports.txt")
-else()
+elseif(NOT MSVC) # MSVC exports by __declspec; link.exe has no version script
   set(ivs_host_exports "{ global:\n")
   foreach(sym IN LISTS IVS_HOST_SYMBOLS)
     string(APPEND ivs_host_exports "  ${sym};\n")
@@ -134,7 +134,7 @@ if(APPLE)
   file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/libretro-exports.txt" CONTENT "${ivs_libretro_exports}")
   target_link_options(ivs_retro_libretro PRIVATE
     "LINKER:-exported_symbols_list,${CMAKE_CURRENT_BINARY_DIR}/libretro-exports.txt")
-else()
+elseif(NOT MSVC)
   set(ivs_libretro_exports "{ global:\n")
   foreach(sym IN LISTS IVS_LIBRETRO_SYMBOLS)
     string(APPEND ivs_libretro_exports "  ${sym};\n")
