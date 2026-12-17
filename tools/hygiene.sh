@@ -362,33 +362,154 @@ if [ -f "$here/check/hygiene-baseline.txt" ]; then
   b=$(grep -v -e '^#' -e '^[[:space:]]*$' "$here/check/hygiene-baseline.txt" | head -n 1 || true)
   if [ -n "$b" ] && git cat-file -e "$b^{commit}" 2>/dev/null; then base_commit=$b; fi
 fi
-# git grep wrapper: prints to $tmp/hg.out. Status 0 (match) and 1 (no match) are normal; any other
-# status is a finding, and so is an "error:" or "fatal:" line on stderr (git grep reports an
-# unreadable object that way while still exiting 1, which would otherwise read as "no match").
-hgrep() {
-  _s=0
-  git grep "$@" > "$tmp/hg.out" 2> "$tmp/hg.err" || _s=$?
-  if [ "$_s" -ge 2 ] || grep -q -E '^(error|fatal):' "$tmp/hg.err"; then
-    found history-grep-error "$s"
-    sed -n '1,3p' "$tmp/hg.err" >&2
-    return 1
-  fi
-  return 0
-}
+# Content rules scan each distinct blob once, not once per commit that holds it (about 1 h before).
+# A commit is a finding when its tree holds a matching blob: the same verdict `git grep <commit>`
+# gives. Only regular files are read, as a tree grep does (no symlink target, no gitlink). Trees are
+# not listed per commit: one walk gives each commit's changes against its first parent, parents
+# first, and a commit's matching files are its parent's plus those changes.
+: > "$tmp/loose"
+if [ -n "$base_commit" ]; then
+  git rev-list "$base_commit" > "$tmp/loose" || { found unreadable "git-rev-list-baseline"; exit 1; }
+fi
+git log $rng --topo-order --reverse --root --diff-merges=first-parent --no-renames --raw --no-abbrev \
+  --format='C %H %P' > "$tmp/walk" 2> "$tmp/hg.err" \
+  || { found history-grep-error "walk"; sed -n '1,3p' "$tmp/hg.err" >&2; exit 1; }
+# A range starts from commits it does not walk: list their trees whole.
+awk '$1 == "C" { seen[$2] = 1; if (NF > 2 && !($3 in seen)) edge[$3] = 1 } END { for (c in edge) print c }' \
+  "$tmp/walk" > "$tmp/edges"
+: > "$tmp/edge.files"
 while IFS= read -r c; do
-  [ -n "$c" ] || continue
-  s=$(printf '%s' "$c" | cut -c1-10)
+  git ls-tree -r --full-tree "$c" > "$tmp/ls" 2> "$tmp/hg.err" \
+    || { found history-grep-error "tree"; sed -n '1,3p' "$tmp/hg.err" >&2; exit 1; }
+  # Same shape as a walk line: ":<mode> <mode> <old> <new> <status><TAB><path>".
+  printf 'E %s\n' "$c" >> "$tmp/edge.files"
+  awk '{ i = index($0, "\t"); print ":0 " $1 " 0 " $3 " A" substr($0, i) }' "$tmp/ls" >> "$tmp/edge.files"
+done < "$tmp/edges"
+# Blob lists: every blob for the full rules; those a baseline commit holds, also for the older ones.
+awk -v loose="$tmp/blobs.loose" -v strict="$tmp/blobs.strict" '
+  FILENAME == ARGV[1] { old[$1] = 1; next }
+  $1 == "C" || $1 == "E" { isold = ($2 in old); next }
+  /^:/ && $2 ~ /^100/ {
+    if (isold && !($4 in l)) { l[$4] = 1; print $4 > loose }
+    if (!($4 in a)) { a[$4] = 1; print $4 > strict }
+  }
+' "$tmp/loose" "$tmp/edge.files" "$tmp/walk"
+: > "$tmp/badb"
+# git grep over blob ids: prints matches to stdout. Status 0 (match) and 1 (no match) are normal; any
+# other status, or an "error:" or "fatal:" line on stderr (git grep reports an unreadable object that
+# way while still exiting 1), is unreadable. A failing batch is redone one blob at a time, so the
+# unreadable blob is named in $tmp/badb and the others are still scanned.
+cat > "$tmp/bgrep.sh" <<'BGREP'
+dir=$1 flags=$2 pat=$3
+shift 3
+one() {
+  s=0
+  git -c core.quotePath=false grep $flags -E -e "$pat" "$@" > "$dir/out.$$" 2> "$dir/err.$$" || s=$?
+  [ "$s" -le 1 ] && ! grep -q -E '^(error|fatal):' "$dir/err.$$"
+}
+if one "$@"; then cat "$dir/out.$$" >> "$dir/hit.$$"; exit 0; fi
+for b in "$@"; do
+  if one "$b"; then
+    cat "$dir/out.$$" >> "$dir/hit.$$"
+  else
+    printf '%s\n' "$b" >> "$dir/bad.$$"
+    sed -n '1,3p' "$dir/err.$$" >&2
+  fi
+done
+BGREP
+# git grep reads objects on one thread, so the batches run side by side, each into its own files.
+jobs=$(getconf _NPROCESSORS_ONLN 2> /dev/null) || jobs=2
+case $jobs in '' | *[!0-9]*) jobs=2 ;; esac
+bgrep() { # $1 blob list, $2 grep flags, $3 pattern; matches go to stdout
+  [ -s "$1" ] || return 0 # with no object argument git grep would read the work tree
+  rm -rf "$tmp/bg"
+  mkdir "$tmp/bg" || return 1
+  xargs -n 200 -P "$jobs" sh "$tmp/bgrep.sh" "$tmp/bg" "$2" "$3" < "$1" >&2 || : > "$tmp/bg/failed"
+  cat "$tmp/bg"/bad.* >> "$tmp/badb" 2> /dev/null || :
+  cat "$tmp/bg"/hit.* 2> /dev/null || :
+  [ ! -e "$tmp/bg/failed" ]
+}
+: > "$tmp/hit.home"
+: > "$tmp/hit.secret"
+for set in loose strict; do
+  [ -f "$tmp/blobs.$set" ] || continue
   h=$HOME_ALL; t=$TOKEN_ALL; w=$PW_ALL
-  if [ -n "$base_commit" ] && git merge-base --is-ancestor "$c" "$base_commit"; then
-    h=$HOME_PATH; t=$TOKEN; w=$PW_ASSIGN
-  fi
-  if hgrep -a -h -o -E -e "$h" "$c" -- . && grep -a -v -E -e "$HOME_OK" "$tmp/hg.out" | grep -q .; then
-    found history-home-path "$s"
-  fi
-  leak=0
-  if hgrep -a -l -E -e "$t" "$c" -- . && [ -s "$tmp/hg.out" ]; then leak=1; fi
-  if hgrep -a -l -i -E -e "$w" "$c" -- . && [ -s "$tmp/hg.out" ]; then leak=1; fi
-  if [ "$leak" -eq 1 ]; then found history-secret "$s"; fi
+  [ "$set" = strict ] || { h=$HOME_PATH; t=$TOKEN; w=$PW_ASSIGN; }
+  bgrep "$tmp/blobs.$set" '-a -o' "$h" > "$tmp/hg.out" || found history-grep-error "blob-scan"
+  awk -v ok="$HOME_OK" -v set="$set" '{ i = index($0, ":"); if (i && substr($0, i + 1) !~ ok) print set, substr($0, 1, i - 1) }' \
+    "$tmp/hg.out" >> "$tmp/hit.home"
+  bgrep "$tmp/blobs.$set" '-a -l' "$t" > "$tmp/hg.out" || found history-grep-error "blob-scan"
+  bgrep "$tmp/blobs.$set" '-a -l -i' "$w" >> "$tmp/hg.out" || found history-grep-error "blob-scan"
+  awk -v set="$set" '{ print set, $0 }' "$tmp/hg.out" >> "$tmp/hit.secret"
+done
+# Messages: one pass writes them all out and one grep per rule picks the commits worth a closer look.
+mkdir "$tmp/msgs" || exit 1
+: > "$tmp/msgc"
+if git log $rng --format='%x01%H%n%B' > "$tmp/msg.all" 2> "$tmp/hg.err" \
+  && awk -v dir="$tmp/msgs" '/^\001[0-9a-f]+$/ && length($0) == 41 { if (f != "") close(f); f = dir "/" substr($0, 2); printf "" > f; next }
+       { print > f }' "$tmp/msg.all"; then
+  # Both rule sets at once: a candidate is judged below by its own commit's set.
+  ( cd "$tmp/msgs" || exit 2
+    find . -type f -exec grep -a -l -E -e "$HOME_ALL" -e "$HOME_PATH" -e "$TOKEN_ALL" -e "$TOKEN" -e "$EMAIL" {} +
+    find . -type f -exec grep -a -l -i -E -e "$PW_ALL" -e "$PW_ASSIGN" {} + ) 2> "$tmp/hg.err" \
+    | sed 's|^\./||' > "$tmp/msgc"
+  if [ -s "$tmp/hg.err" ]; then cp "$tmp/commits" "$tmp/msgc"; fi
+else
+  cp "$tmp/commits" "$tmp/msgc" # read one by one below, which names the unreadable commit
+fi
+# $tmp/flags: "<commit> <flags>": o baseline rules, h home path, s secret, b unreadable, m message.
+awk -v bad="$tmp/badb" '
+  FILENAME == ARGV[1] { old[$1] = 1; next }
+  FILENAME == ARGV[2] { h[$1, $2] = 1; hit[$2] = 1; next }
+  FILENAME == ARGV[3] { s[$1, $2] = 1; hit[$2] = 1; next }
+  FILENAME == ARGV[4] { b[$1] = 1; hit[$1] = 1; next }
+  FILENAME == ARGV[5] { msg[$1] = 1; next }
+  function done_commit(   k, p, set, fl) {
+    if (c == "") return
+    set = (c in old) ? "loose" : "strict"
+    fl = (c in old) ? "o" : ""
+    for (p in cur) {
+      k = cur[p]
+      files[c] = files[c] p "\n" k "\n"
+      if ((set, k) in h) fl = fl "h"
+      if ((set, k) in s) fl = fl "s"
+      if (k in b) fl = fl "b"
+    }
+    if (c in msg) fl = fl "m"
+    if (walking) print c, fl "-"
+  }
+  $1 == "C" || $1 == "E" {
+    done_commit()
+    walking = ($1 == "C"); c = $2
+    split("", cur)
+    if (walking && NF > 2 && ($3 in files)) {
+      n = split(files[$3], f, "\n")
+      for (i = 1; i < n; i += 2) cur[f[i]] = f[i + 1]
+    }
+    next
+  }
+  /^:/ {
+    path = substr($0, index($0, "\t") + 1)
+    delete cur[path]
+    if ($2 ~ /^100/ && ($4 in hit)) cur[path] = $4
+  }
+  END { done_commit() }
+' "$tmp/loose" "$tmp/hit.home" "$tmp/hit.secret" "$tmp/badb" "$tmp/msgc" "$tmp/edge.files" "$tmp/walk" \
+  > "$tmp/flags.raw"
+# Report in the order rev-list gave the commits.
+awk 'FILENAME == ARGV[1] { fl[$1] = $2; next } { print $1, ($1 in fl) ? fl[$1] : "?" }' \
+  "$tmp/flags.raw" "$tmp/commits" > "$tmp/flags"
+while read -r c fl; do
+  [ -n "$c" ] || continue
+  case $fl in -) continue ;; esac
+  s=$(printf '%s' "$c" | cut -c1-10)
+  case $fl in '?') found history-grep-error "$s"; continue ;; esac
+  h=$HOME_ALL; t=$TOKEN_ALL; w=$PW_ALL
+  case $fl in *o*) h=$HOME_PATH; t=$TOKEN; w=$PW_ASSIGN ;; esac
+  case $fl in *b*) found history-grep-error "$s" ;; esac
+  case $fl in *h*) found history-home-path "$s" ;; esac
+  case $fl in *s*) found history-secret "$s" ;; esac
+  case $fl in *m*) ;; *) continue ;; esac
   if ! git log -1 --format=%B "$c" > "$tmp/msg" 2> "$tmp/hg.err"; then
     found history-log-error "$s"
     continue
@@ -398,7 +519,7 @@ while IFS= read -r c; do
     found message-secret "$s"
   fi
   if file_leaks "$tmp/msg" "$EMAIL" "$EMAIL_OK" "" "message-$s"; then found message-email "$s"; fi
-done < "$tmp/commits"
+done < "$tmp/flags"
 # `$rng` is unquoted on purpose: it is one set this script itself builds (`--remotes --tags HEAD` in
 # full mode, `<40-hex>..HEAD` in range mode), and the range must reach the identity and binary-name rules
 # too (CR-01), so every read sees the same commits.
