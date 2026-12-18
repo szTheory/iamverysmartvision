@@ -35,6 +35,7 @@ data/expected/source-deciding-tiers.ids ca2d826b80be5f0db469c31ea5befcadde6d052d
 data/expected/source-classes.ids 4372893bb8c416a7462948da2522da032ee18eb629709f899e95231fc46b2ba4
 data/sources/verdict.json 18a3960f89dfeddc38756124fde88a598fbee0d9c6c5b711225aacaa82f9755b
 data/expected/source-verdict-rows.ids 9ee43b227fe81403c36d12feff558b2e90a4127d5063cba9a81077d1bd32573d
-data/stic/second-reader.json ae303e5d10529b60a45b8f3e29f480c907000afc2d1a9801a90b89815091bf47
+# Re-pinned 2026-12-18 (plan 90-06, ORC-01): the frames row now records the 192-row second read (row-lines and row-map added).
+data/stic/second-reader.json 2a3f4b7bd8a1d451a1ffaf11677035c2944dc25f9096aa4be198044af8b2a6a5
 # Re-pinned 2026-12-16 (plan 88-01, PIC-02): the delay clause of the pinned remainder states the new exposed-area default (Phase 88).
 docs/stic/reference-notes.md 885aed84d7f6749fece53069900b9e7bc9c00ddd2dd31d838067244b06e5bc01
