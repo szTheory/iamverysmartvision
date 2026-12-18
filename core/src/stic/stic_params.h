@@ -119,25 +119,23 @@ typedef struct ivs_stic_params {
   uint32_t video_grid_h;
   uint32_t video_colors;
   uint32_t video_width;       /* (card_columns - 1) x card_w + last_card_column_px */
-  uint32_t video_height;      /* card_rows x card_h */
+  uint32_t video_height;      /* the published television-line count: card_rows x card_h x row_lines (192), one plane row per TV line */
   uint32_t video_stride;      /* equals the width: rows are tightly packed */
-  uint32_t video_plane_bytes; /* width x height */
+  uint32_t video_plane_bytes; /* width x video_height (the published plane, 30,528) */
   uint32_t video_header_bytes;
   uint32_t video_slot_bytes;  /* header + plane */
   uint32_t video_slack_frames;
   uint32_t video_row_lines;
   uint32_t video_last_column_px;
   uint32_t video_blank_value;
-  /* Moving objects (plan 08-04, D-02, D-03; rules STIC-R37, R43, R50; stic_mob.c): the generator reads them from video.mob_field_origin,
-   * video.mob_line_sample and video.mob_prio_hides (fail closed). origin_x and origin_y (0..15) are the plane positions between the
+  /* Moving objects (plan 08-04, D-02, D-03; rules STIC-R37, R43, R50; stic_mob.c): the generator reads them from video.mob_field_origin
+   * and video.mob_prio_hides (fail closed). origin_x and origin_y (0..15) are the plane positions between the
    * object field and the published plane: a MOB whose X coordinate is X puts its first pattern column on plane column X - origin_x
-   * (tier4-community, the pair 8 and 8). line_sample (0 or 1, below video_row_lines) is the television line of a plane row that the
-   * line-resolved model publishes: plane row y shows line video_row_lines x y + line_sample (default 0, the even line,
-   * unknown-default-chosen, C108). prio_hides (0 or 1) says what hides a MOB whose priority bit is set: 0 the card on pixels only, 1
-   * every card pixel (default 0, unknown-default-chosen, C107). */
+   * (tier4-community, the pair 8 and 8). The model is every-line: plane row y publishes television line y (plan 91-03). prio_hides
+   * (0 or 1) says what hides a MOB whose priority bit is set: 0 the card on pixels only, 1 every card pixel (default 0,
+   * unknown-default-chosen, C107). */
   uint32_t video_mob_origin_x;
   uint32_t video_mob_origin_y;
-  uint32_t video_mob_line_sample;
   uint32_t video_mob_prio_hides;
   /* Collision (plan 08-05, D-02, rules STIC-R44 and R45; stic_mob.c, stic_frame.c): the four pinned selectors, each 0 or 1 (the generator reads
    * video.collision_x0_interacts, video.collision_border_bit, video.collision_offscreen and video.collision_display_off and fails closed), all

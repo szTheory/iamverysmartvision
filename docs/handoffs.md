@@ -45,11 +45,11 @@ build/release/runner/ivs-run --content-dir build/release/images --frame-ppm buil
 The last argument is the scenario; the `--frame-ppm` path is the operator's own choice and must not exist yet (the file is created exclusively and an existing path is refused, exit 14, with no report).
 `build/release/images` is what `cmake --preset release` and `cmake --build --preset release --target ivs_images` produce; `sh tools/listen-demo.sh demo-lamp-tone-pass` builds both targets first if they are missing.
 
-- Expected: exit 0, a report whose last line is `report.end 130` for this scenario, and a file of **45806 bytes** with mode `0600` whose header is `P6`, then `159 96`, then `255` — a binary PPM of the last delivered frame, 159 by 96 pixels.
+- Expected: exit 0, a report whose last line is `report.end 130` for this scenario, and a file of **91599 bytes** with mode `0600` whose header is `P6`, then `159 192`, then `255` — a binary PPM of the last delivered frame, 159 by 192 pixels.
 - Compare this line, recorded in the committed golden `data/golden/demo-lamp-tone-pass.expect`:
 
 ```
-assert frame 12 hash == a7b9889b136cf47b2586def7f992c7caaf19c451e043a9a676b2f838bd91c2d7
+assert frame 12 hash == 9f84abed2de6bea8db97b1f68611842b7df7ef446d50b0eb03e39de41efeff6a
 ```
 
 `--frame-ppm` adds no report key of its own, so that golden line is the only deterministic identity of the picture and it is what ties the exported file to the frame the project already pins.
@@ -70,7 +70,7 @@ The picture limb, for a person who wants those extra frames:
 build/release/runner/ivs-run --content-dir build/release/images --frame-ppm build/h8-3-stic.ppm data/scenarios/diag-stic2-mob-pass.ivss
 ```
 
-- Expected: exit 0, `report.end 81`, a file of **45806 bytes** with mode `0600` and the same `P6` / `159 96` / `255` header.
+- Expected: exit 0, `report.end 81`, a file of **91599 bytes** with mode `0600` and the same `P6` / `159 192` / `255` header.
 - No golden pins this picture, so the size, the mode and the header are its whole deterministic identity; the pixels are what a person judges.
 
 ## D10: the physical measurements
@@ -438,3 +438,29 @@ Nothing from the look is kept in the repository: no image, digest or path. A lat
 The owner may look at scrolling in a real frontend. It needs the owner's eyes and a real frontend, so no tool on this host performs it. The answer is a lead with `evidence: none`, never an exit criterion of any phase and never a claim citation. [nc]
 
 Nothing from the look is kept in the repository: no image, digest or path. A later milestone does not ask for it again. [nc]
+
+## H90-1: the flicker probe packet's one-command owner run
+
+`H90-1 not-performed evidence: none`
+
+This row is the owner's one-command run of the authored strobe-offset probe on the Deck. The packet is committed and the run has not been performed, so the row stays `not-performed evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
+
+From the repository root, with the release preset built: [nc]
+
+```sh
+sh tools/flicker-sweep.sh --preset release
+```
+
+The command builds the probe and images, drives the authored guest headlessly, and writes `refs/flicker-sweep/report.txt`. The `refs/` tree is ignored, so the report is never committed and nothing from the run enters the repository. [nc]
+
+The report carries one row per swept frame in the form `offset <cycles> frame <k> displayed <yes|no|->`, plus a header naming the derivation page and the affine law. It sweeps 18 frames, closing the register window at 2,000 CPU cycles. [nc]
+
+A transition in the report is an observation of the authored guest and this profile only. It resolves no C1 question and no title, and a later milestone does not read it as evidence. [nc]
+
+### What this packet does not carry
+
+It names the command, the artifact path and the row form. It carries no digest, size or committed artifact, and no claim: the answer is a handoff result recorded in the ledger as `evidence: none` either way. [nc]
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.

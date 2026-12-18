@@ -9,8 +9,8 @@
 #                with any row is refused as profile-dependents-open-stale.
 #   rows N>0  -> the kind is invoked, so an absent or empty record fails on the kind's own
 #                profile-dependents-file-missing / -file-empty, which is the right name for it.
-# Plan 26-02 flipped `rows` to 48 and removed the `until` line in the SAME commit that wrote the
+# Plan 26-02 flipped `rows` to non-zero (48; 47 after plan 91-03 retired the MOB line-sample field) and removed the `until` line in the SAME commit that wrote the
 # ledger (A8: a zero-row collection cannot pass records.cmake, so the pin and the rows cannot be
 # split). The kind is dispatched from here on, and a record file with rows under a `rows 0` pin is
 # still profile-dependents-open-stale -- the Phase 25 mechanism, unchanged.
-rows 48
+rows 47

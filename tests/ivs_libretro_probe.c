@@ -125,7 +125,7 @@ static probe_counts counts;
  * callback ordinal is tied to the retro_run call that produced it, so NULL frames and callbacks outside a
  * run still count toward the finite bound instead of disappearing from the observation. */
 #define DEMO_WIDTH 159u
-#define DEMO_HEIGHT 96u
+#define DEMO_HEIGHT 192u
 #define DEMO_IDLE_CALL 7u
 #define DEMO_HELD_CALL 11u
 typedef struct demo_observation {
@@ -320,7 +320,7 @@ static unsigned obj_coord_n;
 /* The colour judge's copy of the last delivered frame (plan 87-01, PIC-01). Bounded and static: the callback
  * copies only a frame whose geometry it has checked, and reads nothing else. */
 #define COLOUR_WIDTH 159u
-#define COLOUR_HEIGHT 96u
+#define COLOUR_HEIGHT 192u
 #define COLOUR_COUNT 16u
 #define COLOUR_RUNS 4u
 static uint32_t colour_frame[COLOUR_WIDTH * COLOUR_HEIGHT];
@@ -368,9 +368,9 @@ static void on_video(const void *data, unsigned width, unsigned height, size_t p
         demo.bad_geometry++;
         invalid_demo_geometry = 1;
       } else if (ordinal == DEMO_IDLE_CALL || ordinal == DEMO_HELD_CALL) {
-        memcpy(&lamp0, base + 35u * pitch + 51u * sizeof(uint32_t), sizeof lamp0);
-        memcpy(&port1, base + 59u * pitch + 107u * sizeof(uint32_t), sizeof port1);
-        memcpy(&background, base + 45u * pitch + 50u * sizeof(uint32_t), sizeof background);
+        memcpy(&lamp0, base + 70u * pitch + 51u * sizeof(uint32_t), sizeof lamp0);
+        memcpy(&port1, base + 118u * pitch + 107u * sizeof(uint32_t), sizeof port1);
+        memcpy(&background, base + 90u * pitch + 50u * sizeof(uint32_t), sizeof background);
         if (ordinal == DEMO_IDLE_CALL) {
           demo.idle_witness++;
           demo.idle_lamp0 = lamp0;
@@ -2231,9 +2231,9 @@ static int demo_standin(const char *kind)
     }
     memset(frame, 0, sizeof frame);
     if (!blank) {
-      demo_write_word(frame, pitch, 51u, 35u,
+      demo_write_word(frame, pitch, 51u, 70u,
                       pressed && !stuck && lamp0 != 0u ? UINT32_C(0x00D02020) : UINT32_C(0x001040E0));
-      demo_write_word(frame, pitch, 107u, 59u, UINT32_C(0x001040E0));
+      demo_write_word(frame, pitch, 107u, 118u, UINT32_C(0x001040E0));
     }
     on_video(frame, DEMO_WIDTH, DEMO_HEIGHT, pitch);
   }
@@ -2909,7 +2909,7 @@ static int colour_judge(const char *names_path)
   for (y = 0u; y < COLOUR_HEIGHT; y++) {
     for (x = 0u; x < COLOUR_WIDTH; x++) {
       const uint32_t word = colour_frame[y * COLOUR_WIDTH + x];
-      const int inside = y < 8u && x < 8u * COLOUR_COUNT;
+      const int inside = y < 16u && x < 8u * COLOUR_COUNT;
       n = inside ? x / 8u : 0u;
       if (word != cell[n]) {
         printf("-- FAIL libretro-colours-cells: x=%u y=%u is %08" PRIX32 ", expected %08" PRIX32 " of cell %u\n", x, y,
@@ -2976,7 +2976,7 @@ static void colour_fill_cell(unsigned n, uint32_t word)
 {
   unsigned x;
   unsigned y;
-  for (y = 0u; y < 8u; y++) {
+  for (y = 0u; y < 16u; y++) {
     for (x = 0u; x < 8u; x++) {
       colour_frame[y * COLOUR_WIDTH + 8u * n + x] = word;
     }
@@ -3068,7 +3068,7 @@ static int picture_name_index(const char *name, const char *const *names, unsign
 }
 
 /* The positions that horizontal delay 3 and vertical delay 2 expose. */
-static int picture_exposed(unsigned x, unsigned y) { return x < 3u || y < 2u; }
+static int picture_exposed(unsigned x, unsigned y) { return x < 3u || y < 4u; }
 
 static uint32_t picture_expected_word(picture_scene scene, unsigned x, unsigned y)
 {
@@ -3079,7 +3079,7 @@ static uint32_t picture_expected_word(picture_scene scene, unsigned x, unsigned 
   if (scene == PICTURE_DELAY_ZERO) {
     return PICTURE_INDEX1;
   }
-  if (y >= 40u && y < 48u) {
+  if (y >= 80u && y < 96u) {
     if (x >= sprite0 && x < sprite0 + 4u) {
       return PICTURE_INDEX2;
     }
@@ -3094,7 +3094,7 @@ static void picture_fill_rows(unsigned x0, uint32_t word)
 {
   unsigned x;
   unsigned y;
-  for (y = 40u; y < 48u; y++) {
+  for (y = 80u; y < 96u; y++) {
     for (x = x0; x < x0 + 4u; x++) {
       colour_frame[y * COLOUR_WIDTH + x] = word;
     }
@@ -3123,7 +3123,7 @@ static void picture_paint(picture_scene scene, const char *standin)
     }
   }
   if (strcmp(standin, "interior") == 0) {
-    colour_frame[2u * COLOUR_WIDTH + 3u] = PICTURE_INDEX2;
+    colour_frame[4u * COLOUR_WIDTH + 3u] = PICTURE_INDEX2;
   } else if (strcmp(standin, "card74") == 0) {
     picture_fill_rows(40u, PICTURE_INDEX2);
     picture_fill_rows(44u, PICTURE_INDEX0);

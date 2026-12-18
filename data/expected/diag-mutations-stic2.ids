@@ -35,8 +35,8 @@
 #                                                  (and onto MOB4), so the read-outs of C0 and C1 and C4 change; the derivation's first
 #                                                  clause is the first of them, 0300 (T1)
 STIC2-SELECTOR-COMPARE diag-stic2-mob-pass 5010 007E 007F mem 02F3 == 0003 got 0000 guest-fail 10 fails=1.5,1.9,1.10,1.11,1.12,1.14,1.15,1.16,1.17,1.18,1.19,1.20
-STIC2-MOB-X-ZERO diag-stic2-mob-pass 517C 009E 0000 frame 2 hash == a00823f4684b712a38cfdf239e93a63d8f585a58526f568e38b4156148d07b43 got 17df47dfad24a8f419dff876ce3f1d970dd1f0e914b1e8ce3638fbc9904ab39c guest-fail 10 fails=1.9,1.12,1.14
-STIC2-FLIP-BIT diag-stic2-mob-pass 51C3 0006 000A frame 5 hash == 222a489123b6c1e16cf56eaf93d58d6c2ae7e6a2c52024ef1dfe26e0e2b8f8d2 guest-fail 10 fails=1.10
-STIC2-BORDER-EXT-DROPPED diag-stic2-border-pass 5252 0003 0002 frame 5 hash == 49b089730cf6c3b17e52f9b6aea588a258c9c5a8c28139ff5e4045dc5f4f5fa2 guest-fail 10 fails=1.8
-STIC2-DELAY-VALUE diag-stic2-hdelay-pass 5284 0003 0004 frame 5 hash == ba0f9f71bfdb607d1f1bd7362363acee3bde45e728f4fc45de27442b6c1d4f92 guest-fail 10 fails=1.8,1.9,1.10
+STIC2-MOB-X-ZERO diag-stic2-mob-pass 517C 009E 0000 frame 2 hash == d2c59d769b926ac0c8ac51b69327008b227397e8c0a214f3b86c7efaa16eeb11 got f28f82603ab6058b7ae885cc9051e521eab8c15d4b0e0fe639620363272b8280 guest-fail 10 fails=1.9,1.12,1.14
+STIC2-FLIP-BIT diag-stic2-mob-pass 51C3 0006 000A frame 5 hash == 367dd53c91ec1ec39fcc7e3c228f1c95b18529f8599dfce9c27393e408ce3e5c guest-fail 10 fails=1.10
+STIC2-BORDER-EXT-DROPPED diag-stic2-border-pass 5252 0003 0002 frame 5 hash == 895c618ec15ee3d31d9dbc5b5ed7c03d2996e15db2defaabd2a2aadf1d832683 guest-fail 10 fails=1.8
+STIC2-DELAY-VALUE diag-stic2-hdelay-pass 5284 0003 0004 frame 5 hash == db16bdbd77884de7d01984a11a61ad90a5aba73d80b2f6c2b62ab42e55b726dc guest-fail 10 fails=1.8,1.9,1.10
 STIC2-COLLIDE-APART diag-stic2-collision-pass 52C2 002E 0080 mem 0300 == 0002 got 0000 guest-fail 10 fails=1.8,1.9,1.12

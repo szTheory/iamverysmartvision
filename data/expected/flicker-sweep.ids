@@ -1,0 +1,14 @@
+# flicker-sweep pin (plan 92-02, PRB-01): read only by tools/flicker-sweep.sh.
+# Not a gate inventory: it names no test id, no golden and no claim, and gates nothing.
+# The numeric sweep rows must equal docs/video/flicker-sweep-derivation.md exactly; the
+# derivation page is the oracle, this file is only where the one command reads it from.
+probe-dir tests
+probe ivs_blank_probe
+image-dir images
+exec-image boot-stub-2.exec
+cart-image flicker-sweep.ivsc
+grom-bytes 2048
+sweep-frames 18
+sweep-base-cycles 177
+sweep-step-cycles 111
+accept-phase-cycles 9

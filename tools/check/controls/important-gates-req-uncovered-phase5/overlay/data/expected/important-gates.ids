@@ -102,3 +102,11 @@ toy-libretro control toy-control REL-01
 toy-libretro control toy-control REL-02
 toy-libretro control toy-control REL-03
 toy-libretro control toy-control REL-04
+
+# Phase 91 (LINE-01..LINE-05): one toy row per accepted requirement; the toy-libretro gate name already exists, so toy `gates` is unmoved and `lines` moves by five.
+toy-libretro control toy-control LINE-01
+toy-libretro control toy-control LINE-02
+toy-libretro control toy-control LINE-03
+toy-libretro control toy-control LINE-04
+toy-libretro control toy-control LINE-05
+toy-libretro control toy-control PRB-01

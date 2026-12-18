@@ -12,7 +12,7 @@
 #   awk '!/^#/ && NF { print $2 }' data/expected/profile-sweep.ids | sort -u | wc -l   # families
 #   awk '!/^#/ && NF && $3 == "measured"' data/expected/profile-sweep.ids | wc -l      # measured
 #   awk '!/^#/ && NF && $4 == "moved" { print $2 }' data/expected/profile-sweep.ids | sort -u | wc -l   # differed
-sweep 29
+sweep 28
 families 3
-measured 29
+measured 28
 differed 1

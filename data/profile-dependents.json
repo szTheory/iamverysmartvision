@@ -444,16 +444,6 @@
       "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
     },
     {
-      "id": "video.mob_line_sample",
-      "field": "video.mob_line_sample",
-      "applies": "generator-read",
-      "discharge": "gate",
-      "reason": "none",
-      "observable": ".video_mob_line_sample",
-      "evidence": "accepted; the alternate 1 moves .video_mob_line_sample",
-      "note": "measurable: the alternate is legal under every range and relation the generator enforces, and the probe measured exactly these members moving plus the generated body digest"
-    },
-    {
       "id": "video.mob_prio_hides",
       "field": "video.mob_prio_hides",
       "applies": "generator-read",

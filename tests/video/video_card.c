@@ -115,7 +115,7 @@ static int vc_last_column_clip(void)
   vf_render_words(vc_words, 0u, vc_plane);
   VC_CHECK(vc_block_is(2u, 18u, full));
   VC_CHECK(vc_block_is(2u, 19u, cut));
-  for (y = 0u; y < VF_PLANE_H; y++) {
+  for (y = 0u; y < VF_PLANE_H / 2u; y++) { /* the card renderer emits 96 display rows */
     for (x = 0u; x < VF_PLANE_W; x++) {
       int blank = vc_plane[y * VF_PLANE_W + x] == 0xFFu;
       if (blank != (x == VF_PLANE_W - 1u)) {
@@ -229,7 +229,7 @@ static int vc_color_range(void)
         vc_words[i] = (uint16_t)(s & 0xFFFFu);
       }
       vf_render_cs(vc_words, mode, stack, vc_plane, NULL);
-      for (i = 0u; i < VF_PLANE_BYTES; i++) {
+      for (i = 0u; i < VF_PLANE_W * (VF_PLANE_H / 2u); i++) { /* the card renderer emits 96 display rows */
         int cut = (i % VF_PLANE_W) == VF_PLANE_W - 1u;
         if (cut ? vc_plane[i] != 0xFFu : vc_plane[i] > 15u) {
           ivs_test_diag("mode %u byte %u is %u", (unsigned)mode, (unsigned)i, (unsigned)vc_plane[i]);

@@ -69,6 +69,9 @@ state.restore.atomic-every-refusal
 # on the rows whose digests are not computed. The sampled mode is a second field, so every other case of the family keeps its every-row comparison.
 state.restore.invariants-hold-reachable
 state.restore.digest-fields-informational
+# Plan 91-04 (D-131, D-132, T-91-10): the published geometry moved the parameter digest, so a 0.9.0-and-earlier snapshot is refused by
+# reason 74 SNAP_PROFILE_PARAMS at header offset 120 by injecting 0.9.0's own digest into a valid snapshot and resealing it.
+state.restore.refuse-old-params
 state.judge.refusal-expectation-corrupt
 # Plan 08-14 Task 1 (D-16, D-17): the hard-point suite. The witness scan finds the first unit boundary at which the predicate of docs/state/hard-points.md holds and the
 # witness id re-proves every pinned tick of data/expected/state-cuts.ids (the first occurrence equals the pin, the public run call ends exactly on it with the scan's bytes,

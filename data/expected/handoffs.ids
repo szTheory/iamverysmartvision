@@ -71,3 +71,7 @@ H87-1 not-performed evidence: none
 # Phase 88 added H88-1: the owner may look at scrolling in a real frontend. Its packet is
 # docs/handoffs.md `## H88-1`. Like every row here it is never a pass, never evidence and never a criterion.
 H88-1 not-performed evidence: none
+# Phase 92 added H90-1: the flicker probe packet's one-command owner run on the Deck. The owner has not
+# performed the run, so the row reads `not-performed`; its procedure is docs/handoffs.md `## H90-1`. Like
+# every row here it is never a pass, never evidence and never a criterion of any phase.
+H90-1 not-performed evidence: none

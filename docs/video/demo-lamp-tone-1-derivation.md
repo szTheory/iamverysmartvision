@@ -284,12 +284,12 @@ The six literals (each is the idle literal F-S1 with the lit lamp blocks replace
 
 | Id | Port 0 byte | Port 1 byte | Row 4 | Row 7 | `sha256-text` |
 |----|-------------|-------------|-------|-------|---------------|
-| F-S1 | `FF` | `FF` | 11111111 | 11111111 | `269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70` |
-| F-S2 | `7E` | `FF` | 21111112 | 11111111 | `63c0aacc9a452441a1b643f469d04077bb3359a347c7d431f6dda3e2975c5d52` |
-| F-S3 | `5A` | `FF` | 21211212 | 11111111 | `4fc93ff3fe0a0522d9ae5e9d9400fe078ea9c721f7379b63ab7b9e1f8d41ef64` |
-| F-S4 | `FF` | `FD` | 11111111 | 11111121 | `26654c1135e93dea59c99e5c36693598dd80f5aee6fcfb806f4a84d9dbdf492d` |
-| F-S5 | `5F` | `FD` | 21211111 | 11111121 | `82ecc9acb8774af7f86649f35362509a6396e82a726ae6e8c0dd958cecf85446` |
-| F-S6 | `5A` | `9F` | 21211212 | 12211111 | `a7b9889b136cf47b2586def7f992c7caaf19c451e043a9a676b2f838bd91c2d7` |
+| F-S1 | `FF` | `FF` | 11111111 | 11111111 | `f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2` |
+| F-S2 | `7E` | `FF` | 21111112 | 11111111 | `dd5ea07e4ea9e32cdbd60a4898f7e546afa4df79fdc5b42ef9fa4a7d5bdaf39f` |
+| F-S3 | `5A` | `FF` | 21211212 | 11111111 | `5367e4ac7abf9030637165e27b25e26139adca7623b7339e87fdc879b570c198` |
+| F-S4 | `FF` | `FD` | 11111111 | 11111121 | `b9f0cb7bce0cbb5fa9897be034cd6e8e9b8123ec937878b33561f816d47bf466` |
+| F-S5 | `5F` | `FD` | 21211111 | 11111121 | `9c1ef922f638a8b34200a96af5bb565dedc9d2e10078599bc7b5a0fd2b8701e8` |
+| F-S6 | `5A` | `9F` | 21211212 | 12211111 | `9f84abed2de6bea8db97b1f68611842b7df7ef446d50b0eb03e39de41efeff6a` |
 
 Declared pairs (`data/expected/video-frame-pairs.ids`, checked by the `video` step; a lamp that is lit in one frame and unlit in the other differs at 64 positions):
 
@@ -366,16 +366,16 @@ assert mem 02F5 == 0003
 assert frame 0 displayed == no
 assert frame 3 displayed == yes
 assert frame 12 displayed == yes
-assert frame 3 hash == 63c0aacc9a452441a1b643f469d04077bb3359a347c7d431f6dda3e2975c5d52
-assert frame 5 hash == 4fc93ff3fe0a0522d9ae5e9d9400fe078ea9c721f7379b63ab7b9e1f8d41ef64
-assert frame 7 hash == 26654c1135e93dea59c99e5c36693598dd80f5aee6fcfb806f4a84d9dbdf492d
-assert frame 9 hash == 82ecc9acb8774af7f86649f35362509a6396e82a726ae6e8c0dd958cecf85446
-assert frame 11 hash == 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70
-assert frame 12 hash == a7b9889b136cf47b2586def7f992c7caaf19c451e043a9a676b2f838bd91c2d7
-assert frame 3 pixel 51 35 == 2
-assert frame 3 pixel 59 35 == 1
-assert frame 12 pixel 59 59 == 2
-assert frame 12 pixel 158 95 == 0
+assert frame 3 hash == dd5ea07e4ea9e32cdbd60a4898f7e546afa4df79fdc5b42ef9fa4a7d5bdaf39f
+assert frame 5 hash == 5367e4ac7abf9030637165e27b25e26139adca7623b7339e87fdc879b570c198
+assert frame 7 hash == b9f0cb7bce0cbb5fa9897be034cd6e8e9b8123ec937878b33561f816d47bf466
+assert frame 9 hash == 9c1ef922f638a8b34200a96af5bb565dedc9d2e10078599bc7b5a0fd2b8701e8
+assert frame 11 hash == f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2
+assert frame 12 hash == 9f84abed2de6bea8db97b1f68611842b7df7ef446d50b0eb03e39de41efeff6a
+assert frame 3 pixel 51 70 == 2
+assert frame 3 pixel 59 70 == 1
+assert frame 12 pixel 59 118 == 2
+assert frame 12 pixel 158 190 == 0
 assert video count == 13
 assert psglog count == 30
 assert psglog 0 addr=8 value=003C source=cpu-write
@@ -413,12 +413,12 @@ assert mem 02F7 == 0000
 assert frame 0 displayed == no
 assert frame 1 displayed == yes
 assert frame 12 displayed == yes
-assert frame 1 hash == 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70
-assert frame 6 hash == 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70
-assert frame 12 hash == 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70
-assert frame 6 pixel 51 35 == 1
-assert frame 6 pixel 107 59 == 1
-assert frame 6 pixel 50 45 == 0
+assert frame 1 hash == f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2
+assert frame 6 hash == f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2
+assert frame 12 hash == f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2
+assert frame 6 pixel 51 70 == 1
+assert frame 6 pixel 107 118 == 1
+assert frame 6 pixel 50 90 == 0
 assert video count == 13
 assert psglog count == 6
 assert psglog 0 addr=8 value=003C source=cpu-write
@@ -484,16 +484,16 @@ assert mem 02F5 == 0003
 assert frame 0 displayed == no
 assert frame 3 displayed == yes
 assert frame 12 displayed == yes
-assert frame 3 hash == 63c0aacc9a452441a1b643f469d04077bb3359a347c7d431f6dda3e2975c5d52
-assert frame 5 hash == 4fc93ff3fe0a0522d9ae5e9d9400fe078ea9c721f7379b63ab7b9e1f8d41ef64
-assert frame 7 hash == 26654c1135e93dea59c99e5c36693598dd80f5aee6fcfb806f4a84d9dbdf492d
-assert frame 9 hash == 82ecc9acb8774af7f86649f35362509a6396e82a726ae6e8c0dd958cecf85446
-assert frame 11 hash == 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70
-assert frame 12 hash == a7b9889b136cf47b2586def7f992c7caaf19c451e043a9a676b2f838bd91c2d7
-assert frame 3 pixel 51 35 == 2
-assert frame 3 pixel 59 35 == 1
-assert frame 12 pixel 59 59 == 2
-assert frame 12 pixel 158 95 == 0
+assert frame 3 hash == dd5ea07e4ea9e32cdbd60a4898f7e546afa4df79fdc5b42ef9fa4a7d5bdaf39f
+assert frame 5 hash == 5367e4ac7abf9030637165e27b25e26139adca7623b7339e87fdc879b570c198
+assert frame 7 hash == b9f0cb7bce0cbb5fa9897be034cd6e8e9b8123ec937878b33561f816d47bf466
+assert frame 9 hash == 9c1ef922f638a8b34200a96af5bb565dedc9d2e10078599bc7b5a0fd2b8701e8
+assert frame 11 hash == f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2
+assert frame 12 hash == 9f84abed2de6bea8db97b1f68611842b7df7ef446d50b0eb03e39de41efeff6a
+assert frame 3 pixel 51 70 == 2
+assert frame 3 pixel 59 70 == 1
+assert frame 12 pixel 59 118 == 2
+assert frame 12 pixel 158 190 == 0
 assert video count == 13
 assert psglog count == 30
 assert psglog 0 addr=8 value=003C source=cpu-write
@@ -546,17 +546,17 @@ assert mem 02F4 == 005A
 assert mem 02F5 == 0006
 assert frame 0 displayed == no
 assert frame 12 displayed == yes
-assert frame 3 pixel 51 59 == 2
-assert frame 3 pixel 107 59 == 2
-assert frame 3 pixel 59 35 == 1
-assert frame 5 pixel 67 59 == 2
-assert frame 7 pixel 99 35 == 2
-assert frame 9 pixel 99 35 == 2
-assert frame 9 pixel 51 59 == 2
-assert frame 11 pixel 59 35 == 1
-assert frame 12 pixel 59 35 == 2
-assert frame 12 pixel 51 35 == 1
-assert frame 12 pixel 51 59 == 2
+assert frame 3 pixel 51 118 == 2
+assert frame 3 pixel 107 118 == 2
+assert frame 3 pixel 59 70 == 1
+assert frame 5 pixel 67 118 == 2
+assert frame 7 pixel 99 70 == 2
+assert frame 9 pixel 99 70 == 2
+assert frame 9 pixel 51 118 == 2
+assert frame 11 pixel 59 70 == 1
+assert frame 12 pixel 59 70 == 2
+assert frame 12 pixel 51 70 == 1
+assert frame 12 pixel 51 118 == 2
 assert video count == 13
 assert psglog count == 30
 assert psglog 6 addr=1 value=007E source=cpu-write
@@ -695,4 +695,12 @@ The delay immediate is a single 10-bit word, so the largest value a one-word pat
 ## Appended amendment A-91 (2026-12-17): the row SCN-REARM-SHORT
 
 Section (g) above derives two routines per frame for SCN-REARM-SHORT. That holds only while the interrupt request stays up after it is accepted. Since discrepancy C91 the request is released on acceptance, so the early `EIS` finds no request, the frame has one routine and the mutated program passes. The row now pins that outcome (pass, exit 0); it fails again if the release is lost. The lower edge of rule R-E is therefore no longer a behavioural edge in this model. The SCN-REARM-LONG row is unchanged. [nc]
+
+## Appended note (Phase 90, plan 90-03): the F-S frames re-issue at 192 rows
+
+Additions only. The six scenario frame literals F-S1 to F-S6 re-issue at 192 rows by the mechanical duplication of the shared grammar `docs/video/frame-derivations.md` "The 192-row grammar and row map": line 2d and line 2d+1 both equal the old 96-row plane row d. Their `sha256-text` keys are unchanged because that key is the even-line sampling digest over the old 96 rows; this document, the frames and every derived value of sections (a) to (k) are otherwise unchanged.
+
+## Appended note (Phase 91, plan 91-07): the runtime publishes the 192-row plane
+
+Additions only. The four assert blocks of section (f) are re-derived at 192 television lines: every `assert frame N pixel x y` names TV line 2y and every `assert frame N hash` is the frame's whole-192 digest, so each block equals its converted `data/scenarios/demo-lamp-tone-*.ivss` line for line. The runtime now publishes the same plane: `ivs_info.video_row_lines` and the runner `video.row_lines` key are 1, the slot is 30,560 bytes, and the profile's own `video.row_lines` stays 2 (the display-row fact the MOB model prints). The Phase 90 note above is superseded where it says the `sha256-text` keys keep the even-line sampling digest: in Phase 91 those keys are the whole-192 digests. [nc]
 

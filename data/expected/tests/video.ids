@@ -123,10 +123,11 @@ video.mob.prio-clear-front
 video.mob.register-bit-roles
 video.mob.stream-equals-plane
 video.mob.slice-invariant
-# Plan 08-04 task 3 (VID-05, D-02, T-08-14): the three pinned defaults, each asserted and then flipped in a stack copy of the parameters (video.mob.default-pinned.*: the priority-bit case against the card on pixels, and the two half-height sampling frames F-M8 and F-M9, used only here), and the two judges that show the frame comparison and the register-bit sweep can fail.
+# Plan 08-04 task 3 (VID-05, D-02, T-08-14): the priority-bit case, asserted and then flipped in a stack copy of the parameters (video.mob.default-pinned.prio-set: the priority bit against the card on pixels), and the two judges that show the frame comparison and the register-bit sweep can fail. The two half-height sampling pins were retired by plan 91-03; their every-line successors are registered below.
 video.mob.default-pinned.prio-set
-video.mob.default-pinned.sampling-y1x
-video.mob.default-pinned.sampling-8x16
+# Plan 91-01 (LINE-02, D-131): the published plane is 192 television lines and a 1-line MOB is drawn on the line it occupies, so pattern row r lands on line top + r and is absent from its sibling line; the frozen literals F-M8 (staircase) and F-M9 (tall staircase and mirror) pin the per-line counts.
+video.mob.every-line-y1x
+video.mob.every-line-8x16
 # Plan 88-02 (PIC-03, rule STIC-R51): in Foreground/Background mode a moving object takes the low six bits of its card number, on the overlay, the card-row collision, the edge collision and the delay margin (video.hdelay.), each case refusing the Color Stack render of the same registers.
 video.mob.card-limit-overlay
 video.mob.card-limit-collision
@@ -181,3 +182,18 @@ video.flicker.steady
 video.judge.flicker-extra-blank
 video.judge.flicker-dropped-frame
 video.judge.flicker-stalled-transition
+# Plan 90-05 (ORC-01, ORC-02): the 192-row oracle's must-fail control and liveness guards, inside the existing video suite: the retired 96-row sampling judge passes the true sample, refuses the 192-row plane by the exact name and fails a corrupt valid-symbol row; the even and odd lines of F-M8/F-M9 differ at named positions so a duplicated-row stub fails; the 16 duplication frames reachable here keep line 2d == 2d+1 and the unchanged sampled hash (F-M7's sampled wildcard count is 663); and the two hand-derived frames carry their exact per-line counts (each total 72).
+video.judge.frame-plane-192
+video.judge.frame-plane-even-odd
+video.judge.oracle-duplication
+video.judge.oracle-mob-odd-lines
+# Plan 91-01 (LINE-04): collision, delay, border and last-row facts in television lines (one published row per TV line): a MOB on TV lines 192-193 sets bit 9, a vertical delay of N shifts N x 2 lines, the top strip covers 16 television lines, and the last published line is 191 with a 16-line card row.
+video.collision.television-lines
+video.delay.television-lines
+video.border.television-lines
+video.mob.television-lines-last-row
+# Plan 91-06 (LINE-01..05): the retired 96-row judge stays live, the published geometry is pinned, a 15,296-byte caller is refused by name, and the zoom/card-boundary relations are proved in television lines.
+video.judge.published-geometry
+video.judge.old-buffer-name
+video.mob.zoom-relation
+video.mob.card-boundary-television-lines

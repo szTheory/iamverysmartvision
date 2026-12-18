@@ -545,16 +545,16 @@ printf '%s\n' "$HOME" > "$sc/stub-home"
 states() { printf '[INFO] [State]: Saving state "x", %s bytes.\n[INFO] [State]: Loading state "x", %s bytes.\n' "$1" "$2" >> "$log"; }
 geom() { printf '[INFO] [Core]: Geometry: %s, Aspect: 1.333, FPS: 59.92, Sample rate: 48000.00 Hz.\n' "$1" >> "$log"; }
 case $mode in
-  good | state-good) geom 159x96; states 4328 4328; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
-  state-size-mismatch) geom 159x96; states 4328 4000; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
-  state-absent) geom 159x96; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
-  stage2-crash) if [ "$n" -ge 2 ]; then exit 3; fi; geom 159x96; states 4328 4328; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
-  geometry-mismatch) geom 160x96; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  good | state-good) geom 159x192; states 4328 4328; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  state-size-mismatch) geom 159x192; states 4328 4000; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  state-absent) geom 159x192; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  stage2-crash) if [ "$n" -ge 2 ]; then exit 3; fi; geom 159x192; states 4328 4328; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
+  geometry-mismatch) geom 160x192; cp "$sc/opts-good" "$HOME/core-options.opt"; exit 0 ;;
   no-geometry) printf '[INFO] nothing of note\n' >> "$log"; exit 0 ;;
   sanitizer) printf '[ERROR] [Core]: dlopen failed: Sanitizer load violates platform policy\n' >> "$log"; exit 1 ;;
   crash) exit 3 ;;
   hang) trap '' TERM; while :; do sleep 1; done ;;
-  options-bad) geom 159x96; cp "$sc/opts-bad" "$HOME/core-options.opt"; exit 0 ;;
+  options-bad) geom 159x192; cp "$sc/opts-bad" "$HOME/core-options.opt"; exit 0 ;;
 esac
 exit 0
 STUBEOF

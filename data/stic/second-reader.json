@@ -33,6 +33,8 @@
       "verdict": "agree",
       "fields_checked": [
         "plane",
+        "row-lines",
+        "row-map",
         "header",
         "bit-order",
         "zero-cards",
@@ -40,7 +42,7 @@
         "cut-off-column"
       ],
       "pdf": "pdf 191",
-      "note": "agrees on all ten planes, every one identical to the committed plane on all 96 rows; pdf 191 of SRC-gi-1980-catalog"
+      "note": "2026-12-18; agrees on all 26 planes at 192 rows, every one identical to the committed plane on all 192 rows and all 159 published columns with the cut-off column -, and every derived mob rectangle and pixel count equal to its committed record; no disagreement; one enforced-order pass by the executing agent, no isolation and no independence claimed (C43); pdf 191 of SRC-gi-1980-catalog"
     },
     {
       "id": "geometry",

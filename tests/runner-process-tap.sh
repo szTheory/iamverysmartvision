@@ -1038,13 +1038,13 @@ beacon_case() {
 
   _bc_dir=$(beacon_scenario_seed title-wrong-color) || { beacon_issue beacon-scenario-variant 'could not seed the title IVSS variant'; _beacon_case_ok=0; }
   if [ -n "$_bc_dir" ]; then
-    if beacon_scenario_edit title-wrong-color 'assert frame 7 pixel 120 8 == 3' 'assert frame 7 pixel 120 8 == 0'; then
+    if beacon_scenario_edit title-wrong-color 'assert frame 7 pixel 120 16 == 3' 'assert frame 7 pixel 120 16 == 0'; then
       beacon_run_variant title-wrong-color "$tmp/beacon-title-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-title-wrong-color/content" 5 58 58 || beacon_issue beacon-variant 'title variant did not fail assertion 58 alone while score assertion 59 passed'
     else beacon_issue beacon-scenario-edit 'title assertion edit was not unique'; fi
   fi
   _bc_dir=$(beacon_scenario_seed score-wrong-color) || { beacon_issue beacon-scenario-variant 'could not seed the visible-score IVSS variant'; _beacon_case_ok=0; }
   if [ -n "$_bc_dir" ]; then
-    if beacon_scenario_edit score-wrong-color 'assert frame 7 pixel 123 24 == 6' 'assert frame 7 pixel 123 24 == 0'; then
+    if beacon_scenario_edit score-wrong-color 'assert frame 7 pixel 123 48 == 6' 'assert frame 7 pixel 123 48 == 0'; then
       beacon_run_variant score-wrong-color "$tmp/beacon-score-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-score-wrong-color/content" 5 59 59 || beacon_issue beacon-variant 'score variant did not fail assertion 59 alone while title assertion 58 passed'
     else beacon_issue beacon-scenario-edit 'score assertion edit was not unique'; fi
   fi
@@ -1169,9 +1169,9 @@ mob_collision_schedule_controls() {
 mob_collision_positive_source() {
   printf '%s\n' \
     'mem 02F1 == 0002' 'mem 02F2 == 0000' 'mem 02F3 == 003C' 'mem 02F4 == 0000' 'mem 02F5 == 0000' \
-    'frame 1 displayed == yes' 'frame 1 pixel 58 40 == 5' \
+    'frame 1 displayed == yes' 'frame 1 pixel 58 80 == 5' \
     'mem 02F1 == 0004' 'mem 02F2 == 0001' 'mem 02F3 == 002C' 'mem 02F4 == 0002' \
-    'frame 3 displayed == yes' 'frame 3 pixel 42 40 == 5' 'frame 3 pixel 58 40 == 1' 'video count == 4' \
+    'frame 3 displayed == yes' 'frame 3 pixel 42 80 == 5' 'frame 3 pixel 58 80 == 1' 'video count == 4' \
     'mem 02F1 == 0005' 'mem 02F2 == 0001' 'mem 02F3 == 002C' 'mem 02F4 == 0002' 'mem 02F5 == 0001' \
     'frame 4 displayed == yes' > "$tmp/mob-assertions-want"
   awk '$1 == "assert" { sub(/^assert /, ""); print }' "$scen/mob-collision-objective.ivss" > "$tmp/mob-assertions-got"
@@ -1313,14 +1313,14 @@ mob_collision_case() {
   mob_collision_value "$_mcc_report" step.3.assert.21 pass || true
   printf '# -- mob-collision input.events=%s input.consumed=%s V_INPUT@150000=0 V_INPUT@260000=1\n' \
     "$(rkey "$_mcc_report" input.events)" "$(rkey "$_mcc_report" input.consumed)" >> "$tmp/mob-comments"
-  printf '# -- mob-collision V_MOB1_X@150000=60 V_MOB1_X@260000=44 frame.1.pixel.58.40=5 frame.3.pixel.42.40=5 frame.3.pixel.58.40=1 video.frames=%s\n' \
+  printf '# -- mob-collision V_MOB1_X@150000=60 V_MOB1_X@260000=44 frame.1.pixel.58.80=5 frame.3.pixel.42.80=5 frame.3.pixel.58.80=1 video.frames=%s\n' \
     "$(rkey "$_mcc_report" output.video.frames)" >> "$tmp/mob-comments"
   printf '# -- mob-collision checkpoints V_COLLISION@150000=0 V_COLLISION@260000=2 V_SCORE@150000=0 V_SCORE@320000=1\n' >> "$tmp/mob-comments"
 
   for _mcc_name in response-suppressed rendering-suppressed score-suppressed; do
     case $_mcc_name in
       response-suppressed) _mcc_kind=response; _mcc_step=2; _mcc_assert=9; _mcc_body='mem 02F2 == 0001'; _mcc_got=0000; _mcc_frames=4 ;;
-      rendering-suppressed) _mcc_kind=rendering; _mcc_step=2; _mcc_assert=13; _mcc_body='frame 3 pixel 42 40 == 5'; _mcc_got=1; _mcc_frames=4 ;;
+      rendering-suppressed) _mcc_kind=rendering; _mcc_step=2; _mcc_assert=13; _mcc_body='frame 3 pixel 42 80 == 5'; _mcc_got=1; _mcc_frames=4 ;;
       score-suppressed) _mcc_kind=score; _mcc_step=3; _mcc_assert=20; _mcc_body='mem 02F5 == 0001'; _mcc_got=0000; _mcc_frames=5 ;;
     esac
     _mcc_dir=$(mob_collision_seed "$_mcc_name") || { mob_collision_issue stand-in-content "could not seed $_mcc_name"; continue; }
@@ -2528,9 +2528,9 @@ result runner-process.operator.golden-distinct
 
 # Operator-only video outputs (plan 06-12, D-17, T-06-16, T-06-17): the same project-authored looping stand-in, run to tick
 # 130000 (two frame ends, at 59736 and 119472), under --video-raw and --frame-ppm into the mktemp directory. By hand: two slots
-# of 32 + 159 x 96 = 15296 bytes, so the raw file is 30592 bytes and equals output.video.bytes, the first slot's index field
-# (bytes 8 to 15) is 0 and the second slot's (offset 15296 + 8) ends in 01; the PPM starts `P6`, `159 96`, `255` (14 bytes)
-# and holds 3 x 15264 pixel bytes (45806 in all); both files are created mode 0600 (ls -l shows -rw-------).
+# of 32 + 159 x 192 = 30560 bytes, so the raw file is 61120 bytes and equals output.video.bytes, the first slot's index field
+# (bytes 8 to 15) is 0 and the second slot's (offset 30560 + 8) ends in 01; the PPM starts `P6`, `159 192`, `255` (15 bytes)
+# and holds 3 x 30528 pixel bytes (91599 in all); both files are created mode 0600 (ls -l shows -rw-------).
 opvid="$opc/operator-vid.ivss"
 printf 'ivss 1\nid operator-vid\nprofile intv-2609-ntsc-family-p1\ncontent exec psg-prog.exec\ncontent grom zero-grom\nrun-to 130000 ticks\n' > "$opvid"
 mode_of() { ls -l "$1" 2> /dev/null | cut -c1-10; }
@@ -2539,28 +2539,28 @@ ok=1
 run_one "$tmp" op-v "$ivs_run" --content-dir "$opc" --video-raw "$opo/v.vraw" --frame-ppm "$opo/v.ppm" "$opvid"
 judge op-v 0 pass - "" || ok=0
 sz=$(wc -c < "$opo/v.vraw" 2> /dev/null | tr -d ' ')
-[ "$sz" = 30592 ] && [ "$sz" = "$(op_value op-v output.video.bytes)" ] \
+[ "$sz" = 61120 ] && [ "$sz" = "$(op_value op-v output.video.bytes)" ] \
   || { ok=0; why operator-video "raw file size '$sz', output.video.bytes '$(op_value op-v output.video.bytes)'"; }
 [ "$(od -An -tx1 -j8 -N8 "$opo/v.vraw" | tr -d ' \n')" = 0000000000000000 ] \
   || { ok=0; why operator-video "the first slot's index field is not 0"; }
-[ "$(od -An -tx1 -j15304 -N8 "$opo/v.vraw" | tr -d ' \n')" = 0000000000000001 ] \
+[ "$(od -An -tx1 -j30568 -N8 "$opo/v.vraw" | tr -d ' \n')" = 0000000000000001 ] \
   || { ok=0; why operator-video "the second slot's index field is not 1"; }
 [ "$(mode_of "$opo/v.vraw")" = "-rw-------" ] || { ok=0; why operator-video "--video-raw mode '$(mode_of "$opo/v.vraw")', expected -rw-------"; }
 psz=$(wc -c < "$opo/v.ppm" 2> /dev/null | tr -d ' ')
-[ "$psz" = 45806 ] || { ok=0; why operator-video "ppm size '$psz', expected 45806"; }
-[ "$(head -c 14 "$opo/v.ppm" | od -An -tx1 | tr -d ' \n')" = 50360a3135392039360a3235350a ] \
-  || { ok=0; why operator-video "the ppm header is not P6, 159 96, 255"; }
+[ "$psz" = 91599 ] || { ok=0; why operator-video "ppm size '$psz', expected 91599"; }
+[ "$(head -c 15 "$opo/v.ppm" | od -An -tx1 | tr -d ' \n')" = 50360a313539203139320a3235350a ] \
+  || { ok=0; why operator-video "the ppm header is not P6, 159 192, 255"; }
 [ "$(mode_of "$opo/v.ppm")" = "-rw-------" ] || { ok=0; why operator-video "--frame-ppm mode '$(mode_of "$opo/v.ppm")', expected -rw-------"; }
 result runner-process.operator.video-raw
 
 # BOOT-04: use the existing Lamp Tone and unstrobed runs. Both PPMs must be complete before the colour test.
 picture_colours() {
-  [ -f "$1" ] && [ "$(wc -c < "$1" | tr -d ' ')" = 45806 ] &&
-    [ "$(od -An -tx1 -N14 "$1" | tr -d ' \n')" = 50360a3135392039360a3235350a ] || {
+  [ -f "$1" ] && [ "$(wc -c < "$1" | tr -d ' ')" = 91599 ] &&
+    [ "$(od -An -tx1 -N15 "$1" | tr -d ' \n')" = 50360a313539203139320a3235350a ] || {
     printf '%s\n' ppm-shape
     return 2
   }
-  _picture_colours=$(od -An -v -tu1 -j14 "$1" | awk '
+  _picture_colours=$(od -An -v -tu1 -j15 "$1" | awk '
     {
       for (i = 1; i <= NF; i++) {
         byte++
@@ -2570,7 +2570,7 @@ picture_colours() {
       }
     }
     END {
-      if (byte != 45792) exit 2
+      if (byte != 91584) exit 2
       for (rgb in seen) count++
       print count
     }') || return 2
@@ -2586,12 +2586,12 @@ ok=1
 judge rec-record 0 pass - "" || ok=0
 _picture_raw="$tmp/rec/pass.vraw"
 _picture_bytes=$(wc -c < "$_picture_raw" | tr -d ' ')
-[ "$_picture_bytes" = 198848 ] && [ "$_picture_bytes" = "$(op_value rec-record output.video.bytes)" ] &&
+[ "$_picture_bytes" = 397280 ] && [ "$_picture_bytes" = "$(op_value rec-record output.video.bytes)" ] &&
   [ "$(op_value rec-record output.video.frames)" = 13 ] && [ "$(op_value rec-record video.chain.check)" = pass ] || {
   ok=0; why picture-liveness "Lamp Tone did not produce 13 whole, checked slots"
 }
-# Last header: frame 12, 159 by 96, with the display-enabled flag set.
-[ "$(od -An -tx1 -j183560 -N20 "$_picture_raw" | tr -d ' \n')" = 000000000000000c0000009f0000006000000001 ] || {
+# Last header: frame 12, 159 by 192, with the display-enabled flag set.
+[ "$(od -An -tx1 -j366728 -N20 "$_picture_raw" | tr -d ' \n')" = 000000000000000c0000009f000000c000000001 ] || {
   ok=0; why picture-last-slot "Lamp Tone did not export the expected last frame"
 }
 if _picture_count=$(picture_colours "$tmp/rec/pass.ppm"); then
@@ -2629,7 +2629,7 @@ cmp -s "$tmp/runs/op-v-empty-ppm.err" "$tmp/want.err" || { ok=0; why operator-vi
 [ ! -s "$tmp/runs/op-v.err" ] || { ok=0; why operator-video-empty "a run that delivered frames wrote to stderr"; }
 result runner-process.operator.video-raw-empty-run
 # A run that ends harness-fail leaves no video output file (the Phase 5 rule, review WR-01): the byte bound on the raw file and on the
-# PPM (a bound below its 45806 bytes), and an existing path is refused without touching it (exclusive create); the retry without
+# PPM (a bound below its 91599 bytes), and an existing path is refused without touching it (exclusive create); the retry without
 # the bound then succeeds into the same path.
 : > "$tmp/why"
 ok=1
@@ -3992,7 +3992,7 @@ if [ ! -s "$pass_out" ]; then
   ok=0; why host-api 'the pass-mode run produced no output'
 else
   for _l in 'api.version 1' 'env.denied 1' 'env.accepted 1' \
-    'av_info.base_width 159' 'av_info.base_height 96' 'av_info.max_width 159' 'av_info.max_height 96' \
+    'av_info.base_width 159' 'av_info.base_height 192' 'av_info.max_width 159' 'av_info.max_height 192' \
     'av_info.frame_phase_ticks 0' 'av_info.nominal_frame_ticks 59736' 'av_info.fps_num 3579545' \
     'av_info.fps_den 59736' 'av_info.sample_rate 48000'; do
     host_field "$pass_out" "$_l" host-api || ok=0
@@ -4001,9 +4001,9 @@ fi
 result runner-process.host.api
 
 # runner-process.host.frames (plan 15-02, TOOL-08): the delivered streams. The frame count is required FIRST, so a
-# run that delivered nothing cannot pass on a comparison of nothing; then the index plane (198432 = 13 x 159 x 96
-# bytes, the plane the callback receives - deliberately NOT the golden's output.video.bytes 198848, which counts 13
-# x 15296 slot bytes with the core's 32-byte header included: comparing the two is the trap, and the 416-byte
+# run that delivered nothing cannot pass on a comparison of nothing; then the index plane (396864 = 13 x 159 x 192
+# bytes, the plane the callback receives - deliberately NOT the golden's output.video.bytes 397280, which counts 13
+# x 30560 slot bytes with the core's 32-byte header included: comparing the two is the trap, and the 416-byte
 # difference is exactly 13 headers), the per-frame geometry and pitch count, the pixel probes, the mono
 # signed-16-bit sample width (audio.bytes == 2 x audio.frames) and the poll's six words.
 : > "$tmp/why"
@@ -4011,7 +4011,7 @@ ok=1
 if [ ! -s "$pass_out" ]; then
   ok=0; why host-frames 'the pass-mode run produced no output'
 elif host_field "$pass_out" 'frames 13' host-frames; then
-  for _l in 'video.plane.bytes 198432' 'frame.geometry ok 13'; do
+  for _l in 'video.plane.bytes 396864' 'frame.geometry ok 13'; do
     host_field "$pass_out" "$_l" host-frames || ok=0
   done
   # The pixel probe counts DELIVERED PIXELS (plan 15-01), not frames: every delivered pixel must equal exactly one
@@ -4151,10 +4151,11 @@ result runner-process.judge.host-delivery-malformed-plane
 
 # runner-process.judge.host-delivery-1to1 (plan 63-03, FLK-03, T-63-09): the equality judge has a live failure
 # control. The harness loads the SAME F-S1 plane from the SAME absolute path the positive case takes, then at
-# exactly frame 6, x 51, y 35 - where the idle plane index is 1 (demo-lamp-tone-idle.ivss asserts it) - compares
-# the delivered word against palette (1 + 1) % 16 = 2 instead of 1. Palette membership is still evaluated on the
-# real delivered word, so it passes; only the equality judge fails. The run must exit nonzero with a
-# `fail delivery.mismatch frame 6 x 51 y 35 index 1 expected <e> got <g>` line naming both words. An exit 0 is
+# exactly frame 6, x 51, y 70 - the first television line of display row 35, where the idle plane index is 1
+# (demo-lamp-tone-idle.ivss asserts the display row) - compares the delivered word against palette
+# (1 + 1) % 16 = 2 instead of 1. Palette membership is still evaluated on the real delivered word, so it
+# passes; only the equality judge fails. The run must exit nonzero with a
+# `fail delivery.mismatch frame 6 x 51 y 70 index 1 expected <e> got <g>` line naming both words. An exit 0 is
 # judge-vacuous; a failure at any other frame or coordinate is judge-wrong-reason, so the control cannot pass on
 # a plane that was never resolved from the passed path.
 : > "$tmp/why"
@@ -4164,13 +4165,13 @@ if [ -z "$harness" ] || [ -z "$shim" ]; then
   why host-delivery-1to1 'the seventh or eighth argument (libivs_retro, ivs_host_harness) is missing: the 1:1 judge case cannot be run'
 else
   run_one "$tmp" host-delivery-flip "$harness" "$shim" "$content" \
-    --flip-pixel "$root/data/video/frames/F-S1.frame" 6 51 35
+    --flip-pixel "$root/data/video/frames/F-S1.frame" 6 51 70
   _f="$tmp/runs/host-delivery-flip.out"
   if [ "$hung" -eq 1 ]; then
     ok=0; why host-delivery-1to1 'hung on the flip run'
   elif [ "$rc" -eq 0 ]; then
     ok=0; why host-delivery-1to1 'judge-vacuous: the flip run exited 0, so the equality did not fail'
-  elif ! grep -Eq '^fail delivery[.]mismatch frame 6 x 51 y 35 index 1 expected [0-9a-f]+ got [0-9a-f]+$' "$_f"; then
+  elif ! grep -Eq '^fail delivery[.]mismatch frame 6 x 51 y 70 index 1 expected [0-9a-f]+ got [0-9a-f]+$' "$_f"; then
     ok=0; why host-delivery-1to1 "judge-wrong-reason: $(sed -n 's/^fail //p' "$_f" | head -n 1)"
   fi
   if [ -n "${IVS_TEST_OUT_DIR:-}" ]; then
@@ -5818,9 +5819,9 @@ pos_num() {
 # the real report's own geometry, never typed.
 _av_base=
 # check_av_aspect <token> <probe-output> <report>: the geometry/aspect limb. Requires the probe's `base` to equal the
-# runner report's own `video.geometry` AND BOTH to be 159x96, `video.row_lines` to be 2, and the probe's 6-decimal aspect
-# to be the committed `1.333333` policy literal (4/3 from 159x96 at 2 TV lines per row on the NTSC 4:3 raster), refusing
-# the old `1.656250` (159/96) by name. <token> is the case's own finding token, so the accept case and the judge share
+# runner report's own `video.geometry` AND BOTH to be 159x192, `video.row_lines` to be 1, and the probe's 6-decimal aspect
+# to be the committed `1.333333` policy literal (4/3 from the NTSC 4:3 raster at one line per published row), refusing
+# the width/height division `0.828125` (159/192) by name. <token> is the case's own finding token, so the accept case and the judge share
 # this one function while each keeps its declared token.
 check_av_aspect() {
   _caa_token=$1
@@ -5842,17 +5843,17 @@ check_av_aspect() {
     why "$_caa_token" "base=$_caa_base runner=$_caa_expect"
     return 1
   fi
-  if [ "$_caa_base" != "159x96" ]; then
-    why "$_caa_token" "geometry=$_caa_base is not the 159x96 precondition"
+  if [ "$_caa_base" != "159x192" ]; then
+    why "$_caa_token" "geometry=$_caa_base is not the 159x192 precondition"
     return 1
   fi
-  if [ "$_caa_rows" != "2" ]; then
-    why "$_caa_token" "video.row_lines=${_caa_rows:-none} is not the 2-line precondition"
+  if [ "$_caa_rows" != "1" ]; then
+    why "$_caa_token" "video.row_lines=${_caa_rows:-none} is not the 1-line precondition"
     return 1
   fi
   if [ "$_caa_aspect" != "1.333333" ]; then
-    if [ "$_caa_aspect" = "1.656250" ]; then
-      why "$_caa_token" "aspect=$_caa_aspect is the refused old 159/96 value"
+    if [ "$_caa_aspect" = "0.828125" ]; then
+      why "$_caa_token" "aspect=$_caa_aspect is the refused width/height division"
     else
       why "$_caa_token" "aspect=${_caa_aspect:-none} is not the committed 1.333333 policy"
     fi
@@ -5923,15 +5924,15 @@ else
         whytarget=
       fi
     fi
-    # Limb: the probe line rewritten to the old 159/96 aspect must be REFUSED by the same check_av_aspect.
-    sed 's/aspect=[^ ]*/aspect=1.656250/' "$_avf" > "$tmp/av-old.out"
+    # Limb: the probe line rewritten to the width/height division 159/192 must be REFUSED by the same check_av_aspect.
+    sed 's/aspect=[^ ]*/aspect=0.828125/' "$_avf" > "$tmp/av-old.out"
     if cmp -s "$_avf" "$tmp/av-old.out"; then
       ok=0; why libretro-av 'the rewritten probe line is byte-identical to the real one, so the aspect limb would compare nothing'
     else
       : > "$tmp/av-old-limb.why"
       whytarget="$tmp/av-old-limb.why"
       if check_av_aspect libretro-av "$tmp/av-old.out" "$_avrep"; then
-        ok=0; why libretro-av 'the probe line carrying the old 1.656250 aspect was ACCEPTED, so aspect-old-refused=1 would prove nothing'
+        ok=0; why libretro-av 'the probe line carrying the 0.828125 width/height aspect was ACCEPTED, so aspect-old-refused=1 would prove nothing'
       else
         _avot=$(sed -n 's/^\([a-z0-9-]*\):.*/\1/p' "$tmp/av-old-limb.why" | sort -u)
         if [ "$_avot" = libretro-av ]; then
@@ -5953,7 +5954,7 @@ result runner-process.libretro.av-info
 [ -z "$av_token" ] || printf '%s\n' "$av_token" >> "$tmp/results"
 
 # runner-process.judge.libretro-av-aspect (Phase 65, DESC-04, T-65-07): the aspect limb's must-fail control. A scratch
-# copy of the ACCEPT case's own probe line with `aspect=1.333333` rewritten to the old 159/96 value `1.656250` must be
+# copy of the ACCEPT case's own probe line with `aspect=1.333333` rewritten to the width/height division `0.828125` must be
 # refused by the SAME check_av_aspect the accept case ran, through the judge's own token, and the limb refuses itself
 # by name when the rewrite changes nothing. No stub module is built and no second spawn is spent.
 : > "$tmp/why"
@@ -5966,7 +5967,7 @@ elif [ -z "$_avrep" ] || [ ! -f "$_avrep" ]; then
 elif [ -z "$_avf" ] || [ ! -f "$_avf" ]; then
   ok=0; why libretro-av-aspect 'the accept case printed no probe output, so there is no aspect line to rewrite'
 else
-  sed 's/aspect=[^ ]*/aspect=1.656250/' "$_avf" > "$tmp/av-old.out"
+  sed 's/aspect=[^ ]*/aspect=0.828125/' "$_avf" > "$tmp/av-old.out"
   if cmp -s "$_avf" "$tmp/av-old.out"; then
     ok=0; why libretro-av-aspect 'the rewritten probe line is byte-identical to the real one, so the limb would compare nothing'
   else
@@ -7801,7 +7802,7 @@ result runner-process.judge.libretro-colours
 # runner-process.libretro.picture-delay (plan 88-01, PIC-02): the built module delivers the authored scene
 #   tests/video/picture-delay.asm (assembled and packed here) and the probe's --mode picture judges every delivered word:
 #   the exposed positions hold the border color under delays 3 and 2, and the same scene with both delays 0 is uniform.
-#   Prints `# -- libretro-picture-delay exposed=600 card=14664 zero=15264`.
+#   Prints `# -- libretro-picture-delay exposed=1200 card=29328 zero=30528`.
 # runner-process.judge.libretro-picture-delay: the SAME judge refuses five painted stand-ins. Prints
 #   `# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1`.
 _pic_sys="$tmp/picture-sys"
@@ -7839,7 +7840,7 @@ picture_token=
 if [ "$_pic_ready" -ne 1 ]; then
   ok=0; why libretro-picture-delay "$_pic_reason"
 else
-  for _pd in "delay:$_pic_cart:exposed=600 card=14664" "delay-zero:$_pic_zero/picture-delay.ivsc:card=15264"; do
+  for _pd in "delay:$_pic_cart:exposed=1200 card=29328" "delay-zero:$_pic_zero/picture-delay.ivsc:card=30528"; do
     _pd_scene=${_pd%%:*}; _pd_rest=${_pd#*:}; _pd_cart=${_pd_rest%:*}; _pd_counts=${_pd_rest##*:}
     run_one "$tmp" "libretro-picture-$_pd_scene" "$frame_probe" "$module" "$_pic_sys" "$_pd_cart" --mode picture \
       --picture-scene "$_pd_scene"
@@ -7850,7 +7851,7 @@ else
       ok=0; why libretro-picture-delay "$_pd_scene: the exact success line is missing"
     fi
   done
-  [ "$ok" -ne 1 ] || picture_token='# -- libretro-picture-delay exposed=600 card=14664 zero=15264'
+  [ "$ok" -ne 1 ] || picture_token='# -- libretro-picture-delay exposed=1200 card=29328 zero=30528'
 fi
 result runner-process.libretro.picture-delay
 [ -z "$picture_token" ] || printf '%s\n' "$picture_token" >> "$tmp/results"
@@ -7872,11 +7873,11 @@ picture_judge_token=
 if [ "$_pic_ready" -ne 1 ]; then
   ok=0; why libretro-picture-delay-judge "$_pic_reason"
 else
-  picture_limb magenta delay "$_pic_cart" magenta '-- FAIL libretro-picture-delay-magenta: count=600'
+  picture_limb magenta delay "$_pic_cart" magenta '-- FAIL libretro-picture-delay-magenta: count=1200'
   picture_limb exposed delay "$_pic_cart" exposed-card \
     '-- FAIL libretro-picture-delay-exposed: x=0 y=0 is 001040E0, expected 00D02020'
   picture_limb interior delay "$_pic_cart" interior \
-    '-- FAIL libretro-picture-delay-card: x=3 y=2 is 00D02020, expected 001040E0'
+    '-- FAIL libretro-picture-delay-card: x=3 y=4 is 00D02020, expected 001040E0'
   picture_limb delayed delay-zero "$_pic_zero/picture-delay.ivsc" delayed \
     '-- FAIL libretro-picture-delay-zero: x=0 y=0 is 00D02020, expected 001040E0'
   picture_limb short delay "$_pic_cart" short '-- FAIL libretro-picture-geometry: bad-geometry=0 frame=0'
@@ -7924,7 +7925,7 @@ picture_card_token=
 if [ "$_card_ready" -ne 1 ]; then
   ok=0; why libretro-picture-card "$_card_reason"
 else
-  for _pc in "fgbg:sprite=64" "cs:sprite=64"; do
+  for _pc in "fgbg:sprite=128" "cs:sprite=128"; do
     _pc_scene=card-${_pc%%:*}
     run_one "$tmp" "libretro-picture-$_pc_scene" "$frame_probe" "$module" "$_pic_sys" "$content/picture-$_pc_scene.ivsc" \
       --mode picture --picture-scene "$_pc_scene"
@@ -7958,11 +7959,11 @@ if [ "$_card_ready" -ne 1 ]; then
   ok=0; why libretro-picture-card-judge "$_card_reason"
 else
   card_limb card74 card-fgbg "$content/picture-card-fgbg.ivsc" card74 \
-    '-- FAIL libretro-picture-card: x=40 y=40 is 00D02020, expected 00000000'
+    '-- FAIL libretro-picture-card: x=40 y=80 is 00D02020, expected 00000000'
   card_limb fgbg-as-cs card-cs "$content/picture-card-cs.ivsc" fgbg \
-    '-- FAIL libretro-picture-card: x=40 y=40 is 00000000, expected 00D02020'
+    '-- FAIL libretro-picture-card: x=40 y=80 is 00000000, expected 00D02020'
   card_limb ram-drop card-fgbg "$content/picture-card-fgbg.ivsc" ram-drop \
-    '-- FAIL libretro-picture-card: x=80 y=40 is 00000000, expected 0030C040'
+    '-- FAIL libretro-picture-card: x=80 y=80 is 00000000, expected 0030C040'
   [ "$ok" -ne 1 ] ||
     picture_card_judge_token='# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1'
 fi
@@ -8933,8 +8934,8 @@ else
   [ -s "$root/refs/$present_probe.wav" ] || { ok=0; why output-tree 'the write under refs/ created no sound'; }
   [ "$(head -c 2 "$root/refs/$present_probe.ppm")" = 'P6' ] || { ok=0; why output-tree 'the picture does not begin with P6'; }
   _ppm_size=$(wc -c < "$root/refs/$present_probe.ppm" | tr -d ' ')
-  [ "$_ppm_size" = 45806 ] \
-    || { ok=0; why output-tree "the picture is $_ppm_size bytes, not ivs_frameppm_bound(159, 96) = 45806"; }
+  [ "$_ppm_size" = 91599 ] \
+    || { ok=0; why output-tree "the picture is $_ppm_size bytes, not ivs_frameppm_bound(159, 192) = 91599"; }
   [ "$(head -c 4 "$root/refs/$present_probe.wav")" = 'RIFF' ] || { ok=0; why output-tree 'the sound does not begin with RIFF'; }
   _rate=$(od -An -tu4 -j24 -N4 "$root/refs/$present_probe.wav" | tr -d ' ')
   [ "$_rate" = 48000 ] || { ok=0; why output-tree "the sound declares rate $_rate, not 48000"; }

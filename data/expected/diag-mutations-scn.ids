@@ -81,7 +81,7 @@
 #                                          assert fails (pass, exit 0); an assert tuned to a tick or to N would fail it
 SCN-INPUT-PORT demo-lamp-tone-pass 5024 01FE 01FF mem 02F2 == 007E got 00FF guest-fail 10
 SCN-PROGRESS-STORE demo-lamp-tone-pass 5031 02F3 02F8 mem 02F3 == 0001 got 0000 guest-fail 10 fails=1.5
-SCN-LAMP-COMPLEMENT demo-lamp-tone-pass 507E 0019 0034 frame 3 hash == 63c0aacc9a452441a1b643f469d04077bb3359a347c7d431f6dda3e2975c5d52 guest-fail 10 fails=4.32,4.33,4.34,4.35,4.36,4.37,4.38,4.39,4.40
+SCN-LAMP-COMPLEMENT demo-lamp-tone-pass 507E 0019 0034 frame 3 hash == dd5ea07e4ea9e32cdbd60a4898f7e546afa4df79fdc5b42ef9fa4a7d5bdaf39f guest-fail 10 fails=4.32,4.33,4.34,4.35,4.36,4.37,4.38,4.39,4.40
 SCN-AMP-VALUE demo-lamp-tone-pass 5074 000F 000E psglog 7 addr=13 value=000F source=cpu-write guest-fail 10 fails=4.46,4.51,4.52,4.54,4.55
 SCN-SOUND-UNGATED demo-lamp-tone-idle 506B 0204 0208 psglog count == 6 got 19 guest-fail 10 fails=1.20
 SCN-REARM-SHORT demo-lamp-tone-pass 508F 01F4 0064 - pass 0

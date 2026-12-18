@@ -55,12 +55,18 @@ typedef struct ds_frame_lit {
 #define DS_MARGIN 4000u      /* the margin of the cycle budget, both sides */
 #define DS_MAX_CALLS 140000u /* the slice-1 run takes about 88,500 calls; a faulted core must not loop forever */
 #define DS_MAX_FRAMES 4u
-#define DS_SLOT_MAX 16384u   /* an upper bound of one slot, a sanity check of ivs_info (the real slot is 15,296) */
+#define DS_SLOT_MAX 30560u   /* the real slot of one published frame, a sanity check of ivs_info */
 #define DS_RAM_BASE 0x0200u
 #define DS_RAM_WORDS 0x0160u /* 0200-035F, the system RAM of the profile */
 #define DS_DOMAINS 9u
 #define DS_W 159u
-#define DS_H 96u
+#define DS_H 192u
+/* The generated literal is 192 television lines and the delivered plane is one row per television line (DS_H 192), so a reader indexes
+ * row y directly. The equality is derived from the literal array and pinned at compile time, so a shorter or taller literal fails the
+ * build instead of indexing past the generated array (plan 91-06). */
+#define DS_LITERAL_H (sizeof ds_plane_F_D1 / sizeof ds_plane_F_D1[0])
+#define DS_LITERAL_STRIDE (DS_LITERAL_H / DS_H)
+_Static_assert(DS_LITERAL_H == DS_H, "the F-D1 literal holds one television line per delivered plane row");
 #define DS_STROBE_ADDR 0x500Du /* the address word of MVO R0, $0020 in the listing (the display-enable strobe) */
 #define DS_RESERVED_REG 0x0022u
 
@@ -333,7 +339,7 @@ static int ds_text_sha(const uint8_t *slot, char *hex)
 }
 
 /* The header and the plane of frame 0 against a literal (index 0 is F-D1, 1 is F-D2): tick E_0, index 0, geometry, displayed flag,
- * reserved word, and every one of the 159 x 96 positions. 1 when equal. */
+ * reserved word, and every one of the 159 x 192 positions. 1 when equal. */
 static int ds_frame_matches(const ds_obs *o, uint32_t lit)
 {
   const uint8_t *s = ds_slot(o, 0u);
@@ -353,7 +359,7 @@ static int ds_frame_matches(const ds_obs *o, uint32_t lit)
   }
   for (y = 0u; y < DS_H; y++) {
     for (x = 0u; x < DS_W; x++) {
-      uint32_t want = ds_hexval(ds_frames[lit].plane[y][x]);
+      uint32_t want = ds_hexval(ds_frames[lit].plane[DS_LITERAL_STRIDE * y][x]);
       uint32_t have = s[IVS_FRAME_HEADER_BYTES + y * DS_W + x];
       if (want != have) {
         ivs_test_diag("%s: pixel (%u,%u) expected %u, delivered %u", ds_frames[lit].name, (unsigned)x, (unsigned)y,

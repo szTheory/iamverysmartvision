@@ -1770,13 +1770,13 @@ static int rx_wav_run(fake_host *h, const char *scn, uint32_t rate, uint64_t sli
 
 /* runner.exec.buffers-video-slack (plan 06-09, A-03): the runner sizes the video channel as slot x (slice / F + 1 + slack) with the slack
  * read from ivs_info v4, so every slice (1 tick, 7 ticks, the default 4,194,304) runs under the real video layout instead of failing
- * BUFFER_TOO_SMALL. The default slice needs 4,194,304 / 59,736 = 70 + 1 = 71 audio and log slots and 72 video slots: video 72 x 15,296 =
- * 1,101,312 bytes, audio 71 x 15,060 = 1,069,260, log 71 x 34,432 = 2,444,672, in all 4,615,244, re-derived here from the layout's
+ * BUFFER_TOO_SMALL. The default slice needs 4,194,304 / 59,736 = 70 + 1 = 71 audio and log slots and 72 video slots: video 72 x 30,560 =
+ * 2,200,320 bytes, audio 71 x 15,060 = 1,069,260, log 71 x 34,432 = 2,444,672, in all 5,714,252, re-derived here from the layout's
  * published per-frame figures; a block of exactly that size runs and one byte less is a harness failure buffers-too-small. */
 static int ex_buffers_video_slack(void)
 {
   static const uint64_t slices[3] = {1u, 7u, 0u};
-  const uint64_t slot = 15296u;
+  const uint64_t slot = 30560u;
   const uint64_t audio = 15060u;
   const uint64_t log = 34432u;
   const uint64_t frame = 59736u;
@@ -1789,7 +1789,7 @@ static int ex_buffers_video_slack(void)
   if (!rx_psg_scenario(scn, sizeof scn, "run-to 3000 ticks\n")) {
     return IVS_TEST_FAIL;
   }
-  if (def_slots != 71u || slot * (def_slots + 1u) != 1101312u || total != 4615244u || total >= IVS_RUNNER_BUFFERS_MAX) {
+  if (def_slots != 71u || slot * (def_slots + 1u) != 2200320u || total != 5714252u || total >= IVS_RUNNER_BUFFERS_MAX) {
     ivs_test_diag("derived total %llu", (unsigned long long)total);
     return IVS_TEST_FAIL;
   }
@@ -1825,13 +1825,13 @@ done:
 
 /* ---- video capture, frame and video asserts, the video chain check (plan 06-12, D-16, D-17) ---- */
 
-/* SHA-256 of the canonical text form of a display-off frame with the border color 0: 96 lines of 159 `0` digits, LF ended
+/* SHA-256 of the canonical text form of a display-off frame with the border color 0: 192 lines of 159 `0` digits, LF ended
  * (typed from `printf` and `shasum -a 256` over that text, independent of the runner's helper). */
-static const char rx_vid_hash0[] = "0aff949bb8caff5803ed97a99d08d2ea999639170d09add9f2ff661b854fc314";
+static const char rx_vid_hash0[] = "5f969999d5f442dfce2dd9fb7db79fdfab9171f6fc2dec99e19445e6afbc489d";
 /* The chain after two display-off frames of border 0: h2 of data/video/chain-framing.literal.txt (derived there by recipe). */
-static const char rx_vid_h2[] = "4cb3788af5c5743ae6d5ba3fdd22c6317c50c4432817acf20f577c6d8974df4a";
+static const char rx_vid_h2[] = "84b5b15582ead5125a35c3a66a9b0fd63691b12a09f309a6cf498a8edc4d125c";
 static const char rx_vid_bad[] = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
-#define RX_VID_BYTES 30592u /* two slots of 15,296 */
+#define RX_VID_BYTES 61120u /* two slots of 30,560 */
 
 /* The looping stand-in (display never enabled: border-colored, undisplayed frames) under a real output block (h was initialised
  * by the caller, with its hooks and options) with the
@@ -1861,7 +1861,7 @@ static int ex_video_capture(void)
   if (!rx_vid_run(&h, "capture video 0 1\nrun-to 70000 ticks\nassert frame 0 pixel 0 0 == 0\n", IVS_RUNNER_OUTCOME_PASS, 0u)) {
     goto done;
   }
-  if (!rx_is(h.out, "step.1.assert.1", "pass frame 0 pixel 0 0 == 0 got 0") || !rx_is(h.out, "output.video.bytes", "15296")) {
+  if (!rx_is(h.out, "step.1.assert.1", "pass frame 0 pixel 0 0 == 0 got 0") || !rx_is(h.out, "output.video.bytes", "30560")) {
     goto done;
   }
   rx_free(&h);
@@ -1878,7 +1878,7 @@ static int ex_video_capture(void)
     fh_add(&h, "psg-prog.exec", rx_psg_exec, sizeof rx_psg_exec, IVS_RUNNER_READ_OK);
     h.buffer_bytes = IVS_RUNNER_BUFFERS_MAX;
     if (!rx_expect(scn, &h, IVS_RUNNER_OUTCOME_PASS, 0u) || h.vraw_bytes != RX_VID_BYTES ||
-        !rx_is(h.out, "output.video.bytes", "30592") || !rx_is(h.out, "step.1.assert.3", "pass frame 1 pixel 158 95 == 0 got 0")) {
+        !rx_is(h.out, "output.video.bytes", "61120") || !rx_is(h.out, "step.1.assert.3", "pass frame 1 pixel 158 95 == 0 got 0")) {
       goto done;
     }
     rx_free(&h);
@@ -1887,7 +1887,7 @@ static int ex_video_capture(void)
     h.buffer_bytes = IVS_RUNNER_BUFFERS_MAX;
     h.slice_ticks = 50000u;
     if (!rx_expect(scn, &h, IVS_RUNNER_OUTCOME_PASS, 0u) || !rx_value(h.out, "output.video.bytes", v, sizeof v) ||
-        strcmp(v, "30592") != 0) {
+        strcmp(v, "61120") != 0) {
       goto done;
     }
   }
@@ -1916,8 +1916,8 @@ static int ex_video_assert(void)
                  rx_vid_hash0, rx_vid_bad, rx_vid_h2, rx_vid_bad);
   fh_init(&h);
   if (!rx_vid_run(&h, body, IVS_RUNNER_OUTCOME_PASS, 0u) ||
-      !rx_is(h.out, "step.1.assert.4", "pass frame 0 hash == 0aff949bb8caff5803ed97a99d08d2ea999639170d09add9f2ff661b854fc314 got "
-                                       "0aff949bb8caff5803ed97a99d08d2ea999639170d09add9f2ff661b854fc314") ||
+      !rx_is(h.out, "step.1.assert.4", "pass frame 0 hash == 5f969999d5f442dfce2dd9fb7db79fdfab9171f6fc2dec99e19445e6afbc489d got "
+                                       "5f969999d5f442dfce2dd9fb7db79fdfab9171f6fc2dec99e19445e6afbc489d") ||
       !rx_is(h.out, "step.1.assert.6", "pass frame 0 displayed == no got no") ||
       !rx_is(h.out, "step.1.assert.8", "pass video count == 2 got 2")) {
     goto done;
@@ -1944,7 +1944,7 @@ static int ex_video_assert(void)
     (void)snprintf(body, sizeof body, "capture video 0 2\nrun-to 130000 ticks\nassert frame 0 hash == %s\n", rx_vid_bad);
     fh_init(&h);
     if (!rx_vid_run(&h, body, IVS_RUNNER_OUTCOME_GUEST_FAIL, 10u) || !rx_starts(h.out, "outcome.detail", "assert=1 line=8 frame 0 hash == 0123") ||
-        strstr(h.out, "got 0aff949bb8caff58") == NULL) {
+        strstr(h.out, "got 5f969999d5f442df") == NULL) {
       goto done;
     }
     rx_free(&h);
@@ -2001,7 +2001,7 @@ static int ex_video_chain_check(void)
   int rc = IVS_TEST_FAIL;
   fh_init(&h);
   h.want_vraw = 1;
-  if (!rx_vid_run(&h, "run-to 130000 ticks\nassert video chain == 4cb3788af5c5743ae6d5ba3fdd22c6317c50c4432817acf20f577c6d8974df4a\n",
+  if (!rx_vid_run(&h, "run-to 130000 ticks\nassert video chain == 84b5b15582ead5125a35c3a66a9b0fd63691b12a09f309a6cf498a8edc4d125c\n",
                   IVS_RUNNER_OUTCOME_PASS, 0u)) {
     goto done;
   }
@@ -2095,7 +2095,7 @@ done:
 
 /* ivsr 3 (plan 06-12): the five video keys with their values, from the independent key table of runner.exec.key-order and
  * read here by value. A run with no machine (an unknown profile) prints 0 and `-`; a diagnostic run that ends before its first
- * frame end completes none (frames 0, geometry 159x96, row lines 2, no last tick, chain check `-`: nothing was verified, Phase 6 review IN-04); the
+ * frame end completes none (frames 0, geometry 159x192, row lines 1, no last tick, chain check `-`: nothing was verified, Phase 6 review IN-04); the
  * looping image over two frame ends completes two (last tick 2 x 59,736); a run without an output block cannot check the chain (`-`). */
 static int ex_report_keys_ivsr3(void)
 {
@@ -2117,13 +2117,13 @@ static int ex_report_keys_ivsr3(void)
   fh_init(&h);
   h.buffer_bytes = IVS_RUNNER_BUFFERS_MAX;
   if (!rx_expect(diag, &h, IVS_RUNNER_OUTCOME_PASS, 0u) || !rx_is(h.out, "output.video.frames", "0") ||
-      !rx_is(h.out, "video.geometry", "159x96") || !rx_is(h.out, "video.row_lines", "2") ||
+      !rx_is(h.out, "video.geometry", "159x192") || !rx_is(h.out, "video.row_lines", "1") ||
       !rx_is(h.out, "video.frame.last_tick", "-") || !rx_is(h.out, "video.chain.check", "-")) {
     goto done;
   }
   rx_free(&h);
   fh_init(&h);
-  if (!rx_expect(diag, &h, IVS_RUNNER_OUTCOME_PASS, 0u) || !rx_is(h.out, "video.geometry", "159x96") ||
+  if (!rx_expect(diag, &h, IVS_RUNNER_OUTCOME_PASS, 0u) || !rx_is(h.out, "video.geometry", "159x192") ||
       !rx_is(h.out, "video.chain.check", "-")) {
     goto done;
   }
@@ -2131,7 +2131,7 @@ static int ex_report_keys_ivsr3(void)
   fh_init(&h);
   if (!rx_vid_run(&h, "run-to 130000 ticks\n", IVS_RUNNER_OUTCOME_PASS, 0u) || !rx_is(h.out, "output.video.frames", "2") ||
       !rx_is(h.out, "video.frame.last_tick", "119472") || !rx_is(h.out, "video.chain.check", "pass") ||
-      !rx_is(h.out, "output.video.bytes", "30592")) {
+      !rx_is(h.out, "output.video.bytes", "61120")) {
     goto done;
   }
   rc = IVS_TEST_PASS;
@@ -2187,7 +2187,7 @@ static int ex_golden_keys_video_live(void)
       goto done;
     }
   }
-  if (strstr(text, "\nvideo.chain.check pass\n") == NULL || strstr(text, "\nvideo.geometry 159x96\n") == NULL) {
+  if (strstr(text, "\nvideo.chain.check pass\n") == NULL || strstr(text, "\nvideo.geometry 159x192\n") == NULL) {
     goto done;
   }
   if (!rx_keep_text(h.out, live_off, text, sizeof text)) {
@@ -2245,7 +2245,7 @@ done:
 
 /* ---- operator-only video outputs (plan 06-12, D-17, T-06-16, T-06-17): the hooks of the vtable, in process ---- */
 
-/* The raw video hook receives every delivered slot (two of 15,296 bytes) before the chain check reads them; the byte bound is a harness
+/* The raw video hook receives every delivered slot (two of 30,560 bytes) before the chain check reads them; the byte bound is a harness
  * failure (video-out-max-bytes) and never a partial write: at exactly the delivered size the run passes, one byte less ends it
  * before anything reached the hook; a failing hook is video-out. */
 static int ex_operator_video_raw_hook(void)
@@ -2286,19 +2286,19 @@ done:
   return rc;
 }
 
-/* The frame export gets the PPM of the LAST delivered frame once, after the run: `P6`, `159 96`, `255`, then 3 x 15,264 bytes (45,806 in
+/* The frame export gets the PPM of the LAST delivered frame once, after the run: `P6`, `159 192`, `255`, then 3 x 30,528 bytes (91,599 in
  * all; a display-off frame of border 0 is all black through the palette); no frame, no call; the write error, the byte
  * bound (smaller than the file) and a scenario that names `content exec user` are harness failures with their own details, the last
  * one before anything runs. */
 static int ex_operator_frame_ppm(void)
 {
-  static const char hdr[] = "P6\n159 96\n255\n";
+  static const char hdr[] = "P6\n159 192\n255\n";
   fake_host h;
   char scn[RX_SCN_CAP];
   int rc = IVS_TEST_FAIL;
   fh_init(&h);
   h.want_ppm = 1;
-  if (!rx_vid_run(&h, "run-to 130000 ticks\n", IVS_RUNNER_OUTCOME_PASS, 0u) || h.ppm_calls != 1u || h.ppm_len != 45806u ||
+  if (!rx_vid_run(&h, "run-to 130000 ticks\n", IVS_RUNNER_OUTCOME_PASS, 0u) || h.ppm_calls != 1u || h.ppm_len != 91599u ||
       memcmp(h.ppm_bytes, hdr, sizeof hdr - 1u) != 0) {
     ivs_test_diag("ppm calls %u len %zu", (unsigned)h.ppm_calls, h.ppm_len);
     goto done;
@@ -2326,7 +2326,7 @@ static int ex_operator_frame_ppm(void)
   rx_free(&h);
   fh_init(&h);
   h.want_ppm = 1;
-  h.video_out_max = 45805u;
+  h.video_out_max = 91598u;
   if (!rx_vid_run(&h, "run-to 130000 ticks\n", IVS_RUNNER_OUTCOME_HARNESS_FAIL, 14u) ||
       !rx_is(h.out, "outcome.detail", "frame-ppm-out-max-bytes") || h.ppm_calls != 0u) {
     goto done;
@@ -2369,7 +2369,7 @@ static int ex_frameppm_palette_covers_16(void)
 }
 
 /* The PPM bytes of small planes by hand: 2 x 2 positions 0, 5, blank, 15 give `P6\n2 2\n255\n` (11 bytes) then four triples
- * (the palette entries of those indices); the bound is header plus 3 x positions (45,806 for 159 x 96, 11 + 12 for 2 x 2, 0 for an empty
+ * (the palette entries of those indices); the bound is header plus 3 x positions (91,599 for 159 x 192, 11 + 12 for 2 x 2, 0 for an empty
  * plane, SIZE_MAX when it cannot fit); a short output, a bad pixel and bad arguments are refused and write nothing. */
 static int ex_frameppm_header_and_size(void)
 {
@@ -2378,7 +2378,7 @@ static int ex_frameppm_header_and_size(void)
   uint8_t rgb[3];
   size_t w = 0u;
   static const char hdr[] = "P6\n2 2\n255\n";
-  IVS_CHECK(ivs_frameppm_bound(159u, 96u) == 45806u && ivs_frameppm_bound(2u, 2u) == 23u && ivs_frameppm_bound(0u, 5u) == 0u &&
+  IVS_CHECK(ivs_frameppm_bound(159u, 192u) == 91599u && ivs_frameppm_bound(2u, 2u) == 23u && ivs_frameppm_bound(0u, 5u) == 0u &&
             ivs_frameppm_bound(5u, 0u) == 0u && ivs_frameppm_bound(4294967295u, 4294967295u) == SIZE_MAX);
   memset(out, 0xEE, sizeof out);
   IVS_CHECK(ivs_frameppm_convert(plane, 2u, 2u, out, sizeof out, &w) == IVS_FRAMEPPM_OK && w == 23u);

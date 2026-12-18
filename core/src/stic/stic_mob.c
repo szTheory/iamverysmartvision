@@ -16,10 +16,10 @@
  *
  * Model (rules R37, R38, D-03): line-resolved. A MOB is an image of 8 (tall mode: 16) pattern rows of 8 pattern columns. Pattern row r
  * covers lpr television lines, lpr = 1 << (Y size code), and its first line is top + lpr r with top = video_row_lines x (Y - origin_y);
- * pattern column c covers zx plane columns from left + zx c with left = X - origin_x, zx 1 or 2. The published plane takes, for plane row
- * y, the television line video_row_lines x y + video_mob_line_sample (the even line by default, C108): with the default of 2 lines per
- * plane row every code of at least 2 lines per pattern row (the zooms 2x, 4x and 8x) is sampling-invariant and the code with 1 line per
- * pattern row is the pinned half-height (R50). A position at or beyond video_width is never written (the published plane is 159 wide,
+ * pattern column c covers zx plane columns from left + zx c with left = X - origin_x, zx 1 or 2. The published plane is every-line: plane
+ * row y publishes television line y (plan 91-03), so a code of at least 2 lines per pattern row (the zooms 2x, 4x and 8x) duplicates a
+ * pattern row onto its television lines and the code with 1 line per pattern row draws each pattern row on its own line (R50). A position
+ * at or beyond video_width is never written (the published plane is 159 wide,
  * the 160th working column is the cut-off pixel of the card layer).
  *
  * Order (R41, R42, R43): among the MOBs that have a set pattern pixel on a position the one with the lower index owns it; the priority
@@ -112,7 +112,7 @@ void ivs_stic_overlay_mobs_row(const ivs_stic_params *p, const ivs_memsys *mem, 
                                uint8_t *row)
 {
   uint8_t claimed[IVS_STIC_ROW_WORDS]; /* one bit per plane column: a MOB with a lower index already owns the position (R41) */
-  int32_t line = (int32_t)(p->video_row_lines * plane_y + p->video_mob_line_sample);
+  int32_t line = (int32_t)plane_y; /* the published row is the television line it occupies (sampling retired, plan 91-01) */
   int32_t width = (int32_t)p->video_width;
   uint32_t j;
   memset(claimed, 0, sizeof claimed);
@@ -179,7 +179,7 @@ void ivs_stic_collide_lines(const ivs_stic_params *p, const ivs_memsys *mem, con
   uint8_t who[IVS_STIC_COLL_COLS]; /* per grid column, one bit per MOB that has a set pattern pixel there on the line under test */
   int32_t rl = (int32_t)p->video_row_lines;
   int32_t width = (int32_t)p->video_width;
-  int32_t plane_lines = (int32_t)p->video_height * rl;
+  int32_t plane_lines = (int32_t)p->video_height; /* the plane is one row per television line; do NOT multiply by rl (Pitfall 1) */
   int32_t fx0 = -(int32_t)p->video_mob_origin_x; /* the grid's first plane column and one past its last */
   int32_t fx1 = (int32_t)p->video_grid_w - (int32_t)p->video_mob_origin_x;
   int32_t fy0 = -(int32_t)p->video_mob_origin_y * rl; /* the grid's first television line and one past its last */
@@ -265,7 +265,7 @@ void ivs_stic_collide_edges(const ivs_stic_params *p, const ivs_memsys *mem, uin
 {
   ivs_stic_mob mobs[IVS_STIC_MOBS];
   int32_t rl = (int32_t)p->video_row_lines;
-  int32_t plane_lines = (int32_t)p->video_height * rl;
+  int32_t plane_lines = (int32_t)p->video_height; /* the plane is one row per television line; do NOT multiply by rl (Pitfall 1) */
   int32_t fy0 = -(int32_t)p->video_mob_origin_y * rl;
   int32_t fy1 = ((int32_t)p->video_grid_h - (int32_t)p->video_mob_origin_y) * rl;
   uint32_t i;

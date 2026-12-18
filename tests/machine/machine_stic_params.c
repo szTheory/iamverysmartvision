@@ -179,12 +179,12 @@ static int msp_geometry_derived(void)
     IVS_CHECK(msp_row(i, &d, &p));
     IVS_CHECK(p->video_last_column_px >= 1u && p->video_last_column_px <= p->video_card_w);
     IVS_CHECK(p->video_width == (p->video_card_columns - 1u) * p->video_card_w + p->video_last_column_px);
-    IVS_CHECK(p->video_height == p->video_card_rows * p->video_card_h);
+    IVS_CHECK(p->video_height == p->video_card_rows * p->video_card_h * p->video_row_lines); /* the published television-line count, 192 */
     IVS_CHECK(p->video_stride == p->video_width);
     IVS_CHECK(p->video_plane_bytes == p->video_width * p->video_height);
     IVS_CHECK(p->video_header_bytes == IVS_FRAME_HEADER_BYTES);
     IVS_CHECK(p->video_slot_bytes == p->video_header_bytes + p->video_plane_bytes);
-    IVS_CHECK(p->video_width <= p->video_grid_w && p->video_height <= p->video_grid_h);
+    IVS_CHECK(p->video_width <= p->video_grid_w && p->video_height <= p->video_grid_h * p->video_row_lines);
     IVS_CHECK(p->video_blank_value >= p->video_colors && p->video_blank_value == IVS_PIXEL_BLANK);
     IVS_CHECK(p->video_colors == IVS_PIXEL_COLOR_MAX + 1u);
     IVS_CHECK(p->video_row_lines >= 1u);

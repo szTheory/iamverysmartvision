@@ -49,25 +49,25 @@ assert frame 0 pixel 0 0 == 0
 # pixel (158,0): top right corner, the same fill
 assert frame 0 pixel 158 0 == 0
 # pixel (24,64): cell (8,3) card 0 stripes, row 0 all set, foreground 1
-assert frame 0 pixel 24 64 == 1
+assert frame 0 pixel 24 128 == 1
 # pixel (24,65): cell (8,3) row 1 clear, background 5
-assert frame 0 pixel 24 65 == 5
+assert frame 0 pixel 24 130 == 5
 # pixel (33,65): cell (8,4) box, row 1 interior clear, background 3
-assert frame 0 pixel 33 65 == 3
+assert frame 0 pixel 33 130 == 3
 # pixel (41,65): cell (8,5) diagonal, row 1 bit 6 set, foreground 3
-assert frame 0 pixel 41 65 == 3
+assert frame 0 pixel 41 130 == 3
 # pixel (49,64): cell (8,6) checker AA, row 0 x = 49 clear, background 12
-assert frame 0 pixel 49 64 == 12
+assert frame 0 pixel 49 128 == 12
 # pixel (0,88): cell (11,0) checker AA, row 0 first pixel set, foreground 5
-assert frame 0 pixel 0 88 == 5
+assert frame 0 pixel 0 176 == 5
 # pixel (1,88): cell (11,0) second pixel clear, background 6
-assert frame 0 pixel 1 88 == 6
+assert frame 0 pixel 1 176 == 6
 # pixel (152,88): cell (11,19) box row 0, foreground 7
-assert frame 0 pixel 152 88 == 7
+assert frame 0 pixel 152 176 == 7
 # pixel (158,95): cell (11,19) box row 7, the last published position, foreground 7
-assert frame 0 pixel 158 95 == 7
+assert frame 0 pixel 158 190 == 7
 # pixel (153,89): cell (11,19) row 1 interior clear, background 10
-assert frame 0 pixel 153 89 == 10
+assert frame 0 pixel 153 178 == 10
 # hash: the text hash equals the sha256-text key of F-D1.frame (the gate step video ties the two)
-assert frame 0 hash == 86b80eb73c51152ac252a1bbebcc86ead4535ac9ebdbf2a346bd8bf1b0383596
+assert frame 0 hash == 8386dad0f1d150cf85679b521b8ce54b5effee22d660ba6837831d6e85edeaef
 assert video count == 1

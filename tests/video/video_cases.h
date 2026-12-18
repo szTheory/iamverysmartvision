@@ -154,8 +154,14 @@ typedef struct vm_role {
 } vm_role;
 
 #define VF_PLANE_W 160u
-#define VF_PLANE_H 96u
+#define VF_PLANE_H 192u
 #define VF_PLANE_BYTES (VF_PLANE_W * VF_PLANE_H)
+/* The committed frame literals are 192 television lines and the published working plane is 160 x 192 (one row per television line), so the
+ * readers compare the whole plane against the whole literal (stride 1, no sampling). The height relation is pinned at compile time: a literal of
+ * any other height fails the build instead of indexing past the generated array. */
+#define VF_LITERAL_H 192u
+#define VF_LITERAL_STRIDE (VF_LITERAL_H / VF_PLANE_H)
+_Static_assert(VF_LITERAL_H == VF_PLANE_H, "a frame literal holds one television line per published plane row");
 /* The frame length and the guest GRAM base are relations, not copies. vf_frame_ticks is the profile's own frame_ticks through the generated
  * STIC table; vf_gram_base is the first read-view address the generated memsys decode maps to physical GRAM. The GRAM scan caches its
  * answer in a function-local static, so it runs once per translation unit (the video tests are not under c-purity, which is what lets the
@@ -217,7 +223,7 @@ int vm_planes_differ(const uint8_t *a, const uint8_t *b);
 /* The sliced-run harness of video.mob.slice-invariant over any guest: VM_TOTAL ticks in calls of `slice` ticks (0: one call) of the guest w[0..n),
  * the delivered slots appended to out (room for VM_CAP bytes); the byte count, or (uint64_t)-1 on a failure. vm_slice_one runs a second
  * instance in calls of `slice` ticks and compares the slots, the whole instance storage and the video chain with the reference (ref, a). */
-#define VM_SLOT_BYTES 15296u
+#define VM_SLOT_BYTES 30560u
 #define VM_F vf_frame_ticks()
 #define VM_TOTAL (3u * VM_F + 4000u)
 #define VM_CAP ((uint64_t)VM_SLOT_BYTES * 5u)
@@ -242,9 +248,14 @@ void vf_render_frame(const vf_frame *f, uint8_t *plane);
 /* The index of the first byte at which got (stride gs) differs from exp (stride es) over w columns and h rows, or -1; and the printout of
  * the card that holds it (two 8 x 8 blocks with the word, the annotation, the vector name and the literal line number). */
 long vf_first_diff(const uint8_t *got, uint32_t gs, const uint8_t *exp, uint32_t es, uint32_t w, uint32_t h);
+/* The card renderer emits 96 display rows while the literal plane holds 192 television lines: compare display row d of got (stride gs) with
+ * BOTH literal rows 2d and 2d+1 of exp (stride es) over w columns. Returns the first differing display-row index w + column, or -1. */
+long vf_first_diff_dup(const uint8_t *got, uint32_t gs, const uint8_t *exp, uint32_t es, uint32_t w, uint32_t display_rows);
+/* Copy a 96 display-row plane (stride) onto both television lines of a 192-row plane: dst[2d] = dst[2d+1] = src[d] over w columns. */
+void vf_dup_plane(const uint8_t *src, uint32_t gs, uint8_t *dst, uint32_t es, uint32_t w, uint32_t display_rows);
 void vf_report(const vf_frame *f, const uint8_t *got, uint32_t gs, const uint8_t *exp, uint32_t es, long idx);
-/* The SHA-256 (64 lower-case hex digits and a NUL into hex, 65 bytes) of the canonical text of a 96-line plane of w columns: uppercase hex
- * digits, w characters and an LF per line, built here (independent of the core's frame writer). */
+/* The SHA-256 (64 lower-case hex digits and a NUL into hex, 65 bytes) of the canonical text of a plane of w columns: uppercase hex
+ * digits, w characters and an LF per line, built here (independent of the core's frame writer). The plane is VF_PLANE_H television lines. */
 void vf_text_sha(const uint8_t *plane, uint32_t stride, uint32_t w, char *hex);
 /* The test-side word-versus-fields encoder (vid_fields.c, encode direction only; no include from core/src). */
 uint32_t vid_encode_fgbg(uint32_t fg, uint32_t bg, uint32_t sel, uint32_t card);

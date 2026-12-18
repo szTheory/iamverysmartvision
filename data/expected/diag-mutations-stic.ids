@@ -16,7 +16,7 @@
 # data/video/cards.literal.txt (Foreground/Background word: foreground bits 2..0, card bits 8..3, graphics RAM select bit 11, background
 # bits 13 12 10 9 as bg2 bg3 bg1 bg0), and the listing addresses:
 #   ID               addr       from       to         what changes                                   first clause it breaks
-#   STIC-CARD-BYTE   506D       00FF       007F       pattern byte of card 1 row 0, FF to 7F: the     frame 0 pixel 152 88 == 7
+#   STIC-CARD-BYTE   506D       00FF       007F       pattern byte of card 1 row 0, FF to 7F: the     frame 0 pixel 152 176 == 7
 #                                                     leftmost position of that row becomes
 #                                                     background (cell (11,19) shows 10 at x 152)
 #   STIC-BG-FG-SWAP  5036,5037  0001,002A  0005,000A  the BACKTAB word 2A01 (foreground 1, background  mem 02A3 == 2A01
@@ -37,10 +37,10 @@
 #   STIC-PAD-NEGATIVE 5059      0384       0320       negative mutant: the delay count 900 becomes     none: only the halt tick
 #                                                     800, which moves the halt by about 6,000 ticks   moves, inside the margins
 #                                                     and keeps it inside the margins (pass, exit 0)
-STIC-CARD-BYTE diag-stic-fgbg-pass 506D 00FF 007F frame 0 pixel 152 88 == 7 guest-fail 10
+STIC-CARD-BYTE diag-stic-fgbg-pass 506D 00FF 007F frame 0 pixel 152 176 == 7 guest-fail 10
 STIC-BG-FG-SWAP diag-stic-fgbg-pass 5036,5037 0001,002A 0005,000A mem 02A3 == 2A01 guest-fail 10
 STIC-WORD-MOVED diag-stic-fgbg-pass 5057 02EF 02EE mem 02EF == 1C0F guest-fail 10
 STIC-ENABLE-ADDR diag-stic-fgbg-pass 500D 0020 0022 frame 0 displayed == yes guest-fail 10
 STIC-MODE-SENSE diag-stic-cstack-pass 5008 0204 020C frame 0 pixel 0 0 == 6 guest-fail 10
-STIC-GRAM-COUNT diag-stic-fgbg-pass 5025 0020 001F frame 0 hash == 86b80eb73c51152ac252a1bbebcc86ead4535ac9ebdbf2a346bd8bf1b0383596 guest-fail 10
+STIC-GRAM-COUNT diag-stic-fgbg-pass 5025 0020 001F frame 0 hash == 8386dad0f1d150cf85679b521b8ce54b5effee22d660ba6837831d6e85edeaef guest-fail 10
 STIC-PAD-NEGATIVE diag-stic-fgbg-pass 5059 0384 0320 - pass 0

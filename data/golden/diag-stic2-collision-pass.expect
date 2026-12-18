@@ -57,6 +57,6 @@ assert mem 0309 == 0100
 assert mem 030A == 0100
 assert mem 030B == 0000
 assert mem 030C..030F == 0000
-assert frame 5 pixel 108 52 == 5
-assert frame 5 pixel 132 52 == 6
+assert frame 5 pixel 108 104 == 5
+assert frame 5 pixel 132 104 == 6
 assert video count == 10

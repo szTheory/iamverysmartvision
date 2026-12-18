@@ -6,9 +6,11 @@
 # the 29-field census is a throwaway local act whose rows are committed (plan 27-03).
 #
 # Grammar: one `<field> <variant-id> <run|not-run>` line per variant, plus optional `# reason:` lines;
-# `#` lines and blank lines are otherwise ignored. This file holds EXACTLY ONE such line. A second line
-# is refused by the step that reads it (`profile-variant-canary: <n> fields (the canary is one)`) and by
+# `#` lines and blank lines are otherwise ignored. At most one such line is read: a second line is
+# refused by the step that reads it (`profile-variant-canary: <n> fields (the canary is one)`) and by
 # cmake/IvsProfileVariant.cmake's 17-field cap only at census scale; neither refusal is a preference.
+# A tree that declares no canary at all is a STATE, not a blank: the step prints
+# `-- profile-variant not-asserted canary=none` and refuses nothing.
 # cmake/IvsProfileVariant.cmake accepts the same two-or-three-token grammar, so the build and the step
 # read ONE grammar rather than two. The two-token form is legal only in the BUILD tree's census
 # manifests (plan 27-03), which this file is not.
@@ -35,13 +37,11 @@
 # ^[a-z0-9][a-z0-9-]*$ of at most 63 characters; the field id is recovered from column 1, so no join
 # needs the variant id to spell the field.
 #
-# The field is video.mob_line_sample: shipped value 0, its frozen prediction's variant_value 1, so the
-# mutation is real, and its two committed dependents (video.mob.default-pinned.sampling-y1x and
-# video.mob.default-pinned.sampling-8x16, data/expected/tests/video.ids) are two different sampling
-# modes rather than one behaviour on two delays. The variant's file sorts BEFORE the base's in the four
-# generators' list(SORT) of relative paths ('-' 0x2D < '.' 0x2E), so its registry index is 0.
+# Plan 91-03 RETIRED the previous canary field, the MOB line-sample selector, with the doubled-plane
+# publication (D-132): the field, its prediction, its measurement, its log and its two dependent pins
+# are gone, so no variant of it can be measured. This file therefore declares NO canary (canary=none);
+# the C6/D-75 debt row it carried is retired with the field, and a replacement canary is a later
+# census decision, never an edit here.
 #
 # RECOMPUTE the count from the file, never increment it by hand:
 #   awk '!/^#/ && NF' data/expected/profile-variant-canary.ids | wc -l
-video.mob_line_sample intv-2609-ntsc-family-p1-variant-video-mob-line-sample not-run
-# reason: measured 4.12 hosted against the 1.94 of room the 5.6 ceiling leaves, with no lever in L1-L6 remaining

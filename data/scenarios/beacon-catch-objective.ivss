@@ -101,10 +101,10 @@ assert mem 02F2 == 00FF
 assert mem 02F9 == 0000
 assert mem 02FA == 0000
 assert audio at 200000 A=0 B=0 C=0
-assert frame 1 pixel 35 48 == 4
-assert frame 2 pixel 35 48 == 0
-assert frame 2 pixel 35 64 == 4
-assert frame 2 pixel 91 48 == 5
+assert frame 1 pixel 35 96 == 4
+assert frame 2 pixel 35 96 == 0
+assert frame 2 pixel 35 128 == 4
+assert frame 2 pixel 91 96 == 5
 # catch, S4/S5: the action is polled at S4 and frame 3 has settled in raw video.
 run-to 340000 ticks
 assert mem 02F1 == 0005
@@ -116,8 +116,8 @@ assert psglog count == 9
 assert psglog 8 addr=13 value=000F source=cpu-write
 assert audio at 320000 A=0 B=0 C=15
 assert frame 3 displayed == yes
-assert frame 3 pixel 91 64 == 5
-assert frame 3 pixel 123 24 == 0
+assert frame 3 pixel 91 128 == 5
+assert frame 3 pixel 123 48 == 0
 # settled, S8 state: frame 0 is outside the capture window but remains in the delivered-slot count.
 run-to 520000 ticks
 assert halted == no
@@ -134,13 +134,13 @@ assert audio emitted != 0
 assert audio at 480000 A=0 B=0 C=0
 assert video count == 8
 assert frame 1 displayed == yes
-assert frame 1 pixel 91 48 == 5
-assert frame 4 pixel 91 64 == 5
-assert frame 5 pixel 91 64 == 5
+assert frame 1 pixel 91 96 == 5
+assert frame 4 pixel 91 128 == 5
+assert frame 5 pixel 91 128 == 5
 assert frame 6 displayed == yes
-assert frame 6 pixel 91 48 == 5
-assert frame 7 pixel 91 48 == 5
-assert frame 7 pixel 35 64 == 4
-assert frame 7 pixel 120 8 == 3
-assert frame 7 pixel 123 24 == 6
+assert frame 6 pixel 91 96 == 5
+assert frame 7 pixel 91 96 == 5
+assert frame 7 pixel 35 128 == 4
+assert frame 7 pixel 120 16 == 3
+assert frame 7 pixel 123 48 == 6
 assert audio at 320256 A=0 B=0 C=0

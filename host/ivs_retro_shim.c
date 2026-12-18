@@ -249,9 +249,9 @@ IVS_API void retro_get_system_av_info(ivs_retro_av_info *out)
   out->base_height = (unsigned)shim.info.video_height;
   out->max_width = (unsigned)shim.info.video_width;
   out->max_height = (unsigned)shim.info.video_height;
-  if (shim.info.video_height != 0u) {
-    out->aspect_ratio = (double)shim.info.video_width / (double)shim.info.video_height;
-  }
+  /* 4/3 presentation policy from the NTSC raster at one line per published display row, not width/height
+   * (which is 159/192 = 0.828125 now that every television line is published). */
+  out->aspect_ratio = 1.333333;
   if (shim.info.crystal_hz_den != 0u && shim.info.nominal_frame_ticks != 0u) {
     fps = (double)shim.info.crystal_hz_num /
           ((double)shim.info.crystal_hz_den * (double)shim.info.nominal_frame_ticks);

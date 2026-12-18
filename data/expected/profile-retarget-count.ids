@@ -13,6 +13,6 @@
 #   awk '!/^#/ && NF' data/expected/profile-retarget.ids | wc -l
 #   awk '!/^#/ && NF' data/expected/profile-deferred.ids | wc -l
 #   awk '!/^#/ && NF' data/expected/profile-reversals.ids | wc -l
-lookup-rows 48
+lookup-rows 47
 deferred-named 19
 reversal-words 3

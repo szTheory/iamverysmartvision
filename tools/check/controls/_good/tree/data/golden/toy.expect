@@ -7,4 +7,4 @@
 # frame: 0 T-1
 assert reg R0 == 0001
 assert mem 0200 == 0002
-assert frame 0 hash == 2cf5430f1dcd07a60f134aac257553f3696208f28d5d2f32c9a68c74b8aa6354
+assert frame 0 hash == f1deb25d21f5f7e867d257dbb6285539e6536de1137d35518e63d5ef0ca03fed

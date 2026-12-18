@@ -16,8 +16,8 @@
 #   video-geometry-literal           data/video/geometry.literal.txt: a row outside the grammar, a missing, repeated or unknown key, a tag
 #                                    outside the allowed set, an unknown source, or an arithmetic relation that does not hold
 #                                    (width = (card-columns - 1) x card-px width + last-column-px, height = card-rows x card-px height,
-#                                    plane-bytes = width x height, slot-bytes = header-bytes + plane-bytes, width-formula, the visible area
-#                                    within the grid, backtab-words = card-columns x card-rows)
+#                                    frame-rows = height x row-lines, plane-bytes = width x height, slot-bytes = header-bytes + plane-bytes,
+#                                    width-formula, the visible area within the grid, backtab-words = card-columns x card-rows)
 #   video-cards-literal-rows         data/video/cards.literal.txt without exactly 64 rows of the grammar, one per (variant, bit),
 #                                    each variant with sixteen bits, a role outside the role set, bits 15 and 14 not ign; the same grammar for
 #                                    data/video/mob.literal.txt (plan 08-03: exactly 48 rows, one per (register, bit) of mobx, moby and moba,
@@ -25,7 +25,7 @@
 #   video-chain-literal              data/video/chain-framing.literal.txt: a row outside the grammar, a missing key, a digest that is not
 #                                    64 lowercase hex digits, h0 that is not the SHA-256 of IVS-VIDEO-LOG-V1, or a slot header whose
 #                                    tick, index, width, height, flags or reserved field disagrees with the geometry literal
-#   video-frame-dimension            a frame whose plane has not exactly 96 rows of 20 groups of 8 symbols
+#   video-frame-dimension            a frame whose plane has not exactly frame-rows rows of 20 groups of 8 symbols
 #   video-frame-symbol               a plane symbol outside 0-9A-F, a `-` outside every declared unknown rectangle (plan 08-03, D-05), a
 #                                    position inside an unknown rectangle that is not `-`, or the 160th symbol of a row that is not the
 #                                    cut-off mark
@@ -38,8 +38,8 @@
 #                                    (every cell whose area meets an unknown or mob rectangle skips the count and uniformity rules, the
 #                                    annotation grammar still applies); a MOB colour whose count in the plane differs from the sum of the
 #                                    `pixels` of the mob records of that colour, or that occurs outside the union of their rectangles
-#   video-frame-hash-drift           the sha256-text key differs from the SHA-256 of the canonical text of the plane (the plane cropped to the
-#                                    published width, spaces removed, upper-case hex, one LF-ended line per row); `sha256-text none` exactly when
+#   video-frame-hash-drift           the sha256-text key differs from the SHA-256 of the canonical text of the plane (the EVEN television rows
+#                                    cropped to the published width, spaces removed, upper-case hex, one LF-ended line per even row); `sha256-text none` exactly when
 #                                    the frame has at least one unknown record (a frame with an unknown region has no hash, so no unknown cell
 #                                    can become evidence; a frame without one needs its hash)
 #   video-frame-unregistered         a data/video/frames/*.frame file that is not an id of data/expected/video-frames.ids, or a listed id without a file
@@ -49,8 +49,8 @@
 #                                    a digest is derived; an expectation file may only repeat it), or one naming a frame whose sha256-text is `none`
 #                                    (plan 08-03: the frame has no hash)
 #   video-frame-pair-region          (plan 07-02, D-21) a line of data/expected/video-frame-pairs.ids outside the grammar
-#                                    `<idA> <idB> <x> <y> <w> <h> <count>` (two different frame ids, a rectangle inside the 159 x 96 plane,
-#                                    count at least 1), an id that is not a registered frame with a file, a frame without 96 plane rows, a
+#                                    `<idA> <idB> <x> <y> <w> <h> <count>` (two different frame ids, a rectangle inside the 159 x frame-rows plane,
+#                                    count at least 1), an id that is not a registered frame with a file, a frame without frame-rows plane rows, a
 #                                    pair whose planes differ at a position outside the rectangle (the first such position is named), or
 #                                    whose number of differing positions is not count (the planes are compared position by position over the
 #                                    published width); a pair that names a frame with an unknown record (plan 08-03: a frame with an
@@ -281,7 +281,7 @@ endforeach()
 # ---- geometry literal (D-12, D-13)
 function(check_geometry p)
   set(want card-columns card-rows card-px last-column-px width-formula width height grid visible-of-grid last-column-clip row-lines
-    colors header-bytes plane-bytes slot-bytes not-displayed-sentinel display-off-fill backtab-base backtab-base-wiki backtab-words)
+    frame-rows colors header-bytes plane-bytes slot-bytes not-displayed-sentinel display-off-fill backtab-base backtab-base-wiki backtab-words)
   file(READ "${ROOT}/${p}" txt)
   gate_lines(lines "${txt}")
   set(seen "")
@@ -347,7 +347,8 @@ function(check_geometry p)
   math(EXPR fw "${CMAKE_MATCH_1} * ${CMAKE_MATCH_2} + ${CMAKE_MATCH_3}")
   math(EXPR w "(${V_card-columns} - 1) * ${cw} + ${V_last-column-px}")
   math(EXPR h "${V_card-rows} * ${ch}")
-  math(EXPR pb "${V_width} * ${V_height}")
+  math(EXPR fr "${V_height} * ${V_row-lines}")
+  math(EXPR pb "${V_width} * ${V_frame-rows}")
   math(EXPR sb "${V_header-bytes} + ${V_plane-bytes}")
   math(EXPR bw "${V_card-columns} * ${V_card-rows}")
   if(NOT w EQUAL V_width OR NOT fw EQUAL V_width)
@@ -356,8 +357,11 @@ function(check_geometry p)
   if(NOT h EQUAL V_height)
     pfail(video-geometry-literal "${p}: height ${V_height} is not rows x card height (${h})")
   endif()
+  if(NOT fr EQUAL V_frame-rows)
+    pfail(video-geometry-literal "${p}: frame-rows ${V_frame-rows} is not height x row-lines (${fr})")
+  endif()
   if(NOT pb EQUAL V_plane-bytes)
-    pfail(video-geometry-literal "${p}: plane-bytes ${V_plane-bytes} is not width x height (${pb})")
+    pfail(video-geometry-literal "${p}: plane-bytes ${V_plane-bytes} is not width x frame-rows (${pb})")
   endif()
   if(NOT sb EQUAL V_slot-bytes)
     pfail(video-geometry-literal "${p}: slot-bytes ${V_slot-bytes} is not header-bytes + plane-bytes (${sb})")
@@ -370,13 +374,22 @@ function(check_geometry p)
   endif()
   set(GEO_WIDTH "${V_width}" PARENT_SCOPE)
   set(GEO_HEIGHT "${V_height}" PARENT_SCOPE)
+  set(GEO_FRAME_ROWS "${V_frame-rows}" PARENT_SCOPE)
   set(GEO_SLOT "${V_slot-bytes}" PARENT_SCOPE)
 endfunction()
 
 set(GEO_WIDTH "")
 set(GEO_HEIGHT "")
+set(GEO_FRAME_ROWS "")
 if(EXISTS "${ROOT}/data/video/geometry.literal.txt")
   check_geometry("data/video/geometry.literal.txt")
+endif()
+# The checker derives both the literal row count and the last row index from frame-rows. A geometry that did not publish it is
+# refused by name in check_geometry (video-geometry-literal: key frame-rows is missing); the guards below keep every later use of
+# the unset value out of an interpolation, so the run fails with that named token instead of a raw CMake `Unknown arguments` error.
+set(GEO_LASTROW 0)
+if(NOT "${GEO_FRAME_ROWS}" STREQUAL "")
+  math(EXPR GEO_LASTROW "${GEO_FRAME_ROWS} - 1")
 endif()
 
 # ---- card and MOB bit-role literals (D-18; plan 08-03, D-05)
@@ -515,7 +528,7 @@ if(EXISTS "${ROOT}/data/video/chain-framing.literal.txt")
       if(NOT index EQUAL n)
         pfail(video-chain-literal "${p}: slot${n} index ${index}")
       endif()
-      if(NOT "${GEO_WIDTH}" STREQUAL "" AND (NOT width EQUAL GEO_WIDTH OR NOT height EQUAL GEO_HEIGHT))
+      if(NOT "${GEO_WIDTH}" STREQUAL "" AND (NOT width EQUAL GEO_WIDTH OR NOT height EQUAL GEO_FRAME_ROWS))
         pfail(video-chain-literal "${p}: slot${n} width ${width} and height ${height} differ from data/video/geometry.literal.txt")
       endif()
       if(NOT f_flags STREQUAL "00000000" OR NOT f_reserved STREQUAL "00000000")
@@ -533,6 +546,10 @@ set(FRAME_STEMS "")
 
 # Cell block of a plane: rows are the 96 space-free 160-symbol strings PLANE_<y>.
 function(check_frame p stem)
+  # No numeric frame-rows: check_geometry already named the missing key; the comparisons below cannot interpolate it.
+  if(NOT GEO_FRAME_ROWS MATCHES "^[0-9]+$")
+    return()
+  endif()
   file(READ "${ROOT}/${p}" txt)
   gate_lines(lines "${txt}")
   set(in_plane FALSE)
@@ -577,6 +594,8 @@ function(check_frame p stem)
       endif()
       set(PLANE_${nrows} "${row}")
       string(SUBSTRING "${row}" 0 159 body)
+      # The canonical hash text is every published television line, one LF-ended line per row: the published plane is 192 rows (one per TV
+      # line), so a sampled hash would accept the old even-line picture (plan 91-01).
       string(APPEND canon "${body}\n")
       continue()
     endif()
@@ -635,8 +654,8 @@ function(check_frame p stem)
       set(uh "${CMAKE_MATCH_4}")
       math(EXPR ux_end "${ux} + ${uw}")
       math(EXPR uy_end "${uy} + ${uh}")
-      if(ux_end GREATER 159 OR uy_end GREATER 96)
-        pfail(video-frame-tier-missing "${p} unknown rectangle ${ux} ${uy} ${uw} ${uh} is outside the 159 x 96 plane")
+      if(ux_end GREATER 159 OR uy_end GREATER ${GEO_FRAME_ROWS})
+        pfail(video-frame-tier-missing "${p} unknown rectangle ${ux} ${uy} ${uw} ${uh} is outside the 159 x ${GEO_FRAME_ROWS} plane")
       else()
         set(overlap FALSE)
         if(unk_n GREATER 0)
@@ -672,8 +691,8 @@ function(check_frame p stem)
       math(EXPR my_end "${my} + ${mh}")
       if(mi IN_LIST mob_seen)
         pfail(video-frame-tier-missing "${p} mob ${mi} is declared twice")
-      elseif(mx_end GREATER 159 OR my_end GREATER 96)
-        pfail(video-frame-tier-missing "${p} mob ${mi} rectangle ${mx} ${my} ${mw} ${mh} is outside the 159 x 96 plane")
+      elseif(mx_end GREATER 159 OR my_end GREATER ${GEO_FRAME_ROWS})
+        pfail(video-frame-tier-missing "${p} mob ${mi} rectangle ${mx} ${my} ${mw} ${mh} is outside the 159 x ${GEO_FRAME_ROWS} plane")
       else()
         list(APPEND mob_seen "${mi}")
         math(EXPR mob_n "${mob_n} + 1")
@@ -690,12 +709,12 @@ function(check_frame p stem)
       pfail(video-frame-tier-missing "${p} header key ${k} is missing")
     endif()
   endforeach()
-  if(NOT nrows EQUAL 96)
-    pfail(video-frame-dimension "${p} has ${nrows} plane rows, expected 96")
+  if(NOT nrows EQUAL ${GEO_FRAME_ROWS})
+    pfail(video-frame-dimension "${p} has ${nrows} plane rows, expected ${GEO_FRAME_ROWS}")
     return()
   endif()
   # plane symbols (plan 08-03): 0-9A-F everywhere, and `-` exactly on the positions of the unknown rectangles
-  foreach(y RANGE 0 95)
+  foreach(y RANGE 0 ${GEO_LASTROW})
     math(EXPR rn "${y} + 1")
     if(NOT DEFINED PLANE_${rn})
       continue()
@@ -812,7 +831,7 @@ function(check_frame p stem)
     endforeach()
     set(counted 0)
     set(stray "")
-    foreach(y RANGE 0 95)
+    foreach(y RANGE 0 ${GEO_LASTROW})
       math(EXPR rn "${y} + 1")
       if(NOT DEFINED PLANE_${rn})
         continue()
@@ -886,8 +905,9 @@ function(check_frame p stem)
     list(GET rcl 3 th)
     math(EXPR tc0 "${tx} / 8")
     math(EXPR tc1 "(${tx} + ${tw} - 1) / 8")
-    math(EXPR tr0 "${ty} / 8")
-    math(EXPR tr1 "(${ty} + ${th} - 1) / 8")
+    # A card row is 16 television lines, so a rectangle's rows map to card rows by /16 (the columns stay 8 wide).
+    math(EXPR tr0 "${ty} / 16")
+    math(EXPR tr1 "(${ty} + ${th} - 1) / 16")
     foreach(tr RANGE ${tr0} ${tr1})
       foreach(tc RANGE ${tc0} ${tc1})
         set(TOUCH_${tr}_${tc} TRUE)
@@ -948,26 +968,29 @@ function(check_frame p stem)
           string(SUBSTRING "${prow}" 0 ${drawn} pbits)
           string(REGEX REPLACE "0" "" ones "${pbits}")
           string(LENGTH "${ones}" k)
-          math(EXPR pop "${pop} + ${k}")
-          math(EXPR py "${r} * 8 + ${y} + 1")
-          string(SUBSTRING "${PLANE_${py}}" ${x0} ${drawn} blk)
-          string(REPLACE "${fgc}" "" t1 "${blk}")
-          string(LENGTH "${t1}" l1)
-          math(EXPR nfg "${nfg} + ${drawn} - ${l1}")
-          string(REPLACE "${bgc}" "" t2 "${blk}")
-          string(LENGTH "${t2}" l2)
-          math(EXPR nbg "${nbg} + ${drawn} - ${l2}")
+          math(EXPR pop "${pop} + 2 * ${k}") # each pattern row is two consecutive television lines
+          # A card row is 16 television lines: pattern row y appears on TV lines 2*(r*8+y) and 2*(r*8+y)+1.
+          foreach(tv 0 1)
+            math(EXPR py "2 * (${r} * 8 + ${y}) + ${tv} + 1")
+            string(SUBSTRING "${PLANE_${py}}" ${x0} ${drawn} blk)
+            string(REPLACE "${fgc}" "" t1 "${blk}")
+            string(LENGTH "${t1}" l1)
+            math(EXPR nfg "${nfg} + ${drawn} - ${l1}")
+            string(REPLACE "${bgc}" "" t2 "${blk}")
+            string(LENGTH "${t2}" l2)
+            math(EXPR nbg "${nbg} + ${drawn} - ${l2}")
+          endforeach()
         endforeach()
-        math(EXPR drawn_total "${drawn} * 8")
+        math(EXPR drawn_total "${drawn} * 16")
         math(EXPR want_bg "${drawn_total} - ${pop}")
         if(NOT nfg EQUAL pop OR NOT nbg EQUAL want_bg)
           pfail(video-frame-popcount "${p} cell (${r},${c}) has ${nfg} foreground and ${nbg} background pixels, the pattern gives ${pop} and ${want_bg}")
         endif()
       else()
-        # unlisted cell: one uniform symbol
+        # unlisted cell: one uniform symbol over all 16 television lines of the card row
         set(sym "")
-        foreach(y RANGE 0 7)
-          math(EXPR py "${r} * 8 + ${y} + 1")
+        foreach(y RANGE 0 15)
+          math(EXPR py "${r} * 16 + ${y} + 1")
           string(SUBSTRING "${PLANE_${py}}" ${x0} ${drawn} blk)
           string(SUBSTRING "${blk}" 0 1 first)
           string(REPLACE "${first}" "" rest "${blk}")
@@ -1085,6 +1108,11 @@ endfunction()
 
 function(check_pairs out)
   set(pairs 0)
+  # No numeric frame-rows: check_geometry already named the missing key; the rectangle bounds below cannot interpolate it.
+  if(NOT GEO_FRAME_ROWS MATCHES "^[0-9]+$")
+    set(${out} "${pairs}" PARENT_SCOPE)
+    return()
+  endif()
   set(pf "data/expected/video-frame-pairs.ids")
   if(EXISTS "${ROOT}/${pf}")
     file(READ "${ROOT}/${pf}" ptxt)
@@ -1115,8 +1143,8 @@ function(check_pairs out)
       endif()
       math(EXPR rx_end "${rx} + ${rw}")
       math(EXPR ry_end "${ry} + ${rh}")
-      if(rw EQUAL 0 OR rh EQUAL 0 OR rx_end GREATER 159 OR ry_end GREATER 96 OR want EQUAL 0)
-        pfail(video-frame-pair-region "${pf}:${ln} rectangle ${rx} ${ry} ${rw} ${rh} count ${want} is empty, outside the 159 x 96 plane, or declares no difference")
+      if(rw EQUAL 0 OR rh EQUAL 0 OR rx_end GREATER 159 OR ry_end GREATER ${GEO_FRAME_ROWS} OR want EQUAL 0)
+        pfail(video-frame-pair-region "${pf}:${ln} rectangle ${rx} ${ry} ${rw} ${rh} count ${want} is empty, outside the 159 x ${GEO_FRAME_ROWS} plane, or declares no difference")
         continue()
       endif()
       set(usable TRUE)
@@ -1136,13 +1164,13 @@ function(check_pairs out)
       read_plane(rows_b "data/video/frames/${idb}.frame")
       list(LENGTH rows_a na)
       list(LENGTH rows_b nb)
-      if(NOT na EQUAL 96 OR NOT nb EQUAL 96)
-        pfail(video-frame-pair-region "${pf}:${ln} the planes of ${ida} and ${idb} have ${na} and ${nb} rows, expected 96")
+      if(NOT na EQUAL ${GEO_FRAME_ROWS} OR NOT nb EQUAL ${GEO_FRAME_ROWS})
+        pfail(video-frame-pair-region "${pf}:${ln} the planes of ${ida} and ${idb} have ${na} and ${nb} rows, expected ${GEO_FRAME_ROWS}")
         continue()
       endif()
       set(count 0)
       set(first_out "")
-      foreach(y RANGE 0 95)
+      foreach(y RANGE 0 ${GEO_LASTROW})
         list(GET rows_a ${y} ra)
         list(GET rows_b ${y} rb)
         if(ra STREQUAL rb)

@@ -357,9 +357,9 @@ const char *ivs_scenario_input_name(uint32_t i, uint32_t *mask);
 #define IVS_RUNNER_STORAGE_MAX (64u * 1024u * 1024u) /* D-22: storage cap */
 /* Host storage the captures need after the instance and the read buffer (plan 05-09): 4096 write-log
  * records of 16 bytes, 4096 audio level-change entries of 12 bytes and, from plan 06-12, 16 video slots of
- * 15,296 bytes (244,736). Only a scenario with a capture directive needs it. */
-#define IVS_RUNNER_VIDEO_SLOT_MAX 15296u /* bytes of one video slot the capture store holds (32 + 159 x 96) */
-#define IVS_RUNNER_PPM_MAX 46000u        /* bytes the executor reserves for the PPM of one frame (the bound of 159 x 96 is 45,806) */
+ * 30,560 bytes (488,960). Only a scenario with a capture directive needs it. */
+#define IVS_RUNNER_VIDEO_SLOT_MAX 30560u /* bytes of one video slot the capture store holds (32 + 159 x 192) */
+#define IVS_RUNNER_PPM_MAX 91599u        /* bytes the executor reserves for the PPM of one frame (the bound of 159 x 192 is 91,599) */
 #define IVS_RUNNER_CAPTURE_BYTES \
   (IVS_SCN_CAPTURE_MAX * 16u + IVS_SCN_CAPTURE_MAX * 12u + IVS_SCN_CAPTURE_VIDEO_MAX * IVS_RUNNER_VIDEO_SLOT_MAX)
 #define IVS_RUNNER_BUFFERS_MAX (8u * 1024u * 1024u)  /* D-22: output buffer cap */

@@ -74,15 +74,15 @@ static int vd_hdelay_shift(void)
   VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
   VC_CHECK(vm_matches(f)); /* every published position and the hash of the literal */
   /* the pixel probes of derivation (e) for F-M5, typed here: the MOB (x0 60 moved to 63) and the card (x 80..84 moved to 83..87) */
-  VC_CHECK(vd_at(63u, 40u) == 4u && vd_at(65u, 40u) == 1u && vd_at(83u, 48u) == 2u && vd_at(155u, 50u) == 1u && vd_at(100u, 60u) == 1u);
+  VC_CHECK(vd_at(63u, 80u) == 4u && vd_at(65u, 80u) == 1u && vd_at(86u, 96u) == 2u && vd_at(155u, 100u) == 1u && vd_at(100u, 120u) == 1u);
   /* the shift of one marked position per step (derivation (e), item 5 of the request): the top left set pixel of card 2 at (80, 48) moves to
    * (80 + h, 48) under a horizontal delay h, the block of 25 set pixels stays whole (x 80 + h .. 84 + h, inside its own cell for h at most 3), and
    * the exposed columns 0 .. h - 1 of every row (96 x h published positions, nothing else) show the border color 8 */
   for (h = 1u; h <= 3u; h++) {
     p = vd_scene0(h, 0u);
     VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-    VC_CHECK(vd_at(79u + h, 48u) == 1u && vd_at(80u + h, 48u) == 2u && vd_at(84u + h, 52u) == 2u && vd_at(85u + h, 52u) == 1u);
-    VC_CHECK(vm_count(2u) == 25u && vm_count(8u) == 96u * h);
+    VC_CHECK(vd_at(79u + h, 96u) == 1u && vd_at(80u + h, 96u) == 2u && vd_at(84u + h, 104u) == 2u && vd_at(85u + h, 104u) == 1u);
+    VC_CHECK(vm_count(2u) == 50u && vm_count(8u) == 192u * h);
     for (y = 0u; y < VF_PLANE_H; y++) {
       for (x = 0u; x < h; x++) {
         VC_CHECK(vd_at(x, y) == 8u);
@@ -111,7 +111,7 @@ typedef struct vd_clip_row {
   uint32_t card;
 } vd_clip_row;
 
-static const vd_clip_row vd_clip_rows[] = {{0u, 64u, 56u}, {1u, 64u, 48u}, {2u, 56u, 40u}, {3u, 48u, 32u}, {7u, 16u, 0u}};
+static const vd_clip_row vd_clip_rows[] = {{0u, 128u, 112u}, {1u, 128u, 96u}, {2u, 112u, 80u}, {3u, 96u, 64u}, {7u, 32u, 0u}};
 
 static int vd_hdelay_clip_right(void)
 {
@@ -130,7 +130,7 @@ static int vd_hdelay_clip_right(void)
       return IVS_TEST_FAIL;
     }
     if (r->h >= 1u) {
-      VC_CHECK(vd_at(158u, 56u) == 4u && vd_at(158u, 63u) == 4u); /* the last published column holds the MOB */
+      VC_CHECK(vd_at(158u, 112u) == 4u && vd_at(158u, 127u) == 4u); /* the last published column holds the MOB */
     }
     for (y = 0u; y < VF_PLANE_H; y++) {
       VC_CHECK(vd_at(159u, y) == VD_BLANK); /* the cut-off column of the working plane is never a delayed pixel */
@@ -155,7 +155,7 @@ typedef struct vd_down_row {
   uint32_t card;
 } vd_down_row;
 
-static const vd_down_row vd_down_rows[] = {{0u, 48u, 64u}, {1u, 40u, 56u}, {3u, 24u, 40u}, {7u, 0u, 8u}};
+static const vd_down_row vd_down_rows[] = {{0u, 96u, 128u}, {1u, 80u, 112u}, {3u, 48u, 80u}, {7u, 0u, 16u}};
 
 static int vd_vdelay_shift(void)
 {
@@ -169,15 +169,15 @@ static int vd_vdelay_shift(void)
   VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
   VC_CHECK(vm_matches(f)); /* every published position and the hash of the literal */
   /* the pixel probes of derivation (e) for F-M6, typed here: the MOB (y0 40 moved to 43) and the card (y 48..52 moved to 51..55) */
-  VC_CHECK(vd_at(60u, 43u) == 4u && vd_at(62u, 43u) == 1u && vd_at(80u, 48u) == 1u && vd_at(80u, 51u) == 2u && vd_at(150u, 90u) == 1u);
+  VC_CHECK(vd_at(60u, 86u) == 4u && vd_at(62u, 86u) == 1u && vd_at(80u, 96u) == 1u && vd_at(80u, 102u) == 2u && vd_at(150u, 180u) == 1u);
   /* the shift of one marked position per step: (80, 48) moves to (80, 48 + v); the exposed rows 0 .. v - 1 (159 x v published positions) show the border color 8 */
   for (v = 1u; v <= 3u; v++) {
     p = vd_scene0(0u, v);
     VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-    VC_CHECK(vd_at(80u, 47u + v) == 1u && vd_at(80u, 48u + v) == 2u && vd_at(84u, 52u + v) == 2u && vd_at(84u, 53u + v) == 1u);
-    VC_CHECK(vm_count(2u) == 25u && vm_count(8u) == 159u * v);
+    VC_CHECK(vd_at(80u, 2u * (47u + v)) == 1u && vd_at(80u, 2u * (48u + v)) == 2u && vd_at(84u, 2u * (52u + v)) == 2u && vd_at(84u, 2u * (53u + v)) == 1u);
+    VC_CHECK(vm_count(2u) == 50u && vm_count(8u) == 159u * 2u * v);
     for (x = 0u; x < VF_PLANE_W - 1u; x++) {
-      VC_CHECK(vd_at(x, v - 1u) == 8u && vd_at(x, v) != 8u);
+      VC_CHECK(vd_at(x, 2u * v - 1u) == 8u && vd_at(x, 2u * v) != 8u);
     }
   }
   /* what the shift moves past the bottom edge is not published */
@@ -213,13 +213,13 @@ typedef struct vd_straddle_row {
 } vd_straddle_row;
 
 static const vd_straddle_row vd_straddle_rows[] = {
-    {1u, {0u, 1u, 8u, 9u, 16u, 17u, 88u, 89u, 95u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
-    {2u, {1u, 2u, 9u, 10u, 17u, 18u, 89u, 90u, 95u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
-    {3u, {2u, 3u, 10u, 11u, 18u, 19u, 90u, 91u, 95u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
-    {4u, {3u, 4u, 11u, 12u, 19u, 20u, 91u, 92u, 95u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
-    {5u, {4u, 5u, 12u, 13u, 20u, 21u, 92u, 93u, 95u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
-    {6u, {5u, 6u, 13u, 14u, 21u, 22u, 93u, 94u, 95u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
-    {7u, {6u, 7u, 14u, 15u, 22u, 23u, 94u, 95u, 95u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
+    {1u, {0u, 2u, 16u, 18u, 32u, 34u, 176u, 178u, 191u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
+    {2u, {2u, 4u, 18u, 20u, 34u, 36u, 178u, 180u, 191u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
+    {3u, {4u, 6u, 20u, 22u, 36u, 38u, 180u, 182u, 191u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
+    {4u, {6u, 8u, 22u, 24u, 38u, 40u, 182u, 184u, 191u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
+    {5u, {8u, 10u, 24u, 26u, 40u, 42u, 184u, 186u, 191u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
+    {6u, {10u, 12u, 26u, 28u, 42u, 44u, 186u, 188u, 191u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
+    {7u, {12u, 14u, 28u, 30u, 44u, 46u, 188u, 191u, 191u}, {14u, 1u, 1u, 2u, 2u, 3u, 11u, 12u, 12u}},
 };
 
 static int vd_vdelay_straddle(void)
@@ -251,11 +251,11 @@ static int vd_vdelay_straddle(void)
         }
       }
     }
-    /* the rows of every color: 159 x 8 positions of each of the colors 1 to 11, 159 x (8 - v) of the color 12, 159 x v of the border 14 */
+    /* the rows of every color: 159 x 16 television lines of each of the colors 1 to 11, 159 x 2 x (8 - v) of the color 12, 159 x 2 x v of the border 14 */
     for (k = 1u; k <= 11u; k++) {
-      VC_CHECK(vm_count(k) == 159u * 8u);
+      VC_CHECK(vm_count(k) == 159u * 16u);
     }
-    VC_CHECK(vm_count(12u) == 159u * (8u - row->v) && vm_count(14u) == 159u * row->v);
+    VC_CHECK(vm_count(12u) == 159u * 2u * (8u - row->v) && vm_count(14u) == 159u * 2u * row->v);
   }
   return IVS_TEST_PASS;
 }
@@ -410,7 +410,7 @@ static int vd_stream_one(uint32_t k)
   ivs_psg_sink kc;
   uint32_t y;
   VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-  VC_CHECK(p->video_slot_bytes == VM_SLOT_BYTES && p->video_width == 159u && p->video_height == 96u);
+  VC_CHECK(p->video_slot_bytes == VM_SLOT_BYTES && p->video_width == 159u && p->video_height == 192u);
   vm_state_get()->windows_active = 1u; /* the frame is displayed */
   sa = *vm_state_get();
   sb = *vm_state_get();
@@ -448,7 +448,7 @@ static int vd_stream_equals_plane(void)
   VC_CHECK(vd_stream_one(6u) == IVS_TEST_PASS);
   VC_CHECK(vd_at(0u, 0u) == 8u && vd_at(5u, 50u) == 8u && vd_at(50u, 5u) == 8u);
   VC_CHECK(vd_stream_one(7u) == IVS_TEST_PASS);
-  VC_CHECK(vd_at(0u, 0u) == 8u && vd_at(1u, 50u) == 8u && vd_at(50u, 2u) == 8u && vd_at(2u, 3u) == 1u);
+  VC_CHECK(vd_at(0u, 0u) == 8u && vd_at(1u, 50u) == 8u && vd_at(50u, 2u) == 8u && vd_at(2u, 6u) == 1u);
   return IVS_TEST_PASS;
 }
 
@@ -506,8 +506,8 @@ static int vd_slice_invariant(void)
     goto done;
   }
   last = ref + 2u * VM_SLOT_BYTES + 32u;
-  if (last[43u * 159u + 62u] != 4u || last[43u * 159u + 63u] != 4u || last[40u * 159u + 60u] == 4u || last[10u * 159u + 0u] != 8u ||
-      last[10u * 159u + 1u] != 8u || last[1u * 159u + 50u] != 8u || last[3u * 159u + 2u] == 8u) {
+  if (last[86u * 159u + 62u] != 4u || last[86u * 159u + 63u] != 4u || last[80u * 159u + 60u] == 4u || last[20u * 159u + 0u] != 8u ||
+      last[20u * 159u + 1u] != 8u || last[2u * 159u + 50u] != 8u || last[6u * 159u + 2u] == 8u) {
     ivs_test_diag("the last delivered frame does not show the delayed picture");
     goto done;
   }
@@ -553,11 +553,12 @@ static int vd_pin_range(void)
           vm_mem_get()->stic_reg[reg] = (uint16_t)words[t]; /* a raw word past the write mask: the renderer applies the low three bits only */
         }
         VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-        VC_CHECK(vm_count(2u) == 25u);
+        VC_CHECK(vm_count(2u) == 50u);
         if (reg == VD_H_REG) {
-          VC_CHECK(vd_at(80u + d, 48u) == 2u && vm_count(8u) == 96u * d);
+          VC_CHECK(vd_at(80u + d, 96u) == 2u && vm_count(8u) == 192u * d); /* a horizontal delay exposes d columns of 192 television lines */
         } else {
-          VC_CHECK(vd_at(80u, 48u + d) == 2u && vm_count(8u) == 159u * d);
+          /* a vertical delay of d shifts 2d television lines; the block top display row 48 is television line 96 and exposes 2d rows of 159 columns */
+          VC_CHECK(vd_at(80u, 96u + 2u * d) == 2u && vm_count(8u) == 159u * 2u * d);
         }
       }
     }
@@ -571,7 +572,7 @@ static int vd_pin_range(void)
     q.video_delay_exposed_fill = 0u; /* an uncovered exposed position stays blank, so the count below can fail */
     vm_mem_get()->stic_reg[VD_EXT_REG] = 3u;
     VC_CHECK(vm_render(&q, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-    VC_CHECK(vm_count(VD_BLANK) == 0u && vd_at(0u, 0u) == 8u && vd_at(7u, 7u) == 8u && vd_at(8u, 8u) == 1u);
+    VC_CHECK(vm_count(VD_BLANK) == 0u && vd_at(0u, 0u) == 8u && vd_at(7u, 15u) == 8u && vd_at(8u, 16u) == 1u); /* the top strip is 16 television lines */
   }
   return IVS_TEST_PASS;
 }
@@ -595,13 +596,18 @@ static int vd_exposed_is(uint32_t focus, uint8_t value)
   uint32_t y;
   if (focus == 0u) {
     for (y = 0u; y < VF_PLANE_H; y++) {
-      if (vd_at(0u, y) != value || vd_at(1u, y) != value || (y >= 3u && vd_at(2u, y) != 1u)) {
+      if (vd_at(0u, y) != value || vd_at(1u, y) != value || (y >= 6u && vd_at(2u, y) != 1u)) {
         return 0;
       }
     }
   } else {
     for (x = 2u; x < VF_PLANE_W - 1u; x++) {
-      if (vd_at(x, 0u) != value || vd_at(x, 1u) != value || vd_at(x, 2u) != value || vd_at(x, 3u) != 1u) {
+      for (y = 0u; y < 6u; y++) {
+        if (vd_at(x, y) != value) {
+          return 0;
+        }
+      }
+      if (vd_at(x, 6u) != 1u) {
         return 0;
       }
     }
@@ -623,22 +629,22 @@ static int vd_exposed_pin(uint32_t focus)
   uint32_t diff = 0u;
   VC_CHECK(f != NULL && p != NULL && p->video_delay_exposed_fill == 1u && vm_fixture_ok(f));
   VC_CHECK(vd_render_fm7(p, &skipped));
-  VC_CHECK(skipped == 192u + 471u); /* the two unknown rectangles of the literal */
+  VC_CHECK(skipped == 1326u); /* the two unknown rectangles of the literal: 2 x 192 and 157 x 6 */
   /* the default: the border color (8) in every unknown position and nowhere else, no blank position */
-  VC_CHECK(vm_count(8u) == 663u && vm_count(VD_BLANK) == 0u);
+  VC_CHECK(vm_count(8u) == 1326u && vm_count(VD_BLANK) == 0u);
   VC_CHECK(vd_exposed_is(focus, 8u));
   memcpy(base, vm_plane_buf(), VF_PLANE_BYTES);
   q = *p;
   q.video_delay_exposed_fill = 0u; /* the one-field flip: the not-displayed value instead of the border color */
   VC_CHECK(vd_render_fm7(&q, &skipped)); /* the known positions are unchanged */
   VC_CHECK(vm_planes_differ(vm_plane_buf(), base));
-  VC_CHECK(vm_count(VD_BLANK) == 663u && vm_count(8u) == 0u);
+  VC_CHECK(vm_count(VD_BLANK) == 1326u && vm_count(8u) == 0u);
   for (y = 0u; y < VF_PLANE_H; y++) {
     for (x = 0u; x < VF_PLANE_W - 1u; x++) {
       diff += vd_at(x, y) != base[y * VF_PLANE_W + x] ? 1u : 0u;
     }
   }
-  VC_CHECK(diff == 663u); /* the flip changes exactly the exposed positions */
+  VC_CHECK(diff == 1326u); /* the flip changes exactly the exposed positions */
   VC_CHECK(!vd_exposed_is(focus, 8u)); /* the old value fails the check the default passes */
   VC_CHECK(vd_exposed_is(focus, VD_BLANK));
   return IVS_TEST_PASS;
@@ -658,8 +664,10 @@ static int vd_pin_vdelay_exposed(void)
  * color 4 MOB whose pattern lies partly in the margin of the object field (8 positions above and left of the plane) is shifted into the exposed area by the
  * delay: the pixels that come from inside the plane are drawn, the pixels from the margin are not drawn by default (the exposed positions stay the
  * border color) and are drawn with the field flipped. Derived by hand (R37, R46), 8 x 8 positions of the pattern:
- *   vertical: X 20, Y 5 (x 12..19, source rows -3..4), delay 3 rows: output rows 0..7; rows 0..2 are exposed: default 5 x 8 = 40 positions, flip 64
- *   horizontal: X 5, Y 40 (source columns -3..4, rows 32..39), delay 3 columns: output columns 0..7; columns 0..2 are exposed: default 40, flip 64 */
+ *   vertical: X 20, Y 5 (x 12..19, source lines -6..9), delay 3 rows: output lines 0..15; lines 0..5 are exposed: default 8 x 10 = 80
+ *     positions, flip 128
+ *   horizontal: X 5, Y 40 (source columns -3..4, lines 64..79), delay 3 columns: output columns 0..7; columns 0..2 are exposed: default 80,
+ *     flip 128 */
 static int vd_pin_mob_in_exposed(void)
 {
   const ivs_stic_params *p;
@@ -676,13 +684,13 @@ static int vd_pin_mob_in_exposed(void)
       vm_put(0u, 0x0200u + 5u, 0x0100u + 40u, 0x0804u);
     }
     VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-    VC_CHECK(vm_count(4u) == 40u); /* the default: only the pixels from inside the plane */
+    VC_CHECK(vm_count(4u) == 80u); /* the default: only the pixels from inside the plane */
     if (part == 0u) {
       for (x = 12u; x <= 19u; x++) {
-        VC_CHECK(vd_at(x, 0u) == 8u && vd_at(x, 2u) == 8u && vd_at(x, 3u) == 4u && vd_at(x, 7u) == 4u && vd_at(x, 8u) == 1u);
+        VC_CHECK(vd_at(x, 0u) == 8u && vd_at(x, 5u) == 8u && vd_at(x, 6u) == 4u && vd_at(x, 15u) == 4u && vd_at(x, 16u) == 1u);
       }
     } else {
-      for (y = 32u; y <= 39u; y++) {
+      for (y = 64u; y <= 79u; y++) {
         VC_CHECK(vd_at(0u, y) == 8u && vd_at(2u, y) == 8u && vd_at(3u, y) == 4u && vd_at(7u, y) == 4u && vd_at(8u, y) == 1u);
       }
     }
@@ -691,17 +699,17 @@ static int vd_pin_mob_in_exposed(void)
     q.video_delay_mob_in_exposed = 1u; /* the one-field flip */
     VC_CHECK(vm_render(&q, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
     VC_CHECK(vm_planes_differ(vm_plane_buf(), vm_exp_buf()));
-    VC_CHECK(vm_count(4u) == 64u);
+    VC_CHECK(vm_count(4u) == 128u);
     if (part == 0u) {
       for (x = 12u; x <= 19u; x++) {
-        VC_CHECK(vd_at(x, 0u) == 4u && vd_at(x, 2u) == 4u && vd_at(x, 3u) == 4u && vd_at(x, 7u) == 4u && vd_at(x, 8u) == 1u);
+        VC_CHECK(vd_at(x, 0u) == 4u && vd_at(x, 5u) == 4u && vd_at(x, 6u) == 4u && vd_at(x, 15u) == 4u && vd_at(x, 16u) == 1u);
       }
       VC_CHECK(vd_at(11u, 0u) == 8u && vd_at(20u, 1u) == 8u); /* the rest of the exposed rows stays the border color */
     } else {
-      for (y = 32u; y <= 39u; y++) {
+      for (y = 64u; y <= 79u; y++) {
         VC_CHECK(vd_at(0u, y) == 4u && vd_at(2u, y) == 4u && vd_at(3u, y) == 4u && vd_at(7u, y) == 4u && vd_at(8u, y) == 1u);
       }
-      VC_CHECK(vd_at(0u, 31u) == 8u && vd_at(1u, 40u) == 8u);
+      VC_CHECK(vd_at(0u, 63u) == 8u && vd_at(1u, 80u) == 8u);
     }
   }
   return IVS_TEST_PASS;
@@ -740,6 +748,32 @@ static int vd_judge_frame_corrupt(void)
   return IVS_TEST_PASS;
 }
 
+/* ---- video.delay.television-lines (LINE-04, plan 91-01): the vertical delay register shifts television lines, not display rows ---- */
+
+/* A register value d moves the card pixel at display row 48 down by 2d television lines (video_row_lines x d) and exposes 2d television lines of
+ * 159 published columns; the horizontal register moves it d columns (one television line per row). Derived by hand from rule STIC-R46 under the
+ * doubled plane. */
+static int vd_television_lines(void)
+{
+  const ivs_stic_params *p = vd_scene0(0u, 3u);
+  uint32_t d;
+  VC_CHECK(p != NULL && p->video_row_lines == 2u);
+  VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
+  VC_CHECK(vd_at(80u, 102u) == 2u && vd_at(80u, 101u) != 2u); /* the block top display row 48 is TV line 96; +2 x 3 = 102 */
+  for (d = 1u; d <= 3u; d++) {
+    p = vd_scene0(0u, d);
+    VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
+    VC_CHECK(vd_at(80u, 96u + 2u * d) == 2u); /* the block top on television line 96 + 2d */
+    if (d > 1u) {
+      VC_CHECK(vd_at(80u, 96u + 2u * d - 1u) != 2u); /* not on the television line above its top */
+    }
+    p = vd_scene0(d, 0u);
+    VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
+    VC_CHECK(vd_at(80u + d, 96u) == 2u && vd_at(80u + d - 1u, 96u) != 2u); /* the horizontal delay moves d columns */
+  }
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_video_delay_cases[] = {
     {"video.hdelay.shift-right-cards-and-mobs", vd_hdelay_shift, NULL},
     {"video.hdelay.clip-right", vd_hdelay_clip_right, NULL},
@@ -748,6 +782,7 @@ const ivs_test_case ivs_video_delay_cases[] = {
     {"video.vdelay.no-bus-window-change", vd_no_bus_window_change, NULL},
     {"video.delay.stream-equals-plane", vd_stream_equals_plane, NULL},
     {"video.delay.slice-invariant", vd_slice_invariant, NULL},
+    {"video.delay.television-lines", vd_television_lines, NULL},
     {"video.hdelay.default-pinned.range", vd_pin_range, NULL},
     {"video.hdelay.default-pinned.exposed-area", vd_pin_hdelay_exposed, NULL},
     {"video.vdelay.default-pinned.exposed-area", vd_pin_vdelay_exposed, NULL},

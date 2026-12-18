@@ -18,7 +18,7 @@
 #define VK_F 59736u
 #define VK_COLL 0x18u /* the first collision register of the register file */
 #define VK_MOBS 8u
-#define VK_SLOT_MAX 16384u
+#define VK_SLOT_MAX 30560u
 
 static ivs_memsys vk_mem;
 static ivs_stic_state vk_state;
@@ -760,7 +760,7 @@ done:
 /* ---- video.collision.slice-invariant: the host's call sizes change no byte of a run that collides (T-08-16) ---- */
 
 #define VK_TOTAL (3u * VK_F + 4000u)
-#define VK_CAP ((uint64_t)15296u * 5u)
+#define VK_CAP ((uint64_t)30560u * 5u)
 
 /* The stand-in guest: the solid card 0, the six registers of MOB0 and MOB1 of scene 7, a read of $0021 (Color Stack), then the display strobe in an endless
  * loop, so every frame from the first strobe on is displayed and the same overlap is seen in each. */
@@ -810,7 +810,7 @@ static ivs_status vk_call(ivs_ms_inst *x, uint64_t target, uint8_t *video, uint6
  * count, or (uint64_t)-1 on a failure. The graphics ROM is zeroed in the instance first (see vk_or_at_frame_end). */
 static uint64_t vk_run_sliced(ivs_ms_inst *x, const uint16_t *w, size_t n, uint64_t slice, uint8_t *out)
 {
-  static uint8_t tmp[15296u * 5u];
+  static uint8_t tmp[30560u * 5u];
   uint64_t got = 0u;
   if (!sc_guest_n(x, w, n)) {
     return (uint64_t)-1;
@@ -831,7 +831,7 @@ static uint64_t vk_run_sliced(ivs_ms_inst *x, const uint16_t *w, size_t n, uint6
 
 static int vk_slice_one(uint64_t slice, uint8_t *ref, uint64_t ref_bytes, const ivs_ms_inst *a, const uint16_t *w, size_t n)
 {
-  static uint8_t out[15296u * 5u];
+  static uint8_t out[30560u * 5u];
   ivs_ms_inst b;
   uint64_t got;
   int ok;
@@ -852,7 +852,7 @@ static int vk_slice_one(uint64_t slice, uint8_t *ref, uint64_t ref_bytes, const 
 static int vk_slice_invariant(void)
 {
   static uint16_t w[600];
-  static uint8_t ref[15296u * 5u];
+  static uint8_t ref[30560u * 5u];
   static const uint64_t sizes[4] = {1u, 7u, 468u, 97u};
   ivs_ms_inst a;
   uint64_t ref_bytes;
@@ -862,8 +862,8 @@ static int vk_slice_invariant(void)
   VC_CHECK(n < sizeof w / sizeof w[0]);
   memset(&a, 0, sizeof a);
   ref_bytes = vk_run_sliced(&a, w, n, 0u, ref); /* the reference: one call to the same end */
-  if (ref_bytes != 3u * 15296u) {
-    ivs_test_diag("the reference run delivered %llu bytes, expected %u", (unsigned long long)ref_bytes, (unsigned)(3u * 15296u));
+  if (ref_bytes != 3u * 30560u) {
+    ivs_test_diag("the reference run delivered %llu bytes, expected %u", (unsigned long long)ref_bytes, (unsigned)(3u * 30560u));
     goto done;
   }
   /* non-vacuity: the guest left the overlap bits in the register file (C0 bit 1 and C1 bit 0, with the zero graphics ROM no background bit) */
@@ -1077,6 +1077,41 @@ static int vk_judge_truth_table_corrupt(void)
   return IVS_TEST_PASS;
 }
 
+/* ---- video.collision.television-lines (LINE-04, plan 91-01, Pitfall 1): the collision plane is 192 television lines, not video_height x rl ---- */
+
+/* An interacting MOB whose pattern rows sit on television lines 192 and 193 (Y 104: top = 2 x (104 - 8) = 192; grid rows 104 and 105 are inside
+ * the 105-line object grid but outside the 192-line plane) sets the border bit 9 and nothing else. A MOB at Y 88 (lines 160..167) is inside the
+ * plane and sets nothing. The border-bit flip clears the bit, proving the pixel is classified as grid-outside-plane rather than merely absent. */
+static int vk_television_lines(void)
+{
+  const ivs_stic_params *p;
+  ivs_stic_params q;
+  vk_mobw mob;
+  mob.x = 0x0108u; /* interaction enable (bit 8), X coordinate 8; the visible bit is not required for collision */
+  mob.y = 0x0068u; /* Y coordinate 104, size code 00 */
+  mob.a = 0x0804u; /* graphics RAM card 0 (solid), color 4 */
+  p = vk_scene(0);
+  VC_CHECK(p != NULL && p->video_row_lines == 2u && p->video_height == 192u);
+  vk_put(0u, &mob);
+  vk_frame(p, 1u);
+  VC_CHECK(vk_reg(0u) == 0x200u); /* bit 9 only: outside the 192-line plane, inside the grid */
+  /* control: the same MOB on television lines 160..167 is inside the plane and sets nothing */
+  p = vk_scene(0);
+  mob.y = 0x0058u; /* Y coordinate 88, size code 00: top = 160 */
+  vk_put(0u, &mob);
+  vk_frame(p, 1u);
+  VC_CHECK(vk_reg(0u) == 0u);
+  /* control: with the border bit off, the out-of-plane pixel sets nothing (the classification is what the case measures) */
+  p = vk_scene(0);
+  q = *p;
+  q.video_collision_border_bit = 0u;
+  mob.y = 0x0068u;
+  vk_put(0u, &mob);
+  vk_frame(&q, 1u);
+  VC_CHECK(vk_reg(0u) == 0u);
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_video_collision_cases[] = {
     {"video.collision.mob-mob-bits", vk_mob_mob_bits, NULL},
     {"video.collision.or-at-frame-end", vk_or_at_frame_end, NULL},
@@ -1090,6 +1125,7 @@ const ivs_test_case ivs_video_collision_cases[] = {
     {"video.collision.cpu-write-replaces", vk_cpu_write_replaces, NULL},
     {"video.collision.read-no-effect", vk_read_no_effect, NULL},
     {"video.collision.slice-invariant", vk_slice_invariant, NULL},
+    {"video.collision.television-lines", vk_television_lines, NULL},
     {"video.collision.default-pinned.x0", vk_pin_x0, NULL},
     {"video.collision.default-pinned.border-bit", vk_pin_border_bit, NULL},
     {"video.collision.default-pinned.offscreen", vk_pin_offscreen, NULL},

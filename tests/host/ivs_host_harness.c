@@ -50,13 +50,17 @@
 #define HARNESS_MODE_EXPECT 5u
 #define HARNESS_MODE_FLIP 6u
 
-/* The published plane geometry and the F-S1 row grammar (data/video/frames/F-S1.frame): 96 rows of 20
+/* The published plane geometry and the F-S1 row grammar (data/video/frames/F-S1.frame): 192 rows of 20
  * groups of 8 symbols, the 160th symbol being the cut-off pixel of the 7-pixel last column, so the
- * published plane is the 159 columns to its left. */
+ * published plane is the 159 columns to its left. The published plane is one row per television line. */
 #define HARNESS_PLANE_COLS 159u
-#define HARNESS_PLANE_ROWS 96u
+#define HARNESS_PLANE_ROWS 192u
 #define HARNESS_PLANE_SYMBOLS 160u
 #define HARNESS_PLANE_BYTES (HARNESS_PLANE_COLS * HARNESS_PLANE_ROWS)
+/* The literal height: the committed F-S1 literal holds 192 TV lines and the delivered plane holds one row per
+ * line, so literal row y is delivered row y. This harness is a separate binary with no runtime read of
+ * data/video/geometry.literal.txt, so the literal height is a named constant, not a read (plan 90-04). */
+#define HARNESS_LITERAL_ROWS 192u
 /* A ceiling on the expected-plane file, so a hostile or wrong file is refused by size before it is read. */
 #define HARNESS_PLANE_FILE_MAX (1u << 20)
 
@@ -77,13 +81,14 @@
  * derivation of each constant from that file's own fields is stated here, field for field:
  *   159     = (video.card_columns 20 - 1) x video.card_size_px.w 8 + video.last_card_column_px 7
  *   96      = video.card_rows 12 x video.card_size_px.h 8
+ *   192     = 96 x video.row_lines 2, the published television-line count (ivs_info.video_row_lines is 1)
  *   59736   = scanlines_per_frame 262 x cpu_cycles_per_scanline 57 x ticks_per_cpu_cycle 4
  *   0       = stic.frame_phase_ticks
  *   3579545 = crystal_hz.num (crystal_hz.den is 1)
  *   48000   = the PCM rate the shim delivers through its converter (tools/pcm/ivs_refpcm.c), not the core's
  *             native level rate; the harness asserts what the shim declares (15-CONTEXT, resolved questions) */
 #define HARNESS_BASE_WIDTH 159u
-#define HARNESS_BASE_HEIGHT 96u
+#define HARNESS_BASE_HEIGHT 192u
 #define HARNESS_NOMINAL_FRAME_TICKS 59736u
 #define HARNESS_FRAME_PHASE_TICKS 0u
 #define HARNESS_SAMPLE_RATE 48000u
@@ -389,9 +394,9 @@ static int read_span(const char *dir, const char *name, size_t max_bytes, uint8_
 }
 
 /* Parses the F-S1 plane grammar (data/video/frames/F-S1.frame) from PATH into PLANE: skip lines until one
- * reads exactly "plane", then require exactly 96 rows, each 160 symbols of 0-9A-F with the final symbol a
- * '-'; store the first 159 hex digits, row-major, as palette indices. Any deviation is the named frame-plane
- * fail line and exit 1 - never a guess (T-63-07). */
+ * reads exactly "plane", then require exactly 192 rows, each 160 symbols of 0-9A-F with the final symbol a
+ * '-'; store the first 159 hex digits of every row (the delivery publishes one row per television line),
+ * row-major, as palette indices. Any deviation is the named frame-plane fail line and exit 1 - never a guess (T-63-07). */
 static void parse_expected_plane(const char *path, uint8_t plane[HARNESS_PLANE_BYTES])
 {
   uint8_t *buf = NULL;
@@ -424,13 +429,13 @@ static void parse_expected_plane(const char *path, uint8_t plane[HARNESS_PLANE_B
   if (!found) {
     fail("frame-plane", "no plane line");
   }
-  while (row < HARNESS_PLANE_ROWS) {
+  while (row < HARNESS_LITERAL_ROWS) {
     size_t start;
     size_t eol;
     size_t k;
     unsigned sym = 0u;
     if (i >= len) {
-      fail("frame-plane", "fewer than 96 plane rows");
+      fail("frame-plane", "fewer than 192 plane rows");
     }
     start = i;
     while (i < len && buf[i] != '\n') {
@@ -471,11 +476,11 @@ static void parse_expected_plane(const char *path, uint8_t plane[HARNESS_PLANE_B
     }
     row++;
   }
-  /* Only blank space may follow the 96th row: a 97th row, or any other content, is a refusal. */
+  /* Only blank space may follow the 192th row: a 193rd row, or any other content, is a refusal. */
   while (i < len) {
     unsigned char ch = buf[i];
     if (ch != '\n' && ch != '\r' && ch != ' ') {
-      fail("frame-plane", "content after the 96th plane row");
+      fail("frame-plane", "content after the 192th plane row");
     }
     i++;
   }
@@ -610,7 +615,7 @@ int main(int argc, char **argv)
    * rate, or dropped the two project-shaped tick fields, fails here rather than printing a plausible number. */
   api.get_system_av_info(&av);
   if (av.base_width != HARNESS_BASE_WIDTH || av.base_height != HARNESS_BASE_HEIGHT) {
-    fail("av_info.geometry", "not the profile's 159 x 96 published plane");
+    fail("av_info.geometry", "not the profile's 159 x 192 published plane");
   }
   if (av.max_width != HARNESS_BASE_WIDTH || av.max_height != HARNESS_BASE_HEIGHT) {
     fail("av_info.max", "a max geometry above the base geometry");

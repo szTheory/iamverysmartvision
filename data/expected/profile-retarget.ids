@@ -65,5 +65,4 @@ video.collision_offscreen generator-read gate video.collision.default-pinned.off
 video.collision_x0_interacts generator-read gate video.collision.default-pinned.x0
 video.delay_exposed_fill generator-read gate video.hdelay.default-pinned.exposed-area video.vdelay.default-pinned.exposed-area
 video.delay_mob_in_exposed generator-read gate video.vdelay.default-pinned.mob-in-exposed
-video.mob_line_sample generator-read gate video.mob.default-pinned.sampling-y1x video.mob.default-pinned.sampling-8x16
 video.mob_prio_hides generator-read gate video.mob.default-pinned.prio-set

@@ -52,7 +52,7 @@ contradicts it in the open.
    the machine.
 
    **Note appended 2026-12-11 (Phase 65, D-115).** The module's `retro_get_system_av_info` answers the
-   aspect literal `1.333333` (4/3), derived from 159x96 at 2 TV lines per row on the NTSC 4:3 raster.
+   aspect literal `1.333333` (4/3), derived from 159x192 at one television line per row on the NTSC 4:3 raster.
    It is a presentation policy, not a hardware fact: a host may override it, and the same index frame
    may still appear at another shape. The old `1.656250` (159/96) value is refused by name. [nc]
 

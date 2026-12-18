@@ -58,11 +58,13 @@ static int vb_strips_left_top(void)
   vm_mem_get()->stic_reg[VB_EXT_REG] = 0x0003u;
   VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
   VC_CHECK(vm_matches(f)); /* every published position and the hash of the literal */
-  /* the pixel probes of derivation (e) for F-M4, typed here: the strips are 8, the MOB shows only outside them, the cards are color 1 */
-  VC_CHECK(vb_at(0u, 0u) == 8u && vb_at(100u, 3u) == 8u && vb_at(7u, 50u) == 8u);
-  VC_CHECK(vb_at(8u, 8u) == 4u && vb_at(12u, 9u) == 4u && vb_at(8u, 12u) == 1u && vb_at(18u, 10u) == 1u && vb_at(8u, 50u) == 1u);
-  /* the declared pair F-M0 F-M4 (derivation (e)): the top strip changes 159 x 8 = 1,272 positions, the left strip 8 x 88 = 704 and the MOB adds its
-   * 36 visible positions outside both strips, 2,012 in all; the same scene without the MOB and the strips is F-M0 */
+  /* the pixel probes of derivation (e) for F-M4, typed here: the top strip is 16 television lines and the left strip 8 columns, the MOB shows
+   * only outside them, the cards are color 1 */
+  VC_CHECK(vb_at(0u, 0u) == 8u && vb_at(100u, 3u) == 8u && vb_at(7u, 100u) == 8u && vb_at(8u, 15u) == 8u);
+  VC_CHECK(vb_at(8u, 16u) == 4u && vb_at(12u, 18u) == 4u && vb_at(8u, 24u) == 1u && vb_at(18u, 20u) == 1u && vb_at(8u, 100u) == 1u);
+  /* the declared pair F-M0 F-M4 (derivation (e)): the top strip changes 159 x 16 = 2,544 positions, the left strip 8 x 192 = 1,536; their
+   * union is 3,952 (the 8 x 16 corner is counted once) and the MOB adds its 72 visible positions outside both strips, 4,024 in all; the same
+   * scene without the MOB and the strips is F-M0 */
   memcpy(base, vm_plane_buf(), VF_PLANE_BYTES);
   p = vb_scene0(0u, 8u);
   VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
@@ -71,7 +73,7 @@ static int vb_strips_left_top(void)
       diff += vm_plane_buf()[y * VF_PLANE_W + x] != base[y * VF_PLANE_W + x] ? 1u : 0u;
     }
   }
-  VC_CHECK(diff == 1272u + 704u + 36u);
+  VC_CHECK(diff == 4024u);
   return IVS_TEST_PASS;
 }
 
@@ -99,23 +101,23 @@ static int vb_over_cards_and_mobs(void)
   uint8_t *none = vm_exp_buf();
   uint32_t x;
   uint32_t y;
-  /* without strips every block and every MOB shows: color 5 over 4 blocks = 256, color 4 over 8 x 8 = 64, color 6 over 64, the cell of F-M0 (25) */
+  /* without strips every block and every MOB shows: color 5 over 4 blocks = 512, color 4 over 8 x 16 = 128, color 6 over 128, the cell of F-M0 (50) */
   p = vb_scene_cards_mobs(0u);
   VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-  VC_CHECK(vb_count(5u) == 256u && vb_count(4u) == 64u && vb_count(6u) == 64u && vb_count(2u) == 25u && vb_count(8u) == 0u);
+  VC_CHECK(vb_count(5u) == 512u && vb_count(4u) == 128u && vb_count(6u) == 128u && vb_count(2u) == 50u && vb_count(8u) == 0u);
   memcpy(none, vm_plane_buf(), VF_PLANE_BYTES);
-  /* with both strips: the left strip takes x 0..7 of every row and the top strip y 0..7 of every column, so of the card blocks only the one at
-   * x 40..47, y 24..31 stays (64 positions of color 5; the other three lie under a strip), of MOB0 only x 8..11 of y 32..39 stays (4 x 8 = 32
-   * positions of color 4) and of MOB1 only y 8..11 of x 52..59 stays (8 x 4 = 32 positions of color 6); the cell of F-M0 is outside both strips */
+  /* with both strips: the left strip takes x 0..7 of every row and the top strip y 0..15 of every column, so of the card blocks only the one at
+   * x 40..47, y 48..63 stays (128 positions of color 5; the other three lie under a strip), of MOB0 only x 8..11 of y 64..79 stays (4 x 16 =
+   * 64 positions of color 4) and of MOB1 only y 16..23 of x 52..59 stays (8 x 8 = 64 positions of color 6); the cell of F-M0 is outside both */
   p = vb_scene_cards_mobs(3u);
   VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-  VC_CHECK(vb_count(5u) == 64u && vb_count(4u) == 32u && vb_count(6u) == 32u && vb_count(2u) == 25u);
-  VC_CHECK(vb_at(40u, 24u) == 5u && vb_at(47u, 31u) == 5u && vb_at(8u, 32u) == 4u && vb_at(11u, 39u) == 4u && vb_at(7u, 32u) == 8u && vb_at(52u, 8u) == 6u &&
-           vb_at(59u, 11u) == 6u && vb_at(52u, 7u) == 8u && vb_at(0u, 24u) == 8u && vb_at(40u, 0u) == 8u);
+  VC_CHECK(vb_count(5u) == 128u && vb_count(4u) == 64u && vb_count(6u) == 64u && vb_count(2u) == 50u);
+  VC_CHECK(vb_at(40u, 48u) == 5u && vb_at(47u, 63u) == 5u && vb_at(8u, 64u) == 4u && vb_at(11u, 79u) == 4u && vb_at(7u, 64u) == 8u && vb_at(52u, 16u) == 6u &&
+           vb_at(59u, 23u) == 6u && vb_at(52u, 14u) == 8u && vb_at(0u, 48u) == 8u && vb_at(40u, 0u) == 8u);
   /* and nothing else moved: every position outside the strips equals the picture without strips, every position inside is the border color */
   for (y = 0u; y < VF_PLANE_H; y++) {
     for (x = 0u; x < VF_PLANE_W - 1u; x++) {
-      uint8_t want = (x < 8u || y < 8u) ? 8u : none[y * VF_PLANE_W + x];
+      uint8_t want = (x < 8u || y < 16u) ? 8u : none[y * VF_PLANE_W + x];
       if (vb_at(x, y) != want) {
         ivs_test_diag("position (%u,%u) is %u, expected %u", (unsigned)x, (unsigned)y, (unsigned)vb_at(x, y), (unsigned)want);
         return IVS_TEST_FAIL;
@@ -151,7 +153,7 @@ static int vb_colour_from_reg(void)
     VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
     for (y = 0u; y < VF_PLANE_H; y++) {
       for (x = 0u; x < VF_PLANE_W - 1u; x++) {
-        if ((x < 8u || y < 8u) && vb_at(x, y) != r->colour) {
+        if ((x < 8u || y < 16u) && vb_at(x, y) != r->colour) {
           ivs_test_diag("border register %04X: strip position (%u,%u) is %u, expected %u", (unsigned)r->reg, (unsigned)x, (unsigned)y,
                         (unsigned)vb_at(x, y), (unsigned)r->colour);
           return IVS_TEST_FAIL;
@@ -159,20 +161,20 @@ static int vb_colour_from_reg(void)
       }
     }
     /* the picture outside the strips is the cards of F-M0 whatever the border color */
-    VC_CHECK(vb_at(8u, 8u) == 1u && vb_at(80u, 48u) == 2u && vb_at(158u, 95u) == 1u);
+    VC_CHECK(vb_at(8u, 16u) == 1u && vb_at(80u, 96u) == 2u && vb_at(158u, 191u) == 1u);
   }
   /* the strips take the same color in Foreground/Background mode (the strips are not a card feature) */
   {
     const ivs_stic_params *p = vb_scene0(3u, 0x000Au);
     vm_state_get()->mode = 0u;
     VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-    VC_CHECK(vb_at(0u, 0u) == 10u && vb_at(158u, 0u) == 10u && vb_at(0u, 95u) == 10u && vb_at(7u, 50u) == 10u && vb_at(100u, 7u) == 10u);
+    VC_CHECK(vb_at(0u, 0u) == 10u && vb_at(158u, 0u) == 10u && vb_at(0u, 191u) == 10u && vb_at(7u, 100u) == 10u && vb_at(100u, 14u) == 10u);
   }
   /* a frame with the display off is the border fill, with or without the extension bits: no strip is a different color */
   {
     const ivs_stic_params *p = vb_scene0(3u, 0x000Au);
     VC_CHECK(p != NULL && vm_render(p, 0u, vm_plane_buf()) == VF_PLANE_BYTES);
-    VC_CHECK(vb_count(10u) == 159u * 96u);
+    VC_CHECK(vb_count(10u) == 159u * 192u);
   }
   return IVS_TEST_PASS;
 }
@@ -180,8 +182,8 @@ static int vb_colour_from_reg(void)
 /* ---- video.border.ext-bits-independent: bit 0 paints the left strip, bit 1 the top strip, each alone, and no other bit of the register acts ---- */
 
 /* The register value (a raw poke of the register file, so the bits above the write mask are exercised too), the number of strip positions in the
- * published 159 x 96 plane, and which strips are expected. Derived by hand from R48: the left strip is 8 columns of every row (8 x 96 = 768
- * positions), the top strip 8 rows of every column (159 x 8 = 1,272), both together 768 + 1,272 - 8 x 8 = 1,976 (the corner is counted once). */
+ * published 159 x 192 plane, and which strips are expected. Derived by hand from R48: the left strip is 8 columns of every row (8 x 192 = 1,536
+ * positions), the top strip 16 television lines of every column (159 x 16 = 2,544), both together 1,536 + 2,544 - 8 x 16 = 3,952. */
 typedef struct vb_ext_row {
   uint32_t reg;
   uint32_t left;
@@ -190,8 +192,8 @@ typedef struct vb_ext_row {
 } vb_ext_row;
 
 static const vb_ext_row vb_ext_rows[] = {
-    {0x0000u, 0u, 0u, 0u},    {0x0001u, 1u, 0u, 768u},  {0x0002u, 0u, 1u, 1272u}, {0x0003u, 1u, 1u, 1976u}, {0x0004u, 0u, 0u, 0u},
-    {0x0005u, 1u, 0u, 768u},  {0x0006u, 0u, 1u, 1272u}, {0xFFFCu, 0u, 0u, 0u},      {0xFFFFu, 1u, 1u, 1976u},
+    {0x0000u, 0u, 0u, 0u},    {0x0001u, 1u, 0u, 1536u}, {0x0002u, 0u, 1u, 2544u}, {0x0003u, 1u, 1u, 3952u}, {0x0004u, 0u, 0u, 0u},
+    {0x0005u, 1u, 0u, 1536u}, {0x0006u, 0u, 1u, 2544u}, {0xFFFCu, 0u, 0u, 0u},      {0xFFFFu, 1u, 1u, 3952u},
 };
 
 static int vb_ext_bits_independent(void)
@@ -206,7 +208,7 @@ static int vb_ext_bits_independent(void)
     VC_CHECK(vb_count(8u) == r->count);
     for (y = 0u; y < VF_PLANE_H; y++) {
       for (x = 0u; x < VF_PLANE_W - 1u; x++) {
-        uint32_t in_strip = ((r->left != 0u && x < 8u) || (r->top != 0u && y < 8u)) ? 1u : 0u;
+        uint32_t in_strip = ((r->left != 0u && x < 8u) || (r->top != 0u && y < 16u)) ? 1u : 0u;
         if ((vb_at(x, y) == 8u) != (in_strip != 0u)) {
           ivs_test_diag("extension register %04X: position (%u,%u) is %u, a strip position is %s", (unsigned)r->reg, (unsigned)x, (unsigned)y,
                         (unsigned)vb_at(x, y), in_strip != 0u ? "painted" : "not painted");
@@ -225,10 +227,10 @@ static int vb_ext_bits_independent(void)
 /* ---- the pinned defaults (D-02, T-08-17): each test asserts the default and then changes ONE field of a stack copy of ivs_stic_params and requires a
  * different plane, so no default can pass as a confirmed behavior. The generator refuses a value other than the ones exercised here. ---- */
 
-/* video.border.default-pinned.top-strip-unit: the top strip is 8 plane rows (R49, C109, field video.border_ext_strip, resolver D10-VID-13). The default
- * reproduces F-M4 (both strips, rows 0 to 7 painted). With the unit changed to 4 rows in a copy, the rows 4 to 7 of every column are no longer painted:
- * of the 159 x 4 = 636 positions of those rows, the ones outside the left strip (x 8 to 158, 151 columns) show the card layer, 151 x 4 = 604 positions
- * of color 1 (the MOB of F-M4 shows only from the row 8 down), and the left strip still holds its 8 columns. */
+/* video.border.default-pinned.top-strip-unit: the top strip is 8 display rows, 16 television lines (R49, C109, field video.border_ext_strip,
+ * resolver D10-VID-13). The default reproduces F-M4 (both strips, lines 0 to 15 painted). With the unit changed to 4 display rows in a copy, the
+ * top strip is 8 television lines: lines 8 to 15 of every column are no longer painted and show the card layer, while the left strip still holds
+ * its 8 columns. */
 static int vb_pin_top_strip_unit(void)
 {
   const vm_frame *f = vm_frame_get(4u);
@@ -243,22 +245,22 @@ static int vb_pin_top_strip_unit(void)
   vm_put(0u, 0x060Cu, 0x010Cu, 0x080Cu);
   vm_mem_get()->stic_reg[VB_EXT_REG] = 0x0003u;
   VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-  VC_CHECK(vm_matches(f)); /* the default: the top strip is 8 rows, the literal F-M4 */
+  VC_CHECK(vm_matches(f)); /* the default: the top strip is 16 television lines, the literal F-M4 */
   memcpy(base, vm_plane_buf(), VF_PLANE_BYTES);
   q = *p;
-  q.video_border_ext_rows = 4u; /* the one-field flip: a top strip of 4 plane rows (8 television lines) */
+  q.video_border_ext_rows = 4u; /* the one-field flip: a top strip of 4 display rows (8 television lines) */
   VC_CHECK(vm_render(&q, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
   VC_CHECK(vm_planes_differ(vm_plane_buf(), base));
   for (y = 0u; y < VF_PLANE_H; y++) {
     for (x = 0u; x < VF_PLANE_W - 1u; x++) {
-      uint32_t strip = (x < 8u || y < 4u) ? 1u : 0u;
+      uint32_t strip = (x < 8u || y < 8u) ? 1u : 0u;
       if (strip != 0u && vb_at(x, y) != 8u) {
         ivs_test_diag("top strip of 4 rows: strip position (%u,%u) is %u, expected 8", (unsigned)x, (unsigned)y, (unsigned)vb_at(x, y));
         return IVS_TEST_FAIL;
       }
     }
   }
-  VC_CHECK(vb_at(8u, 4u) == 1u && vb_at(100u, 7u) == 1u && vb_at(158u, 4u) == 1u && vb_at(100u, 3u) == 8u); /* rows 4 to 7 show the card layer now */
+  VC_CHECK(vb_at(8u, 8u) == 1u && vb_at(100u, 14u) == 1u && vb_at(158u, 8u) == 1u && vb_at(100u, 7u) == 8u); /* lines 8 to 15 show the card layer now */
   return IVS_TEST_PASS;
 }
 
@@ -292,16 +294,33 @@ static int vb_pin_follows_delay(void)
     VC_CHECK(vm_render(&q, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
     VC_CHECK(vm_planes_differ(vm_plane_buf(), base));
     if (k == 5u) {
-      /* the left strip is x 3..10 now, rows 0..95; the top strip rows 0..7 is shifted too, so x 0..2 of every row is exposed */
-      VC_CHECK(vb_at(0u, 50u) == 0xFFu && vb_at(2u, 50u) == 0xFFu && vb_at(3u, 50u) == 8u && vb_at(10u, 50u) == 8u && vb_at(11u, 50u) == 1u);
-      VC_CHECK(vb_at(0u, 3u) == 0xFFu && vb_at(3u, 3u) == 8u && vb_at(100u, 3u) == 8u && vb_at(100u, 8u) == 1u);
+      /* the left strip is x 3..10 now, rows 0..191; the top strip lines 0..15 are shifted too, so x 0..2 of every row is exposed */
+      VC_CHECK(vb_at(0u, 100u) == 0xFFu && vb_at(2u, 100u) == 0xFFu && vb_at(3u, 100u) == 8u && vb_at(10u, 100u) == 8u && vb_at(11u, 100u) == 1u);
+      VC_CHECK(vb_at(0u, 3u) == 0xFFu && vb_at(3u, 3u) == 8u && vb_at(100u, 3u) == 8u && vb_at(100u, 16u) == 1u);
       VC_CHECK(base[0] == 8u && vb_at(0u, 0u) == 0xFFu); /* the corner (0, 0) is the strip under the default and exposed under the flip */
     } else {
-      /* the top strip is y 3..10 now, every column; the left strip rows 0..7 is shifted too, so y 0..2 of every column is exposed */
-      VC_CHECK(vb_at(50u, 0u) == 0xFFu && vb_at(50u, 2u) == 0xFFu && vb_at(50u, 3u) == 8u && vb_at(50u, 10u) == 8u && vb_at(50u, 11u) == 1u);
-      VC_CHECK(vb_at(0u, 0u) == 0xFFu && vb_at(0u, 20u) == 8u && vb_at(7u, 20u) == 8u && vb_at(8u, 20u) == 1u);
+      /* the top strip is y 6..21 now, every column; the left strip is shifted too, so y 0..5 of every column is exposed */
+      VC_CHECK(vb_at(50u, 0u) == 0xFFu && vb_at(50u, 5u) == 0xFFu && vb_at(50u, 6u) == 8u && vb_at(50u, 21u) == 8u && vb_at(50u, 22u) == 1u);
+      VC_CHECK(vb_at(0u, 0u) == 0xFFu && vb_at(0u, 40u) == 8u && vb_at(7u, 40u) == 8u && vb_at(8u, 40u) == 1u);
     }
   }
+  return IVS_TEST_PASS;
+}
+
+/* ---- video.border.television-lines (LINE-04, plan 91-01): the top strip height is in television lines ---- */
+
+/* An extension height of 8 display rows covers 8 x video_row_lines = 16 television lines, so the first non-strip line is 16 (row 15 is strip,
+ * row 16 is the card layer). Under the old 8-plane-row reading the strip would end at row 7. */
+static int vb_television_lines(void)
+{
+  const ivs_stic_params *p = vb_scene0(2u, 8u); /* bit 1: the top strip only */
+  uint32_t y;
+  VC_CHECK(p != NULL && p->video_border_ext_rows == 8u && p->video_row_lines == 2u);
+  VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
+  for (y = 0u; y < 16u; y++) {
+    VC_CHECK(vb_at(100u, y) == 8u); /* the first 16 television lines are the border strip */
+  }
+  VC_CHECK(vb_at(100u, 16u) == 1u && vb_at(100u, 17u) == 1u); /* the first non-strip line is 16 */
   return IVS_TEST_PASS;
 }
 
@@ -312,5 +331,6 @@ const ivs_test_case ivs_video_border_cases[] = {
     {"video.border.ext-bits-independent", vb_ext_bits_independent, NULL},
     {"video.border.default-pinned.top-strip-unit", vb_pin_top_strip_unit, NULL},
     {"video.border.default-pinned.follows-delay", vb_pin_follows_delay, NULL},
+    {"video.border.television-lines", vb_television_lines, NULL},
 };
 const size_t ivs_video_border_count = sizeof ivs_video_border_cases / sizeof ivs_video_border_cases[0];

@@ -42,12 +42,12 @@ step.1.assert.9 pass mem 02F7 == 0000 got 0000
 step.1.assert.10 pass frame 0 displayed == no got no
 step.1.assert.11 pass frame 1 displayed == yes got yes
 step.1.assert.12 pass frame 12 displayed == yes got yes
-step.1.assert.13 pass frame 1 hash == 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70 got 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70
-step.1.assert.14 pass frame 6 hash == 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70 got 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70
-step.1.assert.15 pass frame 12 hash == 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70 got 269b8753dd3b8e011b3fc674e071664433ae997b5f05a8227f8569eb3a1e8e70
-step.1.assert.16 pass frame 6 pixel 51 35 == 1 got 1
-step.1.assert.17 pass frame 6 pixel 107 59 == 1 got 1
-step.1.assert.18 pass frame 6 pixel 50 45 == 0 got 0
+step.1.assert.13 pass frame 1 hash == f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2 got f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2
+step.1.assert.14 pass frame 6 hash == f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2 got f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2
+step.1.assert.15 pass frame 12 hash == f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2 got f7442d4f2b243f58bb6f6c6e368a310ea2d2c388c11df4f1530b235f4ccdc1f2
+step.1.assert.16 pass frame 6 pixel 51 70 == 1 got 1
+step.1.assert.17 pass frame 6 pixel 107 118 == 1 got 1
+step.1.assert.18 pass frame 6 pixel 50 90 == 0 got 0
 step.1.assert.19 pass video count == 13 got 13
 step.1.assert.20 pass psglog count == 6 got 6
 step.1.assert.21 pass psglog 0 addr=8 value=003C source=cpu-write got tick=25900 addr=8 value=003C source=cpu-write
@@ -72,10 +72,10 @@ digest.mem 7924cea7cdbb0a903c217d952419fb5f152f908a52dd60e7be132c16fda4dfbd
 digest.images 09679d87b9851e20d6c32494887429c18be14d9182252de2a881a4633a38ad48
 digest.instance 3755224dc2eb1360aedd15bf930275966777bc60f800c86045043fba45913573
 digest.composite dfce24661a787282d2489677a0b1519a31aa7ca19b5cf7b911568787b12961c8
-digest.video ff984bb105c626f3aa5ad2a82a0e516cf5ad3a301c43b5c745d0096181bc8d6e
+digest.video fc70e45b10612e150ea442af31f93e60e650ad77eb367b5020a40e3fd488c983
 digest.audio 6b11bf70bfb8dee6e576e3e8cc80b1e676af1660e4027f14f91fe452c3c58a95
 digest.psglog 0a56d85c7d6a4520f73cefba74ffbc1bb9c476386a74ac7d229d3fd42f53fb53
-output.video.bytes 198848
+output.video.bytes 397280
 output.audio.bytes 201640
 output.audio.samples 50410
 output.audio.changes 0
@@ -83,7 +83,7 @@ output.psglog.records 6
 output.psglog.bytes 96
 audio.sample_ticks 16
 output.video.frames 13
-video.geometry 159x96
-video.row_lines 2
+video.geometry 159x192
+video.row_lines 1
 video.frame.last_tick 776568
 video.chain.check pass

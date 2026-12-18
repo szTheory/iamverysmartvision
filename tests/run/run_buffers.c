@@ -880,13 +880,13 @@ done:
   return rc;
 }
 
-/* run.buffers.video-real (plan 06-09, D-13, D-15, A-08): the real video layout through the public call. The slot is 15,296 bytes and the
+/* run.buffers.video-real (plan 06-09, D-13, D-15, A-08): the real video layout through the public call. The slot is 30,560 bytes and the
  * requirement of a run of D ticks is slot x (floor(D / 59,736) + 1 + 1): a run of 20,000 ticks needs 2 slots, one byte less is
  * BUFFER_TOO_SMALL with nothing written; exactly 2 slots is accepted and, since no frame ends inside 20,000 ticks, delivers nothing; a run
  * across the frame end at 59,736 delivers one slot (3 slots needed) whose header carries tick 59,736 and index 0. */
 static int bf_video_real(void)
 {
-  enum { SLOT = 15296, TWO = 2 * SLOT, THREE = 3 * SLOT };
+  enum { SLOT = 30560, TWO = 2 * SLOT, THREE = 3 * SLOT };
   ivs_ms_inst x;
   ivs_run_request q;
   ivs_run_report r;
@@ -910,8 +910,47 @@ static int bf_video_real(void)
   memset(&r, BF_POISON, sizeof r);
   r.struct_size = (uint32_t)sizeof r;
   BF_CHECK(ivs_machine_run(x.m, &q, &r) == IVS_OK && r.video_frames_completed == 1u && r.video_bytes_written == SLOT);
-  BF_CHECK(v[0] == 0u && v[6] == 0xE9u && v[7] == 0x58u && v[8] == 0u && v[15] == 0u && v[19] == 159u && v[23] == 96u);
+  BF_CHECK(v[0] == 0u && v[6] == 0xE9u && v[7] == 0x58u && v[8] == 0u && v[15] == 0u && v[19] == 159u && v[23] == 192u);
   BF_CHECK(v[SLOT] == BF_POISON && v[(size_t)THREE + 63u] == BF_POISON);
+  rc = IVS_TEST_PASS;
+done:
+  free(v);
+  ivs_ms_free(&x);
+  return rc;
+}
+
+/* run.buffers.old-slot-refused (plan 91-06, LINE-05): a caller that still sizes its video buffer for the retired 15,296-byte slot is
+ * refused by name before any write. The buffer (poisoned) and the report are untouched, ivs_info reports the published 30,560-byte slot, and
+ * a caller sized from ivs_info adapts and receives the frame. */
+static int bf_old_slot_refused(void)
+{
+  ivs_ms_inst x;
+  ivs_info info;
+  ivs_run_request q;
+  ivs_run_report r;
+  uint8_t *v = NULL;
+  uint32_t i;
+  int rc = IVS_TEST_FAIL;
+  IVS_CHECK(ivs_ms_powered(&x, IVS_MS_CONTENT_A, BF_POISON));
+  memset(&info, 0, sizeof info);
+  info.struct_size = (uint32_t)sizeof info;
+  BF_CHECK(ivs_machine_info(x.m, &info) == IVS_OK && info.video_slot_bytes == 30560u);
+  v = malloc(15296u);
+  BF_CHECK(v != NULL);
+  memset(v, BF_POISON, 15296u);
+  bf_req(&q, 0u, 70000u, v, 15296u, NULL, 0u); /* the retired slot, one frame ends inside the run */
+  BF_CHECK(bf_refused(&x, x.m, &q, NULL, v, IVS_E_BUFFER_TOO_SMALL, IVS_REASON_RUN_BUFFER_SMALL));
+  for (i = 0u; i < 15296u; i++) {
+    BF_CHECK(v[i] == BF_POISON);
+  }
+  free(v);
+  v = malloc((size_t)info.video_slot_bytes * 3u);
+  BF_CHECK(v != NULL);
+  memset(v, BF_POISON, (size_t)info.video_slot_bytes * 3u);
+  bf_req(&q, 0u, 70000u, v, (uint64_t)info.video_slot_bytes * 3u, NULL, 0u); /* the adapting caller */
+  memset(&r, BF_POISON, sizeof r);
+  r.struct_size = (uint32_t)sizeof r;
+  BF_CHECK(ivs_machine_run(x.m, &q, &r) == IVS_OK && r.video_frames_completed == 1u && r.video_bytes_written == info.video_slot_bytes);
   rc = IVS_TEST_PASS;
 done:
   free(v);
@@ -1215,6 +1254,7 @@ const ivs_test_case ivs_run_buffers_cases[] = {
     {"run.buffers.report-overlap", bf_report_overlap, NULL},
     {"run.buffers.real-layout-audio", bf_real_layout_audio, NULL},
     {"run.buffers.video-real", bf_video_real, NULL},
+    {"run.buffers.old-slot-refused", bf_old_slot_refused, NULL},
     {"run.buffers.audio-real", bf_audio_real, NULL},
     {"run.buffers.entry-points-equal", bf_entry_points_equal, NULL},
     {"run.prec.handle-over-buffer", bf_prec_handle_over_buffer, NULL},

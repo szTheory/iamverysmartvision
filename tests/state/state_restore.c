@@ -1740,6 +1740,50 @@ static int rs_digest_fields_informational(void)
   return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
 }
 
+/* ---- an earlier build's parameter digest is refused by name ---- */
+
+/* state.restore.refuse-old-params (plan 91-04, D-131, D-132, T-91-10): the parameter digest moves with the published geometry, so a
+ * snapshot written by 0.9.0 or earlier (whose header holds the pre-Phase-91 digest) must be refused by reason 74 SNAP_PROFILE_PARAMS at
+ * header offset 120, with status STATE_MISMATCH and section index none, and the target must stay byte-identical. The digest injected here
+ * is 0.9.0's own value; the 32 bytes at offset 120 are the parameter digest field of the header (docs/formats/ivsn-v1.md). The snapshot is
+ * otherwise the valid stepped boot snapshot and is resealed, so the refusal is the identity check, not the trailer. Phase 93 restores the
+ * real 0.9.0 artifact; this case proves the mechanism. */
+static int rs_refuse_old_params(void)
+{
+  static const uint8_t old_params[32] = {0x50u, 0xc3u, 0x3eu, 0xb8u, 0xacu, 0xd6u, 0x90u, 0x0bu, 0x67u, 0xeau, 0xceu,
+                                         0x0fu, 0x0bu, 0x08u, 0x24u, 0xa2u, 0xadu, 0xcfu, 0x6du, 0x01u, 0x53u, 0xa3u,
+                                         0x01u, 0x5eu, 0x93u, 0xd9u, 0x40u, 0x15u, 0x10u, 0xe7u, 0x20u, 0x12u};
+  uint8_t snap[IVS_SNAPSHOT_MAX_BYTES];
+  uint8_t *before = NULL;
+  ivs_ms_inst dst;
+  su_rep rep;
+  size_t n;
+  int ok = 1;
+  memset(&dst, 0, sizeof dst);
+  ST_CHECK(rs_base_get());
+  n = rs_snap_n;
+  memcpy(snap, rs_snap, n);
+  memcpy(snap + 120u, old_params, sizeof old_params);
+  su_reseal(snap, n);
+  before = (uint8_t *)malloc(IVS_MACHINE_BYTES);
+  ST_CHECK(before != NULL);
+  if (!su_boot_new(&dst, SU_IMG_ALL, 1, 0x33u)) {
+    free(before);
+    return IVS_TEST_FAIL;
+  }
+  memcpy(before, dst.storage, IVS_MACHINE_BYTES);
+  memset(rep.b, 0xA5, sizeof rep.b);
+  rep.r.struct_size = SU_CALLER;
+  ST_REQ(ok, ivs_machine_snapshot_restore(dst.m, snap, n, &rep.r) == IVS_E_STATE_MISMATCH);
+  ST_REQ(ok, rep.r.reason == IVS_REASON_SNAP_PROFILE_PARAMS);
+  ST_REQ(ok, rep.r.byte_offset == 120u);
+  ST_REQ(ok, rep.r.section_index == RS_NONE);
+  ST_REQ(ok, memcmp(before, dst.storage, IVS_MACHINE_BYTES) == 0);
+  free(before);
+  ivs_ms_free(&dst);
+  return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
+}
+
 /* ---- the judge: the matrix runner and the atomicity oracle can fail ---- */
 
 /* state.judge.refusal-expectation-corrupt: the runner of the restore matrices can fail. For every family and for three rows of it (the
@@ -1841,6 +1885,7 @@ const ivs_test_case ivs_state_restore_cases[] = {
     {"state.restore.sets-powered", rs_sets_powered, NULL},
     {"state.restore.atomic-every-refusal", rs_atomic_every_refusal, NULL},
     {"state.restore.digest-fields-informational", rs_digest_fields_informational, NULL},
+    {"state.restore.refuse-old-params", rs_refuse_old_params, NULL},
     {"state.judge.refusal-expectation-corrupt", rs_judge_refusal, NULL},
 };
 const size_t ivs_state_restore_count = sizeof ivs_state_restore_cases / sizeof ivs_state_restore_cases[0];

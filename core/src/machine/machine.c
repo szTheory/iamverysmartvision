@@ -358,7 +358,7 @@ ivs_status ivs_machine_info(const ivs_machine *m, ivs_info *out)
       r.video_height = g.height;
       r.video_slot_bytes = g.slot_bytes;
       r.video_header_bytes = g.header_bytes;
-      r.video_row_lines = sp->video_row_lines;
+      r.video_row_lines = 1u; /* the published plane has one row per television line (the profile video.row_lines stays the display-row fact) */
     }
   }
   r.video_slack_frames = env.video_slack_frames;

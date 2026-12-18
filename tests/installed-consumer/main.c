@@ -710,13 +710,13 @@ typedef struct c_pixel {
   uint32_t y;
   uint32_t v;
 } c_pixel;
-static const c_pixel c_stic_pixels[] = {{0u, 0u, 0u},   {158u, 0u, 0u}, {24u, 64u, 1u}, {24u, 65u, 5u},
-                                        {33u, 65u, 3u}, {41u, 65u, 3u}, {49u, 64u, 12u}, {0u, 88u, 5u},
-                                        {1u, 88u, 6u},  {152u, 88u, 7u}, {158u, 95u, 7u}, {153u, 89u, 10u}};
+static const c_pixel c_stic_pixels[] = {{0u, 0u, 0u},   {158u, 0u, 0u}, {24u, 128u, 1u}, {24u, 130u, 5u},
+                                        {33u, 130u, 3u}, {41u, 130u, 3u}, {49u, 128u, 12u}, {0u, 176u, 5u},
+                                        {1u, 176u, 6u},  {152u, 176u, 7u}, {158u, 190u, 7u}, {153u, 178u, 10u}};
 #define C_STIC_N_PIXELS (sizeof c_stic_pixels / sizeof c_stic_pixels[0])
 /* The box pattern of card 1 (derivation, section (a)): a set bit is foreground, bit 7 the leftmost position. Cell (8,4) shows it with
- * foreground 2 and background 3 from x 32, y 64 (eight positions wide); cell (11,19) with foreground 7 and background 10 from x 152, y 88,
- * clipped to seven positions by the plane width. */
+ * foreground 2 and background 3 from x 32, y 128 (eight positions wide, sixteen television lines tall); cell (11,19) with foreground 7 and
+ * background 10 from x 152, y 176, clipped to seven positions by the plane width. */
 static const uint8_t c_stic_box[8] = {0xFFu, 0x81u, 0x81u, 0x81u, 0x81u, 0x81u, 0x81u, 0xFFu};
 /* The guest words at the stop (derivation, section (d)): address, value. */
 typedef struct c_word {
@@ -778,14 +778,15 @@ static int stic_powered(c_instance *x, int print)
 }
 
 /* Positions of the plane of the slot at slot0 (width x height from ivs_info) that differ from a hand-derived 8 x 8 box block at (x0, y0) of
- * w positions (w at most 8): foreground fg where the pattern bit is set, background bg elsewhere. */
+ * w positions (w at most 8), repeated onto both television lines of every display row: foreground fg where the pattern bit is set,
+ * background bg elsewhere. */
 static uint32_t stic_rect_mismatches(const uint8_t *slot0, const ivs_info *info, uint32_t x0, uint32_t y0, uint32_t w, uint32_t fg,
                                      uint32_t bg)
 {
   uint32_t bad = 0u;
-  for (uint32_t y = 0u; y < 8u; y++) {
+  for (uint32_t y = 0u; y < 16u; y++) {
     for (uint32_t x = 0u; x < w; x++) {
-      uint32_t want = ((c_stic_box[y] >> (7u - x)) & 1u) != 0u ? fg : bg;
+      uint32_t want = ((c_stic_box[y / 2u] >> (7u - x)) & 1u) != 0u ? fg : bg;
       uint32_t px = x0 + x;
       uint32_t py = y0 + y;
       if (px >= info->video_width || py >= info->video_height ||
@@ -831,15 +832,15 @@ static void stic_check_frames(const ivs_info *info, int print)
       px_bad++;
     }
   }
-  r1 = stic_rect_mismatches(s0, info, 32u, 64u, 8u, 2u, 3u);
-  r2 = stic_rect_mismatches(s0, info, 152u, 88u, 7u, 7u, 10u);
+  r1 = stic_rect_mismatches(s0, info, 32u, 128u, 8u, 2u, 3u);
+  r2 = stic_rect_mismatches(s0, info, 152u, 176u, 7u, 7u, 10u);
   if (px_bad != 0u || r1 != 0u || r2 != 0u) {
     fail("stic pixels");
   }
   if (print) {
     printf("stic.pixels checked=%zu mismatches=%u\n", (size_t)C_STIC_N_PIXELS, (unsigned)px_bad);
-    printf("stic.rect cell=8,4 x=32 y=64 w=8 h=8 fg=2 bg=3 mismatches=%u\n", (unsigned)r1);
-    printf("stic.rect cell=11,19 x=152 y=88 w=7 h=8 fg=7 bg=10 mismatches=%u\n", (unsigned)r2);
+    printf("stic.rect cell=8,4 x=32 y=128 w=8 h=16 fg=2 bg=3 mismatches=%u\n", (unsigned)r1);
+    printf("stic.rect cell=11,19 x=152 y=176 w=7 h=16 fg=7 bg=10 mismatches=%u\n", (unsigned)r2);
   }
   for (uint64_t k = 0u; k < delivered_frames; k++) {
     const uint8_t *sk = kept_video + (size_t)(k * slot);
@@ -1000,8 +1001,8 @@ static void stic_session(int print, c_digests *d, int *observed)
 #define C_SCN_FRAMES 13u         /* capture video 0 13: the frames whose end tick is at or below 806,568 (frames 0 to 12) */
 #define C_SCN_CALLS_MAX 32u      /* the frame loop's guard: 13 frame stops and one target stop are expected */
 #define C_SCN_LAMP_X 48u         /* A3: both lamp rows start at x = 48 and hold 8 lamps of 8 positions */
-#define C_SCN_LAMP_ROW0_Y 32u    /* A3: port 0, y = 32 to 39 */
-#define C_SCN_LAMP_ROW1_Y 56u    /* A3: port 1, y = 56 to 63 */
+#define C_SCN_LAMP_ROW0_Y 64u    /* A3: port 0, y = 64 to 79 (16 television lines) */
+#define C_SCN_LAMP_ROW1_Y 112u   /* A3: port 1, y = 112 to 127 (16 television lines) */
 #define C_SCN_PSG_RECORDS 30u    /* section (d): 6 init records and 24 from frames 2 to 13 */
 #define C_SCN_PSG_RECORD_BYTES 16u
 #define C_SCN_PSG_PRINTED 8u     /* the first records are printed, all 30 are checked */
@@ -1060,10 +1061,10 @@ typedef struct c_scn_pair {
   uint32_t h;
   uint32_t count;
 } c_scn_pair;
-static const c_scn_pair c_scn_pairs[] = {{"F-S1,F-S2", 11u, 3u, 48u, 32u, 64u, 8u, 128u},  {"F-S1,F-S3", 11u, 5u, 48u, 32u, 64u, 8u, 256u},
-                                         {"F-S2,F-S3", 3u, 5u, 48u, 32u, 64u, 8u, 128u},   {"F-S1,F-S4", 11u, 7u, 48u, 56u, 64u, 8u, 64u},
-                                         {"F-S1,F-S5", 11u, 9u, 48u, 32u, 64u, 32u, 192u}, {"F-S1,F-S6", 11u, 12u, 48u, 32u, 64u, 32u, 384u},
-                                         {"F-S5,F-S6", 9u, 12u, 48u, 32u, 64u, 32u, 320u}};
+static const c_scn_pair c_scn_pairs[] = {{"F-S1,F-S2", 11u, 3u, 48u, 64u, 64u, 16u, 256u},  {"F-S1,F-S3", 11u, 5u, 48u, 64u, 64u, 16u, 512u},
+                                         {"F-S2,F-S3", 3u, 5u, 48u, 64u, 64u, 16u, 256u},   {"F-S1,F-S4", 11u, 7u, 48u, 112u, 64u, 16u, 128u},
+                                         {"F-S1,F-S5", 11u, 9u, 48u, 64u, 64u, 64u, 384u}, {"F-S1,F-S6", 11u, 12u, 48u, 64u, 64u, 64u, 768u},
+                                         {"F-S5,F-S6", 9u, 12u, 48u, 64u, 64u, 64u, 640u}};
 #define C_SCN_N_PAIRS (sizeof c_scn_pairs / sizeof c_scn_pairs[0])
 
 /* The pixel probes of the scenario (section (e), probes inside a lamp block and two outside): delivered slot, x, y, color index. */
@@ -1073,7 +1074,7 @@ typedef struct c_scn_probe {
   uint32_t y;
   uint32_t v;
 } c_scn_probe;
-static const c_scn_probe c_scn_probes[] = {{3u, 51u, 35u, 2u}, {3u, 59u, 35u, 1u}, {12u, 59u, 59u, 2u}, {12u, 158u, 95u, 0u}};
+static const c_scn_probe c_scn_probes[] = {{3u, 51u, 70u, 2u}, {3u, 59u, 70u, 1u}, {12u, 59u, 118u, 2u}, {12u, 158u, 190u, 0u}};
 #define C_SCN_N_PROBES (sizeof c_scn_probes / sizeof c_scn_probes[0])
 
 /* Section (d), the audio windows (levels A, B, C; a channel whose amplitude is 0 has level 0 whatever its tone does and channel C, with tone and
@@ -1186,7 +1187,7 @@ static void scn_slot_diff(const uint8_t *a, const uint8_t *b, const ivs_info *in
 }
 
 /* Positions of the plane of a delivered slot whose color index differs from the lamp picture: lamp i of a row shows the digit i of its pattern
- * in its 8 x 8 block, every other position is index 0. */
+ * in its 8 x 16 television-line block, every other position is index 0. */
 static uint32_t scn_lamp_mismatches(const uint8_t *slot, const ivs_info *info, const c_scn_frame *f)
 {
   uint32_t bad = 0u;
@@ -1194,9 +1195,9 @@ static uint32_t scn_lamp_mismatches(const uint8_t *slot, const ivs_info *info, c
     for (uint32_t x = 0u; x < info->video_width; x++) {
       uint32_t want = 0u;
       if (x >= C_SCN_LAMP_X && x < C_SCN_LAMP_X + 64u) {
-        if (y >= C_SCN_LAMP_ROW0_Y && y < C_SCN_LAMP_ROW0_Y + 8u) {
+        if (y >= C_SCN_LAMP_ROW0_Y && y < C_SCN_LAMP_ROW0_Y + 16u) {
           want = (uint32_t)(f->lit0[(x - C_SCN_LAMP_X) / 8u] - '0');
-        } else if (y >= C_SCN_LAMP_ROW1_Y && y < C_SCN_LAMP_ROW1_Y + 8u) {
+        } else if (y >= C_SCN_LAMP_ROW1_Y && y < C_SCN_LAMP_ROW1_Y + 16u) {
           want = (uint32_t)(f->lit1[(x - C_SCN_LAMP_X) / 8u] - '0');
         }
       }

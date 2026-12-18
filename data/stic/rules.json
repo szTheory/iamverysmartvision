@@ -791,17 +791,17 @@
     {
       "id": "STIC-R50",
       "family": "stic",
-      "statement": "Pinned: MOBs are rendered and collision is evaluated per TV line (16 lines per card row), a MOB pixel at the Y size code 0 and a tall MOB at code 0 being one line high, and the published 159 x 96 plane takes the even line of each pair (video.mob_line_sample, default even, flip odd).",
+      "statement": "Pinned: MOBs are rendered and collision is evaluated per television line (16 lines per card row), a MOB pixel at the Y size code 0 and a tall MOB at code 0 being one line high, and the doubled plane publishes every television line (plane row y shows television line y) so both lines of a display row are published.",
       "basis": "default-unknown",
       "cite": "SRC-community-emu-docs@programming-stic-mob-controls",
       "fields": [
-        "video.mob_line_sample"
+        "video.row_lines"
       ],
       "tests": [
         "video.mob."
       ],
       "conflict": "C108",
-      "note": "resolver: measurement D10-VID-14; trigger: a D10 capture of a half-height MOB line by line. Frames F-M8 and F-M9 are the two pinned sampling frames and are used by in-process tests only; the zooms 2x, 4x and 8x do not depend on it."
+      "note": "resolver: video.mob.every-line-y1x and video.mob.every-line-8x16 (resolved by publication, plan 91-03, D-131/D-132: the doubled plane publishes both television lines and supersedes the sampling default, so F-M8 and F-M9 are held on the line each pattern row occupies); trigger: a tier 1/2 source or D10 capture showing a display row is not two television lines. The zooms 2x, 4x and 8x duplicate their pattern rows."
     },
     {
       "id": "CR-01",

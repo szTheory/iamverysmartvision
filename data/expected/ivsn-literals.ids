@@ -53,7 +53,14 @@ header-prefix-hex 894956534E0D0A1A00010000000010CF0000000200000007
 # and the stepped and cut snapshot digests below moved with them. The profile parameter digest did not move (no profile value changed).
 # Checked before re-pinning: each of the four snapshots equals the schema 1 build's snapshot section for section once the new word is
 # removed from INSTANCE (the word is 1 at hp-frame-mid and hp-mob, 0 at the other two).
-params-digest-sha256 50c33eb8acd6900b67eace0f0b0824a2adcf6d0153a3015e93d9401510e72012
+# Re-pinned 2026-12-18 (plan 91-04, D-131, D-132): the published plane moved to 159x192 (one published row per television line) and the
+# STIC table body text changed with the geometry, so the profile parameter digest and the four whole-snapshot literals below moved with it.
+# The value is the state suite's own recompute (state.literal.params-digest and state.save.canonical-stream-literal report the actual value;
+# state.cut.fixed-point-and-canonical reports the three cut hashes). Self-recorded repeatability pins, never evidence of correctness. The
+# snapshot schema and total are unchanged (schema 2, 4,303 bytes): only the parameter digest in the header and the bytes it frames moved.
+# The 0.9.0-and-earlier parameter digest 50c33eb8acd6900b67eace0f0b0824a2adcf6d0153a3015e93d9401510e72012 is the value that
+# state.restore.refuse-old-params injects to prove the old-savestate refusal (reason 74 SNAP_PROFILE_PARAMS at header offset 120).
+params-digest-sha256 e2362ea5101474449806969f56dc3566e479a7b48282cf7e1a7dac348aa33b1c
 #
 # Plan 08-11 Task 3 (appended; every line above is frozen oracle data of plan 08-09 and is not edited): the SHA-256 of the whole snapshot of the stepped
 # stand-in boot program, 5000 units after the power-on reset of the project profile with the three stand-in images loaded (the program is in
@@ -61,10 +68,10 @@ params-digest-sha256 50c33eb8acd6900b67eace0f0b0824a2adcf6d0153a3015e93d9401510e
 # the third frame, after a write to every array the program touches). Repeatability only, a self-recorded value, never evidence of correctness:
 # the value was produced by the writer it holds to account, and it passes unchanged in the dev and the release preset, which shows that the snapshot
 # bytes are identical across the two builds. The test state.save.canonical-stream-literal compares it.
-stepped-snapshot-sha256 5d83d9d3dc0017cdf6ac8a26d27b6f3c10c1b3bf4e0d834803f9d88e104a07d8
+stepped-snapshot-sha256 14ad7f32d34501f0128f19e505bf97029884a78bb72be683d580afcd07bfdf39
 # Plan 08-14 (D-12, 08-DISCUSS-state 7.3 item 7): the SHA-256 of the snapshot bytes at three hard-point cuts of data/expected/state-cuts.ids, found by running the instance to the
 # pinned tick of the cut and saving: repeatability only, self-recorded, never evidence of correctness. The dev and release presets and every host build must give the same bytes,
 # which state.cut.fixed-point-and-canonical checks; the keys are the cut ids in lower case.
-cut-snapshot-sha256.hp-frame-mid 10629af5bd4dd79cca588e07bad0134d044469a3fece6389d90ec437696b0b42
-cut-snapshot-sha256.hp-latch 76750b4fe9b3070c310a3b2cb97d6802731c5af3ec0c42c1ce7f1fffe7c5d304
-cut-snapshot-sha256.hp-mob 1dbbd27a957255719b7983b125453523e8567ebff100b1662b057d81b8f5c08e
+cut-snapshot-sha256.hp-frame-mid 8d3bfcaac346b9483c571ac1cf5c180d1a83e35a1e5941056848137b9c367036
+cut-snapshot-sha256.hp-latch e0291c24d6c8843bbf9754828a9f73178dd24b4d90cc8ab8c0525826ce200eab
+cut-snapshot-sha256.hp-mob 74757184851af246884a443639da02978593ad60668a453531f8a19fcd237dc3

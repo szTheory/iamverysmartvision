@@ -32,3 +32,12 @@ grom-image tools/owner-run.sh
 # occurring is `rights-pinned-stale`, a FAILURE, so deleting this line later is a behaviour change with
 # its own diff and not a tidy-up.
 savestate host/libretro/ivs_retro_libretro.info.in
+# Appended 2026-12-18 (plan 92-04, PRB-01, T-92-12): the SIXTH pair. tools/flicker-sweep.sh reads the
+# owner's image name through an awk pin key spelled `exec-image`, an `owner-local-only` token of
+# data/rights/exec-image.json that is refused inside tools/. The key is the script's own config key and
+# the name it carries is the owner's, so the occurrence is the same operator-supplied spelling the four
+# original pairs accept: the sweep reads an image from the owner's tree and never commits, digests or
+# fixtures one. The row's read/commit boundary is unmoved, and the spelling stays refused everywhere
+# else in the four scopes. A pair that stops occurring is rights-pinned-stale, a FAILURE, so deleting
+# this line later is a behaviour change with its own diff and not a tidy-up.
+exec-image tools/flicker-sweep.sh

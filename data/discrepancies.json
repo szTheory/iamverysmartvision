@@ -1074,13 +1074,13 @@
     },
     {
       "id": "C108",
-      "topic": "Half-height MOB pixels, the line-resolved model and the published 159 x 96 plane",
-      "sources": "The community lineage says a MOB is displayed with half pixels vertically when both Y size bits are clear, that is one TV line per pattern row, and the printed row is 2 lines (SRC-community-emu-docs, SRC-intv-wiki STIC-oldid-15008; C105 row-lines). The published plane has one row per 2 lines (D8), so a half-height pattern row has no plane row of its own.",
-      "status": "open",
-      "default_policy": "unknown-default-chosen: MOBs are rendered and collisions evaluated per TV line (16 lines per card row); the published plane takes the even line of each pair (profile field video.mob_line_sample = even; the flip odd takes the odd line); the Y zooms 2x, 4x and 8x are not affected.",
-      "resolver": "measurement: D10-VID-14",
-      "evidence": "Plan 08-03 (oracle plan, no code): rules STIC-R38 and STIC-R50, the pinned-default row PD-2 of docs/video/diag-stic-2-derivation.md section (i) and the two pinned sampling frames F-M8 and F-M9 (in-process only, never a scenario hash). Final (plans 08-04 and 08-08): carried by profile field video.mob_line_sample (0 = even line, tag unknown-default-chosen; the flip 1 = odd line); pinned by video.mob.default-pinned.sampling-y1x and video.mob.default-pinned.sampling-8x16, which compare the default to F-M8 and F-M9 and require a changed pixel under the flip; the sampling-invariant zooms (2x, 4x, 8x) are held by video.mob.zoom-y2-y4-y8 and the frames F-M1 to F-M3 and do not depend on the field; collision is evaluated per television line (plan 08-05), so no collision bit depends on it. Owner hand-off D10-VID-14 (not performed); claim exclusion: CL-0025 carries no half-height publication, and F-M8 and F-M9 are in-process values under the default only.",
-      "note": "Raised by plan 08-03 (D-03, rules STIC-R38 and STIC-R50). Reversal: an owner or host need for 192-line output reopens D8."
+      "topic": "Half-height MOB pixels, the line-resolved model and the published plane",
+      "sources": "The community lineage says a MOB is displayed with half pixels vertically when both Y size bits are clear, that is one TV line per pattern row, and the printed row is 2 lines (SRC-community-emu-docs, SRC-intv-wiki STIC-oldid-15008; C105 row-lines). The early published plane took one row per 2 lines (D8), so a half-height pattern row had no plane row of its own.",
+      "status": "resolved-primary",
+      "default_policy": "resolved: the doubled plane publishes every television line (plane row y shows television line y), so a half-height pattern row is drawn on the line it occupies and the sampling default is superseded; collision is evaluated per television line; the Y zooms 2x, 4x and 8x duplicate their pattern rows onto their television lines.",
+      "resolver": "test: video.mob.every-line-y1x and video.mob.every-line-8x16 (plan 91-03, D-131 and D-132)",
+      "evidence": "Closed by publication (plan 91-03, D-131/D-132): the doubled plane publishes both television lines and supersedes the sampling default. The doubled plane is an inference from the printed 96 display rows over 192 active lines (SRC-gi-1980-catalog pdf 191/193) and the authored scene, never a hardware-verified claim. The every-line cases video.mob.every-line-y1x and video.mob.every-line-8x16 hold the frames F-M8 and F-M9 on the line each pattern row occupies, so F-M8 and F-M9 are no longer pinned under a default; the zooms 2x, 4x and 8x are held by video.mob.zoom-y2-y4-y8 and the frames F-M1 to F-M3, and collision is evaluated per television line (plan 08-05). No owner capture is needed; C105 (the object-field and border origin) stays open.",
+      "note": "Raised by plan 08-03 (D-03, rules STIC-R38 and STIC-R50). Resolved by publication in Phase 91: the published plane is 159 by 192, one row per television line, so the sampling selector no longer has a meaning."
     },
     {
       "id": "C109",

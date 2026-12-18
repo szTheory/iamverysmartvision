@@ -10,7 +10,7 @@
 
 #include "video_cases.h"
 
-#define VS_SLOT 15296u
+#define VS_SLOT 30560u
 #define VS_F 59736u
 #define VS_TOTAL (3u * VS_F + 4000u)
 #define VS_CAP(d) ((uint64_t)VS_SLOT * ((uint64_t)(d) / VS_F + 2u + 1u))
