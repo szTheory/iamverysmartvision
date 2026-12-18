@@ -240,13 +240,13 @@ static uint32_t ivs_stic_rows_compose_to(ivs_stic_rows *r, uint32_t last)
 }
 
 /* Paints the extension strips of the plane row pr over the published columns of row (rule STIC-R48, painted last over cards and MOBs): bit 1 the
- * first video_border_ext_rows rows entirely, bit 0 the first video_border_ext_cols columns of every row. The cut-off column is never painted. pr is
- * the row index of the coordinate system the strip lives in: the output row for a strip fixed to the display, the source row for a strip that
- * follows the delay (video_border_follows_delay). */
+ * first video_border_ext_rows display rows, each covering video_row_lines television lines (16 for the first profile), entirely, bit 0 the first
+ * video_border_ext_cols columns of every row. The cut-off column is never painted. pr is the row index of the coordinate system the strip lives in:
+ * the output row for a strip fixed to the display, the source row for a strip that follows the delay (video_border_follows_delay). */
 static void ivs_stic_rows_strips(const ivs_stic_rows *r, uint8_t *row, uint32_t pr)
 {
   uint32_t width = r->p->video_width;
-  if ((r->ext & 2u) != 0u && pr < r->p->video_border_ext_rows) {
+  if ((r->ext & 2u) != 0u && pr < r->p->video_border_ext_rows * r->p->video_row_lines) {
     memset(row, (int)r->border, width);
     return;
   }
@@ -320,7 +320,7 @@ static const uint8_t *ivs_stic_rows_next(ivs_stic_rows *r)
     (void)ivs_stic_rows_compose_to(r, p->video_card_rows);
     return NULL;
   }
-  sy = (int32_t)y - r->sv;
+  sy = (int32_t)y - r->sv * (int32_t)p->video_row_lines; /* the vertical delay register is in display rows; the plane is in television lines */
   if (sy < 0 || sy >= (int32_t)r->height) {
     /* no source row feeds this output row: it is exposed (the card-row buffer holds no source row that is still to be published here) */
     row = r->buf;

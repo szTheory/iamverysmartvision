@@ -305,6 +305,23 @@ static int vb_pin_follows_delay(void)
   return IVS_TEST_PASS;
 }
 
+/* ---- video.border.television-lines (LINE-04, plan 91-01): the top strip height is in television lines ---- */
+
+/* An extension height of 8 display rows covers 8 x video_row_lines = 16 television lines, so the first non-strip line is 16 (row 15 is strip,
+ * row 16 is the card layer). Under the old 8-plane-row reading the strip would end at row 7. */
+static int vb_television_lines(void)
+{
+  const ivs_stic_params *p = vb_scene0(2u, 8u); /* bit 1: the top strip only */
+  uint32_t y;
+  VC_CHECK(p != NULL && p->video_border_ext_rows == 8u && p->video_row_lines == 2u);
+  VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
+  for (y = 0u; y < 16u; y++) {
+    VC_CHECK(vb_at(100u, y) == 8u); /* the first 16 television lines are the border strip */
+  }
+  VC_CHECK(vb_at(100u, 16u) == 1u && vb_at(100u, 17u) == 1u); /* the first non-strip line is 16 */
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_video_border_cases[] = {
     {"video.border.strips-left-top", vb_strips_left_top, NULL},
     {"video.border.over-cards-and-mobs", vb_over_cards_and_mobs, NULL},
@@ -312,5 +329,6 @@ const ivs_test_case ivs_video_border_cases[] = {
     {"video.border.ext-bits-independent", vb_ext_bits_independent, NULL},
     {"video.border.default-pinned.top-strip-unit", vb_pin_top_strip_unit, NULL},
     {"video.border.default-pinned.follows-delay", vb_pin_follows_delay, NULL},
+    {"video.border.television-lines", vb_television_lines, NULL},
 };
 const size_t ivs_video_border_count = sizeof ivs_video_border_cases / sizeof ivs_video_border_cases[0];

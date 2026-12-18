@@ -189,3 +189,8 @@ video.judge.frame-plane-192
 video.judge.frame-plane-even-odd
 video.judge.oracle-duplication
 video.judge.oracle-mob-odd-lines
+# Plan 91-01 (LINE-04): collision, delay, border and last-row facts in television lines (one published row per TV line): a MOB on TV lines 192-193 sets bit 9, a vertical delay of N shifts N x 2 lines, the top strip covers 16 television lines, and the last published line is 191 with a 16-line card row.
+video.collision.television-lines
+video.delay.television-lines
+video.border.television-lines
+video.mob.television-lines-last-row

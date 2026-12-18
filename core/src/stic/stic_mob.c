@@ -179,7 +179,7 @@ void ivs_stic_collide_lines(const ivs_stic_params *p, const ivs_memsys *mem, con
   uint8_t who[IVS_STIC_COLL_COLS]; /* per grid column, one bit per MOB that has a set pattern pixel there on the line under test */
   int32_t rl = (int32_t)p->video_row_lines;
   int32_t width = (int32_t)p->video_width;
-  int32_t plane_lines = (int32_t)p->video_height * rl;
+  int32_t plane_lines = (int32_t)p->video_height; /* the plane is one row per television line; do NOT multiply by rl (Pitfall 1) */
   int32_t fx0 = -(int32_t)p->video_mob_origin_x; /* the grid's first plane column and one past its last */
   int32_t fx1 = (int32_t)p->video_grid_w - (int32_t)p->video_mob_origin_x;
   int32_t fy0 = -(int32_t)p->video_mob_origin_y * rl; /* the grid's first television line and one past its last */
@@ -265,7 +265,7 @@ void ivs_stic_collide_edges(const ivs_stic_params *p, const ivs_memsys *mem, uin
 {
   ivs_stic_mob mobs[IVS_STIC_MOBS];
   int32_t rl = (int32_t)p->video_row_lines;
-  int32_t plane_lines = (int32_t)p->video_height * rl;
+  int32_t plane_lines = (int32_t)p->video_height; /* the plane is one row per television line; do NOT multiply by rl (Pitfall 1) */
   int32_t fy0 = -(int32_t)p->video_mob_origin_y * rl;
   int32_t fy1 = ((int32_t)p->video_grid_h - (int32_t)p->video_mob_origin_y) * rl;
   uint32_t i;

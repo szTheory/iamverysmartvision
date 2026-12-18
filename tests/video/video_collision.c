@@ -1077,6 +1077,41 @@ static int vk_judge_truth_table_corrupt(void)
   return IVS_TEST_PASS;
 }
 
+/* ---- video.collision.television-lines (LINE-04, plan 91-01, Pitfall 1): the collision plane is 192 television lines, not video_height x rl ---- */
+
+/* An interacting MOB whose pattern rows sit on television lines 192 and 193 (Y 104: top = 2 x (104 - 8) = 192; grid rows 104 and 105 are inside
+ * the 105-line object grid but outside the 192-line plane) sets the border bit 9 and nothing else. A MOB at Y 88 (lines 160..167) is inside the
+ * plane and sets nothing. The border-bit flip clears the bit, proving the pixel is classified as grid-outside-plane rather than merely absent. */
+static int vk_television_lines(void)
+{
+  const ivs_stic_params *p;
+  ivs_stic_params q;
+  vk_mobw mob;
+  mob.x = 0x0108u; /* interaction enable (bit 8), X coordinate 8; the visible bit is not required for collision */
+  mob.y = 0x0068u; /* Y coordinate 104, size code 00 */
+  mob.a = 0x0804u; /* graphics RAM card 0 (solid), color 4 */
+  p = vk_scene(0);
+  VC_CHECK(p != NULL && p->video_row_lines == 2u && p->video_height == 192u);
+  vk_put(0u, &mob);
+  vk_frame(p, 1u);
+  VC_CHECK(vk_reg(0u) == 0x200u); /* bit 9 only: outside the 192-line plane, inside the grid */
+  /* control: the same MOB on television lines 160..167 is inside the plane and sets nothing */
+  p = vk_scene(0);
+  mob.y = 0x0058u; /* Y coordinate 88, size code 00: top = 160 */
+  vk_put(0u, &mob);
+  vk_frame(p, 1u);
+  VC_CHECK(vk_reg(0u) == 0u);
+  /* control: with the border bit off, the out-of-plane pixel sets nothing (the classification is what the case measures) */
+  p = vk_scene(0);
+  q = *p;
+  q.video_collision_border_bit = 0u;
+  mob.y = 0x0068u;
+  vk_put(0u, &mob);
+  vk_frame(&q, 1u);
+  VC_CHECK(vk_reg(0u) == 0u);
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_video_collision_cases[] = {
     {"video.collision.mob-mob-bits", vk_mob_mob_bits, NULL},
     {"video.collision.or-at-frame-end", vk_or_at_frame_end, NULL},
@@ -1090,6 +1125,7 @@ const ivs_test_case ivs_video_collision_cases[] = {
     {"video.collision.cpu-write-replaces", vk_cpu_write_replaces, NULL},
     {"video.collision.read-no-effect", vk_read_no_effect, NULL},
     {"video.collision.slice-invariant", vk_slice_invariant, NULL},
+    {"video.collision.television-lines", vk_television_lines, NULL},
     {"video.collision.default-pinned.x0", vk_pin_x0, NULL},
     {"video.collision.default-pinned.border-bit", vk_pin_border_bit, NULL},
     {"video.collision.default-pinned.offscreen", vk_pin_offscreen, NULL},

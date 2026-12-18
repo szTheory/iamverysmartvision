@@ -1361,6 +1361,31 @@ static int vm_judge_role_swapped(void)
   return IVS_TEST_PASS;
 }
 
+/* ---- video.mob.television-lines-last-row (LINE-04, plan 91-01): the plane is 192 television lines, the last row 191 exists and a card row spans 16 ---- */
+
+/* F-M0 (the cards only, no MOB): the last published television line 191 exists and repeats its sibling 190 (the card layer duplicates each display
+ * row across the two television lines), and a card row spans 16 television lines: the 5 x 5 color-2 block of display rows 48..52 is on television
+ * lines 96..105, and line 106 (the card row continues to 111) is beyond it. */
+static int vm_television_lines_last_row(void)
+{
+  const ivs_stic_params *p = vm_scene(&vm_frames[0]);
+  uint32_t y;
+  uint32_t x;
+  VC_CHECK(VF_PLANE_H == 192u);
+  VC_CHECK(p != NULL && p->video_height == 192u && p->video_card_h * p->video_row_lines == 16u);
+  VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
+  VC_CHECK(vm_plane[191u * VF_PLANE_W + 100u] == vm_plane[190u * VF_PLANE_W + 100u]); /* row 191 exists and repeats row 190 */
+  for (x = 0u; x < VF_PLANE_W - 1u; x++) {
+    VC_CHECK(vm_plane[191u * VF_PLANE_W + x] == vm_plane[190u * VF_PLANE_W + x]);
+  }
+  for (y = 96u; y < 106u; y++) {
+    VC_CHECK(vm_plane[y * VF_PLANE_W + 80u] == 2u); /* the block's ten television lines (display rows 48..52) */
+  }
+  VC_CHECK(vm_plane[106u * VF_PLANE_W + 80u] == 1u); /* the same card row continues, past the block */
+  VC_CHECK(vm_plane[96u * VF_PLANE_W + 80u] == vm_plane[97u * VF_PLANE_W + 80u]); /* the first display row duplicates onto its sibling line */
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_video_mob_cases[] = {
     {"video.mob.base-neutral", vm_base_neutral, NULL},
     {"video.mob.frame-placement-clip", vm_frame_placement_clip, NULL},
@@ -1382,6 +1407,7 @@ const ivs_test_case ivs_video_mob_cases[] = {
     {"video.mob.default-pinned.sampling-8x16", vm_pin_sampling_8x16, NULL},
     {"video.mob.every-line-y1x", vm_every_line_y1x, NULL},
     {"video.mob.every-line-8x16", vm_every_line_8x16, NULL},
+    {"video.mob.television-lines-last-row", vm_television_lines_last_row, NULL},
     {"video.mob.card-limit-overlay", vm_card_limit_overlay, NULL},
     {"video.mob.card-limit-collision", vm_card_limit_collision, NULL},
     {"video.mob.card-limit-edge", vm_card_limit_edge, NULL},

@@ -82,7 +82,7 @@ static int vd_hdelay_shift(void)
     p = vd_scene0(h, 0u);
     VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
     VC_CHECK(vd_at(79u + h, 48u) == 1u && vd_at(80u + h, 48u) == 2u && vd_at(84u + h, 52u) == 2u && vd_at(85u + h, 52u) == 1u);
-    VC_CHECK(vm_count(2u) == 25u && vm_count(8u) == 96u * h);
+    VC_CHECK(vm_count(2u) == 25u && vm_count(8u) == 192u * h);
     for (y = 0u; y < VF_PLANE_H; y++) {
       for (x = 0u; x < h; x++) {
         VC_CHECK(vd_at(x, y) == 8u);
@@ -410,7 +410,7 @@ static int vd_stream_one(uint32_t k)
   ivs_psg_sink kc;
   uint32_t y;
   VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
-  VC_CHECK(p->video_slot_bytes == VM_SLOT_BYTES && p->video_width == 159u && p->video_height == 96u);
+  VC_CHECK(p->video_slot_bytes == VM_SLOT_BYTES && p->video_width == 159u && p->video_height == 192u);
   vm_state_get()->windows_active = 1u; /* the frame is displayed */
   sa = *vm_state_get();
   sb = *vm_state_get();
@@ -555,9 +555,10 @@ static int vd_pin_range(void)
         VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
         VC_CHECK(vm_count(2u) == 25u);
         if (reg == VD_H_REG) {
-          VC_CHECK(vd_at(80u + d, 48u) == 2u && vm_count(8u) == 96u * d);
+          VC_CHECK(vd_at(80u + d, 96u) == 2u && vm_count(8u) == 192u * d); /* a horizontal delay exposes d columns of 192 television lines */
         } else {
-          VC_CHECK(vd_at(80u, 48u + d) == 2u && vm_count(8u) == 159u * d);
+          /* a vertical delay of d shifts 2d television lines; the block top display row 48 is television line 96 and exposes 2d rows of 159 columns */
+          VC_CHECK(vd_at(80u, 96u + 2u * d) == 2u && vm_count(8u) == 159u * 2u * d);
         }
       }
     }
@@ -740,6 +741,32 @@ static int vd_judge_frame_corrupt(void)
   return IVS_TEST_PASS;
 }
 
+/* ---- video.delay.television-lines (LINE-04, plan 91-01): the vertical delay register shifts television lines, not display rows ---- */
+
+/* A register value d moves the card pixel at display row 48 down by 2d television lines (video_row_lines x d) and exposes 2d television lines of
+ * 159 published columns; the horizontal register moves it d columns (one television line per row). Derived by hand from rule STIC-R46 under the
+ * doubled plane. */
+static int vd_television_lines(void)
+{
+  const ivs_stic_params *p = vd_scene0(0u, 3u);
+  uint32_t d;
+  VC_CHECK(p != NULL && p->video_row_lines == 2u);
+  VC_CHECK(vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
+  VC_CHECK(vd_at(80u, 102u) == 2u && vd_at(80u, 101u) != 2u); /* the block top display row 48 is TV line 96; +2 x 3 = 102 */
+  for (d = 1u; d <= 3u; d++) {
+    p = vd_scene0(0u, d);
+    VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
+    VC_CHECK(vd_at(80u, 96u + 2u * d) == 2u); /* the block top on television line 96 + 2d */
+    if (d > 1u) {
+      VC_CHECK(vd_at(80u, 96u + 2u * d - 1u) != 2u); /* not on the television line above its top */
+    }
+    p = vd_scene0(d, 0u);
+    VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane_buf()) == VF_PLANE_BYTES);
+    VC_CHECK(vd_at(80u + d, 96u) == 2u && vd_at(80u + d - 1u, 96u) != 2u); /* the horizontal delay moves d columns */
+  }
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_video_delay_cases[] = {
     {"video.hdelay.shift-right-cards-and-mobs", vd_hdelay_shift, NULL},
     {"video.hdelay.clip-right", vd_hdelay_clip_right, NULL},
@@ -748,6 +775,7 @@ const ivs_test_case ivs_video_delay_cases[] = {
     {"video.vdelay.no-bus-window-change", vd_no_bus_window_change, NULL},
     {"video.delay.stream-equals-plane", vd_stream_equals_plane, NULL},
     {"video.delay.slice-invariant", vd_slice_invariant, NULL},
+    {"video.delay.television-lines", vd_television_lines, NULL},
     {"video.hdelay.default-pinned.range", vd_pin_range, NULL},
     {"video.hdelay.default-pinned.exposed-area", vd_pin_hdelay_exposed, NULL},
     {"video.vdelay.default-pinned.exposed-area", vd_pin_vdelay_exposed, NULL},
