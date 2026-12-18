@@ -1,7 +1,7 @@
 # Suite runner-process (plan 04-20, D-20, D-21, D-23, D-32): tests/runner-process-tap.sh runs the
 # real ivs-run of each preset.
 # runner-process.scenario.<id>: one case per line of data/expected/runner-scenarios.ids (exit
-#   code, outcome, exit.code, outcome.detail, `ivsr 3` first and `report.end <n>` last);
+#   code, outcome, exit.code, outcome.detail, `ivsr 4` first and `report.end <n>` last);
 #   needs-user-exec needs an operator EXEC the gate never has and is a visible skip; since plan 07-10
 #   (D-31) so is owner-exec-title, the template of the owner-local route (docs/owner-images.md), and the
 #   gate prints one `-- SKIPPED <preset>/<suite>/<id>: <reason>` line per skipped id and preset.

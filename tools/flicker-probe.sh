@@ -15,7 +15,7 @@
 # refs/ by physical path, and opens the owner's images. Classify mode reads one NAMED synthetic runner-format report and is
 # CI-safe: the committed reports under tests/flicker/reports are project-authored test inputs that carry no image byte, and the
 # same per-index rule as the pure C classifier (tests/video/video_flicker.c) is applied to the observed vector they carry. This
-# is the synthetic test grammar, not a real runner report: a real `ivsr 3` report carries scenario.id, outcome, exit.code,
+# is the synthetic test grammar, not a real runner report: a real `ivsr 4` report carries scenario.id, outcome, exit.code,
 # digest.* and output.video.frames lines and is out of scope, so classify mode is never run on an owner run. The owner applies
 # the zero-blank drop rule to the durable table instead (docs/video/flicker-classification.md).
 #
@@ -26,7 +26,7 @@
 #   the owner's EXEC and GROM; an optional third positional is an IVSC cartridge. Each batch covers at most 16 frames (the
 #   scenario capture cap) and the report is read for each frame assert's `got` word: `yes`, `no`, or `-` (the frame was not
 #   delivered, so its assert never ran). The temporary scenario is made in a mktemp directory outside the work tree.
-#   Classify mode: the report is read fail-closed (first line `ivsr 3`, last line `report.end <n>` with n the lines before it,
+#   Classify mode: the report is read fail-closed (first line `ivsr 4`, last line `report.end <n>` with n the lines before it,
 #   one `step.<k>.assert.<j> <pass|fail> ... got <yes|no|->` per intermediate line). With --expect the per-index rule prints
 #   the named flags, `+`-joined when more than one fires, and `match` is vector equality (an expected blank never matches a
 #   missing `-`); a malformed report prints one `fail report <reason>` line and exits 1.
@@ -111,7 +111,7 @@ if [ -n "$classify" ]; then
     function flagset(f) { if (flag == "none") flag = f; else if (index(flag, f) == 0) flag = flag "+" f }
     BEGIN { n = 0; bad = ""; endseen = 0; decl = -1 }
     NR == 1 {
-      if ($0 != "ivsr 3") { bad = "header"; exit }
+      if ($0 != "ivsr 4") { bad = "header"; exit }
       next
     }
     /^report[.]end / {
