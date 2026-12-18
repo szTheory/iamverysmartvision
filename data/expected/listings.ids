@@ -15,3 +15,4 @@ diag-gram-1-twin cart fixtures/FX-diag-gram-1/diag-gram-1-twin.listing.txt
 ivs-mob-collision-objective-1 cart build/dev/images/mob-collision-objective.listing.txt
 flicker-vbl cart fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt
 flicker-edge cart fixtures/FX-diag-flicker-1/flicker-edge.listing.txt
+flicker-sweep cart fixtures/FX-flicker-sweep-1/flicker-sweep.listing.txt
