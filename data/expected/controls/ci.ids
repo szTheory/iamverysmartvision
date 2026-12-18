@@ -8,3 +8,5 @@ ci-parity-release-secret
 ci-parity-release-top-write
 ci-parity-gate-job-write
 ci-parity-release-no-tag-trigger
+# Owning plan 94-06: the D-134 gate.yml one-job rule (a second job is refused by name).
+ci-parity-gate-job-set
