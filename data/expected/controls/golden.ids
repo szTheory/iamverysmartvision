@@ -29,3 +29,8 @@ golden-skip-ok-without-user-content
 # reports found, so a release-only scenario whose release report went missing is refused instead of
 # shrinking the count. One control: the toy row marked release-only with its release report deleted.
 golden-release-only-no-report
+# Plan 94-02 (D-141, GRD-01): the audio non-silence rule. One control trips both directions from
+# one run: the sounding toy report overlaid with output.audio.peak 0 (audio-silent-on-sounding) and
+# the silent toy report overlaid with output.audio.peak 15 (audio-sounding-on-silent), with the dev
+# and release copies changed identically so no collateral finding appears.
+golden-audio-silent
