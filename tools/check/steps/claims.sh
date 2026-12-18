@@ -65,7 +65,7 @@ HANDOFF_IDS='H7-1 H7-2 H8-3 D10 D11 H16-1 H16-2 H16-3 D10-VID-08 H30-1 H31-1 H18
 # The disposition each id carries, pinned here for the same reason the id set is: a row with the
 # right id and the wrong disposition reads as a performed handoff that nobody performed, and the
 # ledger is the only place a later milestone looks. Edit both lists together or not at all.
-HANDOFF_DISP='H7-1=handed-off H7-2=handed-off H8-3=handed-off D10=not-performed D11=not-performed H16-1=handed-off H16-2=handed-off H16-3=handed-off D10-VID-08=not-performed H30-1=handed-off H31-1=not-performed H18-1=handed-off H63-1=handed-off H64-1=not-performed H64-2=not-performed H64-3=not-performed H87-1=not-performed H88-1=not-performed H90-1=not-performed'
+HANDOFF_DISP='H7-1=handed-off H7-2=handed-off H8-3=handed-off D10=not-performed D11=not-performed H16-1=handed-off H16-2=handed-off H16-3=handed-off D10-VID-08=not-performed H30-1=handed-off H31-1=not-performed H18-1=handed-off H63-1=handed-off H64-1=handed-off H64-2=not-performed H64-3=not-performed H87-1=not-performed H88-1=not-performed H90-1=not-performed'
 hled="$ROOT/data/expected/handoffs.ids"
 
 hb=$(mktemp "${TMPDIR:-/tmp}/claims.XXXXXX") || exit 1
