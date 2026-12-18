@@ -399,15 +399,15 @@ The rule the statements follow: a relation is stated wherever the value is deriv
 itself, and a literal only where this page pins the literal or where the statement quotes the number this
 tree's invocation printed.
 
-**The report.** Its first line is `ivsr 3`. Its last line is `report.end 78`, and that number is the report's
-own line count: it is the count of lines before it, so the file holds seventy-nine printed lines and its last
-line says seventy-eight. It is a truncation guard - a cut report cannot read as complete - and it is **not**
+**The report.** Its first line is `ivsr 4`. Its last line is `report.end 80`, and that number is the report's
+own line count: it is the count of lines before it, so the file holds eighty-one printed lines and its last
+line says eighty. It is a truncation guard - a cut report cannot read as complete - and it is **not**
 the tick this scenario stops at.
 
 **The stop tick.** The trace's `end` record carries `tick=`, which is the tick the machine stopped at, and
 that number equals the single step record's `end=` and the report's own `step.1.now_ticks`. Three records
 state one number. No golden pins this report, so the two figures quoted here are the ones this tree's
-invocation printed: seventy-nine report lines, and an `end` record whose `tick=` is `2084`.
+invocation printed: eighty-one report lines, and an `end` record whose `tick=` is `2084`.
 
 **The trace.** Its first record is an access record whose `kind=` is `iab`, and its last line is the `end`
 record. The `end` record's `records=` equals the number of `tick=` lines the file holds. With both

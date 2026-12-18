@@ -58,8 +58,8 @@ exits 0 for the outcome `pass`.
 
 ## Expected output
 
-The report is 131 lines. The first is `ivsr 3` and the last is
-`report.end 130`, the count of lines before it, so a truncated report cannot be
+The report is 133 lines. The first is `ivsr 4` and the last is
+`report.end 132`, the count of lines before it, so a truncated report cannot be
 read as complete. The run ends with these nine lines:
 
 ```
@@ -71,7 +71,7 @@ video.row_lines 1
 video.frame.last_tick 776568
 video.chain.check pass
 host.calls 11
-report.end 130
+report.end 132
 ```
 
 `host.calls` is the one key here that depends on the host: it counts host
@@ -87,7 +87,7 @@ The expected outcome is the committed golden
 `golden` step uses. Its body is the run's report filtered to a fixed key list,
 in report order, so the comparison is a filtered equality: every non-comment
 line of the golden appears once, verbatim, in the report, and the golden holds
-124 such lines against the report's 131. The keys left out are the ones that
+124 such lines against the report's 133. The keys left out are the ones that
 are not a function of the scenario and the images - `ivsr`, `api.version`,
 `host.calls`, `report.end` and the operator keys - which is why the tail above
 is quoted with `host.calls` qualified rather than folded into the comparison.
