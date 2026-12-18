@@ -19,6 +19,8 @@ typedef struct ivs_runner_achain {
   uint64_t samples; /* samples fed so far (the step number of the last one) */
   uint32_t prev;    /* the previous sample's four bytes as a little-endian number (A in bits 7..0) */
   uint32_t reserved;
+  uint32_t peak;        /* the maximum of A+B+C over the fed samples (0-45), from the delivered bytes */
+  uint64_t full_scale;  /* the count of fed samples whose A+B+C is 45 (all three levels at 15) */
 } ivs_runner_achain;
 
 /* Chain of nothing: 32 zero bytes, no changes, no samples, previous levels 0. */

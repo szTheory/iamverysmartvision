@@ -7,7 +7,7 @@
 #   ivs-run --content-dir <content> <operator-args split on ,> <root>/data/scenarios/<id>.ivss
 # where <content> is this run's temp copy of the build-tree images dir; id
 # runner-process.scenario.<id>. The judge requires the inventory's exit code; a report whose first
-# line is `ivsr 3` and whose last is `report.end <n>` (n = the lines before it, LF-terminated);
+# line is `ivsr 4` and whose last is `report.end <n>` (n = the lines before it, LF-terminated);
 # exactly one `outcome` and one `exit.code` line equal to the inventory's; and `outcome.detail`
 # equal to the scenario's `# expect-detail: <text>` comment line (`-` without one). A scenario
 # with a `# expect-stderr: <text>` comment line must instead print no report and exactly the line
@@ -400,7 +400,7 @@ judge() {
     why no-report "empty stdout"
   else
     _first=$(sed -n '1p' "$_o")
-    [ "$_first" = "ivsr 3" ] || why header "first line '$_first', expected 'ivsr 3'"
+    [ "$_first" = "ivsr 4" ] || why header "first line '$_first', expected 'ivsr 4'"
     _nr=$(awk 'END { print NR }' "$_o")
     _nl=$(wc -l < "$_o" | tr -d ' ')
     _last=$(sed -n '$p' "$_o")
@@ -814,7 +814,7 @@ beacon_report_reject() {
 beacon_reframe_report() {
   [ "$(grep -c '^report\.end ' "$1")" -eq 1 ] || return 1
   awk '$1 == "report.end" { next } { print; n++ } END { print "report.end " n }' "$1" > "$2" || return 1
-  [ "$(sed -n '1p' "$2")" = 'ivsr 3' ] || return 1
+  [ "$(sed -n '1p' "$2")" = 'ivsr 4' ] || return 1
   _bf_lines=$(wc -l < "$2" | tr -d ' ')
   [ "$(sed -n '$p' "$2")" = "report.end $((_bf_lines - 1))" ]
 }
@@ -3791,7 +3791,7 @@ fp_img "$sr/refs/g.bin" 2048
 rm -f "$sr/build/release/runner/ivs-run"
 {
   printf '%s\n' '#!/bin/sh'
-  printf '%s\n' "printf 'ivsr 3\\n'"
+  printf '%s\n' "printf 'ivsr 4\\n'"
   printf '%s\n' "printf 'outcome guest-fail\\n'"
   printf '%s\n' "printf 'step.1.stop_reason halted\\n'"
   printf '%s\n' "printf 'step.1.assert.1 fail frame 0 displayed == yes got yes\\n'"
@@ -8386,7 +8386,7 @@ ix_end_tick() {
 
 mkdir -p "$tmp/ix" || exit 1
 
-# runner-process.inspect.trace-records: the tracer, end to end. Exit 0, a report that begins `ivsr 3` and ends
+# runner-process.inspect.trace-records: the tracer, end to end. Exit 0, a report that begins `ivsr 4` and ends
 # `report.end <n>`, a trace whose records and units are above zero, a tick domain, one step record, the end
 # record last, and the end tick equal to the step record's end equal to the report's own step.1.now_ticks.
 : > "$tmp/why"
@@ -8401,8 +8401,8 @@ else
   [ "$rc" -eq 0 ] || { ok=0; why exit-code "the trace run exited $rc: $(sed -n '1p' "$tmp/runs/ix-trace.err")"; }
   [ -s "$ixt" ] || { ok=0; why no-output "the trace run wrote no trace"; }
   if [ "$ok" -eq 1 ]; then
-    [ "$(sed -n '1p' "$tmp/runs/ix-trace.out")" = 'ivsr 3' ] \
-      || { ok=0; why report-header "the report's first line is '$(sed -n '1p' "$tmp/runs/ix-trace.out")', not 'ivsr 3'"; }
+    [ "$(sed -n '1p' "$tmp/runs/ix-trace.out")" = 'ivsr 4' ] \
+      || { ok=0; why report-header "the report's first line is '$(sed -n '1p' "$tmp/runs/ix-trace.out")', not 'ivsr 4'"; }
     grep -q -E '^report\.end [0-9]+$' "$tmp/runs/ix-trace.out" \
       || { ok=0; why report-end "the report does not end with a report.end line"; }
     ix_records "$ixt" || ok=0

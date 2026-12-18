@@ -288,7 +288,7 @@ while [ "$made" -lt "$frames" ]; do
   # (`step.1.stop_reason -`); guest-fail and harness-fail are legitimate, because the probe's own `displayed == yes` asserts
   # fail on a blank frame and that is exactly what the probe records. A failed run exits not-performed (3), never an exit-0
   # all-`-` table that could be mistaken for an observation.
-  if [ ! -s "$tmp/report" ] || ! grep -q '^ivsr 3$' "$tmp/report" || ! grep -q '^report\.end [0-9][0-9]*$' "$tmp/report"; then
+  if [ ! -s "$tmp/report" ] || ! grep -q '^ivsr 4$' "$tmp/report" || ! grep -q '^report\.end [0-9][0-9]*$' "$tmp/report"; then
     printf 'flicker-probe: the runner did not produce a complete report (exit %s)\n' "$rc" >&2
     exit 3
   fi
