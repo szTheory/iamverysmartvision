@@ -77,7 +77,7 @@ void vm_expected(const vm_frame *f, uint8_t *exp)
   uint32_t x;
   for (y = 0u; y < VF_PLANE_H; y++) {
     for (x = 0u; x < VF_PLANE_W; x++) {
-      exp[y * VF_PLANE_W + x] = vm_symbol(f->plane[2u * y][x]);
+      exp[y * VF_PLANE_W + x] = vm_symbol(f->plane[VF_LITERAL_STRIDE * y][x]);
     }
   }
 }

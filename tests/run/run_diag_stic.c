@@ -61,6 +61,12 @@ typedef struct ds_frame_lit {
 #define DS_DOMAINS 9u
 #define DS_W 159u
 #define DS_H 96u
+/* The generated literal is frame-rows (192) television lines; the delivered plane is DS_H rows, so a reader samples the even lines.
+ * The ratio is derived from the literal array and pinned at compile time, so a shorter or taller literal fails the build instead of
+ * indexing past the generated array (plan 90-04, WR-01). */
+#define DS_LITERAL_H (sizeof ds_plane_F_D1 / sizeof ds_plane_F_D1[0])
+#define DS_LITERAL_STRIDE (DS_LITERAL_H / DS_H)
+_Static_assert(DS_LITERAL_H == 2u * DS_H, "the F-D1 literal holds two television lines per delivered plane row");
 #define DS_STROBE_ADDR 0x500Du /* the address word of MVO R0, $0020 in the listing (the display-enable strobe) */
 #define DS_RESERVED_REG 0x0022u
 
@@ -353,7 +359,7 @@ static int ds_frame_matches(const ds_obs *o, uint32_t lit)
   }
   for (y = 0u; y < DS_H; y++) {
     for (x = 0u; x < DS_W; x++) {
-      uint32_t want = ds_hexval(ds_frames[lit].plane[2u * y][x]);
+      uint32_t want = ds_hexval(ds_frames[lit].plane[DS_LITERAL_STRIDE * y][x]);
       uint32_t have = s[IVS_FRAME_HEADER_BYTES + y * DS_W + x];
       if (want != have) {
         ivs_test_diag("%s: pixel (%u,%u) expected %u, delivered %u", ds_frames[lit].name, (unsigned)x, (unsigned)y,

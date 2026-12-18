@@ -66,7 +66,7 @@ static uint32_t vj_sampled_wildcards(const char *const *rows)
   uint32_t n = 0u;
   for (y = 0u; y < VF_PLANE_H; y++) {
     for (x = 0u; x < VF_PLANE_W - 1u; x++) {
-      n += rows[2u * y][x] == '-' ? 1u : 0u;
+      n += rows[VF_LITERAL_STRIDE * y][x] == '-' ? 1u : 0u;
     }
   }
   return n;
@@ -148,7 +148,7 @@ static int vj_frame_plane_192(void)
   uint32_t y;
   VC_CHECK(f != NULL);
   for (y = 0u; y < VF_PLANE_H; y++) {
-    even[y] = f->plane[2u * y];
+    even[y] = f->plane[VF_LITERAL_STRIDE * y];
   }
   VC_CHECK(vj_old_sampling_judge(even, VF_PLANE_H, f->sha_text) == NULL); /* the true 96-row sample passes */
   VC_CHECK(vj_old_sampling_judge(f->plane, VF_LITERAL_H, f->sha_text) != NULL);
@@ -223,14 +223,14 @@ static int vj_frame_plane_even_odd(void)
   VC_CHECK(vj_row_count(m9->plane[49], '4') == 2u);
   VC_CHECK(m9->plane[49][40] == '4' && m9->plane[49][41] == '4');
   for (d = 0u; d < VF_PLANE_H; d++) {
-    stub[2u * d] = m8->plane[2u * d];
-    stub[2u * d + 1u] = m8->plane[2u * d];
+    stub[VF_LITERAL_STRIDE * d] = m8->plane[VF_LITERAL_STRIDE * d];
+    stub[VF_LITERAL_STRIDE * d + 1u] = m8->plane[VF_LITERAL_STRIDE * d];
   }
   diff = vj_literal_first_diff(m8->plane, stub, VF_LITERAL_H);
   VC_CHECK(diff == (long)(49u * VF_PLANE_W + 26u)); /* the stub differs where the staircase widens on line 49 */
   for (d = 0u; d < VF_PLANE_H; d++) {
-    stub[2u * d] = m9->plane[2u * d];
-    stub[2u * d + 1u] = m9->plane[2u * d];
+    stub[VF_LITERAL_STRIDE * d] = m9->plane[VF_LITERAL_STRIDE * d];
+    stub[VF_LITERAL_STRIDE * d + 1u] = m9->plane[VF_LITERAL_STRIDE * d];
   }
   diff = vj_literal_first_diff(m9->plane, stub, VF_LITERAL_H);
   VC_CHECK(diff == (long)(49u * VF_PLANE_W + 41u)); /* the tall MOB's line 49 has two pixels at x 40, 41 */
@@ -253,10 +253,10 @@ static int vj_oracle_duplication(void)
     const vf_frame *f = vf_frame_get(i);
     VC_CHECK(f != NULL);
     for (d = 0u; d < VF_PLANE_H; d++) {
-      VC_CHECK(strcmp(f->plane[2u * d], f->plane[2u * d + 1u]) == 0);
+      VC_CHECK(strcmp(f->plane[VF_LITERAL_STRIDE * d], f->plane[VF_LITERAL_STRIDE * d + 1u]) == 0);
     }
     if (f->sha_text[0] != '\0') {
-      vj_rows_sha(f->plane, 2u, hex);
+      vj_rows_sha(f->plane, VF_LITERAL_STRIDE, hex);
       VC_CHECK(strcmp(hex, f->sha_text) == 0);
     }
     frames++;
@@ -265,13 +265,13 @@ static int vj_oracle_duplication(void)
     const vm_frame *f = vm_frame_get(i);
     VC_CHECK(f != NULL);
     for (d = 0u; d < VF_PLANE_H; d++) {
-      VC_CHECK(strcmp(f->plane[2u * d], f->plane[2u * d + 1u]) == 0);
+      VC_CHECK(strcmp(f->plane[VF_LITERAL_STRIDE * d], f->plane[VF_LITERAL_STRIDE * d + 1u]) == 0);
     }
     if (strcmp(f->name, "F-M7") == 0) {
       VC_CHECK(f->sha_text[0] == '\0'); /* unknown rectangles: no hash */
       VC_CHECK(vj_sampled_wildcards(f->plane) == 663u);
     } else if (f->sha_text[0] != '\0') {
-      vj_rows_sha(f->plane, 2u, hex);
+      vj_rows_sha(f->plane, VF_LITERAL_STRIDE, hex);
       VC_CHECK(strcmp(hex, f->sha_text) == 0);
     }
     frames++;
