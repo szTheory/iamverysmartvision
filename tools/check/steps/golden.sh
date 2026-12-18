@@ -90,8 +90,13 @@
 #   report and a missing or non-decimal value is golden-mismatch; full_scale is reported but not
 #   guarded, because the summed level reaching 45 is normal for this profile (owner decision,
 #   option A). The authored scenario (data/scenarios/<# scenario id>.ivss) is the independent
-#   expectation: a sounding row's `assert audio at` lines must carry a nonzero component and a
-#   silent row's must carry none (golden-mismatch), with no core or report read for that check.
+#   expectation WHERE it carries `assert audio at` lines: a sounding row's lines must carry a
+#   nonzero component and a silent row's must carry none (golden-mismatch), with no core or report
+#   read for that check. A scenario with no such line (bench-lamp-input and diag-ctrl-psg-pass are
+#   the committed sounding examples) has no independent expectation, so its classification rests on
+#   the report peak alone; the pass-line stats `audio-acc=none:<n>` (every audio-observed golden
+#   whose scenario has no `assert audio at` line) and `audio-acc-none-sounding=<m>` (the sounding
+#   subset) make that skip visible rather than silent (review WR-03).
 # Tokens: golden-header-missing-tier, golden-header-missing-oracle,
 #   golden-self-recorded-wrong-tier, golden-empty-domain-observed, golden-mismatch,
 #   golden-expect-drift, golden-dev-release-diff, golden-user-scenario-tracked,
@@ -100,7 +105,8 @@
 # Stats: goldens=<golden files> reports=<dev reports> host-dependent=<skipped report ids>
 #   release-only=<inventory rows whose column 5 is release-only, each required to have its release
 #   report> audio-sounding=<ids in data/expected/audio-sounding.ids> audio-silent=<ids in
-#   data/expected/audio-silent.ids>.
+#   data/expected/audio-silent.ids> audio-acc=none:<audio-observed goldens whose scenario has no
+#   `assert audio at` line> audio-acc-none-sounding=<of those, the rows classified sounding>.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
 : "${CHECK_DIR:?CHECK_DIR is not set}"
@@ -198,6 +204,12 @@ live_count() {
 
 goldens=0
 : > "$tmp/audioobs"
+# The independent-expectation coverage (review WR-03): an audio-observed golden whose authored
+# scenario carries no `assert audio at` line has no independent expectation, so its classification
+# rests on the delivered report's peak alone. That is reported, never silent: acc_none counts every
+# such row and acc_none_snd the sounding subset, both on the pass line.
+acc_none=0
+acc_none_snd=0
 grep -E '^data/golden/[^/]+$' "$FILELIST" > "$tmp/goldens" || :
 while IFS= read -r g; do
   case $g in
@@ -429,6 +441,10 @@ while IFS= read -r g; do
       }
       END { if (!found) print "none"; else print (nz ? "nonzero" : "zero") }' "$ROOT/$sf")
     case $acc in
+      none)
+        acc_none=$((acc_none + 1))
+        if [ "$snd" -eq 1 ]; then acc_none_snd=$((acc_none_snd + 1)); fi
+        ;;
       zero) [ "$snd" -eq 1 ] && bad golden-mismatch "$g (classified sounding, but $sf has no nonzero audio assert component)" ;;
       nonzero) [ "$sil" -eq 1 ] && bad golden-mismatch "$g (classified silent, but $sf has a nonzero audio assert component)" ;;
     esac
@@ -549,4 +565,4 @@ if [ -s "$find" ]; then
   done
   exit 1
 fi
-printf -- '-- golden pass goldens=%s reports=%s host-dependent=%s release-only=%s audio-sounding=%s audio-silent=%s\n' "$goldens" "$reports" "$hostdep" "$relonly" "$(wc -l < "$tmp/audsound" | tr -d ' ')" "$(wc -l < "$tmp/audsilent" | tr -d ' ')"
+printf -- '-- golden pass goldens=%s reports=%s host-dependent=%s release-only=%s audio-sounding=%s audio-silent=%s audio-acc=none:%s audio-acc-none-sounding=%s\n' "$goldens" "$reports" "$hostdep" "$relonly" "$(wc -l < "$tmp/audsound" | tr -d ' ')" "$(wc -l < "$tmp/audsilent" | tr -d ' ')" "$acc_none" "$acc_none_snd"

@@ -1,9 +1,10 @@
 # Audio-observed goldens whose authored scenario is silent (plan 94-02, D-141). One id per
 # non-comment line, keyed by the `.digests` golden file basename (never the `# scenario:` header:
 # data/golden/diag-cpu-1.digests declares `# scenario: diag-boot-pass`). Derivation: every authored
-# `assert audio at <tick> A=<a> B=<b> C=<c>` line carries zero components (or the scenario has
-# none and its authored audio schedule is the derivation), corroborated by the delivered report's
-# `output.audio.peak` at 0 and `output.audio.changes` at 0.
+# `assert audio at <tick> A=<a> B=<b> C=<c>` line carries zero components; a scenario with no such
+# line has no authored cross-check (the golden step reports it as `audio-acc=none`), so its
+# classification rests on the delivered report's `output.audio.peak` at 0 and
+# `output.audio.changes` at 0 alone.
 bench-lamp-idle
 demo-lamp-tone-idle
 diag-cpu-1
