@@ -23,6 +23,7 @@ grid 167 105 tag=tier1-primary-doc src=SRC-gi-1980-catalog@toy-page conf=none
 visible-of-grid 159 96 tag=tier1-primary-doc src=SRC-gi-1980-catalog@toy-page conf=none
 last-column-clip right tag=tier4-community src=SRC-bsr-2609@toy-page conf=C101
 row-lines 2 tag=inference src=SRC-gi-1980-catalog@toy-page conf=C105
+frame-rows 192 tag=derived-by-recipe src=none conf=none
 colors 16 tag=tier1-primary-doc src=SRC-gi-1980-catalog@toy-page conf=none
 header-bytes 32 tag=delegated-decision src=none conf=none
 plane-bytes 15264 tag=derived-by-recipe src=none conf=none
