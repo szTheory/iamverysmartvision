@@ -151,6 +151,9 @@ typedef struct demo_observation {
 static demo_observation demo;
 static unsigned demo_current_call;
 static int demo_capture;
+/* Set by the `late` stand-in: the state callback answers one call later, so the drawn change lands on call 9. The live
+ * path and every other stand-in leave it 0. */
+static int demo_late;
 
 /* The last line the module wrote, kept whole so a mode can read the REASON the adapter named. The adapter prints
  * `the core refused the snapshot (IVS_REASON_<n>)`, which is the only channel a frontend has for it, and reading
@@ -508,7 +511,7 @@ static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned
 {
   if (demo_capture != 0 && port == 0u && device == IVS_RETRO_DEVICE_JOYPAD && index == 0u &&
       id == IVS_RETRO_DEVICE_ID_JOYPAD_B) {
-    if (demo_current_call > DEMO_IDLE_CALL) {
+    if (demo_current_call > DEMO_IDLE_CALL + (demo_late != 0 ? 1u : 0u)) {
       demo.key1_samples++;
       return (int16_t)1;
     }
@@ -2145,6 +2148,7 @@ static void demo_reset(void)
   memset(&demo, 0, sizeof demo);
   demo_current_call = 0u;
   demo_capture = 1;
+  demo_late = 0;
   drive_active = 1;
   drive_joypad = 1;
   drive_port = 0u;
@@ -2218,7 +2222,8 @@ static int demo_standin(const char *kind)
   int blank = strcmp(kind, "blank") == 0;
   int missing = strcmp(kind, "missing") == 0;
   int bad_geometry = strcmp(kind, "bad-geometry") == 0;
-  if (!stuck && !blank && !missing && !bad_geometry && strcmp(kind, "pass") != 0) {
+  int late = strcmp(kind, "late") == 0;
+  if (!stuck && !blank && !missing && !bad_geometry && !late && strcmp(kind, "pass") != 0) {
     printf("-- FAIL libretro-demo-output-usage: unknown stand-in '%s'\n", kind);
     return 1;
   }
@@ -2227,8 +2232,9 @@ static int demo_standin(const char *kind)
     return 1;
   }
   demo_reset();
+  demo_late = late;
   for (call = 1u; call <= DEMO_HELD_CALL; call++) {
-    int pressed = call > DEMO_IDLE_CALL;
+    int pressed = call > DEMO_IDLE_CALL + (late ? 1u : 0u);
     uint32_t lamp0 = 0u;
     demo.run_calls++;
     demo_current_call = call;

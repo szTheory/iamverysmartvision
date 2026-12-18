@@ -5413,6 +5413,7 @@ result runner-process.judge.libretro-refusal-matrix
 ok=1
 demo_output_token=
 demo_output_line=
+demo_late_ok=0
 if [ -z "$frame_probe" ] || [ -z "$module" ]; then
   ok=0; why libretro-demo-output 'the dynamic probe or module argument is missing'
 elif ! refusals_prepare; then
@@ -5427,12 +5428,13 @@ else
     demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* pressed=00D02020 idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
     [ -n "$demo_output_line" ] || { ok=0; why libretro-demo-output 'the positive output stand-in produced no complete observed witness'; }
   fi
-  for demo_kind in blank missing stuck-idle bad-geometry; do
+  for demo_kind in blank missing stuck-idle bad-geometry late; do
     case "$demo_kind" in
       blank) demo_expected=libretro-demo-output-blank ;;
       missing) demo_expected=libretro-demo-output-missing ;;
       stuck-idle) demo_expected=libretro-demo-output-input-transition ;;
       bad-geometry) demo_expected=libretro-demo-output-geometry ;;
+      late) demo_expected=press-to-frame-late ;;
     esac
     run_one "$tmp" "libretro-demo-output-$demo_kind" "$frame_probe" "$module" "$tmp" "$tmp" --mode demo-output --standin "$demo_kind"
     if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
@@ -5443,12 +5445,17 @@ else
       ok=0; why libretro-demo-output 'the bad-geometry control wrote stderr (possible sanitizer or crash evidence)'
     elif ! grep -q -E -- "^-- FAIL $demo_expected:" "$tmp/runs/libretro-demo-output-$demo_kind.out"; then
       ok=0; why libretro-demo-output "the $demo_kind output control did not fail for $demo_expected"
+    elif [ "$demo_kind" = late ]; then
+      demo_late_ok=1
     fi
   done
   if [ "$ok" -eq 1 ]; then demo_output_token="# ${demo_output_line#-- }"; fi
 fi
 result runner-process.judge.libretro-demo-output
 [ -z "$demo_output_token" ] || printf '%s\n' "$demo_output_token" >> "$tmp/results"
+# Plan 94-03 (GRD-02): the one-call-late press is refused by name. Its call-8 lamp pixel is the idle word while its
+# call-11 pixel is the held word, so only press-to-frame-late can fire; a judge that checked call 11 alone would pass it.
+if [ "$demo_late_ok" -eq 1 ]; then result runner-process.judge.host-press-late; fi
 
 # The source-included access judge uses the same zero-access comparator for its no-call stand-in, a real wrapped
 # stat attempt against a disposable missing path, and an independent frontend system-directory query.

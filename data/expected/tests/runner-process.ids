@@ -726,3 +726,7 @@ runner-process.judge.libretro-picture-card
 #   schedule polls idle at call 7 and answers pressed from call 8, so the lamp pixel (51,70) at call 8 equals the held
 #   word 00D02020; the tap pins that exact pass line. No new gate step: tests-expected moves by 2 x 2 presets.
 runner-process.host.press-to-frame
+# Plan 94-03 (GRD-02): the same demo-output judge run against a `late` stand-in whose state callback answers one call
+#   late, so the press lands on call 9 and the call-8 lamp pixel is the idle word. The run must print exactly
+#   `-- FAIL press-to-frame-late:`; call 11 still has the held word, so only the call-8 pin can refuse it.
+runner-process.judge.host-press-late
