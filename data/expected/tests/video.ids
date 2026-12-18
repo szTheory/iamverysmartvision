@@ -192,3 +192,8 @@ video.collision.television-lines
 video.delay.television-lines
 video.border.television-lines
 video.mob.television-lines-last-row
+# Plan 91-06 (LINE-01..05): the retired 96-row judge stays live, the published geometry is pinned, a 15,296-byte caller is refused by name, and the zoom/card-boundary relations are proved in television lines.
+video.judge.published-geometry
+video.judge.old-buffer-name
+video.mob.zoom-relation
+video.mob.card-boundary-television-lines

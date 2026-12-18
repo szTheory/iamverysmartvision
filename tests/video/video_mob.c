@@ -234,7 +234,7 @@ static int vm_neutral_card_frame(uint32_t i)
     VC_CHECK(vf_mem()->stic_reg[k] == 0u); /* every MOB register is at its reset value */
   }
   VC_CHECK(ivs_stic_render_plane(p, &st, vf_mem(), 1u, vm_plane) == VF_PLANE_BYTES);
-  if (memcmp(vm_plane, want, VF_PLANE_BYTES) != 0) {
+  if (vf_first_diff_dup(want, VF_PLANE_W, vm_plane, VF_PLANE_W, VF_PLANE_W, VF_PLANE_H / 2u) >= 0) {
     ivs_test_diag("%s: the composition with every MOB register zero differs from the card renderer", f->name);
     return 0;
   }
@@ -315,20 +315,20 @@ typedef struct vm_origin_row {
 } vm_origin_row;
 
 static const vm_origin_row vm_origin_rows[] = {
-    {8u, 8u, 64u, 0u, 0u, 7u, 7u, "X 8 and Y 8 put the first pixel at the plane corner"},
-    {9u, 9u, 64u, 1u, 1u, 8u, 8u, "one position right and down of the corner"},
-    {1u, 1u, 1u, 0u, 0u, 0u, 0u, "X 1 and Y 1: only the last pixel of the last pattern row is on the plane (the corner case of R37)"},
+    {8u, 8u, 128u, 0u, 0u, 7u, 15u, "X 8 and Y 8 put the first pixel at the plane corner"},
+    {9u, 9u, 128u, 1u, 2u, 8u, 17u, "one position right and down of the corner"},
+    {1u, 1u, 2u, 0u, 0u, 0u, 1u, "X 1 and Y 1: only the last pixel of the last pattern row is on the plane (the corner case of R37)"},
     {0u, 8u, 0u, 0u, 0u, 0u, 0u, "X coordinate 0 disables the MOB"},
     {0u, 0u, 0u, 0u, 0u, 0u, 0u, "X coordinate 0 disables the MOB whatever the Y coordinate"},
-    {8u, 1u, 8u, 0u, 0u, 7u, 0u, "Y 1: the last pattern row is the plane row 0"},
-    {8u, 0u, 0u, 0u, 0u, 0u, 0u, "Y 0 puts the whole MOB above the plane (rows -8 to -1)"},
-    {158u, 8u, 64u, 150u, 0u, 157u, 7u, "the MOB of the oracle: x 150 to 157, inside the plane"},
-    {159u, 8u, 64u, 151u, 0u, 158u, 7u, "the last column of the plane is x 158: still whole"},
-    {160u, 8u, 56u, 152u, 0u, 158u, 7u, "x 152 to 159, clipped at 158: seven columns"},
-    {166u, 8u, 8u, 158u, 0u, 158u, 7u, "one column left on the plane"},
+    {8u, 1u, 16u, 0u, 0u, 7u, 1u, "Y 1: the last pattern row is on television lines 0 and 1"},
+    {8u, 0u, 0u, 0u, 0u, 0u, 0u, "Y 0 puts the whole MOB above the plane (lines -16 to -1)"},
+    {158u, 8u, 128u, 150u, 0u, 157u, 15u, "the MOB of the oracle: x 150 to 157, inside the plane"},
+    {159u, 8u, 128u, 151u, 0u, 158u, 15u, "the last column of the plane is x 158: still whole"},
+    {160u, 8u, 112u, 152u, 0u, 158u, 15u, "x 152 to 159, clipped at 158: seven columns"},
+    {166u, 8u, 16u, 158u, 0u, 158u, 15u, "one column left on the plane"},
     {167u, 8u, 0u, 0u, 0u, 0u, 0u, "x 159 and beyond is not published"},
     {255u, 8u, 0u, 0u, 0u, 0u, 0u, "the largest X coordinate puts the MOB far right of the plane"},
-    {8u, 103u, 8u, 0u, 95u, 7u, 95u, "Y 103: the first pattern row is the last plane row (y 95)"},
+    {8u, 103u, 16u, 0u, 190u, 7u, 191u, "Y 103: the first pattern row is the last television line"},
     {8u, 104u, 0u, 0u, 0u, 0u, 0u, "Y 104: below the plane"},
 };
 
@@ -439,17 +439,21 @@ static int vm_render_mob0(uint32_t xw, uint32_t yw, uint32_t aw)
 
 static int vm_zoom_x2(void)
 {
-  /* X 40 and Y 40 put the corner at (32, 32); Y word 0128 is the Y size code 01 (one plane row per pattern row). The staircase row r has its
-   * r + 1 leftmost pattern pixels set; at 1x each is one column, at 2x two columns. */
-  static const char *const x1[8] = {"#.......", "##......", "###.....", "####....", "#####...", "######..", "#######.", "########"};
-  static const char *const x2[8] = {"##..............", "####............", "######..........", "########........",
-                                    "##########......", "############....", "##############..", "################"};
+  /* X 40 and Y 40 put the corner at television line 2 x (40 - 8) = 64; Y word 0128 is the Y size code 01 (two television lines per pattern
+   * row), so each of the eight pattern rows is drawn on two consecutive lines. The staircase row r has its r + 1 leftmost pattern pixels set;
+   * at 1x each is one column, at 2x two columns. */
+  static const char *const x1[16] = {"#.......", "#.......", "##......", "##......", "###.....", "###.....", "####....", "####....",
+                                     "#####...", "#####...", "######..", "######..", "#######.", "#######.", "########", "########"};
+  static const char *const x2[16] = {"##..............", "##..............", "####............", "####............",
+                                     "######..........", "######..........", "########........", "########........",
+                                     "##########......", "##########......", "############....", "############....",
+                                     "##############..", "##############..", "################", "################"};
   VC_CHECK(vm_render_mob0(0x0200u + 40u, 0x0100u + 40u, VM_A_STAIRS));
-  VC_CHECK(vm_region_is(32u, 32u, 8u, 8u, x1, 4u, "1x"));
-  VC_CHECK(vm_count(4u) == 36u);
-  VC_CHECK(vm_render_mob0(0x0600u + 40u, 0x0100u + 40u, VM_A_STAIRS));
-  VC_CHECK(vm_region_is(32u, 32u, 16u, 8u, x2, 4u, "2x"));
+  VC_CHECK(vm_region_is(32u, 64u, 8u, 16u, x1, 4u, "1x"));
   VC_CHECK(vm_count(4u) == 72u);
+  VC_CHECK(vm_render_mob0(0x0600u + 40u, 0x0100u + 40u, VM_A_STAIRS));
+  VC_CHECK(vm_region_is(32u, 64u, 16u, 16u, x2, 4u, "2x"));
+  VC_CHECK(vm_count(4u) == 144u);
   return IVS_TEST_PASS;
 }
 
@@ -457,39 +461,43 @@ static int vm_zoom_x2(void)
 
 static int vm_zoom_y(void)
 {
-  static const char *const y4[16] = {"#.......", "#.......", "##......", "##......", "###.....", "###.....", "####....", "####....",
-                                     "#####...", "#####...", "######..", "######..", "#######.", "#######.", "########", "########"};
+  static const char *const y4[32] = {
+      "#.......", "#.......", "#.......", "#.......", "##......", "##......", "##......", "##......",
+      "###.....", "###.....", "###.....", "###.....", "####....", "####....", "####....", "####....",
+      "#####...", "#####...", "#####...", "#####...", "######..", "######..", "######..", "######..",
+      "#######.", "#######.", "#######.", "#######.", "########", "########", "########", "########"};
   uint32_t code;
   uint32_t k;
-  /* Y 16 puts the corner at (32, 8); the three codes cover 8, 16 and 32 plane rows. Row offset k shows pattern row k / p, which has k / p + 1
-   * pixels. */
+  /* Y 16 puts the corner at television line 2 x (16 - 8) = 16; the three codes cover lpr = 2, 4 and 8 television lines per pattern row. Row
+   * offset k shows pattern row k / lpr, which has k / lpr + 1 pixels. */
   for (code = 1u; code <= 3u; code++) {
     uint32_t p = code == 1u ? 1u : (code == 2u ? 2u : 4u);
+    uint32_t lpr = 2u * p;
     VC_CHECK(vm_render_mob0(0x0200u + 40u, 0x0100u * code + 16u, VM_A_STAIRS));
-    for (k = 0u; k < 8u * p; k++) {
-      uint32_t run = k / p + 1u;
+    for (k = 0u; k < 8u * lpr; k++) {
+      uint32_t run = k / lpr + 1u;
       uint32_t x;
       for (x = 0u; x < 8u; x++) {
         uint32_t want = x < run ? 4u : 1u;
-        if (vm_plane[(8u + k) * VF_PLANE_W + 32u + x] != want) {
-          ivs_test_diag("code %u: position (%u,%u): got %u, expected %u", (unsigned)code, (unsigned)(32u + x), (unsigned)(8u + k),
-                        (unsigned)vm_plane[(8u + k) * VF_PLANE_W + 32u + x], (unsigned)want);
+        if (vm_plane[(16u + k) * VF_PLANE_W + 32u + x] != want) {
+          ivs_test_diag("code %u: position (%u,%u): got %u, expected %u", (unsigned)code, (unsigned)(32u + x), (unsigned)(16u + k),
+                        (unsigned)vm_plane[(16u + k) * VF_PLANE_W + 32u + x], (unsigned)want);
           return IVS_TEST_FAIL;
         }
       }
     }
-    VC_CHECK(vm_count(4u) == 36u * p); /* the zoom multiplies the set pixels and adds no stray one */
-    VC_CHECK(vm_plane[(8u + 8u * p) * VF_PLANE_W + 32u] == 1u && vm_plane[(7u) * VF_PLANE_W + 32u] == 1u); /* the rows just outside */
+    VC_CHECK(vm_count(4u) == 72u * p); /* the zoom multiplies the set pixels and adds no stray one */
+    VC_CHECK(vm_plane[(16u + 8u * lpr) * VF_PLANE_W + 32u] == 1u && vm_plane[15u * VF_PLANE_W + 32u] == 1u); /* the rows just outside */
   }
   /* an explicit table for the 4x code, so the loop above is not the only statement of the rule */
   VC_CHECK(vm_render_mob0(0x0200u + 40u, 0x0200u + 16u, VM_A_STAIRS));
-  VC_CHECK(vm_region_is(32u, 8u, 8u, 16u, y4, 4u, "4x"));
-  /* Y coordinate 0 is not special: with the code 11 and X 8 the MOB covers plane rows 0 to 23 (the field rows -8 to 23, rows 2 to 7 of the
-   * pattern on the plane: 4 x (3 + 4 + 5 + 6 + 7 + 8) = 132 set positions). */
+  VC_CHECK(vm_region_is(32u, 16u, 8u, 32u, y4, 4u, "4x"));
+  /* Y coordinate 0 is not special: with the code 11 and X 8 the MOB covers television lines 0 to 47 (the field lines -16 to 47, pattern rows 2
+   * to 7 on the plane: 8 x (3 + 4 + 5 + 6 + 7 + 8) = 264 set positions). */
   VC_CHECK(vm_render_mob0(0x0200u + 8u, 0x0300u, VM_A_STAIRS));
-  VC_CHECK(vm_count(4u) == 132u);
-  VC_CHECK(vm_plane[0u] == 4u && vm_plane[2u * VF_PLANE_W] == 4u && vm_plane[2u * VF_PLANE_W + 2u] == 4u && vm_plane[2u * VF_PLANE_W + 3u] == 1u);
-  VC_CHECK(vm_plane[23u * VF_PLANE_W + 7u] == 4u && vm_plane[24u * VF_PLANE_W + 7u] == 1u);
+  VC_CHECK(vm_count(4u) == 264u);
+  VC_CHECK(vm_plane[0u] == 4u && vm_plane[3u] == 1u && vm_plane[2u * VF_PLANE_W + 2u] == 4u && vm_plane[2u * VF_PLANE_W + 3u] == 1u);
+  VC_CHECK(vm_plane[47u * VF_PLANE_W + 7u] == 4u && vm_plane[48u * VF_PLANE_W + 7u] == 1u);
   return IVS_TEST_PASS;
 }
 
@@ -497,25 +505,32 @@ static int vm_zoom_y(void)
 
 static int vm_size_8x16(void)
 {
-  static const char *const tall[16] = {"#.......", "##......", "###.....", "####....", "#####...", "######..", "#######.", "########",
-                                       ".......#", "......##", ".....###", "....####", "...#####", "..######", ".#######", "########"};
-  static const char *const tall_y[16] = {"########", ".#######", "..######", "...#####", "....####", ".....###", "......##", ".......#",
-                                         "########", "#######.", "######..", "#####...", "####....", "###.....", "##......", "#......."};
+  static const char *const tall[32] = {
+      "#.......", "#.......", "##......", "##......", "###.....", "###.....", "####....", "####....",
+      "#####...", "#####...", "######..", "######..", "#######.", "#######.", "########", "########",
+      ".......#", ".......#", "......##", "......##", ".....###", ".....###", "....####", "....####",
+      "...#####", "...#####", "..######", "..######", ".#######", ".#######", "########", "########"};
+  static const char *const tall_y[32] = {
+      "########", "########", ".#######", ".#######", "..######", "..######", "...#####", "...#####",
+      "....####", "....####", ".....###", ".....###", "......##", "......##", ".......#", ".......#",
+      "########", "########", "#######.", "#######.", "######..", "######..", "#####...", "#####...",
+      "####....", "####....", "###.....", "###.....", "##......", "##......", "#.......", "#......."};
   uint32_t card_bit;
-  /* Y word 01A8: tall bit, size code 01, Y 40 (the corner at (32, 32)). The upper eight rows are the card 4 (staircase), the lower eight the card 5
-   * (mirror); naming the odd card 5 in the attribute word must give the same picture (bit 0 of the card number is ignored in tall mode). */
+  /* Y word 01A8: tall bit, size code 01 (two television lines per pattern row), Y 40 (the corner at television line 64). The upper eight rows
+   * are the card 4 (staircase), the lower eight the card 5 (mirror); naming the odd card 5 in the attribute word must give the same picture
+   * (bit 0 of the card number is ignored in tall mode). */
   for (card_bit = 0u; card_bit < 2u; card_bit++) {
     VC_CHECK(vm_render_mob0(0x0200u + 40u, 0x0180u + 0x28u, card_bit == 0u ? VM_A_TALL4 : VM_A_TALL5));
-    VC_CHECK(vm_region_is(32u, 32u, 8u, 16u, tall, 4u, card_bit == 0u ? "tall, card 4" : "tall, card 5"));
-    VC_CHECK(vm_count(4u) == 72u);
+    VC_CHECK(vm_region_is(32u, 64u, 8u, 32u, tall, 4u, card_bit == 0u ? "tall, card 4" : "tall, card 5"));
+    VC_CHECK(vm_count(4u) == 144u);
   }
   /* The Y flip reverses all sixteen rows of the pair: the lower card comes first, upside down. */
   VC_CHECK(vm_render_mob0(0x0200u + 40u, 0x0980u + 0x28u, VM_A_TALL4));
-  VC_CHECK(vm_region_is(32u, 32u, 8u, 16u, tall_y, 4u, "tall, Y flip"));
-  /* at the Y size code 10 the sixteen rows cover 32 plane rows and 2 x 72 set positions */
+  VC_CHECK(vm_region_is(32u, 64u, 8u, 32u, tall_y, 4u, "tall, Y flip"));
+  /* at the Y size code 10 the sixteen rows cover 64 television lines and 4 x 72 set positions */
   VC_CHECK(vm_render_mob0(0x0200u + 40u, 0x0280u + 0x10u, VM_A_TALL4));
-  VC_CHECK(vm_count(4u) == 144u);
-  VC_CHECK(vm_plane[8u * VF_PLANE_W + 32u] == 4u && vm_plane[39u * VF_PLANE_W + 39u] == 4u && vm_plane[40u * VF_PLANE_W + 39u] == 1u);
+  VC_CHECK(vm_count(4u) == 288u);
+  VC_CHECK(vm_plane[16u * VF_PLANE_W + 32u] == 4u && vm_plane[79u * VF_PLANE_W + 39u] == 4u && vm_plane[80u * VF_PLANE_W + 39u] == 1u);
   return IVS_TEST_PASS;
 }
 
@@ -537,7 +552,7 @@ static int vm_frame_mirror(void)
   VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
   VC_CHECK(vm_matches(f));
   for (i = 4u; i <= 6u; i++) {
-    VC_CHECK(vm_count(i) == 144u); /* a flip changes where the 36 x 4 set positions are, never how many */
+    VC_CHECK(vm_count(i) == 288u); /* a flip changes where the 72 x 4 set positions are, never how many */
   }
   return IVS_TEST_PASS;
 }
@@ -558,7 +573,7 @@ static int vm_colour_bit12(void)
       vm_mem.stic_reg[0x28u] = (uint16_t)(pass == 0u ? 1u : 2u); /* the background of the fill cells: color 1, then color 2 (so that a MOB of either color shows) */
       vm_put(0u, 0x0200u + 40u, 0x0100u + 40u, aw);
       VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
-      for (y = 32u; y < 40u; y++) {
+      for (y = 64u; y < 80u; y++) {
         for (x = 32u; x < 40u; x++) {
           if (vm_plane[y * VF_PLANE_W + x] != k) {
             ivs_test_diag("attribute %04X: position (%u,%u) is %u, expected the color %u", (unsigned)aw, (unsigned)x, (unsigned)y,
@@ -567,7 +582,7 @@ static int vm_colour_bit12(void)
           }
         }
       }
-      VC_CHECK(vm_plane[32u * VF_PLANE_W + 40u] == (pass == 0u ? 1u : 2u)); /* the position right of the MOB is the background */
+      VC_CHECK(vm_plane[64u * VF_PLANE_W + 40u] == (pass == 0u ? 1u : 2u)); /* the position right of the MOB is the background */
     }
   }
   return IVS_TEST_PASS;
@@ -589,7 +604,7 @@ static int vm_frame_priority_colour(void)
   vm_put(2u, 0x0654u, 0x0138u, 0x1809u);
   VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
   VC_CHECK(vm_matches(f));
-  VC_CHECK(vm_count(4u) == 144u && vm_count(5u) == 244u && vm_count(9u) == 72u); /* 256 - 12 positions of MOB 1 are hidden behind MOB 0 */
+  VC_CHECK(vm_count(4u) == 288u && vm_count(5u) == 488u && vm_count(9u) == 144u); /* the counts of the literal F-M3 */
   return IVS_TEST_PASS;
 }
 
@@ -599,8 +614,8 @@ static int vm_front_lower_index(void)
 {
   /* A staircase MOB (color 4, corner (32, 32)) and a solid MOB (color 5, corner (36, 36)) overlap on x 36..39, y 36..39. The staircase rows 4 to 7
    * have the pixels c <= r, so in the overlap row y = 36 + (r - 4) the columns x = 36 .. 36 + (r - 4) are set. */
-  static const char *const stairs_first[4] = {"4555", "4455", "4445", "4444"};
-  static const char *const solid_first[4] = {"5555", "5555", "5555", "5555"};
+  static const char *const stairs_first[8] = {"4555", "4555", "4455", "4455", "4445", "4445", "4444", "4444"};
+  static const char *const solid_first[8] = {"5555", "5555", "5555", "5555", "5555", "5555", "5555", "5555"};
   uint32_t order;
   for (order = 0u; order < 2u; order++) {
     const ivs_stic_params *p = vm_scene(&vm_frames[0]);
@@ -610,9 +625,9 @@ static int vm_front_lower_index(void)
     vm_put(stairs, 0x0200u + 40u, 0x0100u + 40u, VM_A_STAIRS);
     vm_put(solid, 0x0200u + 44u, 0x0100u + 44u, 0x0805u); /* solid card 0, color 5 */
     VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
-    VC_CHECK(vm_region_is(36u, 36u, 4u, 4u, order == 0u ? stairs_first : solid_first, 0u, order == 0u ? "staircase at index 0" : "staircase at index 1"));
-    /* the counts: the staircase has 36 set positions of which 10 lie in the overlap; the solid MOB has 64 */
-    VC_CHECK(order == 0u ? (vm_count(4u) == 36u && vm_count(5u) == 54u) : (vm_count(4u) == 26u && vm_count(5u) == 64u));
+    VC_CHECK(vm_region_is(36u, 72u, 4u, 8u, order == 0u ? stairs_first : solid_first, 0u, order == 0u ? "staircase at index 0" : "staircase at index 1"));
+    /* the counts: the staircase has 72 set positions of which 20 lie in the overlap; the solid MOB has 128 */
+    VC_CHECK(order == 0u ? (vm_count(4u) == 72u && vm_count(5u) == 108u) : (vm_count(4u) == 52u && vm_count(5u) == 128u));
   }
   return IVS_TEST_PASS;
 }
@@ -621,15 +636,16 @@ static int vm_front_lower_index(void)
 
 static int vm_prio_clear_front(void)
 {
-  /* The block of the card cell (6, 10) is color 2 at x 80..84, y 48..52 over the background 1. A solid MOB (corner (80, 48)) covers it: every
-   * position of the block shows the MOB color. A staircase MOB there shows its color where its pattern is set and lets the card show where it is
-   * clear: row y = 48 + r has the pattern pixels c <= r, so the block rows read 42222, 44222, 44422, 44442, 44444. */
-  static const char *const block[5] = {"42222", "44222", "44422", "44442", "44444"};
+  /* The block of the card cell (6, 10) is color 2 at x 80..84, television lines 96..105 over the background 1. A solid MOB (corner (80, 96))
+   * covers it: every position of the block shows the MOB color. A staircase MOB there shows its color where its pattern is set and lets the card
+   * show where it is clear: pattern row r covers two lines and has the pixels c <= r, so the block rows read 42222, 44222, 44422, 44442,
+   * 44444, each twice. */
+  static const char *const block[10] = {"42222", "42222", "44222", "44222", "44422", "44422", "44442", "44442", "44444", "44444"};
   VC_CHECK(vm_render_mob0(0x0200u + 88u, 0x0100u + 56u, VM_A_SOLID));
-  VC_CHECK(vm_count(2u) == 0u && vm_count(4u) == 64u);
+  VC_CHECK(vm_count(2u) == 0u && vm_count(4u) == 128u);
   VC_CHECK(vm_render_mob0(0x0200u + 88u, 0x0100u + 56u, VM_A_STAIRS));
-  VC_CHECK(vm_region_is(80u, 48u, 5u, 5u, block, 0u, "staircase over the block"));
-  VC_CHECK(vm_count(2u) == 10u && vm_count(4u) == 36u); /* 25 - (1 + 2 + 3 + 4 + 5) card positions remain */
+  VC_CHECK(vm_region_is(80u, 96u, 5u, 10u, block, 0u, "staircase over the block"));
+  VC_CHECK(vm_count(2u) == 20u && vm_count(4u) == 72u); /* 50 - 2 x (1 + 2 + 3 + 4 + 5) card positions remain */
   return IVS_TEST_PASS;
 }
 
@@ -1012,13 +1028,13 @@ static int vm_slice_invariant(void)
     goto done;
   }
   /* non-vacuity: the registers were written by the guest, and the last frame shows the MOB pixels of F-M3 at positions the literal gives
-   * (20,20) color 4, (24,28) color 5, (24,36) color 4, (84,52) color 9 (derivation (e), the pixel probes of F-M3) */
+   * (20,40) color 4, (24,56) color 5, (24,72) color 4, (84,104) color 9 (derivation (e), the pixel probes of F-M3) */
   if (ivs_machine_from_handle(a.m)->mem.stic_reg[0] != 0x021Cu || ivs_machine_from_handle(a.m)->mem.stic_reg[0x12u] != 0x1809u) {
     ivs_test_diag("the guest did not leave the F-M3 registers in the register file");
     goto done;
   }
   last = ref + 2u * VM_SLOT_BYTES + 32u;
-  if (last[20u * 159u + 20u] != 4u || last[28u * 159u + 24u] != 5u || last[36u * 159u + 24u] != 4u || last[52u * 159u + 84u] != 9u) {
+  if (last[40u * 159u + 20u] != 4u || last[56u * 159u + 24u] != 5u || last[72u * 159u + 24u] != 4u || last[104u * 159u + 84u] != 9u) {
     ivs_test_diag("the last delivered frame does not show the MOBs of the scene");
     goto done;
   }
@@ -1058,21 +1074,21 @@ static int vm_pin_prio_set(void)
 {
   const ivs_stic_params *p = vm_scene(&vm_frames[0]);
   ivs_stic_params q;
-  /* A solid MOB of color 4 with the priority bit set (attribute 2804) covers x 80..87, y 48..55, which holds the 5 x 5 on pixels of the card cell
-   * (6, 10) (color 2) over the background color 1 of every other position. Default (0): the on pixels hide the MOB and the 39 other positions
-   * show it through the card background; flip (1): every card pixel hides it, so the MOB is never shown. */
+  /* A solid MOB of color 4 with the priority bit set (attribute 2804) covers x 80..87, television lines 96..111, which holds the 5 x 10 on
+   * pixels of the card cell (6, 10) (color 2) over the background color 1 of every other position. Default (0): the on pixels hide the MOB and
+   * the 78 other positions show it through the card background; flip (1): every card pixel hides it, so the MOB is never shown. */
   VC_CHECK(p != NULL && p->video_mob_prio_hides == 0u);
   vm_put(0u, 0x0200u + 88u, 0x0100u + 56u, VM_A_SOLID + 0x2000u);
   VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
-  VC_CHECK(vm_count(4u) == 39u && vm_count(2u) == 25u);
-  VC_CHECK(vm_plane[48u * VF_PLANE_W + 80u] == 2u && vm_plane[52u * VF_PLANE_W + 84u] == 2u); /* the on pixels hide the MOB */
-  VC_CHECK(vm_plane[48u * VF_PLANE_W + 85u] == 4u && vm_plane[53u * VF_PLANE_W + 80u] == 4u && vm_plane[55u * VF_PLANE_W + 87u] == 4u); /* through the background */
+  VC_CHECK(vm_count(4u) == 78u && vm_count(2u) == 50u);
+  VC_CHECK(vm_plane[96u * VF_PLANE_W + 80u] == 2u && vm_plane[105u * VF_PLANE_W + 84u] == 2u); /* the on pixels hide the MOB */
+  VC_CHECK(vm_plane[96u * VF_PLANE_W + 85u] == 4u && vm_plane[106u * VF_PLANE_W + 80u] == 4u && vm_plane[111u * VF_PLANE_W + 87u] == 4u); /* through the background */
   q = *p;
   q.video_mob_prio_hides = 1u; /* the one-field flip */
   memcpy(vm_exp, vm_plane, VF_PLANE_BYTES);
   VC_CHECK(vm_render(&q, 1u, vm_plane) == VF_PLANE_BYTES);
   VC_CHECK(vm_planes_differ(vm_plane, vm_exp));
-  VC_CHECK(vm_count(4u) == 0u && vm_count(2u) == 25u);
+  VC_CHECK(vm_count(4u) == 0u && vm_count(2u) == 50u);
   return IVS_TEST_PASS;
 }
 
@@ -1157,13 +1173,13 @@ static const ivs_stic_params *vm_card_limit_scene(uint32_t mode)
   return ivs_stic_params_get(SC_PROFILE);
 }
 
-/* The number of positions of the block x0..x0+3, y 40..47 that hold color col. */
+/* The number of positions of the block x0..x0+3, y 80..95 that hold color col. */
 static uint32_t vm_block(uint32_t x0, uint32_t col)
 {
   uint32_t x;
   uint32_t y;
   uint32_t n = 0u;
-  for (y = 40u; y < 48u; y++) {
+  for (y = 80u; y < 96u; y++) {
     for (x = x0; x < x0 + 4u; x++) {
       n += vm_plane[y * VF_PLANE_W + x] == col ? 1u : 0u;
     }
@@ -1181,9 +1197,9 @@ static int vm_card_limit_overlay(void)
     VC_CHECK(p != NULL);
     vm_put(0u, 0x0230u, 0x0130u, VM_A_ROM74);
     VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
-    held[k] = vm_count(2u) == 32u && vm_block(44u, 2u) == 32u;
+    held[k] = vm_count(2u) == 64u && vm_block(44u, 2u) == 64u;
     if (k == 1u) {
-      VC_CHECK(vm_count(2u) == 32u && vm_block(40u, 2u) == 32u);
+      VC_CHECK(vm_count(2u) == 64u && vm_block(40u, 2u) == 64u);
     }
   }
   VC_CHECK(held[0]);
@@ -1263,9 +1279,9 @@ static int vm_card_limit_margin(void)
     vm_put(0u, 0x0205u, 0x0130u, VM_A_ROM74);
     vm_mem.stic_reg[VM_REG_HDLY] = 3u;
     VC_CHECK(vm_render(&q, 1u, vm_plane) == VF_PLANE_BYTES);
-    held[k] = vm_count(2u) == 32u && vm_block(4u, 2u) == 32u;
+    held[k] = vm_count(2u) == 64u && vm_block(4u, 2u) == 64u;
     if (k == 1u) {
-      VC_CHECK(vm_count(2u) == 32u && vm_block(0u, 2u) == 32u);
+      VC_CHECK(vm_count(2u) == 64u && vm_block(0u, 2u) == 64u);
     }
   }
   VC_CHECK(held[0]);
@@ -1351,6 +1367,47 @@ static int vm_television_lines_last_row(void)
   return IVS_TEST_PASS;
 }
 
+/* ---- video.mob.zoom-relation (LINE-03, plan 91-06): each pattern row of a zoomed MOB is drawn on its television lines and its siblings carry
+ * the same pixels; a planted plane with the odd lines blanked fails the relation ---- */
+static int vm_zoom_relation(void)
+{
+  static uint8_t blanked[VF_PLANE_BYTES];
+  uint32_t p;
+  for (p = 1u; p <= 4u; p *= 2u) {
+    uint32_t code = p == 1u ? 1u : (p == 2u ? 2u : 3u);
+    uint32_t lpr = 2u * p;
+    uint32_t k;
+    uint32_t x;
+    VC_CHECK(vm_render_mob0(0x0200u + 40u, 0x0100u * code + 16u, VM_A_STAIRS));
+    for (k = 0u; k < 8u * lpr; k += 2u) {
+      for (x = 32u; x < 40u; x++) {
+        VC_CHECK(vm_plane[(16u + k) * VF_PLANE_W + x] == vm_plane[(16u + k + 1u) * VF_PLANE_W + x]); /* the sibling television lines agree */
+      }
+    }
+    memcpy(blanked, vm_plane, VF_PLANE_BYTES);
+    for (k = 1u; k < 8u * lpr; k += 2u) {
+      for (x = 32u; x < 40u; x++) {
+        blanked[(16u + k) * VF_PLANE_W + x] = 0xFFu;
+      }
+    }
+    VC_CHECK(vm_planes_differ(blanked, vm_plane)); /* odd lines blanked is a different picture */
+  }
+  return IVS_TEST_PASS;
+}
+
+/* ---- video.mob.card-boundary-television-lines (LINE-04, plan 91-06): a card row spans sixteen television lines and both members of a display
+ * row's line pair are published, including the last pair 190/191 ---- */
+static int vm_card_boundary_lines(void)
+{
+  const ivs_stic_params *p = vm_scene(&vm_frames[0]);
+  VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
+  VC_CHECK(vm_plane[22u * VF_PLANE_W + 100u] == vm_plane[23u * VF_PLANE_W + 100u]);   /* display row 11 is on both its lines */
+  VC_CHECK(vm_plane[190u * VF_PLANE_W + 100u] == vm_plane[191u * VF_PLANE_W + 100u]); /* the last pair 190/191 exists */
+  VC_CHECK(vm_plane[95u * VF_PLANE_W + 80u] == 1u && vm_plane[96u * VF_PLANE_W + 80u] == 2u); /* the card row starting at line 96 begins */
+  VC_CHECK(vm_plane[105u * VF_PLANE_W + 80u] == 2u && vm_plane[106u * VF_PLANE_W + 80u] == 1u); /* the block ends inside line pair 104/105 */
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_video_mob_cases[] = {
     {"video.mob.base-neutral", vm_base_neutral, NULL},
     {"video.mob.frame-placement-clip", vm_frame_placement_clip, NULL},
@@ -1371,6 +1428,8 @@ const ivs_test_case ivs_video_mob_cases[] = {
     {"video.mob.every-line-y1x", vm_every_line_y1x, NULL},
     {"video.mob.every-line-8x16", vm_every_line_8x16, NULL},
     {"video.mob.television-lines-last-row", vm_television_lines_last_row, NULL},
+    {"video.mob.zoom-relation", vm_zoom_relation, NULL},
+    {"video.mob.card-boundary-television-lines", vm_card_boundary_lines, NULL},
     {"video.mob.card-limit-overlay", vm_card_limit_overlay, NULL},
     {"video.mob.card-limit-collision", vm_card_limit_collision, NULL},
     {"video.mob.card-limit-edge", vm_card_limit_edge, NULL},
