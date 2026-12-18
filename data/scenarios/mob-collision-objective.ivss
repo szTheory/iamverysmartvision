@@ -26,15 +26,15 @@ assert mem 02F3 == 003C
 assert mem 02F4 == 0000
 assert mem 02F5 == 0000
 assert frame 1 displayed == yes
-assert frame 1 pixel 58 40 == 5
+assert frame 1 pixel 58 80 == 5
 run-to 260000 ticks
 assert mem 02F1 == 0004
 assert mem 02F2 == 0001
 assert mem 02F3 == 002C
 assert mem 02F4 == 0002
 assert frame 3 displayed == yes
-assert frame 3 pixel 42 40 == 5
-assert frame 3 pixel 58 40 == 1
+assert frame 3 pixel 42 80 == 5
+assert frame 3 pixel 58 80 == 1
 assert video count == 4
 run-to 320000 ticks
 assert mem 02F1 == 0005

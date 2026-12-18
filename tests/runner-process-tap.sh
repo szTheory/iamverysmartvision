@@ -1038,13 +1038,13 @@ beacon_case() {
 
   _bc_dir=$(beacon_scenario_seed title-wrong-color) || { beacon_issue beacon-scenario-variant 'could not seed the title IVSS variant'; _beacon_case_ok=0; }
   if [ -n "$_bc_dir" ]; then
-    if beacon_scenario_edit title-wrong-color 'assert frame 7 pixel 120 8 == 3' 'assert frame 7 pixel 120 8 == 0'; then
+    if beacon_scenario_edit title-wrong-color 'assert frame 7 pixel 120 16 == 3' 'assert frame 7 pixel 120 16 == 0'; then
       beacon_run_variant title-wrong-color "$tmp/beacon-title-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-title-wrong-color/content" 5 58 58 || beacon_issue beacon-variant 'title variant did not fail assertion 58 alone while score assertion 59 passed'
     else beacon_issue beacon-scenario-edit 'title assertion edit was not unique'; fi
   fi
   _bc_dir=$(beacon_scenario_seed score-wrong-color) || { beacon_issue beacon-scenario-variant 'could not seed the visible-score IVSS variant'; _beacon_case_ok=0; }
   if [ -n "$_bc_dir" ]; then
-    if beacon_scenario_edit score-wrong-color 'assert frame 7 pixel 123 24 == 6' 'assert frame 7 pixel 123 24 == 0'; then
+    if beacon_scenario_edit score-wrong-color 'assert frame 7 pixel 123 48 == 6' 'assert frame 7 pixel 123 48 == 0'; then
       beacon_run_variant score-wrong-color "$tmp/beacon-score-wrong-color/beacon-catch-objective.ivss" "$tmp/beacon-score-wrong-color/content" 5 59 59 || beacon_issue beacon-variant 'score variant did not fail assertion 59 alone while title assertion 58 passed'
     else beacon_issue beacon-scenario-edit 'score assertion edit was not unique'; fi
   fi
@@ -1169,9 +1169,9 @@ mob_collision_schedule_controls() {
 mob_collision_positive_source() {
   printf '%s\n' \
     'mem 02F1 == 0002' 'mem 02F2 == 0000' 'mem 02F3 == 003C' 'mem 02F4 == 0000' 'mem 02F5 == 0000' \
-    'frame 1 displayed == yes' 'frame 1 pixel 58 40 == 5' \
+    'frame 1 displayed == yes' 'frame 1 pixel 58 80 == 5' \
     'mem 02F1 == 0004' 'mem 02F2 == 0001' 'mem 02F3 == 002C' 'mem 02F4 == 0002' \
-    'frame 3 displayed == yes' 'frame 3 pixel 42 40 == 5' 'frame 3 pixel 58 40 == 1' 'video count == 4' \
+    'frame 3 displayed == yes' 'frame 3 pixel 42 80 == 5' 'frame 3 pixel 58 80 == 1' 'video count == 4' \
     'mem 02F1 == 0005' 'mem 02F2 == 0001' 'mem 02F3 == 002C' 'mem 02F4 == 0002' 'mem 02F5 == 0001' \
     'frame 4 displayed == yes' > "$tmp/mob-assertions-want"
   awk '$1 == "assert" { sub(/^assert /, ""); print }' "$scen/mob-collision-objective.ivss" > "$tmp/mob-assertions-got"
@@ -1313,14 +1313,14 @@ mob_collision_case() {
   mob_collision_value "$_mcc_report" step.3.assert.21 pass || true
   printf '# -- mob-collision input.events=%s input.consumed=%s V_INPUT@150000=0 V_INPUT@260000=1\n' \
     "$(rkey "$_mcc_report" input.events)" "$(rkey "$_mcc_report" input.consumed)" >> "$tmp/mob-comments"
-  printf '# -- mob-collision V_MOB1_X@150000=60 V_MOB1_X@260000=44 frame.1.pixel.58.40=5 frame.3.pixel.42.40=5 frame.3.pixel.58.40=1 video.frames=%s\n' \
+  printf '# -- mob-collision V_MOB1_X@150000=60 V_MOB1_X@260000=44 frame.1.pixel.58.80=5 frame.3.pixel.42.80=5 frame.3.pixel.58.80=1 video.frames=%s\n' \
     "$(rkey "$_mcc_report" output.video.frames)" >> "$tmp/mob-comments"
   printf '# -- mob-collision checkpoints V_COLLISION@150000=0 V_COLLISION@260000=2 V_SCORE@150000=0 V_SCORE@320000=1\n' >> "$tmp/mob-comments"
 
   for _mcc_name in response-suppressed rendering-suppressed score-suppressed; do
     case $_mcc_name in
       response-suppressed) _mcc_kind=response; _mcc_step=2; _mcc_assert=9; _mcc_body='mem 02F2 == 0001'; _mcc_got=0000; _mcc_frames=4 ;;
-      rendering-suppressed) _mcc_kind=rendering; _mcc_step=2; _mcc_assert=13; _mcc_body='frame 3 pixel 42 40 == 5'; _mcc_got=1; _mcc_frames=4 ;;
+      rendering-suppressed) _mcc_kind=rendering; _mcc_step=2; _mcc_assert=13; _mcc_body='frame 3 pixel 42 80 == 5'; _mcc_got=1; _mcc_frames=4 ;;
       score-suppressed) _mcc_kind=score; _mcc_step=3; _mcc_assert=20; _mcc_body='mem 02F5 == 0001'; _mcc_got=0000; _mcc_frames=5 ;;
     esac
     _mcc_dir=$(mob_collision_seed "$_mcc_name") || { mob_collision_issue stand-in-content "could not seed $_mcc_name"; continue; }
@@ -2560,7 +2560,7 @@ picture_colours() {
     printf '%s\n' ppm-shape
     return 2
   }
-  _picture_colours=$(od -An -v -tu1 -j14 "$1" | awk '
+  _picture_colours=$(od -An -v -tu1 -j15 "$1" | awk '
     {
       for (i = 1; i <= NF; i++) {
         byte++
@@ -2570,7 +2570,7 @@ picture_colours() {
       }
     }
     END {
-      if (byte != 45792) exit 2
+      if (byte != 91584) exit 2
       for (rgb in seen) count++
       print count
     }') || return 2
@@ -4151,10 +4151,11 @@ result runner-process.judge.host-delivery-malformed-plane
 
 # runner-process.judge.host-delivery-1to1 (plan 63-03, FLK-03, T-63-09): the equality judge has a live failure
 # control. The harness loads the SAME F-S1 plane from the SAME absolute path the positive case takes, then at
-# exactly frame 6, x 51, y 35 - where the idle plane index is 1 (demo-lamp-tone-idle.ivss asserts it) - compares
-# the delivered word against palette (1 + 1) % 16 = 2 instead of 1. Palette membership is still evaluated on the
-# real delivered word, so it passes; only the equality judge fails. The run must exit nonzero with a
-# `fail delivery.mismatch frame 6 x 51 y 35 index 1 expected <e> got <g>` line naming both words. An exit 0 is
+# exactly frame 6, x 51, y 70 - the first television line of display row 35, where the idle plane index is 1
+# (demo-lamp-tone-idle.ivss asserts the display row) - compares the delivered word against palette
+# (1 + 1) % 16 = 2 instead of 1. Palette membership is still evaluated on the real delivered word, so it
+# passes; only the equality judge fails. The run must exit nonzero with a
+# `fail delivery.mismatch frame 6 x 51 y 70 index 1 expected <e> got <g>` line naming both words. An exit 0 is
 # judge-vacuous; a failure at any other frame or coordinate is judge-wrong-reason, so the control cannot pass on
 # a plane that was never resolved from the passed path.
 : > "$tmp/why"
@@ -4164,13 +4165,13 @@ if [ -z "$harness" ] || [ -z "$shim" ]; then
   why host-delivery-1to1 'the seventh or eighth argument (libivs_retro, ivs_host_harness) is missing: the 1:1 judge case cannot be run'
 else
   run_one "$tmp" host-delivery-flip "$harness" "$shim" "$content" \
-    --flip-pixel "$root/data/video/frames/F-S1.frame" 6 51 35
+    --flip-pixel "$root/data/video/frames/F-S1.frame" 6 51 70
   _f="$tmp/runs/host-delivery-flip.out"
   if [ "$hung" -eq 1 ]; then
     ok=0; why host-delivery-1to1 'hung on the flip run'
   elif [ "$rc" -eq 0 ]; then
     ok=0; why host-delivery-1to1 'judge-vacuous: the flip run exited 0, so the equality did not fail'
-  elif ! grep -Eq '^fail delivery[.]mismatch frame 6 x 51 y 35 index 1 expected [0-9a-f]+ got [0-9a-f]+$' "$_f"; then
+  elif ! grep -Eq '^fail delivery[.]mismatch frame 6 x 51 y 70 index 1 expected [0-9a-f]+ got [0-9a-f]+$' "$_f"; then
     ok=0; why host-delivery-1to1 "judge-wrong-reason: $(sed -n 's/^fail //p' "$_f" | head -n 1)"
   fi
   if [ -n "${IVS_TEST_OUT_DIR:-}" ]; then
@@ -7801,7 +7802,7 @@ result runner-process.judge.libretro-colours
 # runner-process.libretro.picture-delay (plan 88-01, PIC-02): the built module delivers the authored scene
 #   tests/video/picture-delay.asm (assembled and packed here) and the probe's --mode picture judges every delivered word:
 #   the exposed positions hold the border color under delays 3 and 2, and the same scene with both delays 0 is uniform.
-#   Prints `# -- libretro-picture-delay exposed=600 card=14664 zero=15264`.
+#   Prints `# -- libretro-picture-delay exposed=1200 card=29328 zero=30528`.
 # runner-process.judge.libretro-picture-delay: the SAME judge refuses five painted stand-ins. Prints
 #   `# -- libretro-picture-delay-judge limbs=5 magenta=1 exposed=1 interior=1 delay-as-zero=1 geometry=1`.
 _pic_sys="$tmp/picture-sys"
@@ -7839,7 +7840,7 @@ picture_token=
 if [ "$_pic_ready" -ne 1 ]; then
   ok=0; why libretro-picture-delay "$_pic_reason"
 else
-  for _pd in "delay:$_pic_cart:exposed=600 card=14664" "delay-zero:$_pic_zero/picture-delay.ivsc:card=15264"; do
+  for _pd in "delay:$_pic_cart:exposed=1200 card=29328" "delay-zero:$_pic_zero/picture-delay.ivsc:card=30528"; do
     _pd_scene=${_pd%%:*}; _pd_rest=${_pd#*:}; _pd_cart=${_pd_rest%:*}; _pd_counts=${_pd_rest##*:}
     run_one "$tmp" "libretro-picture-$_pd_scene" "$frame_probe" "$module" "$_pic_sys" "$_pd_cart" --mode picture \
       --picture-scene "$_pd_scene"
@@ -7850,7 +7851,7 @@ else
       ok=0; why libretro-picture-delay "$_pd_scene: the exact success line is missing"
     fi
   done
-  [ "$ok" -ne 1 ] || picture_token='# -- libretro-picture-delay exposed=600 card=14664 zero=15264'
+  [ "$ok" -ne 1 ] || picture_token='# -- libretro-picture-delay exposed=1200 card=29328 zero=30528'
 fi
 result runner-process.libretro.picture-delay
 [ -z "$picture_token" ] || printf '%s\n' "$picture_token" >> "$tmp/results"
@@ -7872,11 +7873,11 @@ picture_judge_token=
 if [ "$_pic_ready" -ne 1 ]; then
   ok=0; why libretro-picture-delay-judge "$_pic_reason"
 else
-  picture_limb magenta delay "$_pic_cart" magenta '-- FAIL libretro-picture-delay-magenta: count=600'
+  picture_limb magenta delay "$_pic_cart" magenta '-- FAIL libretro-picture-delay-magenta: count=1200'
   picture_limb exposed delay "$_pic_cart" exposed-card \
     '-- FAIL libretro-picture-delay-exposed: x=0 y=0 is 001040E0, expected 00D02020'
   picture_limb interior delay "$_pic_cart" interior \
-    '-- FAIL libretro-picture-delay-card: x=3 y=2 is 00D02020, expected 001040E0'
+    '-- FAIL libretro-picture-delay-card: x=3 y=4 is 00D02020, expected 001040E0'
   picture_limb delayed delay-zero "$_pic_zero/picture-delay.ivsc" delayed \
     '-- FAIL libretro-picture-delay-zero: x=0 y=0 is 00D02020, expected 001040E0'
   picture_limb short delay "$_pic_cart" short '-- FAIL libretro-picture-geometry: bad-geometry=0 frame=0'
@@ -7924,7 +7925,7 @@ picture_card_token=
 if [ "$_card_ready" -ne 1 ]; then
   ok=0; why libretro-picture-card "$_card_reason"
 else
-  for _pc in "fgbg:sprite=64" "cs:sprite=64"; do
+  for _pc in "fgbg:sprite=128" "cs:sprite=128"; do
     _pc_scene=card-${_pc%%:*}
     run_one "$tmp" "libretro-picture-$_pc_scene" "$frame_probe" "$module" "$_pic_sys" "$content/picture-$_pc_scene.ivsc" \
       --mode picture --picture-scene "$_pc_scene"
@@ -7958,11 +7959,11 @@ if [ "$_card_ready" -ne 1 ]; then
   ok=0; why libretro-picture-card-judge "$_card_reason"
 else
   card_limb card74 card-fgbg "$content/picture-card-fgbg.ivsc" card74 \
-    '-- FAIL libretro-picture-card: x=40 y=40 is 00D02020, expected 00000000'
+    '-- FAIL libretro-picture-card: x=40 y=80 is 00D02020, expected 00000000'
   card_limb fgbg-as-cs card-cs "$content/picture-card-cs.ivsc" fgbg \
-    '-- FAIL libretro-picture-card: x=40 y=40 is 00000000, expected 00D02020'
+    '-- FAIL libretro-picture-card: x=40 y=80 is 00000000, expected 00D02020'
   card_limb ram-drop card-fgbg "$content/picture-card-fgbg.ivsc" ram-drop \
-    '-- FAIL libretro-picture-card: x=80 y=40 is 00000000, expected 0030C040'
+    '-- FAIL libretro-picture-card: x=80 y=80 is 00000000, expected 0030C040'
   [ "$ok" -ne 1 ] ||
     picture_card_judge_token='# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1'
 fi

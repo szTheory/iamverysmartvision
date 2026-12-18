@@ -26,14 +26,14 @@ assert mem 0200 == 0000
 assert frame 0 displayed == yes
 assert frame 0 pixel 0 0 == 6
 assert frame 0 pixel 158 0 == 6
-assert frame 0 pixel 24 64 == 1
-assert frame 0 pixel 24 65 == 10
-assert frame 0 pixel 41 65 == 11
-assert frame 0 pixel 48 64 == 12
-assert frame 0 pixel 49 64 == 3
-assert frame 0 pixel 0 88 == 5
-assert frame 0 pixel 1 88 == 13
-assert frame 0 pixel 152 88 == 15
-assert frame 0 pixel 153 89 == 13
-assert frame 0 hash == f003c96b3a0cd25c77701694a1a1e7286b47b214e073275f6a58395fd6705f1c
+assert frame 0 pixel 24 128 == 1
+assert frame 0 pixel 24 130 == 10
+assert frame 0 pixel 41 130 == 11
+assert frame 0 pixel 48 128 == 12
+assert frame 0 pixel 49 128 == 3
+assert frame 0 pixel 0 176 == 5
+assert frame 0 pixel 1 176 == 13
+assert frame 0 pixel 152 176 == 15
+assert frame 0 pixel 153 178 == 13
+assert frame 0 hash == 54de393526522250f59b8377d490fd26fb6a5b97ff649733b9578d568d00601c
 assert video count == 1
