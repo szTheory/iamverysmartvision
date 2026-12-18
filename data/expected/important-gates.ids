@@ -1453,3 +1453,12 @@ video-judge mutant video.judge.oracle-duplication ORC-01
 video-judge mutant video.judge.oracle-mob-odd-lines ORC-01
 video-judge mutant video.judge.frame-plane-192 ORC-02
 video-judge mutant video.judge.frame-plane-even-odd ORC-02
+
+# Phase 91 (2026-12-18, LINE-01..LINE-05): one resolving mechanism per requirement, under the
+# existing `video-judge` gate name, so `gates` stays 180 and `lines` moves by five. The two new
+# ids are plan 06's cases, already registered in data/expected/tests/video.ids.
+video-judge mutant video.judge.published-geometry LINE-01
+video-judge mutant video.judge.oracle-mob-odd-lines LINE-02
+video-judge mutant video.judge.oracle-duplication LINE-03
+video-judge mutant video.judge.delay-frame-corrupt LINE-04
+video-judge mutant video.judge.old-buffer-name LINE-05
