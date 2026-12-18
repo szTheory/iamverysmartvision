@@ -384,8 +384,9 @@ set(GEO_FRAME_ROWS "")
 if(EXISTS "${ROOT}/data/video/geometry.literal.txt")
   check_geometry("data/video/geometry.literal.txt")
 endif()
-# The checker derives both the literal row count and the last row index from frame-rows; a geometry that did not publish it leaves
-# the row loop empty, and the per-frame plane check below still names the missing key through video-geometry-literal.
+# The checker derives both the literal row count and the last row index from frame-rows. A geometry that did not publish it is
+# refused by name in check_geometry (video-geometry-literal: key frame-rows is missing); the guards below keep every later use of
+# the unset value out of an interpolation, so the run fails with that named token instead of a raw CMake `Unknown arguments` error.
 set(GEO_LASTROW 0)
 if(NOT "${GEO_FRAME_ROWS}" STREQUAL "")
   math(EXPR GEO_LASTROW "${GEO_FRAME_ROWS} - 1")
@@ -545,6 +546,10 @@ set(FRAME_STEMS "")
 
 # Cell block of a plane: rows are the 96 space-free 160-symbol strings PLANE_<y>.
 function(check_frame p stem)
+  # No numeric frame-rows: check_geometry already named the missing key; the comparisons below cannot interpolate it.
+  if(NOT GEO_FRAME_ROWS MATCHES "^[0-9]+$")
+    return()
+  endif()
   file(READ "${ROOT}/${p}" txt)
   gate_lines(lines "${txt}")
   set(in_plane FALSE)
@@ -1106,6 +1111,11 @@ endfunction()
 
 function(check_pairs out)
   set(pairs 0)
+  # No numeric frame-rows: check_geometry already named the missing key; the rectangle bounds below cannot interpolate it.
+  if(NOT GEO_FRAME_ROWS MATCHES "^[0-9]+$")
+    set(${out} "${pairs}" PARENT_SCOPE)
+    return()
+  endif()
   set(pf "data/expected/video-frame-pairs.ids")
   if(EXISTS "${ROOT}/${pf}")
     file(READ "${ROOT}/${pf}" ptxt)
