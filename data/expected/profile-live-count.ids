@@ -20,5 +20,5 @@
 # RECOMPUTE both figures from the inventory, never increment them by hand:
 #   awk '!/^#/ && NF' data/expected/profile-live.ids | wc -l
 #   awk '!/^#/ && NF && $4 == 1' data/expected/profile-live.ids | wc -l
-rows 29
-live 29
+rows 28
+live 28

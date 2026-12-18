@@ -2,10 +2,11 @@
 # records.cmake compares this file to data/profile-dependents.json's ids in both directions.
 # Phase 25 writes NO ledger row: A7 must be an ancestor of the first ledger row (W18.1), so the
 # ledger's zero-row state is DECLARED by data/expected/profile-dependents-open.ids and is never left
-# blank. Phase 26 replaces the empty body below with the 48 ids and flips the open pin in one commit,
+# blank. Phase 26 replaced the empty body below with the ledger ids and flips the open pin in one commit,
 # which is the commit the ancestry proof is taken against.
-# Plan 26-02 keeps that promise: the 48 ids below are the 48 `unknown-default-chosen` fields of the
-# profile record, one row each, written from the measured mutation probe in 26-02-SUMMARY.md.
+# Plan 26-02 keeps that promise: the ids below are the `unknown-default-chosen` fields of the
+# profile record, one row each, written from the measured mutation probe in 26-02-SUMMARY.md. Plan 91-03
+# retired the MOB line-sample field with the doubled-plane publication, so the ledger holds 47 rows.
 input.port_output_read
 power_on_fill.gram
 power_on_fill.psg
@@ -52,5 +53,4 @@ video.collision_offscreen
 video.collision_x0_interacts
 video.delay_exposed_fill
 video.delay_mob_in_exposed
-video.mob_line_sample
 video.mob_prio_hides

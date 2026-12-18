@@ -49,5 +49,4 @@ video.collision_offscreen ivs_stic_params.inc measured same ivs_stic_params.inc 
 video.collision_x0_interacts ivs_stic_params.inc measured same ivs_stic_params.inc .video_collision_x0_interacts
 video.delay_exposed_fill ivs_stic_params.inc measured moved ivs_stic_params.inc .video_delay_exposed_fill
 video.delay_mob_in_exposed ivs_stic_params.inc measured same ivs_stic_params.inc .video_delay_mob_in_exposed
-video.mob_line_sample ivs_stic_params.inc measured same ivs_stic_params.inc .video_mob_line_sample
 video.mob_prio_hides ivs_stic_params.inc measured same ivs_stic_params.inc .video_mob_prio_hides

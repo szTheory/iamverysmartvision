@@ -370,7 +370,7 @@ static int vm_field_origin(void)
   return IVS_TEST_PASS;
 }
 
-/* ---- video.mob.params-match-profile: the three generated members equal the profile values read by the generator's own code ---- */
+/* ---- video.mob.params-match-profile: the generated members equal the profile values read by the generator's own code ---- */
 
 static int vm_params_match_profile(void)
 {
@@ -378,11 +378,9 @@ static int vm_params_match_profile(void)
   VC_CHECK(p != NULL);
   VC_CHECK(p->video_mob_origin_x == VM_PROFILE_ORIGIN_X);
   VC_CHECK(p->video_mob_origin_y == VM_PROFILE_ORIGIN_Y);
-  VC_CHECK(p->video_mob_line_sample == VM_PROFILE_LINE_SAMPLE);
   VC_CHECK(p->video_mob_prio_hides == VM_PROFILE_PRIO_HIDES);
   /* the ranges the generator enforces */
   VC_CHECK(p->video_mob_origin_x <= 15u && p->video_mob_origin_y <= 15u);
-  VC_CHECK(p->video_mob_line_sample < p->video_row_lines);
   VC_CHECK(p->video_mob_prio_hides <= 1u);
   return IVS_TEST_PASS;
 }
@@ -1078,39 +1076,6 @@ static int vm_pin_prio_set(void)
   return IVS_TEST_PASS;
 }
 
-/* ---- the two sampling pins (R50, C108, field video.mob_line_sample): a Y size code that puts two pattern rows into one plane row ---- */
-
-/* The literal f rendered under the default and compared position by position (and by hash), then rendered again with the line sample flipped to 1. */
-static int vm_pin_sampling(const vm_frame *f, uint32_t xw, uint32_t yw, uint32_t aw)
-{
-  const ivs_stic_params *p;
-  ivs_stic_params q;
-  VC_CHECK(vm_fixture_ok(f));
-  p = vm_scene(f);
-  VC_CHECK(p != NULL && p->video_mob_line_sample == 0u);
-  vm_put(0u, xw, yw, aw);
-  VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
-  VC_CHECK(vm_matches(f)); /* the even line: the published plane row y shows the television line 2 y */
-  q = *p;
-  q.video_mob_line_sample = 1u; /* the one-field flip: the odd line */
-  memcpy(vm_exp, vm_plane, VF_PLANE_BYTES);
-  VC_CHECK(vm_render(&q, 1u, vm_plane) == VF_PLANE_BYTES);
-  VC_CHECK(vm_planes_differ(vm_plane, vm_exp));
-  return IVS_TEST_PASS;
-}
-
-static int vm_pin_sampling_y1x(void)
-{
-  /* F-M8: X 32 (2x) and Y 32 (size code 00, one television line per pattern row), the staircase card 1, color 4 */
-  return vm_pin_sampling(&vm_frames[8], 0x0600u + 32u, 32u, VM_A_STAIRS);
-}
-
-static int vm_pin_sampling_8x16(void)
-{
-  /* F-M9: X 48 (1x), Y 32 with the tall bit (size code 00), the cards 4 and 5, color 4 */
-  return vm_pin_sampling(&vm_frames[9], 0x0200u + 48u, 0x0080u + 32u, VM_A_TALL4);
-}
-
 /* ---- video.mob.every-line-y1x / every-line-8x16 (LINE-02, plan 91-01): a 1-line moving object is drawn on the television line it occupies, so
  * pattern row r lands on line top + r and is absent from its sibling line. The scene is the committed literal F-M8 (the staircase card, one
  * television line per pattern row) and F-M9 (the tall staircase and its mirror pair). The per-line count of the MOB color is exact: pattern row r of
@@ -1403,8 +1368,6 @@ const ivs_test_case ivs_video_mob_cases[] = {
     {"video.mob.stream-equals-plane", vm_stream_equals_plane, NULL},
     {"video.mob.slice-invariant", vm_slice_invariant, NULL},
     {"video.mob.default-pinned.prio-set", vm_pin_prio_set, NULL},
-    {"video.mob.default-pinned.sampling-y1x", vm_pin_sampling_y1x, NULL},
-    {"video.mob.default-pinned.sampling-8x16", vm_pin_sampling_8x16, NULL},
     {"video.mob.every-line-y1x", vm_every_line_y1x, NULL},
     {"video.mob.every-line-8x16", vm_every_line_8x16, NULL},
     {"video.mob.television-lines-last-row", vm_television_lines_last_row, NULL},

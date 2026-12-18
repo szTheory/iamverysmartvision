@@ -33,9 +33,9 @@
 #                  stic.video_slack_frames. The generator does NOT read data/video/geometry.literal.txt: the
 #                  width is DERIVED as (card_columns - 1) x card_w + last_card_column_px, so a one-field reversal
 #                  of last_card_column_px to 8 gives 160 with no literal edited (the literal is compared by tests).
-#   moving objects (plan 08-04, rules STIC-R37, R43, R50) video.mob_field_origin {x, y} (each 0..15), video.mob_line_sample (0 or 1,
-#                  below video.row_lines) and video.mob_prio_hides (0 or 1): the offset of the object field against the published
-#                  plane and the two pinned selectors of the renderer (core/src/stic/stic_mob.c).
+#   moving objects (plan 08-04, rules STIC-R37, R43, R50) video.mob_field_origin {x, y} (each 0..15) and video.mob_prio_hides (0 or 1):
+#                  the offset of the object field against the published plane and the pinned priority selector of the renderer
+#                  (core/src/stic/stic_mob.c); the published plane is every-line (plan 91-03).
 #   collision (plan 08-05, rules STIC-R44 and R45) video.collision_x0_interacts, video.collision_border_bit, video.collision_offscreen and
 #                  video.collision_display_off (each 0 or 1): the four pinned behaviours of the collision registers (stic_mob.c, stic_frame.c).
 #   border extension (plan 08-06, rules STIC-R48 and R49) video.border_ext_strip {cols, rows} (each 1..15): the left strip width and the top strip
@@ -430,7 +430,6 @@ foreach(rel IN LISTS st_profiles)
   st_keys("${mob_obj}" "value" x y)
   st_uint(mob_ox "${mob_obj}" "x" 15 x)
   st_uint(mob_oy "${mob_obj}" "y" 15 y)
-  st_num(mob_sample video.mob_line_sample 1)
   st_num(mob_prio video.mob_prio_hides 1)
   # ---- collision: the four pinned selectors of the registers $0018..$001F (plan 08-05, rules STIC-R44 and R45), each 0 or 1
   st_num(coll_x0 video.collision_x0_interacts 1)
@@ -455,10 +454,6 @@ foreach(rel IN LISTS st_profiles)
   st_num(ext_follows video.border_follows_delay 1)
   st_num(delay_fill video.delay_exposed_fill 1)
   st_num(delay_mob video.delay_mob_in_exposed 1)
-  set(ST_CTX "${rel}: video.mob_line_sample")
-  if(NOT mob_sample LESS row_lines)
-    st_fail("value ${mob_sample} is not below video.row_lines ${row_lines}: the sampled line must be one of the lines of a plane row")
-  endif()
   set(ST_CTX "${rel}: video.colors")
   if(colors EQUAL 0)
     st_fail("must be at least 1")
@@ -786,7 +781,7 @@ foreach(rel IN LISTS st_profiles)
     "    .video_slack_frames = ${slack}u, .video_row_lines = ${row_lines}u,\n"
     "    .video_last_column_px = ${last_px}u, .video_blank_value = ${blank}u,\n"
     "    .video_mob_origin_x = ${mob_ox}u, .video_mob_origin_y = ${mob_oy}u,\n"
-    "    .video_mob_line_sample = ${mob_sample}u, .video_mob_prio_hides = ${mob_prio}u,\n"
+    "    .video_mob_prio_hides = ${mob_prio}u,\n"
     "    .video_collision_x0_interacts = ${coll_x0}u, .video_collision_border_bit = ${coll_border}u,\n"
     "    .video_collision_offscreen = ${coll_off}u, .video_collision_display_off = ${coll_dispoff}u,\n"
     "    .video_border_ext_cols = ${ext_cols}u, .video_border_ext_rows = ${ext_rows}u,\n"

@@ -1539,7 +1539,7 @@
       "resolving_evidence": "pending: Phase 8 border and delay rules, or a capture",
       "revisit_trigger": "when Phase 8 models the border and the picture offset",
       "decision": null,
-      "note": "Television lines per display row; published as metadata, no pixel depends on it."
+      "note": "Television lines per display row; this is the display-row fact from which the published height is derived (card_rows x card_h x row_lines = 192). Published as metadata, no pixel depends on it."
     },
     "video.display_off_fill": {
       "value": "border",
@@ -1560,16 +1560,6 @@
       "revisit_trigger": "a D10 capture of a MOB at the object-field corner or a primary page that prints the object-field origin",
       "decision": null,
       "note": "The offset in plane positions between the object field and the published plane: a MOB whose X coordinate is X puts its first pattern column on plane column X - x (and its Y coordinate Y puts its first pattern row on plane row Y - y). Each member is 0 to 15. One tier 4 lineage; no frame depends on a value other than 8."
-    },
-    "video.mob_line_sample": {
-      "value": 0,
-      "tag": "unknown-default-chosen",
-      "cite": "none-found: the lineage gives one television line per pattern row at the smallest Y size and a printed row of 2 lines, and does not say which line of a pair the published plane takes (rule STIC-R50)",
-      "conflict": "C108",
-      "resolving_evidence": "measurement: D10-VID-14 owner capture of a half-height MOB line by line",
-      "revisit_trigger": "a D10 capture of a half-height MOB or a primary page that prints the Y size 0 behavior",
-      "decision": null,
-      "note": "Policy selector 0 or 1: the published plane row y shows television line 2 y + this value of the line-resolved MOB model (0 the even line, 1 the odd line). Only the two Y size codes that put two pattern rows into one plane row depend on it (frames F-M8 and F-M9, in-process tests only); the zooms 2x, 4x and 8x do not."
     },
     "video.mob_prio_hides": {
       "value": 0,

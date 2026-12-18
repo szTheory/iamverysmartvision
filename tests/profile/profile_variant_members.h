@@ -15,7 +15,7 @@
  *
  * Row fields:
  *   field    the measurable field id, verbatim from the prediction's own `field` key (== its file stem)
- *   member   the prediction's `observable` label VERBATIM, leading dot included (`.video_mob_line_sample`)
+ *   member   the prediction's `observable` label VERBATIM, leading dot included (`.video_mob_prio_hides`)
  *   include  the generated include that carries the field (the probe compares that include's variant
  *            piece against its base piece -- but for the SEVEN rows naming `ivs_profiles.inc` that
  *            comparison is a CONSTANT 1, because those blocks encode a root-global region index that
@@ -153,7 +153,6 @@ IVS_PV_STIC_READER(ivs_pv_read_video_collision_offscreen, video_collision_offscr
 IVS_PV_STIC_READER(ivs_pv_read_video_collision_x0_interacts, video_collision_x0_interacts)
 IVS_PV_STIC_READER(ivs_pv_read_video_delay_exposed_fill, video_delay_exposed_fill)
 IVS_PV_STIC_READER(ivs_pv_read_video_delay_mob_in_exposed, video_delay_mob_in_exposed)
-IVS_PV_STIC_READER(ivs_pv_read_video_mob_line_sample, video_mob_line_sample)
 IVS_PV_STIC_READER(ivs_pv_read_video_mob_prio_hides, video_mob_prio_hides)
 
 /* The one registry member of the seven `ivs_profiles.inc` rows that has a public accessor. */
@@ -229,8 +228,6 @@ static const ivs_pv_member ivs_pv_members[] = {
    ivs_pv_read_video_delay_exposed_fill, IVS_PV_DECIMAL},
   {"video.delay_mob_in_exposed", ".video_delay_mob_in_exposed", "ivs_stic_params.inc",
    ivs_pv_read_video_delay_mob_in_exposed, IVS_PV_DECIMAL},
-  {"video.mob_line_sample", ".video_mob_line_sample", "ivs_stic_params.inc",
-   ivs_pv_read_video_mob_line_sample, IVS_PV_DECIMAL},
   {"video.mob_prio_hides", ".video_mob_prio_hides", "ivs_stic_params.inc",
    ivs_pv_read_video_mob_prio_hides, IVS_PV_DECIMAL},
 };

@@ -151,9 +151,9 @@ uint32_t ivs_stic_render_card_row(const ivs_stic_params *p, const ivs_stic_state
 
 /* The moving objects (plan 08-04, D-01, D-02, D-03; stic_mob.c, rules STIC-R37 to R43 and R50): eight MOBs, each decoded from its three
  * registers (X word at 0x00 + i, Y word at 0x08 + i, attribute word at 0x10 + i of the register file) into a small value struct, and an
- * overlay of those MOBs onto one plane row of colors. The model is line-resolved (video_row_lines television lines per plane row, 16 per
- * card row): pattern row r of a MOB covers lpr television lines, the plane row y publishes television line video_row_lines x y +
- * video_mob_line_sample, and a zoom of 2x, 4x or 8x is an lpr of 2, 4 or 8. Pure: no static or global data, only memcpy/memset-class
+ * overlay of those MOBs onto one plane row of colors. The model is every-line (video_row_lines television lines per display row, 16 per
+ * card row): pattern row r of a MOB covers lpr television lines, the plane row y publishes television line y, and a zoom of 2x, 4x or 8x
+ * is an lpr of 2, 4 or 8. Pure: no static or global data, only memcpy/memset-class
  * imports, graphics bytes only through ivs_memsys_stic_gfx_byte_internal. */
 #define IVS_STIC_MOBS 8u
 typedef struct ivs_stic_mob {
@@ -193,7 +193,7 @@ void ivs_stic_overlay_mobs_row(const ivs_stic_params *p, const ivs_memsys *mem, 
  * inside the plane, or any grid position when video_collision_offscreen); bit 8 when the position holds an on pixel of the card layer (on_rows,
  * the 20-byte-per-plane-row on-pixel mask of ivs_stic_cards_on_row for the plane rows of the card row that first_line starts, or NULL when there
  * is no card layer on these lines); bit 9 (video_collision_border_bit) when the position is in the grid and outside the plane. A MOB's own bit is
- * never set. The evaluation is per television line (video_row_lines lines per plane row), so the answer does not depend on video_mob_line_sample. */
+ * never set. The evaluation is per television line (video_row_lines lines per plane row), with line = plane_y. */
 void ivs_stic_collide_lines(const ivs_stic_params *p, const ivs_memsys *mem, const ivs_stic_mob *mobs, int32_t first_line, uint32_t nlines,
                             const uint8_t *on_rows, uint32_t hit[IVS_STIC_MOBS]);
 /* The television lines of the object grid that no card row owns (the lines above and below the plane), decoded from the register file of mem in the
