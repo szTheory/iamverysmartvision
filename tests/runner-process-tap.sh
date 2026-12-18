@@ -2528,9 +2528,9 @@ result runner-process.operator.golden-distinct
 
 # Operator-only video outputs (plan 06-12, D-17, T-06-16, T-06-17): the same project-authored looping stand-in, run to tick
 # 130000 (two frame ends, at 59736 and 119472), under --video-raw and --frame-ppm into the mktemp directory. By hand: two slots
-# of 32 + 159 x 96 = 15296 bytes, so the raw file is 30592 bytes and equals output.video.bytes, the first slot's index field
-# (bytes 8 to 15) is 0 and the second slot's (offset 15296 + 8) ends in 01; the PPM starts `P6`, `159 96`, `255` (14 bytes)
-# and holds 3 x 15264 pixel bytes (45806 in all); both files are created mode 0600 (ls -l shows -rw-------).
+# of 32 + 159 x 192 = 30560 bytes, so the raw file is 61120 bytes and equals output.video.bytes, the first slot's index field
+# (bytes 8 to 15) is 0 and the second slot's (offset 30560 + 8) ends in 01; the PPM starts `P6`, `159 192`, `255` (15 bytes)
+# and holds 3 x 30528 pixel bytes (91599 in all); both files are created mode 0600 (ls -l shows -rw-------).
 opvid="$opc/operator-vid.ivss"
 printf 'ivss 1\nid operator-vid\nprofile intv-2609-ntsc-family-p1\ncontent exec psg-prog.exec\ncontent grom zero-grom\nrun-to 130000 ticks\n' > "$opvid"
 mode_of() { ls -l "$1" 2> /dev/null | cut -c1-10; }
@@ -2539,24 +2539,24 @@ ok=1
 run_one "$tmp" op-v "$ivs_run" --content-dir "$opc" --video-raw "$opo/v.vraw" --frame-ppm "$opo/v.ppm" "$opvid"
 judge op-v 0 pass - "" || ok=0
 sz=$(wc -c < "$opo/v.vraw" 2> /dev/null | tr -d ' ')
-[ "$sz" = 30592 ] && [ "$sz" = "$(op_value op-v output.video.bytes)" ] \
+[ "$sz" = 61120 ] && [ "$sz" = "$(op_value op-v output.video.bytes)" ] \
   || { ok=0; why operator-video "raw file size '$sz', output.video.bytes '$(op_value op-v output.video.bytes)'"; }
 [ "$(od -An -tx1 -j8 -N8 "$opo/v.vraw" | tr -d ' \n')" = 0000000000000000 ] \
   || { ok=0; why operator-video "the first slot's index field is not 0"; }
-[ "$(od -An -tx1 -j15304 -N8 "$opo/v.vraw" | tr -d ' \n')" = 0000000000000001 ] \
+[ "$(od -An -tx1 -j30568 -N8 "$opo/v.vraw" | tr -d ' \n')" = 0000000000000001 ] \
   || { ok=0; why operator-video "the second slot's index field is not 1"; }
 [ "$(mode_of "$opo/v.vraw")" = "-rw-------" ] || { ok=0; why operator-video "--video-raw mode '$(mode_of "$opo/v.vraw")', expected -rw-------"; }
 psz=$(wc -c < "$opo/v.ppm" 2> /dev/null | tr -d ' ')
-[ "$psz" = 45806 ] || { ok=0; why operator-video "ppm size '$psz', expected 45806"; }
-[ "$(head -c 14 "$opo/v.ppm" | od -An -tx1 | tr -d ' \n')" = 50360a3135392039360a3235350a ] \
-  || { ok=0; why operator-video "the ppm header is not P6, 159 96, 255"; }
+[ "$psz" = 91599 ] || { ok=0; why operator-video "ppm size '$psz', expected 91599"; }
+[ "$(head -c 15 "$opo/v.ppm" | od -An -tx1 | tr -d ' \n')" = 50360a313539203139320a3235350a ] \
+  || { ok=0; why operator-video "the ppm header is not P6, 159 192, 255"; }
 [ "$(mode_of "$opo/v.ppm")" = "-rw-------" ] || { ok=0; why operator-video "--frame-ppm mode '$(mode_of "$opo/v.ppm")', expected -rw-------"; }
 result runner-process.operator.video-raw
 
 # BOOT-04: use the existing Lamp Tone and unstrobed runs. Both PPMs must be complete before the colour test.
 picture_colours() {
-  [ -f "$1" ] && [ "$(wc -c < "$1" | tr -d ' ')" = 45806 ] &&
-    [ "$(od -An -tx1 -N14 "$1" | tr -d ' \n')" = 50360a3135392039360a3235350a ] || {
+  [ -f "$1" ] && [ "$(wc -c < "$1" | tr -d ' ')" = 91599 ] &&
+    [ "$(od -An -tx1 -N15 "$1" | tr -d ' \n')" = 50360a313539203139320a3235350a ] || {
     printf '%s\n' ppm-shape
     return 2
   }
@@ -2586,12 +2586,12 @@ ok=1
 judge rec-record 0 pass - "" || ok=0
 _picture_raw="$tmp/rec/pass.vraw"
 _picture_bytes=$(wc -c < "$_picture_raw" | tr -d ' ')
-[ "$_picture_bytes" = 198848 ] && [ "$_picture_bytes" = "$(op_value rec-record output.video.bytes)" ] &&
+[ "$_picture_bytes" = 397280 ] && [ "$_picture_bytes" = "$(op_value rec-record output.video.bytes)" ] &&
   [ "$(op_value rec-record output.video.frames)" = 13 ] && [ "$(op_value rec-record video.chain.check)" = pass ] || {
   ok=0; why picture-liveness "Lamp Tone did not produce 13 whole, checked slots"
 }
-# Last header: frame 12, 159 by 96, with the display-enabled flag set.
-[ "$(od -An -tx1 -j183560 -N20 "$_picture_raw" | tr -d ' \n')" = 000000000000000c0000009f0000006000000001 ] || {
+# Last header: frame 12, 159 by 192, with the display-enabled flag set.
+[ "$(od -An -tx1 -j366728 -N20 "$_picture_raw" | tr -d ' \n')" = 000000000000000c0000009f000000c000000001 ] || {
   ok=0; why picture-last-slot "Lamp Tone did not export the expected last frame"
 }
 if _picture_count=$(picture_colours "$tmp/rec/pass.ppm"); then
@@ -2629,7 +2629,7 @@ cmp -s "$tmp/runs/op-v-empty-ppm.err" "$tmp/want.err" || { ok=0; why operator-vi
 [ ! -s "$tmp/runs/op-v.err" ] || { ok=0; why operator-video-empty "a run that delivered frames wrote to stderr"; }
 result runner-process.operator.video-raw-empty-run
 # A run that ends harness-fail leaves no video output file (the Phase 5 rule, review WR-01): the byte bound on the raw file and on the
-# PPM (a bound below its 45806 bytes), and an existing path is refused without touching it (exclusive create); the retry without
+# PPM (a bound below its 91599 bytes), and an existing path is refused without touching it (exclusive create); the retry without
 # the bound then succeeds into the same path.
 : > "$tmp/why"
 ok=1
@@ -3992,7 +3992,7 @@ if [ ! -s "$pass_out" ]; then
   ok=0; why host-api 'the pass-mode run produced no output'
 else
   for _l in 'api.version 1' 'env.denied 1' 'env.accepted 1' \
-    'av_info.base_width 159' 'av_info.base_height 96' 'av_info.max_width 159' 'av_info.max_height 96' \
+    'av_info.base_width 159' 'av_info.base_height 192' 'av_info.max_width 159' 'av_info.max_height 192' \
     'av_info.frame_phase_ticks 0' 'av_info.nominal_frame_ticks 59736' 'av_info.fps_num 3579545' \
     'av_info.fps_den 59736' 'av_info.sample_rate 48000'; do
     host_field "$pass_out" "$_l" host-api || ok=0
@@ -4001,9 +4001,9 @@ fi
 result runner-process.host.api
 
 # runner-process.host.frames (plan 15-02, TOOL-08): the delivered streams. The frame count is required FIRST, so a
-# run that delivered nothing cannot pass on a comparison of nothing; then the index plane (198432 = 13 x 159 x 96
-# bytes, the plane the callback receives - deliberately NOT the golden's output.video.bytes 198848, which counts 13
-# x 15296 slot bytes with the core's 32-byte header included: comparing the two is the trap, and the 416-byte
+# run that delivered nothing cannot pass on a comparison of nothing; then the index plane (396864 = 13 x 159 x 192
+# bytes, the plane the callback receives - deliberately NOT the golden's output.video.bytes 397280, which counts 13
+# x 30560 slot bytes with the core's 32-byte header included: comparing the two is the trap, and the 416-byte
 # difference is exactly 13 headers), the per-frame geometry and pitch count, the pixel probes, the mono
 # signed-16-bit sample width (audio.bytes == 2 x audio.frames) and the poll's six words.
 : > "$tmp/why"
@@ -4011,7 +4011,7 @@ ok=1
 if [ ! -s "$pass_out" ]; then
   ok=0; why host-frames 'the pass-mode run produced no output'
 elif host_field "$pass_out" 'frames 13' host-frames; then
-  for _l in 'video.plane.bytes 198432' 'frame.geometry ok 13'; do
+  for _l in 'video.plane.bytes 396864' 'frame.geometry ok 13'; do
     host_field "$pass_out" "$_l" host-frames || ok=0
   done
   # The pixel probe counts DELIVERED PIXELS (plan 15-01), not frames: every delivered pixel must equal exactly one
@@ -5818,9 +5818,9 @@ pos_num() {
 # the real report's own geometry, never typed.
 _av_base=
 # check_av_aspect <token> <probe-output> <report>: the geometry/aspect limb. Requires the probe's `base` to equal the
-# runner report's own `video.geometry` AND BOTH to be 159x96, `video.row_lines` to be 2, and the probe's 6-decimal aspect
-# to be the committed `1.333333` policy literal (4/3 from 159x96 at 2 TV lines per row on the NTSC 4:3 raster), refusing
-# the old `1.656250` (159/96) by name. <token> is the case's own finding token, so the accept case and the judge share
+# runner report's own `video.geometry` AND BOTH to be 159x192, `video.row_lines` to be 1, and the probe's 6-decimal aspect
+# to be the committed `1.333333` policy literal (4/3 from the NTSC 4:3 raster at one line per published row), refusing
+# the width/height division `0.828125` (159/192) by name. <token> is the case's own finding token, so the accept case and the judge share
 # this one function while each keeps its declared token.
 check_av_aspect() {
   _caa_token=$1
@@ -5842,17 +5842,17 @@ check_av_aspect() {
     why "$_caa_token" "base=$_caa_base runner=$_caa_expect"
     return 1
   fi
-  if [ "$_caa_base" != "159x96" ]; then
-    why "$_caa_token" "geometry=$_caa_base is not the 159x96 precondition"
+  if [ "$_caa_base" != "159x192" ]; then
+    why "$_caa_token" "geometry=$_caa_base is not the 159x192 precondition"
     return 1
   fi
-  if [ "$_caa_rows" != "2" ]; then
-    why "$_caa_token" "video.row_lines=${_caa_rows:-none} is not the 2-line precondition"
+  if [ "$_caa_rows" != "1" ]; then
+    why "$_caa_token" "video.row_lines=${_caa_rows:-none} is not the 1-line precondition"
     return 1
   fi
   if [ "$_caa_aspect" != "1.333333" ]; then
-    if [ "$_caa_aspect" = "1.656250" ]; then
-      why "$_caa_token" "aspect=$_caa_aspect is the refused old 159/96 value"
+    if [ "$_caa_aspect" = "0.828125" ]; then
+      why "$_caa_token" "aspect=$_caa_aspect is the refused width/height division"
     else
       why "$_caa_token" "aspect=${_caa_aspect:-none} is not the committed 1.333333 policy"
     fi
@@ -5923,15 +5923,15 @@ else
         whytarget=
       fi
     fi
-    # Limb: the probe line rewritten to the old 159/96 aspect must be REFUSED by the same check_av_aspect.
-    sed 's/aspect=[^ ]*/aspect=1.656250/' "$_avf" > "$tmp/av-old.out"
+    # Limb: the probe line rewritten to the width/height division 159/192 must be REFUSED by the same check_av_aspect.
+    sed 's/aspect=[^ ]*/aspect=0.828125/' "$_avf" > "$tmp/av-old.out"
     if cmp -s "$_avf" "$tmp/av-old.out"; then
       ok=0; why libretro-av 'the rewritten probe line is byte-identical to the real one, so the aspect limb would compare nothing'
     else
       : > "$tmp/av-old-limb.why"
       whytarget="$tmp/av-old-limb.why"
       if check_av_aspect libretro-av "$tmp/av-old.out" "$_avrep"; then
-        ok=0; why libretro-av 'the probe line carrying the old 1.656250 aspect was ACCEPTED, so aspect-old-refused=1 would prove nothing'
+        ok=0; why libretro-av 'the probe line carrying the 0.828125 width/height aspect was ACCEPTED, so aspect-old-refused=1 would prove nothing'
       else
         _avot=$(sed -n 's/^\([a-z0-9-]*\):.*/\1/p' "$tmp/av-old-limb.why" | sort -u)
         if [ "$_avot" = libretro-av ]; then
@@ -5953,7 +5953,7 @@ result runner-process.libretro.av-info
 [ -z "$av_token" ] || printf '%s\n' "$av_token" >> "$tmp/results"
 
 # runner-process.judge.libretro-av-aspect (Phase 65, DESC-04, T-65-07): the aspect limb's must-fail control. A scratch
-# copy of the ACCEPT case's own probe line with `aspect=1.333333` rewritten to the old 159/96 value `1.656250` must be
+# copy of the ACCEPT case's own probe line with `aspect=1.333333` rewritten to the width/height division `0.828125` must be
 # refused by the SAME check_av_aspect the accept case ran, through the judge's own token, and the limb refuses itself
 # by name when the rewrite changes nothing. No stub module is built and no second spawn is spent.
 : > "$tmp/why"
@@ -5966,7 +5966,7 @@ elif [ -z "$_avrep" ] || [ ! -f "$_avrep" ]; then
 elif [ -z "$_avf" ] || [ ! -f "$_avf" ]; then
   ok=0; why libretro-av-aspect 'the accept case printed no probe output, so there is no aspect line to rewrite'
 else
-  sed 's/aspect=[^ ]*/aspect=1.656250/' "$_avf" > "$tmp/av-old.out"
+  sed 's/aspect=[^ ]*/aspect=0.828125/' "$_avf" > "$tmp/av-old.out"
   if cmp -s "$_avf" "$tmp/av-old.out"; then
     ok=0; why libretro-av-aspect 'the rewritten probe line is byte-identical to the real one, so the limb would compare nothing'
   else
@@ -8933,8 +8933,8 @@ else
   [ -s "$root/refs/$present_probe.wav" ] || { ok=0; why output-tree 'the write under refs/ created no sound'; }
   [ "$(head -c 2 "$root/refs/$present_probe.ppm")" = 'P6' ] || { ok=0; why output-tree 'the picture does not begin with P6'; }
   _ppm_size=$(wc -c < "$root/refs/$present_probe.ppm" | tr -d ' ')
-  [ "$_ppm_size" = 45806 ] \
-    || { ok=0; why output-tree "the picture is $_ppm_size bytes, not ivs_frameppm_bound(159, 96) = 45806"; }
+  [ "$_ppm_size" = 91599 ] \
+    || { ok=0; why output-tree "the picture is $_ppm_size bytes, not ivs_frameppm_bound(159, 192) = 91599"; }
   [ "$(head -c 4 "$root/refs/$present_probe.wav")" = 'RIFF' ] || { ok=0; why output-tree 'the sound does not begin with RIFF'; }
   _rate=$(od -An -tu4 -j24 -N4 "$root/refs/$present_probe.wav" | tr -d ' ')
   [ "$_rate" = 48000 ] || { ok=0; why output-tree "the sound declares rate $_rate, not 48000"; }
