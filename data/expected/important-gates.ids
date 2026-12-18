@@ -1462,3 +1462,9 @@ video-judge mutant video.judge.oracle-mob-odd-lines LINE-02
 video-judge mutant video.judge.oracle-duplication LINE-03
 video-judge mutant video.judge.delay-frame-corrupt LINE-04
 video-judge mutant video.judge.old-buffer-name LINE-05
+
+# Phase 92 (2026-12-18, PRB-01): the owner-local sweep's durable mechanism is the report classifier
+# and wrong-reason judge FLK-01 already registered (a probe report that names the wrong display flag
+# is refused); the sweep itself is the H90-1 row and the requirement is `evidence: none`, so
+# `gates` stays 180 and `lines` moves 595 to 596.
+runner-process mutant runner-process.judge.flicker-probe-wrong-reason PRB-01
