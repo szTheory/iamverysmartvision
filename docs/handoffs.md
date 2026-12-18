@@ -337,9 +337,9 @@ A claim may not cite this row or the ledger that holds it. The mechanism is the 
 
 ## H64-1: the owner Deck/ES-DE launch and first-run visibility check
 
-`H64-1 not-performed evidence: none`
+`H64-1 handed-off evidence: none`
 
-The v0.21.0 close recorded the run as not performed; the row stays `not-performed evidence: none`, never a pass and never evidence.
+The owner performed the launch-and-visibility check on 2026-12-18 with RetroArch Flatpak and the published `v0.10.0` asset; the row is `handed-off evidence: none`, never a pass and never evidence. See `.planning/ops/DECK-QA-2026-12-18.md`.
 
 This row is the owner's local act on their own Steam Deck: install the release player asset, open ES-DE and launch an owner-wrapped `.ivsc`, and judge whether the system appears and the picture shows on first run. It needs the owner's hardware, a real ES-DE install and the owner's own images, which no tool on this host may supply (D11), so the agent cannot perform it. The result is a lead with `evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
 
