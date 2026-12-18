@@ -50,8 +50,8 @@ step.1.assert.17 pass mem 0309 == 0100 got 0100
 step.1.assert.18 pass mem 030A == 0100 got 0100
 step.1.assert.19 pass mem 030B == 0000 got 0000
 step.1.assert.20 pass mem 030C..030F == 0000 got 0000
-step.1.assert.21 pass frame 5 pixel 108 52 == 5 got 5
-step.1.assert.22 pass frame 5 pixel 132 52 == 6 got 6
+step.1.assert.21 pass frame 5 pixel 108 104 == 5 got 5
+step.1.assert.22 pass frame 5 pixel 132 104 == 6 got 6
 step.1.assert.23 pass video count == 10 got 10
 cpu.run_state running
 cpu.fault_reason none
@@ -66,16 +66,16 @@ digest.mem daee4273e9afdfc6efb086d8748ac483fe17d570a94a9b9d78a5e2d6fd78e881
 digest.images 4c284a65e3fdb9754daf20b6377f2b850cb3d6782d10d047356b4a56af47091a
 digest.instance 2b51222e211257741e8fdbce6e26ca42787fa1d97704720e3c61383284c1f8fe
 digest.composite 6580917e3f6bc8b6683c80e7493929a2e7b29ec07ab12c4e4558deb85056b39b
-digest.video 8e392429bfc4404eeafe1d6bcb8dd3373c60bed048ddf71c61c8e7f2d685c86f
+digest.video d8acc1407f41f5c69edbb081668676a30ad57b3d95a847e10a4ea013de89a835
 digest.audio d407502ef80f3cd84cfe726a7988206bc676e8ed29ae24840613ba466724d7e6
 digest.input 6b7d615a5df6e271379a083e1d51b6333a176a1f2c91ae1368a848f120c85019
-output.video.bytes 152960
+output.video.bytes 305600
 output.audio.bytes 160000
 output.audio.samples 40000
 output.audio.changes 0
 audio.sample_ticks 16
 output.video.frames 10
-video.geometry 159x96
-video.row_lines 2
+video.geometry 159x192
+video.row_lines 1
 video.frame.last_tick 597360
 video.chain.check pass

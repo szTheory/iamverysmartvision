@@ -38,18 +38,18 @@ step.1.assert.5 pass mem 02F3 == 0003 got 0003
 step.1.assert.6 pass frame 0 displayed == no got no
 step.1.assert.7 pass frame 2 displayed == yes got yes
 step.1.assert.8 pass frame 8 displayed == yes got yes
-step.1.assert.9 pass frame 2 hash == a00823f4684b712a38cfdf239e93a63d8f585a58526f568e38b4156148d07b43 got a00823f4684b712a38cfdf239e93a63d8f585a58526f568e38b4156148d07b43
-step.1.assert.10 pass frame 5 hash == 222a489123b6c1e16cf56eaf93d58d6c2ae7e6a2c52024ef1dfe26e0e2b8f8d2 got 222a489123b6c1e16cf56eaf93d58d6c2ae7e6a2c52024ef1dfe26e0e2b8f8d2
-step.1.assert.11 pass frame 8 hash == 4d249118cfb21b13b05f961cb1d273e47c7ab713249fef197fdd5a7d0191159e got 4d249118cfb21b13b05f961cb1d273e47c7ab713249fef197fdd5a7d0191159e
-step.1.assert.12 pass frame 2 pixel 150 90 == 4 got 4
-step.1.assert.13 pass frame 2 pixel 152 90 == 1 got 1
-step.1.assert.14 pass frame 2 pixel 158 95 == 4 got 4
-step.1.assert.15 pass frame 5 pixel 38 24 == 4 got 4
-step.1.assert.16 pass frame 5 pixel 64 24 == 5 got 5
-step.1.assert.17 pass frame 5 pixel 118 38 == 6 got 6
-step.1.assert.18 pass frame 8 pixel 24 28 == 5 got 5
-step.1.assert.19 pass frame 8 pixel 24 36 == 4 got 4
-step.1.assert.20 pass frame 8 pixel 76 48 == 9 got 9
+step.1.assert.9 pass frame 2 hash == d2c59d769b926ac0c8ac51b69327008b227397e8c0a214f3b86c7efaa16eeb11 got d2c59d769b926ac0c8ac51b69327008b227397e8c0a214f3b86c7efaa16eeb11
+step.1.assert.10 pass frame 5 hash == 367dd53c91ec1ec39fcc7e3c228f1c95b18529f8599dfce9c27393e408ce3e5c got 367dd53c91ec1ec39fcc7e3c228f1c95b18529f8599dfce9c27393e408ce3e5c
+step.1.assert.11 pass frame 8 hash == bcc705eeff01b27b966384653c62499f0764578ec2b763deca88fb146c1aafeb got bcc705eeff01b27b966384653c62499f0764578ec2b763deca88fb146c1aafeb
+step.1.assert.12 pass frame 2 pixel 150 180 == 4 got 4
+step.1.assert.13 pass frame 2 pixel 152 180 == 1 got 1
+step.1.assert.14 pass frame 2 pixel 158 190 == 4 got 4
+step.1.assert.15 pass frame 5 pixel 38 48 == 4 got 4
+step.1.assert.16 pass frame 5 pixel 64 48 == 5 got 5
+step.1.assert.17 pass frame 5 pixel 118 76 == 6 got 6
+step.1.assert.18 pass frame 8 pixel 24 56 == 5 got 5
+step.1.assert.19 pass frame 8 pixel 24 72 == 4 got 4
+step.1.assert.20 pass frame 8 pixel 76 96 == 9 got 9
 step.1.assert.21 pass video count == 10 got 10
 cpu.run_state running
 cpu.fault_reason none
@@ -64,16 +64,16 @@ digest.mem 32fd3d477b2efb88fd0a54b3ea8bf5d3dc28fc8ded2a0369742b1790458beb40
 digest.images 4c284a65e3fdb9754daf20b6377f2b850cb3d6782d10d047356b4a56af47091a
 digest.instance e748f193c572c2ef736226b17a4d56a1a280f3558f85d1d1a1a367446bd0a49d
 digest.composite ce40941eaea87439428c32ff3fa281eb4f54967666ae69fbf857a408494df5e9
-digest.video 2adbfbe76dfd92a45c5aa297c0cf4911db6f3a370175cbb14806398a00bdd942
+digest.video bd306e9fa177d7642a2dc26ef731860bf261aba90302c1fa0c1436f65181f8e5
 digest.audio d407502ef80f3cd84cfe726a7988206bc676e8ed29ae24840613ba466724d7e6
 digest.input 6dbb57404f23d73286d6fa1a8cd85e1361be664461b2591b455048a4935088d1
-output.video.bytes 152960
+output.video.bytes 305600
 output.audio.bytes 160000
 output.audio.samples 40000
 output.audio.changes 0
 audio.sample_ticks 16
 output.video.frames 10
-video.geometry 159x96
-video.row_lines 2
+video.geometry 159x192
+video.row_lines 1
 video.frame.last_tick 597360
 video.chain.check pass

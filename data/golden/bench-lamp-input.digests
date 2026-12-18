@@ -43,11 +43,11 @@ digest.mem 471785e58041d6f468c9dfa8a0ecbfbd80b07316d77ba2757ae1df414e6c6f8c
 digest.images 09679d87b9851e20d6c32494887429c18be14d9182252de2a881a4633a38ad48
 digest.instance 8e8121e3e157fad601565fb9973af6a67d50033d2c9d567325223daf6f3a6f0c
 digest.composite eed6ff733cec455aee229c97abbdd91313f35e8f1c822748899ba2e6212eb049
-digest.video 36d5b312387572e4ab79040561e5c9fa45ee5f978cf8f6acf63378ab4c36e140
+digest.video 00adccb50719d91545f3e9b0d1fd4dbe7230697b4c28231a3fba035505bbcb00
 digest.audio 03e96e6a01a5792bfe7d0971e7933f2ad022e837fb34b8f17e30d614000304e7
 digest.input a1bb416fd37ccfbdb1dfd853376d81a82692ef526127fc4f5af0aea283bdb122
 digest.psglog 571a40c20ed6709ee77a6712686330b71017ccf722c0cd39ac0fd0e520175b2a
-output.video.bytes 1835520
+output.video.bytes 3667200
 output.audio.bytes 1792088
 output.audio.samples 448022
 output.audio.changes 3393
@@ -55,7 +55,7 @@ output.psglog.records 279
 output.psglog.bytes 4464
 audio.sample_ticks 16
 output.video.frames 120
-video.geometry 159x96
-video.row_lines 2
+video.geometry 159x192
+video.row_lines 1
 video.frame.last_tick 7168320
 video.chain.check pass

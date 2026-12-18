@@ -74,11 +74,11 @@ ctrl.second-instance equal=yes
 stic.load.cart status=IVS_OK length_bytes=330 sha256=70927bdc0b21e2db8ff740dab7905748f856478261ed0e5e65ea8b746739327c
 stic.step.1 target_ticks=150000 stop=IVS_STOP_CPU_HALTED now_ticks=88476 overshoot_ticks=0 input_consumed=0 controller0=00000000
 stic.input events=0 consumed=0
-stic.video frames=1 bytes=15296 slot_bytes=15296 header_bytes=32 width=159 height=96
-stic.slot0 index=0 tick=59736 width=159 height=96 flags=1 reserved=0
+stic.video frames=1 bytes=30560 slot_bytes=30560 header_bytes=32 width=159 height=192
+stic.slot0 index=0 tick=59736 width=159 height=192 flags=1 reserved=0
 stic.pixels checked=12 mismatches=0
-stic.rect cell=8,4 x=32 y=64 w=8 h=8 fg=2 bg=3 mismatches=0
-stic.rect cell=11,19 x=152 y=88 w=7 h=8 fg=7 bg=10 mismatches=0
+stic.rect cell=8,4 x=32 y=128 w=8 h=16 fg=2 bg=3 mismatches=0
+stic.rect cell=11,19 x=152 y=176 w=7 h=16 fg=7 bg=10 mismatches=0
 stic.continuity frames=1 index=ok ticks=increasing
 stic.mem 02F0=03C5
 stic.mem 02F1=00FF
@@ -98,7 +98,7 @@ stic.digest.mem f0399ea63b2dcd351a5cb58ce4b56b903f66d8e3d0a176b9b2839d092119cccf
 stic.digest.images aedf63b9fc52547a1a84f7f9ffaa4daf89ad8413233e79a3f482ccab6d00b1c3
 stic.digest.instance c6d59de093f6d3a40758f8726cfbe736849e8b9ed618939edde13bfa342d210b
 stic.digest.composite 49826f15b1c6aa2ef41b60780da16d9032383021a9333b02d9d33da1aa07d892
-stic.digest.video fb654eb9b209718c316e3396dd1c3123b3c5b917400b918bb957bf139603d033
+stic.digest.video b0e9211475bec17a799d93028e00c8d961dc3a83e7ea77a8a1cbbab5a38d7131
 stic.digest.audio 6509dee809b36addad039722800e9ef11d30711a4762dcbb812c7f94590b5307
 stic.second-instance equal=yes
 scn.load.exec status=IVS_OK length_bytes=8192 sha256=a2cea795516799811a3ed1df9020d8ed80b90a5a2322d4e5feac38f350538660
@@ -112,7 +112,7 @@ scn.step.3.mem 02F0..02F5=03C5,000A,00FF,0005,00FF,0002
 scn.step.4 target_ticks=806568 stop=IVS_STOP_TARGET now_ticks=806568 overshoot_ticks=0 input_consumed=1 controller0=00000101
 scn.step.4.mem 02F0..02F5=03C5,000D,005A,0006,009F,0003
 scn.input events=6 consumed=6
-scn.video frames=13 bytes=198848 slot_bytes=15296 header_bytes=32 width=159 height=96
+scn.video frames=13 bytes=397280 slot_bytes=30560 header_bytes=32 width=159 height=192
 scn.slots frames=13 header-mismatches=0 displayed=0,1,1,1,1,1,1,1,1,1,1,1,1 index=ok ticks=increasing
 scn.lamps slot=3 row0=21111112 row1=11111111 mismatches=0
 scn.lamps slot=5 row0=21211212 row1=11111111 mismatches=0
@@ -120,13 +120,13 @@ scn.lamps slot=7 row0=11111111 row1=11111121 mismatches=0
 scn.lamps slot=9 row0=21211111 row1=11111121 mismatches=0
 scn.lamps slot=11 row0=11111111 row1=11111111 mismatches=0
 scn.lamps slot=12 row0=21211212 row1=12211111 mismatches=0
-scn.diff pair=F-S1,F-S2 slots=11,3 rect=48,32,64,8 inside=128 outside=0
-scn.diff pair=F-S1,F-S3 slots=11,5 rect=48,32,64,8 inside=256 outside=0
-scn.diff pair=F-S2,F-S3 slots=3,5 rect=48,32,64,8 inside=128 outside=0
-scn.diff pair=F-S1,F-S4 slots=11,7 rect=48,56,64,8 inside=64 outside=0
-scn.diff pair=F-S1,F-S5 slots=11,9 rect=48,32,64,32 inside=192 outside=0
-scn.diff pair=F-S1,F-S6 slots=11,12 rect=48,32,64,32 inside=384 outside=0
-scn.diff pair=F-S5,F-S6 slots=9,12 rect=48,32,64,32 inside=320 outside=0
+scn.diff pair=F-S1,F-S2 slots=11,3 rect=48,64,64,16 inside=256 outside=0
+scn.diff pair=F-S1,F-S3 slots=11,5 rect=48,64,64,16 inside=512 outside=0
+scn.diff pair=F-S2,F-S3 slots=3,5 rect=48,64,64,16 inside=256 outside=0
+scn.diff pair=F-S1,F-S4 slots=11,7 rect=48,112,64,16 inside=128 outside=0
+scn.diff pair=F-S1,F-S5 slots=11,9 rect=48,64,64,64 inside=384 outside=0
+scn.diff pair=F-S1,F-S6 slots=11,12 rect=48,64,64,64 inside=768 outside=0
+scn.diff pair=F-S5,F-S6 slots=9,12 rect=48,64,64,64 inside=640 outside=0
 scn.pixels checked=4 mismatches=0
 scn.audio samples=50410 bytes=201640 sample_ticks=16 shape-mismatches=0
 scn.audio.window L0 from=0 to=124100 A=0 B=0 C=0 samples=7756 mismatches=0
@@ -155,7 +155,7 @@ scn.digest.mem 0b23446d3b97b6b440100df6a122efbf9247a3ee3b314e4c881e0376ed3d4172
 scn.digest.images 09679d87b9851e20d6c32494887429c18be14d9182252de2a881a4633a38ad48
 scn.digest.instance 247b96ff1fc15bd385b0011084fb64fb5430393fffd1e090494d16ba7b6dfa1f
 scn.digest.composite a049f95594c2b0b19e89ee99774ce96776d170fc13444e0384b6085822eb62e9
-scn.digest.video 66c5747555074a7a8fe1455e331930b3f3d84e06cd6dbb5c92fb490d8fd85546
+scn.digest.video 4b20a144424020658a4ad2fddcdaeea591e46f11b550af8f1f7b8f344219f17e
 scn.digest.audio 71f2939b1e35360b55177d983cd64a3f8248256375c13e4a12c716fcc2245490
 scn.digest.input 832906ce775d32a98ae607386ce4bbcdd4d08017e3b914b6089e50a5364c7761
 scn.digest.psglog d224205dad483db6c04d991424051d794aedd1db3ab67546fd44b6626a0c9407
@@ -177,14 +177,14 @@ snap.step.3.mem 02F0..02F5=03C5,000A,00FF,0005,00FF,0002
 snap.step.4 target_ticks=806568 stop=IVS_STOP_TARGET now_ticks=806568 overshoot_ticks=0 input_consumed=1 controller0=00000101
 snap.step.4.mem 02F0..02F5=03C5,000D,005A,0006,009F,0003
 snap.input events=6 applied-at-cut=3 resubmitted-from=3 consumed=6
-snap.streams frames=13 video_bytes=198848 audio_bytes=201640 psglog_bytes=480
+snap.streams frames=13 video_bytes=397280 audio_bytes=201640 psglog_bytes=480
 snap.equal-straight equal=yes
 snap.digest.cpu 1ac14963e046e4c5c2eaf14fede2671dd2f6b42e0aa2edfa717862889ad292ab
 snap.digest.mem 0b23446d3b97b6b440100df6a122efbf9247a3ee3b314e4c881e0376ed3d4172
 snap.digest.images 09679d87b9851e20d6c32494887429c18be14d9182252de2a881a4633a38ad48
 snap.digest.instance 247b96ff1fc15bd385b0011084fb64fb5430393fffd1e090494d16ba7b6dfa1f
 snap.digest.composite a049f95594c2b0b19e89ee99774ce96776d170fc13444e0384b6085822eb62e9
-snap.digest.video 66c5747555074a7a8fe1455e331930b3f3d84e06cd6dbb5c92fb490d8fd85546
+snap.digest.video 4b20a144424020658a4ad2fddcdaeea591e46f11b550af8f1f7b8f344219f17e
 snap.digest.audio 71f2939b1e35360b55177d983cd64a3f8248256375c13e4a12c716fcc2245490
 snap.digest.input 832906ce775d32a98ae607386ce4bbcdd4d08017e3b914b6089e50a5364c7761
 snap.digest.psglog d224205dad483db6c04d991424051d794aedd1db3ab67546fd44b6626a0c9407

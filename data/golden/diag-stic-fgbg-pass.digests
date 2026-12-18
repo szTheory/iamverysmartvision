@@ -43,17 +43,17 @@ step.1.assert.10 pass mem 0200 == 0000 got 0000
 step.1.assert.11 pass frame 0 displayed == yes got yes
 step.1.assert.12 pass frame 0 pixel 0 0 == 0 got 0
 step.1.assert.13 pass frame 0 pixel 158 0 == 0 got 0
-step.1.assert.14 pass frame 0 pixel 24 64 == 1 got 1
-step.1.assert.15 pass frame 0 pixel 24 65 == 5 got 5
-step.1.assert.16 pass frame 0 pixel 33 65 == 3 got 3
-step.1.assert.17 pass frame 0 pixel 41 65 == 3 got 3
-step.1.assert.18 pass frame 0 pixel 49 64 == 12 got 12
-step.1.assert.19 pass frame 0 pixel 0 88 == 5 got 5
-step.1.assert.20 pass frame 0 pixel 1 88 == 6 got 6
-step.1.assert.21 pass frame 0 pixel 152 88 == 7 got 7
-step.1.assert.22 pass frame 0 pixel 158 95 == 7 got 7
-step.1.assert.23 pass frame 0 pixel 153 89 == 10 got 10
-step.1.assert.24 pass frame 0 hash == 86b80eb73c51152ac252a1bbebcc86ead4535ac9ebdbf2a346bd8bf1b0383596 got 86b80eb73c51152ac252a1bbebcc86ead4535ac9ebdbf2a346bd8bf1b0383596
+step.1.assert.14 pass frame 0 pixel 24 128 == 1 got 1
+step.1.assert.15 pass frame 0 pixel 24 130 == 5 got 5
+step.1.assert.16 pass frame 0 pixel 33 130 == 3 got 3
+step.1.assert.17 pass frame 0 pixel 41 130 == 3 got 3
+step.1.assert.18 pass frame 0 pixel 49 128 == 12 got 12
+step.1.assert.19 pass frame 0 pixel 0 176 == 5 got 5
+step.1.assert.20 pass frame 0 pixel 1 176 == 6 got 6
+step.1.assert.21 pass frame 0 pixel 152 176 == 7 got 7
+step.1.assert.22 pass frame 0 pixel 158 190 == 7 got 7
+step.1.assert.23 pass frame 0 pixel 153 178 == 10 got 10
+step.1.assert.24 pass frame 0 hash == 8386dad0f1d150cf85679b521b8ce54b5effee22d660ba6837831d6e85edeaef got 8386dad0f1d150cf85679b521b8ce54b5effee22d660ba6837831d6e85edeaef
 step.1.assert.25 pass video count == 1 got 1
 cpu.run_state halted
 cpu.fault_reason none
@@ -68,15 +68,15 @@ digest.mem f0399ea63b2dcd351a5cb58ce4b56b903f66d8e3d0a176b9b2839d092119cccf
 digest.images aedf63b9fc52547a1a84f7f9ffaa4daf89ad8413233e79a3f482ccab6d00b1c3
 digest.instance c6d59de093f6d3a40758f8726cfbe736849e8b9ed618939edde13bfa342d210b
 digest.composite 49826f15b1c6aa2ef41b60780da16d9032383021a9333b02d9d33da1aa07d892
-digest.video fb654eb9b209718c316e3396dd1c3123b3c5b917400b918bb957bf139603d033
+digest.video b0e9211475bec17a799d93028e00c8d961dc3a83e7ea77a8a1cbbab5a38d7131
 digest.audio 6509dee809b36addad039722800e9ef11d30711a4762dcbb812c7f94590b5307
-output.video.bytes 15296
+output.video.bytes 30560
 output.audio.bytes 22116
 output.audio.samples 5529
 output.audio.changes 0
 audio.sample_ticks 16
 output.video.frames 1
-video.geometry 159x96
-video.row_lines 2
+video.geometry 159x192
+video.row_lines 1
 video.frame.last_tick 59736
 video.chain.check pass

@@ -38,12 +38,12 @@ step.1.assert.5 pass mem 02F3 == 0000 got 0000
 step.1.assert.6 pass frame 0 displayed == no got no
 step.1.assert.7 pass frame 1 displayed == yes got yes
 step.1.assert.8 pass frame 9 displayed == yes got yes
-step.1.assert.9 pass frame 5 hash == 17df47dfad24a8f419dff876ce3f1d970dd1f0e914b1e8ce3638fbc9904ab39c got 17df47dfad24a8f419dff876ce3f1d970dd1f0e914b1e8ce3638fbc9904ab39c
-step.1.assert.10 pass frame 1 pixel 80 48 == 2 got 2
-step.1.assert.11 pass frame 9 pixel 84 52 == 2 got 2
-step.1.assert.12 pass frame 9 pixel 85 52 == 1 got 1
+step.1.assert.9 pass frame 5 hash == f28f82603ab6058b7ae885cc9051e521eab8c15d4b0e0fe639620363272b8280 got f28f82603ab6058b7ae885cc9051e521eab8c15d4b0e0fe639620363272b8280
+step.1.assert.10 pass frame 1 pixel 80 96 == 2 got 2
+step.1.assert.11 pass frame 9 pixel 84 104 == 2 got 2
+step.1.assert.12 pass frame 9 pixel 85 104 == 1 got 1
 step.1.assert.13 pass frame 9 pixel 0 0 == 1 got 1
-step.1.assert.14 pass frame 9 pixel 158 95 == 1 got 1
+step.1.assert.14 pass frame 9 pixel 158 190 == 1 got 1
 step.1.assert.15 pass video count == 10 got 10
 cpu.run_state running
 cpu.fault_reason none
@@ -58,15 +58,15 @@ digest.mem a2bf63c0f28cc69b40409add37b41f8bc49b5340196b837b77a33ae4d4983f99
 digest.images 4c284a65e3fdb9754daf20b6377f2b850cb3d6782d10d047356b4a56af47091a
 digest.instance e748f193c572c2ef736226b17a4d56a1a280f3558f85d1d1a1a367446bd0a49d
 digest.composite cb61d037029605009cd1a581706a0b808869f68024233880eaa70050213bb86b
-digest.video 25fb92a3defb0e2ce3e8a35806bd30f650af9aaf047a1d1edd80d2e972524cbb
+digest.video 8807fb215ad221040e03de86f43dc18ccff186a5457145bdc3b0c1d96beb67b0
 digest.audio d407502ef80f3cd84cfe726a7988206bc676e8ed29ae24840613ba466724d7e6
-output.video.bytes 152960
+output.video.bytes 305600
 output.audio.bytes 160000
 output.audio.samples 40000
 output.audio.changes 0
 audio.sample_ticks 16
 output.video.frames 10
-video.geometry 159x96
-video.row_lines 2
+video.geometry 159x192
+video.row_lines 1
 video.frame.last_tick 597360
 video.chain.check pass

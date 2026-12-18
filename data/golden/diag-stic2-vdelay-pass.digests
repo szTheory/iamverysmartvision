@@ -37,10 +37,10 @@ step.1.assert.4 pass mem 02F2 == 007D got 007D
 step.1.assert.5 pass mem 02F3 == 0006 got 0006
 step.1.assert.6 pass frame 0 displayed == no got no
 step.1.assert.7 pass frame 5 displayed == yes got yes
-step.1.assert.8 pass frame 5 hash == f2fd902318f8dcd49c236b24528c8d87dc3df4ce8f09ac9c9c29404cb3845094 got f2fd902318f8dcd49c236b24528c8d87dc3df4ce8f09ac9c9c29404cb3845094
-step.1.assert.9 pass frame 5 pixel 60 43 == 4 got 4
-step.1.assert.10 pass frame 5 pixel 80 51 == 2 got 2
-step.1.assert.11 pass frame 5 pixel 150 90 == 1 got 1
+step.1.assert.8 pass frame 5 hash == 1f3a7ac5c7b63d6a26882b675f8545dbe98270c84f855e5a63f4f0ebd61e46d9 got 1f3a7ac5c7b63d6a26882b675f8545dbe98270c84f855e5a63f4f0ebd61e46d9
+step.1.assert.9 pass frame 5 pixel 60 86 == 4 got 4
+step.1.assert.10 pass frame 5 pixel 80 102 == 2 got 2
+step.1.assert.11 pass frame 5 pixel 150 180 == 1 got 1
 step.1.assert.12 pass video count == 10 got 10
 cpu.run_state running
 cpu.fault_reason none
@@ -55,16 +55,16 @@ digest.mem 998d3e03f776df13dcd8359a9a8c14deddfa39a0d93e722917c66c7ec6ea08b1
 digest.images 4c284a65e3fdb9754daf20b6377f2b850cb3d6782d10d047356b4a56af47091a
 digest.instance e748f193c572c2ef736226b17a4d56a1a280f3558f85d1d1a1a367446bd0a49d
 digest.composite 8dbd7128e60c167721e13f6170c1fb1572a5f5dc1b0555c49f8c32846ec7f2a1
-digest.video dea40ecba310eff072e50e4195fb80626800ecf845942c87dc51703899583902
+digest.video 3b444d3b93763d06199f6f285b869ee19aab87073f50072bac9a8dec1188bfc6
 digest.audio d407502ef80f3cd84cfe726a7988206bc676e8ed29ae24840613ba466724d7e6
 digest.input 7fecdf6187942daea67c86b9c741418d65ee00cd8e27b880daf951729882514d
-output.video.bytes 152960
+output.video.bytes 305600
 output.audio.bytes 160000
 output.audio.samples 40000
 output.audio.changes 0
 audio.sample_ticks 16
 output.video.frames 10
-video.geometry 159x96
-video.row_lines 2
+video.geometry 159x192
+video.row_lines 1
 video.frame.last_tick 597360
 video.chain.check pass
