@@ -15,7 +15,7 @@
 #include "runner_cases.h"
 #include "runner_vchain.h"
 
-#define VC_SLOT 15296u
+#define VC_SLOT 30560u
 #define VC_FRAMES 3u
 #define VC_TICKS 190000u /* three frame events: 59,736, 119,472, 179,208 */
 
@@ -144,7 +144,7 @@ static int vc_matches_core_chain(void)
   uint64_t frames = 0u;
   ivs_runner_vchain c;
   IVS_CHECK(vc_core_run(&r));
-  IVS_CHECK(r.width == 159u && r.height == 96u && r.nominal == 59736u);
+  IVS_CHECK(r.width == 159u && r.height == 192u && r.nominal == 59736u);
   IVS_CHECK(vc_feed_all(&r, r.slots, digest, &frames) == IVS_RUNNER_VCHAIN_OK && frames == VC_FRAMES);
   IVS_CHECK(memcmp(digest, r.core_digest, 32u) == 0);
   ivs_runner_vchain_init(&c, r.width, r.height, r.nominal);
