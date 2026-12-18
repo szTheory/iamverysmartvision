@@ -5,7 +5,7 @@ headings and their statement tokens, so the pristine toy tree passes (`security=
 
 ## Supported versions
 
-The supported version is the latest published `0.9.x` prerelease.
+The supported version is the latest published `0.10.x` prerelease.
 
 ## Reporting a vulnerability
 

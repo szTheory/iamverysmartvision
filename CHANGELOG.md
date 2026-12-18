@@ -5,13 +5,15 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
-## [0.9.0]
+## [0.10.0]
 
-Prerelease player preview for Linux x86_64. This release changes when the video chip's interrupt request ends. Some blank frames remain during controller input in at least one title, and their cause is not known. No hardware check and no graphical frontend check was done. Save states made by 0.8.0 and earlier builds are refused. [nc]
+Prerelease player preview for Linux x86_64. The published frame is now 159x192: every display row is shown as both of its television lines, one TV line per published row. A half-height (one-line) moving object is drawn on the line it occupies at both parities instead of vanishing on odd lines. Save states made by 0.9.0 and earlier builds are refused, because the profile-parameter digest moved. [nc]
 
-- The video chip's interrupt request is now released when the processor accepts it. This removes the periodic blank frames that came from the same request interrupting twice. It does not remove every blank frame: some remain during controller input, and their cause is not known. [nc]
-- The release of the request is a default chosen by this project. The hardware behaviour has not been measured. [nc]
-- Save states made by 0.8.0 and earlier builds are refused because the saved state gained a field. [nc]
+- The published frame is 159x192, one television line per published row, with a slot of 30,560 bytes. The 192 lines are an inference from the printed 96 display rows over 192 active lines; no hardware check and no graphical frontend check was done. [nc]
+- A half-height (one-line) moving object is now drawn on the line it occupies at both even and odd parities. Before this release it vanished on odd lines, because only one of its two lines was sampled. [nc]
+- Save states made by 0.9.0 and earlier builds are refused because the profile-parameter digest moved. Create new saves with this build. [nc]
+- The library package member list is unchanged at eleven files, and no shared object is shipped. The heights are an inference, not a hardware measurement, and object-field and border origin (C105) stays open. [nc]
+- Every statement is given as profile plus evidence tier plus artifact; no compatibility label is used. [nc]
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -48,6 +50,14 @@ Prerelease player preview for Linux x86_64. This release changes when the video 
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.9.0]
+
+Prerelease player preview for Linux x86_64. This release changes when the video chip's interrupt request ends. Some blank frames remain during controller input in at least one title, and their cause is not known. No hardware check and no graphical frontend check was done. Save states made by 0.8.0 and earlier builds are refused. [nc]
+
+- The video chip's interrupt request is now released when the processor accepts it. This removes the periodic blank frames that came from the same request interrupting twice. It does not remove every blank frame: some remain during controller input, and their cause is not known. [nc]
+- The release of the request is a default chosen by this project. The hardware behaviour has not been measured. [nc]
+- Save states made by 0.8.0 and earlier builds are refused because the saved state gained a field. [nc]
 
 ## [0.8.0]
 

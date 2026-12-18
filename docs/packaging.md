@@ -76,11 +76,11 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.9.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.10.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
-The config version file uses `SameMinorVersion`: `find_package(ivs 0.9)` accepts the 0.9.x line and refuses other minor lines.
+The config version file uses `SameMinorVersion`: `find_package(ivs 0.10)` accepts the 0.10.x line and refuses other minor lines.
 Before 1.0 a minor step may change the API; struct sizes and the append-only status and reason numbers let additions land without a break.
 
 Three values must agree, and the consumer prints all three on its `version` line:
@@ -413,3 +413,15 @@ request (`find_package(ivs 0.8 CONFIG)`), the version-today figure above, the su
 **The version figure is 0.9.0.** The C91 interrupt release added a state field and moved the snapshot schema
 version, so save states made by 0.8.0 and earlier builds are refused. Under D-30 a format change before 1.0 is a
 minor step. The bump moves the same files as A-89-01. The package member list does not change. [nc]
+
+## Appended amendment A-93-01 (Phase 93, 2026-12-18): the 0.10.0 minor bump
+
+**The version figure is 0.10.0.** The last published version was 0.9.0. The published frame is now 159x192 (one
+television line per published row, slot 30,560 bytes), so the public frame height and the profile-parameter digest
+moved. Under D-30 a format change before 1.0 is a minor step. Save states made by 0.9.0 and earlier builds are
+refused (`IVS_E_STATE_MISMATCH`, reason 74 `SNAP_PROFILE_PARAMS`). The bump moves the same version-bearing files the
+0.9.0 bump moved in `b1393610` — the macros, the matching assertion, the package golden line, the module metadata
+`display_version`, the installed-consumer request, the version-today figure above, the supported line of
+`SECURITY.md` and `CHANGELOG.md` — plus the four gate-visible pins: the `claims.sh` `## Supported versions` token and
+the supported line of the good control tree and the two security-policy overlays. The package member list stays
+eleven files. Object-field and border origin (C105) stays open. [nc]

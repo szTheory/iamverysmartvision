@@ -6,7 +6,7 @@ the shipped players use. Each sentence here is a policy statement, not a compati
 
 ## Supported versions
 
-The supported version is the latest published `0.9.x` prerelease. Earlier prereleases are not
+The supported version is the latest published `0.10.x` prerelease. Earlier prereleases are not
 maintained. A fix lands on `main` and is published from the exact tested commit.
 
 ## Reporting a vulnerability
