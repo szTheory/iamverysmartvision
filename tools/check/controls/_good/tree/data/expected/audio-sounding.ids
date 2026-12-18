@@ -1,0 +1,5 @@
+# Audio-observed goldens whose authored scenario is audible (plan 94-02, D-141): one id per line,
+# keyed by the .digests golden basename. Derivation: the scenario carries `assert audio at` lines
+# with at least one nonzero A/B/C component, corroborated by the delivered report's
+# output.audio.peak above 0.
+toy-sounding
