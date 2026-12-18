@@ -57,6 +57,8 @@ static int vg_literal_matches_page(void)
   VC_CHECK(VL_GEO_BLANK == IVS_PIXEL_BLANK);
   VC_CHECK(VL_GEO_BLANK > IVS_PIXEL_COLOR_MAX);
   VC_CHECK(VL_GEO_ROW_LINES == 2u);
+  VC_CHECK(VL_GEO_FRAME_ROWS == 192u);                              /* the committed literals are 192 TV lines (plan 90-04) */
+  VC_CHECK(VL_GEO_FRAME_ROWS == VL_GEO_HEIGHT * VL_GEO_ROW_LINES);  /* derived: frame-rows = height x row-lines */
   /* the framed headers of the chain literal carry the same width and height (be32 at offsets 16 and 20) */
   VC_CHECK(vl_chain_slot0_header[19] == (uint8_t)VL_GEO_WIDTH && vl_chain_slot0_header[23] == (uint8_t)VL_GEO_HEIGHT);
   VC_CHECK(vl_chain_slot1_header[19] == (uint8_t)VL_GEO_WIDTH && vl_chain_slot1_header[23] == (uint8_t)VL_GEO_HEIGHT);

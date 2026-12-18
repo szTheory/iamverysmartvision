@@ -353,7 +353,7 @@ static int ds_frame_matches(const ds_obs *o, uint32_t lit)
   }
   for (y = 0u; y < DS_H; y++) {
     for (x = 0u; x < DS_W; x++) {
-      uint32_t want = ds_hexval(ds_frames[lit].plane[y][x]);
+      uint32_t want = ds_hexval(ds_frames[lit].plane[2u * y][x]);
       uint32_t have = s[IVS_FRAME_HEADER_BYTES + y * DS_W + x];
       if (want != have) {
         ivs_test_diag("%s: pixel (%u,%u) expected %u, delivered %u", ds_frames[lit].name, (unsigned)x, (unsigned)y,

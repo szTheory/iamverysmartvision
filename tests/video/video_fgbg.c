@@ -118,7 +118,7 @@ void vf_expected(const vf_frame *f, uint8_t *exp)
   uint32_t x;
   for (y = 0u; y < VF_PLANE_H; y++) {
     for (x = 0u; x < VF_PLANE_W; x++) {
-      char ch = f->plane[y][x];
+      char ch = f->plane[2u * y][x];
       uint8_t v;
       if (ch == '-') {
         v = 0xFFu;

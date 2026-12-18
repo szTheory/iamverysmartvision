@@ -156,6 +156,9 @@ typedef struct vm_role {
 #define VF_PLANE_W 160u
 #define VF_PLANE_H 96u
 #define VF_PLANE_BYTES (VF_PLANE_W * VF_PLANE_H)
+/* The committed frame literals are 192 TV lines (one per television line); the delivered plane stays VF_PLANE_H (96) rows,
+ * so the readers compare the delivered rows against the even literal rows (plan 90-04). */
+#define VF_LITERAL_H 192u
 /* The frame length and the guest GRAM base are relations, not copies. vf_frame_ticks is the profile's own frame_ticks through the generated
  * STIC table; vf_gram_base is the first read-view address the generated memsys decode maps to physical GRAM. The GRAM scan caches its
  * answer in a function-local static, so it runs once per translation unit (the video tests are not under c-purity, which is what lets the

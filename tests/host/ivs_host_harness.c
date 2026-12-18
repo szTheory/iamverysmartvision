@@ -57,6 +57,10 @@
 #define HARNESS_PLANE_ROWS 96u
 #define HARNESS_PLANE_SYMBOLS 160u
 #define HARNESS_PLANE_BYTES (HARNESS_PLANE_COLS * HARNESS_PLANE_ROWS)
+/* The literal height: the committed F-S1 literal now holds 192 TV lines, while the delivered plane stays HARNESS_PLANE_ROWS (96)
+ * rows, so the parser keeps the even literal rows. This harness is a separate binary with no runtime read of
+ * data/video/geometry.literal.txt, so the literal height is a named constant, not a read (plan 90-04). */
+#define HARNESS_LITERAL_ROWS 192u
 /* A ceiling on the expected-plane file, so a hostile or wrong file is refused by size before it is read. */
 #define HARNESS_PLANE_FILE_MAX (1u << 20)
 
@@ -389,9 +393,9 @@ static int read_span(const char *dir, const char *name, size_t max_bytes, uint8_
 }
 
 /* Parses the F-S1 plane grammar (data/video/frames/F-S1.frame) from PATH into PLANE: skip lines until one
- * reads exactly "plane", then require exactly 96 rows, each 160 symbols of 0-9A-F with the final symbol a
- * '-'; store the first 159 hex digits, row-major, as palette indices. Any deviation is the named frame-plane
- * fail line and exit 1 - never a guess (T-63-07). */
+ * reads exactly "plane", then require exactly 192 rows, each 160 symbols of 0-9A-F with the final symbol a
+ * '-'; store the first 159 hex digits of the EVEN rows (the delivery keeps the 96-row plane), row-major, as
+ * palette indices. Any deviation is the named frame-plane fail line and exit 1 - never a guess (T-63-07). */
 static void parse_expected_plane(const char *path, uint8_t plane[HARNESS_PLANE_BYTES])
 {
   uint8_t *buf = NULL;
@@ -424,13 +428,13 @@ static void parse_expected_plane(const char *path, uint8_t plane[HARNESS_PLANE_B
   if (!found) {
     fail("frame-plane", "no plane line");
   }
-  while (row < HARNESS_PLANE_ROWS) {
+  while (row < HARNESS_LITERAL_ROWS) {
     size_t start;
     size_t eol;
     size_t k;
     unsigned sym = 0u;
     if (i >= len) {
-      fail("frame-plane", "fewer than 96 plane rows");
+      fail("frame-plane", "fewer than 192 plane rows");
     }
     start = i;
     while (i < len && buf[i] != '\n') {
@@ -462,7 +466,9 @@ static void parse_expected_plane(const char *path, uint8_t plane[HARNESS_PLANE_B
         if (!((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'F'))) {
           fail("frame-plane", "a plane symbol is not 0-9A-F or -");
         }
-        plane[(size_t)row * HARNESS_PLANE_COLS + (size_t)sym] = (uint8_t)(ch <= '9' ? ch - '0' : ch - 'A' + 10);
+        if ((row % 2u) == 0u) {
+          plane[((size_t)row / 2u) * HARNESS_PLANE_COLS + (size_t)sym] = (uint8_t)(ch <= '9' ? ch - '0' : ch - 'A' + 10);
+        }
       }
       sym++;
     }
@@ -471,11 +477,11 @@ static void parse_expected_plane(const char *path, uint8_t plane[HARNESS_PLANE_B
     }
     row++;
   }
-  /* Only blank space may follow the 96th row: a 97th row, or any other content, is a refusal. */
+  /* Only blank space may follow the 192th row: a 193rd row, or any other content, is a refusal. */
   while (i < len) {
     unsigned char ch = buf[i];
     if (ch != '\n' && ch != '\r' && ch != ' ') {
-      fail("frame-plane", "content after the 96th plane row");
+      fail("frame-plane", "content after the 192th plane row");
     }
     i++;
   }
