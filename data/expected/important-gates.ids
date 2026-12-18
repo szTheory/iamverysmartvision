@@ -1446,3 +1446,10 @@ libretro-abi mutant runner-process.judge.libretro-picture-card PIC-03
 # Phase 89 (2026-12-17): the per-frame blocked-write counts and their ignores-the-counter stand-in share one case.
 runner-process mutant runner-process.judge.blank-counts FLK-06
 release-provenance mutant readiness-selftest PICREL-01
+
+# Phase 90 (2026-12-18, ORC-01/ORC-02): the 192-row oracle's four judge mechanisms, one per
+# case, under the existing `video-judge` gate name, so `gates` stays 180 and `lines` moves by four.
+video-judge mutant video.judge.oracle-duplication ORC-01
+video-judge mutant video.judge.oracle-mob-odd-lines ORC-01
+video-judge mutant video.judge.frame-plane-192 ORC-02
+video-judge mutant video.judge.frame-plane-even-odd ORC-02
