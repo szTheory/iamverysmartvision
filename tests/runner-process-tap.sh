@@ -5455,7 +5455,16 @@ result runner-process.judge.libretro-demo-output
 [ -z "$demo_output_token" ] || printf '%s\n' "$demo_output_token" >> "$tmp/results"
 # Plan 94-03 (GRD-02): the one-call-late press is refused by name. Its call-8 lamp pixel is the idle word while its
 # call-11 pixel is the held word, so only press-to-frame-late can fire; a judge that checked call 11 alone would pass it.
-if [ "$demo_late_ok" -eq 1 ]; then result runner-process.judge.host-press-late; fi
+# Emitted unconditionally (review WR-04): when the probe or module is absent, refusals_prepare fails or the late
+# stand-in does not fail for press-to-frame-late, this is a named not-ok rather than a missing id the inventory
+# reports as tests-missing. The file's header rule is that a missing argument is not ok, never a skip.
+: > "$tmp/why"
+ok=1
+if [ "$demo_late_ok" -ne 1 ]; then
+  ok=0
+  why host-press-late 'the late stand-in did not fail for press-to-frame-late (it did not run, or ran without the expected token)'
+fi
+result runner-process.judge.host-press-late
 
 # The source-included access judge uses the same zero-access comparator for its no-call stand-in, a real wrapped
 # stat attempt against a disposable missing path, and an independent frontend system-directory query.
