@@ -181,3 +181,8 @@ video.flicker.steady
 video.judge.flicker-extra-blank
 video.judge.flicker-dropped-frame
 video.judge.flicker-stalled-transition
+# Plan 90-05 (ORC-01, ORC-02): the 192-row oracle's must-fail control and liveness guards, inside the existing video suite: the retired 96-row sampling judge passes the true sample, refuses the 192-row plane by the exact name and fails a corrupt valid-symbol row; the even and odd lines of F-M8/F-M9 differ at named positions so a duplicated-row stub fails; the 16 duplication frames reachable here keep line 2d == 2d+1 and the unchanged sampled hash (F-M7's sampled wildcard count is 663); and the two hand-derived frames carry their exact per-line counts (each total 72).
+video.judge.frame-plane-192
+video.judge.frame-plane-even-odd
+video.judge.oracle-duplication
+video.judge.oracle-mob-odd-lines
