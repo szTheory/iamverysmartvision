@@ -696,3 +696,7 @@ The delay immediate is a single 10-bit word, so the largest value a one-word pat
 
 Section (g) above derives two routines per frame for SCN-REARM-SHORT. That holds only while the interrupt request stays up after it is accepted. Since discrepancy C91 the request is released on acceptance, so the early `EIS` finds no request, the frame has one routine and the mutated program passes. The row now pins that outcome (pass, exit 0); it fails again if the release is lost. The lower edge of rule R-E is therefore no longer a behavioural edge in this model. The SCN-REARM-LONG row is unchanged. [nc]
 
+## Appended note (Phase 90, plan 90-03): the F-S frames re-issue at 192 rows
+
+Additions only. The six scenario frame literals F-S1 to F-S6 re-issue at 192 rows by the mechanical duplication of the shared grammar `docs/video/frame-derivations.md` "The 192-row grammar and row map": line 2d and line 2d+1 both equal the old 96-row plane row d. Their `sha256-text` keys are unchanged because that key is the even-line sampling digest over the old 96 rows; this document, the frames and every derived value of sections (a) to (k) are otherwise unchanged.
+
