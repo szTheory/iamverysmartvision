@@ -45,11 +45,11 @@ build/release/runner/ivs-run --content-dir build/release/images --frame-ppm buil
 The last argument is the scenario; the `--frame-ppm` path is the operator's own choice and must not exist yet (the file is created exclusively and an existing path is refused, exit 14, with no report).
 `build/release/images` is what `cmake --preset release` and `cmake --build --preset release --target ivs_images` produce; `sh tools/listen-demo.sh demo-lamp-tone-pass` builds both targets first if they are missing.
 
-- Expected: exit 0, a report whose last line is `report.end 130` for this scenario, and a file of **45806 bytes** with mode `0600` whose header is `P6`, then `159 96`, then `255` — a binary PPM of the last delivered frame, 159 by 96 pixels.
+- Expected: exit 0, a report whose last line is `report.end 130` for this scenario, and a file of **91599 bytes** with mode `0600` whose header is `P6`, then `159 192`, then `255` — a binary PPM of the last delivered frame, 159 by 192 pixels.
 - Compare this line, recorded in the committed golden `data/golden/demo-lamp-tone-pass.expect`:
 
 ```
-assert frame 12 hash == a7b9889b136cf47b2586def7f992c7caaf19c451e043a9a676b2f838bd91c2d7
+assert frame 12 hash == 9f84abed2de6bea8db97b1f68611842b7df7ef446d50b0eb03e39de41efeff6a
 ```
 
 `--frame-ppm` adds no report key of its own, so that golden line is the only deterministic identity of the picture and it is what ties the exported file to the frame the project already pins.
@@ -70,7 +70,7 @@ The picture limb, for a person who wants those extra frames:
 build/release/runner/ivs-run --content-dir build/release/images --frame-ppm build/h8-3-stic.ppm data/scenarios/diag-stic2-mob-pass.ivss
 ```
 
-- Expected: exit 0, `report.end 81`, a file of **45806 bytes** with mode `0600` and the same `P6` / `159 96` / `255` header.
+- Expected: exit 0, `report.end 81`, a file of **91599 bytes** with mode `0600` and the same `P6` / `159 192` / `255` header.
 - No golden pins this picture, so the size, the mode and the header are its whole deterministic identity; the pixels are what a person judges.
 
 ## D10: the physical measurements

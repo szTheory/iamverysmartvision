@@ -133,6 +133,12 @@ project's bounded fake-frontend checks observe callback geometry, named Lamp Ton
 response for this synthetic demo. They do not establish independent emulator accuracy, actual EXEC or
 GROM validation, commercial-title support, hardware qualification, host presentation or audio accuracy.
 
+Note appended 2026-12-18 (Phase 91): the module takes its geometry from `ivs_info`, so it now delivers
+the published 159x192 plane at one television line per row (slot 30,560 bytes, `video_row_lines` 1).
+The presentation aspect stays the policy literal `1.333333`; no width/height division is used. The probe
+reads each slot's width and height from the 32-byte header, so a geometry literal is written nowhere in
+this page.
+
 The ordinary IVSC content route remains separate: it still needs a content file and `exec.bin` in the
 frontend's system directory. A missing `grom.bin` follows the visible, in-memory zero-GROM substitution
 described in [The content story](#the-content-story); missing or invalid EXEC is still refused by name.

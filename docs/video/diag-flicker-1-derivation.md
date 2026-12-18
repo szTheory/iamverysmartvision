@@ -250,7 +250,8 @@ and 3 repeat: steady strobes every frame; skip mode omits the strobe on frame 2 
 
 All four scenarios capture video in memory only; none writes raw output and none names `content user`.
 A "displayed" value is the frame slot's `IVS_FRAME_F_DISPLAYED` flag; a pixel is plane `(x, y)` of the
-published 159 x 96 frame.
+published 159 x 192 plane, one row per television line (the positions asserted below are (0,0), which the
+192-row publication leaves unchanged).
 
 **`diag-flicker-1-steady`** (`flicker-vbl`, no input, `$01FE` low byte `FF`, capture 0 4, run-to 4
 frames):

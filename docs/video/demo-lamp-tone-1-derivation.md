@@ -700,3 +700,7 @@ Section (g) above derives two routines per frame for SCN-REARM-SHORT. That holds
 
 Additions only. The six scenario frame literals F-S1 to F-S6 re-issue at 192 rows by the mechanical duplication of the shared grammar `docs/video/frame-derivations.md` "The 192-row grammar and row map": line 2d and line 2d+1 both equal the old 96-row plane row d. Their `sha256-text` keys are unchanged because that key is the even-line sampling digest over the old 96 rows; this document, the frames and every derived value of sections (a) to (k) are otherwise unchanged.
 
+## Appended note (Phase 91, plan 91-07): the runtime publishes the 192-row plane
+
+Additions only. The four assert blocks of section (f) are re-derived at 192 television lines: every `assert frame N pixel x y` names TV line 2y and every `assert frame N hash` is the frame's whole-192 digest, so each block equals its converted `data/scenarios/demo-lamp-tone-*.ivss` line for line. The runtime now publishes the same plane: `ivs_info.video_row_lines` and the runner `video.row_lines` key are 1, the slot is 30,560 bytes, and the profile's own `video.row_lines` stays 2 (the display-row fact the MOB model prints). The Phase 90 note above is superseded where it says the `sha256-text` keys keep the even-line sampling digest: in Phase 91 those keys are the whole-192 digests. [nc]
+

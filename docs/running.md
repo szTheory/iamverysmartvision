@@ -66,8 +66,8 @@ read as complete. The run ends with these nine lines:
 audio.sample_ticks 16
 audio.chain.check pass
 output.video.frames 13
-video.geometry 159x96
-video.row_lines 2
+video.geometry 159x192
+video.row_lines 1
 video.frame.last_tick 776568
 video.chain.check pass
 host.calls 11
@@ -103,8 +103,8 @@ outside the repository.
 
 `--frame-ppm <file>` writes the last delivered frame as a binary PPM. The path
 is the operator's choice and there is no default. The file is created
-exclusively with mode 0600, and its header is `P6`, then `159 96`, then `255`,
-for 45806 bytes in total. The option adds no report key, so the report of a run
+exclusively with mode 0600, and its header is `P6`, then `159 192`, then `255`,
+for 91599 bytes in total. The option adds no report key, so the report of a run
 with it is the report without it. An exported frame is never evidence: no
 golden, claim, digest or test reads one, and a viewer's judgement is not a test.
 
