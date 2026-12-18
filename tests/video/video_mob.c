@@ -871,7 +871,7 @@ static int vm_stream_equals_plane(void)
   ivs_psg_sink kc;
   uint32_t y;
   VC_CHECK(p != NULL && vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
-  VC_CHECK(p->video_slot_bytes == VM_SLOT_BYTES && p->video_width == 159u && p->video_height == 96u);
+  VC_CHECK(p->video_slot_bytes == VM_SLOT_BYTES && p->video_width == 159u && p->video_height == 192u);
   vm_state.windows_active = 1u; /* the frame is displayed */
   sa = vm_state;
   sb = vm_state;
@@ -1111,6 +1111,58 @@ static int vm_pin_sampling_8x16(void)
   return vm_pin_sampling(&vm_frames[9], 0x0200u + 48u, 0x0080u + 32u, VM_A_TALL4);
 }
 
+/* ---- video.mob.every-line-y1x / every-line-8x16 (LINE-02, plan 91-01): a 1-line moving object is drawn on the television line it occupies, so
+ * pattern row r lands on line top + r and is absent from its sibling line. The scene is the committed literal F-M8 (the staircase card, one
+ * television line per pattern row) and F-M9 (the tall staircase and its mirror pair). The per-line count of the MOB color is exact: pattern row r of
+ * the staircase has r + 1 pixels (the mirror pair the same), so the counts 1..8 (and 1..8 again for the tall pair) pin each row to its own line and
+ * a duplicated-row stub fails because the sibling line would repeat the count. */
+
+/* The positions of the published columns (x below 159) of television line y that hold color col. */
+static uint32_t vm_line_count(uint32_t col, uint32_t y)
+{
+  uint32_t x;
+  uint32_t n = 0u;
+  for (x = 0u; x < VF_PLANE_W - 1u; x++) {
+    n += vm_plane[y * VF_PLANE_W + x] == col ? 1u : 0u;
+  }
+  return n;
+}
+
+static int vm_every_line(const vm_frame *f, uint32_t xw, uint32_t yw, uint32_t aw, const uint32_t *counts, uint32_t nlines)
+{
+  const ivs_stic_params *p;
+  uint32_t r;
+  const uint32_t top = 48u; /* Y 32 of the scene: top = video_row_lines x (32 - video_mob_origin_y) television lines */
+  VC_CHECK(vm_fixture_ok(f));
+  p = vm_scene(f);
+  VC_CHECK(p != NULL);
+  vm_put(0u, xw, yw, aw);
+  VC_CHECK(vm_render(p, 1u, vm_plane) == VF_PLANE_BYTES);
+  VC_CHECK(vm_matches(f)); /* the whole 192-line literal, every pattern row on its own television line */
+  for (r = 0u; r < nlines; r++) {
+    VC_CHECK(vm_line_count(4u, top + r) == counts[r]); /* row r is drawn on line top + r */
+    if (r + 1u < nlines) {
+      VC_CHECK(counts[r] != counts[r + 1u]); /* its sibling line shows a different pattern row, never this one */
+    }
+  }
+  VC_CHECK(vm_line_count(4u, top - 1u) == 0u && vm_line_count(4u, top + nlines) == 0u); /* the pattern occupies only its own lines */
+  return IVS_TEST_PASS;
+}
+
+static int vm_every_line_y1x(void)
+{
+  static const uint32_t counts[8] = {2u, 4u, 6u, 8u, 10u, 12u, 14u, 16u}; /* the X size bit doubles each pattern column (2 x (r + 1)) */
+  /* F-M8: X 32 (2x) and Y 32 (size code 00, one television line per pattern row), the staircase card 1, color 4 */
+  return vm_every_line(&vm_frames[8], 0x0600u + 32u, 32u, VM_A_STAIRS, counts, 8u);
+}
+
+static int vm_every_line_8x16(void)
+{
+  static const uint32_t counts[16] = {1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};
+  /* F-M9: X 48 (1x), Y 32 with the tall bit (size code 00), the staircase card 4 and its mirror card 5, color 4 */
+  return vm_every_line(&vm_frames[9], 0x0200u + 48u, 0x0080u + 32u, VM_A_TALL4, counts, 16u);
+}
+
 /* ---- the sprite card number by card mode (plan 88-02, PIC-03, rule STIC-R51, discrepancy C112) ---- */
 
 /* The scenes and every expected position and register word are those of the Phase 88 amendment of docs/video/diag-stic-2-derivation.md, written
@@ -1328,6 +1380,8 @@ const ivs_test_case ivs_video_mob_cases[] = {
     {"video.mob.default-pinned.prio-set", vm_pin_prio_set, NULL},
     {"video.mob.default-pinned.sampling-y1x", vm_pin_sampling_y1x, NULL},
     {"video.mob.default-pinned.sampling-8x16", vm_pin_sampling_8x16, NULL},
+    {"video.mob.every-line-y1x", vm_every_line_y1x, NULL},
+    {"video.mob.every-line-8x16", vm_every_line_8x16, NULL},
     {"video.mob.card-limit-overlay", vm_card_limit_overlay, NULL},
     {"video.mob.card-limit-collision", vm_card_limit_collision, NULL},
     {"video.mob.card-limit-edge", vm_card_limit_edge, NULL},

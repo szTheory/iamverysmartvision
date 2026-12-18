@@ -112,7 +112,7 @@ void ivs_stic_overlay_mobs_row(const ivs_stic_params *p, const ivs_memsys *mem, 
                                uint8_t *row)
 {
   uint8_t claimed[IVS_STIC_ROW_WORDS]; /* one bit per plane column: a MOB with a lower index already owns the position (R41) */
-  int32_t line = (int32_t)(p->video_row_lines * plane_y + p->video_mob_line_sample);
+  int32_t line = (int32_t)plane_y; /* the published row is the television line it occupies (sampling retired, plan 91-01) */
   int32_t width = (int32_t)p->video_width;
   uint32_t j;
   memset(claimed, 0, sizeof claimed);

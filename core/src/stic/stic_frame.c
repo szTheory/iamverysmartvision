@@ -57,7 +57,7 @@ ivs_stic_geom ivs_stic_geom_derive(const ivs_stic_params *p)
 {
   ivs_stic_geom g;
   g.width = (p->video_card_columns - 1u) * p->video_card_w + p->video_last_column_px;
-  g.height = p->video_card_rows * p->video_card_h;
+  g.height = p->video_height;
   g.stride = g.width;
   g.plane_bytes = g.width * g.height;
   g.header_bytes = IVS_FRAME_HEADER_BYTES;
@@ -116,15 +116,30 @@ uint32_t ivs_stic_compose_card_row(const ivs_stic_params *p, const ivs_stic_stat
                                    uint32_t *cs_pos, uint8_t *out, uint32_t *hit)
 {
   ivs_stic_mob mobs[IVS_STIC_MOBS];
-  uint8_t on_mask[IVS_STIC_ROW_WORDS * 8u]; /* the on pixels of the card layer of this card row, 20 bytes per plane row */
+  uint8_t on_mask[IVS_STIC_ROW_WORDS * 8u]; /* the on pixels of the card layer of this card row, 20 bytes per pixel row */
   uint32_t work_w = p->video_card_columns * p->video_card_w;
+  uint32_t rl = p->video_row_lines;
   uint32_t n = ivs_stic_render_card_row(p, s, mem, displayed, cr, cs_pos, out);
   uint32_t k;
+  uint32_t tl;
   uint32_t n_on;
   uint32_t n_act = 0u;
   uint32_t need_mask = 0u;
-  if (n == 0u || displayed == 0u || ivs_stic_cards_drawable(p, cr) == 0u) {
-    return n; /* a display-off row is the border fill and draws no MOB */
+  if (n == 0u) {
+    return 0u;
+  }
+  /* The card row is composed once (card_h pixel rows of the working width) and each pixel row is written to its rl television lines: row k to
+   * rows rl k .. rl k + rl - 1. The copy runs bottom-up so an unread source row is never overwritten, and it happens before the early returns
+   * below so a display-off or undrawable row cannot publish stale odd lines (plan 91-01, Pitfall 2). */
+  for (k = p->video_card_h; k-- > 0u;) {
+    uint32_t t;
+    memmove(out + (size_t)(rl * k) * work_w, out + (size_t)k * work_w, work_w);
+    for (t = 1u; t < rl; t++) {
+      memcpy(out + (size_t)(rl * k + t) * work_w, out + (size_t)(rl * k) * work_w, work_w);
+    }
+  }
+  if (displayed == 0u || ivs_stic_cards_drawable(p, cr) == 0u) {
+    return n * rl; /* a display-off row is the border fill and draws no MOB; an undrawable row is blank */
   }
   n_on = ivs_stic_mob_decode(p, mem, s->mode, mobs);
   for (k = 0u; k < IVS_STIC_MOBS; k++) {
@@ -135,7 +150,7 @@ uint32_t ivs_stic_compose_card_row(const ivs_stic_params *p, const ivs_stic_stat
     n_act = 0u; /* the whole-plane entry points do not evaluate collision */
   }
   if (n_on == 0u && n_act == 0u) {
-    return n; /* no MOB is on or interacts: the row is exactly the card layer (every MOB register at its reset value draws nothing) */
+    return n * rl; /* no MOB is on or interacts: the duplicated card layer exactly (every MOB register at its reset value draws nothing) */
   }
   need_mask |= n_act != 0u ? 1u : 0u; /* the on pixels of the card layer matter to a MOB with the priority bit set and to the background collision bit */
   if (need_mask != 0u) {
@@ -144,16 +159,16 @@ uint32_t ivs_stic_compose_card_row(const ivs_stic_params *p, const ivs_stic_stat
     (void)ivs_stic_cards_on_row(&in, s->row_latch[cr], mem, on_mask);
   }
   if (n_on != 0u) {
-    for (k = 0u; k < p->video_card_h; k++) {
-      ivs_stic_overlay_mobs_row(p, mem, mobs, cr * p->video_card_h + k, need_mask != 0u ? on_mask + (size_t)k * IVS_STIC_ROW_WORDS : NULL,
-                                out + (size_t)k * work_w);
+    for (tl = 0u; tl < p->video_card_h * rl; tl++) {
+      ivs_stic_overlay_mobs_row(p, mem, mobs, cr * p->video_card_h * rl + tl,
+                                need_mask != 0u ? on_mask + (size_t)(tl / rl) * IVS_STIC_ROW_WORDS : NULL, out + (size_t)tl * work_w);
     }
   }
   if (n_act != 0u) {
     /* plan 08-05: the television lines of this card row, video_row_lines per plane row */
     ivs_stic_collide_lines(p, mem, mobs, (int32_t)(cr * p->video_card_h * p->video_row_lines), p->video_card_h * p->video_row_lines, on_mask, hit);
   }
-  return n;
+  return p->video_card_h * rl * work_w;
 }
 
 /* ---- the plane row generator (plan 08-06) ---- */
@@ -197,7 +212,7 @@ static void ivs_stic_rows_init(ivs_stic_rows *r, const ivs_stic_params *p, const
   r->buf = buf;
   r->displayed = displayed;
   r->work_w = p->video_card_columns * p->video_card_w;
-  r->height = p->video_card_rows * p->video_card_h;
+  r->height = p->video_height; /* the published television-line count, one plane row per TV line */
   if (displayed != 0u && ivs_stic_cards_drawable(p, 0u) != 0u) {
     /* a display-off frame is the border fill and a geometry the card decoder does not draw is blank: neither takes the strips */
     r->ext = (uint32_t)mem->stic_reg[IVS_STIC_REG_BORDER_EXT] & 3u;
@@ -318,10 +333,11 @@ static const uint8_t *ivs_stic_rows_next(ivs_stic_rows *r)
       ivs_stic_rows_strips(r, row, y);
     }
   } else {
-    if (ivs_stic_rows_compose_to(r, (uint32_t)sy / p->video_card_h) == 0u) {
+    uint32_t span = p->video_card_h * p->video_row_lines; /* the television lines of one card row in the buffer */
+    if (ivs_stic_rows_compose_to(r, (uint32_t)sy / span) == 0u) {
       return NULL;
     }
-    row = r->buf + (size_t)((uint32_t)sy % p->video_card_h) * r->work_w;
+    row = r->buf + (size_t)((uint32_t)sy % span) * r->work_w;
     if (r->ext != 0u && p->video_border_follows_delay != 0u) {
       ivs_stic_rows_strips(r, row, (uint32_t)sy); /* a strip that follows the delay is painted on the undelayed row and moves with it */
     }
@@ -344,10 +360,11 @@ uint32_t ivs_stic_render_plane_cs(const ivs_stic_params *p, const ivs_stic_state
 {
   uint8_t buf[IVS_STIC_CARDROW_MAX];
   ivs_stic_rows rows;
-  uint32_t row_bytes = p->video_card_columns * p->video_card_w * p->video_card_h;
+  uint32_t work_w = p->video_card_columns * p->video_card_w;
   uint32_t pos = 0u;
   uint32_t y;
-  if (row_bytes * p->video_card_rows > IVS_STIC_PLANE_MAX || row_bytes > IVS_STIC_CARDROW_MAX) {
+  if ((uint64_t)p->video_height * work_w > IVS_STIC_PLANE_MAX ||
+      (uint64_t)p->video_card_h * p->video_row_lines * work_w > IVS_STIC_CARDROW_MAX) {
     return 0u;
   }
   ivs_stic_rows_init(&rows, p, s, mem, displayed, &pos, NULL, buf);
@@ -364,7 +381,7 @@ uint32_t ivs_stic_render_plane_cs(const ivs_stic_params *p, const ivs_stic_state
   if (cs_final != NULL) {
     *cs_final = pos;
   }
-  return row_bytes * p->video_card_rows;
+  return rows.height * rows.work_w; /* the whole working plane: 160 x 192 = 30,720 for the first profile */
 }
 
 uint32_t ivs_stic_render_plane(const ivs_stic_params *p, const ivs_stic_state *s, const ivs_memsys *mem, uint32_t displayed, uint8_t *plane)
@@ -397,7 +414,7 @@ void ivs_stic_frame_deliver(const ivs_stic_params *p, ivs_stic_state *s, ivs_mem
   uint32_t cs_pos = 0u; /* the color-stack pointer restarts at 0 for every frame render (D-06) */
   uint32_t deliver;
   uint8_t *out = NULL;
-  if (g.width > work_w || g.header_bytes != IVS_FRAME_HEADER_BYTES || p->video_card_h * work_w > IVS_STIC_CARDROW_MAX) {
+  if (g.width > work_w || g.header_bytes != IVS_FRAME_HEADER_BYTES || p->video_card_h * p->video_row_lines * work_w > IVS_STIC_CARDROW_MAX) {
     /* A geometry the card-row working buffer cannot hold: no frame is produced. The generator refuses such a profile
      * (cmake/IvsSticTable.cmake), so this is never reached; if it ever is, the run ends INTERNAL through video_overflow
      * instead of letting frame_index advance with no frame (Phase 6 review WR-03). */

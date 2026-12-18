@@ -119,9 +119,9 @@ typedef struct ivs_stic_params {
   uint32_t video_grid_h;
   uint32_t video_colors;
   uint32_t video_width;       /* (card_columns - 1) x card_w + last_card_column_px */
-  uint32_t video_height;      /* card_rows x card_h */
+  uint32_t video_height;      /* the published television-line count: card_rows x card_h x row_lines (192), one plane row per TV line */
   uint32_t video_stride;      /* equals the width: rows are tightly packed */
-  uint32_t video_plane_bytes; /* width x height */
+  uint32_t video_plane_bytes; /* width x video_height (the published plane, 30,528) */
   uint32_t video_header_bytes;
   uint32_t video_slot_bytes;  /* header + plane */
   uint32_t video_slack_frames;

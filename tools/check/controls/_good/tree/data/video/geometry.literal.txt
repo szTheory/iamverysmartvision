@@ -8,10 +8,12 @@
 # Row grammar (one row per line, single spaces, key first):
 #   <key> <value...> then tag=<tag>, the source key (src, an equals sign, <SRC-id>@<locator> or none) and conf=C<n> or none.
 # Required keys (each exactly once): card-columns, card-rows, card-px, last-column-px, width-formula, width, height, grid, visible-of-grid,
-# last-column-clip, row-lines, colors, header-bytes, plane-bytes, slot-bytes, not-displayed-sentinel, display-off-fill, backtab-base,
-# backtab-base-wiki, backtab-words. The video step checks: width = (card-columns - 1) x card-px width + last-column-px, height =
-# card-rows x card-px height, plane-bytes = width x height, slot-bytes = header-bytes + plane-bytes, width-formula evaluates to width,
-# the visible area does not exceed the grid, backtab-words = card-columns x card-rows.
+# last-column-clip, row-lines, frame-rows, colors, header-bytes, plane-bytes, slot-bytes, not-displayed-sentinel, display-off-fill, backtab-base,
+# backtab-base-wiki, backtab-words. Height is the display-row count (96); frame-rows is the published television-line count (height x row-lines,
+# 192); plane-bytes is the published plane (width x frame-rows, 30,528) and slot-bytes is header-bytes + plane-bytes (30,560); visible-of-grid
+# stays the display area (159 x 96). The video step checks: width = (card-columns - 1) x card-px width + last-column-px, height =
+# card-rows x card-px height, frame-rows = height x row-lines, plane-bytes = width x frame-rows, slot-bytes = header-bytes + plane-bytes,
+# width-formula evaluates to width, the visible area does not exceed the grid, backtab-words = card-columns x card-rows.
 card-columns 20 tag=tier1-primary-doc src=SRC-gi-1980-catalog@toy-page conf=none
 card-rows 12 tag=tier1-primary-doc src=SRC-gi-1980-catalog@toy-page conf=none
 card-px 8 8 tag=tier1-primary-doc src=SRC-gi-1980-catalog@toy-page conf=none
@@ -26,8 +28,8 @@ row-lines 2 tag=inference src=SRC-gi-1980-catalog@toy-page conf=C105
 frame-rows 192 tag=derived-by-recipe src=none conf=none
 colors 16 tag=tier1-primary-doc src=SRC-gi-1980-catalog@toy-page conf=none
 header-bytes 32 tag=delegated-decision src=none conf=none
-plane-bytes 15264 tag=derived-by-recipe src=none conf=none
-slot-bytes 15296 tag=derived-by-recipe src=none conf=none
+plane-bytes 30528 tag=derived-by-recipe src=none conf=none
+slot-bytes 30560 tag=derived-by-recipe src=none conf=none
 not-displayed-sentinel 0xFF tag=delegated-decision src=none conf=C99
 display-off-fill border tag=unknown-default-chosen src=none conf=C99
 backtab-base 0200 tag=tier1-primary-doc src=SRC-gi-1980-catalog@toy-page conf=none

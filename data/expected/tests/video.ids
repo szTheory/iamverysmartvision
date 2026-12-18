@@ -127,6 +127,9 @@ video.mob.slice-invariant
 video.mob.default-pinned.prio-set
 video.mob.default-pinned.sampling-y1x
 video.mob.default-pinned.sampling-8x16
+# Plan 91-01 (LINE-02, D-131): the published plane is 192 television lines and a 1-line MOB is drawn on the line it occupies, so pattern row r lands on line top + r and is absent from its sibling line; the frozen literals F-M8 (staircase) and F-M9 (tall staircase and mirror) pin the per-line counts.
+video.mob.every-line-y1x
+video.mob.every-line-8x16
 # Plan 88-02 (PIC-03, rule STIC-R51): in Foreground/Background mode a moving object takes the low six bits of its card number, on the overlay, the card-row collision, the edge collision and the delay margin (video.hdelay.), each case refusing the Color Stack render of the same registers.
 video.mob.card-limit-overlay
 video.mob.card-limit-collision

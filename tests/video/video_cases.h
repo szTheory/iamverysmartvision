@@ -154,14 +154,14 @@ typedef struct vm_role {
 } vm_role;
 
 #define VF_PLANE_W 160u
-#define VF_PLANE_H 96u
+#define VF_PLANE_H 192u
 #define VF_PLANE_BYTES (VF_PLANE_W * VF_PLANE_H)
-/* The committed frame literals are 192 TV lines (one per television line); the delivered plane stays VF_PLANE_H (96) rows,
- * so the readers compare the delivered rows against the even literal rows (plan 90-04). The sampling ratio is derived from the two
- * heights and pinned at compile time: a literal of any other height fails the build instead of indexing past the generated array. */
+/* The committed frame literals are 192 television lines and the published working plane is 160 x 192 (one row per television line), so the
+ * readers compare the whole plane against the whole literal (stride 1, no sampling). The height relation is pinned at compile time: a literal of
+ * any other height fails the build instead of indexing past the generated array. */
 #define VF_LITERAL_H 192u
 #define VF_LITERAL_STRIDE (VF_LITERAL_H / VF_PLANE_H)
-_Static_assert(VF_LITERAL_H == 2u * VF_PLANE_H, "a frame literal holds two television lines per delivered plane row");
+_Static_assert(VF_LITERAL_H == VF_PLANE_H, "a frame literal holds one television line per published plane row");
 /* The frame length and the guest GRAM base are relations, not copies. vf_frame_ticks is the profile's own frame_ticks through the generated
  * STIC table; vf_gram_base is the first read-view address the generated memsys decode maps to physical GRAM. The GRAM scan caches its
  * answer in a function-local static, so it runs once per translation unit (the video tests are not under c-purity, which is what lets the
@@ -223,7 +223,7 @@ int vm_planes_differ(const uint8_t *a, const uint8_t *b);
 /* The sliced-run harness of video.mob.slice-invariant over any guest: VM_TOTAL ticks in calls of `slice` ticks (0: one call) of the guest w[0..n),
  * the delivered slots appended to out (room for VM_CAP bytes); the byte count, or (uint64_t)-1 on a failure. vm_slice_one runs a second
  * instance in calls of `slice` ticks and compares the slots, the whole instance storage and the video chain with the reference (ref, a). */
-#define VM_SLOT_BYTES 15296u
+#define VM_SLOT_BYTES 30560u
 #define VM_F vf_frame_ticks()
 #define VM_TOTAL (3u * VM_F + 4000u)
 #define VM_CAP ((uint64_t)VM_SLOT_BYTES * 5u)
