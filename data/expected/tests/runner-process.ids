@@ -730,3 +730,13 @@ runner-process.host.press-to-frame
 #   late, so the press lands on call 9 and the call-8 lamp pixel is the idle word. The run must print exactly
 #   `-- FAIL press-to-frame-late:`; call 11 still has the held word, so only the call-8 pin can refuse it.
 runner-process.judge.host-press-late
+# Plan 94-04 (GRD-03): the load-every-frame limb, inside the existing runner-process suite. The probe saves S_k, runs
+# (A = frame k+1), loads S_k, runs (B must equal A), runs again (C), for k = 0,1,2, then replays from S_0; every
+# delivery is identified only by the SHA-256 of its 159x192 plane. The case requires frames=3, loads=3,
+# saves-changed>=1, equal=3, next-changed>=1 and repeat=1 from the probe's own detail line. No new gate step:
+# tests-expected moves by 2 x 2 presets.
+runner-process.libretro.load-every-frame
+# Plan 94-04 (GRD-03): the same limb with `--load-standin skip`, which performs no load. The second delivery is then
+# frame k+2 and the run must print exactly `-- FAIL load-every-frame-ignored:`; an exit 0 or a refusal for another
+# token is a finding, so the equality limb is proved able to fail.
+runner-process.judge.load-every-frame-skipped

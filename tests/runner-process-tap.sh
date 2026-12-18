@@ -6678,6 +6678,86 @@ result runner-process.libretro.state
 [ -z "$state_token" ] || printf '%s\n' "$state_token" >> "$tmp/results"
 [ -z "$state_detail_token" ] || printf '%s\n' "$state_detail_token" >> "$tmp/results"
 
+# runner-process.libretro.load-every-frame (plan 94-04, GRD-03): every frame, not one round trip. The probe saves
+# S_k, runs (delivery A = frame k+1), loads S_k, runs (delivery B must equal A), runs again (delivery C), for
+# k = 0,1,2, then replays the same sequence from S_0. The frame identity is the SHA-256 of the delivered 159x192
+# plane, so the comparison is byte-exact and no numeric tolerance exists. The case requires the detail line's own
+# figures: frames=3 (three runs observed), loads=3 (a load per frame - zero would mean the load never happened),
+# saves-changed>=1 (the saves are not a constant), equal=3 (every loaded delivery equals its forward delivery) and
+# next-changed>=1 (a forward frame moved, so a constant serializer could not pass), plus repeat=1 (the replay from
+# S_0 delivered the same (A, B, C) sets). Each missing field is its own named finding, never a silent pass.
+: > "$tmp/why"
+ok=1
+load_every_frame_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-load-every-frame 'the thirteenth argument (ivs_libretro_probe) is missing: the load-every-frame case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-load-every-frame 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-load-every-frame "no $images/lamp-tone.ivsc: the load-every-frame case has no content"
+elif ! modes_prepare; then
+  ok=0; why libretro-load-every-frame 'the scratch system directory could not be prepared'
+else
+  run_one "$tmp" libretro-load-every-frame "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode load-frames
+  _lf="$tmp/runs/libretro-load-every-frame.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-load-every-frame 'the 3-frame limb did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-load-every-frame "exit $rc: $(sed -n 's/^-- FAIL //p' "$_lf" | head -n 1)"
+  else
+    _lf_frames=$(sed -n 's/^-- libretro-load-frames frames=\([0-9][0-9]*\) loads=.*$/\1/p' "$_lf" | head -n 1)
+    _lf_loads=$(sed -n 's/^-- libretro-load-frames frames=[0-9][0-9]* loads=\([0-9][0-9]*\) .*$/\1/p' "$_lf" | head -n 1)
+    _lf_saves=$(sed -n 's/^-- libretro-load-frames .* saves-changed=\([0-9][0-9]*\) equal=.*$/\1/p' "$_lf" | head -n 1)
+    _lf_equal=$(sed -n 's/^-- libretro-load-frames .* equal=\([0-9][0-9]*\) next-changed=.*$/\1/p' "$_lf" | head -n 1)
+    _lf_next=$(sed -n 's/^-- libretro-load-frames .* next-changed=\([0-9][0-9]*\) repeat=.*$/\1/p' "$_lf" | head -n 1)
+    _lf_repeat=$(sed -n 's/^-- libretro-load-frames .* repeat=\([0-9][0-9]*\)$/\1/p' "$_lf" | head -n 1)
+    if [ -z "$_lf_frames" ]; then
+      ok=0; why libretro-load-every-frame 'the probe printed no -- libretro-load-frames detail line, so nothing was proved'
+    elif [ "$_lf_frames" != 3 ]; then
+      ok=0; why libretro-load-every-frame "frames=$_lf_frames: the limb observed fewer than three frames, so the claim is not over every frame"
+    elif [ "$_lf_loads" != 3 ]; then
+      ok=0; why libretro-load-every-frame "loads=$_lf_loads: a load per frame is required; zero would mean the load never happened"
+    elif [ -z "$_lf_saves" ] || [ "$_lf_saves" -lt 1 ]; then
+      ok=0; why libretro-load-every-frame "saves-changed=$_lf_saves: every save is the same bytes, so the serializer is constant"
+    elif [ "$_lf_equal" != 3 ]; then
+      ok=0; why libretro-load-every-frame "equal=$_lf_equal: a loaded delivery did not equal its forward delivery"
+    elif [ -z "$_lf_next" ] || [ "$_lf_next" -lt 1 ]; then
+      ok=0; why libretro-load-every-frame "next-changed=$_lf_next: no forward frame moved, so the comparison could not fail"
+    elif [ "$_lf_repeat" != 1 ]; then
+      ok=0; why libretro-load-every-frame "repeat=$_lf_repeat: the replay from S_0 delivered a different (A, B, C) set"
+    else
+      load_every_frame_token="# -- libretro-load-frames frames=$_lf_frames loads=$_lf_loads saves-changed=$_lf_saves equal=$_lf_equal next-changed=$_lf_next repeat=$_lf_repeat"
+    fi
+  fi
+fi
+result runner-process.libretro.load-every-frame
+[ -z "$load_every_frame_token" ] || printf '%s\n' "$load_every_frame_token" >> "$tmp/results"
+
+# runner-process.judge.load-every-frame-skipped (plan 94-04, GRD-03): the limb's must-fail stand-in. The same
+# sequence with the load skipped performs no load, so the second delivery is frame k+2 rather than frame k+1 and the
+# very first comparison must fail as `load-every-frame-ignored`. The exact FAIL line is required, so an acceptance
+# (exit 0) or a refusal for another token cannot count.
+: > "$tmp/why"
+ok=1
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why load-every-frame-skipped 'the probe, the module or lamp-tone.ivsc is missing: the ignored-load stand-in cannot run'
+elif ! modes_prepare; then
+  ok=0; why load-every-frame-skipped 'the scratch system directory could not be prepared'
+else
+  run_one "$tmp" libretro-load-frames-skip "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode load-frames --load-standin skip
+  _lfs="$tmp/runs/libretro-load-frames-skip.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why load-every-frame-skipped 'the ignored-load stand-in did not complete under the watchdog'
+  elif [ "$rc" -eq 0 ]; then
+    ok=0; why load-every-frame-skipped 'the ignored-load stand-in passed a limb that never loaded a snapshot'
+  elif ! grep -q -F -- '-- FAIL load-every-frame-ignored:' "$_lfs"; then
+    ok=0; why load-every-frame-skipped "the ignored-load stand-in did not fail for load-every-frame-ignored: $(sed -n 's/^-- FAIL //p' "$_lfs" | head -n 1)"
+  fi
+fi
+result runner-process.judge.load-every-frame-skipped
+
 # ---- The metadata file and the cases view (plan 32-02, FE-02) -----------------------------------------------
 # runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7, T-32-07, T-32-08): the frontend-facing
 # metadata artifact, judged key by key. The tracked `.info.in` template produces this build-tree `.info`; neither
