@@ -292,3 +292,5 @@ run.diag.stic.cstack
 run.diag.stic.slice-invariant
 run.diag.stic.frame-stop
 run.diag.stic.nodisplay
+# Plan 91-06 (LINE-05): a caller sized for the retired 15,296-byte slot is refused by name and an ivs_info-sized caller adapts.
+run.buffers.old-slot-refused

@@ -981,7 +981,7 @@ done:
  * astronomical capacity, T-06-13). */
 static int rb_flags_stop_on_frame_clamps_target(void)
 {
-  enum { SLOT = 15296 };
+  enum { SLOT = 30560 };
   ivs_ms_inst x;
   ivs_run_report r;
   uint8_t *v = malloc((size_t)SLOT + 32u);

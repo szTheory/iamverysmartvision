@@ -578,8 +578,8 @@ done:
  * was BUFFER_TOO_SMALL); the video layout is NONE and the old geometry stands. */
 #define RI_AUDIO_NEED 15060u
 /* Plan 06-09 (a reviewed edit): the video layout is real, so the adjacent video case needs the whole requirement of a run to tick 1,000:
- * two slots (floor(1000 / 59,736) + 1 + the slack of one frame) of 15,296 bytes. */
-#define RI_VIDEO_NEED 30592u
+ * two slots (floor(1000 / 59,736) + 1 + the slack of one frame) of 30,560 bytes. */
+#define RI_VIDEO_NEED 61120u
 static int ri_refuse_overlap_buffer(int audio)
 {
   ivs_ms_inst x;
