@@ -5,3 +5,4 @@ verify-targets-inventory-empty
 verify-targets-empty
 verify-targets-unrunnable
 verify-targets-one-match
+verify-targets-unrunnable-literal

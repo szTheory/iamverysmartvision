@@ -1,9 +1,10 @@
 # Vacuity-audit stand-in inventory (VAC-01, plan 94-05). Every name is a committed case of the
 # `tests-inventory` step; the helper's `--selftests` mode refuses a name this run did not pass, so a
 # renamed or deleted case cannot leave an `important-gates` registry row resolving through nothing.
-# One inventory name per committed case; the fifth case (verify-targets-selftest-missing) is the
+# One inventory name per committed case; the last case (verify-targets-selftest-missing) is the
 # rule that proves this refusal and names no registry mechanism, so it is not listed here.
 verify-targets-inventory-empty
 verify-targets-empty
 verify-targets-unrunnable
 verify-targets-one-match
+verify-targets-unrunnable-literal

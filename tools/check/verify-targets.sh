@@ -18,7 +18,8 @@
 #                         start with tools/. Reserved for later phases; no Phase 94 row uses it.
 # Findings are `-- FAIL <token>: <detail>` lines; exit 0 on pass, 1 on any finding, 3 on usage.
 # Selectors containing `..` or starting with `/` are verify-targets-unrunnable, as are a malformed
-# row, an unknown kind and a tool that cannot list. An absent or row-less inventory is
+# row, an unknown kind, a grep selector whose literal is empty (an empty `grep -F -e ""` matches
+# every line, so it would pass with the file's line count) and a tool that cannot list. An absent or row-less inventory is
 # verify-targets-empty. In --selftests mode every first token of <inventory> must appear as an exact
 # line in <ran>; a name this run did not pass is verify-targets-selftest-missing, and an absent or
 # nameless inventory is verify-targets-selftest-inventory. This rule lives in its own file for the
@@ -137,6 +138,11 @@ while IFS= read -r line; do
       lit=${sel#*:}
       if [ "$file" = "$sel" ]; then
         printf -- '-- FAIL verify-targets-unrunnable: %s selector has no file\n' "$vid"
+        rc=1
+        continue
+      fi
+      if [ -z "$lit" ]; then
+        printf -- '-- FAIL verify-targets-unrunnable: %s empty literal\n' "$vid"
         rc=1
         continue
       fi

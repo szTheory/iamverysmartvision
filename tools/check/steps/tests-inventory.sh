@@ -276,13 +276,28 @@ else
   bad verify-targets-unrunnable "escaping selector not refused"
 fi
 
+# 5. A grep selector whose literal is empty is refused as unrunnable: an empty `grep -F -e ""`
+#    matches every line, so the row would pass with the file's line count instead of selecting
+#    nothing (review WR-01).
+vt_ok=1
+printf 'x-literal grep data/expected/tests/case.ids:\n' > "$tmp/vt-lit.ids"
+if sh "$CHECK_DIR/verify-targets.sh" "$tmp/vt-lit.ids" "$tmp/vtroot" > "$tmp/vt-c6.out" 2>&1; then
+  vt_ok=0
+fi
+grep -q -F -e '-- FAIL verify-targets-unrunnable: x-literal empty literal' "$tmp/vt-c6.out" || vt_ok=0
+if [ "$vt_ok" -eq 1 ]; then
+  printf '%s\n' verify-targets-unrunnable-literal >> "$tmp/vt-ran"
+else
+  bad verify-targets-unrunnable-literal "empty grep literal not refused"
+fi
+
 # The inventory's own honesty: every name in data/expected/verify-targets-selftests.ids must be a
 # case this run passed. This runs in the real tree and in the control good tree alike.
 sh "$CHECK_DIR/verify-targets.sh" --selftests \
   "$ROOT/data/expected/verify-targets-selftests.ids" "$tmp/vt-ran" > "$tmp/vt-self.out" 2>&1
 fold_verify_targets "$tmp/vt-self.out" "$?"
 
-# 5. The refusal above is proved rather than assumed: a renamed inventory name is refused by name,
+# 6. The refusal above is proved rather than assumed: a renamed inventory name is refused by name,
 # and the real inventory against the complete ran list is accepted.
 vt_ok=1
 sed 's/^verify-targets-empty$/verify-targets-no-such-case/' \
