@@ -438,3 +438,29 @@ Nothing from the look is kept in the repository: no image, digest or path. A lat
 The owner may look at scrolling in a real frontend. It needs the owner's eyes and a real frontend, so no tool on this host performs it. The answer is a lead with `evidence: none`, never an exit criterion of any phase and never a claim citation. [nc]
 
 Nothing from the look is kept in the repository: no image, digest or path. A later milestone does not ask for it again. [nc]
+
+## H90-1: the flicker probe packet's one-command owner run
+
+`H90-1 not-performed evidence: none`
+
+This row is the owner's one-command run of the authored strobe-offset probe on the Deck. The packet is committed and the run has not been performed, so the row stays `not-performed evidence: none`, never a pass, never evidence and never a criterion of any phase. [nc]
+
+From the repository root, with the release preset built: [nc]
+
+```sh
+sh tools/flicker-sweep.sh --preset release
+```
+
+The command builds the probe and images, drives the authored guest headlessly, and writes `refs/flicker-sweep/report.txt`. The `refs/` tree is ignored, so the report is never committed and nothing from the run enters the repository. [nc]
+
+The report carries one row per swept frame in the form `offset <cycles> frame <k> displayed <yes|no|->`, plus a header naming the derivation page and the affine law. It sweeps 18 frames, closing the register window at 2,000 CPU cycles. [nc]
+
+A transition in the report is an observation of the authored guest and this profile only. It resolves no C1 question and no title, and a later milestone does not read it as evidence. [nc]
+
+### What this packet does not carry
+
+It names the command, the artifact path and the row form. It carries no digest, size or committed artifact, and no claim: the answer is a handoff result recorded in the ledger as `evidence: none` either way. [nc]
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
