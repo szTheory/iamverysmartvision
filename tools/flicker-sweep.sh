@@ -10,9 +10,10 @@
 # `data/expected/flicker-sweep.ids`; no sweep number is typed here.
 #
 # Usage:
-#   sh tools/flicker-sweep.sh [--preset dev|release] [--out <path>]
+#   sh tools/flicker-sweep.sh [--preset dev|release] [--out <path>] [--selftest]
 #   The default output is `refs/flicker-sweep/report.txt`. `--out` must resolve under `refs/`; any other location is
-#   refused before a byte is written.
+#   refused before a byte is written. `--selftest` proves the containment rules in five hand-run cases, starts no build
+#   and no probe, and is in no gate inventory (like `tools/frontend-lane.sh --selftest`).
 # Exit: 0 the report was written; 1 the report could not be written; 2 a refusal (arguments, the pin, containment);
 #   3 the run was not performed (a build or the probe failed, or the probe did not report every frame).
 LC_ALL=C; export LC_ALL
@@ -24,12 +25,14 @@ unperformed() { printf 'flicker-sweep: %s\n' "$1" >&2; exit 3; }
 case $0 in */*) here=${0%/*} ;; *) here=. ;; esac
 root=$(cd -P -- "$here/.." 2> /dev/null && pwd -P) || die 'cannot find the repository root'
 pin_file=$root/data/expected/flicker-sweep.ids
-usage='usage: flicker-sweep.sh [--preset dev|release] [--out <path>]'
+usage='usage: flicker-sweep.sh [--preset dev|release] [--out <path>] [--selftest]'
 
 preset=release
 out=
+selftest=0
 while [ "$#" -gt 0 ]; do
   case $1 in
+    --selftest) selftest=1; shift ;;
     --preset) [ "$#" -ge 2 ] || die "$usage"; preset=$2; shift 2 ;;
     --out) [ "$#" -ge 2 ] || die "$usage"; out=$2; shift 2 ;;
     -*) die "$usage" ;;
@@ -37,6 +40,107 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 case $preset in dev | release) ;; *) die "$usage" ;; esac
+
+# ---- the containment judgement: one function, called by the write path and by the selftest --------------------------------
+# can_write <candidate>: returns 0 only when the candidate may be written under the rules. It resolves the nearest existing
+# ancestor of the candidate's directory with a physical `cd -P`, requires that ancestor to lie under `$root/refs/` (a path
+# that cannot be resolved is refused), refuses a symlink at the final component, and refuses a candidate that is an input by
+# physical path or by file identity (`-ef`, which also covers a hard link). Nothing is created or opened here.
+# The inputs are the two build-tree images; $in_ex and $in_cart are set before the write path (empty under --selftest).
+can_write() {
+  cw_out=$1
+  cw_reason=
+  if [ -L "$cw_out" ]; then cw_reason='is a symlink'; return 1; fi
+  case $cw_out in */*) cw_dir=${cw_out%/*} ;; *) cw_dir=. ;; esac
+  [ -n "$cw_dir" ] || cw_dir=/
+  cw_probe=$cw_dir
+  while [ ! -e "$cw_probe" ]; do
+    case $cw_probe in
+      */*) cw_probe=${cw_probe%/*} ;;
+      *) cw_probe=. ;;
+    esac
+    [ -n "$cw_probe" ] || cw_probe=/
+  done
+  cw_phys=$(cd -P -- "$cw_probe" 2> /dev/null && pwd -P) || { cw_reason='is outside refs/'; return 1; }
+  case $cw_phys/ in
+    "$root/refs/"*) ;;
+    *) cw_reason='is outside refs/'; return 1 ;;
+  esac
+  cw_outp=$cw_phys/${cw_out##*/}
+  for cw_p in "${in_ex:-}" "${in_cart:-}"; do
+    [ -n "$cw_p" ] || continue
+    case $cw_p in */*) cw_pd=${cw_p%/*} ;; *) cw_pd=. ;; esac
+    cw_pp=$(cd -P -- "$cw_pd" 2> /dev/null && pwd -P) || continue
+    cw_pp=$cw_pp/${cw_p##*/}
+    if [ "$cw_outp" = "$cw_pp" ] || { [ -e "$cw_out" ] && [ -e "$cw_p" ] && [ "$cw_out" -ef "$cw_p" ]; }; then
+      cw_reason='is an input'
+      return 1
+    fi
+  done
+  return 0
+}
+
+# prepare_output <candidate>: can_write, then create the leaf directory if it is absent and re-resolve it physically so a
+# symlink placed at the leaf cannot redirect the write. This is the rule that lets the default output work in a fresh checkout.
+prepare_output() {
+  po_out=$1
+  can_write "$po_out" || return 1
+  case $po_out in */*) po_dir=${po_out%/*} ;; *) po_dir=. ;; esac
+  [ -n "$po_dir" ] || po_dir=/
+  if [ ! -d "$po_dir" ]; then
+    mkdir -p -- "$po_dir" || { cw_reason='cannot be created'; return 1; }
+  fi
+  po_phys=$(cd -P -- "$po_dir" 2> /dev/null && pwd -P) || { cw_reason='is outside refs/'; return 1; }
+  case $po_phys/ in
+    "$root/refs/"*) ;;
+    *) cw_reason='is outside refs/'; return 1 ;;
+  esac
+  return 0
+}
+
+# ---- selftest: five hand-run cases over the production judgement ----------------------------------------------------------
+selftest_cases() {
+  st_cases=0
+  st_ok=0
+  st_dir=$root/refs/flicker-sweep
+  st_made=
+  st_fail() { printf 'selftest case %s %s\n' "$1" "$2" >&2; exit 1; }
+  st_pass() { st_cases=$((st_cases + 1)); st_ok=$((st_ok + 1)); printf -- '-- flicker-sweep-case %s ok\n' "$1"; }
+  trap 'rm -f "$st_dir/selftest-link" 2> /dev/null; [ -z "$st_made" ] || rmdir "$st_dir" 2> /dev/null || true' EXIT
+  if [ ! -d "$st_dir" ]; then
+    mkdir -p -- "$st_dir" || st_fail 1 'cannot create refs/flicker-sweep'
+    st_made=1
+  fi
+  # Case 1: a literal path inside the tree but outside refs/ is refused.
+  if can_write "$root/tests/flicker-sweep.txt"; then st_fail 1 'allowed a tests/ path'; fi
+  case $cw_reason in *'outside refs/'*) st_pass 1 ;; *) st_fail 1 "$cw_reason" ;; esac
+  # Case 2: a `..` spelling that resolves there is refused for the same reason.
+  if can_write "$root/refs/../tests/flicker-sweep.txt"; then st_fail 2 'allowed a .. spelling'; fi
+  case $cw_reason in *'outside refs/'*) st_pass 2 ;; *) st_fail 2 "$cw_reason" ;; esac
+  # Case 3: a symlink at the output is refused.
+  ln -s /flicker-sweep-selftest-nonexistent "$st_dir/selftest-link" 2> /dev/null
+  if can_write "$st_dir/selftest-link"; then st_fail 3 'allowed a symlink'; fi
+  case $cw_reason in *'is a symlink'*) st_pass 3 ;; *) st_fail 3 "$cw_reason" ;; esac
+  rm -f "$st_dir/selftest-link"
+  # Case 4: a path under refs/ is allowed.
+  if can_write "$st_dir/report.txt"; then st_pass 4; else st_fail 4 "$cw_reason"; fi
+  # Case 5: an allowed path whose leaf directory is absent is allowed and the leaf is created after the ancestor check.
+  st_leaf=$st_dir/selftest-leaf
+  rm -rf -- "$st_leaf"
+  if prepare_output "$st_leaf/report.txt" && [ -d "$st_leaf" ]; then
+    rm -rf -- "$st_leaf"
+    st_pass 5
+  else
+    st_fail 5 "${cw_reason:-the leaf was not created}"
+  fi
+  printf 'selftest cases=%s ok=%s\n' "$st_cases" "$st_ok"
+  [ "$st_cases" = "$st_ok" ]
+}
+
+if [ "$selftest" = 1 ]; then
+  selftest_cases
+  exit $?
+fi
 
 # ---- the pin: one awk key reader; names and numbers validated separately ---------------------------------------------------
 [ -f "$pin_file" ] || die "the pin $pin_file is missing"
@@ -86,30 +190,7 @@ in_cart=$cart_path
 if [ -z "$out" ]; then
   out=$root/refs/flicker-sweep/report.txt
 fi
-[ ! -L "$out" ] || die "the output $out is a symlink"
-case $out in */*) out_dir=${out%/*} ;; *) out_dir=. ;; esac
-[ -n "$out_dir" ] || out_dir=/
-out_anc=$out_dir
-while [ ! -e "$out_anc" ]; do
-  case $out_anc in
-    */*) out_anc=${out_anc%/*} ;;
-    *) out_anc=. ;;
-  esac
-  [ -n "$out_anc" ] || out_anc=/
-done
-out_phys=$(cd -P -- "$out_anc" 2> /dev/null && pwd -P) || die "the output $out is outside refs/"
-case $out_phys/ in "$root/refs/"*) ;; *) die "the output $out is outside refs/" ;; esac
-out_phys=$out_phys/${out##*/}
-for in_p in "$in_ex" "$in_cart"; do
-  case $in_p in */*) in_dir=${in_p%/*} ;; *) in_dir=. ;; esac
-  in_phys=$(cd -P -- "$in_dir" 2> /dev/null && pwd -P) || continue
-  in_phys=$in_phys/${in_p##*/}
-  if [ "$out_phys" = "$in_phys" ] || { [ -e "$out" ] && [ -e "$in_p" ] && [ "$out" -ef "$in_p" ]; }; then
-    die "the output $out is an input $in_p"
-  fi
-done
-
-report_rows=$sweep_frames
+can_write "$out" || die "the output $out $cw_reason"
 
 # ---- the build: output goes to stderr, so stdout stays the one result line ------------------------------------------------
 cmake --build --preset "$preset" --target ivs_blank_probe ivs_images 1>&2 || unperformed "the build did not complete (cmake --build --preset $preset)"
@@ -152,11 +233,9 @@ fi
   done < "$tmp/parsed"
 } > "$tmp/report" || unperformed 'cannot compose the report'
 
-# create the leaf only after the ancestor check passed, then re-resolve it so a symlink at the leaf cannot redirect the write
-[ -d "$out_dir" ] || mkdir -p -- "$out_dir" || { printf 'flicker-sweep: cannot create the output directory %s\n' "$out_dir" >&2; exit 1; }
-out_leaf=$(cd -P -- "$out_dir" 2> /dev/null && pwd -P) || die "the output $out is outside refs/"
-case $out_leaf/ in "$root/refs/"*) ;; *) die "the output $out is outside refs/" ;; esac
+# the write path calls the same judgement, then creates the leaf and re-resolves it so a symlink cannot redirect the write
+prepare_output "$out" || die "the output $out $cw_reason"
 cat -- "$tmp/report" > "$out" || { printf 'flicker-sweep: cannot write the report %s\n' "$out" >&2; exit 1; }
 
-printf 'flicker-sweep: report %s rows=%s\n' "$out" "$report_rows"
+printf 'flicker-sweep: report %s rows=%s\n' "$out" "$sweep_frames"
 exit 0
