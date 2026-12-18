@@ -127,6 +127,7 @@ static probe_counts counts;
 #define DEMO_WIDTH 159u
 #define DEMO_HEIGHT 192u
 #define DEMO_IDLE_CALL 7u
+#define DEMO_FIRST_CALL 8u
 #define DEMO_HELD_CALL 11u
 typedef struct demo_observation {
   unsigned callbacks;
@@ -136,11 +137,13 @@ typedef struct demo_observation {
   unsigned bad_geometry;
   unsigned null_frames;
   unsigned idle_witness;
+  unsigned pressed_witness;
   unsigned held_witness;
   unsigned key1_samples;
   uint32_t idle_lamp0;
   uint32_t idle_port1;
   uint32_t idle_background;
+  uint32_t pressed_lamp0;
   uint32_t held_lamp0;
   uint32_t held_port1;
   uint32_t held_background;
@@ -382,6 +385,12 @@ static void on_video(const void *data, unsigned width, unsigned height, size_t p
           demo.held_port1 = port1;
           demo.held_background = background;
         }
+      } else if (ordinal == DEMO_FIRST_CALL) {
+        /* The first retro_run after the poll answers (call 7 is idle) must already draw the pressed word: a press
+         * that lands one frame late shows the idle word here. */
+        memcpy(&lamp0, base + 70u * pitch + 51u * sizeof(uint32_t), sizeof lamp0);
+        demo.pressed_witness++;
+        demo.pressed_lamp0 = lamp0;
       }
     }
   }
@@ -2159,8 +2168,9 @@ static const char *demo_output_refusal(void)
   if (demo.bad_geometry != 0u) {
     return "libretro-demo-output-geometry";
   }
-  if (demo.per_call[DEMO_IDLE_CALL] != 1u || demo.per_call[DEMO_HELD_CALL] != 1u ||
-      demo.idle_witness != 1u || demo.held_witness != 1u) {
+  if (demo.per_call[DEMO_IDLE_CALL] != 1u || demo.per_call[DEMO_FIRST_CALL] != 1u ||
+      demo.per_call[DEMO_HELD_CALL] != 1u || demo.idle_witness != 1u || demo.pressed_witness != 1u ||
+      demo.held_witness != 1u) {
     return "libretro-demo-output-missing";
   }
   if (demo.idle_lamp0 == 0u && demo.idle_port1 == 0u && demo.idle_background == 0u && demo.held_lamp0 == 0u &&
@@ -2177,6 +2187,12 @@ static const char *demo_output_refusal(void)
   }
   if (demo.held_lamp0 != UINT32_C(0x00D02020)) {
     return "libretro-demo-output-input-transition";
+  }
+  /* The first expected call comes after the held-word check so the stuck-idle stand-in still names its transition,
+   * and after the liveness clause so a stream that never samples the press fails as input-sampling. A one-call-late
+   * press has the correct held word but the idle word here. */
+  if (demo.pressed_lamp0 != UINT32_C(0x00D02020)) {
+    return "press-to-frame-late";
   }
   return NULL;
 }
@@ -2242,16 +2258,17 @@ static int demo_standin(const char *kind)
   {
     const char *refusal = demo_output_refusal();
     if (refusal != NULL) {
-      printf("-- FAIL %s: callbacks=%u runs=%u null=%u key1-samples=%u idle=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32
+      printf("-- FAIL %s: callbacks=%u runs=%u null=%u key1-samples=%u pressed=%08" PRIX32 " idle=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32
              " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
-             refusal, demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.idle_lamp0,
-             demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
+             refusal, demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.pressed_lamp0,
+             demo.idle_lamp0, demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1,
+             demo.held_background);
       return 1;
     }
-    printf("-- libretro-demo-output result=pass callbacks=%u runs=%u null=%u key1-samples=%u idle=%08" PRIX32 ",%08" PRIX32
+    printf("-- libretro-demo-output result=pass callbacks=%u runs=%u null=%u key1-samples=%u pressed=%08" PRIX32 " idle=%08" PRIX32 ",%08" PRIX32
            ",%08" PRIX32 " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
-           demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.idle_lamp0, demo.idle_port1,
-           demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
+           demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.pressed_lamp0, demo.idle_lamp0,
+           demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
   }
   return 0;
 }
@@ -2282,13 +2299,12 @@ static const char *demo_live_run(probe_api *api, int require_no_path_observation
   if (refusal != NULL) {
     return refusal;
   }
-  printf("-- libretro-demo-output result=pass source=%s callbacks=%u runs=%u null=%u key1-samples=%u "
+  printf("-- libretro-demo-output result=pass source=%s callbacks=%u runs=%u null=%u key1-samples=%u pressed=%08" PRIX32 " "
          "directory-queries=%u content-path-logs=%u firmware-logs=%u idle=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32
          " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
          require_no_path_observations != 0 ? "null" : "ordinary", demo.callbacks, demo.run_calls, demo.null_frames,
-         demo.key1_samples, directory_queries, content_path_logs, firmware_logs, demo.idle_lamp0, demo.idle_port1,
-         demo.idle_background, demo.held_lamp0,
-         demo.held_port1, demo.held_background);
+         demo.key1_samples, demo.pressed_lamp0, directory_queries, content_path_logs, firmware_logs, demo.idle_lamp0,
+         demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
   return NULL;
 }
 

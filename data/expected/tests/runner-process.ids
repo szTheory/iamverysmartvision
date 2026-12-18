@@ -722,3 +722,7 @@ runner-process.judge.libretro-picture-delay
 #   `# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1`.
 runner-process.libretro.picture-card
 runner-process.judge.libretro-picture-card
+# Plan 94-03 (GRD-02): the live ordinary module run's call-8 witness, inside the existing demo-output suite. The demo
+#   schedule polls idle at call 7 and answers pressed from call 8, so the lamp pixel (51,70) at call 8 equals the held
+#   word 00D02020; the tap pins that exact pass line. No new gate step: tests-expected moves by 2 x 2 presets.
+runner-process.host.press-to-frame

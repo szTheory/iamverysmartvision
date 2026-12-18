@@ -5424,7 +5424,7 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-output "the positive output stand-in exited $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)"
   else
-    demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
+    demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* pressed=00D02020 idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
     [ -n "$demo_output_line" ] || { ok=0; why libretro-demo-output 'the positive output stand-in produced no complete observed witness'; }
   fi
   for demo_kind in blank missing stuck-idle bad-geometry; do
@@ -5733,7 +5733,7 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-null-lifecycle "exit $rc: $(sed -n 's/^-- FAIL //p' "$_nl" | head -n 1)"
   else
-    _null_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=null callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=0 content-path-logs=0 firmware-logs=0 idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_nl" || true)
+    _null_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=null callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* pressed=00D02020 directory-queries=0 content-path-logs=0 firmware-logs=0 idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_nl" || true)
     _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_nl" || true)
     _cycle=$(grep -c -F -- '-- libretro-demo-null-lifecycle result=pass launches=2 one-init=1 unloaded-video=0' "$_nl" || true)
     if [ "$_null_outputs" -ne 2 ] || [ "$_unloaded" -ne 2 ] || [ "$_cycle" -ne 1 ]; then
@@ -5789,7 +5789,7 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-content-reload "exit $rc: $(sed -n 's/^-- FAIL //p' "$_cr" | head -n 1)"
   else
-    _ordinary_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_cr" || true)
+    _ordinary_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* pressed=00D02020 directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_cr" || true)
     _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_cr" || true)
     _cycle=$(grep -c -F -- '-- libretro-demo-content-reload result=pass sessions=2 one-init=1' "$_cr" || true)
     _grom=$(grep -c -F -- 'grom.bin' "$_cr" || true)
@@ -5802,6 +5802,11 @@ else
 fi
 result runner-process.libretro.lamp-tone-content-reload
 [ -z "$content_reload_token" ] || printf '%s\n' "$content_reload_token" >> "$tmp/results"
+
+# Plan 94-03 (GRD-02): the ordinary run above is the live proof that the press reached the core on the first expected
+# call. Its exact line carries pressed=00D02020 (the call-8 lamp pixel equals the held word), so this id pins that
+# witness on the same spawn rather than a second process.
+result runner-process.host.press-to-frame
 
 # pos_num <value>: 0 when the value is a finite, STRICTLY POSITIVE decimal. fps and sample rate have no second reader
 # in this tree, so the case can only require that the number the module filled is a usable one - a nan, an inf, a
