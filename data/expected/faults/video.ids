@@ -16,7 +16,7 @@ STIC_EVENT_ORDER_START_BEFORE_END video.slot.displayed-flag-follows-latch video.
 VIDEO_CAP_PLUS_ONE video.buffers.worst-case-two-frames video.buffers. video.geom.profile-derives-159x96
 # VIDEO_OUTBUF_PARTIAL_WRITE (core/src/machine/machine_bound.c, plan 06-09, T-06-12): a refused run writes one byte into the caller's
 # video buffer (the sentinel checks of the refusal tests see it).
-VIDEO_OUTBUF_PARTIAL_WRITE video.buffers.undersized-refused video.buffers. video.geom.profile-derives-159x96
+VIDEO_OUTBUF_PARTIAL_WRITE video.buffers.undersized-refused video.buffers.|video.judge. video.geom.profile-derives-159x96
 # VIDEO_FRAME_AT_CALL_END (core/src/machine/machine_bound.c, plan 06-09, A-06): the last frame a call delivered is re-rendered from the registers
 # as they are at the END OF THE CALL instead of keeping the picture taken at its frame event, so a border store stamped after the event shows in
 # the frame that ended before it.
@@ -25,7 +25,7 @@ VIDEO_FRAME_AT_CALL_END video.boundary.write-straddling video.boundary. video.ge
 # decoded as Color Stack (every position not displayed until plan 06-11) and every card frame fails.
 VIDEO_WRONG_CARD_MODE video.fgbg.F-A1 video.fgbg.|video.frame.|video.card.|video.grom.|video.color.|video.probe.|video.judge.|video.cstack.|video.meta.|video.mob.|video.border.|video.delay.|video.hdelay.|video.vdelay. video.geom.profile-derives-159x96
 # VIDEO_CARD_BIT_ORDER_REVERSED (core/src/stic/stic_cards.c, plan 06-10): bit 0 of a graphics byte is the leftmost pixel instead of bit 7.
-VIDEO_CARD_BIT_ORDER_REVERSED video.card.bit-order video.fgbg.|video.card.|video.probe.|video.judge.|video.cstack.|video.mob.|video.border.|video.hdelay.|video.vdelay. video.geom.profile-derives-159x96
+VIDEO_CARD_BIT_ORDER_REVERSED video.card.bit-order video.fgbg.|video.card.|video.probe.|video.judge.|video.cstack.|video.mob.|video.border.|video.hdelay.|video.vdelay.|video.delay. video.geom.profile-derives-159x96
 # VIDEO_GRAM_GROM_SELECT_SWAPPED (core/src/stic/stic_cards.c, plan 06-10): the sense of select bit 11 is inverted, so graphics RAM cards read the
 # (zero) graphics ROM and graphics ROM cards read graphics RAM.
 VIDEO_GRAM_GROM_SELECT_SWAPPED video.fgbg.F-A3 video.fgbg.|video.card.|video.grom.|video.probe.|video.judge.|video.cstack.|video.mob.|video.border.|video.delay.|video.hdelay.|video.vdelay. video.geom.profile-derives-159x96

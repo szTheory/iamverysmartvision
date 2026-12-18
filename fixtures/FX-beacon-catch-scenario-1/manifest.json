@@ -16,8 +16,8 @@
   "outputs": [
     {
       "path": "data/scenarios/beacon-catch-objective.ivss",
-      "sha256": "632fb4103c0a26838aa652867bb1405d52b1240ad2f23510d13b9d8fc4b06dfd",
-      "size_bytes": 8266
+      "sha256": "ef19ac471199b54232b165a8e57e8e460e7d2317063716dfdce1605c585eb740",
+      "size_bytes": 8272
     }
   ],
   "licence": "MIT",
@@ -26,10 +26,17 @@
     "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
     "accessed": "2026-11-11"
   },
-  "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
+  "copyright": [
+    "Copyright (c) 2026 iamverysmartvision contributors"
+  ],
   "notices": [],
   "redistributable": "yes",
-  "allowed_use": ["local-test", "ci", "repo", "release"],
+  "allowed_use": [
+    "local-test",
+    "ci",
+    "repo",
+    "release"
+  ],
   "rights_review": {
     "status": "author-attested",
     "by": "project contributors",

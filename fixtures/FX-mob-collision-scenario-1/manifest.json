@@ -16,7 +16,7 @@
   "outputs": [
     {
       "path": "data/scenarios/mob-collision-objective.ivss",
-      "sha256": "36ff306b0328b9462303c6f3c51c543975db88de22fc1247ec306ba0167a45a4",
+      "sha256": "1a349035c3fe993861b50135da4f39624851a685f0ba98d5d0090da3a93060c3",
       "size_bytes": 1727
     }
   ],
@@ -26,10 +26,17 @@
     "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
     "accessed": "2026-12-03"
   },
-  "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
+  "copyright": [
+    "Copyright (c) 2026 iamverysmartvision contributors"
+  ],
   "notices": [],
   "redistributable": "yes",
-  "allowed_use": ["local-test", "ci", "repo", "release"],
+  "allowed_use": [
+    "local-test",
+    "ci",
+    "repo",
+    "release"
+  ],
   "rights_review": {
     "status": "author-attested",
     "by": "project contributors",
