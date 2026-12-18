@@ -1,0 +1,7 @@
+# Vacuity-audit stand-in inventory for the known-good control tree (VAC-01, plan 94-05), copied
+# from the real tree. Every name is a committed case of the `tests-inventory` step, which the good
+# tree's positive control runs; the helper's `--selftests` mode refuses a name this run did not pass.
+verify-targets-inventory-empty
+verify-targets-empty
+verify-targets-unrunnable
+verify-targets-one-match

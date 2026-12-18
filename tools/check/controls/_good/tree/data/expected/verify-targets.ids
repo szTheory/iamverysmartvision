@@ -1,0 +1,7 @@
+# Vacuity-audit inventory for the known-good control tree (VAC-01, plan 94-05):
+# <verify-id> <ctest|grep|tool-list> <selector>. Rows resolve against this tree's own committed
+# fixtures: the toy suite is the only ctest name, and toy.ids carries the two toy ids. The third
+# row selects an id that the toy suite reports as `skip-ok`, proving a skipped id is counted.
+toy-suite ctest ^toy$
+toy-id grep data/expected/tests/toy.ids:cpu.ZERO.alpha
+toy-skip grep data/expected/tests/toy.ids:cpu.ZERO.gamma

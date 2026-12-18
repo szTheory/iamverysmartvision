@@ -1,0 +1,10 @@
+# Vacuity-audit inventory (VAC-01, plan 94-05): <verify-id> <ctest|grep|tool-list> <selector>.
+# Every row is a verify whose selected target count must be at least 1 on every gate run; a
+# zero-match row is `verify-targets-empty`. ctest names in this project are suites, so a per-id
+# `ctest -R` row would always count zero and the ctest kind reads the committed ctest list instead.
+# The four rows below are the runner-process ids plans 94-03 and 94-04 added; later phases append
+# their own rows. grep files must start with data/expected/.
+runner-process.host.press-to-frame grep data/expected/tests/runner-process.ids:runner-process.host.press-to-frame
+runner-process.judge.host-press-late grep data/expected/tests/runner-process.ids:runner-process.judge.host-press-late
+runner-process.libretro.load-every-frame grep data/expected/tests/runner-process.ids:runner-process.libretro.load-every-frame
+runner-process.judge.load-every-frame-skipped grep data/expected/tests/runner-process.ids:runner-process.judge.load-every-frame-skipped

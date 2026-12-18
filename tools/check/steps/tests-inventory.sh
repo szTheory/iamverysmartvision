@@ -15,7 +15,8 @@
 # line is re-hashed.
 # Tokens: tests-missing, tests-unlisted, tests-duplicate, tests-unexpected-skip, tests-stale,
 #   tests-truncated, tests-plan-mismatch, tests-failed, tests-suite-missing,
-#   tests-inventory-empty, tests-ctest-drift, tests-vectors-digest.
+#   tests-inventory-empty, tests-ctest-drift, tests-vectors-digest, verify-targets-empty,
+#   verify-targets-unrunnable, verify-targets-selftest-missing, verify-targets-selftest-inventory.
 # Stats: tests-expected=<ids x presets> tests-executed=<n> tests-skipped=<k> tests-missing=0.
 # Output (plan 07-10, D-31): before the pass line (and before any FAIL line) one line
 #   `-- SKIPPED <preset>/<suite>/<id>: <reason>` per skipped id and preset, the reason being the text
@@ -187,6 +188,123 @@ done < "$tmp/sources"
 while IFS= read -r l; do
   printf -- '-- SKIPPED %s\n' "$l"
 done < "$tmp/skipped.lines"
+
+# The vacuity audit (VAC-01, plan 94-05). A verify is only an assertion if the target it selects
+# exists: tools/check/verify-targets.sh reads data/expected/verify-targets.ids, evaluates every row
+# in list mode and refuses a row whose count is zero. It rides inside this step so no new gate step
+# id is added, and its findings are folded into $find so the step's pass line stays last.
+# Fold a helper's `-- FAIL <token>: <detail>` lines into $find and print its informational
+# `-- verify-targets ` lines. A non-zero exit with no FAIL line would be silent, so it becomes a
+# verify-targets-unrunnable finding naming the exit code.
+fold_verify_targets() {
+  vt_out=$1
+  vt_rc=$2
+  awk '/^-- verify-targets /{ print }' "$vt_out"
+  while IFS= read -r vt_l; do
+    case $vt_l in
+      '-- FAIL '*)
+        vt_r=${vt_l#-- FAIL }
+        vt_tok=${vt_r%%:*}
+        vt_det=${vt_r#*:}
+        vt_det=${vt_det# }
+        printf '%s %s\n' "$vt_tok" "$vt_det" >> "$find"
+        ;;
+    esac
+  done < "$vt_out"
+  if [ "$vt_rc" -ne 0 ] && ! grep -q '^-- FAIL ' "$vt_out"; then
+    bad verify-targets-unrunnable "helper exited $vt_rc"
+  fi
+}
+
+# Committed stand-ins (VAC-01): in-step cases, not a control directory, because the phase's control
+# delta is frozen at +2. Every case passes the helper a self-contained root under $tmp, so it
+# resolves in the real tree and in the control good tree alike and never names a file the good tree
+# does not carry. Each passing case records its name in $tmp/vt-ran; the --selftests call below
+# refuses an inventory name this run did not pass, so a renamed or deleted case cannot leave an
+# important-gates registry row resolving.
+: > "$tmp/vt-ran"
+mkdir -p "$tmp/vtroot/data/expected/tests"
+printf 'x-one-token\n' > "$tmp/vtroot/data/expected/tests/case.ids"
+
+# 1. An inventory with no rows is refused by name.
+vt_ok=1
+printf '# no rows\n' > "$tmp/vt-empty.ids"
+if sh "$CHECK_DIR/verify-targets.sh" "$tmp/vt-empty.ids" "$tmp/vtroot" > "$tmp/vt-c1.out" 2>&1; then
+  vt_ok=0
+fi
+grep -q -F -e "-- FAIL verify-targets-empty: $tmp/vt-empty.ids" "$tmp/vt-c1.out" || vt_ok=0
+if [ "$vt_ok" -eq 1 ]; then
+  printf '%s\n' verify-targets-inventory-empty >> "$tmp/vt-ran"
+else
+  bad verify-targets-inventory-empty "empty inventory not refused"
+fi
+
+# 2. A zero-match row is refused by name.
+vt_ok=1
+printf 'x-empty grep data/expected/tests/case.ids:no-such-id-phase94\n' > "$tmp/vt-zero.ids"
+if sh "$CHECK_DIR/verify-targets.sh" "$tmp/vt-zero.ids" "$tmp/vtroot" > "$tmp/vt-c2.out" 2>&1; then
+  vt_ok=0
+fi
+grep -q -F -e '-- FAIL verify-targets-empty: x-empty' "$tmp/vt-c2.out" || vt_ok=0
+if [ "$vt_ok" -eq 1 ]; then
+  printf '%s\n' verify-targets-empty >> "$tmp/vt-ran"
+else
+  bad verify-targets-empty "zero-match row not refused"
+fi
+
+# 3. A one-match row passes with count=1 (the boundary is not "reject everything").
+vt_ok=1
+printf 'x-one grep data/expected/tests/case.ids:x-one-token\n' > "$tmp/vt-one.ids"
+sh "$CHECK_DIR/verify-targets.sh" "$tmp/vt-one.ids" "$tmp/vtroot" > "$tmp/vt-c3.out" 2>&1 || vt_ok=0
+grep -q -F -e '-- verify-targets x-one kind=grep count=1' "$tmp/vt-c3.out" || vt_ok=0
+if [ "$vt_ok" -eq 1 ]; then
+  printf '%s\n' verify-targets-one-match >> "$tmp/vt-ran"
+else
+  bad verify-targets-empty "one-match row not accepted"
+fi
+
+# 4. A selector that escapes the tree is refused as unrunnable.
+vt_ok=1
+printf 'x-escape grep ../etc/passwd:x\n' > "$tmp/vt-bad.ids"
+if sh "$CHECK_DIR/verify-targets.sh" "$tmp/vt-bad.ids" "$tmp/vtroot" > "$tmp/vt-c4.out" 2>&1; then
+  vt_ok=0
+fi
+grep -q -F -e '-- FAIL verify-targets-unrunnable: x-escape' "$tmp/vt-c4.out" || vt_ok=0
+if [ "$vt_ok" -eq 1 ]; then
+  printf '%s\n' verify-targets-unrunnable >> "$tmp/vt-ran"
+else
+  bad verify-targets-unrunnable "escaping selector not refused"
+fi
+
+# The inventory's own honesty: every name in data/expected/verify-targets-selftests.ids must be a
+# case this run passed. This runs in the real tree and in the control good tree alike.
+sh "$CHECK_DIR/verify-targets.sh" --selftests \
+  "$ROOT/data/expected/verify-targets-selftests.ids" "$tmp/vt-ran" > "$tmp/vt-self.out" 2>&1
+fold_verify_targets "$tmp/vt-self.out" "$?"
+
+# 5. The refusal above is proved rather than assumed: a renamed inventory name is refused by name,
+# and the real inventory against the complete ran list is accepted.
+vt_ok=1
+sed 's/^verify-targets-empty$/verify-targets-no-such-case/' \
+  "$ROOT/data/expected/verify-targets-selftests.ids" > "$tmp/vt-bad-inv.ids"
+grep -q -x -F -e 'verify-targets-no-such-case' "$tmp/vt-bad-inv.ids" || vt_ok=0
+if sh "$CHECK_DIR/verify-targets.sh" --selftests "$tmp/vt-bad-inv.ids" "$tmp/vt-ran" \
+  > "$tmp/vt-c5.out" 2>&1; then
+  vt_ok=0
+fi
+grep -q -F -e '-- FAIL verify-targets-selftest-missing: verify-targets-no-such-case' \
+  "$tmp/vt-c5.out" || vt_ok=0
+sh "$CHECK_DIR/verify-targets.sh" --selftests \
+  "$ROOT/data/expected/verify-targets-selftests.ids" "$tmp/vt-ran" > "$tmp/vt-c5g.out" 2>&1 || vt_ok=0
+if [ "$vt_ok" -ne 1 ]; then
+  bad verify-targets-selftest-missing "renamed inventory not refused"
+fi
+
+# The real inventory: every verify names a target that exists. Its four rows are the runner-process
+# ids plans 94-03 and 94-04 added; a zero count is verify-targets-empty by name.
+sh "$CHECK_DIR/verify-targets.sh" "$ROOT/data/expected/verify-targets.ids" "$ROOT" \
+  > "$tmp/vt-real.out" 2>&1
+fold_verify_targets "$tmp/vt-real.out" "$?"
 
 if [ -s "$find" ]; then
   sort -u "$find" | while IFS= read -r l; do
