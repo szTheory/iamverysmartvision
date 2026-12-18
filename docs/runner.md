@@ -11,6 +11,8 @@ The runner provides one output block of at most 8 MiB and cuts it per slice into
 
 The runner is not installed (D-24): it is built in both presets (`build/<preset>/runner/ivs-run`) for the gate, and the install package and the installed consumer do not need it.
 
+The committed expected-plane literals in `data/video/frames` are 192 TV lines, one per television line, while this phase's runner still delivers a 159 x 96 plane in a 15,296-byte slot and still reports `video.row_lines` 2. The literal height is a test artifact, not the runtime format: the test-side readers sample the even literal lines and the checker hashes them, and the runtime surface stays unchanged until Phase 91.
+
 ## Command line
 
 ```
