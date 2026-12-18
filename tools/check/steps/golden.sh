@@ -79,13 +79,34 @@
 #   refusal and the count cannot silently shrink.
 #   No dev report at all is golden-mismatch (the producer did not run), never a vacuous pass. A
 #   `release-only` id is not counted in host-dependent: the two stats answer different questions.
+# Audio non-silence rule (plan 94-02, D-141): every .digests golden whose domains line marks
+#   audio=observed is classified by data/expected/audio-sounding.ids or audio-silent.ids, keyed by
+#   the golden file basename (not the `# scenario:` header). Both inventories are read with the same
+#   FILELIST+existence guard as the tiers file; a missing or empty list, an id in neither or both
+#   lists, or a union that does not equal the observed set is golden-mismatch. A sounding golden
+#   must show output.audio.peak above 0 (a zero peak is audio-silent-on-sounding) and a silent
+#   golden must show output.audio.peak and output.audio.changes at 0 (a nonzero either is
+#   audio-sounding-on-silent). output.audio.peak and output.audio.full_scale are read from the
+#   report and a missing or non-decimal value is golden-mismatch; full_scale is reported but not
+#   guarded, because the summed level reaching 45 is normal for this profile (owner decision,
+#   option A). The authored scenario (data/scenarios/<# scenario id>.ivss) is the independent
+#   expectation WHERE it carries `assert audio at` lines: a sounding row's lines must carry a
+#   nonzero component and a silent row's must carry none (golden-mismatch), with no core or report
+#   read for that check. A scenario with no such line (bench-lamp-input and diag-ctrl-psg-pass are
+#   the committed sounding examples) has no independent expectation, so its classification rests on
+#   the report peak alone; the pass-line stats `audio-acc=none:<n>` (every audio-observed golden
+#   whose scenario has no `assert audio at` line) and `audio-acc-none-sounding=<m>` (the sounding
+#   subset) make that skip visible rather than silent (review WR-03).
 # Tokens: golden-header-missing-tier, golden-header-missing-oracle,
 #   golden-self-recorded-wrong-tier, golden-empty-domain-observed, golden-mismatch,
 #   golden-expect-drift, golden-dev-release-diff, golden-user-scenario-tracked,
-#   golden-host-dependent, golden-shape, golden-user-content-not-skip-ok, golden-skip-ok-without-user-content.
+#   golden-host-dependent, golden-shape, golden-user-content-not-skip-ok,
+#   golden-skip-ok-without-user-content, audio-silent-on-sounding, audio-sounding-on-silent.
 # Stats: goldens=<golden files> reports=<dev reports> host-dependent=<skipped report ids>
 #   release-only=<inventory rows whose column 5 is release-only, each required to have its release
-#   report>.
+#   report> audio-sounding=<ids in data/expected/audio-sounding.ids> audio-silent=<ids in
+#   data/expected/audio-silent.ids> audio-acc=none:<audio-observed goldens whose scenario has no
+#   `assert audio at` line> audio-acc-none-sounding=<of those, the rows classified sounding>.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
 : "${CHECK_DIR:?CHECK_DIR is not set}"
@@ -127,6 +148,27 @@ if grep -q -x -F -e "$tiers" "$FILELIST" && [ -f "$ROOT/$tiers" ]; then
 fi
 [ -s "$tmp/tiers" ] || bad golden-header-missing-tier "$tiers missing or empty"
 
+# Audio classification inventories (plan 94-02, D-141): one id per non-comment line, keyed by the
+# .digests golden basename. Read with the same FILELIST+existence guard as the tiers file.
+audio_sound=data/expected/audio-sounding.ids
+audio_silent=data/expected/audio-silent.ids
+: > "$tmp/audsound"
+: > "$tmp/audsilent"
+for al in "$audio_sound" "$audio_silent"; do
+  : > "$tmp/aud.raw"
+  if grep -q -x -F -e "$al" "$FILELIST" && [ -f "$ROOT/$al" ]; then
+    awk '/^#/ || NF == 0 { next } { print $1 }' "$ROOT/$al" | sort -u > "$tmp/aud.raw"
+  else
+    bad golden-mismatch "$al missing"
+  fi
+  case $al in
+    "$audio_sound") cp "$tmp/aud.raw" "$tmp/audsound" ;;
+    *) cp "$tmp/aud.raw" "$tmp/audsilent" ;;
+  esac
+done
+in_sound() { grep -q -x -F -e "$1" "$tmp/audsound"; }
+in_silent() { grep -q -x -F -e "$1" "$tmp/audsilent"; }
+
 # Reference PCM inventory (plan 05-11): `<id> <rate>` lines.
 : > "$tmp/refinv"
 refinv=data/expected/refpcm-scenarios.ids
@@ -161,6 +203,13 @@ live_count() {
 }
 
 goldens=0
+: > "$tmp/audioobs"
+# The independent-expectation coverage (review WR-03): an audio-observed golden whose authored
+# scenario carries no `assert audio at` line has no independent expectation, so its classification
+# rests on the delivered report's peak alone. That is reported, never silent: acc_none counts every
+# such row and acc_none_snd the sounding subset, both on the pass line.
+acc_none=0
+acc_none_snd=0
 grep -E '^data/golden/[^/]+$' "$FILELIST" > "$tmp/goldens" || :
 while IFS= read -r g; do
   case $g in
@@ -350,10 +399,79 @@ while IFS= read -r g; do
       bad golden-mismatch "$g ($name has content but is marked none)"
     fi
   done
+  # Audio non-silence rule (plan 94-02, D-141): only an audio-observed golden is classified.
+  if [ "$la" -eq 1 ]; then
+    gid=${g#data/golden/}; gid=${gid%.digests}
+    printf '%s\n' "$gid" >> "$tmp/audioobs"
+    peak=$(awk '$1 == "output.audio.peak" { print $2; exit }' "$rep")
+    fscale=$(awk '$1 == "output.audio.full_scale" { print $2; exit }' "$rep")
+    pk_bad=0
+    case $peak in ''|*[!0-9]*) bad golden-mismatch "$g (output.audio.peak missing or not a decimal)"; pk_bad=1 ;; esac
+    case $fscale in
+      ''|*[!0-9]*) bad golden-mismatch "$g (output.audio.full_scale missing or not a decimal)" ;;
+    esac
+    snd=0 sil=0
+    in_sound "$gid" && snd=1
+    in_silent "$gid" && sil=1
+    if [ "$snd" -eq 0 ] && [ "$sil" -eq 0 ]; then
+      bad golden-mismatch "$g ($gid is in neither $audio_sound nor $audio_silent)"
+    elif [ "$snd" -eq 1 ] && [ "$sil" -eq 1 ]; then
+      bad golden-mismatch "$g ($gid is in both $audio_sound and $audio_silent)"
+    elif [ "$pk_bad" -eq 0 ]; then
+      if [ "$snd" -eq 1 ] && [ "$peak" -eq 0 ]; then
+        bad audio-silent-on-sounding "$g ($gid is sounding but output.audio.peak is 0)"
+      fi
+      if [ "$sil" -eq 1 ]; then
+        chg=$(awk '$1 == "output.audio.changes" { print $2; exit }' "$rep")
+        case $chg in ''|*[!0-9]*) chg=1 ;; esac
+        if [ "$peak" -gt 0 ]; then
+          bad audio-sounding-on-silent "$g ($gid is silent but output.audio.peak is $peak)"
+        elif [ "$chg" -gt 0 ]; then
+          bad audio-sounding-on-silent "$g ($gid is silent but output.audio.changes is $chg)"
+        fi
+      fi
+    fi
+    # Independent expectation: the authored scenario, never the core or a report.
+    acc=$(awk '
+      $1 == "assert" && $2 == "audio" && $3 == "at" {
+        found = 1
+        for (i = 4; i <= NF; i++) {
+          if ($i ~ /^[ABC]=[0-9]+$/ && substr($i, 3) + 0 > 0) nz = 1
+        }
+      }
+      END { if (!found) print "none"; else print (nz ? "nonzero" : "zero") }' "$ROOT/$sf")
+    case $acc in
+      none)
+        acc_none=$((acc_none + 1))
+        if [ "$snd" -eq 1 ]; then acc_none_snd=$((acc_none_snd + 1)); fi
+        ;;
+      zero) [ "$snd" -eq 1 ] && bad golden-mismatch "$g (classified sounding, but $sf has no nonzero audio assert component)" ;;
+      nonzero) [ "$sil" -eq 1 ] && bad golden-mismatch "$g (classified silent, but $sf has a nonzero audio assert component)" ;;
+    esac
+  fi
   filter_report "$lv" "$la" "$li" "$lp" < "$rep" > "$tmp/want"
   awk '/^#/ { next } { print }' "$ROOT/$g" > "$tmp/have"
   cmp -s "$tmp/want" "$tmp/have" || bad golden-mismatch "$g (body differs from build/gate/dev/runner/$scn.report)"
 done < "$tmp/goldens"
+
+# The two inventories must classify exactly the audio-observed set: non-empty, disjoint, and with a
+# union equal to the ids collected in the loop above (plan 94-02, D-141, T-94-03).
+sort -u "$tmp/audioobs" -o "$tmp/audioobs"
+[ -s "$tmp/audsound" ] || bad golden-mismatch "$audio_sound missing or empty"
+[ -s "$tmp/audsilent" ] || bad golden-mismatch "$audio_silent missing or empty"
+while IFS= read -r id; do
+  [ -n "$id" ] || continue
+  in_silent "$id" && bad golden-mismatch "$id (in both $audio_sound and $audio_silent)"
+  grep -q -x -F -e "$id" "$tmp/audioobs" || bad golden-mismatch "$id (in $audio_sound but no audio-observed golden)"
+done < "$tmp/audsound"
+while IFS= read -r id; do
+  [ -n "$id" ] || continue
+  grep -q -x -F -e "$id" "$tmp/audioobs" || bad golden-mismatch "$id (in $audio_silent but no audio-observed golden)"
+done < "$tmp/audsilent"
+while IFS= read -r id; do
+  [ -n "$id" ] || continue
+  in_sound "$id" || in_silent "$id" || bad golden-mismatch "$id (audio-observed but in neither $audio_sound nor $audio_silent)"
+done < "$tmp/audioobs"
 
 # User-content consistency (plan 07-10, D-31, T-07-24): a scenario with a `content <role> user` line needs an
 # operator image the gate never has, so its inventory row must be `skip-ok` (column 5), and every `skip-ok` row
@@ -447,4 +565,4 @@ if [ -s "$find" ]; then
   done
   exit 1
 fi
-printf -- '-- golden pass goldens=%s reports=%s host-dependent=%s release-only=%s\n' "$goldens" "$reports" "$hostdep" "$relonly"
+printf -- '-- golden pass goldens=%s reports=%s host-dependent=%s release-only=%s audio-sounding=%s audio-silent=%s audio-acc=none:%s audio-acc-none-sounding=%s\n' "$goldens" "$reports" "$hostdep" "$relonly" "$(wc -l < "$tmp/audsound" | tr -d ' ')" "$(wc -l < "$tmp/audsilent" | tr -d ' ')" "$acc_none" "$acc_none_snd"

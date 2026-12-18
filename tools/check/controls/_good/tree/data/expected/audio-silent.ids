@@ -1,0 +1,5 @@
+# Audio-observed goldens whose authored scenario is silent (plan 94-02, D-141): one id per line,
+# keyed by the .digests golden basename. Derivation: every `assert audio at` line of the scenario
+# has all components zero (or there are none), corroborated by the delivered report's
+# output.audio.peak at 0 and output.audio.changes at 0.
+toy-silent

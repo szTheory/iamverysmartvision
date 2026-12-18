@@ -1417,6 +1417,8 @@ static void ex_final(ex_state *x)
   x->rec->have_machine = 1u;
   x->rec->audio_samples = x->rec->audio_bytes / 4u;
   x->rec->audio_changes = x->chain.changes;
+  x->rec->audio_peak = x->chain.peak;
+  x->rec->audio_full_scale = x->chain.full_scale;
   if (x->log_record_bytes != 0u) {
     x->rec->psglog_records = x->rec->psglog_bytes / x->log_record_bytes;
   }

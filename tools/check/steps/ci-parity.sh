@@ -37,6 +37,9 @@
 #   - the jobs are exactly `platforms` (it holds `uses: ./.github/workflows/platforms.yml`) and
 #     `release` (it holds the job-level `needs: platforms`), so publishing depends on macOS and never on Windows;
 #     `if:` is banned above, so a failed or skipped platform job also skips the publish
+#   - in gate.yml, the `jobs` block holds exactly the job `gate` (D-134): any other job name there, or
+#     a file with no `gate` job at all, is `ci-parity-gate-job-set`. The `run:` allowlist still bounds
+#     every step of every job; this rule closes the job-set gap, it does not widen anything
 # platforms.yml (required):
 #   - `on` holds exactly `workflow_call`, `workflow_dispatch` and `schedule` (no pull request or push)
 #   - the only job is `macos`, on `macos-26`, with `timeout-minutes: 20` (provisional) and the step
@@ -54,7 +57,8 @@
 #   ci-parity-runs-on (each <file>:<line>), ci-parity-timeout: <file>[:<line>],
 #   ci-parity-release-trigger: <file>:<line> (line 0: no tag item), ci-parity-release-platforms:
 #   <file>[:<line>], ci-parity-platform-trigger: <file>:<line> (line 0: one is missing),
-#   ci-parity-platform-job: <file>[:<line>], ci-parity-shell: <file>:<line>.
+#   ci-parity-platform-job: <file>[:<line>], ci-parity-gate-job-set: <file>[:<line>] (line 0: no
+#   `gate` job), ci-parity-shell: <file>:<line>.
 # Stats: ci-uses=<n> (count of pinned uses: lines), ci-workflows=<n>.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
@@ -89,6 +93,7 @@ while IFS= read -r p; do
       iswin = (file == ".github/workflows/windows.yml"); ispg = (isplat || iswin)
       wantos = iswin ? "windows" : "macos"; wantrun = iswin ? "windows-2025" : "macos-26"; relcall = 0; relneeds = 0; trig = ""
       injobs = 0; jobind = -1; curjob = ""; jkind = -1; gatetimeout = 0; badtimeout = 0
+      gatejobs = 0
       inon = 0; on1 = -1; on2 = -1; inpush = 0; intags = 0; ntags = 0 }
     {
       raw = $0
@@ -132,6 +137,12 @@ while IFS= read -r p; do
         if (jobind < 0) jobind = ind
         if (ind == jobind) { curjob = key; jkind = -1 }
         else if (curjob != "" && jkind < 0) jkind = ind
+      }
+      # gate.yml job set (D-134): exactly the job `gate`. Every job-name line is counted, so a
+      # file with no `jobs` block or no `gate` job is a finding via the END liveness clause.
+      if (isgate && injobs && ind == jobind) {
+        if (key == "gate") gatejobs++
+        else emit("ci-parity-gate-job-set", NR)
       }
       # release.yml trigger (D-31): on -> push -> tags -> exactly one item, the strict glob.
       if (isrel) {
@@ -246,6 +257,7 @@ while IFS= read -r p; do
     END {
       if (inperm && permtop && permok && permseen) topperm = 1
       if ((isgate || isrel) && !gatetimeout && !badtimeout) printf "ci-parity-timeout %s\n", file
+      if (isgate && gatejobs == 0) printf "ci-parity-gate-job-set %s:0\n", file
       if (isrel && ntags != 1) printf "ci-parity-release-trigger %s:0\n", file
       if (isrel && !(relcall && relneeds)) printf "ci-parity-release-platforms %s\n", file
       if (ispg) {

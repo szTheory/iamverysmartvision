@@ -1,7 +1,7 @@
 # Suite runner-process (plan 04-20, D-20, D-21, D-23, D-32): tests/runner-process-tap.sh runs the
 # real ivs-run of each preset.
 # runner-process.scenario.<id>: one case per line of data/expected/runner-scenarios.ids (exit
-#   code, outcome, exit.code, outcome.detail, `ivsr 3` first and `report.end <n>` last);
+#   code, outcome, exit.code, outcome.detail, `ivsr 4` first and `report.end <n>` last);
 #   needs-user-exec needs an operator EXEC the gate never has and is a visible skip; since plan 07-10
 #   (D-31) so is owner-exec-title, the template of the owner-local route (docs/owner-images.md), and the
 #   gate prints one `-- SKIPPED <preset>/<suite>/<id>: <reason>` line per skipped id and preset.
@@ -722,3 +722,21 @@ runner-process.judge.libretro-picture-delay
 #   `# -- libretro-picture-card-judge limbs=3 card74=1 fgbg-as-cs=1 ram-drop=1`.
 runner-process.libretro.picture-card
 runner-process.judge.libretro-picture-card
+# Plan 94-03 (GRD-02): the live ordinary module run's call-8 witness, inside the existing demo-output suite. The demo
+#   schedule polls idle at call 7 and answers pressed from call 8, so the lamp pixel (51,70) at call 8 equals the held
+#   word 00D02020; the tap pins that exact pass line. No new gate step: tests-expected moves by 2 x 2 presets.
+runner-process.host.press-to-frame
+# Plan 94-03 (GRD-02): the same demo-output judge run against a `late` stand-in whose state callback answers one call
+#   late, so the press lands on call 9 and the call-8 lamp pixel is the idle word. The run must print exactly
+#   `-- FAIL press-to-frame-late:`; call 11 still has the held word, so only the call-8 pin can refuse it.
+runner-process.judge.host-press-late
+# Plan 94-04 (GRD-03): the load-every-frame limb, inside the existing runner-process suite. The probe saves S_k, runs
+# (A = frame k+1), loads S_k, runs (B must equal A), runs again (C), for k = 0,1,2, then replays from S_0; every
+# delivery is identified only by the SHA-256 of its 159x192 plane. The case requires frames=3, loads=3,
+# saves-changed>=1, equal=3, next-changed>=1 and repeat=1 from the probe's own detail line. No new gate step:
+# tests-expected moves by 2 x 2 presets.
+runner-process.libretro.load-every-frame
+# Plan 94-04 (GRD-03): the same limb with `--load-standin skip`, which performs no load. The second delivery is then
+# frame k+2 and the run must print exactly `-- FAIL load-every-frame-ignored:`; an exit 0 or a refusal for another
+# token is a finding, so the equality limb is proved able to fail.
+runner-process.judge.load-every-frame-skipped

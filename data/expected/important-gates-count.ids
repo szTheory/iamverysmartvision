@@ -195,7 +195,12 @@ gates 180
 # Phase 92 (PRB-01, 2026-12-18): one `runner-process` mutant row under the existing gate name moves `lines` 595 -> 596;
 # `gates` stays 180. Recomputed from the registry after the append with the header's command, never incremented by hand.
 # The eleven toy registries gain one toy row each and their ten count files were rewritten from their own registry.
-lines 596
+# Phase 94 (GRD-01..GRD-04, VAC-01, 2026-12-18): six rows under the existing `golden`, `runner-process`
+# and `ci-parity` gate names move `lines` 596 -> 602 and leave `gates` at 180 -- no new name, so no new
+# gate. Both were recomputed from the registry after the append with the header's command, never
+# incremented by hand. The eleven toy registries gain five toy rows each and their ten count files were
+# rewritten from their own registry; the count-stale control's EXPECT moves on both sides.
+lines 602
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:

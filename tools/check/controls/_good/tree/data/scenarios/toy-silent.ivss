@@ -1,0 +1,10 @@
+# Toy silent scenario of the golden step's audio control (plan 94-02): one audio assert whose
+# components are all zero, so the authored schedule says this run is silent.
+ivss 1
+id toy-silent
+profile intv-2609-ntsc-family-p1
+content exec boot-stub
+content grom zero-grom
+content cart toy.ivsc
+run-to 100 cpu-cycles stop halted
+assert audio at 100 A=0 B=0 C=0

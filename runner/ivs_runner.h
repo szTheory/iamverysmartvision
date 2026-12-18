@@ -580,6 +580,8 @@ typedef struct ivs_runner_record {
   uint64_t audio_bytes;
   uint64_t audio_samples;      /* delivered audio bytes / 4 */
   uint64_t audio_changes;      /* level-change records the runner counted from the delivered bytes */
+  uint64_t audio_peak;         /* plan 94-01 (ivsr 4): the maximum of A+B+C over the delivered samples (0-45) */
+  uint64_t audio_full_scale;   /* plan 94-01 (ivsr 4): the delivered samples whose A+B+C is 45 */
   uint64_t psglog_records;     /* delivered write-log bytes / psg_log_record_bytes */
   uint64_t psglog_bytes;
   uint32_t audio_sample_ticks; /* ivs_info audio_sample_ticks; 0 when there is no machine */
@@ -616,7 +618,7 @@ typedef struct ivs_runner_record {
 #define IVS_RUNNER_CHAIN_FAIL 2u
 
 /* Writes the report of rec through host->write_report, every key of the closed key table in
- * its fixed order: `ivsr 3` first, `report.end <n>` last (n = lines before it); only when rec asks for
+ * its fixed order: `ivsr 4` first, `report.end <n>` last (n = lines before it); only when rec asks for
  * an operator WAV (plan 05-10) refpcm.rate, refpcm.frames and refpcm.sha256 follow host.calls, right
  * before report.end. Returns 0, or
  * -1 on a write error; *lines gets the count of lines before report.end. */
@@ -630,7 +632,9 @@ int ivs_runner_report_write(const ivs_runner_record *rec, const ivs_runner_host 
  * digest.video, output.video.frames, video.geometry, video.row_lines, video.frame.last_tick and video.chain.check; audio
  * digest.audio, output.audio.samples, output.audio.changes and audio.sample_ticks; input digest.input; psglog
  * digest.psglog, output.psglog.records and output.psglog.bytes. Never ivsr, api.version, the exec: and grom: labels,
- * audio.chain.check, any refpcm.* key, host.calls or report.end. */
+ * audio.chain.check, any refpcm.* key, host.calls or report.end. `ivsr 4` (plan 94-01) adds output.audio.peak and
+ * output.audio.full_scale immediately after output.audio.changes; both are excluded from a golden like audio.chain.check,
+ * so a report of the diagnostic still filters to the same body. */
 int ivs_runner_golden_keep(const char *line, size_t n, const int live[4]);
 
 /* The clause of an assert as the scenario states it (`halted == yes`, `reg R3 != 0037`, `psglog count == 4`,

@@ -34,6 +34,10 @@
  *   --mode fault   a faulting cartridge: one video callback per run, the reason logged once per fault.
  *   --mode state   the savestate round-trip, its determinism, its liveness clause, the cross-build refusal and
  *                  the restored controller: a held button must reach obs.input.words on the frame after a load.
+ *   --mode load-frames (plan 94-04, GRD-03): save S_k, run, load S_k, run, run for k = 0,1,2, then replay from S_0.
+ *                  Every delivery is identified only by the SHA-256 of its 159x192 plane, so the loaded delivery
+ *                  must equal the forward delivery byte for byte and a load that silently does nothing (the
+ *                  `--load-standin skip` judge) is refused as `load-every-frame-ignored`.
  *
  * WHY --mode input COMPARES ONLY obs.input.words (the review round got this wrong once). The compared range is
  * 20 bytes at section-offset.input + 7: the array row is a u32 count of 4 followed by 4 x u32. The rest of the
@@ -65,6 +69,7 @@
  *   --colours-standin <kind>        old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank (--mode colours)
  *   --picture-scene <name>          delay|delay-zero|card-fgbg|card-cs      (--mode picture)
  *   --picture-standin <kind>        magenta|exposed-card|interior|delayed|card74|fgbg|ram-drop|short (--mode picture)
+ *   --load-standin skip            skip the load in --mode load-frames: the ignored-load judge
  * Every path is an ARGUMENT, never a sibling-directory guess (T-31-10). An unknown option, a missing mode value
  * or a missing required path is a usage error naming the modes, exit 1 - never a silent `frame`.
  * Output: `-- libretro-load rc=<n> ms=<n>`, `-- libretro-levels ...`, and one line per mode; plus one `LOG:` line
@@ -127,6 +132,7 @@ static probe_counts counts;
 #define DEMO_WIDTH 159u
 #define DEMO_HEIGHT 192u
 #define DEMO_IDLE_CALL 7u
+#define DEMO_FIRST_CALL 8u
 #define DEMO_HELD_CALL 11u
 typedef struct demo_observation {
   unsigned callbacks;
@@ -136,11 +142,13 @@ typedef struct demo_observation {
   unsigned bad_geometry;
   unsigned null_frames;
   unsigned idle_witness;
+  unsigned pressed_witness;
   unsigned held_witness;
   unsigned key1_samples;
   uint32_t idle_lamp0;
   uint32_t idle_port1;
   uint32_t idle_background;
+  uint32_t pressed_lamp0;
   uint32_t held_lamp0;
   uint32_t held_port1;
   uint32_t held_background;
@@ -148,6 +156,9 @@ typedef struct demo_observation {
 static demo_observation demo;
 static unsigned demo_current_call;
 static int demo_capture;
+/* Set by the `late` stand-in: the state callback answers one call later, so the drawn change lands on call 9. The live
+ * path and every other stand-in leave it 0. */
+static int demo_late;
 
 /* The last line the module wrote, kept whole so a mode can read the REASON the adapter named. The adapter prints
  * `the core refused the snapshot (IVS_REASON_<n>)`, which is the only channel a frontend has for it, and reading
@@ -328,12 +339,39 @@ static int colour_capture;
 static int colour_have;
 static int colour_bad_geometry;
 
+/* The load-every-frame limb's per-call plane hash (plan 94-04, GRD-03). The frame identity is the SHA-256 of the
+ * delivered 159x192 XRGB plane and nothing else, so a mode that delivered a different frame cannot pass on a
+ * callback count. The copy happens only after the geometry check, mirroring the colour capture: a pointer, width,
+ * height or pitch this probe did not expect sets `load_bad_geometry` and returns BEFORE any indexing. */
+static uint32_t load_frame[DEMO_WIDTH * DEMO_HEIGHT];
+static uint8_t load_frame_sha[IVS_SHA256_DIGEST_BYTES];
+static int load_frame_capture;
+static unsigned load_frame_have;
+static unsigned load_bad_geometry;
+
 /* The six callbacks a frontend installs. Each counts what reached it, so "the module delivered nothing"
  * is a number and not an impression. */
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
   int invalid_demo_geometry = 0;
   int invalid_obj_geometry = 0;
+  if (load_frame_capture != 0) {
+    if (data == NULL || width != DEMO_WIDTH || height != DEMO_HEIGHT ||
+        pitch < (size_t)DEMO_WIDTH * sizeof(uint32_t)) {
+      load_bad_geometry = 1;
+      return;
+    }
+    {
+      unsigned row;
+      for (row = 0u; row < DEMO_HEIGHT; row++) {
+        memcpy(load_frame + (size_t)row * DEMO_WIDTH, (const uint8_t *)data + (size_t)row * pitch,
+               (size_t)DEMO_WIDTH * sizeof(uint32_t));
+      }
+      ivs_sha256_digest((const uint8_t *)load_frame, sizeof load_frame, load_frame_sha);
+      load_frame_have = 1;
+    }
+    return;
+  }
   if (colour_capture != 0) {
     if (data == NULL || width != COLOUR_WIDTH || height != COLOUR_HEIGHT ||
         pitch < (size_t)COLOUR_WIDTH * sizeof(uint32_t)) {
@@ -382,6 +420,12 @@ static void on_video(const void *data, unsigned width, unsigned height, size_t p
           demo.held_port1 = port1;
           demo.held_background = background;
         }
+      } else if (ordinal == DEMO_FIRST_CALL) {
+        /* The first retro_run after the poll answers (call 7 is idle) must already draw the pressed word: a press
+         * that lands one frame late shows the idle word here. */
+        memcpy(&lamp0, base + 70u * pitch + 51u * sizeof(uint32_t), sizeof lamp0);
+        demo.pressed_witness++;
+        demo.pressed_lamp0 = lamp0;
       }
     }
   }
@@ -499,7 +543,7 @@ static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned
 {
   if (demo_capture != 0 && port == 0u && device == IVS_RETRO_DEVICE_JOYPAD && index == 0u &&
       id == IVS_RETRO_DEVICE_ID_JOYPAD_B) {
-    if (demo_current_call > DEMO_IDLE_CALL) {
+    if (demo_current_call > DEMO_IDLE_CALL + (demo_late != 0 ? 1u : 0u)) {
       demo.key1_samples++;
       return (int16_t)1;
     }
@@ -2131,11 +2175,216 @@ out:
   return ok == 1 ? 0 : 1;
 }
 
+/* ---- --mode load-frames (plan 94-04, GRD-03) ------------------------------------------- */
+
+/* Save S_k, run, load S_k, run, run again, for k = 0,1,2; then repeat the whole sequence from S_0. Every delivery
+ * is identified by the SHA-256 of its 159x192 plane (on_video's load-frame capture), so "the load reproduced the
+ * forward frame" is a byte-exact statement and no numeric tolerance exists. Liveness first: a sampling pre-pass
+ * requires the three saves themselves to move (at least one adjacent pair differs) BEFORE any load is compared, so
+ * a constant serializer is refused as `load-every-frame-static-saves` rather than as a downstream mismatch; the
+ * limb then requires three deliveries observed, a load per iteration when not skipping, and at least one next
+ * forward frame that differs from the one before it. `skip` is the `--load-standin skip` judge: it performs no
+ * load, so the second delivery is k+2 and the very first comparison must fail as `load-every-frame-ignored`. A
+ * refusal here is the first finding only and exits non-zero. */
+#define LOAD_FRAMES 3u
+static int mode_load_frames(const probe_api *api, int skip)
+{
+  size_t len;
+  uint8_t *s[LOAD_FRAMES];
+  uint8_t first_a[LOAD_FRAMES][IVS_SHA256_DIGEST_BYTES];
+  uint8_t first_b[LOAD_FRAMES][IVS_SHA256_DIGEST_BYTES];
+  uint8_t first_c[LOAD_FRAMES][IVS_SHA256_DIGEST_BYTES];
+  unsigned loads = 0u;
+  unsigned saves_changed = 0u;
+  unsigned equal = 0u;
+  unsigned next_changed = 0u;
+  unsigned observed = 0u;
+  unsigned pass;
+  unsigned k;
+  int ok = 1;
+
+  memset(s, 0, sizeof s);
+  len = api->serialize_size();
+  if (len == 0u) {
+    printf("-- FAIL libretro-load-frames: the module reports a snapshot size of 0\n");
+    return 1;
+  }
+  for (k = 0u; k < LOAD_FRAMES; k++) {
+    s[k] = (uint8_t *)malloc(len);
+    if (s[k] == NULL) {
+      printf("-- FAIL libretro-load-frames: no storage for the %u snapshot buffers\n", (unsigned)LOAD_FRAMES);
+      ok = 0;
+      goto out;
+    }
+  }
+  /* The demo, objective and colour observers are inert here; the drive callback answers nothing; only the
+   * load-frame capture reads a delivery. */
+  memset(&demo, 0, sizeof demo);
+  memset(&obj, 0, sizeof obj);
+  memset(colour_frame, 0, sizeof colour_frame);
+  demo_capture = 0;
+  obj_capture = 0;
+  colour_capture = 0;
+  colour_have = 0;
+  colour_bad_geometry = 0;
+  analog_mode = 0;
+  options_mode = 0;
+  ports_standin = PORTS_STANDIN_PASS;
+  drive_active = 0;
+  load_frame_capture = 1;
+
+  /* LIVENESS BEFORE THE LOAD LIMB: the saved states themselves must move across the three sample points. A
+   * serializer that returns identical bytes at every k cannot make the load comparison mean anything, so it is
+   * refused by name here, before any load could fail for a different reason. The sampling interval is the limb's
+   * own: three frame deliveries from each sample to the next. */
+  for (k = 0u; k < LOAD_FRAMES; k++) {
+    if (!api->serialize(s[k], len)) {
+      printf("-- FAIL libretro-load-frames: the module refused S_%u\n", k);
+      ok = 0;
+      goto out;
+    }
+    if (k + 1u < LOAD_FRAMES) {
+      api->run();
+      api->run();
+      api->run();
+    }
+  }
+  if (memcmp(s[0], s[1], len) != 0) {
+    saves_changed++;
+  }
+  if (memcmp(s[1], s[2], len) != 0) {
+    saves_changed++;
+  }
+  if (saves_changed == 0u) {
+    printf("-- FAIL load-every-frame-static-saves: none of the adjacent saves differ (a constant serializer "
+           "would produce this)\n");
+    ok = 0;
+    goto out;
+  }
+  if (!api->unserialize(s[0], len)) {
+    printf("-- FAIL libretro-load-frames: the module refused S_0 before the limb\n");
+    ok = 0;
+    goto out;
+  }
+
+  for (pass = 0u; pass < 2u; pass++) {
+    uint8_t a[IVS_SHA256_DIGEST_BYTES];
+    uint8_t b[IVS_SHA256_DIGEST_BYTES];
+    uint8_t c[IVS_SHA256_DIGEST_BYTES];
+    unsigned pass_loads = 0u;
+    if (pass == 1u) {
+      /* The idempotency limb: the same sequence replayed from S_0 must deliver the same three (A, B, C) sets. */
+      if (!api->unserialize(s[0], len)) {
+        printf("-- FAIL load-every-frame-repeat: the module refused S_0 on the second pass\n");
+        ok = 0;
+        goto out;
+      }
+    }
+    for (k = 0u; k < LOAD_FRAMES; k++) {
+      if (!api->serialize(s[k], len)) {
+        printf("-- FAIL libretro-load-frames: the module refused S_%u\n", k);
+        ok = 0;
+        goto out;
+      }
+      load_frame_have = 0u;
+      load_bad_geometry = 0u;
+      api->run();
+      /* LIVENESS, before any comparison: a run that delivered no frame, or one whose geometry this probe did not
+       * expect, makes the comparison vacuous and is refused here. */
+      if (load_frame_have == 0u || load_bad_geometry != 0u) {
+        printf("-- FAIL load-every-frame-mismatch: k=%u delivery=%u geometry=%u\n", k, load_frame_have,
+               load_bad_geometry);
+        ok = 0;
+        goto out;
+      }
+      memcpy(a, load_frame_sha, sizeof a);
+      if (skip == 0) {
+        if (!api->unserialize(s[k], len)) {
+          printf("-- FAIL load-every-frame-mismatch: k=%u the module refused S_%u on load\n", k, k);
+          ok = 0;
+          goto out;
+        }
+        pass_loads++;
+      }
+      load_frame_have = 0u;
+      load_bad_geometry = 0u;
+      api->run();
+      if (load_frame_have == 0u || load_bad_geometry != 0u) {
+        printf("-- FAIL load-every-frame-mismatch: k=%u delivery=%u geometry=%u\n", k, load_frame_have,
+               load_bad_geometry);
+        ok = 0;
+        goto out;
+      }
+      memcpy(b, load_frame_sha, sizeof b);
+      load_frame_have = 0u;
+      load_bad_geometry = 0u;
+      api->run();
+      if (load_frame_have == 0u || load_bad_geometry != 0u) {
+        printf("-- FAIL load-every-frame-mismatch: k=%u delivery=%u geometry=%u\n", k, load_frame_have,
+               load_bad_geometry);
+        ok = 0;
+        goto out;
+      }
+      memcpy(c, load_frame_sha, sizeof c);
+      if (memcmp(a, b, sizeof a) != 0) {
+        /* Without the load the second delivery is the next forward frame (k+2), so the difference is the
+         * stand-in's own defect and is named as such. */
+        printf("-- FAIL %s: k=%u the forward delivery and the loaded delivery differ\n",
+               skip != 0 ? "load-every-frame-ignored" : "load-every-frame-mismatch", k);
+        ok = 0;
+        goto out;
+      }
+      if (memcmp(c, b, sizeof c) != 0) {
+        if (pass == 0u) {
+          next_changed++;
+        }
+      }
+      if (pass == 0u) {
+        memcpy(first_a[k], a, sizeof a);
+        memcpy(first_b[k], b, sizeof b);
+        memcpy(first_c[k], c, sizeof c);
+        observed++;
+        equal++;
+        loads = pass_loads;
+      } else if (memcmp(first_a[k], a, sizeof a) != 0 || memcmp(first_b[k], b, sizeof b) != 0 ||
+                 memcmp(first_c[k], c, sizeof c) != 0) {
+        printf("-- FAIL load-every-frame-repeat: k=%u the second pass delivered a different (A, B, C) set\n", k);
+        ok = 0;
+        goto out;
+      }
+    }
+  }
+  if (observed != LOAD_FRAMES) {
+    printf("-- FAIL load-every-frame-mismatch: observed=%u frames, expected %u\n", observed, (unsigned)LOAD_FRAMES);
+    ok = 0;
+  } else if (skip == 0 && loads != LOAD_FRAMES) {
+    printf("-- FAIL load-every-frame-mismatch: loads=%u, expected %u\n", loads, (unsigned)LOAD_FRAMES);
+    ok = 0;
+  } else if (equal != LOAD_FRAMES) {
+    printf("-- FAIL load-every-frame-mismatch: equal=%u, expected %u\n", equal, (unsigned)LOAD_FRAMES);
+    ok = 0;
+  } else if (next_changed == 0u) {
+    printf("-- FAIL load-every-frame-static: no next forward frame differed from the one before it\n");
+    ok = 0;
+  }
+  if (ok == 1) {
+    printf("-- libretro-load-frames frames=%u loads=%u saves-changed=%u equal=%u next-changed=%u repeat=1\n",
+           observed, loads, saves_changed, equal, next_changed);
+  }
+out:
+  load_frame_capture = 0;
+  for (k = 0u; k < LOAD_FRAMES; k++) {
+    free(s[k]);
+  }
+  return ok == 1 ? 0 : 1;
+}
+
 static void demo_reset(void)
 {
   memset(&demo, 0, sizeof demo);
   demo_current_call = 0u;
   demo_capture = 1;
+  demo_late = 0;
   drive_active = 1;
   drive_joypad = 1;
   drive_port = 0u;
@@ -2159,8 +2408,9 @@ static const char *demo_output_refusal(void)
   if (demo.bad_geometry != 0u) {
     return "libretro-demo-output-geometry";
   }
-  if (demo.per_call[DEMO_IDLE_CALL] != 1u || demo.per_call[DEMO_HELD_CALL] != 1u ||
-      demo.idle_witness != 1u || demo.held_witness != 1u) {
+  if (demo.per_call[DEMO_IDLE_CALL] != 1u || demo.per_call[DEMO_FIRST_CALL] != 1u ||
+      demo.per_call[DEMO_HELD_CALL] != 1u || demo.idle_witness != 1u || demo.pressed_witness != 1u ||
+      demo.held_witness != 1u) {
     return "libretro-demo-output-missing";
   }
   if (demo.idle_lamp0 == 0u && demo.idle_port1 == 0u && demo.idle_background == 0u && demo.held_lamp0 == 0u &&
@@ -2177,6 +2427,12 @@ static const char *demo_output_refusal(void)
   }
   if (demo.held_lamp0 != UINT32_C(0x00D02020)) {
     return "libretro-demo-output-input-transition";
+  }
+  /* The first expected call comes after the held-word check so the stuck-idle stand-in still names its transition,
+   * and after the liveness clause so a stream that never samples the press fails as input-sampling. A one-call-late
+   * press has the correct held word but the idle word here. */
+  if (demo.pressed_lamp0 != UINT32_C(0x00D02020)) {
+    return "press-to-frame-late";
   }
   return NULL;
 }
@@ -2202,7 +2458,8 @@ static int demo_standin(const char *kind)
   int blank = strcmp(kind, "blank") == 0;
   int missing = strcmp(kind, "missing") == 0;
   int bad_geometry = strcmp(kind, "bad-geometry") == 0;
-  if (!stuck && !blank && !missing && !bad_geometry && strcmp(kind, "pass") != 0) {
+  int late = strcmp(kind, "late") == 0;
+  if (!stuck && !blank && !missing && !bad_geometry && !late && strcmp(kind, "pass") != 0) {
     printf("-- FAIL libretro-demo-output-usage: unknown stand-in '%s'\n", kind);
     return 1;
   }
@@ -2211,8 +2468,9 @@ static int demo_standin(const char *kind)
     return 1;
   }
   demo_reset();
+  demo_late = late;
   for (call = 1u; call <= DEMO_HELD_CALL; call++) {
-    int pressed = call > DEMO_IDLE_CALL;
+    int pressed = call > DEMO_IDLE_CALL + (late ? 1u : 0u);
     uint32_t lamp0 = 0u;
     demo.run_calls++;
     demo_current_call = call;
@@ -2242,16 +2500,17 @@ static int demo_standin(const char *kind)
   {
     const char *refusal = demo_output_refusal();
     if (refusal != NULL) {
-      printf("-- FAIL %s: callbacks=%u runs=%u null=%u key1-samples=%u idle=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32
+      printf("-- FAIL %s: callbacks=%u runs=%u null=%u key1-samples=%u pressed=%08" PRIX32 " idle=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32
              " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
-             refusal, demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.idle_lamp0,
-             demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
+             refusal, demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.pressed_lamp0,
+             demo.idle_lamp0, demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1,
+             demo.held_background);
       return 1;
     }
-    printf("-- libretro-demo-output result=pass callbacks=%u runs=%u null=%u key1-samples=%u idle=%08" PRIX32 ",%08" PRIX32
+    printf("-- libretro-demo-output result=pass callbacks=%u runs=%u null=%u key1-samples=%u pressed=%08" PRIX32 " idle=%08" PRIX32 ",%08" PRIX32
            ",%08" PRIX32 " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
-           demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.idle_lamp0, demo.idle_port1,
-           demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
+           demo.callbacks, demo.run_calls, demo.null_frames, demo.key1_samples, demo.pressed_lamp0, demo.idle_lamp0,
+           demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
   }
   return 0;
 }
@@ -2282,13 +2541,12 @@ static const char *demo_live_run(probe_api *api, int require_no_path_observation
   if (refusal != NULL) {
     return refusal;
   }
-  printf("-- libretro-demo-output result=pass source=%s callbacks=%u runs=%u null=%u key1-samples=%u "
+  printf("-- libretro-demo-output result=pass source=%s callbacks=%u runs=%u null=%u key1-samples=%u pressed=%08" PRIX32 " "
          "directory-queries=%u content-path-logs=%u firmware-logs=%u idle=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32
          " held=%08" PRIX32 ",%08" PRIX32 ",%08" PRIX32 "\n",
          require_no_path_observations != 0 ? "null" : "ordinary", demo.callbacks, demo.run_calls, demo.null_frames,
-         demo.key1_samples, directory_queries, content_path_logs, firmware_logs, demo.idle_lamp0, demo.idle_port1,
-         demo.idle_background, demo.held_lamp0,
-         demo.held_port1, demo.held_background);
+         demo.key1_samples, demo.pressed_lamp0, directory_queries, content_path_logs, firmware_logs, demo.idle_lamp0,
+         demo.idle_port1, demo.idle_background, demo.held_lamp0, demo.held_port1, demo.held_background);
   return NULL;
 }
 
@@ -3217,11 +3475,12 @@ static int mode_picture(probe_api *api, picture_scene scene, const char *standin
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|fault]\n"
-         "       [--standin pass|blank|missing|stuck-idle|bad-geometry] [--refuse-format] [--input-table <path>]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|load-frames|fault]\n"
+         "       [--standin pass|blank|missing|stuck-idle|bad-geometry|late] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
          "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
+         "       [--load-standin skip] (--mode load-frames)\n"
          "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank]\n"
          "       [--picture-scene delay|delay-zero|card-fgbg|card-cs] [--picture-standin magenta|exposed-card|interior|delayed|card74|fgbg|ram-drop|short]\n");
 }
@@ -3242,6 +3501,7 @@ int main(int argc, char **argv)
   const char *options_ids = NULL;
   const char *options_standin_arg = NULL;
   const char *demo_standin_kind = NULL;
+  const char *load_standin_arg = NULL;
   const char *colour_names = NULL;
   const char *colours_standin = NULL;
   const char *picture_scene_arg = NULL;
@@ -3390,6 +3650,13 @@ int main(int argc, char **argv)
       }
       i++;
       demo_standin_kind = argv[i];
+    } else if (strcmp(argv[i], "--load-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      load_standin_arg = argv[i];
     } else {
       usage();
       return 1;
@@ -3403,7 +3670,7 @@ int main(int argc, char **argv)
       strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
       strcmp(mode, "demo-reload") != 0 && strcmp(mode, "colours") != 0 && strcmp(mode, "picture") != 0 &&
-      strcmp(mode, "fault") != 0) {
+      strcmp(mode, "load-frames") != 0 && strcmp(mode, "fault") != 0) {
     usage();
     return 1;
   }
@@ -3556,6 +3823,18 @@ int main(int argc, char **argv)
     }
   } else if (picture_scene_arg != NULL || picture_standin != NULL) {
     printf("-- FAIL libretro-probe-usage: --picture-scene and --picture-standin are accepted only with --mode picture\n");
+    usage();
+    return 1;
+  }
+
+  if (strcmp(mode, "load-frames") == 0) {
+    if (load_standin_arg != NULL && strcmp(load_standin_arg, "skip") != 0) {
+      printf("-- FAIL libretro-probe-usage: unknown --load-standin %s\n", load_standin_arg);
+      usage();
+      return 1;
+    }
+  } else if (load_standin_arg != NULL) {
+    printf("-- FAIL libretro-probe-usage: --load-standin is accepted only with --mode load-frames\n");
     usage();
     return 1;
   }
@@ -3953,6 +4232,8 @@ int main(int argc, char **argv)
       rc = mode_colours(&api, colour_names, colours_standin);
     } else if (strcmp(mode, "picture") == 0) {
       rc = mode_picture(&api, (picture_scene)picture_scene_index, picture_standin);
+    } else if (strcmp(mode, "load-frames") == 0) {
+      rc = mode_load_frames(&api, load_standin_arg != NULL);
     } else if (strcmp(mode, "objective") == 0) {
       probe_ids ids;
       if (!ids_load(objective_ids, &ids)) {

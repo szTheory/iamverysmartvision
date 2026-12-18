@@ -68,3 +68,8 @@ is consistent by construction: the derived must-be-covered set equals the toy re
 | TOOL-12 | Phase 25 | Complete |
 | TOOL-13 | Phase 26 | Complete |
 | TOOL-11 | Phase 27 | Complete |
+| GRD-01 | Phase 94 | Complete |
+| GRD-02 | Phase 94 | Complete |
+| GRD-03 | Phase 94 | Complete |
+| GRD-04 | Phase 94 | Complete |
+| VAC-01 | Phase 94 | Complete |

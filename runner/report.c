@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* Runner report writer (D-19, D-30, plan 04-18). The report is flat `key value` lines, ASCII and
  * LF, every key of the closed key table below in its fixed order (all keys always present, `-`
- * when a value does not apply): `ivsr 3` first and `report.end <n>` last, n being the number of
+ * when a value does not apply): `ivsr 4` first and `report.end <n>` last, n being the number of
  * lines before it, so a truncated report cannot read as complete. The tables are the whole key
  * set; the writer prints nothing else. Never printed: wall time, host paths, the environment,
  * image bytes. Values echoed from the scenario (id, profile, a relative content path in a
@@ -14,7 +14,8 @@
  *     then step.<k>.assert.<j> for that step's asserts,
  *   cpu.run_state, cpu.fault_reason, input.events, input.consumed, input.controller.<0..3>,
  *   digest.<cpu|mem|images|instance|composite|video|audio|input|psglog>, output.video.bytes,
- *   output.audio.bytes, output.audio.samples, output.audio.changes, output.psglog.records,
+ *   output.audio.bytes, output.audio.samples, output.audio.changes, output.audio.peak,
+ *   output.audio.full_scale, output.psglog.records,
  *   output.psglog.bytes, audio.sample_ticks, audio.chain.check, output.video.frames, video.geometry,
  *   video.row_lines, video.frame.last_tick, video.chain.check, host.calls, [refpcm.rate,
  *   refpcm.frames, refpcm.sha256,] report.end.
@@ -22,7 +23,10 @@
  * one bump of Phase 6) adds the five video keys after audio.chain.check: output.video.frames (frames the core completed,
  * summed over the run calls), video.geometry (<width>x<height> of ivs_info, `-` before any machine or without a video layout),
  * video.row_lines, video.frame.last_tick (the last frame end the core reported, `-` before any frame) and video.chain.check
- * (pass, fail or `-`: the runner recomputed the frame chain from the delivered slots and compared it with the core's domain 16). The
+ * (pass, fail or `-`: the runner recomputed the frame chain from the delivered slots and compared it with the core's domain 16). `ivsr 4` (plan 94-01,
+ * the one bump of Phase 94) adds the two audio-level keys immediately after output.audio.changes: output.audio.peak (the maximum of A+B+C over the
+ * delivered samples, 0-45) and output.audio.full_scale (the count of delivered samples whose A+B+C is 45). Both are computed from the delivered level
+ * bytes alone, so the raw-audio path keeps no dependency on the converter, and both stay out of the golden key list. The
  * bracketed refpcm.* group (plan 05-10, D-20, D-21) is printed ONLY when the operator asked for a WAV
  * (--audio-wav), immediately before report.end, and never belongs to a golden: the SHA-256 is that of the
  * WAV file bytes as written, so sha256sum of the file equals it; `-` when the host did not finish the file.
@@ -71,11 +75,13 @@
 #define RF_OUT_PSG_BYTES 66u
 #define RF_AUDIO_SAMPLE_TICKS 67u
 #define RF_AUDIO_CHAIN 68u
+#define RF_OUT_AUDIO_PEAK 69u
 #define RF_OUT_VIDEO_FRAMES 70u
 #define RF_VIDEO_GEOMETRY 71u
 #define RF_VIDEO_ROW_LINES 72u
 #define RF_VIDEO_LAST_TICK 73u
 #define RF_VIDEO_CHAIN 74u
+#define RF_OUT_AUDIO_FULL_SCALE 75u
 
 typedef struct rp_key {
   const char *key;
@@ -132,6 +138,8 @@ static const rp_key rp_tail[] = {
     {"output.audio.bytes", RF_OUT_AUDIO},
     {"output.audio.samples", RF_OUT_AUDIO_SAMPLES},
     {"output.audio.changes", RF_OUT_AUDIO_CHANGES},
+    {"output.audio.peak", RF_OUT_AUDIO_PEAK},
+    {"output.audio.full_scale", RF_OUT_AUDIO_FULL_SCALE},
     {"output.psglog.records", RF_OUT_PSG_RECORDS},
     {"output.psglog.bytes", RF_OUT_PSG_BYTES},
     {"audio.sample_ticks", RF_AUDIO_SAMPLE_TICKS},
@@ -285,7 +293,7 @@ static void rp_value(const ivs_runner_record *r, uint32_t field, char *v, size_t
   (void)snprintf(v, cap, "-");
   switch (field) {
   case RF_IVSR:
-    (void)snprintf(v, cap, "3");
+    (void)snprintf(v, cap, "4");
     break;
   case RF_SCN_ID:
     (void)snprintf(v, cap, "%s", s->id);
@@ -356,6 +364,12 @@ static void rp_value(const ivs_runner_record *r, uint32_t field, char *v, size_t
     break;
   case RF_OUT_AUDIO_CHANGES:
     rp_u64(v, cap, r->audio_changes);
+    break;
+  case RF_OUT_AUDIO_PEAK:
+    rp_u64(v, cap, r->audio_peak);
+    break;
+  case RF_OUT_AUDIO_FULL_SCALE:
+    rp_u64(v, cap, r->audio_full_scale);
     break;
   case RF_OUT_PSG_RECORDS:
     rp_u64(v, cap, r->psglog_records);

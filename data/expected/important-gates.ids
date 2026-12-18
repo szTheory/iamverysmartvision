@@ -1468,3 +1468,19 @@ video-judge mutant video.judge.old-buffer-name LINE-05
 # is refused); the sweep itself is the H90-1 row and the requirement is `evidence: none`, so
 # `gates` stays 180 and `lines` moves 595 to 596.
 runner-process mutant runner-process.judge.flicker-probe-wrong-reason PRB-01
+
+# Phase 94 (2026-12-18, GRD-01..GRD-04, VAC-01): six resolving rows under the existing `golden`,
+# `runner-process` and `ci-parity` gate names, so `gates` stays 180 and `lines` moves 596 -> 602.
+# `golden-audio-silent` resolves in data/expected/controls/golden.ids and `ci-parity-gate-job-set` in
+# data/expected/controls/ci.ids; the two `runner-process.judge.*` ids resolve in
+# data/expected/tests/runner-process.ids. The VAC-01 row's `runner-process` gate name is the registry
+# label for the limb, not a claim that the vacuity audit lives in that suite: the mechanism it names,
+# `verify-targets-empty`, is a committed stand-in case in data/expected/verify-targets-selftests.ids,
+# the ninth mutant inventory plan 94-05 added to this step's reader. Both figures were recomputed from
+# this registry after the append with the header's command, never incremented by hand.
+golden control golden-audio-silent GRD-01
+runner-process mutant runner-process.judge.host-press-late GRD-02
+runner-process mutant runner-process.judge.load-every-frame-skipped GRD-03
+runner-process mutant runner-process.judge.host-press-late GRD-04
+runner-process mutant verify-targets-empty VAC-01
+ci-parity control ci-parity-gate-job-set GRD-04

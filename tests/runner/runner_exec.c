@@ -416,14 +416,14 @@ static int rx_hex64(const char *s)
   return i == 64u;
 }
 
-/* The report is complete: first line `ivsr 3`, last `report.end <lines before it>`, LF ended. */
+/* The report is complete: first line `ivsr 4`, last `report.end <lines before it>`, LF ended. */
 static int rx_complete(const char *report, const ivs_runner_result *res)
 {
   char v[RX_VALUE_CAP];
   size_t n = rx_lines(report);
   size_t len = strlen(report);
-  if (strncmp(report, "ivsr 3\n", 7u) != 0 || len == 0u || report[len - 1u] != '\n') {
-    ivs_test_diag("report does not start with ivsr 3 or end with LF");
+  if (strncmp(report, "ivsr 4\n", 7u) != 0 || len == 0u || report[len - 1u] != '\n') {
+    ivs_test_diag("report does not start with ivsr 4 or end with LF");
     return 0;
   }
   if (!rx_value(report, "report.end", v, sizeof v) || strtoull(v, NULL, 10) != (unsigned long long)(n - 1u)) {
@@ -1034,7 +1034,7 @@ done:
 }
 
 /* The key order of the diagnostic report, written out here independently of report.c's table
- * (ivsr 3, plan 06-12, five video keys after audio.chain.check; ivsr 2 was plan 05-09): with no output block (the keys are all present, their values `-` or 0) and
+ * (ivsr 4, plan 94-01, two audio-level keys after output.audio.changes; ivsr 3 was plan 06-12 with five video keys, ivsr 2 was plan 05-09): with no output block (the keys are all present, their values `-` or 0) and
  * with the block ivs-run gives (the same keys in the same order). */
 static int ex_key_order_with(size_t buffer_bytes)
 {
@@ -1050,6 +1050,7 @@ static int ex_key_order_with(size_t buffer_bytes)
                                      "digest.composite",   "digest.video",       "digest.audio",
                                      "digest.input",       "digest.psglog",      "output.video.bytes",
                                      "output.audio.bytes", "output.audio.samples", "output.audio.changes",
+                                     "output.audio.peak", "output.audio.full_scale",
                                      "output.psglog.records", "output.psglog.bytes", "audio.sample_ticks",
                                      "audio.chain.check",  "output.video.frames", "video.geometry",
                                      "video.row_lines",    "video.frame.last_tick", "video.chain.check",
@@ -1115,7 +1116,7 @@ done:
 
 static int ex_key_order(void) { return ex_key_order_with(0u); }
 
-/* ivsr 3 (plan 06-12; the audio keys of ivsr 2 are plan 05-09, D-20): the first line is `ivsr 3`, the key table is the pinned one also with a
+/* ivsr 4 (plan 94-01; the video keys of ivsr 3 are plan 06-12 and the audio keys of ivsr 2 are plan 05-09, D-20): the first line is `ivsr 4`, the key table is the pinned one also with a
  * real output block, and the new keys carry their values: the samples are the delivered bytes over 4,
  * the log is empty for the diagnostic (it writes no PSG register), the sample period is the profile's 16
  * and the audio chain check ran and passed. */
@@ -1134,7 +1135,7 @@ static int ex_ivsr2_keys(void)
   if (!rx_expect(diag, &h, IVS_RUNNER_OUTCOME_PASS, 0u)) {
     goto done;
   }
-  if (strncmp(h.out, "ivsr 3\n", 7u) != 0 || !rx_value(h.out, "output.audio.bytes", v, sizeof v)) {
+  if (strncmp(h.out, "ivsr 4\n", 7u) != 0 || !rx_value(h.out, "output.audio.bytes", v, sizeof v)) {
     goto done;
   }
   bytes = strtoull(v, NULL, 10);
@@ -2093,8 +2094,8 @@ done:
 }
 
 
-/* ivsr 3 (plan 06-12): the five video keys with their values, from the independent key table of runner.exec.key-order and
- * read here by value. A run with no machine (an unknown profile) prints 0 and `-`; a diagnostic run that ends before its first
+/* ivsr 4 (plan 94-01; the video keys of ivsr 3 are plan 06-12): the five video keys with their values, from the independent key table of runner.exec.key-order and
+ * read here by value, plus the two audio-level keys (both decimal; the diagnostic's stream is the report's own measurement, so only full_scale is pinned at 0, never a peak value). A run with no machine (an unknown profile) prints 0 and `-`; a diagnostic run that ends before its first
  * frame end completes none (frames 0, geometry 159x192, row lines 1, no last tick, chain check `-`: nothing was verified, Phase 6 review IN-04); the
  * looping image over two frame ends completes two (last tick 2 x 59,736); a run without an output block cannot check the chain (`-`). */
 static int ex_report_keys_ivsr3(void)
@@ -2107,7 +2108,7 @@ static int ex_report_keys_ivsr3(void)
     return IVS_TEST_FAIL;
   }
   fh_init(&h);
-  if (!rx_expect(scn, &h, IVS_RUNNER_OUTCOME_HARNESS_FAIL, 14u) || strncmp(h.out, "ivsr 3\n", 7u) != 0 ||
+  if (!rx_expect(scn, &h, IVS_RUNNER_OUTCOME_HARNESS_FAIL, 14u) || strncmp(h.out, "ivsr 4\n", 7u) != 0 ||
       !rx_is(h.out, "output.video.frames", "0") || !rx_is(h.out, "video.geometry", "-") ||
       !rx_is(h.out, "video.row_lines", "-") || !rx_is(h.out, "video.frame.last_tick", "-") ||
       !rx_is(h.out, "video.chain.check", "-")) {
@@ -2120,6 +2121,18 @@ static int ex_report_keys_ivsr3(void)
       !rx_is(h.out, "video.geometry", "159x192") || !rx_is(h.out, "video.row_lines", "1") ||
       !rx_is(h.out, "video.frame.last_tick", "-") || !rx_is(h.out, "video.chain.check", "-")) {
     goto done;
+  }
+  {
+    /* Plan 94-01: both audio-level keys are present and decimal; the diagnostic's full_scale is 0 (its stream is the
+     * report's own measurement, so the peak is never typed here, only its shape). */
+    char pv[RX_VALUE_CAP] = "";
+    char fv[RX_VALUE_CAP] = "";
+    if (!rx_value(h.out, "output.audio.peak", pv, sizeof pv) || !rx_value(h.out, "output.audio.full_scale", fv, sizeof fv) ||
+        pv[0] == '\0' || strspn(pv, "0123456789") != strlen(pv) || fv[0] == '\0' ||
+        strspn(fv, "0123456789") != strlen(fv) || strcmp(fv, "0") != 0) {
+      ivs_test_diag("output.audio.peak '%s', full_scale '%s', want decimals and full_scale 0", pv, fv);
+      goto done;
+    }
   }
   rx_free(&h);
   fh_init(&h);
@@ -2170,7 +2183,8 @@ static int ex_golden_keys_video_live(void)
 {
   static const char *const vkeys[] = {"digest.video ", "output.video.frames ", "video.geometry ", "video.row_lines ",
                                       "video.frame.last_tick ", "video.chain.check "};
-  static const char *const never[] = {"ivsr ", "api.version ", "host.calls ", "report.end ", "audio.chain.check ", "refpcm."};
+  static const char *const never[] = {"ivsr ", "api.version ", "host.calls ", "report.end ", "audio.chain.check ",
+                                      "output.audio.peak ", "output.audio.full_scale ", "refpcm."};
   fake_host h;
   char text[8192];
   char diag[RX_SCN_CAP];

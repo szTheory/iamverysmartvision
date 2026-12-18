@@ -31,6 +31,15 @@ void ivs_runner_achain_feed(ivs_runner_achain *c, const uint8_t *bytes, size_t n
     const uint8_t *q = bytes + off;
     uint32_t word = (uint32_t)q[0] | ((uint32_t)q[1] << 8) | ((uint32_t)q[2] << 16) | ((uint32_t)q[3] << 24);
     c->samples += 1u;
+    {
+      const uint32_t sum = (word & 0xFFu) + ((word >> 8) & 0xFFu) + ((word >> 16) & 0xFFu);
+      if (sum > c->peak) {
+        c->peak = sum;
+      }
+      if (sum == 45u) {
+        c->full_scale += 1u;
+      }
+    }
     if (word != c->prev) {
       uint8_t pre[4u + 1u + 32u + 8u + 4u + 12u];
       uint32_t k = 0u;

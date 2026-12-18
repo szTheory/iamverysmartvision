@@ -1,0 +1,12 @@
+# Audio-observed goldens whose authored scenario is audible (plan 94-02, D-141). One id per
+# non-comment line, keyed by the `.digests` golden file basename (never the `# scenario:` header:
+# data/golden/diag-cpu-1.digests declares `# scenario: diag-boot-pass`). Derivation: a scenario is
+# sounding when its authored `assert audio at <tick> A=<a> B=<b> C=<c>` lines carry a nonzero
+# component, and the delivered report must show `output.audio.peak` above 0. The authored
+# cross-check applies only where the scenario carries `assert audio at` lines: bench-lamp-input and
+# diag-ctrl-psg-pass carry none, so for them the classification rests on the report peak alone and
+# the golden step reports the gap as `audio-acc=none` (review WR-03). Both lists together classify
+# exactly the `.digests` goldens whose domains line says audio=observed.
+demo-lamp-tone-pass
+bench-lamp-input
+diag-ctrl-psg-pass

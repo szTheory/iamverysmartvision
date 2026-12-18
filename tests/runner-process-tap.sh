@@ -7,7 +7,7 @@
 #   ivs-run --content-dir <content> <operator-args split on ,> <root>/data/scenarios/<id>.ivss
 # where <content> is this run's temp copy of the build-tree images dir; id
 # runner-process.scenario.<id>. The judge requires the inventory's exit code; a report whose first
-# line is `ivsr 3` and whose last is `report.end <n>` (n = the lines before it, LF-terminated);
+# line is `ivsr 4` and whose last is `report.end <n>` (n = the lines before it, LF-terminated);
 # exactly one `outcome` and one `exit.code` line equal to the inventory's; and `outcome.detail`
 # equal to the scenario's `# expect-detail: <text>` comment line (`-` without one). A scenario
 # with a `# expect-stderr: <text>` comment line must instead print no report and exactly the line
@@ -400,7 +400,7 @@ judge() {
     why no-report "empty stdout"
   else
     _first=$(sed -n '1p' "$_o")
-    [ "$_first" = "ivsr 3" ] || why header "first line '$_first', expected 'ivsr 3'"
+    [ "$_first" = "ivsr 4" ] || why header "first line '$_first', expected 'ivsr 4'"
     _nr=$(awk 'END { print NR }' "$_o")
     _nl=$(wc -l < "$_o" | tr -d ' ')
     _last=$(sed -n '$p' "$_o")
@@ -814,7 +814,7 @@ beacon_report_reject() {
 beacon_reframe_report() {
   [ "$(grep -c '^report\.end ' "$1")" -eq 1 ] || return 1
   awk '$1 == "report.end" { next } { print; n++ } END { print "report.end " n }' "$1" > "$2" || return 1
-  [ "$(sed -n '1p' "$2")" = 'ivsr 3' ] || return 1
+  [ "$(sed -n '1p' "$2")" = 'ivsr 4' ] || return 1
   _bf_lines=$(wc -l < "$2" | tr -d ' ')
   [ "$(sed -n '$p' "$2")" = "report.end $((_bf_lines - 1))" ]
 }
@@ -3791,7 +3791,7 @@ fp_img "$sr/refs/g.bin" 2048
 rm -f "$sr/build/release/runner/ivs-run"
 {
   printf '%s\n' '#!/bin/sh'
-  printf '%s\n' "printf 'ivsr 3\\n'"
+  printf '%s\n' "printf 'ivsr 4\\n'"
   printf '%s\n' "printf 'outcome guest-fail\\n'"
   printf '%s\n' "printf 'step.1.stop_reason halted\\n'"
   printf '%s\n' "printf 'step.1.assert.1 fail frame 0 displayed == yes got yes\\n'"
@@ -5413,6 +5413,7 @@ result runner-process.judge.libretro-refusal-matrix
 ok=1
 demo_output_token=
 demo_output_line=
+demo_late_ok=0
 if [ -z "$frame_probe" ] || [ -z "$module" ]; then
   ok=0; why libretro-demo-output 'the dynamic probe or module argument is missing'
 elif ! refusals_prepare; then
@@ -5424,15 +5425,16 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-output "the positive output stand-in exited $rc: $(sed -n 's/^-- FAIL //p' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)"
   else
-    demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
+    demo_output_line=$(grep -x -E -- '^-- libretro-demo-output result=pass callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* pressed=00D02020 idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$tmp/runs/libretro-demo-output-pass.out" | head -n 1)
     [ -n "$demo_output_line" ] || { ok=0; why libretro-demo-output 'the positive output stand-in produced no complete observed witness'; }
   fi
-  for demo_kind in blank missing stuck-idle bad-geometry; do
+  for demo_kind in blank missing stuck-idle bad-geometry late; do
     case "$demo_kind" in
       blank) demo_expected=libretro-demo-output-blank ;;
       missing) demo_expected=libretro-demo-output-missing ;;
       stuck-idle) demo_expected=libretro-demo-output-input-transition ;;
       bad-geometry) demo_expected=libretro-demo-output-geometry ;;
+      late) demo_expected=press-to-frame-late ;;
     esac
     run_one "$tmp" "libretro-demo-output-$demo_kind" "$frame_probe" "$module" "$tmp" "$tmp" --mode demo-output --standin "$demo_kind"
     if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
@@ -5443,12 +5445,26 @@ else
       ok=0; why libretro-demo-output 'the bad-geometry control wrote stderr (possible sanitizer or crash evidence)'
     elif ! grep -q -E -- "^-- FAIL $demo_expected:" "$tmp/runs/libretro-demo-output-$demo_kind.out"; then
       ok=0; why libretro-demo-output "the $demo_kind output control did not fail for $demo_expected"
+    elif [ "$demo_kind" = late ]; then
+      demo_late_ok=1
     fi
   done
   if [ "$ok" -eq 1 ]; then demo_output_token="# ${demo_output_line#-- }"; fi
 fi
 result runner-process.judge.libretro-demo-output
 [ -z "$demo_output_token" ] || printf '%s\n' "$demo_output_token" >> "$tmp/results"
+# Plan 94-03 (GRD-02): the one-call-late press is refused by name. Its call-8 lamp pixel is the idle word while its
+# call-11 pixel is the held word, so only press-to-frame-late can fire; a judge that checked call 11 alone would pass it.
+# Emitted unconditionally (review WR-04): when the probe or module is absent, refusals_prepare fails or the late
+# stand-in does not fail for press-to-frame-late, this is a named not-ok rather than a missing id the inventory
+# reports as tests-missing. The file's header rule is that a missing argument is not ok, never a skip.
+: > "$tmp/why"
+ok=1
+if [ "$demo_late_ok" -ne 1 ]; then
+  ok=0
+  why host-press-late 'the late stand-in did not fail for press-to-frame-late (it did not run, or ran without the expected token)'
+fi
+result runner-process.judge.host-press-late
 
 # The source-included access judge uses the same zero-access comparator for its no-call stand-in, a real wrapped
 # stat attempt against a disposable missing path, and an independent frontend system-directory query.
@@ -5733,7 +5749,7 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-null-lifecycle "exit $rc: $(sed -n 's/^-- FAIL //p' "$_nl" | head -n 1)"
   else
-    _null_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=null callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=0 content-path-logs=0 firmware-logs=0 idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_nl" || true)
+    _null_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=null callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* pressed=00D02020 directory-queries=0 content-path-logs=0 firmware-logs=0 idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_nl" || true)
     _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_nl" || true)
     _cycle=$(grep -c -F -- '-- libretro-demo-null-lifecycle result=pass launches=2 one-init=1 unloaded-video=0' "$_nl" || true)
     if [ "$_null_outputs" -ne 2 ] || [ "$_unloaded" -ne 2 ] || [ "$_cycle" -ne 1 ]; then
@@ -5789,7 +5805,7 @@ else
   elif [ "$rc" -ne 0 ]; then
     ok=0; why libretro-demo-content-reload "exit $rc: $(sed -n 's/^-- FAIL //p' "$_cr" | head -n 1)"
   else
-    _ordinary_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_cr" || true)
+    _ordinary_outputs=$(grep -c -E -- '^-- libretro-demo-output result=pass source=ordinary callbacks=11 runs=11 null=0 key1-samples=[1-9][0-9]* pressed=00D02020 directory-queries=[1-9][0-9]* content-path-logs=[0-9]+ firmware-logs=[0-9]+ idle=001040E0,001040E0,00000000 held=00D02020,001040E0,00000000$' "$_cr" || true)
     _unloaded=$(grep -c -F -- '-- libretro-demo-unloaded result=pass video-callbacks=0' "$_cr" || true)
     _cycle=$(grep -c -F -- '-- libretro-demo-content-reload result=pass sessions=2 one-init=1' "$_cr" || true)
     _grom=$(grep -c -F -- 'grom.bin' "$_cr" || true)
@@ -5802,6 +5818,11 @@ else
 fi
 result runner-process.libretro.lamp-tone-content-reload
 [ -z "$content_reload_token" ] || printf '%s\n' "$content_reload_token" >> "$tmp/results"
+
+# Plan 94-03 (GRD-02): the ordinary run above is the live proof that the press reached the core on the first expected
+# call. Its exact line carries pressed=00D02020 (the call-8 lamp pixel equals the held word), so this id pins that
+# witness on the same spawn rather than a second process.
+result runner-process.host.press-to-frame
 
 # pos_num <value>: 0 when the value is a finite, STRICTLY POSITIVE decimal. fps and sample rate have no second reader
 # in this tree, so the case can only require that the number the module filled is a usable one - a nan, an inf, a
@@ -6665,6 +6686,86 @@ fi
 result runner-process.libretro.state
 [ -z "$state_token" ] || printf '%s\n' "$state_token" >> "$tmp/results"
 [ -z "$state_detail_token" ] || printf '%s\n' "$state_detail_token" >> "$tmp/results"
+
+# runner-process.libretro.load-every-frame (plan 94-04, GRD-03): every frame, not one round trip. The probe saves
+# S_k, runs (delivery A = frame k+1), loads S_k, runs (delivery B must equal A), runs again (delivery C), for
+# k = 0,1,2, then replays the same sequence from S_0. The frame identity is the SHA-256 of the delivered 159x192
+# plane, so the comparison is byte-exact and no numeric tolerance exists. The case requires the detail line's own
+# figures: frames=3 (three runs observed), loads=3 (a load per frame - zero would mean the load never happened),
+# saves-changed>=1 (the saves are not a constant), equal=3 (every loaded delivery equals its forward delivery) and
+# next-changed>=1 (a forward frame moved, so a constant serializer could not pass), plus repeat=1 (the replay from
+# S_0 delivered the same (A, B, C) sets). Each missing field is its own named finding, never a silent pass.
+: > "$tmp/why"
+ok=1
+load_every_frame_token=
+if [ -z "$frame_probe" ]; then
+  ok=0; why libretro-load-every-frame 'the thirteenth argument (ivs_libretro_probe) is missing: the load-every-frame case cannot be run'
+elif [ -z "$module" ]; then
+  ok=0; why libretro-load-every-frame 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
+elif [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why libretro-load-every-frame "no $images/lamp-tone.ivsc: the load-every-frame case has no content"
+elif ! modes_prepare; then
+  ok=0; why libretro-load-every-frame 'the scratch system directory could not be prepared'
+else
+  run_one "$tmp" libretro-load-every-frame "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode load-frames
+  _lf="$tmp/runs/libretro-load-every-frame.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why libretro-load-every-frame 'the 3-frame limb did not complete under the watchdog'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-load-every-frame "exit $rc: $(sed -n 's/^-- FAIL //p' "$_lf" | head -n 1)"
+  else
+    _lf_frames=$(sed -n 's/^-- libretro-load-frames frames=\([0-9][0-9]*\) loads=.*$/\1/p' "$_lf" | head -n 1)
+    _lf_loads=$(sed -n 's/^-- libretro-load-frames frames=[0-9][0-9]* loads=\([0-9][0-9]*\) .*$/\1/p' "$_lf" | head -n 1)
+    _lf_saves=$(sed -n 's/^-- libretro-load-frames .* saves-changed=\([0-9][0-9]*\) equal=.*$/\1/p' "$_lf" | head -n 1)
+    _lf_equal=$(sed -n 's/^-- libretro-load-frames .* equal=\([0-9][0-9]*\) next-changed=.*$/\1/p' "$_lf" | head -n 1)
+    _lf_next=$(sed -n 's/^-- libretro-load-frames .* next-changed=\([0-9][0-9]*\) repeat=.*$/\1/p' "$_lf" | head -n 1)
+    _lf_repeat=$(sed -n 's/^-- libretro-load-frames .* repeat=\([0-9][0-9]*\)$/\1/p' "$_lf" | head -n 1)
+    if [ -z "$_lf_frames" ]; then
+      ok=0; why libretro-load-every-frame 'the probe printed no -- libretro-load-frames detail line, so nothing was proved'
+    elif [ "$_lf_frames" != 3 ]; then
+      ok=0; why libretro-load-every-frame "frames=$_lf_frames: the limb observed fewer than three frames, so the claim is not over every frame"
+    elif [ "$_lf_loads" != 3 ]; then
+      ok=0; why libretro-load-every-frame "loads=$_lf_loads: a load per frame is required; zero would mean the load never happened"
+    elif [ -z "$_lf_saves" ] || [ "$_lf_saves" -lt 1 ]; then
+      ok=0; why libretro-load-every-frame "saves-changed=$_lf_saves: every save is the same bytes, so the serializer is constant"
+    elif [ "$_lf_equal" != 3 ]; then
+      ok=0; why libretro-load-every-frame "equal=$_lf_equal: a loaded delivery did not equal its forward delivery"
+    elif [ -z "$_lf_next" ] || [ "$_lf_next" -lt 1 ]; then
+      ok=0; why libretro-load-every-frame "next-changed=$_lf_next: no forward frame moved, so the comparison could not fail"
+    elif [ "$_lf_repeat" != 1 ]; then
+      ok=0; why libretro-load-every-frame "repeat=$_lf_repeat: the replay from S_0 delivered a different (A, B, C) set"
+    else
+      load_every_frame_token="# -- libretro-load-frames frames=$_lf_frames loads=$_lf_loads saves-changed=$_lf_saves equal=$_lf_equal next-changed=$_lf_next repeat=$_lf_repeat"
+    fi
+  fi
+fi
+result runner-process.libretro.load-every-frame
+[ -z "$load_every_frame_token" ] || printf '%s\n' "$load_every_frame_token" >> "$tmp/results"
+
+# runner-process.judge.load-every-frame-skipped (plan 94-04, GRD-03): the limb's must-fail stand-in. The same
+# sequence with the load skipped performs no load, so the second delivery is frame k+2 rather than frame k+1 and the
+# very first comparison must fail as `load-every-frame-ignored`. The exact FAIL line is required, so an acceptance
+# (exit 0) or a refusal for another token cannot count.
+: > "$tmp/why"
+ok=1
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ]; then
+  ok=0; why load-every-frame-skipped 'the probe, the module or lamp-tone.ivsc is missing: the ignored-load stand-in cannot run'
+elif ! modes_prepare; then
+  ok=0; why load-every-frame-skipped 'the scratch system directory could not be prepared'
+else
+  run_one "$tmp" libretro-load-frames-skip "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode load-frames --load-standin skip
+  _lfs="$tmp/runs/libretro-load-frames-skip.out"
+  if [ "$hung" -eq 1 ] || [ "$wdbad" -ne 0 ]; then
+    ok=0; why load-every-frame-skipped 'the ignored-load stand-in did not complete under the watchdog'
+  elif [ "$rc" -eq 0 ]; then
+    ok=0; why load-every-frame-skipped 'the ignored-load stand-in passed a limb that never loaded a snapshot'
+  elif ! grep -q -F -- '-- FAIL load-every-frame-ignored:' "$_lfs"; then
+    ok=0; why load-every-frame-skipped "the ignored-load stand-in did not fail for load-every-frame-ignored: $(sed -n 's/^-- FAIL //p' "$_lfs" | head -n 1)"
+  fi
+fi
+result runner-process.judge.load-every-frame-skipped
 
 # ---- The metadata file and the cases view (plan 32-02, FE-02) -----------------------------------------------
 # runner-process.libretro.info (plan 32-02, FE-02, W26, W23, W21, C7, T-32-07, T-32-08): the frontend-facing
@@ -8386,7 +8487,7 @@ ix_end_tick() {
 
 mkdir -p "$tmp/ix" || exit 1
 
-# runner-process.inspect.trace-records: the tracer, end to end. Exit 0, a report that begins `ivsr 3` and ends
+# runner-process.inspect.trace-records: the tracer, end to end. Exit 0, a report that begins `ivsr 4` and ends
 # `report.end <n>`, a trace whose records and units are above zero, a tick domain, one step record, the end
 # record last, and the end tick equal to the step record's end equal to the report's own step.1.now_ticks.
 : > "$tmp/why"
@@ -8401,8 +8502,8 @@ else
   [ "$rc" -eq 0 ] || { ok=0; why exit-code "the trace run exited $rc: $(sed -n '1p' "$tmp/runs/ix-trace.err")"; }
   [ -s "$ixt" ] || { ok=0; why no-output "the trace run wrote no trace"; }
   if [ "$ok" -eq 1 ]; then
-    [ "$(sed -n '1p' "$tmp/runs/ix-trace.out")" = 'ivsr 3' ] \
-      || { ok=0; why report-header "the report's first line is '$(sed -n '1p' "$tmp/runs/ix-trace.out")', not 'ivsr 3'"; }
+    [ "$(sed -n '1p' "$tmp/runs/ix-trace.out")" = 'ivsr 4' ] \
+      || { ok=0; why report-header "the report's first line is '$(sed -n '1p' "$tmp/runs/ix-trace.out")', not 'ivsr 4'"; }
     grep -q -E '^report\.end [0-9]+$' "$tmp/runs/ix-trace.out" \
       || { ok=0; why report-end "the report does not end with a report.end line"; }
     ix_records "$ixt" || ok=0

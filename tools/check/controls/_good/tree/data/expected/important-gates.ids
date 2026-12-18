@@ -128,3 +128,11 @@ toy-libretro control toy-control LINE-03
 toy-libretro control toy-control LINE-04
 toy-libretro control toy-control LINE-05
 toy-libretro control toy-control PRB-01
+
+# Phase 94 (GRD-01..GRD-04, VAC-01): five toy rows reuse the toy-libretro gate name, so toy `gates`
+# is unmoved and toy `lines` moves by five; each count file is recomputed from its own tree.
+toy-libretro control toy-control GRD-01
+toy-libretro control toy-control GRD-02
+toy-libretro control toy-control GRD-03
+toy-libretro control toy-control GRD-04
+toy-libretro control toy-control VAC-01
