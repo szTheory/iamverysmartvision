@@ -77,10 +77,10 @@
 # Plan 15-02 (TOOL-08, D-48): the shaped-entry contract, judged on the SAME pass-mode run host.digests makes (no second
 #   harness process). runner-process.host.api: the shape version the object answers, a host with a NULL input_poll
 #   REFUSED rather than ignored beside a complete host accepted, and the av_info metadata a frontend places a frame
-#   with - 159 x 96 base and max, frame_phase_ticks 0, nominal_frame_ticks 59736, the fps pair 3579545/59736 and
+#   with - 159 x 192 base and max, frame_phase_ticks 0, nominal_frame_ticks 59736, the fps pair 3579545/59736 and
 #   sample_rate 48000, each pinned in the harness from data/profiles/intv-2609-ntsc-family-p1.json's own fields and
 #   from the converter the shim uses. runner-process.host.frames: frames 13 required first (so a run that delivered
-#   nothing cannot pass on a comparison of nothing), then video.plane.bytes 198432 = 13 x 159 x 96 index-plane bytes
+#   nothing cannot pass on a comparison of nothing), then video.plane.bytes 396864 = 13 x 159 x 192 index-plane bytes
 #   (not the golden's 198848 slot bytes, which include the core's 32-byte header), frame.geometry ok 13 and
 #   pixel.probes ok 13 equal to the frame count, a positive audio.frames with audio.bytes == 2 x audio.frames (mono
 #   signed 16-bit), and the poll's six `<at_tick> <c0> <c1>` words equal to the scenario's - derived at run time from
@@ -458,7 +458,7 @@ runner-process.judge.libretro-refusal-matrix
 # Phase 55's test-only entry gate. Each ID is emitted by the existing run_one/watchdog path and is absent unless
 # its positive stand-in passes the shared judge and every negative reaches its own exact refusal.
 # runner-process.judge.libretro-demo-output: an ABI-shaped exact-NULL load drives the shared bounded callback
-#   monitor through a padded-pitch positive stream; its seven-idle/four-held witness requires 159x96, the derived
+#   monitor through a padded-pitch positive stream; its seven-idle/four-held witness requires 159x192, the derived
 #   idle and held XRGB samples, a sampled KEY_1 transition and <=11 callbacks. The same comparator must reject
 #   all-blank, suppressed-video, stuck-idle and undersized invalid-geometry streams for separate named reasons.
 #   The bad-geometry control requires its exact geometry refusal and empty stderr under the watchdog, so a scan
@@ -499,12 +499,12 @@ runner-process.libretro.lamp-tone-content-reload
 #   case requires them finite and strictly positive and docs/libretro.md names that gap. Its swapped-av-line limb
 #   moves the report's geometry by one and must be refused for exactly its own token, which is why the token prints
 #   `negative=1`: a case whose near-miss passed would print no token at all. It also asserts the precondition geometry
-#   (`159x96`, `video.row_lines 2`) and the committed `1.333333` (4/3) aspect policy, refusing the old `1.656250`
-#   (159/96) by name in a scratch limb. Prints
+#   (`159x192`, `video.row_lines 1`) and the committed `1.333333` (4/3) aspect policy, refusing the width/height
+#   division `0.828125` (159/192) by name in a scratch limb. Prints
 #   `# -- libretro-av base=<w>x<h> runner=<w>x<h> equal=1 fps=<f> rate=<r> aspect=1.333333 aspect-expected=1.333333
 #   aspect-equal=1 aspect-old-refused=1 negative=1`.
 # runner-process.judge.libretro-av-aspect (Phase 65, DESC-04, T-65-07): the aspect limb's must-fail control. A scratch
-#   copy of the accept case's own probe line with the aspect rewritten to the old `1.656250` must be refused by the SAME
+#   copy of the accept case's own probe line with the aspect rewritten to the width/height division `0.828125` must be refused by the SAME
 #   check_av_aspect through the judge's own token, and the limb refuses itself by name when the rewrite changes nothing.
 #   Prints `# -- libretro-av-judge limbs=1 old-refused=1`.
 # runner-process.libretro.input-drive: all 31 rows driven THROUGH the module, comparing obs.input.words and nothing
