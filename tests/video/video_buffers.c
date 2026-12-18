@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* Suite video, family buffers (plan 06-09, D-13, D-15, A-08, T-06-12, T-06-13): the caller-owned video buffer of ivs_machine_run and its
  * capacity law through the PUBLIC call with the real layout: a run from now to target needs video_bytes_per_frame x (floor(D / F) + 1 +
- * video_slack_frames) bytes (the slot of 15,296 bytes, F = 59,736 and the slack of one frame are the page's numbers, the same literals as
+ * video_slack_frames) bytes (the slot of 30,560 bytes, F = 59,736 and the slack of one frame are the page's numbers, the same literals as
  * the geometry family), NULL with capacity 0 means not requested, and every refusal leaves the instance, the report's other bytes and the
  * poisoned buffer exactly as they were. Guests are the stand-ins of video_progs.c (a DIS then B self loop, or a halted CPU). */
 #include <stdint.h>
@@ -10,7 +10,7 @@
 
 #include "video_cases.h"
 
-#define VB_SLOT 15296u
+#define VB_SLOT 30560u
 #define VB_F 59736u
 #define VB_SLACK 1u
 #define VB_POISON 0xA5u

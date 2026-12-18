@@ -18,7 +18,7 @@
 #define VK_F 59736u
 #define VK_COLL 0x18u /* the first collision register of the register file */
 #define VK_MOBS 8u
-#define VK_SLOT_MAX 16384u
+#define VK_SLOT_MAX 30560u
 
 static ivs_memsys vk_mem;
 static ivs_stic_state vk_state;
@@ -760,7 +760,7 @@ done:
 /* ---- video.collision.slice-invariant: the host's call sizes change no byte of a run that collides (T-08-16) ---- */
 
 #define VK_TOTAL (3u * VK_F + 4000u)
-#define VK_CAP ((uint64_t)15296u * 5u)
+#define VK_CAP ((uint64_t)30560u * 5u)
 
 /* The stand-in guest: the solid card 0, the six registers of MOB0 and MOB1 of scene 7, a read of $0021 (Color Stack), then the display strobe in an endless
  * loop, so every frame from the first strobe on is displayed and the same overlap is seen in each. */
@@ -810,7 +810,7 @@ static ivs_status vk_call(ivs_ms_inst *x, uint64_t target, uint8_t *video, uint6
  * count, or (uint64_t)-1 on a failure. The graphics ROM is zeroed in the instance first (see vk_or_at_frame_end). */
 static uint64_t vk_run_sliced(ivs_ms_inst *x, const uint16_t *w, size_t n, uint64_t slice, uint8_t *out)
 {
-  static uint8_t tmp[15296u * 5u];
+  static uint8_t tmp[30560u * 5u];
   uint64_t got = 0u;
   if (!sc_guest_n(x, w, n)) {
     return (uint64_t)-1;
@@ -831,7 +831,7 @@ static uint64_t vk_run_sliced(ivs_ms_inst *x, const uint16_t *w, size_t n, uint6
 
 static int vk_slice_one(uint64_t slice, uint8_t *ref, uint64_t ref_bytes, const ivs_ms_inst *a, const uint16_t *w, size_t n)
 {
-  static uint8_t out[15296u * 5u];
+  static uint8_t out[30560u * 5u];
   ivs_ms_inst b;
   uint64_t got;
   int ok;
@@ -852,7 +852,7 @@ static int vk_slice_one(uint64_t slice, uint8_t *ref, uint64_t ref_bytes, const 
 static int vk_slice_invariant(void)
 {
   static uint16_t w[600];
-  static uint8_t ref[15296u * 5u];
+  static uint8_t ref[30560u * 5u];
   static const uint64_t sizes[4] = {1u, 7u, 468u, 97u};
   ivs_ms_inst a;
   uint64_t ref_bytes;
@@ -862,8 +862,8 @@ static int vk_slice_invariant(void)
   VC_CHECK(n < sizeof w / sizeof w[0]);
   memset(&a, 0, sizeof a);
   ref_bytes = vk_run_sliced(&a, w, n, 0u, ref); /* the reference: one call to the same end */
-  if (ref_bytes != 3u * 15296u) {
-    ivs_test_diag("the reference run delivered %llu bytes, expected %u", (unsigned long long)ref_bytes, (unsigned)(3u * 15296u));
+  if (ref_bytes != 3u * 30560u) {
+    ivs_test_diag("the reference run delivered %llu bytes, expected %u", (unsigned long long)ref_bytes, (unsigned)(3u * 30560u));
     goto done;
   }
   /* non-vacuity: the guest left the overlap bits in the register file (C0 bit 1 and C1 bit 0, with the zero graphics ROM no background bit) */

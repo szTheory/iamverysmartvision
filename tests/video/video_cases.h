@@ -248,9 +248,14 @@ void vf_render_frame(const vf_frame *f, uint8_t *plane);
 /* The index of the first byte at which got (stride gs) differs from exp (stride es) over w columns and h rows, or -1; and the printout of
  * the card that holds it (two 8 x 8 blocks with the word, the annotation, the vector name and the literal line number). */
 long vf_first_diff(const uint8_t *got, uint32_t gs, const uint8_t *exp, uint32_t es, uint32_t w, uint32_t h);
+/* The card renderer emits 96 display rows while the literal plane holds 192 television lines: compare display row d of got (stride gs) with
+ * BOTH literal rows 2d and 2d+1 of exp (stride es) over w columns. Returns the first differing display-row index w + column, or -1. */
+long vf_first_diff_dup(const uint8_t *got, uint32_t gs, const uint8_t *exp, uint32_t es, uint32_t w, uint32_t display_rows);
+/* Copy a 96 display-row plane (stride) onto both television lines of a 192-row plane: dst[2d] = dst[2d+1] = src[d] over w columns. */
+void vf_dup_plane(const uint8_t *src, uint32_t gs, uint8_t *dst, uint32_t es, uint32_t w, uint32_t display_rows);
 void vf_report(const vf_frame *f, const uint8_t *got, uint32_t gs, const uint8_t *exp, uint32_t es, long idx);
-/* The SHA-256 (64 lower-case hex digits and a NUL into hex, 65 bytes) of the canonical text of a 96-line plane of w columns: uppercase hex
- * digits, w characters and an LF per line, built here (independent of the core's frame writer). */
+/* The SHA-256 (64 lower-case hex digits and a NUL into hex, 65 bytes) of the canonical text of a plane of w columns: uppercase hex
+ * digits, w characters and an LF per line, built here (independent of the core's frame writer). The plane is VF_PLANE_H television lines. */
 void vf_text_sha(const uint8_t *plane, uint32_t stride, uint32_t w, char *hex);
 /* The test-side word-versus-fields encoder (vid_fields.c, encode direction only; no include from core/src). */
 uint32_t vid_encode_fgbg(uint32_t fg, uint32_t bg, uint32_t sel, uint32_t card);

@@ -10,7 +10,7 @@
 
 #include "video_cases.h"
 
-#define VT_SLOT 15296u
+#define VT_SLOT 30560u
 #define VT_E 59736u
 #define VT_POISON 0xA5u
 

@@ -19,7 +19,7 @@
 #define VCS_FB3 7u
 
 
-#define VCS_SLOT 15296u /* 32-byte header and 159 x 96 index bytes */
+#define VCS_SLOT 30560u /* 32-byte header and 159 x 192 index bytes */
 #define VCS_E0 59736u
 
 static uint8_t vcs_plane[VF_PLANE_BYTES];
@@ -192,6 +192,14 @@ static int vcs_run_loop(vp_run *r, uint32_t advances)
   return IVS_TEST_PASS;
 }
 
+/* 1 when the delivered 192-line plane (fgstride) equals the 96 display rows of the card renderer expanded onto both their television lines. */
+static int vcs_delivered_is(const uint8_t *slot, uint32_t stride, const uint8_t *exp)
+{
+  static uint8_t exp192[VF_PLANE_BYTES];
+  vf_dup_plane(exp, VF_PLANE_W, exp192, VF_PLANE_W, 159u, VF_PLANE_H / 2u);
+  return vf_first_diff(slot, stride, exp192, VF_PLANE_W, 159u, VF_PLANE_H) == -1;
+}
+
 /* 1 when the two delivered planes (159 columns, in two slots of the buffer) are equal; shared by the test and its judge. */
 static int vcs_planes_equal(const uint8_t *a, const uint8_t *b, uint32_t stride)
 {
@@ -218,7 +226,7 @@ static int vcs_reset_per_frame(void)
   vf_render_cs(vcs_words, 1u, vcs_stack, vcs_plane2, &pos);
   VC_CHECK(pos == 3u);
   VC_CHECK(vcs_planes_equal(r.buf + 32u, r.buf + VCS_SLOT + 32u, 159u));
-  VC_CHECK(vf_first_diff(r.buf + 32u, 159u, vcs_plane2, VF_PLANE_W, 159u, VF_PLANE_H) == -1);
+  VC_CHECK(vcs_delivered_is(r.buf + 32u, 159u, vcs_plane2));
   vp_free(&r);
   return IVS_TEST_PASS;
 }
@@ -355,7 +363,7 @@ static int vcs_mode_expectations(const vf_frame **fo)
   vf_words(f, words);
   vf_render_cs(words, 1u, f->stack, vcs_exp_cs, NULL);
   vf_render_cs(words, 0u, f->stack, vcs_exp_fg, NULL);
-  VC_CHECK(vf_first_diff(vcs_exp_cs, VF_PLANE_W, vcs_exp_fg, VF_PLANE_W, 159u, VF_PLANE_H) >= 0); /* the two modes differ on these words */
+  VC_CHECK(vf_first_diff(vcs_exp_cs, VF_PLANE_W, vcs_exp_fg, VF_PLANE_W, 159u, VF_PLANE_H / 2u) >= 0); /* the two modes differ on these words */
   *fo = f;
   return IVS_TEST_PASS;
 }
@@ -384,7 +392,8 @@ static int vcs_mode_run(vp_run *r, const uint16_t *w, size_t n, const vf_frame *
   return IVS_TEST_PASS;
 }
 
-/* 1 when slot s of the run holds the displayed frame equal to the 159 columns of exp. */
+/* 1 when slot s of the run holds the displayed frame equal to the 159 columns of exp (96 card display rows; each must equal both its
+ * television lines of the delivered 192-row slot). */
 static int vcs_slot_is(const vp_run *r, uint32_t s, const uint8_t *exp)
 {
   const uint8_t *slot = r->buf + (size_t)s * VCS_SLOT;
@@ -392,7 +401,7 @@ static int vcs_slot_is(const vp_run *r, uint32_t s, const uint8_t *exp)
     ivs_test_diag("slot %u is not a displayed frame", (unsigned)s);
     return 0;
   }
-  return vf_first_diff(slot + 32u, 159u, exp, VF_PLANE_W, 159u, VF_PLANE_H) == -1;
+  return vcs_delivered_is(slot + 32u, 159u, exp);
 }
 
 static int vcs_mode_switch_end_to_end(void)

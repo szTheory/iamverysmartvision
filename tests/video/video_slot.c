@@ -12,7 +12,7 @@
 #include "common/ivs_sha256.h"
 #include "video_cases.h"
 
-#define VS_SLOT 15296u
+#define VS_SLOT 30560u
 #define VS_E0 59736u
 #define VS_E1 119472u
 
@@ -73,9 +73,9 @@ static int vs_header_bytes(void)
   VC_CHECK(vs_run(&r, w, n, 3u, VS_E1));
   VC_CHECK(memcmp(r.buf, vl_header(0u), 32u) == 0);
   VC_CHECK(memcmp(r.buf + VS_SLOT, vl_header(1u), 32u) == 0);
-  /* the literal decodes to the values the page names: tick 59,736 = 0xE958, index 0, width 159, height 96, flags 0, reserved 0 */
+  /* the literal decodes to the values the page names: tick 59,736 = 0xE958, index 0, width 159, height 192, flags 0, reserved 0 */
   VC_CHECK(vs_be(r.buf, 8u) == VS_E0 && vs_be(r.buf + 8u, 8u) == 0u);
-  VC_CHECK(vs_be(r.buf + 16u, 4u) == 159u && vs_be(r.buf + 20u, 4u) == 96u);
+  VC_CHECK(vs_be(r.buf + 16u, 4u) == 159u && vs_be(r.buf + 20u, 4u) == 192u);
   VC_CHECK(vs_be(r.buf + 24u, 4u) == 0u && vs_be(r.buf + 28u, 4u) == 0u);
   VC_CHECK(vs_be(r.buf + VS_SLOT, 8u) == VS_E1 && vs_be(r.buf + VS_SLOT + 8u, 8u) == 1u);
   vp_free(&r);
@@ -91,7 +91,7 @@ static int vs_plane_stride(void)
   uint32_t k;
   VC_CHECK(vs_run(&r, w, n, 3u, VS_E1));
   for (k = 0u; k < 2u; k++) {
-    /* the whole slot (the header and 96 rows of 159 bytes, tightly packed) hashes to the literal's digest of slot k */
+    /* the whole slot (the header and 192 rows of 159 bytes, tightly packed) hashes to the literal's digest of slot k */
     ivs_sha256_digest(r.buf + (size_t)k * VS_SLOT, VS_SLOT, d);
     VC_CHECK(memcmp(d, vl_slot_sha(k), 32u) == 0);
   }

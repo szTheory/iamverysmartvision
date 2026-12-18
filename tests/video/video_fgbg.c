@@ -19,7 +19,7 @@
 #include "video_cases.h"
 #include "ivs_video_frames.inc"
 
-#define VF_SLOT 15296u
+#define VF_SLOT 30560u
 #define VF_E0 59736u
 
 uint32_t vf_frame_count(void)
@@ -146,6 +146,29 @@ long vf_first_diff(const uint8_t *got, uint32_t gs, const uint8_t *exp, uint32_t
   return -1;
 }
 
+long vf_first_diff_dup(const uint8_t *got, uint32_t gs, const uint8_t *exp, uint32_t es, uint32_t w, uint32_t display_rows)
+{
+  uint32_t d;
+  uint32_t x;
+  for (d = 0u; d < display_rows; d++) {
+    for (x = 0u; x < w; x++) {
+      if (got[d * gs + x] != exp[(2u * d) * es + x] || got[d * gs + x] != exp[(2u * d + 1u) * es + x]) {
+        return (long)(d * w + x);
+      }
+    }
+  }
+  return -1;
+}
+
+void vf_dup_plane(const uint8_t *src, uint32_t gs, uint8_t *dst, uint32_t es, uint32_t w, uint32_t display_rows)
+{
+  uint32_t d;
+  for (d = 0u; d < display_rows; d++) {
+    memcpy(dst + (size_t)(2u * d) * es, src + (size_t)d * gs, w);
+    memcpy(dst + (size_t)(2u * d + 1u) * es, src + (size_t)d * gs, w);
+  }
+}
+
 static char vf_hexc(uint8_t v)
 {
   return v < 16u ? "0123456789ABCDEF"[v] : '-';
@@ -224,7 +247,8 @@ static int vf_fixture_ok(const vf_frame *f)
   return 1;
 }
 
-/* Unit path: the frame literal through ivs_stic_render_cards (mode 0 Foreground/Background, 1 Color Stack; the literal states its mode). */
+/* Unit path: the frame literal through ivs_stic_render_cards (mode 0 Foreground/Background, 1 Color Stack; the literal states its mode). The
+ * card renderer emits 96 display rows; each display row must equal BOTH its television lines 2d and 2d+1 of the 192-row literal. */
 int vf_unit(uint32_t i, uint32_t mode)
 {
   const vf_frame *f = vf_frame_get(i);
@@ -232,9 +256,10 @@ int vf_unit(uint32_t i, uint32_t mode)
   VC_CHECK(f != NULL && f->mode == mode && f->display == 1u);
   VC_CHECK(vf_fixture_ok(f));
   vf_render_frame(f, vf_got);
-  d = vf_first_diff(vf_got, VF_PLANE_W, vf_exp, VF_PLANE_W, VF_PLANE_W, VF_PLANE_H);
+  d = vf_first_diff_dup(vf_got, VF_PLANE_W, vf_exp, VF_PLANE_W, VF_PLANE_W, VF_PLANE_H / 2u);
   if (d >= 0) {
-    vf_report(f, vf_got, VF_PLANE_W, vf_exp, VF_PLANE_W, d);
+    ivs_test_diag("%s: the card render differs from the literal's television lines 2d and 2d+1 at display row %u column %u", f->name,
+                  (unsigned)(d / VF_PLANE_W), (unsigned)(d % VF_PLANE_W));
     return IVS_TEST_FAIL;
   }
   return IVS_TEST_PASS;
