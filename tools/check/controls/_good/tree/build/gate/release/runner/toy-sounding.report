@@ -23,4 +23,4 @@ output.psglog.records 0
 output.psglog.bytes 0
 audio.sample_ticks 16
 host.calls 5
-report.end 23
+report.end 25
