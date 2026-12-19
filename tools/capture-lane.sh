@@ -12,9 +12,10 @@
 # name, fails on a zero capture, measures each attempt and decides the median against the
 # pre-committed 180 s / 400 cpu-s bound. It prints exactly ONE stdout line:
 #   capture=judged frontend=.. frontend-version=.. host-class=.. frontend-sha256=.. module-sha256=..
-#        aligned=match misaligned=mismatch pcm-compare=match uniform=.. runner-frame-sha256=..
-#        callback-frame-sha256=.. frontend-frame-sha256=.. frames=<w>x<h> distinct=<n> pcm-peak=<n>
-#        stub=refused zero-capture=fail attempts=<n> wall-s=<median> cpu-s=<median>
+#        aligned=match misaligned=mismatch pcm-compare=match uniform=.. callback-frames=<n>
+#        frontend-bound=reached runner-frame-sha256=.. callback-frame-sha256=..
+#        frontend-frame-sha256=.. frames=<w>x<h> distinct=<n> pcm-peak=<n> stub=refused
+#        zero-capture=fail attempts=<n> wall-s=<median> cpu-s=<median>
 # or exactly one failure line and a non-zero exit:
 #   capture=no-go reason=<token> detail=<one-line detail>
 #   lane=no-go cost=wall=<median>s cpu=<median>s
@@ -342,6 +343,12 @@ frontend_frame_rung() {
   IVS_CAPTURE_ST_FRAME=$ff_save
   [ "$ff_killed" = 1 ] && no_go capture-timeout "frontend frame run ($ff_role) exceeded ${co_bound}s"
   [ "$ff_rc" -eq 0 ] || no_go capture-frontend-unrunnable "frontend frame run ($ff_role) exited $ff_rc"
+  # The frontend log's screenshot line proves the runloop reached --max-frames=$ff_index, so the image
+  # is the one asked for. The delivered index itself is not observable (every frontend frame is F-S1),
+  # so the record states the aligned rung is index-invariant within the idle window and the misaligned
+  # control is the index-sensitivity proof (review WR-04).
+  grep -q -F '[Screenshot] Taking a screenshot before exiting' "$ff_png.log" 2> /dev/null \
+    || no_go capture-frontend-bound "frontend frame run ($ff_role) did not log the --max-frames=$ff_index bound"
 }
 
 # One capture attempt: the three rungs, the aligned and misaligned comparisons and the PCM
@@ -361,6 +368,17 @@ capture_attempt() {
 
   runner_rung "$ca_dir"
   callback_rung "$ca_dir"
+  # The callback's delivered frame count is observable in its one line and must equal the requested
+  # --max-frames (the aligned index plus one), so the selected frame is bounded to the intended index
+  # (review WR-04). The PCM probe's video deliveries must equal the pin's frame budget.
+  ca_callback_frames=$(sed -n 's/^-- libretro-capture-k .* frames=\([0-9][0-9]*\).*$/\1/p' "$ca_dir/probe-frame.txt" | head -n 1)
+  [ -n "$ca_callback_frames" ] || no_go capture-callback-unavailable "no frame count in probe-frame.txt"
+  [ "$ca_callback_frames" = "$((ca_aligned + 1))" ] \
+    || no_go capture-callback-frames "frame probe delivered=$ca_callback_frames want=$((ca_aligned + 1))"
+  ca_callback_pcm_frames=$(sed -n 's/^-- libretro-capture-k .* frames=\([0-9][0-9]*\).*$/\1/p' "$ca_dir/probe-pcm.txt" | head -n 1)
+  [ -n "$ca_callback_pcm_frames" ] || no_go capture-callback-unavailable "no frame count in probe-pcm.txt"
+  [ "$ca_callback_pcm_frames" = "$co_frames" ] \
+    || no_go capture-callback-frames "pcm probe delivered=$ca_callback_pcm_frames want=$co_frames"
   frontend_frame_rung "$ca_aligned" "$ca_dir/frame-aligned.png" aligned
   frontend_frame_rung "$ca_mis_fe" "$ca_dir/frame-misaligned.png" misaligned
 
@@ -458,6 +476,7 @@ capture_attempt() {
   CA_CALLBACK_SHA=$ca_callback_sha
   CA_FRONTEND_SHA=$ca_frontend_sha
   CA_UNIFORM="runner:$ca_runner_uniform,callback:$ca_callback_uniform,frontend:$ca_frontend_uniform"
+  CA_CALLBACK_FRAMES=$ca_callback_frames
   CA_PCM_PEAK=$ca_pcm_peak
 }
 
@@ -716,9 +735,9 @@ capture_orchestration() {
 
   # (9) exactly one stdout line. The three rung hashes are the measured values the phase record
   # copies; the medians are the pin's 3-attempt cost decision.
-  printf 'capture=judged frontend=%s frontend-version=%s host-class=%s frontend-sha256=%s module-sha256=%s aligned=match misaligned=mismatch pcm-compare=match uniform=%s runner-frame-sha256=%s callback-frame-sha256=%s frontend-frame-sha256=%s frames=%s distinct=%s pcm-peak=%s stub=refused zero-capture=fail attempts=%s wall-s=%s cpu-s=%s\n' \
+  printf 'capture=judged frontend=%s frontend-version=%s host-class=%s frontend-sha256=%s module-sha256=%s aligned=match misaligned=mismatch pcm-compare=match uniform=%s callback-frames=%s frontend-bound=reached runner-frame-sha256=%s callback-frame-sha256=%s frontend-frame-sha256=%s frames=%s distinct=%s pcm-peak=%s stub=refused zero-capture=fail attempts=%s wall-s=%s cpu-s=%s\n' \
     "$(fe_pin_val frontend-name)" "$co_ver" "$co_hc" "$co_fe_sha" "$co_mod_sha" \
-    "$CA_UNIFORM" "$CA_RUNNER_SHA" "$CA_CALLBACK_SHA" "$CA_FRONTEND_SHA" \
+    "$CA_UNIFORM" "$CA_CALLBACK_FRAMES" "$CA_RUNNER_SHA" "$CA_CALLBACK_SHA" "$CA_FRONTEND_SHA" \
     "$CA_FRAME_GEOM" "$CA_FRAME_DISTINCT" "$CA_PCM_PEAK" "$co_attempts" "$COST_WALL" "$COST_CPU"
   exit 0
 }
@@ -943,18 +962,24 @@ PY
   st_pcm_first=$(printf '%s\n' "$st_pcm_summary" | sed -n 's/^frames=[0-9][0-9]* peak=[0-9][0-9]* first-nonzero=\(.*\)$/\1/p')
   [ -n "$st_align_sha" ] && [ -n "$st_shifted_sha" ] && [ -n "$st_pcm_frames" ] \
     || { printf 'capture-lane: cannot measure the rung stand-ins\n' >&2; exit 2; }
-  printf -- '-- libretro-capture-k frame=%s sha256=%s uniform=0 frames=13\n' \
-    "$st_align_k" "$st_align_sha" > "$ST/probe/probe-frame.txt"
+  printf -- '-- libretro-capture-k frame=%s sha256=%s uniform=0 frames=%s\n' \
+    "$st_align_k" "$st_align_sha" "$((st_align_k + 1))" > "$ST/probe/probe-frame.txt"
   printf -- '-- libretro-capture-k frame=0 sha256=%s uniform=0 frames=%s pcm-frames=%s pcm-peak=%s pcm-first-nonzero=%s\n' \
     "$st_align_sha" "$(limit frames)" "$st_pcm_frames" "$st_pcm_peak" "$st_pcm_first" > "$ST/probe/probe-pcm.txt"
-  printf -- '-- libretro-capture-k frame=%s sha256=%s uniform=0 frames=13\n' \
-    "$st_align_k" "$st_shifted_sha" > "$ST/probe-callbackbad/probe-frame.txt"
+  printf -- '-- libretro-capture-k frame=%s sha256=%s uniform=0 frames=%s\n' \
+    "$st_align_k" "$st_shifted_sha" "$((st_align_k + 1))" > "$ST/probe-callbackbad/probe-frame.txt"
   cp "$ST/probe/probe-pcm.txt" "$ST/probe-callbackbad/probe-pcm.txt" || exit 2
   awk '$0 ~ /pcm-peak=/ { sub(/pcm-peak=[0-9][0-9]*/, "pcm-peak=9000") } { print }' \
     "$ST/probe/probe-pcm.txt" > "$ST/probe-pcmbad/probe-pcm.txt" || exit 2
   cp "$ST/probe/probe-frame.txt" "$ST/probe-pcmbad/probe-frame.txt" || exit 2
   cp "$ST/probe/palette.ids" "$ST/probe-callbackbad/palette.ids" || exit 2
   cp "$ST/probe/palette.ids" "$ST/probe-pcmbad/palette.ids" || exit 2
+  # The callback delivered-count limb: the same line with a wrong frame count must fail by name.
+  mkdir -p "$ST/probe-framebad" || exit 2
+  cp "$ST/probe/palette.ids" "$ST/probe-framebad/palette.ids" || exit 2
+  cp "$ST/probe/probe-pcm.txt" "$ST/probe-framebad/probe-pcm.txt" || exit 2
+  awk '$0 ~ / frames=/ { sub(/ frames=[0-9][0-9]*/, " frames=13") } { print }' \
+    "$ST/probe/probe-frame.txt" > "$ST/probe-framebad/probe-frame.txt" || exit 2
   mkdir -p "$ST/runner-missing" || exit 2
   fev=$(fe_pin_rows frontend-version | sed -n 1p)
   want_hc=$(capture_required_host_class) || { printf 'capture-lane: the frontend URL names no host class\n' >&2; exit 2; }
@@ -968,10 +993,12 @@ if [ "$1" = "--version" ] || [ "$1" = "-V" ]; then
 fi
 if [ "$mode" = hang ]; then exec sleep 5; fi
 mod=
+logf=
 prev=
 for a in "$@"; do
   if [ "$prev" = -L ]; then mod=$a; fi
   prev=$a
+  case $a in --log-file=*) logf=${a#*=} ;; esac
 done
 if [ -n "$mod" ] && grep -a -q 'ivs-capture-stub' "$mod" 2>/dev/null; then
   for a in "$@"; do
@@ -981,7 +1008,11 @@ if [ -n "$mod" ] && grep -a -q 'ivs-capture-stub' "$mod" 2>/dev/null; then
 fi
 for a in "$@"; do
   case $a in
-    --max-frames-ss-path=*) cp "$IVS_CAPTURE_ST_FRAME" "${a#*=}" ;;
+    --max-frames-ss-path=*)
+      cp "$IVS_CAPTURE_ST_FRAME" "${a#*=}"
+      [ -n "$logf" ] && [ "$mode" != no-screenshot-log ] \
+        && printf '[Screenshot] Taking a screenshot before exiting...\n' >> "$logf"
+      ;;
     --record=*) cp "$IVS_CAPTURE_ST_PCM" "${a#*=}" ;;
   esac
 done
@@ -1045,6 +1076,7 @@ EOF
   [ "$(printf '%s\n' "$judged_out" | grep -c .)" -eq 1 ] || judged_ok=0
   for needle in 'capture=judged' "frontend-version=$fev" "host-class=$want_hc" \
     'aligned=match' 'misaligned=mismatch' 'pcm-compare=match' 'uniform=' \
+    'callback-frames=12' 'frontend-bound=reached' \
     'runner-frame-sha256=' 'callback-frame-sha256=' 'frontend-frame-sha256=' \
     'frames=' 'distinct=' 'pcm-peak=' 'stub=refused' 'zero-capture=fail' \
     'attempts=3' 'wall-s=' 'cpu-s='; do
@@ -1099,6 +1131,10 @@ EOF
   # 8b. the three-rung comparison's named failures, each with one stand-in changed.
   run_orch capture-lane-callback-mismatch nonzero 'capture=no-go reason=capture-callback-mismatch' \
     IVS_CAPTURE_PROBE_DIR="$ST/probe-callbackbad"
+  run_orch capture-lane-callback-frames nonzero 'capture=no-go reason=capture-callback-frames' \
+    IVS_CAPTURE_PROBE_DIR="$ST/probe-framebad"
+  run_orch capture-lane-frontend-bound nonzero 'capture=no-go reason=capture-frontend-bound' \
+    IVS_CAPTURE_ST_MODE=no-screenshot-log
   run_orch capture-lane-aligned-mismatch nonzero 'capture=no-go reason=capture-aligned-mismatch' \
     IVS_CAPTURE_ST_FRAME_ALIGNED="$ST/expected/fixture-shifted.png"
   run_orch capture-lane-misaligned-matched nonzero 'capture=no-go reason=capture-misaligned-matched' \

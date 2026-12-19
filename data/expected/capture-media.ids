@@ -122,4 +122,6 @@ reason capture-misaligned-matched refuse
 reason capture-misaligned-vacuous refuse
 reason capture-callback-mismatch refuse
 reason capture-callback-unavailable refuse
+reason capture-callback-frames refuse
+reason capture-frontend-bound refuse
 reason capture-runner-unavailable refuse

@@ -16,6 +16,8 @@ capture-lane-limit-invalid
 capture-lane-media-digest-mismatch
 capture-lane-content-path-refused
 capture-lane-callback-mismatch
+capture-lane-callback-frames
+capture-lane-frontend-bound
 capture-lane-aligned-mismatch
 capture-lane-misaligned-matched
 capture-lane-misaligned-vacuous
