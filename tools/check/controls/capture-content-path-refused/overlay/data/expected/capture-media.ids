@@ -1,0 +1,26 @@
+# The capture media pin for the known-good control tree (plan 95-01, CAP-01, CAP-02): the rows
+# tools/check/capture-selftest.sh reads, with authored-shaped toy media rows under fixtures/. The
+# committed control capture-content-path-refused overlays this file with one refs/ row and requires
+# the refusal by name; the pristine copy must keep every row valid.
+#
+# Grammar:
+#   fixture-dir <dir>
+#   media <name> <fixture-source> <built-image> <sha256>
+#   frame-geometry <w>x<h>
+#   frame-bit-depth <n>
+#   frame-colour-type <n>
+#   frame-interlace <n>
+#   frame-distinct-min <n>
+#   pcm-peak-min <n>
+fixture-dir fixtures
+media lamp-tone fixtures/FX-demo-lamp-tone-1/lamp-tone.asm lamp-tone.ivsc -
+media diag-ctrl-psg-1 fixtures/FX-diag-ctrl-psg-1/diag-ctrl-psg-1.listing.txt diag-ctrl-psg-1.ivsc -
+media boot-stub fixtures/FX-boot-stub/boot-stub.listing.txt boot-stub.exec -
+media boot-stub-2 fixtures/FX-boot-stub-2/boot-stub-2.listing.txt boot-stub-2.exec -
+frame-geometry 159x192
+frame-bit-depth 8
+frame-colour-type 2
+frame-interlace 0
+frame-distinct-min 2
+pcm-peak-min 1
+media owner-game refs/owner-game.ivsc owner-game.ivsc -

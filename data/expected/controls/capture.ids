@@ -1,0 +1,5 @@
+# Capture refusal controls (plan 95-02, CAP-02, D-95-06): the committed control that proves the
+# owner-content-path refusal can FAIL. Its overlay plants one `refs/owner-game.ivsc` media row in the
+# toy pin, so tests-inventory's capture fold prints the refusal by name and the step exits non-zero;
+# the pristine good tree keeps every row valid and passes in the same run.
+capture-content-path-refused
