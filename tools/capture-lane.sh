@@ -278,11 +278,13 @@ runner_rung() {
   bounded_run "$co_bound" "$ru_dir/runner-frame.out" "$ru_dir/runner-frame.err" \
     "$ru_run" --content-dir "$ROOT/build/release/images" \
     --video-raw "$ru_dir/runner.raw" "$ROOT/data/scenarios/$ru_scen_frame.ivss"
+  attempt_bound runner-frame
   [ "$BR_KILLED" = 1 ] && no_go capture-timeout "runner frame run exceeded ${co_bound}s"
   [ "$BR_STATUS" -eq 0 ] || no_go capture-runner-unavailable "runner frame run exited $BR_STATUS"
   bounded_run "$co_bound" "$ru_dir/runner-pcm.out" "$ru_dir/runner-pcm.err" \
     "$ru_run" --content-dir "$ROOT/build/release/images" \
     --audio-wav "$ru_dir/runner.wav" "$ROOT/data/scenarios/$ru_scen_pcm.ivss"
+  attempt_bound runner-pcm
   [ "$BR_KILLED" = 1 ] && no_go capture-timeout "runner pcm run exceeded ${co_bound}s"
   [ "$BR_STATUS" -eq 0 ] || no_go capture-runner-unavailable "runner pcm run exited $BR_STATUS"
 }
@@ -308,16 +310,19 @@ callback_rung() {
     || internal 'the capture pin names no aligned index or distinct floor'
   bounded_run "$co_bound" "$cb_dir/palette.ids" "$cb_dir/palette.err" \
     "$cb_probe" "$co_mod" --mode palette
+  attempt_bound callback-palette
   [ "$BR_KILLED" = 1 ] && no_go capture-timeout "palette probe exceeded ${co_bound}s"
   { [ "$BR_STATUS" -eq 0 ] && [ -s "$cb_dir/palette.ids" ]; } || no_go capture-callback-unavailable "palette probe"
   bounded_run "$co_bound" "$cb_dir/probe-frame.txt" "$cb_dir/probe-frame.err" \
     "$cb_probe" "$co_mod" "$WORK/sys2" "$WORK/content/$co_frame_content" \
     --mode capture-k --frame-index "$cb_aligned" --max-frames "$((cb_aligned + 1))" --distinct-min "$cb_distinct"
+  attempt_bound callback-frame
   [ "$BR_KILLED" = 1 ] && no_go capture-timeout "frame probe exceeded ${co_bound}s"
   { [ "$BR_STATUS" -eq 0 ] && [ -s "$cb_dir/probe-frame.txt" ]; } || no_go capture-callback-unavailable "frame probe"
   bounded_run "$co_bound" "$cb_dir/probe-pcm.txt" "$cb_dir/probe-pcm.err" \
     "$cb_probe" "$co_mod" "$WORK/sys" "$WORK/content/$co_pcm_content" \
     --mode capture-k --pcm --max-frames "$co_frames" --distinct-min "$cb_distinct"
+  attempt_bound callback-pcm
   [ "$BR_KILLED" = 1 ] && no_go capture-timeout "pcm probe exceeded ${co_bound}s"
   { [ "$BR_STATUS" -eq 0 ] && [ -s "$cb_dir/probe-pcm.txt" ]; } || no_go capture-callback-unavailable "pcm probe"
 }
@@ -340,6 +345,7 @@ frontend_frame_rung() {
     -c "$WORK/frame.cfg" -L "$co_mod" "$WORK/content/$co_frame_content" \
     "--max-frames=$ff_index" --max-frames-ss "--max-frames-ss-path=$ff_png" \
     "--log-file=$ff_png.log"
+  attempt_bound frontend-$ff_role
   ff_rc=$BR_STATUS; ff_killed=$BR_KILLED
   IVS_CAPTURE_ST_FRAME=$ff_save
   [ "$ff_killed" = 1 ] && no_go capture-timeout "frontend frame run ($ff_role) exceeded ${co_bound}s"
@@ -354,9 +360,9 @@ frontend_frame_rung() {
     || no_go capture-frontend-bound "frontend frame run ($ff_role) did not log the --max-frames=$ff_index bound"
 }
 
-# Check the attempt bound between rungs (review WR-07). Each bounded run has its own timeout, but a
-# uniformly slow attempt (eight runs near the per-run bound) could otherwise run past the workflow's
-# 15-minute job timeout before the post-attempt check fires. Called after every bounded run, so the
+# Check the attempt bound after every bounded run (review WR-07). Each run has its own timeout, but
+# a uniformly slow attempt (eight runs near the per-run bound) could otherwise run past the workflow's
+# 15-minute job timeout before the post-attempt check fires. Called immediately after each run, so the
 # attempt drops with the named capture-timeout line while the job can still print it.
 attempt_bound() {
   ab_rung=$1
@@ -419,6 +425,7 @@ capture_attempt() {
   bounded_run "$co_bound" "$ca_dir/pcm.out" "$ca_dir/pcm.err" "$SQ/AppRun" -v \
     -c "$WORK/pcm.cfg" -L "$co_mod" "$WORK/content/$co_pcm_content" \
     "--max-frames=$co_frames" "--record=$ca_dir/pcm.wav" "--log-file=$ca_dir/pcm.log"
+  attempt_bound frontend-pcm
   [ "$BR_KILLED" = 1 ] && no_go capture-timeout "pcm run exceeded ${co_bound}s"
   [ "$BR_STATUS" -eq 0 ] || no_go capture-frontend-unrunnable "pcm run exited $BR_STATUS"
   attempt_bound frontend-pcm
@@ -1168,10 +1175,11 @@ EOF
   run_orch capture-lane-zero-capture zero 'capture-zero-capture'
   run_orch capture-lane-timeout nonzero 'capture=no-go reason=capture-timeout' \
     IVS_CAPTURE_ST_MODE=hang IVS_CAPTURE_ST_BOUND_S=2
-  # A uniformly slow run is caught between rungs, before the workflow's job timeout (WR-07): the
-  # attempt bound is 2 s while the first frontend run takes 5 s, so capture-timeout fires after it.
+  # A uniformly slow run is caught immediately after it, before the workflow's job timeout (WR-07):
+  # the attempt bound is 2 s while the first frontend run takes 5 s, so capture-timeout fires with the
+  # rung named in its detail, proving the check runs inside the attempt rather than only after it.
   awk '$1 == "limit" && $2 == "attempt-s" { $3 = "2" } { print }' "$ST/pin.ids" > "$ST/pin-bound.ids" || exit 2
-  run_orch capture-lane-attempt-bound nonzero 'capture=no-go reason=capture-timeout' \
+  run_orch capture-lane-attempt-bound nonzero 'capture=no-go reason=capture-timeout detail=attempt 1 frontend-aligned' \
     IVS_CAPTURE_PIN="$ST/pin-bound.ids" IVS_CAPTURE_ST_MODE=slow IVS_CAPTURE_ST_BOUND_S=10
   # A pin with a numeric limit removed is a named refusal, never an unbounded timeout loop (WR-04).
   awk '$1 == "limit" && $2 == "attempt-s" { next } { print }' "$ST/pin.ids" > "$ST/pin-nolimit.ids" || exit 2
