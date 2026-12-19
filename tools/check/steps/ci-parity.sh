@@ -22,8 +22,8 @@
 #     and any other `permissions` key (job level) is a block holding only `contents: read`
 #   - no flow-style `{` mapping outside `${{ ... }}` expressions (it would hide keys from the scan)
 # Per-file exemption table, keyed by file name (D-32): .github/workflows/release.yml (the `isrel`
-# branch of the awk program) and .github/workflows/platforms.yml (`isplat`) and windows.yml (`iswin`) differ from the rules above;
-# no other file gets any exemption. release.yml:
+# branch of the awk program) and .github/workflows/platforms.yml (`isplat`), windows.yml (`iswin`)
+# and capture.yml (`iscap`) differ from the rules above; no other file gets any exemption. release.yml:
 #   - trigger: `on` holds only `push:` holding only `tags:` holding exactly one item, the strict glob
 #     `v[0-9]*.[0-9]*.[0-9]*` (D-31: a milestone label such as v1.0 must not match); any other key under
 #     `on`, a wider or second tag item, or no tag item is `ci-parity-release-trigger`
@@ -48,6 +48,15 @@
 # windows.yml (required, manual only):
 #   - `on` holds exactly `workflow_dispatch` (no schedule, call, pull request or push)
 #   - the only job is `windows`, on `windows-2025`, with the same timeout, step and `run:` allowlist
+# capture.yml (NOT required, manual only; plan 95-03, D-95-09):
+#   - `on` holds exactly `workflow_dispatch`; any other key (a push or schedule trigger) is
+#     `ci-parity-capture-trigger`
+#   - the only job is `capture`, on `ubuntu-24.04`, with `timeout-minutes: 15`; a missing timeout is
+#     `ci-parity-timeout` and a missing or extra job is `ci-parity-capture-trigger`
+#   - the `run:` allowlist is `cmake --version`, `sh tools/capture-lane.sh` and the one apt install of
+#     the AppImage's five missing desktop libraries; anything else is `ci-parity-extra-run`
+#   - capture.yml is never in the required-file loop: it is absent from the `gate platforms windows`
+#     loop above, so deleting it cannot fail this step
 # Limits: anchors, multi-document YAML and block-scalar bodies are not interpreted; a line inside
 # a `run: |` body that looks like a key is reported (fail closed).
 # Tokens: ci-parity-missing-workflow, ci-parity-missing-gate, ci-parity-extra-run: <file>:<line>,
@@ -58,7 +67,8 @@
 #   ci-parity-release-trigger: <file>:<line> (line 0: no tag item), ci-parity-release-platforms:
 #   <file>[:<line>], ci-parity-platform-trigger: <file>:<line> (line 0: one is missing),
 #   ci-parity-platform-job: <file>[:<line>], ci-parity-gate-job-set: <file>[:<line>] (line 0: no
-#   `gate` job), ci-parity-shell: <file>:<line>.
+#   `gate` job), ci-parity-capture-trigger: <file>:<line> (line 0: the dispatch trigger or the
+#   `capture` job is absent), ci-parity-shell: <file>:<line>.
 # Stats: ci-uses=<n> (count of pinned uses: lines), ci-workflows=<n>.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
@@ -91,9 +101,10 @@ while IFS= read -r p; do
       isgate = (file == ".github/workflows/gate.yml"); isrel = (file == ".github/workflows/release.yml")
       isplat = (file == ".github/workflows/platforms.yml")
       iswin = (file == ".github/workflows/windows.yml"); ispg = (isplat || iswin)
+      iscap = (file == ".github/workflows/capture.yml")
       wantos = iswin ? "windows" : "macos"; wantrun = iswin ? "windows-2025" : "macos-26"; relcall = 0; relneeds = 0; trig = ""
       injobs = 0; jobind = -1; curjob = ""; jkind = -1; gatetimeout = 0; badtimeout = 0
-      gatejobs = 0
+      gatejobs = 0; capjobs = 0; captimeout = 0
       inon = 0; on1 = -1; on2 = -1; inpush = 0; intags = 0; ntags = 0 }
     {
       raw = $0
@@ -144,6 +155,11 @@ while IFS= read -r p; do
         if (key == "gate") gatejobs++
         else emit("ci-parity-gate-job-set", NR)
       }
+      # capture.yml job set (plan 95-03): exactly the job `capture`.
+      if (iscap && injobs && ind == jobind) {
+        if (key == "capture") capjobs++
+        else emit("ci-parity-capture-trigger", NR)
+      }
       # release.yml trigger (D-31): on -> push -> tags -> exactly one item, the strict glob.
       if (isrel) {
         if (ind == 0) {
@@ -182,6 +198,19 @@ while IFS= read -r p; do
         }
         if (injobs && ind == jobind && key != wantos) emit("ci-parity-platform-job", NR)
       }
+      # capture.yml trigger (plan 95-03): exactly one workflow_dispatch key under `on`.
+      if (iscap) {
+        if (ind == 0) {
+          inon = (key == "on"); on1 = -1
+          if (inon && val != "") emit("ci-parity-capture-trigger", NR)
+        } else if (inon) {
+          if (on1 < 0) on1 = ind
+          if (ind == on1) {
+            if (val == "" && key == "workflow_dispatch") trig = trig " " key
+            else emit("ci-parity-capture-trigger", NR)
+          } else emit("ci-parity-capture-trigger", NR)
+        }
+      }
       if (isrel && injobs && ind == jobind && key != "platforms" && key != "release") emit("ci-parity-release-platforms", NR)
       if (key == "timeout-minutes" && ispg) {
         if (val != "20") emit("ci-parity-timeout", NR)
@@ -194,6 +223,13 @@ while IFS= read -r p; do
         if (isgate) { wantt = "10"; wantjob = "gate" } else { wantt = "15"; wantjob = "release" }
         if (tv != wantt) { badtimeout = 1; emit("ci-parity-timeout", NR) }
         else if (injobs && curjob == wantjob && ind == jkind) gatetimeout = 1
+      }
+      if (key == "timeout-minutes" && iscap) {
+        tv = val
+        gsub(/["\t ]/, "", tv)
+        gsub(sq, "", tv)
+        if (tv != "15") emit("ci-parity-timeout", NR)
+        else if (injobs && curjob == "capture" && ind == jkind) captimeout = 1
       }
       if (inperm) {
         # The top-level block holds only contents: read; in release.yml the job-level block holds only
@@ -217,6 +253,10 @@ while IFS= read -r p; do
         }
         else if (isrel) {
           if (val == "sh tools/release.sh --publish" || val == "cmake --version") { }
+          else emit("ci-parity-extra-run", NR)
+        }
+        else if (iscap) {
+          if (val == "cmake --version" || val == "sh tools/capture-lane.sh" || val == "sudo apt-get update && sudo apt-get install -y --no-install-recommends libjack-jackd2-0 libpulse0 libegl1 libsdl2-2.0-0 libv4l-0") { }
           else emit("ci-parity-extra-run", NR)
         }
         else if (val == "sh tools/gate.sh --public") gate++
@@ -264,6 +304,11 @@ while IFS= read -r p; do
         if (split(trig, seen, " ") != (iswin ? 1 : 3)) printf "ci-parity-platform-trigger %s:0\n", file
         if (!(ran[wantos] && onrun[wantos])) printf "ci-parity-platform-job %s\n", file
         if (!timed[wantos]) printf "ci-parity-timeout %s\n", file
+      }
+      if (iscap) {
+        if (split(trig, seen, " ") != 1) printf "ci-parity-capture-trigger %s:0\n", file
+        if (capjobs == 0) printf "ci-parity-capture-trigger %s:0\n", file
+        if (!captimeout) printf "ci-parity-timeout %s\n", file
       }
       printf "USES %d GATE %d TOPPERM %d\n", uses, gate, topperm
     }

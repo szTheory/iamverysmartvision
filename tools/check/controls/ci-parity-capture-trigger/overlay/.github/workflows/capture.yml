@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# The hosted capture capability gate (plan 95-03, D-95-09): manual dispatch only, never scheduled,
+# never called by release.yml and never a required check. A failure here blocks nothing. The one run
+# line is the whole lane: fetch the pinned frontend, stage the release module, capture one frame and
+# one PCM buffer headlessly, refuse the stub, fail on a zero capture and print one exit token.
+# The ci-parity step holds this file to its own table.
+# Control overlay (plan 95-03): this file is otherwise valid but adds a push trigger beside
+# workflow_dispatch, so the ci-parity-capture-trigger clause must fire by name.
+name: capture
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --version
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libjack-jackd2-0 libpulse0 libegl1 libsdl2-2.0-0 libv4l-0
+      - run: sh tools/capture-lane.sh
