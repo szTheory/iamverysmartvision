@@ -1117,10 +1117,11 @@ EOF
     case_fail capture-lane-cost-no-go "rc=$cost_rc out=$(cat "$ST/cost-over.out" "$ST/cost-under.out" 2>/dev/null) wall=${COST_WALL:-} cpu=${COST_CPU:-}"
   fi
 
-  # 8. content-path refusal: the guard refuses a refs/ path (and its `./refs/` spelling) and an
-  # absolute path by name.
+  # 8. content-path refusal: the guard refuses a refs/ path (and its `./refs/`, `.//refs/` and
+  # `././/refs/` spellings) and an absolute path by name.
   cp_ok=1
-  for bad in 'refs/owner-game.ivsc' '/tmp/owner-game.ivsc' './refs/owner-game.ivsc' 'fixtures/../refs/owner-game.ivsc'; do
+  for bad in 'refs/owner-game.ivsc' '/tmp/owner-game.ivsc' './refs/owner-game.ivsc' \
+    './/refs/owner-game.ivsc' '././/refs/owner-game.ivsc' 'fixtures/../refs/owner-game.ivsc'; do
     bad_out=$( ( content_path_guard "$bad" "$ST/media" ) 2>&1 ); bad_rc=$?
     [ "$bad_rc" -ne 0 ] || cp_ok=0
     printf '%s\n' "$bad_out" | grep -q -F -e 'capture=no-go reason=capture-content-path-refused' || cp_ok=0

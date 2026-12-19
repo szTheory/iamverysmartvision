@@ -732,10 +732,12 @@ do_pcm_compare() {
 }
 
 # Refuse an owner or out-of-fixture content path before any open. A path is refused when it is
-# absolute, carries a `..` component, has `refs` as its first component (after normalizing leading
-# `./`), or (for an existing path) does not resolve under the fixture root. The whole target is
-# resolved, so a symlink file inside the root that points outside is refused too (review WR-03). A
-# refused path is named in one line and its bytes are never read, statted, copied or hashed.
+# absolute, carries a `..` component, has `refs` as its first meaningful component, or (for an
+# existing path) does not resolve under the fixture root. Empty and `.` components are collapsed
+# before the first-component rule, so `.//refs/x` and `././/refs/x` are the same path as `refs/x`
+# (review WR-02). The whole target is resolved, so a symlink file inside the root that points outside
+# is refused too (review WR-03). A refused path is named in one line and its bytes are never read,
+# statted, copied or hashed.
 do_content_path() {
   cp_path=$1
   cp_root=$2
@@ -743,15 +745,23 @@ do_content_path() {
   case $cp_path in
     '' | /*) cp_bad=1 ;;
   esac
-  # `./refs/x` and `refs/x` are the same path; normalize leading `./` before the first-component rule.
-  cp_norm=$cp_path
+  # Walk the components, discarding empty and `.` ones, and check the first meaningful component.
+  cp_scan=$cp_path
+  cp_first=
   while :; do
-    case $cp_norm in
-      ./*) cp_norm=${cp_norm#./} ;;
+    cp_comp=${cp_scan%%/*}
+    case $cp_comp in
+      '' | .) ;;
+      *)
+        cp_first=$cp_comp
+        break
+        ;;
+    esac
+    case $cp_scan in
+      */*) cp_scan=${cp_scan#*/} ;;
       *) break ;;
     esac
   done
-  cp_first=${cp_norm%%/*}
   [ "$cp_first" = "refs" ] && cp_bad=1
   cp_rest=$cp_path
   while :; do
@@ -1068,9 +1078,10 @@ case $1 in
     printf '%s\n' "$synth_out" | grep -q -F -e 'capture-content-path-refused: /tmp/owner-game.ivsc' || cp_ok=0
     [ "$synth_st" -eq 1 ] || cp_ok=0
 
-    # The subcommand itself refuses a refs/ path (including the `./refs/` spelling) and an absolute
-    # path, and accepts a valid name.
-    for bad in refs/owner-game.ivsc /tmp/owner-game.ivsc ./refs/owner-game.ivsc; do
+    # The subcommand itself refuses a refs/ path (including the `./refs/` spelling, an empty component
+    # and a `.` component before `refs`) and an absolute path, and accepts a valid name.
+    for bad in refs/owner-game.ivsc /tmp/owner-game.ivsc ./refs/owner-game.ivsc \
+      .//refs/owner-game.ivsc ././/refs/owner-game.ivsc; do
       out=$(do_content_path "$bad" "$case_tmp/fixtures" 2>&1)
       st=$?
       { [ "$st" -eq 2 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-content-path-refused'; } || cp_ok=0
