@@ -407,12 +407,22 @@ capture_orchestration() {
     module=stub) printf 'capture-lane: stub refusal: capture-stub-module\n' >&2 ;;
     *) no_go capture-stub-module "the stub target does not carry the sentinel" ;;
   esac
-  bounded_run "$co_bound" "$WORK/stub.out" "$WORK/stub.err" "$SQ/AppRun" -v \
+  # The stub delivers no frames, so the frontend never reaches a frame budget and never exits on its
+  # own. A short bound and a small budget make the timeout the EXPECTED outcome; the observation is
+  # that no image was written. A stub that exits cleanly is also fine. Either way the run must have
+  # started (its log names the core), so a stub that never ran is a named failure, not a silent pass.
+  stub_bound=20
+  stub_frames=3
+  bounded_run "$stub_bound" "$WORK/stub.out" "$WORK/stub.err" "$SQ/AppRun" -v \
     -c "$WORK/stub.cfg" -L "$co_stub" "$WORK/content/$co_frame_content" \
-    "--max-frames=$co_frames" --max-frames-ss "--max-frames-ss-path=$WORK/stub.png" \
+    "--max-frames=$stub_frames" --max-frames-ss "--max-frames-ss-path=$WORK/stub.png" \
     "--log-file=$WORK/stub.log"
-  [ "$BR_KILLED" = 1 ] && no_go capture-timeout "stub run exceeded ${co_bound}s"
-  [ "$BR_STATUS" -eq 0 ] || no_go capture-frontend-unrunnable "stub run exited $BR_STATUS"
+  if [ "$BR_KILLED" = 0 ] && [ "$BR_STATUS" -ne 0 ]; then
+    no_go capture-frontend-unrunnable "stub run exited $BR_STATUS"
+  fi
+  [ -s "$WORK/stub.log" ] || no_go capture-stub-unreadable "the stub run wrote no log"
+  grep -q -F "$(basename "$co_stub")" "$WORK/stub.log" 2> /dev/null \
+    || no_go capture-stub-unreadable "the stub log does not name the core"
   if [ -s "$WORK/stub.png" ]; then
     no_go capture-stub-produced-frame "the stub produced an image"
   fi
@@ -554,7 +564,12 @@ for a in "$@"; do
   if [ "$prev" = -L ]; then mod=$a; fi
   prev=$a
 done
-if [ -n "$mod" ] && grep -a -q 'ivs-capture-stub' "$mod" 2>/dev/null; then exit 0; fi
+if [ -n "$mod" ] && grep -a -q 'ivs-capture-stub' "$mod" 2>/dev/null; then
+  for a in "$@"; do
+    case $a in --log-file=*) printf '[INFO] [Core] Loading core %s\n' "$mod" > "${a#*=}" ;; esac
+  done
+  exit 0
+fi
 for a in "$@"; do
   case $a in
     --max-frames-ss-path=*) cp "$IVS_CAPTURE_ST_FRAME" "${a#*=}" ;;
