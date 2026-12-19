@@ -1,0 +1,12 @@
+# Capture stand-in inventory (plan 95-01, CAP-01, CAP-02, D-95-11): every name is a committed case
+# of the tests-inventory step; the helper's --selftests mode refuses a name this run did not pass, so
+# a renamed or deleted case cannot leave an important-gates registry row resolving through nothing.
+# The honesty cases (capture-selftest-missing, capture-selftest-inventory) are the rule that proves
+# this refusal and name no registry mechanism, so they are not listed here.
+capture-frame-decoded
+capture-frame-uniform-refused
+capture-pcm-peak
+capture-pcm-silent-refused
+capture-content-path-refused
+capture-stub-module
+capture-zero-capture

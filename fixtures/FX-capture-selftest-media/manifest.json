@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "FX-capture-selftest-media",
+  "kind": "original-built",
+  "committed": true,
+  "path": "fixtures/FX-capture-selftest-media/frame-two-colours.png.b64",
+  "local_path": null,
+  "source": {
+    "origin": "project-authored synthetic capture fixtures encoded as base64 text: a 159x192 8-bit RGB PNG with a black background and one (16,64,224) block, a 159x192 uniform black PNG, a 56-byte-header WAV carrying a 9999-peak stereo 48 kHz tone, and the same WAV with an all-zero payload, written by one-off python3 -I zlib/struct writers (plan 95-01, D-95-04, D-95-11)",
+    "pin": null,
+    "accessed": "2026-12-18",
+    "holder": "project contributors"
+  },
+  "recipe": null,
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "fixtures/FX-capture-selftest-media/frame-two-colours.png.b64",
+      "sha256": "6746298d1a82de6f681863d4e24eb3bec765b0b977cf90b42eab8a888f6cb2ff",
+      "size_bytes": 333
+    },
+    {
+      "path": "fixtures/FX-capture-selftest-media/frame-uniform.png.b64",
+      "sha256": "15d1741b8e89e31bddb2c9d0a070f68a2ab89b03f83625594e064fd71b896255",
+      "size_bytes": 231
+    },
+    {
+      "path": "fixtures/FX-capture-selftest-media/pcm-tone.wav.b64",
+      "sha256": "dc1f0cf34770d9b34edabf797b8f70fc718bdb9815f7f5842b05174eab18d5ff",
+      "size_bytes": 26014
+    },
+    {
+      "path": "fixtures/FX-capture-selftest-media/pcm-silent.wav.b64",
+      "sha256": "895cd0629b61b538f3aad7806f5b33ab1b663aec23544291bb0790280d19f0a4",
+      "size_bytes": 26014
+    }
+  ],
+  "licence": "MIT",
+  "licence_evidence": {
+    "url": "LICENSE",
+    "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
+    "accessed": "2026-12-18"
+  },
+  "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
+  "notices": [],
+  "redistributable": "yes",
+  "allowed_use": ["local-test", "ci", "repo", "release"],
+  "rights_review": {
+    "status": "author-attested",
+    "by": "project contributors",
+    "date": "2026-12-18"
+  },
+  "derived_from": [],
+  "note": "Project-authored synthetic media for the capture selftests; no third-party byte, picture, tune or font. The exact bytes are committed as base64 text and decoded by tools/check/capture-selftest.sh into its scratch tree at run time, because the gate's hygiene history rule refuses a binary-by-name file in history and the .gitignore keeps PNG and WAV out by default. frame-two-colours.png is 159x192, 8-bit truecolour (PNG colour type 2), non-interlaced, filter 0 per row, with every pixel (0,0,0) except the rectangle 30<=x<90, 40<=y<80 which is (16,64,224); frame-uniform.png is the same geometry and encoding with every pixel (0,0,0). pcm-tone.wav and pcm-silent.wav carry the pinned RetroArch 1.22.2 WAV driver's non-standard 56-byte header (five-byte tags with NUL padding, 'data' at offset 44, PCM payload at offset 56) followed by 4800 little-endian signed 16-bit stereo 48 kHz frames; pcm-tone.wav is a 440 Hz sine at peak 9999, pcm-silent.wav is all zeros. The base64 files are generated once from those bytes and committed; the gate never regenerates them, and the helper's --cases mode decodes them with python3 -I before judging size=159x192 distinct=2 and peak>=1 against the pin."
+}

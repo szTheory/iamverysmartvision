@@ -1,0 +1,75 @@
+# The capture media pin (plan 95-01, CAP-01, CAP-02, D-95-01, D-95-05, D-95-06, D-95-08): the only
+# spelling source for the frontend URL and digest, the authored media, the capture reason vocabulary,
+# the observation tokens, the attempt bounds and the frame/PCM tolerances. tools/check/capture-selftest.sh
+# reads every frame/PCM tolerance from here and types none of them. The frontend version and the host
+# class stay in data/expected/frontend-lane.ids, the only spelling source for those, and are not
+# duplicated here.
+#
+# Every capture reason is a named failure: the pin has no `skip` class because the lane has no skip
+# path (D-95-07). A reason token the helper, lane or record can print must appear here as
+# `reason <token> refuse`.
+#
+# Grammar:
+#   frontend-url <url>
+#   frontend-sha256 <hex>
+#   fixture-dir <dir>                         the first component every media source must carry
+#   reason <token> refuse                     every capture reason is a non-zero named failure
+#   token <word>                              the observation vocabulary
+#   limit <name> <integer>
+#   frame-geometry <w>x<h>
+#   frame-bit-depth <n>
+#   frame-colour-type <n>
+#   frame-interlace <n>
+#   frame-distinct-min <n>
+#   pcm-peak-min <n>
+#   media <name> <fixture-source> <built-image> <sha256>
+# The media row's fixture-source is the committed source under the fixture directory; its built-image
+# is a bare basename under the lane's content directory (never a path); its sha256 is `-` until plan
+# 03 records the measured digest.
+frontend-url https://buildbot.libretro.com/stable/1.22.2/linux/x86_64/RetroArch.7z
+frontend-sha256 7d62da9a21397d6e1b9490785cedbeafd262781b50115076736fbe8a77ef30e9
+fixture-dir fixtures
+media lamp-tone fixtures/FX-demo-lamp-tone-1/lamp-tone.asm lamp-tone.ivsc -
+media diag-ctrl-psg-1 fixtures/FX-diag-ctrl-psg-1/diag-ctrl-psg-1.listing.txt diag-ctrl-psg-1.ivsc -
+media boot-stub fixtures/FX-boot-stub/boot-stub.listing.txt boot-stub.exec -
+media boot-stub-2 fixtures/FX-boot-stub-2/boot-stub-2.listing.txt boot-stub-2.exec -
+token frames
+token distinct
+token pcm-peak
+token stub
+token lane
+token zero-capture
+limit attempt-s 180
+limit attempt-cpu-s 400
+limit attempts 3
+frame-geometry 159x192
+frame-bit-depth 8
+frame-colour-type 2
+frame-interlace 0
+frame-distinct-min 2
+pcm-peak-min 1
+reason capture-stub-module refuse
+reason capture-stub-produced-frame refuse
+reason capture-zero-capture refuse
+reason capture-zero-capture-unmeasured refuse
+reason capture-frame-uniform refuse
+reason capture-frame-geometry refuse
+reason capture-frame-format refuse
+reason capture-pcm-silent refuse
+reason capture-pcm-header refuse
+reason capture-decoder-unavailable refuse
+reason capture-content-path-refused refuse
+reason capture-stub-unreadable refuse
+reason capture-timeout refuse
+reason capture-frontend-digest-mismatch refuse
+reason capture-host-class-unpinned refuse
+reason capture-extractor-unavailable refuse
+reason capture-frontend-unrunnable refuse
+reason capture-release-build-failed refuse
+reason capture-module-missing refuse
+reason capture-module-identity refuse
+reason capture-media-missing refuse
+reason capture-workflow-unrunnable refuse
+reason capture-selftest-missing refuse
+reason capture-selftest-inventory refuse
+reason capture-selftest-unrunnable refuse
