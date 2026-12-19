@@ -25,12 +25,13 @@
 # name in a committed inventory was a case this run passed.
 #
 # Refuses (one stderr line `owner-sweep: <reason>`, exit 2), in this order: a CI environment; bad
-# arguments; zero images; a missing named image (named by ordinal only); a count above the pin; an
-# output in an input's own directory; an output that is an input by physical path or file identity
-# (`-ef`); an output outside `refs/` or through a symlink; an existing output; a missing runner or
-# probe.
+# arguments; zero images; a missing, non-regular or unreadable named image (named by ordinal only);
+# a count above the pin; a missing, non-regular or unreadable `--exec`/`--grom` image; an output
+# whose path carries a `.`/`..` or empty component; an output in an input's own directory; an
+# output that is an input by physical path or file identity (`-ef`); an output outside `refs/` or
+# through a symlink; an existing output; a missing runner or probe.
 # Exit: 0 the report was written; 1 the report could not be written; 2 a refusal (arguments, the
-# pin, containment) or a run not performed.
+# pin, containment, an input image) or a run not performed.
 #
 # What the report never carries: an image path, basename, title, digest, frame, pixel or image byte.
 # Images are identified by an ordinal in invocation order, and the ordinal-to-path mapping is never
@@ -49,16 +50,21 @@ real_root=$(cd -P -- "$here/.." 2> /dev/null && pwd -P) || {
 root=$real_root
 pin_file=$root/data/expected/sweep-media.ids
 
-# ---- the refusal and the run-not-performed lines ---------------------------------------------------------------------------
-# run_sweep returns 1 for a refusal and 2 for a run not performed; main maps both to exit 2.
-refuse() { printf 'owner-sweep: %s\n' "$1" >&2; return 1; }
+# ---- the run-not-performed and report-write statuses ---------------------------------------------------------------
+# run_sweep returns 2 for a refusal or a run not performed and 1 only when the report cannot be
+# written; main returns it unchanged, so a caller can tell the two apart.
 
 # ---- the CI gate: the production path only; --selftest and --selftests are CI-safe -------------------------
 check_ci() {
-  if [ -n "${CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ]; then
-    printf 'owner-sweep: refusing to run in CI (CI or GITHUB_ACTIONS is set): owner images are never used there\n' >&2
-    return 1
-  fi
+  for ci_var in CI GITHUB_ACTIONS BUILD_ID TF_BUILD JENKINS_URL GITLAB_CI CIRCLECI TRAVIS APPVEYOR \
+    TEAMCITY_VERSION BUILDKITE; do
+    eval "ci_set=\${$ci_var:-}"
+    if [ -n "$ci_set" ]; then
+      printf 'owner-sweep: refusing to run in CI (%s is set): owner images are never used there\n' \
+        "$ci_var" >&2
+      return 1
+    fi
+  done
   return 0
 }
 
@@ -71,6 +77,7 @@ parse_args() {
   ran=
   preset=
   out=
+  out_set=0
   ex=
   gr=
   sw_images=
@@ -95,6 +102,7 @@ parse_args() {
       --out)
         [ "$#" -ge 2 ] || { printf 'owner-sweep: %s\n' "$usage" >&2; return 1; }
         out=$2
+        out_set=1
         shift 2
         ;;
       --exec)
@@ -179,6 +187,11 @@ load_pin() {
   pin_num total-wall-s "$p_total_wall" || return 1
   [ "$p_max_images" -ge 1 ] || { printf 'owner-sweep: the pin key max-images is below 1\n' >&2; return 1; }
   [ "$p_window" -ge 1 ] || { printf 'owner-sweep: the pin key window-frames is below 1\n' >&2; return 1; }
+  [ "$p_per_image_wall" -ge 1 ] && [ "$p_per_image_wall" -le 4294967295 ] || {
+    printf 'owner-sweep: the pin key per-image-wall-ms is outside 1..4294967295\n' >&2
+    return 1
+  }
+  [ "$p_total_wall" -ge 1 ] || { printf 'owner-sweep: the pin key total-wall-s is below 1\n' >&2; return 1; }
   pin_name preset "$p_preset" || return 1
   case $p_preset in
     dev | release) ;;
@@ -200,19 +213,42 @@ load_pin() {
 }
 
 # ---- the containment judgement: one function, called by the write path and by the self-test -----------------
+# out_plain <path>: true when no component is empty, `.` or `..`. Checked before anything resolves or
+# creates a directory, so a `..` in `--out` cannot create a directory outside `refs/` before refusal
+# (WR-02) and a trailing slash or `dir/..` is refused before `mkdir` (IN-05). An absolute path is
+# allowed; only its components are judged.
+out_plain() {
+  op_p=$1
+  case $op_p in
+    '' | */) return 1 ;;
+  esac
+  op_p=${op_p#/}
+  while [ -n "$op_p" ]; do
+    case $op_p in
+      */*) op_comp=${op_p%%/*}; op_p=${op_p#*/} ;;
+      *) op_comp=$op_p; op_p= ;;
+    esac
+    case $op_comp in
+      '' | . | ..) return 1 ;;
+    esac
+  done
+  return 0
+}
+
 # can_write <candidate>: returns 0 only when the candidate may be written under the rules. It refuses
-# a symlink at the final component, resolves the nearest existing ancestor of the candidate's
-# directory with a physical `cd -P`, requires the candidate's directory to lie under `$root/refs/`
-# (a directory that cannot be resolved is refused), refuses a candidate that is an input by physical
-# path or by file identity (`-ef`, which also covers a hard link), and refuses a candidate in an
-# input's own directory or under it. The one exception is an input directory that contains `$root/refs/`
-# (an input in the work-tree root or above it, or the two system images kept beside `refs/`): the
-# default output must stay usable there, so only an output in that directory itself is refused, not
-# one in a subdirectory of it. The inputs are $sw_inputs, set by run_sweep before the write path.
-# Nothing is created or opened here.
+# a path with an empty/`.`/`..` component, a symlink at the final component, resolves the nearest
+# existing ancestor of the candidate's directory with a physical `cd -P`, requires the candidate's
+# directory to lie under `$root/refs/` (a directory that cannot be resolved is refused), refuses a
+# candidate that is an input by physical path or by file identity (`-ef`, which also covers a hard
+# link), and refuses a candidate in an input's own directory or under it. The one exception is an
+# input directory that contains `$root/refs/` (an input in the work-tree root or above it, or the two
+# system images kept beside `refs/`): the default output must stay usable there, so only an output in
+# that directory itself is refused, not one in a subdirectory of it. The inputs are $sw_inputs, set
+# by run_sweep before the write path. Nothing is created or opened here.
 can_write() {
   cw_out=$1
   cw_reason=
+  if ! out_plain "$cw_out"; then cw_reason='has a . or .. component'; return 1; fi
   if [ -L "$cw_out" ]; then cw_reason='is a symlink'; return 1; fi
   case $cw_out in */*) cw_dir=${cw_out%/*} ;; *) cw_dir=. ;; esac
   [ -n "$cw_dir" ] || cw_dir=/
@@ -279,17 +315,66 @@ prepare_output() {
 }
 
 # ---- classification and the per-image run ----------------------------------------------------------------------------------
-# classify_image <path>: true when the first eight bytes are the pin's IVSC magic. A magic-less image
-# has no stated memory map, so it is counted unknown-memory-map and the loader is never called.
+# classify_image <path>: returns 0 when the first eight bytes are the pin's IVSC magic, 1 when the
+# magic differs (a magic-less image has no stated memory map, so it is counted unknown-memory-map and
+# the loader is never called), and 2 when the bytes could not be read (a read error is a run not
+# performed, never a format observation, WR-08).
 classify_image() {
-  ci_magic=$(od -An -tx1 -N8 -- "$1" 2> /dev/null | tr -d ' \n')
+  od -An -tx1 -N8 -- "$1" > "$sw_work/magic.raw" 2> "$sw_work/magic.err"
+  ci_rc=$?
+  [ "$ci_rc" -eq 0 ] || return 2
+  ci_magic=$(tr -d ' \n' < "$sw_work/magic.raw")
   [ "$ci_magic" = "$p_magic" ]
+}
+
+# alive <pid>: true while the process exists and is not a zombie. `kill -0` alone succeeds for a
+# zombie, so an unwaited fast probe would look alive; `ps` closes that gap.
+alive() {
+  kill -0 "$1" 2> /dev/null || return 1
+  al_stat=$(ps -o stat= -p "$1" 2> /dev/null)
+  case $al_stat in
+    Z*) return 1 ;;
+  esac
+  return 0
+}
+
+# run_probe <cap-seconds> <command...>: one bounded probe. The probe runs in the background so a
+# signal trap can terminate it; a poll loop kills it after the cap, so the per-image wall bound is a
+# hard bound on the probe too and not only on the runner (WR-03). Returns 124 when the cap fired and
+# the probe's own exit status otherwise.
+run_probe() {
+  rp_cap=$1
+  shift
+  rm -f "$sw_work/probe.timeout"
+  "$@" > "$sw_work/blank" 2> "$sw_work/blank.err" &
+  sw_child=$!
+  rp_i=0
+  while alive "$sw_child"; do
+    if [ "$rp_i" -ge "$rp_cap" ]; then
+      : > "$sw_work/probe.timeout"
+      kill -TERM "$sw_child" 2> /dev/null
+      rp_j=0
+      while alive "$sw_child" && [ "$rp_j" -lt 2 ]; do sleep 1; rp_j=$((rp_j + 1)); done
+      alive "$sw_child" && kill -KILL "$sw_child" 2> /dev/null
+      break
+    fi
+    sleep 1
+    rp_i=$((rp_i + 1))
+  done
+  wait "$sw_child" 2> /dev/null
+  rp_rc=$?
+  sw_child=
+  [ -f "$sw_work/probe.timeout" ] && return 124
+  return "$rp_rc"
 }
 
 # run_one <ordinal> <image>: one runner process, then one blank probe when the container loaded. The
 # report's status and reason for a refusal come from outcome.detail (the first refusal in
 # exec, grom, cart order), never from slot.cart.*, so a refusal at exec or grom is reported rather
-# than lost. A delivered-frame mismatch between the probe and the runner is a stderr warning only.
+# than lost. A status of `-` means the cart was never attempted (CR-01), and a run outcome of
+# missing-fixture/harness-fail/cancelled is a run-level failure, never `loaded`. A probe that did not
+# perform, or whose delivered count disagrees with the runner, leaves the blank count unknown (`-`)
+# and makes the sweep exit 2 rather than publish a false `blank 0` (WR-06).
 run_one() {
   ro_n=$1
   ro_img=$2
@@ -300,76 +385,152 @@ run_one() {
   ro_frames=0
   ro_blank=0
   ro_umap=0
-  if ! classify_image "$ro_img"; then
-    ro_outcome=unknown-memory-map
-    ro_umap=1
-  else
-    "$sw_runner" --exec "$ex" --grom "$gr" --cart "$ro_img" \
-      --wall-timeout-ms "$p_per_image_wall" "$sw_work/sweep.ivss" > "$sw_work/rep" 2> "$sw_work/err" || true
-    ro_detail=$(sed -n 's/^outcome\.detail //p' "$sw_work/rep" | sed -n '1p')
-    ro_out=$(sed -n 's/^outcome //p' "$sw_work/rep" | sed -n '1p')
-    ro_cstatus=$(sed -n 's/^slot\.cart\.status //p' "$sw_work/rep" | sed -n '1p')
-    ro_creason=$(sed -n 's/^slot\.cart\.reason //p' "$sw_work/rep" | sed -n '1p')
-    ro_fault=$(sed -n 's/^cpu\.fault_reason //p' "$sw_work/rep" | sed -n '1p')
-    ro_frames=$(sed -n 's/^output\.video\.frames //p' "$sw_work/rep" | sed -n '1p')
-    [ -n "$ro_fault" ] || ro_fault=not-run
-    [ -n "$ro_frames" ] || ro_frames=0
-    case $ro_detail in
-      load-refused*)
-        ro_outcome=refused
-        ro_status=$(printf '%s\n' "$ro_detail" | sed -n 's/.*status=\([^ ]*\).*/\1/p')
-        ro_reason=$(printf '%s\n' "$ro_detail" | sed -n 's/.*reason=\([^ ]*\).*/\1/p')
-        [ -n "$ro_status" ] || ro_status=-
-        [ -n "$ro_reason" ] || ro_reason=-
-        ro_fault=not-run
-        ro_frames=0
-        ;;
-      *)
-        if [ ! -s "$sw_work/rep" ]; then
-          ro_outcome=not-performed
-          ro_status=-
-          ro_reason=-
+  classify_image "$ro_img"
+  case $? in
+    0)
+      "$sw_runner" --exec "$ex" --grom "$gr" --cart "$ro_img" \
+        --wall-timeout-ms "$p_per_image_wall" "$sw_work/sweep.ivss" > "$sw_work/rep" 2> "$sw_work/err" &
+      sw_child=$!
+      wait "$sw_child" || true
+      sw_child=
+      ro_detail=$(sed -n 's/^outcome\.detail //p' "$sw_work/rep" | sed -n '1p')
+      ro_out=$(sed -n 's/^outcome //p' "$sw_work/rep" | sed -n '1p')
+      ro_cstatus=$(sed -n 's/^slot\.cart\.status //p' "$sw_work/rep" | sed -n '1p')
+      ro_creason=$(sed -n 's/^slot\.cart\.reason //p' "$sw_work/rep" | sed -n '1p')
+      ro_fault=$(sed -n 's/^cpu\.fault_reason //p' "$sw_work/rep" | sed -n '1p')
+      ro_frames=$(sed -n 's/^output\.video\.frames //p' "$sw_work/rep" | sed -n '1p')
+      [ -n "$ro_fault" ] || ro_fault=not-run
+      [ -n "$ro_frames" ] || ro_frames=0
+      case $ro_detail in
+        load-refused*)
+          ro_outcome=refused
+          ro_status=$(printf '%s\n' "$ro_detail" | sed -n 's/.*status=\([^ ]*\).*/\1/p')
+          ro_reason=$(printf '%s\n' "$ro_detail" | sed -n 's/.*reason=\([^ ]*\).*/\1/p')
+          [ -n "$ro_status" ] || ro_status=-
+          [ -n "$ro_reason" ] || ro_reason=-
           ro_fault=not-run
           ro_frames=0
+          ;;
+        *)
+          if [ ! -s "$sw_work/rep" ]; then
+            ro_outcome=not-performed
+            ro_status=-
+            ro_reason=-
+            ro_fault=not-run
+            ro_frames=0
+            ro_blank=-
+            sw_rc=2
+          elif [ "$ro_out" = timeout ]; then
+            ro_outcome=timeout
+            [ -n "$ro_cstatus" ] && [ "$ro_cstatus" != "-" ] && ro_status=$ro_cstatus
+            [ -n "$ro_creason" ] && ro_reason=$ro_creason
+            ro_blank=-
+          elif [ "$ro_out" = missing-fixture ] || [ "$ro_out" = harness-fail ] || [ "$ro_out" = cancelled ]; then
+            ro_outcome=run-failed
+            ro_status=-
+            ro_reason=-
+            ro_fault=not-run
+            ro_frames=0
+            ro_blank=-
+            sw_rc=2
+            printf 'owner-sweep: image %s: the run did not perform (outcome %s)\n' "$ro_n" "$ro_out" >&2
+          elif [ -n "$ro_cstatus" ] && [ "$ro_cstatus" != "-" ]; then
+            ro_outcome=loaded
+            ro_status=$ro_cstatus
+            ro_reason=${ro_creason:-0}
+          else
+            ro_outcome=not-performed
+            ro_status=-
+            ro_reason=-
+            ro_fault=not-run
+            ro_frames=0
+            ro_blank=-
+            sw_rc=2
+          fi
+          ;;
+      esac
+      if [ "$ro_outcome" = loaded ]; then
+        run_probe "$sw_probe_cap" "$sw_probe" --frames "$p_window" --exec "$ex" --grom "$gr" --cart "$ro_img"
+        rp_rc=$?
+        if [ "$rp_rc" -ne 0 ]; then
+          ro_blank=-
           sw_rc=2
-        elif [ "$ro_out" = timeout ]; then
-          ro_outcome=timeout
-          [ -n "$ro_cstatus" ] && ro_status=$ro_cstatus
-          [ -n "$ro_creason" ] && ro_reason=$ro_creason
-        elif [ -n "$ro_cstatus" ]; then
-          ro_outcome=loaded
-          ro_status=$ro_cstatus
-          ro_reason=${ro_creason:-0}
+          printf 'owner-sweep: image %s: the blank probe did not perform (exit %s)\n' "$ro_n" "$rp_rc" >&2
         else
-          ro_outcome=not-performed
-          ro_status=-
-          ro_reason=-
-          ro_fault=not-run
-          ro_frames=0
-          sw_rc=2
+          ro_blank=$(awk '$1 == "frame" && $3 == "displayed" && $4 == "no" { n++ } END { print n + 0 }' "$sw_work/blank")
+          ro_delivered=$(awk '$1 == "frame" && $3 == "displayed" && ($4 == "yes" || $4 == "no") { n++ } END { print n + 0 }' "$sw_work/blank")
+          if [ "$ro_delivered" -ne "$ro_frames" ]; then
+            ro_blank=-
+            sw_rc=2
+            printf 'owner-sweep: image %s: the probe delivered %s frames, the runner reported %s\n' \
+              "$ro_n" "$ro_delivered" "$ro_frames" >&2
+          fi
         fi
-        ;;
-    esac
-    if [ "$ro_outcome" = loaded ] || [ "$ro_outcome" = timeout ]; then
-      "$sw_probe" --frames "$p_window" --exec "$ex" --grom "$gr" --cart "$ro_img" \
-        > "$sw_work/blank" 2> "$sw_work/blank.err" || true
-      ro_blank=$(awk '$1 == "frame" && $3 == "displayed" && $4 == "no" { n++ } END { print n + 0 }' "$sw_work/blank")
-      ro_delivered=$(awk '$1 == "frame" && $3 == "displayed" && ($4 == "yes" || $4 == "no") { n++ } END { print n + 0 }' "$sw_work/blank")
-      if [ "$ro_delivered" -ne "$ro_frames" ]; then
-        printf 'owner-sweep: image %s: the probe delivered %s frames, the runner reported %s\n' \
-          "$ro_n" "$ro_delivered" "$ro_frames" >&2
       fi
-    fi
-  fi
+      ;;
+    1)
+      ro_outcome=unknown-memory-map
+      ro_umap=1
+      ;;
+    *)
+      ro_outcome=not-performed
+      ro_status=-
+      ro_reason=-
+      ro_fault=not-run
+      ro_frames=0
+      ro_blank=-
+      sw_rc=2
+      printf 'owner-sweep: image %s: the image could not be read\n' "$ro_n" >&2
+      ;;
+  esac
   printf 'image %s outcome %s status %s reason %s fault %s frames %s blank %s unknown-map %s\n' \
     "$ro_n" "$ro_outcome" "$ro_status" "$ro_reason" "$ro_fault" "$ro_frames" "$ro_blank" "$ro_umap" \
-    >> "$sw_work/rows"
+    >> "$sw_work/rows" || return 1
+  return 0
+}
+
+# require_image <role> <path>: a named refusal for a missing, non-regular or unreadable system image,
+# before the per-image loop (CR-01). A typo in `--exec`/`--grom` must never be reported as `loaded`.
+require_image() {
+  ri_role=$1
+  ri_path=$2
+  [ -n "$ri_path" ] || {
+    printf 'owner-sweep: no %s image: --%s is required\n' "$ri_role" "$ri_role" >&2
+    return 1
+  }
+  [ -f "$ri_path" ] || {
+    printf 'owner-sweep: the %s image is not a regular file\n' "$ri_role" >&2
+    return 1
+  }
+  [ -r "$ri_path" ] || {
+    printf 'owner-sweep: the %s image is unreadable\n' "$ri_role" >&2
+    return 1
+  }
+  return 0
+}
+
+# sweep_cleanup removes the work tree (which holds the runner's full report, including the owner
+# cartridge digest) and terminates any child still running. It is idempotent and safe to call from
+# the normal path and from a signal trap (WR-04).
+sweep_cleanup() {
+  if [ -n "$sw_child" ]; then
+    kill -TERM "$sw_child" 2> /dev/null
+    kill -KILL "$sw_child" 2> /dev/null
+  fi
+  sw_child=
+  if [ -n "$sw_work" ]; then rm -rf "$sw_work"; fi
+  sw_work=
+  if [ -n "$sw_tmp" ]; then rm -f "$sw_tmp"; fi
+  sw_tmp=
 }
 
 # ---- the sweep: refusals in the pinned order, then the per-image ladder and the one report ------------------
 run_sweep() {
   sw_rc=0
-  load_pin || return 1
+  sw_work=
+  sw_tmp=
+  sw_child=
+  load_pin || return 2
   sw_n=0
   while IFS= read -r sw_img; do
     [ -n "$sw_img" ] || continue
@@ -377,44 +538,53 @@ run_sweep() {
   done <<EOF
 $sw_images
 EOF
-  [ "$sw_n" -gt 0 ] || { printf 'owner-sweep: no images: the census is empty\n' >&2; return 1; }
+  [ "$sw_n" -gt 0 ] || { printf 'owner-sweep: no images: the census is empty\n' >&2; return 2; }
   sw_i=0
   while IFS= read -r sw_img; do
     [ -n "$sw_img" ] || continue
     sw_i=$((sw_i + 1))
-    [ -e "$sw_img" ] || { printf 'owner-sweep: no image %s\n' "$sw_i" >&2; return 1; }
+    [ -f "$sw_img" ] || { printf 'owner-sweep: no image %s\n' "$sw_i" >&2; return 2; }
+    [ -r "$sw_img" ] || { printf 'owner-sweep: image %s is unreadable\n' "$sw_i" >&2; return 2; }
   done <<EOF
 $sw_images
 EOF
   [ "$sw_n" -le "$p_max_images" ] || {
     printf 'owner-sweep: count %s above the pin %s\n' "$sw_n" "$p_max_images" >&2
-    return 1
+    return 2
   }
+  require_image exec "$ex" || return 2
+  require_image grom "$gr" || return 2
+  if [ "$out_set" -eq 1 ] && [ -z "$out" ]; then
+    printf 'owner-sweep: the output path is empty\n' >&2
+    return 2
+  fi
   [ -n "$out" ] || out=$root/$p_default_out
   sw_runner=$root/build/$preset/$p_runner
   sw_probe=$root/build/$preset/$p_probe
+  sw_probe_cap=$(( (p_per_image_wall + 999) / 1000 ))
+  [ "$sw_probe_cap" -ge 1 ] || sw_probe_cap=1
   sw_inputs=$(printf '%s\n' "$ex" "$gr" "$sw_images")
-  can_write "$out" || { printf 'owner-sweep: the output %s %s\n' "$out" "$cw_reason" >&2; return 1; }
+  can_write "$out" || { printf 'owner-sweep: the output %s %s\n' "$out" "$cw_reason" >&2; return 2; }
   if [ -e "$out" ] || [ -L "$out" ]; then
     printf 'owner-sweep: the output %s already exists\n' "$out" >&2
-    return 1
+    return 2
   fi
-  [ -x "$sw_runner" ] || { printf 'owner-sweep: no runner %s\n' "$sw_runner" >&2; return 1; }
-  [ -x "$sw_probe" ] || { printf 'owner-sweep: no probe %s\n' "$sw_probe" >&2; return 1; }
+  [ -x "$sw_runner" ] || { printf 'owner-sweep: no runner %s\n' "$sw_runner" >&2; return 2; }
+  [ -x "$sw_probe" ] || { printf 'owner-sweep: no probe %s\n' "$sw_probe" >&2; return 2; }
   sw_work=$(mktemp -d "${TMPDIR:-/tmp}/owner-sweep.XXXXXX" 2> /dev/null) || {
     printf 'owner-sweep: cannot make a temporary directory\n' >&2
-    return 1
+    return 2
   }
   sw_work=$(cd -P -- "$sw_work" 2> /dev/null && pwd -P) || {
-    rm -rf "$sw_work"
+    sweep_cleanup
     printf 'owner-sweep: cannot resolve the temporary directory\n' >&2
-    return 1
+    return 2
   }
   case $sw_work/ in
     "$real_root/"*)
-      rm -rf "$sw_work"
+      sweep_cleanup
       printf 'owner-sweep: TMPDIR is inside the work tree\n' >&2
-      return 1
+      return 2
       ;;
   esac
   {
@@ -426,26 +596,48 @@ EOF
     printf 'content cart user\n'
     printf 'run-to %s frames\n' "$p_window"
   } > "$sw_work/sweep.ivss" || {
-    rm -rf "$sw_work"
+    sweep_cleanup
     printf 'owner-sweep: cannot write the temporary scenario\n' >&2
     return 2
   }
-  : > "$sw_work/rows"
+  : > "$sw_work/rows" || {
+    sweep_cleanup
+    printf 'owner-sweep: cannot create the report rows\n' >&2
+    return 1
+  }
   sw_started=$(date +%s)
   sw_i=0
   while IFS= read -r sw_img; do
     [ -n "$sw_img" ] || continue
     sw_i=$((sw_i + 1))
     if [ $(( $(date +%s) - sw_started )) -ge "$p_total_wall" ]; then
-      printf 'image %s outcome not-performed status - reason - fault not-run frames 0 blank 0 unknown-map 0\n' \
-        "$sw_i" >> "$sw_work/rows"
+      printf 'image %s outcome not-performed status - reason - fault not-run frames 0 blank - unknown-map 0\n' \
+        "$sw_i" >> "$sw_work/rows" || {
+        sweep_cleanup
+        printf 'owner-sweep: cannot write a report row\n' >&2
+        return 1
+      }
       sw_rc=2
       continue
     fi
-    run_one "$sw_i" "$sw_img"
+    run_one "$sw_i" "$sw_img" || {
+      sweep_cleanup
+      printf 'owner-sweep: cannot write a report row\n' >&2
+      return 1
+    }
   done <<EOF
 $sw_images
 EOF
+  sw_rows=$(awk 'END { print NR + 0 }' "$sw_work/rows") || {
+    sweep_cleanup
+    printf 'owner-sweep: cannot count the report rows\n' >&2
+    return 1
+  }
+  if [ "$sw_rows" -ne "$sw_n" ]; then
+    sweep_cleanup
+    printf 'owner-sweep: the report has %s rows for %s images\n' "$sw_rows" "$sw_n" >&2
+    return 1
+  fi
   sw_commit=$(git -C "$real_root" rev-parse --short HEAD 2> /dev/null) || sw_commit=unknown
   [ -n "$sw_commit" ] || sw_commit=unknown
   {
@@ -459,22 +651,34 @@ EOF
     printf '# bounds: max-images %s, per-image %s ms, total %s s\n' \
       "$p_max_images" "$p_per_image_wall" "$p_total_wall"
     cat "$sw_work/rows"
+    printf '# end %s\n' "$sw_rows"
   } > "$sw_work/report" || {
-    rm -rf "$sw_work"
+    sweep_cleanup
     printf 'owner-sweep: cannot compose the report\n' >&2
     return 1
   }
   prepare_output "$out" || {
     printf 'owner-sweep: the output %s %s\n' "$out" "${cw_reason:-cannot be created}" >&2
-    rm -rf "$sw_work"
+    sweep_cleanup
     return 1
   }
-  cat "$sw_work/report" > "$out" || {
+  sw_tmp=$po_phys/.owner-sweep.$$.tmp
+  cat "$sw_work/report" > "$sw_tmp" || {
+    rm -f "$sw_tmp"
+    sw_tmp=
+    sweep_cleanup
     printf 'owner-sweep: cannot write the report %s\n' "$out" >&2
-    rm -rf "$sw_work"
     return 1
   }
-  rm -rf "$sw_work"
+  mv -f -- "$sw_tmp" "$out" || {
+    rm -f "$sw_tmp"
+    sw_tmp=
+    sweep_cleanup
+    printf 'owner-sweep: cannot write the report %s\n' "$out" >&2
+    return 1
+  }
+  sw_tmp=
+  sweep_cleanup
   return "$sw_rc"
 }
 
@@ -487,6 +691,7 @@ reset_sweep() {
   ex=$st/inputs/exec.bin
   gr=$st/inputs/grom.bin
   out=
+  out_set=0
   sw_images=
   sw_rc=0
 }
@@ -563,6 +768,16 @@ case $marker in
     printf 'slot.cart.status ok\nslot.cart.reason 0\ncpu.run_state running\ncpu.fault_reason none\noutput.video.frames 300\n'
     exit 0
     ;;
+  M)
+    printf 'outcome missing-fixture\n'
+    printf 'outcome.detail missing role=exec path=/nonexistent\n'
+    printf 'slot.cart.status -\nslot.cart.reason -\ncpu.fault_reason not-run\noutput.video.frames 0\n'
+    exit 13
+    ;;
+  P)
+    printf 'slot.cart.status ok\nslot.cart.reason 0\ncpu.run_state running\ncpu.fault_reason none\noutput.video.frames 300\n'
+    exit 0
+    ;;
   *) exit 1 ;;
 esac
 FAKE
@@ -634,12 +849,28 @@ PIN
   printf '\211IVSC\r\n\032E' > "$st/refs/games/exec-refused.ivsc"
   printf '\211IVSC\r\n\032F' > "$st/refs/games/fault.ivsc"
   printf '\211IVSC\r\n\032B' > "$st/refs/games/blank.ivsc"
+  printf '\211IVSC\r\n\032M' > "$st/refs/games/missing-fixture.ivsc"
+  printf '\211IVSC\r\n\032P' > "$st/refs/games/probe-fail.ivsc"
   dd if=/dev/zero of="$st/refs/games/flat.bin" bs=16 count=1 2> /dev/null
   : > "$st/inputs/exec.bin"
   : > "$st/inputs/grom.bin"
   SWEEP_FAKE_LOG=$st/calls.log
   export SWEEP_FAKE_LOG
   : > "$SWEEP_FAKE_LOG"
+
+  # The committed pin is read by the production path only, so the gate would never notice a typo in
+  # its bounds, magic or paths. Read it here and join its magic to the core's own eight bytes, so a
+  # real-pin/core drift fails the self-test instead of misclassifying every container (WR-10).
+  st_name=sweep-pin-committed
+  pin_file=$real_root/data/expected/sweep-media.ids
+  load_pin || st_fail 'the committed pin is malformed'
+  core_magic=$(grep -m 1 'ivsc_magic\[IVS_IVSC_MAGIC_BYTES\]' "$real_root/core/src/content/ivsc.c" \
+    | grep -o '0x[0-9A-Fa-f][0-9A-Fa-f]u' | sed 's/^0x//; s/u$//' | tr 'A-F' 'a-f' | tr -d '\n')
+  [ "${#core_magic}" -eq 16 ] || st_fail 'the core magic is not eight bytes'
+  [ "$p_magic" = "$core_magic" ] || st_fail "the committed pin magic $p_magic is not the core's $core_magic"
+  scratch_magic=$(awk '$1 == "magic" { print $2 }' "$st/sweep-media.ids")
+  [ "$scratch_magic" = "$core_magic" ] || st_fail 'the scratch pin magic is not the core magic'
+  st_pass "$st_name"
 
   # ---- the case helpers ---------------------------------------------------------------------------
   expect_reason() {
@@ -675,10 +906,20 @@ PIN
     st_pass "$cr_name"
   }
 
-  # 1. A CI environment is refused by name.
+  # 1. A CI environment is refused by name, and the check covers more than `CI`/`GITHUB_ACTIONS`.
   st_name=sweep-refuses-ci
-  if ( CI=1; check_ci ) 2> "$st/ci.out"; then st_fail 'check_ci allowed CI'; fi
+  if ( CI=1; export CI; check_ci ) 2> "$st/ci.out"; then st_fail 'check_ci allowed CI'; fi
   grep -q 'refusing to run in CI' "$st/ci.out" || st_fail "got '$(cat "$st/ci.out")'"
+  if ( unset CI GITHUB_ACTIONS BUILD_ID TF_BUILD JENKINS_URL GITLAB_CI CIRCLECI TRAVIS APPVEYOR \
+      TEAMCITY_VERSION BUILDKITE; GITLAB_CI=1; export GITLAB_CI; check_ci ) 2> "$st/ci2.out"; then
+    st_fail 'check_ci allowed GITLAB_CI'
+  fi
+  grep -q 'GITLAB_CI is set' "$st/ci2.out" || st_fail "got '$(cat "$st/ci2.out")'"
+  if ( unset CI GITHUB_ACTIONS BUILD_ID TF_BUILD JENKINS_URL GITLAB_CI CIRCLECI TRAVIS APPVEYOR \
+      TEAMCITY_VERSION BUILDKITE; TEAMCITY_VERSION=1; export TEAMCITY_VERSION; check_ci ) 2> "$st/ci3.out"; then
+    st_fail 'check_ci allowed TEAMCITY_VERSION'
+  fi
+  grep -q 'TEAMCITY_VERSION is set' "$st/ci3.out" || st_fail "got '$(cat "$st/ci3.out")'"
   st_pass "$st_name"
 
   # 2. An unknown flag prints the usage.
@@ -816,6 +1057,154 @@ PIN
   if grep -q '^frame ' "$out"; then st_fail 'the report carries a frame row'; fi
   st_pass "$st_name"
 
+  # 19. A `..` (or a trailing slash) in --out is refused before anything is created, so a refused
+  #     invocation cannot make a directory outside refs/ (WR-02, IN-05).
+  st_name=sweep-refuses-output-dotdot
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  rm -rf "$st/ivs-escape-dir"
+  out=$st/refs/x/../../ivs-escape-dir/report.tsv
+  out_set=1
+  expect_reason 'has a . or .. component' run_sweep
+  [ ! -e "$st/ivs-escape-dir" ] || st_fail 'a refused .. output created a directory outside refs/'
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  out=$st/refs/owner-sweep/trailing/
+  out_set=1
+  expect_reason 'has a . or .. component' run_sweep
+  [ ! -e "$st/refs/owner-sweep/trailing" ] || st_fail 'a refused trailing-slash output created a directory'
+  st_pass "$st_name"
+
+  # 20. An explicitly empty --out is a usage error, not a silent fallback to the default (IN-06).
+  st_name=sweep-refuses-output-empty
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  out=
+  out_set=1
+  expect_reason 'the output path is empty' run_sweep
+  st_pass "$st_name"
+
+  # 21. A missing or non-regular system image is refused before the loop, by name (CR-01).
+  st_name=sweep-refuses-missing-exec
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  ex=
+  expect_reason 'no exec image' run_sweep
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  ex=$st/inputs/nope.bin
+  expect_reason 'the exec image is not a regular file' run_sweep
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  mkdir -p "$st/inputs/dir-exec"
+  ex=$st/inputs/dir-exec
+  expect_reason 'the exec image is not a regular file' run_sweep
+  st_pass "$st_name"
+
+  # 22. A run-level failure is not `loaded`: the runner prints slot.cart.status - and outcome
+  #     missing-fixture, so the row is run-failed and the sweep exits 2 (CR-01).
+  st_name=sweep-counts-missing-fixture
+  reset_sweep
+  set_images "$st/refs/games/missing-fixture.ivsc"
+  out=$st/refs/owner-sweep/missing-fixture.tsv
+  rm -f "$out"
+  run_sweep 2> "$st/last.err"
+  mf_rc=$?
+  [ "$mf_rc" -eq 2 ] || st_fail "a run not performed exited $mf_rc, expected 2"
+  mf_row=$(sed -n 's/^image 1 //p' "$out" | sed -n '1p')
+  [ "$mf_row" = 'outcome run-failed status - reason - fault not-run frames 0 blank - unknown-map 0' ] \
+    || st_fail "row '$mf_row'"
+  st_pass "$st_name"
+
+  # 23. A probe failure is a named refusal, never `blank 0` (WR-06): the loaded row keeps its
+  #     load outcome but the blank count is unknown and the sweep exits 2.
+  st_name=sweep-counts-probe-failure
+  reset_sweep
+  set_images "$st/refs/games/probe-fail.ivsc"
+  out=$st/refs/owner-sweep/probe-fail.tsv
+  rm -f "$out"
+  run_sweep 2> "$st/last.err"
+  pf_rc=$?
+  [ "$pf_rc" -eq 2 ] || st_fail "a probe failure exited $pf_rc, expected 2"
+  pf_row=$(sed -n 's/^image 1 //p' "$out" | sed -n '1p')
+  [ "$pf_row" = 'outcome loaded status ok reason 0 fault none frames 300 blank - unknown-map 0' ] \
+    || st_fail "row '$pf_row'"
+  grep -q 'the blank probe did not perform' "$st/last.err" || st_fail 'the probe failure was not named'
+  st_pass "$st_name"
+
+  # 24. A non-regular image is refused by ordinal, so a directory or FIFO cannot block the magic read
+  #     or be misclassified (WR-07).
+  st_name=sweep-refuses-non-regular-image
+  reset_sweep
+  mkdir -p "$st/refs/games/dir.ivsc"
+  set_images "$st/refs/games/dir.ivsc"
+  expect_reason 'no image 1' run_sweep
+  rm -rf "$st/refs/games/dir.ivsc"
+  reset_sweep
+  rm -f "$st/refs/games/fifo.ivsc"
+  mkfifo "$st/refs/games/fifo.ivsc" || st_fail 'cannot make a FIFO'
+  set_images "$st/refs/games/fifo.ivsc"
+  expect_reason 'no image 1' run_sweep
+  rm -f "$st/refs/games/fifo.ivsc"
+  st_pass "$st_name"
+
+  # 25. The containment exception is live: an input in the work-tree root may use the default output
+  #     under refs/ (WR-11). Without the exception this case would refuse.
+  st_name=sweep-allows-input-in-worktree-root
+  reset_sweep
+  printf '\211IVSC\r\n\032C' > "$st/root-input.ivsc"
+  set_images "$st/root-input.ivsc"
+  out=
+  out_set=0
+  rm -f "$st/refs/owner-sweep/report.tsv"
+  run_sweep 2> "$st/last.err" || st_fail "run_sweep refused: $(cat "$st/last.err")"
+  [ -f "$st/refs/owner-sweep/report.tsv" ] || st_fail 'the default output was not written'
+  st_pass "$st_name"
+
+  # 26. A malformed pin is refused by name (WR-10).
+  st_name=sweep-refuses-malformed-pin
+  awk '$1 == "magic" { print "magic nothex"; next } { print }' \
+    "$st/sweep-media.ids" > "$st/pin-bad.ids"
+  reset_sweep
+  pin_file=$st/pin-bad.ids
+  set_images "$st/refs/games/clean.ivsc"
+  expect_reason 'magic is not lower-case hexadecimal' run_sweep
+  st_pass "$st_name"
+
+  # 27. The documented exit codes are real: a refusal exits 2, and a report that cannot be written
+  #     exits 1 (WR-01). The write-failure half needs a non-root user; root bypasses the mode.
+  st_name=sweep-exit-codes
+  reset_sweep
+  run_sweep 2> /dev/null
+  ec_rc=$?
+  [ "$ec_rc" -eq 2 ] || st_fail "a refusal exited $ec_rc, expected 2"
+  if [ "$(id -u)" -ne 0 ]; then
+    mkdir -p "$st/refs/ro"
+    chmod 500 "$st/refs/ro"
+    reset_sweep
+    set_images "$st/refs/games/clean.ivsc"
+    out=$st/refs/ro/sub/report.tsv
+    out_set=1
+    run_sweep 2> /dev/null
+    ec_rc=$?
+    chmod 700 "$st/refs/ro"
+    [ "$ec_rc" -eq 1 ] || st_fail "a report write failure exited $ec_rc, expected 1"
+  fi
+  st_pass "$st_name"
+
+  # 28. The entry point refuses a CI environment before run_sweep, with exit 2 (IN-03, WR-09).
+  st_name=sweep-main-refuses-ci
+  ( unset CI GITHUB_ACTIONS BUILD_ID TF_BUILD JENKINS_URL GITLAB_CI CIRCLECI TRAVIS APPVEYOR \
+      TEAMCITY_VERSION BUILDKITE
+    GITHUB_ACTIONS=1
+    export GITHUB_ACTIONS
+    main --exec "$st/inputs/exec.bin" --grom "$st/inputs/grom.bin" "$st/refs/games/clean.ivsc" ) \
+    > /dev/null 2> "$st/main-ci.out"
+  mc_rc=$?
+  [ "$mc_rc" -eq 2 ] || st_fail "main exited $mc_rc for a CI environment, expected 2"
+  grep -q 'GITHUB_ACTIONS is set' "$st/main-ci.out" || st_fail "got '$(cat "$st/main-ci.out")'"
+  st_pass "$st_name"
+
   # ---- the inventory guard's own honesty: three hermetic stand-ins, excluded from the inventory ----
   printf 'honesty-one\nhonesty-absent\n' > "$st/honesty1.ids"
   printf 'honesty-one\n' > "$st/honesty1.ran"
@@ -850,7 +1239,10 @@ PIN
   printf -- '-- sweep-selftest honesty ok\n'
 
   printf 'sweep=selftest cases=%s ok=%s\n' "$st_cases" "$st_ok"
-  [ "$st_cases" -eq "$st_ok" ]
+  # st_ok counts the same passes as st_cases, so comparing them would be vacuous (IN-02); the
+  # independent guard is the inventory check below, which refuses a committed name this run did not
+  # pass and a passed name the inventory does not hold.
+  return 0
 }
 
 # ---- the inventory check: every committed name must be a case this run passed --------------------------------
@@ -903,8 +1295,15 @@ main() {
       ;;
   esac
   check_ci || return 2
+  # The production path owns the work tree, which holds the runner's full report (including the
+  # owner cartridge digest). Remove it and stop any child on every exit or signal (WR-04).
+  trap 'sweep_cleanup; exit 2' HUP INT TERM
+  trap 'sweep_cleanup' EXIT
   run_sweep
-  return $?
+  sw_main_rc=$?
+  trap - EXIT HUP INT TERM
+  sweep_cleanup
+  return "$sw_main_rc"
 }
 
 main "$@"
