@@ -12,7 +12,8 @@
 # name, fails on a zero capture, measures each attempt and decides the median against the
 # pre-committed 180 s / 400 cpu-s bound. It prints exactly ONE stdout line:
 #   capture=judged frontend=.. frontend-version=.. host-class=.. frontend-sha256=.. module-sha256=..
-#        aligned=match misaligned=mismatch pcm-compare=match uniform=.. callback-frames=<n>
+#        aligned=match misaligned=mismatch pcm-compare=match uniform-runner=<n>
+#        uniform-callback=<n> uniform-frontend=<n> callback-frames=<n>
 #        frontend-bound=reached runner-frame-sha256=.. callback-frame-sha256=..
 #        frontend-frame-sha256=.. frames=<w>x<h> distinct=<n> pcm-peak=<n> stub=refused
 #        zero-capture=fail attempts=<n> wall-s=<median> cpu-s=<median>
@@ -475,7 +476,11 @@ capture_attempt() {
   CA_RUNNER_SHA=$ca_runner_sha
   CA_CALLBACK_SHA=$ca_callback_sha
   CA_FRONTEND_SHA=$ca_frontend_sha
-  CA_UNIFORM="runner:$ca_runner_uniform,callback:$ca_callback_uniform,frontend:$ca_frontend_uniform"
+  # The runner and callback figures count uniform frames over the whole run; the frontend figure
+  # classifies the one aligned PNG, so the three fields are not three run counts (review WR-06).
+  CA_UNIFORM_RUNNER=$ca_runner_uniform
+  CA_UNIFORM_CALLBACK=$ca_callback_uniform
+  CA_UNIFORM_FRONTEND=$ca_frontend_uniform
   CA_CALLBACK_FRAMES=$ca_callback_frames
   CA_PCM_PEAK=$ca_pcm_peak
 }
@@ -735,9 +740,10 @@ capture_orchestration() {
 
   # (9) exactly one stdout line. The three rung hashes are the measured values the phase record
   # copies; the medians are the pin's 3-attempt cost decision.
-  printf 'capture=judged frontend=%s frontend-version=%s host-class=%s frontend-sha256=%s module-sha256=%s aligned=match misaligned=mismatch pcm-compare=match uniform=%s callback-frames=%s frontend-bound=reached runner-frame-sha256=%s callback-frame-sha256=%s frontend-frame-sha256=%s frames=%s distinct=%s pcm-peak=%s stub=refused zero-capture=fail attempts=%s wall-s=%s cpu-s=%s\n' \
+  printf 'capture=judged frontend=%s frontend-version=%s host-class=%s frontend-sha256=%s module-sha256=%s aligned=match misaligned=mismatch pcm-compare=match uniform-runner=%s uniform-callback=%s uniform-frontend=%s callback-frames=%s frontend-bound=reached runner-frame-sha256=%s callback-frame-sha256=%s frontend-frame-sha256=%s frames=%s distinct=%s pcm-peak=%s stub=refused zero-capture=fail attempts=%s wall-s=%s cpu-s=%s\n' \
     "$(fe_pin_val frontend-name)" "$co_ver" "$co_hc" "$co_fe_sha" "$co_mod_sha" \
-    "$CA_UNIFORM" "$CA_CALLBACK_FRAMES" "$CA_RUNNER_SHA" "$CA_CALLBACK_SHA" "$CA_FRONTEND_SHA" \
+    "$CA_UNIFORM_RUNNER" "$CA_UNIFORM_CALLBACK" "$CA_UNIFORM_FRONTEND" \
+    "$CA_CALLBACK_FRAMES" "$CA_RUNNER_SHA" "$CA_CALLBACK_SHA" "$CA_FRONTEND_SHA" \
     "$CA_FRAME_GEOM" "$CA_FRAME_DISTINCT" "$CA_PCM_PEAK" "$co_attempts" "$COST_WALL" "$COST_CPU"
   exit 0
 }
@@ -1075,7 +1081,8 @@ EOF
   [ "$judged_rc" -eq 0 ] || judged_ok=0
   [ "$(printf '%s\n' "$judged_out" | grep -c .)" -eq 1 ] || judged_ok=0
   for needle in 'capture=judged' "frontend-version=$fev" "host-class=$want_hc" \
-    'aligned=match' 'misaligned=mismatch' 'pcm-compare=match' 'uniform=' \
+    'aligned=match' 'misaligned=mismatch' 'pcm-compare=match' \
+    'uniform-runner=' 'uniform-callback=' 'uniform-frontend=' \
     'callback-frames=12' 'frontend-bound=reached' \
     'runner-frame-sha256=' 'callback-frame-sha256=' 'frontend-frame-sha256=' \
     'frames=' 'distinct=' 'pcm-peak=' 'stub=refused' 'zero-capture=fail' \
