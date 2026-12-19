@@ -48,9 +48,9 @@
 # windows.yml (required, manual only):
 #   - `on` holds exactly `workflow_dispatch` (no schedule, call, pull request or push)
 #   - the only job is `windows`, on `windows-2025`, with the same timeout, step and `run:` allowlist
-# capture.yml (NOT required, manual only; plan 95-03, D-95-09):
-#   - `on` holds exactly `workflow_dispatch`; any other key (a push or schedule trigger) is
-#     `ci-parity-capture-trigger`
+# capture.yml (NOT required, dispatch plus one weekly schedule; plan 95-03, D-95-09; plan 96-04, D-96-01):
+#   - `on` holds exactly `workflow_dispatch` and `schedule` with a `cron` child; any other key (a push or
+#     pull request trigger) or a `schedule` with no `cron` child is `ci-parity-capture-trigger`
 #   - the only job is `capture`, on `ubuntu-24.04`, with `timeout-minutes: 15`; a missing timeout is
 #     `ci-parity-timeout` and a missing or extra job is `ci-parity-capture-trigger`
 #   - the `run:` allowlist is `cmake --version`, `sh tools/capture-lane.sh` and the one apt install of
@@ -67,8 +67,8 @@
 #   ci-parity-release-trigger: <file>:<line> (line 0: no tag item), ci-parity-release-platforms:
 #   <file>[:<line>], ci-parity-platform-trigger: <file>:<line> (line 0: one is missing),
 #   ci-parity-platform-job: <file>[:<line>], ci-parity-gate-job-set: <file>[:<line>] (line 0: no
-#   `gate` job), ci-parity-capture-trigger: <file>:<line> (line 0: the dispatch trigger or the
-#   `capture` job is absent), ci-parity-shell: <file>:<line>.
+#   `gate` job), ci-parity-capture-trigger: <file>:<line> (line 0: the dispatch trigger, the
+#   `cron` child or the `capture` job is absent), ci-parity-shell: <file>:<line>.
 # Stats: ci-uses=<n> (count of pinned uses: lines), ci-workflows=<n>.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
@@ -105,7 +105,8 @@ while IFS= read -r p; do
       wantos = iswin ? "windows" : "macos"; wantrun = iswin ? "windows-2025" : "macos-26"; relcall = 0; relneeds = 0; trig = ""
       injobs = 0; jobind = -1; curjob = ""; jkind = -1; gatetimeout = 0; badtimeout = 0
       gatejobs = 0; capjobs = 0; captimeout = 0
-      inon = 0; on1 = -1; on2 = -1; inpush = 0; intags = 0; ntags = 0 }
+      inon = 0; on1 = -1; on2 = -1; inpush = 0; intags = 0; ntags = 0
+      capcron = 0; capsched = 0 }
     {
       raw = $0
       ind = indent_of(raw)
@@ -198,7 +199,9 @@ while IFS= read -r p; do
         }
         if (injobs && ind == jobind && key != wantos) emit("ci-parity-platform-job", NR)
       }
-      # capture.yml trigger (plan 95-03): exactly one workflow_dispatch key under `on`.
+      # capture.yml trigger (plan 95-03, extended by plan 96-04, D-96-01): exactly the keys
+      # `workflow_dispatch` and `schedule`, the schedule with a `cron` child. Any other key, or a
+      # schedule with no cron child, is `ci-parity-capture-trigger`.
       if (iscap) {
         if (ind == 0) {
           inon = (key == "on"); on1 = -1
@@ -206,9 +209,12 @@ while IFS= read -r p; do
         } else if (inon) {
           if (on1 < 0) on1 = ind
           if (ind == on1) {
-            if (val == "" && key == "workflow_dispatch") trig = trig " " key
+            intags = (key == "schedule")
+            if (intags) capsched = 1
+            if (val == "" && (key == "workflow_dispatch" || key == "schedule")) trig = trig " " key
             else emit("ci-parity-capture-trigger", NR)
-          } else emit("ci-parity-capture-trigger", NR)
+          } else if (intags && key == "cron") capcron = 1
+          else emit("ci-parity-capture-trigger", NR)
         }
       }
       if (isrel && injobs && ind == jobind && key != "platforms" && key != "release") emit("ci-parity-release-platforms", NR)
@@ -306,7 +312,8 @@ while IFS= read -r p; do
         if (!timed[wantos]) printf "ci-parity-timeout %s\n", file
       }
       if (iscap) {
-        if (split(trig, seen, " ") != 1) printf "ci-parity-capture-trigger %s:0\n", file
+        if (split(trig, seen, " ") != 2) printf "ci-parity-capture-trigger %s:0\n", file
+        if (capsched && !capcron) printf "ci-parity-capture-trigger %s:0\n", file
         if (capjobs == 0) printf "ci-parity-capture-trigger %s:0\n", file
         if (!captimeout) printf "ci-parity-timeout %s\n", file
       }
