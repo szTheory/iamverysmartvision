@@ -11,6 +11,7 @@
 #   frame-colour-type <n>
 #   frame-interlace <n>
 #   frame-distinct-min <n>
+#   frame-header-bytes <n>
 #   pcm-peak-min <n>
 fixture-dir fixtures
 media lamp-tone fixtures/FX-demo-lamp-tone-1/lamp-tone.asm lamp-tone.ivsc -
@@ -22,4 +23,5 @@ frame-bit-depth 8
 frame-colour-type 2
 frame-interlace 0
 frame-distinct-min 2
+frame-header-bytes 32
 pcm-peak-min 1

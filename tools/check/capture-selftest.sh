@@ -8,15 +8,22 @@
 # Usage:
 #   sh capture-selftest.sh --frame <png>
 #   sh capture-selftest.sh --pcm <wav>
+#   sh capture-selftest.sh --slot-frame <raw> <k>
+#   sh capture-selftest.sh --expect-frame <frame-file>
+#   sh capture-selftest.sh --compare-frames <hash-a> <hash-b>
+#   sh capture-selftest.sh --index-plane <png> <palette> <k>
+#   sh capture-selftest.sh --pcm-summary <wav>
+#   sh capture-selftest.sh --pcm-compare <wav> <frames> <peak> <first-nonzero>
 #   sh capture-selftest.sh --content-path <path> <fixture-root>
 #   sh capture-selftest.sh --module-is-stub <file>
 #   sh capture-selftest.sh --zero-capture <count>
 #   sh capture-selftest.sh --cases <root> <ran>
 #   sh capture-selftest.sh --selftests <inventory> <ran>
 # Findings are `-- FAIL <token>: <detail>` lines; exit 0 on pass, 1 on any finding, 2 on a refused
-# content path or an absent decoder, 3 on usage. The pin is the only spelling source for the frame
-# geometry, bit depth, colour type, interlace flag, distinct-colour floor and PCM peak floor; the
-# helper types none of those values. The decoders are python3 -I child processes, so this helper stays
+# content path, an absent decoder or a malformed hash argument, 3 on usage. The pin is the only
+# spelling source for the frame geometry, bit depth, colour type, interlace flag, distinct-colour
+# floor, slot header size, aligned/misaligned indices and PCM tolerances; the helper types none of
+# those values. The decoders are python3 -I child processes, so this helper stays
 # POSIX and runs under sh and dash. This rule lives in its own file for the same reason
 # selftest-inventory.sh and verify-targets.sh do: a guard inlined in the step is reachable only by
 # the step running itself.
@@ -61,38 +68,26 @@ pin_ready() {
   return 0
 }
 
-# Decode one PNG and judge it against the pin. Prints `size=<w>x<h> distinct=<n>` and exits 0 only
-# when the geometry equals frame-geometry and the distinct count is at least frame-distinct-min.
-# A different IHDR (bit depth, colour type, interlace) is capture-frame-format, a wrong geometry is
-# capture-frame-geometry and too few colours is capture-frame-uniform.
-do_frame() {
-  df_png=$1
-  if ! command -v python3 > /dev/null 2>&1; then
-    printf -- '-- FAIL capture-decoder-unavailable: python3\n'
-    return 2
-  fi
-  pin_ready || return 1
-  df_depth=$(pin_val frame-bit-depth)
-  df_colour=$(pin_val frame-colour-type)
-  df_interlace=$(pin_val frame-interlace)
-  df_geom=$(pin_val frame-geometry)
-  df_distinct=$(pin_val frame-distinct-min)
-  if [ -z "$df_depth" ] || [ -z "$df_colour" ] || [ -z "$df_interlace" ] \
-    || [ -z "$df_geom" ] || [ -z "$df_distinct" ]; then
-    printf -- '-- FAIL capture-selftest-inventory: %s\n' "$PIN"
-    return 1
-  fi
-  python3 -I - "$df_png" "$df_depth" "$df_colour" "$df_interlace" "$df_geom" "$df_distinct" <<'PY'
+# One PNG decoder for both modes (plan 96-02): `frame` prints the size and distinct-colour count and
+# enforces the distinct floor exactly as before; `index` maps every pixel to exactly one palette entry
+# and prints the runner's index-row hash. The signature/IHDR/IDAT/filter code is shared, so the two
+# modes cannot disagree about a pixel.
+png_decode() {
+  python3 -I - "$@" <<'PY'
+import hashlib
 import struct
 import sys
 import zlib
 
-path = sys.argv[1]
-want_depth = int(sys.argv[2])
-want_colour = int(sys.argv[3])
-want_interlace = int(sys.argv[4])
-want_geom = sys.argv[5]
-want_distinct = int(sys.argv[6])
+mode = sys.argv[1]
+path = sys.argv[2]
+want_depth = int(sys.argv[3])
+want_colour = int(sys.argv[4])
+want_interlace = int(sys.argv[5])
+want_geom = sys.argv[6]
+want_distinct = int(sys.argv[7])
+palette_path = sys.argv[8] if mode == 'index' else None
+want_k = sys.argv[9] if mode == 'index' else None
 
 MAX_BYTES = 64 * 1024 * 1024
 
@@ -100,6 +95,44 @@ MAX_BYTES = 64 * 1024 * 1024
 def fail(msg):
     print('-- FAIL capture-frame-format: %s' % msg)
     sys.exit(1)
+
+
+def fail_token(tok, msg):
+    print('-- FAIL %s: %s' % (tok, msg))
+    sys.exit(1)
+
+
+def parse_palette(p):
+    triples = {}
+    duplicate = False
+    try:
+        with open(p, 'r', encoding='ascii') as fh:
+            for raw in fh:
+                parts = raw.split()
+                if not parts or parts[0].startswith('#'):
+                    continue
+                if parts[0] != 'palette':
+                    continue
+                if len(parts) == 2 and parts[1].startswith('entries='):
+                    continue
+                if len(parts) != 5:
+                    continue
+                try:
+                    idx = int(parts[1])
+                    rgb = (int(parts[2]), int(parts[3]), int(parts[4]))
+                except ValueError:
+                    fail_token('capture-selftest-inventory', 'bad palette row %s' % raw.strip())
+                if rgb in triples:
+                    duplicate = True
+                else:
+                    triples[rgb] = idx
+    except OSError:
+        fail_token('capture-selftest-inventory', 'cannot read %s' % p)
+    if not triples:
+        fail_token('capture-selftest-inventory', 'empty palette %s' % p)
+    if duplicate:
+        fail_token('capture-palette-unmapped', 'duplicate triple in %s' % p)
+    return triples
 
 
 try:
@@ -173,8 +206,11 @@ def paeth(a, b, c):
     return c
 
 
+triples = parse_palette(palette_path) if mode == 'index' else None
+digits = b'0123456789ABCDEF'
 prev = bytearray(stride)
 distinct = set()
+index_rows = []
 off = 0
 for _y in range(height):
     ft = raw[off]
@@ -200,21 +236,247 @@ for _y in range(height):
             line[i] = (line[i] + paeth(left, prev[i], up_left)) & 0xff
     else:
         fail('bad filter %d' % ft)
-    for x in range(width):
-        distinct.add(bytes(line[x * 3:x * 3 + 3]))
+    if mode == 'frame':
+        for x in range(width):
+            distinct.add(bytes(line[x * 3:x * 3 + 3]))
+    else:
+        row = bytearray()
+        for x in range(width):
+            rgb = (line[x * 3], line[x * 3 + 1], line[x * 3 + 2])
+            idx = triples.get(rgb)
+            if idx is None:
+                fail_token('capture-palette-unmapped', 'pixel %d %d rgb=%d,%d,%d' % (x, _y, rgb[0], rgb[1], rgb[2]))
+            if idx == 16:
+                fail_token('capture-frame-blank', 'pixel %d %d maps to the blank entry' % (x, _y))
+            if idx < 0 or idx > 15:
+                fail('palette index %d out of range' % idx)
+            row.append(idx)
+        index_rows.append(row)
     prev = line
 
 geom = '%dx%d' % (width, height)
-count = len(distinct)
-print('size=%s distinct=%d' % (geom, count))
+if mode == 'frame':
+    count = len(distinct)
+    print('size=%s distinct=%d' % (geom, count))
+    if geom != want_geom:
+        print('-- FAIL capture-frame-geometry: %s want %s' % (geom, want_geom))
+        sys.exit(1)
+    if count < want_distinct:
+        print('-- FAIL capture-frame-uniform: distinct=%d want>=%d' % (count, want_distinct))
+        sys.exit(1)
+    sys.exit(0)
+
 if geom != want_geom:
     print('-- FAIL capture-frame-geometry: %s want %s' % (geom, want_geom))
     sys.exit(1)
-if count < want_distinct:
-    print('-- FAIL capture-frame-uniform: distinct=%d want>=%d' % (count, want_distinct))
-    sys.exit(1)
+colours = set()
+for row in index_rows:
+    colours.update(row)
+h = hashlib.sha256()
+for row in index_rows:
+    h.update(bytes(digits[i] for i in row) + b'\n')
+uniform = 1 if len(colours) < want_distinct else 0
+print('frame=%s sha256=%s uniform=%d colours=%d' % (want_k, h.hexdigest(), uniform, len(colours)))
 sys.exit(0)
 PY
+}
+
+# Decode one PNG and judge it against the pin. Prints `size=<w>x<h> distinct=<n>` and exits 0 only
+# when the geometry equals frame-geometry and the distinct count is at least frame-distinct-min.
+# A different IHDR (bit depth, colour type, interlace) is capture-frame-format, a wrong geometry is
+# capture-frame-geometry and too few colours is capture-frame-uniform.
+do_frame() {
+  df_png=$1
+  if ! command -v python3 > /dev/null 2>&1; then
+    printf -- '-- FAIL capture-decoder-unavailable: python3\n'
+    return 2
+  fi
+  pin_ready || return 1
+  df_depth=$(pin_val frame-bit-depth)
+  df_colour=$(pin_val frame-colour-type)
+  df_interlace=$(pin_val frame-interlace)
+  df_geom=$(pin_val frame-geometry)
+  df_distinct=$(pin_val frame-distinct-min)
+  if [ -z "$df_depth" ] || [ -z "$df_colour" ] || [ -z "$df_interlace" ] \
+    || [ -z "$df_geom" ] || [ -z "$df_distinct" ]; then
+    printf -- '-- FAIL capture-selftest-inventory: %s\n' "$PIN"
+    return 1
+  fi
+  png_decode frame "$df_png" "$df_depth" "$df_colour" "$df_interlace" "$df_geom" "$df_distinct"
+}
+
+# Map one PNG to the palette's indices and print the runner's index-row hash (plan 96-02): every
+# pixel must match exactly one palette triple, the blank entry (index 16) is refused in a displayed
+# frame, and `uniform` is 1 when the distinct index count is below the pin's floor.
+do_index_plane() {
+  ip_png=$1
+  ip_pal=$2
+  ip_k=$3
+  if ! command -v python3 > /dev/null 2>&1; then
+    printf -- '-- FAIL capture-decoder-unavailable: python3\n'
+    return 2
+  fi
+  pin_ready || return 1
+  ip_depth=$(pin_val frame-bit-depth)
+  ip_colour=$(pin_val frame-colour-type)
+  ip_interlace=$(pin_val frame-interlace)
+  ip_geom=$(pin_val frame-geometry)
+  ip_distinct=$(pin_val frame-distinct-min)
+  if [ -z "$ip_depth" ] || [ -z "$ip_colour" ] || [ -z "$ip_interlace" ] \
+    || [ -z "$ip_geom" ] || [ -z "$ip_distinct" ]; then
+    printf -- '-- FAIL capture-selftest-inventory: %s\n' "$PIN"
+    return 1
+  fi
+  png_decode index "$ip_png" "$ip_depth" "$ip_colour" "$ip_interlace" "$ip_geom" "$ip_distinct" "$ip_pal" "$ip_k"
+}
+
+# Parse a runner `--video-raw` stream and hash one slot (plan 96-02, CAP-03, D-96-03). The stream is
+# whole slots of `frame-header-bytes` + width*height, each header big-endian: index at 8, width at 16,
+# height at 20, flags at 24. A trailing remainder is capture-slot-truncated, a header geometry that
+# differs from the pin is capture-slot-geometry, no slot with the wanted index is capture-slot-missing,
+# and the selected plane must be 0..15 (0xFF is capture-frame-blank, anything else capture-frame-format).
+# The hash is the runner's index-row text hash: 159 uppercase hex characters plus a newline per row.
+do_slot_frame() {
+  sf_raw=$1
+  sf_k=$2
+  if ! command -v python3 > /dev/null 2>&1; then
+    printf -- '-- FAIL capture-decoder-unavailable: python3\n'
+    return 2
+  fi
+  pin_ready || return 1
+  sf_geom=$(pin_val frame-geometry)
+  sf_hdr=$(pin_val frame-header-bytes)
+  sf_distinct=$(pin_val frame-distinct-min)
+  if [ -z "$sf_geom" ] || [ -z "$sf_hdr" ] || [ -z "$sf_distinct" ]; then
+    printf -- '-- FAIL capture-selftest-inventory: %s\n' "$PIN"
+    return 1
+  fi
+  python3 -I - "$sf_raw" "$sf_k" "$sf_geom" "$sf_hdr" "$sf_distinct" <<'PY'
+import hashlib
+import struct
+import sys
+
+path = sys.argv[1]
+want_k = int(sys.argv[2])
+want_geom = sys.argv[3]
+header_bytes = int(sys.argv[4])
+want_distinct = int(sys.argv[5])
+
+MAX_BYTES = 64 * 1024 * 1024
+digits = b'0123456789ABCDEF'
+
+try:
+    w_str, h_str = want_geom.split('x', 1)
+    width = int(w_str)
+    height = int(h_str)
+except ValueError:
+    print('-- FAIL capture-selftest-inventory: frame-geometry %s' % want_geom)
+    sys.exit(1)
+if width <= 0 or height <= 0 or header_bytes < 28:
+    print('-- FAIL capture-selftest-inventory: frame-geometry %s header=%d' % (want_geom, header_bytes))
+    sys.exit(1)
+slot_bytes = header_bytes + width * height
+
+try:
+    with open(path, 'rb') as fh:
+        data = fh.read(MAX_BYTES + 1)
+except OSError:
+    print('-- FAIL capture-slot-truncated: cannot read %s' % path)
+    sys.exit(1)
+if len(data) > MAX_BYTES:
+    print('-- FAIL capture-slot-truncated: size=%d' % len(data))
+    sys.exit(1)
+
+count = len(data) // slot_bytes
+remainder = len(data) % slot_bytes
+if remainder != 0:
+    print('-- FAIL capture-slot-truncated: remainder=%d slot=%d' % (remainder, slot_bytes))
+    sys.exit(1)
+
+selected = None
+selected_off = 0
+uniform = 0
+for i in range(count):
+    off = i * slot_bytes
+    idx = struct.unpack('>Q', data[off + 8:off + 16])[0]
+    sw = struct.unpack('>I', data[off + 16:off + 20])[0]
+    sh = struct.unpack('>I', data[off + 20:off + 24])[0]
+    if sw != width or sh != height:
+        print('-- FAIL capture-slot-geometry: index=%d got=%dx%d want=%dx%d' % (idx, sw, sh, width, height))
+        sys.exit(1)
+    plane = data[off + header_bytes:off + slot_bytes]
+    if len(set(plane)) < want_distinct:
+        uniform += 1
+    if idx == want_k:
+        selected = plane
+        selected_off = off
+
+if selected is None:
+    print('-- FAIL capture-slot-missing: frame=%d frames=%d' % (want_k, count))
+    sys.exit(1)
+
+for pos, b in enumerate(selected):
+    if b == 0xFF:
+        print('-- FAIL capture-frame-blank: frame=%d offset=%d' % (want_k, pos))
+        sys.exit(1)
+    if b > 15:
+        print('-- FAIL capture-frame-format: frame=%d offset=%d byte=%d' % (want_k, pos, b))
+        sys.exit(1)
+
+h = hashlib.sha256()
+for y in range(height):
+    row = selected[y * width:(y + 1) * width]
+    h.update(bytes(digits[p] for p in row) + b'\n')
+flags = struct.unpack('>I', data[selected_off + 24:selected_off + 28])[0]
+print('frame=%d sha256=%s frames=%d uniform=%d displayed=%d' % (want_k, h.hexdigest(), count, uniform, flags & 1))
+sys.exit(0)
+PY
+}
+
+# Read the independent `sha256-text` line from a committed frame literal (plan 96-02): the aligned
+# rung compares the runner/frontend hash against this hand-derived value, never against a run's output.
+do_expect_frame() {
+  ef_file=$1
+  ef_val=$(sed -n 's/^sha256-text \([0-9a-f][0-9a-f]*\)$/\1/p' "$ef_file" 2> /dev/null | head -n 1)
+  case $ef_val in
+    '')
+      printf -- '-- FAIL capture-frame-format: no sha256-text line in %s\n' "$ef_file"
+      return 1
+      ;;
+  esac
+  if [ "${#ef_val}" -ne 64 ]; then
+    printf -- '-- FAIL capture-frame-format: sha256-text length %d in %s\n' "${#ef_val}" "$ef_file"
+    return 1
+  fi
+  printf 'sha256=%s\n' "$ef_val"
+  return 0
+}
+
+# Compare two frame hashes (plan 96-02, D-96-03): equal is `compare=match` and exit 0, different is
+# `compare=mismatch` and exit 1, and anything that is not two 64-character lowercase hex strings is
+# capture-frame-format and exit 2. This is the misaligned control's must-fail limb.
+do_compare_frames() {
+  cf_a=$1
+  cf_b=$2
+  cf_ok=1
+  case $cf_a in
+    '' | *[!0-9a-f]*) cf_ok=0 ;;
+  esac
+  case $cf_b in
+    '' | *[!0-9a-f]*) cf_ok=0 ;;
+  esac
+  [ "${#cf_a}" -eq 64 ] || cf_ok=0
+  [ "${#cf_b}" -eq 64 ] || cf_ok=0
+  if [ "$cf_ok" -ne 1 ]; then
+    printf -- '-- FAIL capture-frame-format: compare needs two 64-character lowercase hex hashes\n'
+    return 2
+  fi
+  if [ "$cf_a" = "$cf_b" ]; then
+    printf 'compare=match\n'
+    return 0
+  fi
+  printf 'compare=mismatch\n'
+  return 1
 }
 
 # Decode one WAV and judge it against the pin. The pinned frontend writes a non-standard 56-byte
@@ -308,6 +570,152 @@ if peak < want:
     sys.exit(1)
 sys.exit(0)
 PY
+}
+
+# One PCM summary/comparator for both modes (plan 96-02, CAP-03): the pinned frontend's non-standard
+# header locates each chunk by its five-byte tag padded to a four-byte boundary, the fmt payload
+# supplies the channel count and bit depth (16-bit, one or two channels), and the data payload is read
+# to exactly its declared size. The summary uses the first channel, because the module duplicates mono
+# into both channels. `--pcm-compare` requires the callback's peak exactly and its frames and
+# first-nonzero within the pin's named tolerances; a zero callback frame count is capture-pcm-empty.
+pcm_decode() {
+  python3 -I - "$@" <<'PY'
+import struct
+import sys
+
+mode = sys.argv[1]
+path = sys.argv[2]
+if mode == 'compare':
+    want_frames = int(sys.argv[3])
+    want_peak = int(sys.argv[4])
+    want_first = int(sys.argv[5])
+    tol_frames = int(sys.argv[6])
+    tol_first = int(sys.argv[7])
+
+MAX_BYTES = 256 * 1024 * 1024
+DATA_SIZE_OFF = 8
+DATA_PAYLOAD_OFF = 12
+
+
+def header(msg):
+    print('-- FAIL capture-pcm-header: %s' % msg)
+    sys.exit(1)
+
+
+def align4(n):
+    return (n + 3) & ~3
+
+
+try:
+    with open(path, 'rb') as fh:
+        data = fh.read(MAX_BYTES + 1)
+except OSError:
+    header('cannot read %s' % path)
+if len(data) > MAX_BYTES:
+    header('file larger than %d bytes' % MAX_BYTES)
+
+channels = None
+bits = None
+pos = 0
+while True:
+    at = data.find(b'fmt ', pos)
+    if at < 0:
+        break
+    pos = at + 1
+    size_off = align4(at + 5)
+    payload_off = size_off + 4
+    if payload_off + 16 > len(data):
+        continue
+    size = struct.unpack('<I', data[size_off:size_off + 4])[0]
+    if size < 16 or payload_off + size > len(data):
+        continue
+    fmt, ch, rate, byte_rate, block_align, bps = struct.unpack('<HHIIHH', data[payload_off:payload_off + 16])
+    if fmt != 1 or ch not in (1, 2) or bps != 16 or block_align != ch * 2:
+        continue
+    channels = ch
+    bits = bps
+    break
+if channels is None:
+    header('no usable fmt chunk')
+frame_bytes = channels * (bits // 8)
+
+declared = 0
+payload = b''
+pos = 0
+while True:
+    at = data.find(b'data', pos)
+    if at < 0:
+        break
+    pos = at + 1
+    if at + DATA_PAYLOAD_OFF + frame_bytes > len(data):
+        continue
+    size_at = at + DATA_SIZE_OFF
+    cand = struct.unpack('<I', data[size_at:size_at + 4])[0]
+    if cand < frame_bytes or cand % frame_bytes != 0:
+        continue
+    if at + DATA_PAYLOAD_OFF + cand > len(data):
+        continue
+    declared = cand
+    payload = data[at + DATA_PAYLOAD_OFF:at + DATA_PAYLOAD_OFF + cand]
+    break
+if declared == 0:
+    header('no data chunk with a declared size head=%s' % data[:64].hex())
+if len(payload) < declared:
+    header('data size=%d available=%d' % (declared, len(payload)))
+
+frames = declared // frame_bytes
+peak = 0
+first = -1
+for i in range(frames):
+    sample = struct.unpack('<h', payload[i * frame_bytes:i * frame_bytes + 2])[0]
+    a = abs(sample)
+    if a > peak:
+        peak = a
+    if sample != 0 and first < 0:
+        first = i
+if mode == 'summary':
+    print('frames=%d peak=%d first-nonzero=%d' % (frames, peak, first))
+    sys.exit(0)
+if want_frames == 0:
+    print('-- FAIL capture-pcm-empty: frames=0')
+    sys.exit(1)
+if peak != want_peak or abs(frames - want_frames) > tol_frames or abs(first - want_first) > tol_first:
+    print('-- FAIL capture-pcm-mismatch: frames=%d want=%d peak=%d want=%d first-nonzero=%d want=%d'
+          % (frames, want_frames, peak, want_peak, first, want_first))
+    sys.exit(1)
+print('pcm-compare=match frames=%d peak=%d first-nonzero=%d' % (frames, peak, first))
+sys.exit(0)
+PY
+}
+
+# Print the frontend WAV's frames, peak and first-nonzero sample.
+do_pcm_summary() {
+  ps_wav=$1
+  if ! command -v python3 > /dev/null 2>&1; then
+    printf -- '-- FAIL capture-decoder-unavailable: python3\n'
+    return 2
+  fi
+  pcm_decode summary "$ps_wav"
+}
+
+# Compare the frontend WAV's summary with the callback's three values under the pin's named tolerances.
+do_pcm_compare() {
+  pc_wav=$1
+  pc_frames=$2
+  pc_peak=$3
+  pc_first=$4
+  if ! command -v python3 > /dev/null 2>&1; then
+    printf -- '-- FAIL capture-decoder-unavailable: python3\n'
+    return 2
+  fi
+  pin_ready || return 1
+  pc_tol_frames=$(limit pcm-frames-tolerance)
+  pc_tol_first=$(limit pcm-first-nonzero-tolerance)
+  if [ -z "$pc_tol_frames" ] || [ -z "$pc_tol_first" ]; then
+    printf -- '-- FAIL capture-selftest-inventory: %s\n' "$PIN"
+    return 1
+  fi
+  pcm_decode compare "$pc_wav" "$pc_frames" "$pc_peak" "$pc_first" "$pc_tol_frames" "$pc_tol_first"
 }
 
 # Refuse an owner or out-of-fixture content path before any open. A path is refused when it is
@@ -429,6 +837,36 @@ case $1 in
   --pcm)
     [ "$#" -eq 2 ] || exit 3
     do_pcm "$2"
+    exit $?
+    ;;
+  --slot-frame)
+    [ "$#" -eq 3 ] || exit 3
+    do_slot_frame "$2" "$3"
+    exit $?
+    ;;
+  --expect-frame)
+    [ "$#" -eq 2 ] || exit 3
+    do_expect_frame "$2"
+    exit $?
+    ;;
+  --compare-frames)
+    [ "$#" -eq 3 ] || exit 3
+    do_compare_frames "$2" "$3"
+    exit $?
+    ;;
+  --index-plane)
+    [ "$#" -eq 4 ] || exit 3
+    do_index_plane "$2" "$3" "$4"
+    exit $?
+    ;;
+  --pcm-summary)
+    [ "$#" -eq 2 ] || exit 3
+    do_pcm_summary "$2"
+    exit $?
+    ;;
+  --pcm-compare)
+    [ "$#" -eq 5 ] || exit 3
+    do_pcm_compare "$2" "$3" "$4" "$5"
     exit $?
     ;;
   --content-path)

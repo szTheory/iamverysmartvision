@@ -21,6 +21,11 @@
 #   frame-colour-type <n>
 #   frame-interlace <n>
 #   frame-distinct-min <n>
+#   frame-header-bytes <n>                    the slot header before the plane (index at 8, flags at 24)
+#   frame-aligned-index <n>                   the runner/frontend frame the aligned rung compares
+#   frame-misaligned-runner-index <n>         the runner frame the misaligned control takes
+#   frame-misaligned-frontend-index <n>       the frontend frame the misaligned control compares
+#   frame-aligned-source <path>               the committed independent literal the aligned rung expects
 #   pcm-peak-min <n>
 #   media <name> <fixture-source> <built-image> <sha256>
 # The media row's fixture-source is the committed source under the fixture directory; its built-image
@@ -39,6 +44,11 @@ token pcm-peak
 token stub
 token lane
 token zero-capture
+# Plan 96-02: the observation vocabulary of the three-rung comparison.
+token aligned
+token misaligned
+token uniform
+token pcm
 limit attempt-s 180
 limit attempt-cpu-s 400
 limit attempts 3
@@ -49,11 +59,23 @@ limit frames 180
 # `zero-capture=fail` is pre-committed here, not typed at the call site.
 limit stub-s 20
 limit stub-frames 3
+# Plan 96-02: the PCM comparator's named tolerances. The callback's peak must equal the frontend's
+# exactly (tolerance 0, so it is not a pin value); frames and first-nonzero may differ by these.
+limit pcm-frames-tolerance 4800
+limit pcm-first-nonzero-tolerance 4800
 frame-geometry 159x192
 frame-bit-depth 8
 frame-colour-type 2
 frame-interlace 0
 frame-distinct-min 2
+# Plan 96-02: the slot header and the aligned/misaligned frame selection. The aligned rung compares
+# runner frame 11 (the idle F-S1) with the frontend's idle frame; the misaligned control compares
+# runner frame 3 (F-S2) with the frontend's frame 4 (F-S1), which must mismatch (D-96-03).
+frame-header-bytes 32
+frame-aligned-index 11
+frame-misaligned-runner-index 3
+frame-misaligned-frontend-index 4
+frame-aligned-source data/video/frames/F-S1.frame
 pcm-peak-min 1
 reason capture-stub-module refuse
 reason capture-stub-produced-frame refuse
@@ -82,3 +104,17 @@ reason capture-workflow-unrunnable refuse
 reason capture-selftest-missing refuse
 reason capture-selftest-inventory refuse
 reason capture-selftest-unrunnable refuse
+# Plan 96-02: the slot parser, palette mapper, frame comparator and PCM comparator each fail by name.
+reason capture-slot-truncated refuse
+reason capture-slot-missing refuse
+reason capture-slot-geometry refuse
+reason capture-frame-blank refuse
+reason capture-palette-unmapped refuse
+reason capture-pcm-mismatch refuse
+reason capture-pcm-empty refuse
+reason capture-aligned-mismatch refuse
+reason capture-misaligned-matched refuse
+reason capture-misaligned-vacuous refuse
+reason capture-callback-mismatch refuse
+reason capture-callback-unavailable refuse
+reason capture-runner-unavailable refuse
