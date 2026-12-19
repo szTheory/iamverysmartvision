@@ -12,6 +12,7 @@ capture-lane-pcm-silent-trailing
 capture-lane-stub-refused
 capture-lane-zero-capture
 capture-lane-timeout
+capture-lane-attempt-bound
 capture-lane-limit-invalid
 capture-lane-media-digest-mismatch
 capture-lane-content-path-refused

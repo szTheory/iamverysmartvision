@@ -352,6 +352,23 @@ frontend_frame_rung() {
     || no_go capture-frontend-bound "frontend frame run ($ff_role) did not log the --max-frames=$ff_index bound"
 }
 
+# Check the attempt bound between rungs (review WR-07). Each bounded run has its own timeout, but a
+# uniformly slow attempt (eight runs near the per-run bound) could otherwise run past the workflow's
+# 15-minute job timeout before the post-attempt check fires. Called after every bounded run, so the
+# attempt drops with the named capture-timeout line while the job can still print it.
+attempt_bound() {
+  ab_rung=$1
+  ab_now=$(date +%s)
+  ab_wall=$((ab_now - ATTEMPT_START_WALL))
+  cpu_snapshot "$WORK/attempt.cpu.now"
+  ab_cpu_ms=$(cpu_delta "$ATTEMPT_CPU_BEFORE" "$WORK/attempt.cpu.now")
+  ab_cpu=$((ab_cpu_ms / 1000))
+  [ "$ab_wall" -le "$ATTEMPT_S" ] \
+    || no_go capture-timeout "attempt $ATTEMPT_NO $ab_rung wall=${ab_wall}s bound=${ATTEMPT_S}s"
+  [ "$ab_cpu" -le "$ATTEMPT_CPU_S" ] \
+    || no_go capture-timeout "attempt $ATTEMPT_NO $ab_rung cpu=${ab_cpu}s bound=${ATTEMPT_CPU_S}s"
+}
+
 # One capture attempt: the three rungs, the aligned and misaligned comparisons and the PCM
 # comparison, all judged from the pin's indices and the committed independent literal. The last
 # attempt's measured values land in CA_* for the one-line print.
@@ -368,7 +385,9 @@ capture_attempt() {
   [ -n "$ca_source" ] || internal 'the capture pin names no aligned source'
 
   runner_rung "$ca_dir"
+  attempt_bound runner
   callback_rung "$ca_dir"
+  attempt_bound callback
   # The callback's delivered frame count is observable in its one line and must equal the requested
   # --max-frames (the aligned index plus one), so the selected frame is bounded to the intended index
   # (review WR-04). The PCM probe's video deliveries must equal the pin's frame budget.
@@ -381,7 +400,9 @@ capture_attempt() {
   [ "$ca_callback_pcm_frames" = "$co_frames" ] \
     || no_go capture-callback-frames "pcm probe delivered=$ca_callback_pcm_frames want=$co_frames"
   frontend_frame_rung "$ca_aligned" "$ca_dir/frame-aligned.png" aligned
+  attempt_bound frontend-aligned
   frontend_frame_rung "$ca_mis_fe" "$ca_dir/frame-misaligned.png" misaligned
+  attempt_bound frontend-misaligned
 
   # The aligned PNG is decoded with the existing --frame mode for the frames/distinct fields and the
   # distinct floor, so a uniform capture still fails capture-frame-uniform.
@@ -398,6 +419,7 @@ capture_attempt() {
     "--max-frames=$co_frames" "--record=$ca_dir/pcm.wav" "--log-file=$ca_dir/pcm.log"
   [ "$BR_KILLED" = 1 ] && no_go capture-timeout "pcm run exceeded ${co_bound}s"
   [ "$BR_STATUS" -eq 0 ] || no_go capture-frontend-unrunnable "pcm run exited $BR_STATUS"
+  attempt_bound frontend-pcm
   ca_pcm_out=$(sh "$CHECK" --pcm "$ca_dir/pcm.wav" 2>&1); ca_pcm_rc=$?
   [ "$ca_pcm_rc" -eq 0 ] || no_go_from_helper "$ca_pcm_out"
   ca_pcm_peak=$(printf '%s\n' "$ca_pcm_out" | sed -n 's/^peak=\([0-9][0-9]*\)$/\1/p' | head -n 1)
@@ -680,6 +702,11 @@ capture_orchestration() {
     mkdir -p "$co_dir" || internal 'cannot make the attempt directory'
     co_wall0=$(date +%s)
     cpu_snapshot "$co_dir/cpu.before"
+    ATTEMPT_NO=$co_i
+    ATTEMPT_START_WALL=$co_wall0
+    ATTEMPT_CPU_BEFORE=$co_dir/cpu.before
+    ATTEMPT_S=$co_attempt_s
+    ATTEMPT_CPU_S=$co_attempt_cpu
     capture_attempt "$co_dir"
     co_wall1=$(date +%s)
     cpu_snapshot "$co_dir/cpu.after"
@@ -998,6 +1025,20 @@ if [ "$1" = "--version" ] || [ "$1" = "-V" ]; then
   exit 0
 fi
 if [ "$mode" = hang ]; then exec sleep 5; fi
+if [ "$mode" = slow ]; then
+  logf=
+  png=
+  for a in "$@"; do
+    case $a in
+      --log-file=*) logf=${a#*=} ;;
+      --max-frames-ss-path=*) png=${a#*=} ;;
+    esac
+  done
+  [ -n "$png" ] && cp "$IVS_CAPTURE_ST_FRAME" "$png"
+  [ -n "$logf" ] && printf '[Screenshot] Taking a screenshot before exiting...\n' >> "$logf"
+  sleep 5
+  exit 0
+fi
 mod=
 logf=
 prev=
@@ -1125,6 +1166,11 @@ EOF
   run_orch capture-lane-zero-capture zero 'capture-zero-capture'
   run_orch capture-lane-timeout nonzero 'capture=no-go reason=capture-timeout' \
     IVS_CAPTURE_ST_MODE=hang IVS_CAPTURE_ST_BOUND_S=2
+  # A uniformly slow run is caught between rungs, before the workflow's job timeout (WR-07): the
+  # attempt bound is 2 s while the first frontend run takes 5 s, so capture-timeout fires after it.
+  awk '$1 == "limit" && $2 == "attempt-s" { $3 = "2" } { print }' "$ST/pin.ids" > "$ST/pin-bound.ids" || exit 2
+  run_orch capture-lane-attempt-bound nonzero 'capture=no-go reason=capture-timeout' \
+    IVS_CAPTURE_PIN="$ST/pin-bound.ids" IVS_CAPTURE_ST_MODE=slow IVS_CAPTURE_ST_BOUND_S=10
   # A pin with a numeric limit removed is a named refusal, never an unbounded timeout loop (WR-04).
   awk '$1 == "limit" && $2 == "attempt-s" { next } { print }' "$ST/pin.ids" > "$ST/pin-nolimit.ids" || exit 2
   run_orch capture-lane-limit-invalid nonzero 'capture=no-go reason=capture-lane-internal' \
