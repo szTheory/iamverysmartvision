@@ -120,3 +120,11 @@ toy-libretro control toy-control GRD-04
 toy-libretro control toy-control VAC-01
 toy-libretro control toy-control CAP-01
 toy-libretro control toy-control CAP-02
+
+# Phase 97 (SWP-01..SWP-03, RGT-01): four toy rows reuse the existing toy-libretro gate name,
+# so toy `gates` is unmoved and toy `lines` moves by four; each count file is recomputed from
+# its own registry.
+toy-libretro control toy-control SWP-01
+toy-libretro control toy-control SWP-02
+toy-libretro control toy-control SWP-03
+toy-libretro control toy-control RGT-01

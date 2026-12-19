@@ -209,7 +209,12 @@ gates 180
 # gate name move `lines` 604 -> 606 and leave `gates` at 180 -- no new name, so no new gate. Both were
 # recomputed from the registry after the append with the header's command, never incremented by hand.
 # No toy registry or toy count file moves: no toy row names a CAP requirement.
-lines 606
+# Phase 97 (SWP-01..SWP-03, RGT-01, 2026-12-19): four rows under the existing `runner-process` and
+# `rights-ledger` gate names move `lines` 606 -> 610 and leave `gates` at 180 -- no new name, so no
+# new gate. Both were recomputed from the registry after the append with the header's command, never
+# incremented by hand. The eleven toy registries gain four toy rows each and their ten count files were
+# rewritten from their own registry; the count-stale control's EXPECT moves on both sides.
+lines 610
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:
