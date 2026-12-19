@@ -455,6 +455,24 @@ capture_attempt() {
   CA_PCM_PEAK=$ca_pcm_peak
 }
 
+# ---- the cost decision (plan 96-03, CAP-03, D-96-04) ------------------------------------------
+# The median of three attempts against the pin's frozen bounds. The median is the second of the
+# three sorted values. An over-bound median prints exactly one stdout line and returns 1; the
+# orchestration exits on a non-zero return.
+cost_decision() {
+  cd_w=$(printf '%s\n%s\n%s\n' "$1" "$2" "$3" | sort -n | sed -n 2p)
+  cd_c=$(printf '%s\n%s\n%s\n' "$4" "$5" "$6" | sort -n | sed -n 2p)
+  COST_WALL=$cd_w
+  COST_CPU=$cd_c
+  cd_wb=$(limit attempt-s)
+  cd_cb=$(limit attempt-cpu-s)
+  if [ "$cd_w" -gt "$cd_wb" ] || [ "$cd_c" -gt "$cd_cb" ]; then
+    printf 'lane=no-go cost=wall=%ss cpu=%ss\n' "$cd_w" "$cd_c"
+    return 1
+  fi
+  return 0
+}
+
 # ---- the orchestration: the selftest and the default path share this one function -------------
 # capture_orchestration <selftest|real>
 capture_orchestration() {
@@ -614,22 +632,39 @@ capture_orchestration() {
   compose_capture_config "$WORK/pcm.cfg" "$WORK/sys"
   compose_capture_config "$WORK/stub.cfg" "$WORK/sys"
 
-  # (7) the capture attempt: the runner, callback and frontend rungs, the aligned/misaligned
-  # comparisons and the PCM comparison, measured. Task 3 wraps this in the pin's 3-attempt loop and
-  # the median cost decision; one attempt here.
+  # (7) the capture attempts: the runner, callback and frontend rungs, the aligned/misaligned
+  # comparisons and the PCM comparison, each attempt measured. The pin's attempt count is three; the
+  # median of the three wall/cpu pairs decides the cost gate. The build, fetch, extract and stub
+  # control stay outside this bound.
   limit_or_die frames co_frames
   limit_or_die attempt-s co_attempt_s
   limit_or_die attempt-cpu-s co_attempt_cpu
-  co_wall0=$(date +%s)
-  cpu_snapshot "$WORK/cpu.before"
-  capture_attempt "$WORK/a1"
-  co_wall1=$(date +%s)
-  cpu_snapshot "$WORK/cpu.after"
-  co_cpu_ms=$(cpu_delta "$WORK/cpu.before" "$WORK/cpu.after")
-  co_wall=$((co_wall1 - co_wall0))
-  [ "$co_wall" -le "$co_attempt_s" ] || no_go capture-timeout "wall=${co_wall}s bound=${co_attempt_s}s"
-  [ "$co_cpu_ms" -le $((co_attempt_cpu * 1000)) ] \
-    || no_go capture-timeout "cpu=$((co_cpu_ms / 1000))s bound=${co_attempt_cpu}s"
+  limit_or_die attempts co_attempts
+  [ "$co_attempts" -eq 3 ] || internal 'the capture pin names an attempt count other than 3'
+  ca_walls=
+  ca_cpus=
+  co_i=0
+  while [ "$co_i" -lt "$co_attempts" ]; do
+    co_i=$((co_i + 1))
+    co_dir=$WORK/a$co_i
+    mkdir -p "$co_dir" || internal 'cannot make the attempt directory'
+    co_wall0=$(date +%s)
+    cpu_snapshot "$co_dir/cpu.before"
+    capture_attempt "$co_dir"
+    co_wall1=$(date +%s)
+    cpu_snapshot "$co_dir/cpu.after"
+    co_cpu_ms=$(cpu_delta "$co_dir/cpu.before" "$co_dir/cpu.after")
+    co_wall=$((co_wall1 - co_wall0))
+    co_cpu=$((co_cpu_ms / 1000))
+    [ "$co_wall" -le "$co_attempt_s" ] \
+      || no_go capture-timeout "attempt $co_i wall=${co_wall}s bound=${co_attempt_s}s"
+    [ "$co_cpu" -le "$co_attempt_cpu" ] \
+      || no_go capture-timeout "attempt $co_i cpu=${co_cpu}s bound=${co_attempt_cpu}s"
+    ca_walls="$ca_walls $co_wall"
+    ca_cpus="$ca_cpus $co_cpu"
+  done
+  # shellcheck disable=SC2086
+  cost_decision $ca_walls $ca_cpus || exit 1
 
   # (8) the stub: built (or the selftest's sentinel file), refused by name, then run once as the
   # zero-capture control. The refusal is the gate's verdict; the run is the proof it delivers nothing.
@@ -674,11 +709,11 @@ capture_orchestration() {
   [ "$co_zc_rc" -ne 0 ] || no_go capture-stub-produced-frame "the zero-capture control passed"
 
   # (9) exactly one stdout line. The three rung hashes are the measured values the phase record
-  # copies; task 3 adds the 3-attempt median fields.
-  printf 'capture=judged frontend=%s frontend-version=%s host-class=%s frontend-sha256=%s module-sha256=%s aligned=match misaligned=mismatch pcm-compare=match uniform=%s runner-frame-sha256=%s callback-frame-sha256=%s frontend-frame-sha256=%s frames=%s distinct=%s pcm-peak=%s stub=refused zero-capture=fail attempts=1 wall-s=%s cpu-s=%s\n' \
+  # copies; the medians are the pin's 3-attempt cost decision.
+  printf 'capture=judged frontend=%s frontend-version=%s host-class=%s frontend-sha256=%s module-sha256=%s aligned=match misaligned=mismatch pcm-compare=match uniform=%s runner-frame-sha256=%s callback-frame-sha256=%s frontend-frame-sha256=%s frames=%s distinct=%s pcm-peak=%s stub=refused zero-capture=fail attempts=%s wall-s=%s cpu-s=%s\n' \
     "$(fe_pin_val frontend-name)" "$co_ver" "$co_hc" "$co_fe_sha" "$co_mod_sha" \
     "$CA_UNIFORM" "$CA_RUNNER_SHA" "$CA_CALLBACK_SHA" "$CA_FRONTEND_SHA" \
-    "$CA_FRAME_GEOM" "$CA_FRAME_DISTINCT" "$CA_PCM_PEAK" "$co_wall" "$((co_cpu_ms / 1000))"
+    "$CA_FRAME_GEOM" "$CA_FRAME_DISTINCT" "$CA_PCM_PEAK" "$co_attempts" "$COST_WALL" "$COST_CPU"
   exit 0
 }
 
@@ -1005,7 +1040,8 @@ EOF
   for needle in 'capture=judged' "frontend-version=$fev" "host-class=$want_hc" \
     'aligned=match' 'misaligned=mismatch' 'pcm-compare=match' 'uniform=' \
     'runner-frame-sha256=' 'callback-frame-sha256=' 'frontend-frame-sha256=' \
-    'frames=' 'distinct=' 'pcm-peak=' 'stub=refused' 'zero-capture=fail'; do
+    'frames=' 'distinct=' 'pcm-peak=' 'stub=refused' 'zero-capture=fail' \
+    'attempts=3' 'wall-s=' 'cpu-s='; do
     printf '%s\n' "$judged_out" | grep -q -F -e "$needle" || judged_ok=0
   done
   j_runner=$(printf '%s\n' "$judged_out" | sed -n 's/.*runner-frame-sha256=\([0-9a-f][0-9a-f]*\).*/\1/p')
@@ -1065,6 +1101,21 @@ EOF
     IVS_CAPTURE_PROBE_DIR="$ST/probe-pcmbad"
   run_orch capture-lane-runner-unavailable nonzero 'capture=no-go reason=capture-runner-unavailable' \
     IVS_CAPTURE_RUNNER_DIR="$ST/runner-missing"
+
+  # 8c. the cost decision: an over-bound median prints the exact line and returns non-zero; an
+  # under-bound median returns zero and sets the medians.
+  cost_ok=1
+  cost_decision 181 182 183 401 402 403 > "$ST/cost-over.out" 2>&1; cost_rc=$?
+  [ "$cost_rc" -ne 0 ] || cost_ok=0
+  grep -qx 'lane=no-go cost=wall=182s cpu=402s' "$ST/cost-over.out" || cost_ok=0
+  cost_decision 2 3 4 10 11 12 > "$ST/cost-under.out" 2>&1; cost_rc=$?
+  [ "$cost_rc" -eq 0 ] || cost_ok=0
+  { [ "$COST_WALL" = 3 ] && [ "$COST_CPU" = 11 ]; } || cost_ok=0
+  if [ "$cost_ok" = 1 ]; then
+    case_ok capture-lane-cost-no-go
+  else
+    case_fail capture-lane-cost-no-go "rc=$cost_rc out=$(cat "$ST/cost-over.out" "$ST/cost-under.out" 2>/dev/null) wall=${COST_WALL:-} cpu=${COST_CPU:-}"
+  fi
 
   # 8. content-path refusal: the guard refuses a refs/ path (and its `./refs/` spelling) and an
   # absolute path by name.
