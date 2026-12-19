@@ -42,6 +42,9 @@ token zero-capture
 limit attempt-s 180
 limit attempt-cpu-s 400
 limit attempts 3
+# Plan 95-03: the number of headless frames each capture run asks the pinned frontend for. The value
+# is the research's measured 180-frame run; the lane reads it here and types it nowhere.
+limit frames 180
 frame-geometry 159x192
 frame-bit-depth 8
 frame-colour-type 2
