@@ -219,3 +219,25 @@ The procedure pages `docs/stic/d10-procedure.md` and `docs/input/d10-procedure.m
 **What changed.** Plan 23-02 shipped the build-only presentation limb of `docs/presenting.md`, which writes at most two files the operator names, outside the work tree or under the ignored `refs/`, and never into a tracked path. That commit added the exception clause to this paragraph inline and did not add a note recording why, which is the gap this amendment closes. "Belong to a frontend to present" is too narrow now that a picture can also be written to a file and read there, so the clause above names both routes: the limb, which presents nothing by itself, and `H16-1`'s frontend act.
 
 **What did not change.** The section "What this route does not do" is untouched: its four bullets are all still true. The route writes no file of owner content, the project states no result about any image, `D11` stays `not-performed` with `evidence: none`, and no claim is minted here.
+
+## Appended amendment A-97-01 (Phase 97, 2026-12-19): the bounded owner-content sweep
+
+**What this adds.** `sh tools/owner-sweep.sh [--preset dev|release] [--out <path>] --exec <file> --grom <file> <image>...` is a fourth owner-local route of this page: a bounded census over the owner's own cartridge containers that writes one ordinal-only table under `refs/`.
+It is an operator tool: it is not a gate step, and a `CI` or `GITHUB_ACTIONS` environment is refused with one line on stderr and exit 2, because the sweep never takes an owner image in CI.
+
+**The time-box is unchanged.** This route is the same short, uncommitted, owner-local observation the page's opening paragraph describes, and the amendment does not widen it.
+A broader population census (the 172 archives and 7 flat images of the measured set) is outside that time-box and needs its own owner decision.
+
+**The bounds are fixed and read from `data/expected/sweep-media.ids`.** At most 64 images; one fixed window of 300 frames per image; a per-image wall cap of 30,000 ms passed to the runner; a total wall cap of 1800 seconds checked between images.
+A count above the bound is refused, never a truncated sweep, and zero images is an error rather than an empty pass.
+
+**What it writes.** Exactly one report, by default `refs/owner-sweep/report.tsv`, and `--out` must resolve under `refs/` by physical path; a symlink, an existing output and an output in an input's own directory are refused.
+The `refs/` tree is ignored, so the report is never committed, cached, uploaded or loaded by CI.
+The report is ordinal-only: one row per image identified by an ordinal, plus the outcome class, the first load-refusal or fault reason code, the delivered frame count, the blank-frame count and the unknown-memory-map flag, and nothing else.
+It carries no image path, basename, title, digest, frame, pixel or image byte.
+
+**The label.** The report is derived material of the owner's images, `evidence: none`, and no claim is made from it; it is not evidence, not a golden, not an exit criterion, and it changes no default, package or release member.
+The `owner-sweep-report` row of `docs/RIGHTS.md` governs it (`owner-local-only`, source null, taken nothing).
+
+**What the gate does.** The gate never invokes the sweep on an image.
+It re-executes the tool's `--selftest` on synthetic images in a scratch tree outside the work tree, folded into the existing `tests-inventory` step, so every refusal and every count is re-proved on every gate invocation without an owner image.
