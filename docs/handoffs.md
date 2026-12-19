@@ -486,3 +486,27 @@ The one physical confirmation is: with D-pad-first enabled, View + A sends keypa
 ### No claim cites this row
 
 A claim may not cite this row or the ledger that holds it. A single-setup observation is a lead with `evidence: none`, never a compatibility guarantee and never evidence for any profile.
+
+## H97-1: the owner-content sweep run (single local observation)
+
+`H97-1 not-performed evidence: none`
+
+This row is the owner's single local run of the owner-content sweep over the owner's own images. The packet exists and the run has not been performed, so the row stays `not-performed evidence: none`: it is never a pass, never evidence and never an exit criterion of any phase. [nc]
+
+From the repository root, with the release preset built: [nc]
+
+```sh
+sh tools/owner-sweep.sh --exec <file> --grom <file> <image>...
+```
+
+The command builds the runner and the blank probe, drives one bounded window per image, and writes one ordinal-only report at `refs/owner-sweep/report.tsv`. The `refs/` tree is ignored, so the report is never committed and nothing from the run enters the repository. [nc]
+
+The procedure is: build the runner and the blank probe (`cmake --build --preset release`), run the sweep over the owner's own images, read the report privately, then remove it or keep it under `refs/`. The report carries one row per image, identified by an ordinal only, plus the outcome class and the first load-refusal or fault reason code; it names no image path, basename, title, digest, frame or pixel. [nc]
+
+### What this packet does not carry
+
+It names the command, the default output path and the row form. It names no owner image path, basename, title, digest or frame: the only path it names is the project's own default output `refs/owner-sweep/report.tsv`. It is a measurement with `evidence: none` either way, never a claim, never a compatibility conclusion, never an exit criterion and never a fault cause. [nc]
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.

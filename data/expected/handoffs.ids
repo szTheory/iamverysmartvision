@@ -80,3 +80,8 @@ H90-1 not-performed evidence: none
 # `## H96-1`. The one physical confirmation has not been performed, so the row reads `not-performed`.
 # Like every row here it is never a pass, never evidence and never a criterion of any phase.
 H96-1 not-performed evidence: none
+# Phase 97 added H97-1: the owner-content sweep run over the owner's own images as a single local
+# observation. Its procedure and packet are docs/handoffs.md `## H97-1`. The run has not been
+# performed, so the row reads `not-performed`; like every row here it is never a pass, never
+# evidence and never an exit criterion of any phase.
+H97-1 not-performed evidence: none
