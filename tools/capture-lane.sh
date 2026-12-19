@@ -4,14 +4,20 @@
 #
 # This is the one script .github/workflows/capture.yml runs on a manual dispatch. It fetches the
 # pinned official RetroArch 1.22.2 linux-x86_64 prebuilt, proves its digest and version, stages the
-# release-preset libretro module (the exact bytes tools/release.sh packages), captures one frame PNG
-# and one PCM WAV headlessly from project-authored media, refuses the stub module by name, fails on a
-# zero capture, measures the pre-committed 180 s / 400 cpu-s attempt bound and prints exactly ONE
-# stdout line:
-#   lane=capability-proven frontend=.. frontend-version=.. host-class=.. frontend-sha256=.. module-sha256=..
-#        frames=<w>x<h> distinct=<n> pcm-peak=<n> stub=refused zero-capture=fail attempts=<n> wall-s=<n> cpu-s=<n>
+# release-preset libretro module (the exact bytes tools/release.sh packages), and judges the same
+# authored frame and PCM at three rungs: the runner (--video-raw / --audio-wav), the callback probe
+# (--mode palette / capture-k) and the frontend (--max-frames-ss / --record). It compares the aligned
+# frame against the committed independent literal, runs one misaligned control that must mismatch,
+# compares the frontend PCM with the callback under the pin's tolerances, refuses the stub module by
+# name, fails on a zero capture, measures each attempt and decides the median against the
+# pre-committed 180 s / 400 cpu-s bound. It prints exactly ONE stdout line:
+#   capture=judged frontend=.. frontend-version=.. host-class=.. frontend-sha256=.. module-sha256=..
+#        aligned=match misaligned=mismatch pcm-compare=match uniform=.. runner-frame-sha256=..
+#        callback-frame-sha256=.. frontend-frame-sha256=.. frames=<w>x<h> distinct=<n> pcm-peak=<n>
+#        stub=refused zero-capture=fail attempts=<n> wall-s=<median> cpu-s=<median>
 # or exactly one failure line and a non-zero exit:
 #   capture=no-go reason=<token> detail=<one-line detail>
+#   lane=no-go cost=wall=<median>s cpu=<median>s
 #
 # EXIT CLASSES: 0 proven; non-zero failed-with-name. There is NO skip path: a token the
 # data/expected/frontend-lane.ids pin classifies as `skip` is still a non-zero named failure here
@@ -690,6 +696,12 @@ dry_run() {
   dw_pcm_content=$(media_built diag-ctrl-psg-1)
   dw_exec1=$(media_built boot-stub)
   dw_exec2=$(media_built boot-stub-2)
+  dw_aligned=$(pin_val frame-aligned-index)
+  dw_mis_run=$(pin_val frame-misaligned-runner-index)
+  dw_mis_fe=$(pin_val frame-misaligned-frontend-index)
+  dw_distinct=$(pin_val frame-distinct-min)
+  dw_scen_frame=$(pin_val scenario-frame)
+  dw_scen_pcm=$(pin_val scenario-pcm)
   dw_sq=$dw/ra/RetroArch-Linux-x86_64/squashfs-root
   printf 'capture-lane: dry-run (no command is executed)\n'
   printf 'frontend-url %s\n' "$dw_url"
@@ -711,15 +723,31 @@ dry_run() {
   printf 'pcm-config: %s/pcm.cfg system_directory=%s/sys\n' "$dw" "$dw"
   printf 'sys2/exec.bin <- %s/build/release/images/%s\n' "$ROOT" "$dw_exec2"
   printf 'sys/exec.bin <- %s/build/release/images/%s\n' "$ROOT" "$dw_exec1"
-  printf 'frame: %s/AppRun -v -c %s/frame.cfg -L %s/cores/ivs_retro_libretro.%s %s/content/%s --max-frames=%s --max-frames-ss --max-frames-ss-path=%s/frame.png --log-file=%s/frame.log\n' \
-    "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_frame_content" "$dw_frames" "$dw" "$dw"
-  printf 'pcm: %s/AppRun -v -c %s/pcm.cfg -L %s/cores/ivs_retro_libretro.%s %s/content/%s --max-frames=%s --record=%s/pcm.wav --log-file=%s/pcm.log\n' \
+  printf 'runner-frame: %s/build/release/runner/ivs-run --content-dir %s/build/release/images --video-raw %s/a1/runner.raw %s/data/scenarios/%s.ivss\n' \
+    "$ROOT" "$ROOT" "$dw" "$ROOT" "$dw_scen_frame"
+  printf 'runner-pcm: %s/build/release/runner/ivs-run --content-dir %s/build/release/images --audio-wav %s/a1/runner.wav %s/data/scenarios/%s.ivss\n' \
+    "$ROOT" "$ROOT" "$dw" "$ROOT" "$dw_scen_pcm"
+  printf 'probe-palette: %s/build/release/tests/ivs_libretro_probe %s/cores/ivs_retro_libretro.%s --mode palette\n' \
+    "$ROOT" "$dw" "$SOEXT"
+  printf 'probe-frame: %s/build/release/tests/ivs_libretro_probe %s/cores/ivs_retro_libretro.%s %s/sys2 %s/content/%s --mode capture-k --frame-index %s --max-frames %s --distinct-min %s\n' \
+    "$ROOT" "$dw" "$SOEXT" "$dw" "$dw" "$dw_frame_content" "$dw_aligned" "$((dw_aligned + 1))" "$dw_distinct"
+  printf 'probe-pcm: %s/build/release/tests/ivs_libretro_probe %s/cores/ivs_retro_libretro.%s %s/sys %s/content/%s --mode capture-k --pcm --max-frames %s --distinct-min %s\n' \
+    "$ROOT" "$dw" "$SOEXT" "$dw" "$dw" "$dw_pcm_content" "$dw_frames" "$dw_distinct"
+  printf 'frontend-aligned: %s/AppRun -v -c %s/frame.cfg -L %s/cores/ivs_retro_libretro.%s %s/content/%s --max-frames=%s --max-frames-ss --max-frames-ss-path=%s/a1/frame-aligned.png --log-file=%s/a1/frame-aligned.log\n' \
+    "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_frame_content" "$dw_aligned" "$dw" "$dw"
+  printf 'frontend-misaligned: %s/AppRun -v -c %s/frame.cfg -L %s/cores/ivs_retro_libretro.%s %s/content/%s --max-frames=%s --max-frames-ss --max-frames-ss-path=%s/a1/frame-misaligned.png --log-file=%s/a1/frame-misaligned.log\n' \
+    "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_frame_content" "$dw_mis_fe" "$dw" "$dw"
+  printf 'frontend-pcm: %s/AppRun -v -c %s/pcm.cfg -L %s/cores/ivs_retro_libretro.%s %s/content/%s --max-frames=%s --record=%s/a1/pcm.wav --log-file=%s/a1/pcm.log\n' \
     "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_pcm_content" "$dw_frames" "$dw" "$dw"
+  printf 'compare-aligned: sh tools/check/capture-selftest.sh --slot-frame %s/a1/runner.raw %s ; --index-plane %s/a1/frame-aligned.png %s/a1/palette.ids %s\n' \
+    "$dw" "$dw_aligned" "$dw" "$dw" "$dw_aligned"
+  printf 'compare-misaligned: sh tools/check/capture-selftest.sh --slot-frame %s/a1/runner.raw %s ; --index-plane %s/a1/frame-misaligned.png %s/a1/palette.ids %s ; --compare-frames <runner> <frontend>\n' \
+    "$dw" "$dw_mis_run" "$dw" "$dw" "$dw_mis_fe"
   printf 'stub-bound: %ss\n' "$dw_stub_bound"
   printf 'stub-run: %s/AppRun -v -c %s/stub.cfg -L %s/cores/ivs_capture_stub.%s %s/content/%s --max-frames=%s --max-frames-ss --max-frames-ss-path=%s/stub.png --log-file=%s/stub.log\n' \
     "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_frame_content" "$dw_stub_frames" "$dw" "$dw"
-  printf 'decode-frame: sh tools/check/capture-selftest.sh --frame %s/frame.png\n' "$dw"
-  printf 'decode-pcm: sh tools/check/capture-selftest.sh --pcm %s/pcm.wav\n' "$dw"
+  printf 'decode-frame: sh tools/check/capture-selftest.sh --frame %s/a1/frame-aligned.png\n' "$dw"
+  printf 'decode-pcm: sh tools/check/capture-selftest.sh --pcm %s/a1/pcm.wav\n' "$dw"
   exit 0
 }
 
