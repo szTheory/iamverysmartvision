@@ -370,6 +370,14 @@ static int cap_bad_palette;
 static int cap_blank;
 static uint32_t cap_reverse[IVS_FRAMEPPM_PALETTE_ENTRIES];
 static uint8_t cap_frame[CAP_WIDTH * CAP_HEIGHT];
+/* The PCM limb is a mode-local buffer with its own cap, separate from OBJ_PCM_MAX, so --mode objective's
+ * bounded capture does not move. An over-cap delivery is a named finding; the stream is never truncated and
+ * then compared. */
+static int cap_pcm_flag;
+static int16_t *cap_pcm;
+static size_t cap_pcm_cap;
+static size_t cap_pcm_frames;
+static int cap_pcm_overflow;
 
 /* The six callbacks a frontend installs. Each counts what reached it, so "the module delivered nothing"
  * is a number and not an impression. */
@@ -590,6 +598,25 @@ static void on_audio(int16_t left, int16_t right)
 
 static size_t on_audio_batch(const int16_t *data, size_t frames)
 {
+  if (cap_capture != 0 && cap_pcm_flag != 0) {
+    /* Validate the pointer, the frame count and the frames*2 extent BEFORE the copy. A malformed batch and a
+     * batch or running total above the mode-local cap are the same named finding; the stream is never
+     * truncated into a summary. A zero-frame batch is a legitimate no-op. */
+    if (data == NULL) {
+      if (frames != 0u) {
+        cap_pcm_overflow = 1;
+      }
+    } else if (frames != 0u) {
+      if (frames > SIZE_MAX / 2u || frames > cap_pcm_cap - cap_pcm_frames) {
+        cap_pcm_overflow = 1;
+      } else {
+        memcpy(&cap_pcm[cap_pcm_frames * 2u], data, frames * 2u * sizeof(int16_t));
+        cap_pcm_frames += frames;
+      }
+    }
+    counts.audio_frames += (unsigned)frames;
+    return frames;
+  }
   if (obj_capture != 0) {
     unsigned long first = (unsigned long)obj.audio_frames;
     unsigned long b = (unsigned long)obj.audio_batches;
@@ -3665,11 +3692,10 @@ static int mode_capture_k(const probe_api *api, unsigned frame_index, unsigned m
   unsigned k;
   unsigned a;
   unsigned b;
+  size_t i;
+  unsigned peak = 0u;
+  long first_nonzero = -1;
   int ok = 1;
-
-  /* Task 1 selects and hashes a frame; the bounded PCM limb is task 2. */
-  (void)pcm;
-  (void)pcm_max_frames;
 
   memset(&demo, 0, sizeof demo);
   memset(&obj, 0, sizeof obj);
@@ -3693,6 +3719,11 @@ static int mode_capture_k(const probe_api *api, unsigned frame_index, unsigned m
   cap_bad_geometry = 0;
   cap_bad_palette = 0;
   cap_blank = 0;
+  cap_pcm_flag = pcm;
+  cap_pcm_cap = (size_t)pcm_max_frames;
+  cap_pcm_frames = 0u;
+  cap_pcm_overflow = 0;
+  cap_pcm = NULL;
   memset(cap_frame, 0, sizeof cap_frame);
 
   /* Build the reverse map from the module's own palette and refuse a duplicate triple: two entries with the same
@@ -3711,6 +3742,19 @@ static int mode_capture_k(const probe_api *api, unsigned frame_index, unsigned m
         printf("-- FAIL libretro-capture-k-palette: entries %u and %u share %06" PRIx32 "\n", a, b, cap_reverse[a]);
         return 1;
       }
+    }
+  }
+
+  if (pcm != 0) {
+    if (cap_pcm_cap == 0u || cap_pcm_cap > SIZE_MAX / (2u * sizeof(int16_t))) {
+      printf("-- FAIL libretro-capture-k-pcm-overflow: --pcm-max-frames=%u is not a usable buffer size\n",
+             pcm_max_frames);
+      return 1;
+    }
+    cap_pcm = (int16_t *)malloc(cap_pcm_cap * 2u * sizeof(int16_t));
+    if (cap_pcm == NULL) {
+      printf("-- FAIL libretro-capture-k-pcm-overflow: no storage for %u stereo frames\n", pcm_max_frames);
+      return 1;
     }
   }
 
@@ -3734,6 +3778,13 @@ static int mode_capture_k(const probe_api *api, unsigned frame_index, unsigned m
     printf("-- FAIL libretro-capture-k-missing: frame=%u delivered=%u runs=%u\n", frame_index, cap_delivered,
            max_frames);
     ok = 0;
+  } else if (pcm != 0 && cap_pcm_overflow != 0) {
+    printf("-- FAIL libretro-capture-k-pcm-overflow: the delivery or running total exceeded %u stereo frames\n",
+           pcm_max_frames);
+    ok = 0;
+  } else if (pcm != 0 && cap_pcm_frames == 0u) {
+    printf("-- FAIL libretro-capture-k-pcm-empty: the run delivered no audio frames\n");
+    ok = 0;
   }
 
   if (ok != 0) {
@@ -3742,9 +3793,29 @@ static int mode_capture_k(const probe_api *api, unsigned frame_index, unsigned m
     printf("-- libretro-capture-k frame=%u sha256=", frame_index);
     cap_print_sha(sha);
     printf(" uniform=%u frames=%u", cap_uniform, cap_delivered);
+    if (pcm != 0) {
+      for (i = 0u; i < cap_pcm_frames; i++) {
+        const int l = (int)cap_pcm[2u * i];
+        const int r = (int)cap_pcm[2u * i + 1u];
+        const int al = l < 0 ? -l : l;
+        const int ar = r < 0 ? -r : r;
+        if ((unsigned)al > peak) {
+          peak = (unsigned)al;
+        }
+        if ((unsigned)ar > peak) {
+          peak = (unsigned)ar;
+        }
+        if (first_nonzero < 0 && (l != 0 || r != 0)) {
+          first_nonzero = (long)i;
+        }
+      }
+      printf(" pcm-frames=%u pcm-peak=%u pcm-first-nonzero=%ld", (unsigned)cap_pcm_frames, peak, first_nonzero);
+    }
     printf("\n");
   }
 
+  free(cap_pcm);
+  cap_pcm = NULL;
   return ok == 1 ? 0 : 1;
 }
 
