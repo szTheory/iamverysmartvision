@@ -26,18 +26,18 @@
     },
     {
       "path": "fixtures/FX-capture-selftest-media/pcm-tone.wav.b64",
-      "sha256": "dc1f0cf34770d9b34edabf797b8f70fc718bdb9815f7f5842b05174eab18d5ff",
-      "size_bytes": 26014
+      "sha256": "4d3f921451a2661b32846bfc1e54412db672d27e085179e31bec0db0b110bfb9",
+      "size_bytes": 25677
     },
     {
       "path": "fixtures/FX-capture-selftest-media/pcm-silent.wav.b64",
-      "sha256": "895cd0629b61b538f3aad7806f5b33ab1b663aec23544291bb0790280d19f0a4",
-      "size_bytes": 26014
+      "sha256": "9e808f2f6d7214618993bfe3368bab86d3989ee48f2e62dc7132c9abadc59488",
+      "size_bytes": 25677
     },
     {
       "path": "fixtures/FX-capture-selftest-media/pcm-silent-trailing.wav.b64",
-      "sha256": "1ce687f41425ae3bbfa534eeea8ba7d34b4136e332640263c9f0c66bd2304691",
-      "size_bytes": 26035
+      "sha256": "7599cdb54bdc45187b09bda65c737b047c73cfe6639f39886c1c7beb74266ec9",
+      "size_bytes": 25697
     }
   ],
   "licence": "MIT",
@@ -46,10 +46,17 @@
     "text_sha256": "aeb83b57ece8dbf61992ea3bd58952f17e30959787fc6c9f82451f17baa67c26",
     "accessed": "2026-12-18"
   },
-  "copyright": ["Copyright (c) 2026 iamverysmartvision contributors"],
+  "copyright": [
+    "Copyright (c) 2026 iamverysmartvision contributors"
+  ],
   "notices": [],
   "redistributable": "yes",
-  "allowed_use": ["local-test", "ci", "repo", "release"],
+  "allowed_use": [
+    "local-test",
+    "ci",
+    "repo",
+    "release"
+  ],
   "rights_review": {
     "status": "author-attested",
     "by": "project contributors",

@@ -246,10 +246,11 @@ path = sys.argv[1]
 want = int(sys.argv[2])
 MAX_BYTES = 256 * 1024 * 1024
 
-# The pinned build's chunk layout (D-95-04): a four-character tag, a NUL pad, a 4-byte little-endian
-# size, then three alignment bytes, so the payload starts twelve bytes after the tag. Named here so
-# the offset is one contract, not a magic number in the loop below.
-DATA_SIZE_OFF = 5        # four-character tag + one NUL pad
+# The pinned build's chunk layout (D-95-04), measured from the real 1.22.2 WAV header: a
+# four-character tag, a NUL pad, three pad bytes, then a 4-byte little-endian size, so the payload
+# starts twelve bytes after the tag and the size sits at tag+8. Named here so the offset is one
+# contract, not a magic number in the loop below.
+DATA_SIZE_OFF = 8        # four-character tag + NUL pad + three pad bytes
 DATA_PAYLOAD_OFF = 12    # tag + pad + size + three-byte alignment pad
 FRAME_BYTES = 4          # 16-bit stereo: one left sample and one right sample
 
