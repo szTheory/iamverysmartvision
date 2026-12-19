@@ -4,14 +4,19 @@
 # check. A failure here blocks nothing. The one run line is the whole lane: fetch the pinned frontend,
 # stage the release module, judge the runner/callback/frontend frame and PCM, refuse the stub, fail on
 # a zero capture and print one exit token. The ci-parity step holds this file to its own table.
-# Control overlay (plan 96-04): this file is otherwise valid -- dispatch plus a schedule with its cron
-# child -- but adds a push trigger beside them, so the ci-parity-capture-trigger clause must fire by
-# name while the schedule is accepted.
+# Control overlay (plan 96-04, review WR-01): one overlay carries every trigger limb the iscap branch
+# must refuse -- a duplicate `workflow_dispatch`, a `schedule` with no `cron` child, a second
+# `schedule` with two `cron` children, and a `push` -- because a second control directory would move
+# controls=438. The END lines name each quantity (`dispatch=2`, `schedule=2`,
+# `schedule-without-cron`, `cron=2`) and the EXPECT file requires all four plus the push finding.
 name: capture
 on:
   workflow_dispatch:
+  workflow_dispatch:
+  schedule:
   schedule:
     - cron: '41 6 * * 1'
+    - cron: '0 0 * * 1'
   push:
 permissions:
   contents: read
