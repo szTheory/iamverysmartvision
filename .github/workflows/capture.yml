@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
-# The hosted capture capability gate (plan 95-03, D-95-09): manual dispatch only, never scheduled,
-# never called by release.yml and never a required check. A failure here blocks nothing. The lane run
-# is the whole capture: fetch the pinned frontend, stage the release module, capture one frame and one
-# PCM buffer headlessly, refuse the stub, fail on a zero capture and print one exit token. The apt step
-# installs the five desktop libraries the pinned AppImage needs on a bare ubuntu-24.04 runner (the
-# lane's ldd preflight names them if any is still absent); the lane itself stays provisioning-free.
+# The hosted capture capability gate (plan 95-03, D-95-09; plan 96-04, D-96-01): manual dispatch plus
+# one weekly schedule, never a push or pull request, never called by release.yml and never a required
+# check. A failure here blocks nothing. The lane run is the whole capture: fetch the pinned frontend,
+# stage the release module, judge the runner/callback/frontend frame and PCM, refuse the stub, fail on
+# a zero capture and print one exit token. The apt step installs the five desktop libraries the pinned
+# AppImage needs on a bare ubuntu-24.04 runner (the lane's ldd preflight names them if any is still
+# absent); the lane itself stays provisioning-free.
 # The apt line supplies the five desktop libraries the pinned AppImage links against but the hosted
 # runner image does not carry (attempt 2, 2026-12-18); the lane still refuses a missing library by
 # name, so the install is provisioning, not a widened guard.
@@ -12,6 +13,8 @@
 name: capture
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '41 6 * * 1'
 permissions:
   contents: read
 jobs:

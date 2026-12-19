@@ -809,16 +809,22 @@ add_test(NAME runner-process
           "$<TARGET_FILE:ivs_asm>" "$<TARGET_FILE:ivs_blank_probe>")
 set_tests_properties(runner-process PROPERTIES SKIP_RETURN_CODE 77)
 
-# The fake frontend (plan 31-01; --mode frame|av|input|state since plan 32-01, FE-02, T-32-04). ONE recorded
-# deviation from "links no core": the state mode must reseal a snapshot trailer, and the tree has exactly one
-# SHA-256 - core/src/common/ivs_sha256.c - so this target COMPILES that one integer-only utility TU and includes
-# common/ivs_sha256.h. `target_link_libraries` is unmoved (still no ivs_core), the module is still dlopened, and
-# only host/libretro/ivs_libretro.h is included for the module's ABI, so every case remains a statement about the
-# ARTIFACT rather than about the runner. The alternative - a second, hand-written SHA-256 in a test - would be a
-# copied constant table and a second implementation of a security-relevant digest (R17), so it is refused.
-add_executable(ivs_libretro_probe ivs_libretro_probe.c "${PROJECT_SOURCE_DIR}/core/src/common/ivs_sha256.c")
+# The fake frontend (plan 31-01; --mode frame|av|input|state since plan 32-01, FE-02, T-32-04). TWO recorded
+# deviations from "links no core", both stated rather than hidden. FIRST: the state mode must reseal a snapshot
+# trailer, and the tree has exactly one SHA-256 - core/src/common/ivs_sha256.c - so this target COMPILES that one
+# integer-only utility TU and includes common/ivs_sha256.h. The alternative - a second, hand-written SHA-256 in a
+# test - would be a copied constant table and a second implementation of a security-relevant digest (R17), so it is
+# refused. SECOND (plan 96-01, CAP-03): --mode palette and --mode capture-k must speak the module's ONE palette, so
+# the probe links the module's own `ivs_host_frame_export` object and includes runner/frame_export.h; a palette table
+# typed here would let the probe disagree with the module about a colour and the frame-k comparison would then be
+# measuring two tables, not one artifact. `target_link_libraries` is unmoved (still no ivs_core), the module is still
+# dlopened, and only host/libretro/ivs_libretro.h is included for the module's ABI, so every case remains a statement
+# about the ARTIFACT rather than about the runner.
+add_executable(ivs_libretro_probe ivs_libretro_probe.c "${PROJECT_SOURCE_DIR}/core/src/common/ivs_sha256.c"
+  $<TARGET_OBJECTS:ivs_host_frame_export>)
 target_include_directories(ivs_libretro_probe PRIVATE
-  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro" "${PROJECT_SOURCE_DIR}/core/src")
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro" "${PROJECT_SOURCE_DIR}/core/src"
+  "${PROJECT_SOURCE_DIR}/runner" "${PROJECT_SOURCE_DIR}/core/include")
 target_link_libraries(ivs_libretro_probe PRIVATE ivs_warnings ivs_san ${CMAKE_DL_LIBS})
 
 # The ABI shape probe (plan 31-01, FE-01, W24, T-31-02): prints the size, offset and value rows of

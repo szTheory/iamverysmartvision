@@ -11,3 +11,9 @@ capture-pcm-silent-trailing-refused
 capture-content-path-refused
 capture-stub-module
 capture-zero-capture
+capture-slot-frame
+capture-slot-truncated
+capture-palette-unmapped
+capture-misaligned-mismatch
+capture-uniform-classified
+capture-pcm-compare

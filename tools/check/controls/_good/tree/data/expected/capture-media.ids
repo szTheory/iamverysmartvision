@@ -11,7 +11,15 @@
 #   frame-colour-type <n>
 #   frame-interlace <n>
 #   frame-distinct-min <n>
+#   frame-header-bytes <n>
+#   frame-aligned-index <n>
+#   frame-misaligned-runner-index <n>
+#   frame-misaligned-frontend-index <n>
+#   frame-aligned-source <path>
 #   pcm-peak-min <n>
+#   limit <name> <integer>
+#   reason <token> refuse
+#   token <word>
 fixture-dir fixtures
 media lamp-tone fixtures/FX-demo-lamp-tone-1/lamp-tone.asm lamp-tone.ivsc -
 media diag-ctrl-psg-1 fixtures/FX-diag-ctrl-psg-1/diag-ctrl-psg-1.listing.txt diag-ctrl-psg-1.ivsc -
@@ -22,4 +30,31 @@ frame-bit-depth 8
 frame-colour-type 2
 frame-interlace 0
 frame-distinct-min 2
+frame-header-bytes 32
+frame-aligned-index 11
+frame-misaligned-runner-index 3
+frame-misaligned-frontend-index 4
+frame-aligned-source data/video/frames/F-S1.frame
+frontend-log-bound [Screenshot] Taking a screenshot before exiting
 pcm-peak-min 1
+limit pcm-frames-tolerance 0
+limit pcm-first-nonzero-tolerance 0
+token aligned
+token misaligned
+token uniform
+token pcm
+reason capture-slot-truncated refuse
+reason capture-slot-missing refuse
+reason capture-slot-geometry refuse
+reason capture-frame-blank refuse
+reason capture-palette-unmapped refuse
+reason capture-pcm-mismatch refuse
+reason capture-pcm-empty refuse
+reason capture-aligned-mismatch refuse
+reason capture-misaligned-matched refuse
+reason capture-misaligned-vacuous refuse
+reason capture-callback-mismatch refuse
+reason capture-callback-unavailable refuse
+reason capture-callback-frames refuse
+reason capture-frontend-bound refuse
+reason capture-runner-unavailable refuse

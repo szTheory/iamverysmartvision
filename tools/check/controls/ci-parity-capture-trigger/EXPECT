@@ -1,1 +1,5 @@
 FAIL ci-parity-capture-trigger: .github/workflows/capture.yml:
+dispatch=2
+schedule=2
+schedule-without-cron
+cron=2

@@ -1,15 +1,26 @@
 # The capture lane's orchestration self-test inventory for the known-good control tree (plan 95-03,
 # review WR-06), copied from the real tree. Every name is a case the lane's --selftest passed this run;
 # the --selftests mode refuses a name the run did not pass.
-capture-lane-proven
+capture-lane-judged
 capture-lane-version-unpinned
 capture-lane-digest-mismatch
 capture-lane-frame-uniform
+capture-lane-misaligned-uniform
 capture-lane-pcm-silent
 capture-lane-pcm-silent-trailing
 capture-lane-stub-refused
 capture-lane-zero-capture
 capture-lane-timeout
+capture-lane-attempt-bound
 capture-lane-limit-invalid
 capture-lane-media-digest-mismatch
 capture-lane-content-path-refused
+capture-lane-callback-mismatch
+capture-lane-callback-frames
+capture-lane-frontend-bound
+capture-lane-aligned-mismatch
+capture-lane-misaligned-matched
+capture-lane-misaligned-vacuous
+capture-lane-pcm-mismatch
+capture-lane-runner-unavailable
+capture-lane-cost-no-go

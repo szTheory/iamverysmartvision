@@ -1491,3 +1491,11 @@ ci-parity control ci-parity-gate-job-set GRD-04
 # `capture-content-path-refused`. Both requirements are Complete on the bounded no-go (D-95-07, D-95-10).
 raw-video-separate mutant capture-frame-decoded CAP-01
 libretro-refusals control capture-content-path-refused CAP-02
+
+# Phase 96 (CAP-03, CAP-04, 2026-12-19): two mutant rows under the existing `raw-video-separate`
+# gate name, so `gates` stays 180 and `lines` moves 604 -> 606. CAP-03's row is the committed
+# helper case `capture-misaligned-mismatch` (the comparison can fail by name); CAP-04's is
+# `capture-uniform-classified` (a uniform plane is counted, a two-colour one is not). Both cases
+# resolve in data/expected/capture-selftests.ids.
+raw-video-separate mutant capture-misaligned-mismatch CAP-03
+raw-video-separate mutant capture-uniform-classified CAP-04
