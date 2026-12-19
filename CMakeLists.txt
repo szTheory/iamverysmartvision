@@ -49,6 +49,16 @@ add_subdirectory(tools/inspect)
 # Presentation limb (Phase 23, plan 23-02, TOOL-10): build-only executable ivs-present, no install rule, so
 # it is never shipped and the installed prefix keeps its eleven paths.
 add_subdirectory(tools/present)
+# The export spelling of the two host modules (plan 95-02, CAP-02): defined ONCE here, before host/ and
+# tests/, so host/libretro's MODULE and the tests' capture stub MODULE define the same IVS_API spelling.
+# Every project target carries -fvisibility=hidden (cmake/IvsWarnings.cmake) and the installed headers
+# keep IVS_API empty (D-35), so a target that does not define it exports nothing a frontend could resolve.
+if(MSVC)
+  set(ivs_host_api "__declspec(dllexport)")
+else()
+  set(ivs_host_api "__attribute__((visibility(\"default\")))")
+endif()
+
 # Host shim (plan 15-01, TOOL-08, D-48, D-35): a build-only SHARED target with no install rule, so the
 # installed package keeps its eleven paths and the release ships no shared object.
 add_subdirectory(host)
