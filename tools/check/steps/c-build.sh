@@ -18,7 +18,8 @@
 # the toy project now writes ivs-present-sources.txt too, or the new module line would have no toy
 # substrate and _good/c-build -- and with it every c-build control -- would go red.
 # Build logs are printed only on failure.
-# Tokens: c-build-failed: <preset>, c-build-unlisted-source: <path>.
+# Tokens: c-build-failed: <preset>, c-build-unlisted-source: <path>, and the capture stub's three
+# limbs (review WR-07): c-build-stub-sentinel, c-build-stub-symbols, c-build-stub-load.
 # Stats: cc=<CMAKE_C_COMPILER_ID of the dev tree> c-presets=<n>.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
@@ -47,6 +48,44 @@ for preset in dev release; do
     bad c-build-failed "dev (ivs_faults)"
   fi
 done
+
+# The capture gate's stub module is EXCLUDE_FROM_ALL, so no preset builds it and the hosted lane is
+# dispatch-only. Build it here and prove its sentinel, its exported surface and its load, so a compile
+# break or a symbol drift is red on every gate (review WR-07). The toy control project defines an empty
+# target of the same name and compiles nothing, so the sentinel/symbol/load checks run only where the
+# real stub file exists.
+if ! cmake --build --preset dev --target ivs_capture_stub > "$tmp/dev.stub.log" 2>&1; then
+  cat "$tmp/dev.stub.log"
+  bad c-build-failed "dev (ivs_capture_stub)"
+else
+  case $(uname -s) in Darwin) stub_ext=dylib ;; *) stub_ext=so ;; esac
+  stub="$ROOT/build/dev/tests/ivs_capture_stub.$stub_ext"
+  probe="$ROOT/build/dev/tests/ivs_libretro_probe"
+  if [ -f "$stub" ]; then
+    stub_out=$(sh "$CHECK_DIR/capture-selftest.sh" --module-is-stub "$stub" 2>&1)
+    printf '%s\n' "$stub_out"
+    case $stub_out in
+      module=stub) ;;
+      *) bad c-build-stub-sentinel "the stub module is not refused as module=stub" ;;
+    esac
+    sym_out=$(sh "$CHECK_DIR/host-symbols.sh" "$stub" "$ROOT/data/expected/libretro-symbols.ids" 2>&1)
+    sym_rc=$?
+    printf '%s\n' "$sym_out"
+    [ "$sym_rc" -eq 0 ] || bad c-build-stub-symbols "host-symbols exited $sym_rc"
+    if [ -f "$probe" ]; then
+      mkdir -p "$tmp/stub-sys" "$tmp/stub-cart"
+      load_out=$("$probe" "$stub" "$tmp/stub-sys" "$tmp/stub-cart/stub.ivsc" --mode stub-load 2>&1)
+      load_rc=$?
+      printf '%s\n' "$load_out"
+      case $load_out in
+        *'-- libretro-stub-load loaded=1 video=0 audio=0 name=ivs-capture-stub'*) ;;
+        *) bad c-build-stub-load "the stub-load probe printed no pass line (exit $load_rc)" ;;
+      esac
+    else
+      bad c-build-stub-load "ivs_libretro_probe is not built"
+    fi
+  fi
+fi
 
 # Each item: <tracked-path regex> <repo-relative source list the build writes to build/dev>.
 for mod in '^core/.*[.]c$ ivs-core-sources.txt' '^runner/.*[.]c$ ivs-runner-sources.txt' \

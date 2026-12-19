@@ -2379,6 +2379,36 @@ out:
   return ok == 1 ? 0 : 1;
 }
 
+/* ---- --mode stub-load (plan 95-02, CAP-02, D-95-07) ------------------------------------- */
+
+/* The capture gate's stub module is the exact stand-in for the "count the callbacks instead of reading
+ * the bytes" loophole: it loads, answers the 25 entry points and delivers nothing. The generic block
+ * above has already resolved every name and required retro_load_game to answer 1; this mode then
+ * requires the module's OWN library_name to be the sentinel `ivs-capture-stub`, runs three frames and
+ * requires both delivery counters to stay 0. It reads no content and asserts no geometry, so the
+ * stub's zeroed A/V info cannot make it fail for an unrelated reason. */
+static int mode_stub_load(const probe_api *api)
+{
+  ivs_retro_system_info si;
+  unsigned k;
+
+  memset(&si, 0, sizeof si);
+  api->get_system_info(&si);
+  if (si.library_name == NULL || strcmp(si.library_name, "ivs-capture-stub") != 0) {
+    printf("-- FAIL libretro-stub-name: %s\n", si.library_name == NULL ? "-" : si.library_name);
+    return 1;
+  }
+  for (k = 0u; k < 3u; k++) {
+    api->run();
+  }
+  if (counts.frames != 0u || counts.audio_frames != 0u) {
+    printf("-- FAIL libretro-stub-delivery: video=%u audio=%u\n", counts.frames, counts.audio_frames);
+    return 1;
+  }
+  printf("-- libretro-stub-load loaded=1 video=0 audio=0 name=ivs-capture-stub\n");
+  return 0;
+}
+
 static void demo_reset(void)
 {
   memset(&demo, 0, sizeof demo);
@@ -3475,7 +3505,7 @@ static int mode_picture(probe_api *api, picture_scene scene, const char *standin
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|load-frames|fault]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|load-frames|fault|stub-load]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry|late] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
@@ -3670,7 +3700,8 @@ int main(int argc, char **argv)
       strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
       strcmp(mode, "demo-reload") != 0 && strcmp(mode, "colours") != 0 && strcmp(mode, "picture") != 0 &&
-      strcmp(mode, "load-frames") != 0 && strcmp(mode, "fault") != 0) {
+      strcmp(mode, "load-frames") != 0 && strcmp(mode, "fault") != 0 &&
+      strcmp(mode, "stub-load") != 0) {
     usage();
     return 1;
   }
@@ -4234,6 +4265,8 @@ int main(int argc, char **argv)
       rc = mode_picture(&api, (picture_scene)picture_scene_index, picture_standin);
     } else if (strcmp(mode, "load-frames") == 0) {
       rc = mode_load_frames(&api, load_standin_arg != NULL);
+    } else if (strcmp(mode, "stub-load") == 0) {
+      rc = mode_stub_load(&api);
     } else if (strcmp(mode, "objective") == 0) {
       probe_ids ids;
       if (!ids_load(objective_ids, &ids)) {

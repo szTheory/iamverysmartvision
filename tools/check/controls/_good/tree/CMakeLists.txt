@@ -17,3 +17,7 @@ file(WRITE "${CMAKE_BINARY_DIR}/ivs-flatwrap-sources.txt" "")
 file(WRITE "${CMAKE_BINARY_DIR}/ivs-inspect-sources.txt" "tools/inspect/good.c\n")
 file(WRITE "${CMAKE_BINARY_DIR}/ivs-present-sources.txt" "tools/present/good.c\n")
 add_custom_target(ivs_faults)
+# The capture stub target the real tree builds (review WR-07): the toy project compiles nothing, so this
+# is an empty target of the same name; c-build's sentinel/symbol/load checks run only where a real stub
+# file exists.
+add_custom_target(ivs_capture_stub)

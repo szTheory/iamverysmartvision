@@ -1,0 +1,11 @@
+# Capture stand-in inventory for the known-good control tree (plan 95-01), copied from the real tree.
+# Every name is a case the helper's --cases mode passed this run; the --selftests mode refuses a name
+# the run did not pass.
+capture-frame-decoded
+capture-frame-uniform-refused
+capture-pcm-peak
+capture-pcm-silent-refused
+capture-pcm-silent-trailing-refused
+capture-content-path-refused
+capture-stub-module
+capture-zero-capture

@@ -862,3 +862,52 @@ target_include_directories(ivs_libretro_refusals PRIVATE
 target_compile_definitions(ivs_libretro_refusals PRIVATE "IVS_RETRO_BUILD_VERSION=\"${PROJECT_VERSION}\"")
 target_link_libraries(ivs_libretro_refusals PRIVATE ivs_core ivs_refpcm ivs_warnings ivs_san)
 add_dependencies(ivs_libretro_refusals ivs_libretro_demo_images)
+
+# The capture gate's stub module (plan 95-02, CAP-02, D-95-07): a MODULE that loads, answers the 25
+# entry points and delivers no frame and no audio. It is the exact stand-in for the "counts callbacks
+# instead of bytes" loophole, and tools/check/capture-selftest.sh refuses it by the `ivs-capture-stub`
+# sentinel its library_name carries. Three properties, each the reason it is written here:
+#   - MODULE, PREFIX "" and an explicit platform SUFFIX: a frontend dlopens a file, so the artifact is
+#     not a shared library with a library's soname and not a program;
+#   - IVS_API is the ROOT's ivs_host_api spelling, the same one host/CMakeLists.txt gives the real
+#     module, because every project target carries -fvisibility=hidden and the header keeps IVS_API
+#     empty: without it the stub would export nothing and dlsym would fail;
+#   - the export list is GENERATED from data/expected/libretro-symbols.ids with the same reader the
+#     real module uses, so the stub's exported set is the same 25-name pin and tools/check/host-symbols.sh
+#     reads it in both directions rather than trusting default visibility alone.
+# EXCLUDE_FROM_ALL and no add_test: no preset builds it by default and it is never a ctest test; the
+# capture gate builds it by target name. It links no core and includes only the ABI header.
+file(STRINGS "${PROJECT_SOURCE_DIR}/data/expected/libretro-symbols.ids" IVS_CAPTURE_STUB_SYMBOLS
+  REGEX "^[A-Za-z_][A-Za-z0-9_]*$")
+add_library(ivs_capture_stub MODULE EXCLUDE_FROM_ALL libretro-capture-stub.c)
+target_include_directories(ivs_capture_stub PRIVATE
+  "${PROJECT_SOURCE_DIR}/host" "${PROJECT_SOURCE_DIR}/host/libretro")
+target_compile_definitions(ivs_capture_stub PRIVATE "IVS_API=${ivs_host_api}")
+target_link_libraries(ivs_capture_stub PRIVATE ivs_warnings)
+set_target_properties(ivs_capture_stub PROPERTIES OUTPUT_NAME ivs_capture_stub PREFIX "")
+if(APPLE)
+  set_target_properties(ivs_capture_stub PROPERTIES SUFFIX ".dylib")
+else()
+  set_target_properties(ivs_capture_stub PROPERTIES SUFFIX ".so")
+endif()
+# The export list, one contract file read by the linker here and by tools/check/host-symbols.sh there.
+# Apple's ld adds the leading underscore itself, so the generated list carries it and the check's
+# norm() recipe strips it again; GNU's version script names the symbol as written.
+if(APPLE)
+  set(ivs_capture_stub_exports "")
+  foreach(sym IN LISTS IVS_CAPTURE_STUB_SYMBOLS)
+    string(APPEND ivs_capture_stub_exports "_${sym}\n")
+  endforeach()
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/capture-stub-exports.txt" CONTENT "${ivs_capture_stub_exports}")
+  target_link_options(ivs_capture_stub PRIVATE
+    "LINKER:-exported_symbols_list,${CMAKE_CURRENT_BINARY_DIR}/capture-stub-exports.txt")
+elseif(NOT MSVC)
+  set(ivs_capture_stub_exports "{ global:\n")
+  foreach(sym IN LISTS IVS_CAPTURE_STUB_SYMBOLS)
+    string(APPEND ivs_capture_stub_exports "  ${sym};\n")
+  endforeach()
+  string(APPEND ivs_capture_stub_exports "  local: *;\n};\n")
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/capture-stub-exports.map" CONTENT "${ivs_capture_stub_exports}")
+  target_link_options(ivs_capture_stub PRIVATE
+    "LINKER:--version-script,${CMAKE_CURRENT_BINARY_DIR}/capture-stub-exports.map")
+endif()

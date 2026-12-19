@@ -17,6 +17,14 @@
 #   tests-truncated, tests-plan-mismatch, tests-failed, tests-suite-missing,
 #   tests-inventory-empty, tests-ctest-drift, tests-vectors-digest, verify-targets-empty,
 #   verify-targets-unrunnable, verify-targets-selftest-missing, verify-targets-selftest-inventory.
+#   Plan 95-02 folds the capture helper in, so its tokens are this step's too: capture-selftest-unrunnable,
+#   capture-selftest-missing, capture-selftest-inventory, and the case tokens capture-frame-format,
+#   capture-frame-geometry, capture-frame-uniform, capture-pcm-header, capture-pcm-silent,
+#   capture-content-path-refused, capture-media-missing, capture-stub-unreadable,
+#   capture-decoder-unavailable, capture-zero-capture and capture-zero-capture-unmeasured.
+#   Plan 95-03 (review WR-06) folds the lane's orchestration self-test in too, so its tokens are this
+#   step's: capture-lane-selftest, capture-lane-selftest-missing, capture-lane-selftest-inventory and
+#   capture-lane-selftest-unrunnable, plus the case token capture-lane-case.
 # Stats: tests-expected=<ids x presets> tests-executed=<n> tests-skipped=<k> tests-missing=0.
 # Output (plan 07-10, D-31): before the pass line (and before any FAIL line) one line
 #   `-- SKIPPED <preset>/<suite>/<id>: <reason>` per skipped id and preset, the reason being the text
@@ -320,6 +328,80 @@ fi
 sh "$CHECK_DIR/verify-targets.sh" "$ROOT/data/expected/verify-targets.ids" "$ROOT" \
   > "$tmp/vt-real.out" 2>&1
 fold_verify_targets "$tmp/vt-real.out" "$?"
+
+# The capture self-tests (plan 95-02, CAP-01, CAP-02, D-95-11): the frontend-free helper rides inside
+# this step so every guard the hosted capture lane relies on is re-run on every gate, not asserted once.
+# fold_capture prints the helper's informational `-- capture-selftest ` lines and turns every
+# `-- FAIL <token>: <detail>` line into a finding; a non-zero helper exit with no FAIL line would be
+# silent, so it becomes capture-selftest-unrunnable naming the exit code.
+fold_capture() {
+  fc_out=$1
+  fc_rc=$2
+  awk '/^-- capture-selftest /{ print }' "$fc_out"
+  while IFS= read -r fc_l; do
+    case $fc_l in
+      '-- FAIL '*)
+        fc_r=${fc_l#-- FAIL }
+        fc_tok=${fc_r%%:*}
+        fc_det=${fc_r#*:}
+        fc_det=${fc_det# }
+        printf '%s %s\n' "$fc_tok" "$fc_det" >> "$find"
+        ;;
+    esac
+  done < "$fc_out"
+  if [ "$fc_rc" -ne 0 ] && ! grep -q '^-- FAIL ' "$fc_out"; then
+    bad capture-selftest-unrunnable "helper exited $fc_rc"
+  fi
+}
+
+# The lane's own orchestration self-test (plan 95-03, review WR-06): the one-line contract, the no-go
+# reason vocabulary, the stub bound and the timeout handling are tested only here, so the lane's
+# --selftest rides inside this step beside the helper fold. It is hermetic (a fake frontend, no
+# download, no build), so it runs in the real tree and in the control good tree alike.
+fold_lane() {
+  fl_out=$1
+  fl_rc=$2
+  awk '/^-- capture-lane-selftest /{ print }' "$fl_out"
+  while IFS= read -r fl_l; do
+    case $fl_l in
+      '-- FAIL '*)
+        fl_r=${fl_l#-- FAIL }
+        fl_tok=${fl_r%%:*}
+        fl_det=${fl_r#*:}
+        fl_det=${fl_det# }
+        printf '%s %s\n' "$fl_tok" "$fl_det" >> "$find"
+        ;;
+    esac
+  done < "$fl_out"
+  if [ "$fl_rc" -ne 0 ] && ! grep -q '^-- FAIL ' "$fl_out"; then
+    bad capture-lane-selftest-unrunnable "helper exited $fl_rc"
+  fi
+}
+
+# The cases: --cases decodes the committed synthetic fixtures, runs the seven cases against the root
+# pin and records each PASSED case name in $tmp/cap-ran. The pin and the inventory resolve from
+# $ROOT, so the real tree and the control good tree each use their own copies.
+: > "$tmp/cap-ran"
+sh "$CHECK_DIR/capture-selftest.sh" --cases "$ROOT" "$tmp/cap-ran" > "$tmp/cap-cases.out" 2>&1
+fold_capture "$tmp/cap-cases.out" "$?"
+# The inventory's own honesty: every name in data/expected/capture-selftests.ids must be a case this
+# run passed, so a renamed or deleted case cannot leave an important-gates registry row resolving
+# through nothing.
+sh "$CHECK_DIR/capture-selftest.sh" --selftests \
+  "$ROOT/data/expected/capture-selftests.ids" "$tmp/cap-ran" > "$tmp/cap-self.out" 2>&1
+fold_capture "$tmp/cap-self.out" "$?"
+
+# The capture lane's orchestration self-test (plan 95-03, review WR-06). The lane lives beside
+# tools/check, so the step reaches it as $CHECK_DIR/../capture-lane.sh; the lane derives its own root
+# and is hermetic. Every passed case name is recorded in $tmp/lane-ran, and the lane's --selftests mode
+# refuses a name in data/expected/capture-lane-selftests.ids this run did not pass.
+: > "$tmp/lane-ran"
+sh "$CHECK_DIR/../capture-lane.sh" --selftest > "$tmp/lane.out" 2>&1
+fold_lane "$tmp/lane.out" "$?"
+awk '/^-- capture-lane-case .* ok$/{ print $3 }' "$tmp/lane.out" > "$tmp/lane-ran"
+sh "$CHECK_DIR/../capture-lane.sh" --selftests \
+  "$ROOT/data/expected/capture-lane-selftests.ids" "$tmp/lane-ran" > "$tmp/lane-self.out" 2>&1
+fold_lane "$tmp/lane-self.out" "$?"
 
 if [ -s "$find" ]; then
   sort -u "$find" | while IFS= read -r l; do

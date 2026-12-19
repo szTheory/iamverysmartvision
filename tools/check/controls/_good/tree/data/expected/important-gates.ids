@@ -136,3 +136,5 @@ toy-libretro control toy-control GRD-02
 toy-libretro control toy-control GRD-03
 toy-libretro control toy-control GRD-04
 toy-libretro control toy-control VAC-01
+toy-libretro control toy-control CAP-01
+toy-libretro control toy-control CAP-02

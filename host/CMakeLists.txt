@@ -29,12 +29,8 @@ target_include_directories(ivs_host_frame_export PRIVATE "${PROJECT_SOURCE_DIR}/
 target_link_libraries(ivs_host_frame_export PRIVATE ivs_warnings ivs_san)
 set_target_properties(ivs_host_frame_export PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-# The export spelling of the two host modules.
-if(MSVC)
-  set(ivs_host_api "__declspec(dllexport)")
-else()
-  set(ivs_host_api "__attribute__((visibility(\"default\")))")
-endif()
+# The export spelling of the two host modules is defined once at the ROOT (plan 95-02, CAP-02), before
+# add_subdirectory(host), so this directory and tests/ share one spelling: ivs_host_api.
 
 add_library(ivs_retro_shim SHARED ivs_retro_shim.c $<TARGET_OBJECTS:ivs_host_frame_export>)
 target_include_directories(ivs_retro_shim PRIVATE
