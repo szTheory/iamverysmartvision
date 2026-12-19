@@ -141,7 +141,9 @@
 #            by plan 66-05 so the release-assets readiness selftest case `readiness-selftest` and
 #            the inner `SHA256SUMS` case `inner-digest` can be registered by name for REL-02/REL-03,
 #            and the ninth by plan 94-05 so the vacuity audit's committed stand-in cases in the
-#            `tests-inventory` step resolve by name for VAC-01, and every one of them is read here
+#            `tests-inventory` step resolve by name for VAC-01, and the tenth by plan 95-02 so the
+#            capture helper's committed cases in the same step can be registered by name for CAP-02,
+#            and every one of them is read here
 #            even where no row names a case, because the reader
 #            loop and the registry are separate acts), or a test id
 #            `<suite>.judge.<slug>`
@@ -220,10 +222,11 @@ if [ -f "$exp/important-gates-excluded.ids" ]; then
   done < "$tmp/excl.bad"
 fi
 
-# The nine inventories, one `<mechanism> <id>` line each: the faults and controls directories, the
-# eight mutant selftest files (the ninth inventory, data/expected/verify-targets-selftests.ids, was
-# added by plan 94-05 so the vacuity audit's committed stand-in cases resolve by name), and the
-# tests directory.
+# The ten inventories, one `<mechanism> <id>` line each: the faults and controls directories, the
+# nine mutant selftest files (the ninth inventory, data/expected/verify-targets-selftests.ids, was
+# added by plan 94-05 so the vacuity audit's committed stand-in cases resolve by name; the tenth,
+# data/expected/capture-selftests.ids, was added by plan 95-02 so the capture helper's committed cases
+# resolve by name), and the tests directory.
 : > "$tmp/known"
 for f in "$exp"/faults/*.ids; do
   [ -f "$f" ] || continue
@@ -236,7 +239,8 @@ done
 for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-selftest.ids" \
   "$exp/sources-selftests.ids" "$exp/discrepancies-selftests.ids" \
   "$exp/hygiene-selftests.ids" "$exp/profile-selftests.ids" \
-  "$exp/release-assets-selftests.ids" "$exp/verify-targets-selftests.ids"; do
+  "$exp/release-assets-selftests.ids" "$exp/verify-targets-selftests.ids" \
+  "$exp/capture-selftests.ids"; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "mutant", $1 }' "$f" >> "$tmp/known"
 done
