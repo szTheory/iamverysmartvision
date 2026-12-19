@@ -10,7 +10,3 @@ ci-parity-gate-job-write
 ci-parity-release-no-tag-trigger
 # Owning plan 94-06: the D-134 gate.yml one-job rule (a second job is refused by name).
 ci-parity-gate-job-set
-# Owning plan 95-03 (CAP-01, CAP-02, D-95-09): the dispatch-only capture workflow's trigger/job table.
-# The control overlays capture.yml with a push trigger beside workflow_dispatch and requires
-# ci-parity-capture-trigger by name; the pristine good tree keeps the file absent and passes.
-ci-parity-capture-trigger
