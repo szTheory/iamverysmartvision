@@ -33,6 +33,11 @@
       "path": "fixtures/FX-capture-selftest-media/pcm-silent.wav.b64",
       "sha256": "895cd0629b61b538f3aad7806f5b33ab1b663aec23544291bb0790280d19f0a4",
       "size_bytes": 26014
+    },
+    {
+      "path": "fixtures/FX-capture-selftest-media/pcm-silent-trailing.wav.b64",
+      "sha256": "1ce687f41425ae3bbfa534eeea8ba7d34b4136e332640263c9f0c66bd2304691",
+      "size_bytes": 26035
     }
   ],
   "licence": "MIT",
@@ -51,5 +56,5 @@
     "date": "2026-12-18"
   },
   "derived_from": [],
-  "note": "Project-authored synthetic media for the capture selftests; no third-party byte, picture, tune or font. The exact bytes are committed as base64 text and decoded by tools/check/capture-selftest.sh into its scratch tree at run time, because the gate's hygiene history rule refuses a binary-by-name file in history and the .gitignore keeps PNG and WAV out by default. frame-two-colours.png is 159x192, 8-bit truecolour (PNG colour type 2), non-interlaced, filter 0 per row, with every pixel (0,0,0) except the rectangle 30<=x<90, 40<=y<80 which is (16,64,224); frame-uniform.png is the same geometry and encoding with every pixel (0,0,0). pcm-tone.wav and pcm-silent.wav carry the pinned RetroArch 1.22.2 WAV driver's non-standard 56-byte header (five-byte tags with NUL padding, 'data' at offset 44, PCM payload at offset 56) followed by 4800 little-endian signed 16-bit stereo 48 kHz frames; pcm-tone.wav is a 440 Hz sine at peak 9999, pcm-silent.wav is all zeros. The base64 files are generated once from those bytes and committed; the gate never regenerates them, and the helper's --cases mode decodes them with python3 -I before judging size=159x192 distinct=2 and peak>=1 against the pin."
+  "note": "Project-authored synthetic media for the capture selftests; no third-party byte, picture, tune or font. The exact bytes are committed as base64 text and decoded by tools/check/capture-selftest.sh into its scratch tree at run time, because the gate's hygiene history rule refuses a binary-by-name file in history and the .gitignore keeps PNG and WAV out by default. frame-two-colours.png is 159x192, 8-bit truecolour (PNG colour type 2), non-interlaced, filter 0 per row, with every pixel (0,0,0) except the rectangle 30<=x<90, 40<=y<80 which is (16,64,224); frame-uniform.png is the same geometry and encoding with every pixel (0,0,0). pcm-tone.wav and pcm-silent.wav carry the pinned RetroArch 1.22.2 WAV driver's non-standard 56-byte header (five-byte tags with NUL padding, 'data' at offset 44, PCM payload at offset 56) followed by 4800 little-endian signed 16-bit stereo 48 kHz frames; pcm-tone.wav is a 440 Hz sine at peak 9999, pcm-silent.wav is all zeros; pcm-silent-trailing.wav is the pcm-silent.wav bytes followed by a standard RIFF `LIST`/`INFOISFT` chunk (4-byte id, 4-byte little-endian size 8, 8-byte payload), the metadata-after-samples shape the decoder must not read as audio (review CR-01). The base64 files are generated once from those bytes and committed; the gate never regenerates them, and the helper's --cases mode decodes them with python3 -I before judging size=159x192 distinct=2 and peak>=1 against the pin."
 }

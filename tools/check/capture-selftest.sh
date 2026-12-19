@@ -32,6 +32,26 @@ pin_rows() { awk -v k="$1" '!/^#/ && $1 == k { sub(/^[^ \t]+[ \t]+/, ""); print 
 limit() { awk -v k="$1" '!/^#/ && $1 == "limit" && $2 == k { print $3; exit }' "$PIN"; }
 physical() { (cd -P -- "$1" 2> /dev/null && pwd -P); }
 
+# Resolve a path's final component through any symlink chain and its directory through `cd -P`.
+# `physical` cannot be used on a file (cd fails on a non-directory), so a symlink *file* inside the
+# root would otherwise pass the containment test unresolved (review WR-03).
+physical_path() {
+  pp_path=$1
+  pp_hops=0
+  while [ -L "$pp_path" ] && [ "$pp_hops" -lt 40 ]; do
+    pp_link=$(readlink "$pp_path" 2> /dev/null) || return 1
+    case $pp_link in
+      /*) pp_path=$pp_link ;;
+      *) pp_path=$(dirname "$pp_path")/$pp_link ;;
+    esac
+    pp_hops=$((pp_hops + 1))
+  done
+  [ "$pp_hops" -lt 40 ] || return 1
+  pp_dir=$(physical "$(dirname "$pp_path")") || return 1
+  [ -n "$pp_dir" ] || return 1
+  printf '%s/%s\n' "$pp_dir" "$(basename "$pp_path")"
+}
+
 # The pin is an inventory: an absent or empty one is a named finding, never a quiet pass.
 pin_ready() {
   if [ ! -f "$PIN" ] || ! grep -q '[^[:space:]]' "$PIN" 2> /dev/null; then
@@ -198,9 +218,14 @@ PY
 }
 
 # Decode one WAV and judge it against the pin. The pinned frontend writes a non-standard 56-byte
-# header, so the payload is located by the `data` tag and read from twelve bytes after it, never from
-# a fixed 44-byte RIFF offset. Prints `peak=<n>` and exits 0 only when the maximum absolute sample is
-# at least pcm-peak-min. A zero peak is capture-pcm-silent; a missing data tag is capture-pcm-header.
+# header (five-byte tags: a four-character tag plus a NUL pad), so a chunk's 4-byte little-endian size
+# follows the pad and its payload starts twelve bytes after the tag, never at a fixed 44-byte RIFF
+# offset. The payload is read to exactly the declared `data` size, so bytes after the samples (a
+# trailing LIST/INFO chunk is a normal RIFF structure) are never interpreted as audio, and the `data`
+# tag is accepted only when its declared size is a positive whole number of 16-bit stereo frames that
+# fits in the file, so a `data` literal inside an earlier metadata chunk is not taken as the payload.
+# Prints `peak=<n>` and exits 0 only when the maximum absolute sample is at least pcm-peak-min. A zero
+# peak is capture-pcm-silent; no usable data chunk is capture-pcm-header.
 do_pcm() {
   dp_wav=$1
   if ! command -v python3 > /dev/null 2>&1; then
@@ -221,6 +246,13 @@ path = sys.argv[1]
 want = int(sys.argv[2])
 MAX_BYTES = 256 * 1024 * 1024
 
+# The pinned build's chunk layout (D-95-04): a four-character tag, a NUL pad, a 4-byte little-endian
+# size, then three alignment bytes, so the payload starts twelve bytes after the tag. Named here so
+# the offset is one contract, not a magic number in the loop below.
+DATA_SIZE_OFF = 5        # four-character tag + one NUL pad
+DATA_PAYLOAD_OFF = 12    # tag + pad + size + three-byte alignment pad
+FRAME_BYTES = 4          # 16-bit stereo: one left sample and one right sample
+
 try:
     with open(path, 'rb') as fh:
         data = fh.read(MAX_BYTES + 1)
@@ -230,16 +262,39 @@ except OSError:
 if len(data) > MAX_BYTES:
     print('-- FAIL capture-pcm-header: file larger than %d bytes' % MAX_BYTES)
     sys.exit(1)
-at = data.find(b'data')
-if at < 0:
-    print('-- FAIL capture-pcm-header: no data tag')
+
+# Locate the PCM data chunk by its declared size, never by the first literal `data` bytes in the
+# file: a LIST/INFO chunk may legally carry the four bytes `data` before the real payload. An
+# occurrence is the data chunk only when its declared size is a positive whole number of 16-bit
+# stereo frames and the declared payload fits inside the file. The payload is then exactly that many
+# bytes, so a trailing chunk after the samples contributes nothing to the peak (review CR-01).
+declared = 0
+payload = b''
+pos = 0
+while True:
+    at = data.find(b'data', pos)
+    if at < 0:
+        break
+    pos = at + 1
+    if at + DATA_PAYLOAD_OFF + FRAME_BYTES > len(data):
+        continue
+    size_at = at + DATA_SIZE_OFF
+    cand = struct.unpack('<I', data[size_at:size_at + 4])[0]
+    if cand < FRAME_BYTES or cand % FRAME_BYTES != 0:
+        continue
+    if at + DATA_PAYLOAD_OFF + cand > len(data):
+        continue
+    declared = cand
+    payload = data[at + DATA_PAYLOAD_OFF:at + DATA_PAYLOAD_OFF + cand]
+    break
+if declared == 0:
+    print('-- FAIL capture-pcm-header: no data chunk with a declared size')
     sys.exit(1)
-payload = data[at + 12:]
-if len(payload) < 2:
-    print('-- FAIL capture-pcm-header: empty payload')
+if len(payload) < declared:
+    print('-- FAIL capture-pcm-header: data size=%d available=%d' % (declared, len(payload)))
     sys.exit(1)
 peak = 0
-usable = len(payload) // 4 * 4
+usable = len(payload) // FRAME_BYTES * FRAME_BYTES
 for left, right in struct.iter_unpack('<hh', payload[:usable]):
     if abs(left) > peak:
         peak = abs(left)
@@ -254,9 +309,10 @@ PY
 }
 
 # Refuse an owner or out-of-fixture content path before any open. A path is refused when it is
-# absolute, carries a `..` component, has `refs` as its first component, or (for an existing path)
-# does not resolve under the fixture root. A refused path is named in one line and its bytes are
-# never read, statted, copied or hashed.
+# absolute, carries a `..` component, has `refs` as its first component (after normalizing leading
+# `./`), or (for an existing path) does not resolve under the fixture root. The whole target is
+# resolved, so a symlink file inside the root that points outside is refused too (review WR-03). A
+# refused path is named in one line and its bytes are never read, statted, copied or hashed.
 do_content_path() {
   cp_path=$1
   cp_root=$2
@@ -264,7 +320,15 @@ do_content_path() {
   case $cp_path in
     '' | /*) cp_bad=1 ;;
   esac
-  cp_first=${cp_path%%/*}
+  # `./refs/x` and `refs/x` are the same path; normalize leading `./` before the first-component rule.
+  cp_norm=$cp_path
+  while :; do
+    case $cp_norm in
+      ./*) cp_norm=${cp_norm#./} ;;
+      *) break ;;
+    esac
+  done
+  cp_first=${cp_norm%%/*}
   [ "$cp_first" = "refs" ] && cp_bad=1
   cp_rest=$cp_path
   while :; do
@@ -277,14 +341,12 @@ do_content_path() {
   done
   if [ "$cp_bad" -eq 0 ] && [ -e "$cp_root/$cp_path" ]; then
     cp_target=$cp_root/$cp_path
-    cp_dir=${cp_target%/*}
-    cp_base=${cp_target##*/}
     cp_real=$(physical "$cp_root")
-    cp_pdir=$(physical "$cp_dir")
-    if [ -z "$cp_real" ] || [ -z "$cp_pdir" ]; then
+    cp_treal=$(physical_path "$cp_target")
+    if [ -z "$cp_real" ] || [ -z "$cp_treal" ]; then
       cp_bad=1
     else
-      case "$cp_pdir/$cp_base" in
+      case "$cp_treal" in
         "$cp_real" | "$cp_real"/*) ;;
         *) cp_bad=1 ;;
       esac
@@ -403,11 +465,13 @@ case $1 in
     frame_uni=$case_tmp/frame-uniform.png
     pcm_tone=$case_tmp/pcm-tone.wav
     pcm_silent=$case_tmp/pcm-silent.wav
+    pcm_silent_trailing=$case_tmp/pcm-silent-trailing.wav
     fixture_ok=1
     decode_fixture "$fxdir/frame-two-colours.png.b64" "$frame_two" || fixture_ok=0
     decode_fixture "$fxdir/frame-uniform.png.b64" "$frame_uni" || fixture_ok=0
     decode_fixture "$fxdir/pcm-tone.wav.b64" "$pcm_tone" || fixture_ok=0
     decode_fixture "$fxdir/pcm-silent.wav.b64" "$pcm_silent" || fixture_ok=0
+    decode_fixture "$fxdir/pcm-silent-trailing.wav.b64" "$pcm_silent_trailing" || fixture_ok=0
     if [ "$fixture_ok" -ne 1 ]; then
       printf -- '-- FAIL capture-selftest-unrunnable: fixtures the committed base64 media did not decode\n'
       exit 1
@@ -466,6 +530,17 @@ case $1 in
     else
       printf '%s\n' "$out"
       case_fail capture-pcm-silent-refused "silent WAV was not refused"
+    fi
+
+    # A silent payload followed by a trailing LIST chunk is still silent: the decoder reads exactly
+    # the declared data size, so the metadata bytes are never counted as samples (review CR-01).
+    out=$(do_pcm "$pcm_silent_trailing" 2>&1)
+    st=$?
+    if [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-silent'; then
+      case_pass capture-pcm-silent-trailing-refused
+    else
+      printf '%s\n' "$out"
+      case_fail capture-pcm-silent-trailing-refused "trailing chunk was read as samples"
     fi
 
     # Content-path containment, in two halves. First, every media row of the root pin must carry a
@@ -540,12 +615,20 @@ case $1 in
     printf '%s\n' "$synth_out" | grep -q -F -e 'capture-content-path-refused: /tmp/owner-game.ivsc' || cp_ok=0
     [ "$synth_st" -eq 1 ] || cp_ok=0
 
-    # The subcommand itself refuses a refs/ path and an absolute path, and accepts a valid name.
-    for bad in refs/owner-game.ivsc /tmp/owner-game.ivsc; do
+    # The subcommand itself refuses a refs/ path (including the `./refs/` spelling) and an absolute
+    # path, and accepts a valid name.
+    for bad in refs/owner-game.ivsc /tmp/owner-game.ivsc ./refs/owner-game.ivsc; do
       out=$(do_content_path "$bad" "$case_tmp/fixtures" 2>&1)
       st=$?
       { [ "$st" -eq 2 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-content-path-refused'; } || cp_ok=0
     done
+    # A symlink file inside the root that resolves outside it is refused: the final component is
+    # resolved, not just its directory (review WR-03).
+    printf 'owner\n' > "$case_tmp/outside/owner.ivsc" || cp_ok=0
+    ln -s "$case_tmp/outside/owner.ivsc" "$case_tmp/fixtures/lamp-link.ivsc" 2> /dev/null || cp_ok=0
+    out=$(do_content_path "lamp-link.ivsc" "$case_tmp/fixtures" 2>&1)
+    st=$?
+    { [ "$st" -eq 2 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-content-path-refused'; } || cp_ok=0
     do_content_path "fixtures/FX-demo-lamp-tone-1/lamp-tone.asm" "$case_tmp/fixtures" || cp_ok=0
 
     if [ "$cp_ok" -eq 1 ]; then

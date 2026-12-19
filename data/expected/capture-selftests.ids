@@ -7,6 +7,7 @@ capture-frame-decoded
 capture-frame-uniform-refused
 capture-pcm-peak
 capture-pcm-silent-refused
+capture-pcm-silent-trailing-refused
 capture-content-path-refused
 capture-stub-module
 capture-zero-capture
