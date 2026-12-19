@@ -464,3 +464,25 @@ It names the command, the artifact path and the row form. It carries no digest, 
 ### No claim cites this row
 
 A claim may not cite this row or the ledger that holds it. The mechanism is the claim-artifact predicate's refusal of `data/expected/handoffs.ids`, which the committed stand-in `tools/check/controls/claims-handoff-artifact` demonstrates.
+
+## H96-1: the physical Xbox labels (single-setup observation)
+
+`H96-1 not-performed evidence: none`
+
+The owner asked the physical Xbox labels of the tested setup to be recorded. They are an observation of one frontend on one setup, not a core contract: the answer is `evidence: none` either way, never a claim and never an exit criterion of any phase. The source is `ops/DECK-QA-2026-12-18.md`; this packet is the public record of it.
+
+| Physical control | Sends |
+|---|---|
+| View + A | keypad 1 |
+| Menu | Enter |
+| D-pad | the disc (moves the chef), after `ivs_dpad_first=enabled` |
+
+The environment is the published v0.10.0 asset, on a Steam Deck, through the regular Intellivision ES-DE/RetroArch entry. The native D-pad-first option was disabled for the tested retail cartridge image and a legacy v0.7.3 button shim was still present; Deck QA enabled D-pad-first for the tested cartridge and backed up the shim. The new mapping has not had its one physical confirmation yet.
+
+The core-side equivalents are already pinned in `data/expected/libretro-options.ids`: `dpad-select-b` (`SELECT+B`) sends `KEY_1`, `dpad-start` (`START`) sends `KEY_ENTER`, and the `dpad-*` rows map the D-pad to the disc directions when `ivs_dpad_first=enabled`. `docs/controls.md` speaks in these RetroPad control names and deliberately carries no device observation, so this packet is the only place the physical labels appear.
+
+The one physical confirmation is: with D-pad-first enabled, View + A sends keypad 1, Menu sends Enter, and the D-pad moves the chef. Until that run is reported, the ledger row stays `not-performed`. It names no commercial title (the content is "the tested retail cartridge image on the tested setup"), no digest, no frame and no `refs/` path.
+
+### No claim cites this row
+
+A claim may not cite this row or the ledger that holds it. A single-setup observation is a lead with `evidence: none`, never a compatibility guarantee and never evidence for any profile.

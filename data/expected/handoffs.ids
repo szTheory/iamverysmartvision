@@ -75,3 +75,8 @@ H88-1 not-performed evidence: none
 # performed the run, so the row reads `not-performed`; its procedure is docs/handoffs.md `## H90-1`. Like
 # every row here it is never a pass, never evidence and never a criterion of any phase.
 H90-1 not-performed evidence: none
+# Phase 96 added H96-1: the physical Xbox labels (View+A -> keypad 1, Menu -> Enter, D-pad -> disc) as a
+# single-setup observation. Its source is ops/DECK-QA-2026-12-18.md and its packet is docs/handoffs.md
+# `## H96-1`. The one physical confirmation has not been performed, so the row reads `not-performed`.
+# Like every row here it is never a pass, never evidence and never a criterion of any phase.
+H96-1 not-performed evidence: none
