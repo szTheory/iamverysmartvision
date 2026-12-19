@@ -1251,6 +1251,47 @@ PY
       fi
     fi
 
+    # The PCM comparison is a real summary comparison, never peak-only (plan 96-02): the committed
+    # tone matches frames=4800 peak=9999 first-nonzero=1, a wrong peak and an all-zero stream fail,
+    # a zero callback frame count is capture-pcm-empty, a header-only WAV is capture-pcm-header, and
+    # a one-frame count difference inside the pin's tolerance still matches.
+    pcm_ok=1
+    out=$(do_pcm_summary "$pcm_tone" 2>&1)
+    st=$?
+    { [ "$st" -eq 0 ] && printf '%s\n' "$out" | grep -q -x -F -e 'frames=4800 peak=9999 first-nonzero=1'; } || pcm_ok=0
+    out=$(do_pcm_compare "$pcm_tone" 4800 9999 1 2>&1)
+    st=$?
+    { [ "$st" -eq 0 ] && printf '%s\n' "$out" | grep -q -F -e 'pcm-compare=match'; } || pcm_ok=0
+    out=$(do_pcm_compare "$pcm_tone" 4800 9000 1 2>&1)
+    st=$?
+    { [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-mismatch'; } || pcm_ok=0
+    out=$(do_pcm_compare "$pcm_tone" 0 9999 1 2>&1)
+    st=$?
+    { [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-empty'; } || pcm_ok=0
+    out=$(do_pcm_compare "$pcm_silent" 4800 9999 1 2>&1)
+    st=$?
+    { [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-mismatch'; } || pcm_ok=0
+    out=$(do_pcm_compare "$pcm_tone" 4801 9999 1 2>&1)
+    st=$?
+    { [ "$st" -eq 0 ] && printf '%s\n' "$out" | grep -q -F -e 'pcm-compare=match'; } || pcm_ok=0
+    python3 -I - "$pcm_tone" "$case_tmp/pcm-no-data.wav" <<'PY' || pcm_ok=0
+import sys
+
+with open(sys.argv[1], 'rb') as fh:
+    data = fh.read(44)
+with open(sys.argv[2], 'wb') as fh:
+    fh.write(data)
+PY
+    out=$(do_pcm_summary "$case_tmp/pcm-no-data.wav" 2>&1)
+    st=$?
+    { [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-header'; } || pcm_ok=0
+    if [ "$pcm_ok" -eq 1 ]; then
+      case_pass capture-pcm-compare
+    else
+      printf '%s\n' "$out"
+      case_fail capture-pcm-compare "PCM summary comparison was wrong"
+    fi
+
     [ "$rc" -eq 0 ] || exit 1
     printf -- '-- capture-selftest pass cases=%s\n' "$cases"
     exit 0

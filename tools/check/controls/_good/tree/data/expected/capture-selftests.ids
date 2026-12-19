@@ -14,3 +14,4 @@ capture-slot-truncated
 capture-palette-unmapped
 capture-misaligned-mismatch
 capture-uniform-classified
+capture-pcm-compare
