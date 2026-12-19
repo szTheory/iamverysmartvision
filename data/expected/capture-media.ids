@@ -24,15 +24,15 @@
 #   pcm-peak-min <n>
 #   media <name> <fixture-source> <built-image> <sha256>
 # The media row's fixture-source is the committed source under the fixture directory; its built-image
-# is a bare basename under the lane's content directory (never a path); its sha256 is `-` until plan
-# 03 records the measured digest.
+# is a bare basename under the lane's content directory (never a path); its sha256 is the measured
+# digest of build/release/images/<built-image> (plan 95-03).
 frontend-url https://buildbot.libretro.com/stable/1.22.2/linux/x86_64/RetroArch.7z
 frontend-sha256 7d62da9a21397d6e1b9490785cedbeafd262781b50115076736fbe8a77ef30e9
 fixture-dir fixtures
-media lamp-tone fixtures/FX-demo-lamp-tone-1/lamp-tone.asm lamp-tone.ivsc -
-media diag-ctrl-psg-1 fixtures/FX-diag-ctrl-psg-1/diag-ctrl-psg-1.listing.txt diag-ctrl-psg-1.ivsc -
-media boot-stub fixtures/FX-boot-stub/boot-stub.listing.txt boot-stub.exec -
-media boot-stub-2 fixtures/FX-boot-stub-2/boot-stub-2.listing.txt boot-stub-2.exec -
+media lamp-tone fixtures/FX-demo-lamp-tone-1/lamp-tone.asm lamp-tone.ivsc ac0ad987da1330101f423b294b6c24ea14de36f43f6b2dae82cd91d32b8e0ba8
+media diag-ctrl-psg-1 fixtures/FX-diag-ctrl-psg-1/diag-ctrl-psg-1.listing.txt diag-ctrl-psg-1.ivsc 671fea4571c4bcec7f3c10ea475b65a88bb21e37f28864bbb3fd1aa09648de66
+media boot-stub fixtures/FX-boot-stub/boot-stub.listing.txt boot-stub.exec 2b7cfb0942d8ae38ac30fc3b5c771708de0a02c45585cdae5530ac0d1aa7c8d1
+media boot-stub-2 fixtures/FX-boot-stub-2/boot-stub-2.listing.txt boot-stub-2.exec a2cea795516799811a3ed1df9020d8ed80b90a5a2322d4e5feac38f350538660
 token frames
 token distinct
 token pcm-peak
