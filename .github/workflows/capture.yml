@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+# Inert workflow registration (plan 95-04, D-95-09 amended 2026-12-18): this file exists on the
+# default branch only so GitHub enables workflow_dispatch for the capture lane. It runs nothing but
+# `cmake --version`; the real lane is dispatched from the phase branch, whose file runs
+# `sh tools/capture-lane.sh`. Never scheduled, never in the PR/push triggers, never a required check.
+name: capture
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --version
