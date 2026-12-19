@@ -1,0 +1,9 @@
+{
+  "id": "owner-sweep-report",
+  "item": "the owner sweep's per-image outcome and count table",
+  "disposition": "owner-local-only",
+  "source": null,
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Owner-local only: written only under refs/ by the owner-local sweep, and never committed, uploaded or loaded by CI. One row per image identified by an ordinal only, plus the outcome and the first load-refusal or fault reason code, and nothing else: no path, basename, title, digest, frame, pixel or image byte. It is derived material of the owner's images, evidence: none, and supports no claim. A population census is outside docs/owner-images.md's time-box and needs a separate owner decision."
+}

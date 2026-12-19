@@ -56,6 +56,7 @@ A disposition is a decision about naming and shipping, not a finding about behav
 | the project-authored player install script | `cleared` | may be named; the script is authored here as POSIX `sh` and copies nothing. The basis is `D-113`. The row lands before the script |
 | the project-authored controller action tables and remap generator | `cleared` | may be named; the tables and generator are authored from the machine's control surface and the pinned frontend ids, and nothing third-party is copied. The basis is `D-113`, the recorded decision that the ES-DE and RetroArch reads are bounded and the fragment, installer and remaps are project-authored |
 | a frontend lane result note | `owner-local-only` | may be read only from the operator's own files and never committed; the project's own writer puts it outside the work tree, and it is never a golden, a fixture or a claim artifact |
+| the owner sweep's per-image outcome and count table | `owner-local-only` | written only under `refs/` by the owner-local sweep, one row per image, ordinal only, plus the outcome and the first load-refusal or fault reason code, and nothing else: no path, basename, title, digest, frame, pixel or image byte; never committed, uploaded or loaded by CI; `evidence: none` either way and no claim is made; a population census needs a separate owner decision |
 
 ## The closed source list (2026-11-27)
 
