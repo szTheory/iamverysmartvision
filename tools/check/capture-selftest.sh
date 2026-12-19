@@ -572,12 +572,14 @@ sys.exit(0)
 PY
 }
 
-# One PCM summary/comparator for both modes (plan 96-02, CAP-03): the pinned frontend's non-standard
-# header locates each chunk by its five-byte tag padded to a four-byte boundary, the fmt payload
-# supplies the channel count and bit depth (16-bit, one or two channels), and the data payload is read
-# to exactly its declared size. The summary uses the first channel, because the module duplicates mono
-# into both channels. `--pcm-compare` requires the callback's peak exactly and its frames and
-# first-nonzero within the pin's named tolerances; a zero callback frame count is capture-pcm-empty.
+# One PCM summary/comparator for both modes (plan 96-02, CAP-03): it locates each chunk whether the
+# writer used a standard four-byte tag (size at tag+4, payload at tag+8; the runner's --audio-wav) or
+# the pinned frontend's non-standard five-byte tag padded to a four-byte boundary (size at
+# align4(tag+5), payload after the size; the frontend's 56-byte header). The fmt payload supplies the
+# channel count and bit depth (16-bit, one or two channels), and the data payload is read to exactly
+# its declared size. The summary uses the first channel, because the module duplicates mono into both
+# channels. `--pcm-compare` requires the callback's peak exactly and its frames and first-nonzero
+# within the pin's named tolerances; a zero callback frame count is capture-pcm-empty.
 pcm_decode() {
   python3 -I - "$@" <<'PY'
 import struct
@@ -593,8 +595,6 @@ if mode == 'compare':
     tol_first = int(sys.argv[7])
 
 MAX_BYTES = 256 * 1024 * 1024
-DATA_SIZE_OFF = 8
-DATA_PAYLOAD_OFF = 12
 
 
 def header(msg):
@@ -604,6 +604,18 @@ def header(msg):
 
 def align4(n):
     return (n + 3) & ~3
+
+
+# The size field of a chunk tag sits at one of three offsets: a standard four-byte tag has it at
+# tag+4; the pinned frontend's five-byte tag has it at tag+8 when the tag is four-aligned (the data
+# tag) and at align4(tag+5) when it is not (the fmt tag). Try each in turn so one decoder serves both
+# the frontend's non-standard header and the runner's standard one.
+def size_offsets(at):
+    out = []
+    for off in (at + 4, at + 8, align4(at + 5)):
+        if off not in out:
+            out.append(off)
+    return out
 
 
 try:
@@ -617,47 +629,48 @@ if len(data) > MAX_BYTES:
 channels = None
 bits = None
 pos = 0
-while True:
+while channels is None:
     at = data.find(b'fmt ', pos)
     if at < 0:
         break
     pos = at + 1
-    size_off = align4(at + 5)
-    payload_off = size_off + 4
-    if payload_off + 16 > len(data):
-        continue
-    size = struct.unpack('<I', data[size_off:size_off + 4])[0]
-    if size < 16 or payload_off + size > len(data):
-        continue
-    fmt, ch, rate, byte_rate, block_align, bps = struct.unpack('<HHIIHH', data[payload_off:payload_off + 16])
-    if fmt != 1 or ch not in (1, 2) or bps != 16 or block_align != ch * 2:
-        continue
-    channels = ch
-    bits = bps
-    break
+    for size_off in size_offsets(at):
+        payload_off = size_off + 4
+        if payload_off + 16 > len(data):
+            continue
+        size = struct.unpack('<I', data[size_off:size_off + 4])[0]
+        if size < 16 or payload_off + size > len(data):
+            continue
+        fmt, ch, rate, byte_rate, block_align, bps = struct.unpack('<HHIIHH', data[payload_off:payload_off + 16])
+        if fmt != 1 or ch not in (1, 2) or bps != 16 or block_align != ch * 2:
+            continue
+        channels = ch
+        bits = bps
+        break
 if channels is None:
-    header('no usable fmt chunk')
+    header('no usable fmt chunk head=%s' % data[:64].hex())
 frame_bytes = channels * (bits // 8)
 
 declared = 0
 payload = b''
 pos = 0
-while True:
+while declared == 0:
     at = data.find(b'data', pos)
     if at < 0:
         break
     pos = at + 1
-    if at + DATA_PAYLOAD_OFF + frame_bytes > len(data):
-        continue
-    size_at = at + DATA_SIZE_OFF
-    cand = struct.unpack('<I', data[size_at:size_at + 4])[0]
-    if cand < frame_bytes or cand % frame_bytes != 0:
-        continue
-    if at + DATA_PAYLOAD_OFF + cand > len(data):
-        continue
-    declared = cand
-    payload = data[at + DATA_PAYLOAD_OFF:at + DATA_PAYLOAD_OFF + cand]
-    break
+    for size_off in size_offsets(at):
+        payload_off = size_off + 4
+        if payload_off + frame_bytes > len(data):
+            continue
+        cand = struct.unpack('<I', data[size_off:size_off + 4])[0]
+        if cand < frame_bytes or cand % frame_bytes != 0:
+            continue
+        if payload_off + cand > len(data):
+            continue
+        declared = cand
+        payload = data[payload_off:payload_off + cand]
+        break
 if declared == 0:
     header('no data chunk with a declared size head=%s' % data[:64].hex())
 if len(payload) < declared:
@@ -1285,6 +1298,24 @@ PY
     out=$(do_pcm_summary "$case_tmp/pcm-no-data.wav" 2>&1)
     st=$?
     { [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-header'; } || pcm_ok=0
+    # The runner's --audio-wav writes a standard 44-byte RIFF header (mono s16le), not the frontend's
+    # non-standard 56-byte one; the same decoder must parse it, or the lane's diagnostic runner summary
+    # would fail capture-pcm-header (the 96-04 hosted run's cause).
+    python3 -I - "$case_tmp/pcm-standard.wav" <<'PY' || pcm_ok=0
+import struct
+import sys
+
+frames = 4800
+payload = b''.join(struct.pack('<h', 9999 if i == 1 else 0) for i in range(frames))
+hdr = b'RIFF' + struct.pack('<I', 36 + len(payload)) + b'WAVE'
+hdr += b'fmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 48000, 96000, 2, 16)
+hdr += b'data' + struct.pack('<I', len(payload))
+with open(sys.argv[1], 'wb') as fh:
+    fh.write(hdr + payload)
+PY
+    out=$(do_pcm_summary "$case_tmp/pcm-standard.wav" 2>&1)
+    st=$?
+    { [ "$st" -eq 0 ] && printf '%s\n' "$out" | grep -q -x -F -e 'frames=4800 peak=9999 first-nonzero=1'; } || pcm_ok=0
     if [ "$pcm_ok" -eq 1 ]; then
       case_pass capture-pcm-compare
     else
