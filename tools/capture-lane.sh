@@ -31,6 +31,8 @@
 #   sh tools/capture-lane.sh --dry-run       print the exact command lines and pin values, execute nothing
 #   sh tools/capture-lane.sh --selftest      drive one fake frontend through the same orchestration, no
 #                                            download, no release build, no real frontend, no network
+#   sh tools/capture-lane.sh --selftests <inventory> <ran>
+#                                            refuse an inventory name this run's --selftest did not pass
 #   sh tools/capture-lane.sh --module-identity-selftest
 #                                            prove locally that build/release/host/ivs_retro_libretro.<ext>
 #                                            is byte-identical to the member tools/release.sh packages;
@@ -49,15 +51,15 @@
 LC_ALL=C; export LC_ALL
 unset CDPATH
 
-SELFTEST_MODE=0
 LANE_MODE=real
 case $0 in */*) HERE=${0%/*} ;; *) HERE=. ;; esac
 ROOT=$(cd -P -- "$HERE/.." 2> /dev/null && pwd -P) || { printf 'capture-lane: cannot find the repository root\n' >&2; exit 2; }
-CAP_PIN=$ROOT/data/expected/capture-media.ids
+# IVS_CAPTURE_PIN is selftest-only: the lane selftest points it at a scratch copy of the pin whose
+# media rows carry the selftest stand-ins' measured digest, so the digest limb runs in the selftest too.
+CAP_PIN=${IVS_CAPTURE_PIN:-$ROOT/data/expected/capture-media.ids}
 FE_PIN=$ROOT/data/expected/frontend-lane.ids
 CHECK=$ROOT/tools/check/capture-selftest.sh
 WORK=
-GRACE=
 
 usage() {
   sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//' >&2
@@ -69,6 +71,7 @@ pin_val() { awk -v k="$1" '!/^#/ && $1 == k { sub(/^[^ \t]+[ \t]+/, ""); print; 
 pin_rows() { awk -v k="$1" '!/^#/ && $1 == k { sub(/^[^ \t]+[ \t]+/, ""); print }' "$CAP_PIN"; }
 limit() { awk -v k="$1" '!/^#/ && $1 == "limit" && $2 == k { print $3; exit }' "$CAP_PIN"; }
 media_built() { awk -v k="$1" '!/^#/ && $1 == "media" && $2 == k { print $4; exit }' "$CAP_PIN"; }
+media_sha() { awk -v k="$1" '!/^#/ && $1 == "media" && $4 == k { print $5; exit }' "$CAP_PIN"; }
 fe_pin_val() { awk -v k="$1" '!/^#/ && $1 == k { sub(/^[^ \t]+[ \t]+/, ""); print; exit }' "$FE_PIN"; }
 fe_pin_rows() { awk -v k="$1" '!/^#/ && $1 == k { sub(/^[^ \t]+[ \t]+/, ""); print }' "$FE_PIN"; }
 fe_limit() { awk -v k="$1" '!/^#/ && $1 == "limit" && $2 == k { print $3; exit }' "$FE_PIN"; }
@@ -79,7 +82,29 @@ reason_known() {
   awk -v t="$1" '!/^#/ && $1 == "reason" && $2 == t { found = 1 } END { exit !found }' "$CAP_PIN" \
     || awk -v t="$1" '!/^#/ && $1 == "reason" && $2 == t { found = 1 } END { exit !found }' "$FE_PIN"
 }
-internal() { printf 'capture-lane: internal error: %s\n' "$1" >&2; exit 1; }
+# Every exit path prints the one stdout line (D-95-10, review WR-10): an internal error is still a
+# named no-go with a pinned reason, not a silent stderr-only exit. It does NOT route through no_go(),
+# because no_go() validates the reason against the pin and the pin itself may be the broken input.
+internal() {
+  in_detail=$(printf '%s' "$1" | tr '\n\r\t' '   ')
+  printf 'capture=no-go reason=capture-lane-internal detail=%s\n' "$in_detail"
+  printf 'capture-lane: internal error: %s\n' "$1" >&2
+  exit 1
+}
+
+# Read a positive integer limit from the pin, or refuse by name. A missing or non-numeric limit must
+# never reach a numeric comparison: `[ 0 -ge "" ]` is an error (false) in sh and dash, so the timeout
+# loop would never fire and the run would be unbounded (review WR-04). Called directly (not inside a
+# command substitution) so internal()'s exit ends the lane.
+limit_or_die() {
+  lod_name=$1
+  lod_var=$2
+  lod_v=$(limit "$lod_name")
+  case $lod_v in
+    '' | *[!0-9]* | 0) internal "the capture pin names no positive limit $lod_name" ;;
+  esac
+  eval "$lod_var=\$lod_v"
+}
 
 # One stdout line, one named exit. The detail is flattened to one line so a helper's multi-line
 # output can never break the `capture=no-go reason=<token> detail=<one-line>` contract.
@@ -195,9 +220,12 @@ cpu_ms() {
       printf "%.0f\n", u + s }'
 }
 cpu_delta() {
-  cd_a=$(cpu_ms "$1"); cd_b=$(cpu_ms "$2"); cd_d=$((cd_b - cd_a))
-  [ "$cd_d" -ge 0 ] || cd_d=0
-  printf '%s\n' "$cd_d"
+  cd_a=$(cpu_ms "$1"); cd_b=$(cpu_ms "$2")
+  # Monotonic by construction: cpu_snapshot runs the POSIX `times` builtin in this same shell for both
+  # snapshots, its children line is cumulative, and cpu_ms maps an unparseable line to 0, so the same
+  # line shape parses or fails for both and cd_b >= cd_a always. The old negative clamp guarded an
+  # impossible state (review WR-11).
+  printf '%s\n' "$((cd_b - cd_a))"
 }
 
 # ---- the media content-path guard: the helper's refusal, named by the lane --------------------
@@ -223,6 +251,16 @@ no_go_from_helper() {
 capture_orchestration() {
   co_mode=$1
   LANE_MODE=$co_mode
+  # IVS_CAPTURE_PIN is selftest-only (see the assignment at the top): a subshell that exports it must
+  # be able to point the orchestration at its scratch pin, so re-read it here.
+  [ -n "${IVS_CAPTURE_PIN:-}" ] && CAP_PIN=$IVS_CAPTURE_PIN
+  # The TERM grace period is the frontend pin's `limit grace-s`, not an empty value: an empty value
+  # makes `[ "$br_j" -lt "" ]` an error (false) in sh and dash, so KILL follows TERM with no wait and
+  # a frontend flushing its log/PNG/WAV is killed mid-write (review WR-01).
+  GRACE=$(fe_limit grace-s)
+  case $GRACE in
+    '' | *[!0-9]* | 0) internal 'the frontend pin names no positive limit grace-s' ;;
+  esac
   WORK=$(mktemp -d "${TMPDIR:-/tmp}/ivs-capture.XXXXXX" 2> /dev/null) || internal 'cannot make a scratch tree'
   trap 'rm -rf "$WORK"' EXIT
   trap 'exit 1' HUP INT TERM
@@ -298,7 +336,7 @@ capture_orchestration() {
   fi
 
   # (3) the version query: the first execution of the frontend.
-  co_bound=$(limit attempt-s)
+  limit_or_die attempt-s co_bound
   if [ "$co_mode" = selftest ] && [ -n "${IVS_CAPTURE_ST_BOUND_S:-}" ]; then
     co_bound=$IVS_CAPTURE_ST_BOUND_S
   fi
@@ -329,24 +367,36 @@ capture_orchestration() {
   co_mod_sha=$(cmake -E sha256sum "$co_mod" 2> /dev/null | awk '{ print $1 }')
   [ -n "$co_mod_sha" ] || internal 'cannot hash the staged module'
 
-  # (5) the authored media: copied from the release images (or the selftest media directory), then
-  # every bare built-image name is validated against the lane's own content directory before use.
+  # (5) the authored media: every bare built-image name is validated against the lane's own content
+  # directory BEFORE any open or copy (SC4/D-95-06, review WR-02), then copied from the release images
+  # (or the selftest media directory), then each row's measured digest is verified (review WR-08).
   if [ "$co_mode" = selftest ] && [ -n "${IVS_CAPTURE_MEDIA_DIR:-}" ]; then
     co_media_src=$IVS_CAPTURE_MEDIA_DIR
   else
     co_media_src=$ROOT/build/release/images
   fi
-  for co_name in $(pin_rows media | awk '{ print $3 }'); do
-    [ -f "$co_media_src/$co_name" ] || no_go capture-media-missing "$co_name"
-    cp "$co_media_src/$co_name" "$WORK/content/$co_name" || internal 'cannot copy the media'
-  done
-  for co_name in $(pin_rows media | awk '{ print $3 }'); do
-    content_path_guard "$co_name" "$WORK/content"
-  done
+  co_media_names=$(pin_rows media | awk '{ print $3 }')
   co_frame_content=$(media_built lamp-tone)
   co_pcm_content=$(media_built diag-ctrl-psg-1)
   co_exec1=$(media_built boot-stub)
   co_exec2=$(media_built boot-stub-2)
+  for co_name in $co_media_names "$co_frame_content" "$co_pcm_content" "$co_exec1" "$co_exec2"; do
+    content_path_guard "$co_name" "$WORK/content"
+  done
+  for co_name in $co_media_names; do
+    [ -f "$co_media_src/$co_name" ] || no_go capture-media-missing "$co_name"
+    cp "$co_media_src/$co_name" "$WORK/content/$co_name" || internal 'cannot copy the media'
+  done
+  for co_name in $co_media_names; do
+    co_want_sha=$(media_sha "$co_name")
+    case $co_want_sha in
+      '' | -) internal "the pin names no measured digest for $co_name" ;;
+    esac
+    co_got_sha=$(cmake -E sha256sum "$WORK/content/$co_name" 2> /dev/null | awk '{ print $1 }')
+    [ -n "$co_got_sha" ] || internal "cannot hash the media $co_name"
+    [ "$co_got_sha" = "$co_want_sha" ] \
+      || no_go capture-media-digest-mismatch "$co_name got=$co_got_sha want=$co_want_sha"
+  done
   cp "$WORK/content/$co_exec2" "$WORK/sys2/exec.bin" || no_go capture-media-missing "$co_exec2"
   cp "$WORK/content/$co_exec1" "$WORK/sys/exec.bin" || no_go capture-media-missing "$co_exec1"
 
@@ -356,9 +406,9 @@ capture_orchestration() {
   compose_capture_config "$WORK/stub.cfg" "$WORK/sys"
 
   # (7) the capture attempt: the frame run, its decode, the PCM run and its decode, measured.
-  co_frames=$(limit frames)
-  co_attempt_s=$(limit attempt-s)
-  co_attempt_cpu=$(limit attempt-cpu-s)
+  limit_or_die frames co_frames
+  limit_or_die attempt-s co_attempt_s
+  limit_or_die attempt-cpu-s co_attempt_cpu
   co_wall0=$(date +%s)
   cpu_snapshot "$WORK/cpu.before"
 
@@ -388,9 +438,16 @@ capture_orchestration() {
   cpu_snapshot "$WORK/cpu.after"
   co_cpu_ms=$(cpu_delta "$WORK/cpu.before" "$WORK/cpu.after")
   co_wall=$((co_wall1 - co_wall0))
-  [ "$co_wall" -le "$co_attempt_s" ] || no_go capture-timeout "wall=${co_wall}s bound=${co_attempt_s}s"
-  [ "$co_cpu_ms" -le $((co_attempt_cpu * 1000)) ] \
-    || no_go capture-timeout "cpu=$((co_cpu_ms / 1000))s bound=${co_attempt_cpu}s"
+  # The bound is per run (D-95-08), and co_wall/co_cpu_ms cover exactly the frame and PCM runs, so the
+  # total is bounded by the sum of the two per-run budgets. Comparing the total against ONE run's
+  # budget would turn two runs that each completed and decoded inside their own bound into a
+  # capture-timeout (review WR-09).
+  co_wall_bound=$((co_attempt_s * 2))
+  co_cpu_bound=$((co_attempt_cpu * 2))
+  [ "$co_wall" -le "$co_wall_bound" ] \
+    || no_go capture-timeout "wall=${co_wall}s bound=${co_wall_bound}s"
+  [ "$co_cpu_ms" -le $((co_cpu_bound * 1000)) ] \
+    || no_go capture-timeout "cpu=$((co_cpu_ms / 1000))s bound=${co_cpu_bound}s"
 
   # (8) the stub: built (or the selftest's sentinel file), refused by name, then run once as the
   # zero-capture control. The refusal is the gate's verdict; the run is the proof it delivers nothing.
@@ -402,7 +459,7 @@ capture_orchestration() {
     co_stub=$ROOT/build/release/tests/ivs_capture_stub.$SOEXT
   fi
   [ -n "$co_stub" ] && [ -f "$co_stub" ] || no_go capture-module-missing "the stub module"
-  co_stub_out=$(sh "$CHECK" --module-is-stub "$co_stub" 2>&1); co_stub_rc=$?
+  co_stub_out=$(sh "$CHECK" --module-is-stub "$co_stub" 2>&1)
   case $co_stub_out in
     module=stub) printf 'capture-lane: stub refusal: capture-stub-module\n' >&2 ;;
     *) no_go capture-stub-module "the stub target does not carry the sentinel" ;;
@@ -411,8 +468,9 @@ capture_orchestration() {
   # own. A short bound and a small budget make the timeout the EXPECTED outcome; the observation is
   # that no image was written. A stub that exits cleanly is also fine. Either way the run must have
   # started (its log names the core), so a stub that never ran is a named failure, not a silent pass.
-  stub_bound=20
-  stub_frames=3
+  # Both values are read from the pin, never typed here (D-95-08, review WR-05).
+  limit_or_die stub-s stub_bound
+  limit_or_die stub-frames stub_frames
   bounded_run "$stub_bound" "$WORK/stub.out" "$WORK/stub.err" "$SQ/AppRun" -v \
     -c "$WORK/stub.cfg" -L "$co_stub" "$WORK/content/$co_frame_content" \
     "--max-frames=$stub_frames" --max-frames-ss "--max-frames-ss-path=$WORK/stub.png" \
@@ -448,6 +506,8 @@ dry_run() {
   dw_ver=$(fe_pin_rows frontend-version | sed -n 1p)
   dw_hc=$(capture_required_host_class) || exit 1
   dw_frames=$(limit frames)
+  dw_stub_bound=$(limit stub-s)
+  dw_stub_frames=$(limit stub-frames)
   dw_frame_content=$(media_built lamp-tone)
   dw_pcm_content=$(media_built diag-ctrl-psg-1)
   dw_exec1=$(media_built boot-stub)
@@ -477,8 +537,9 @@ dry_run() {
     "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_frame_content" "$dw_frames" "$dw" "$dw"
   printf 'pcm: %s/AppRun -v -c %s/pcm.cfg -L %s/cores/ivs_retro_libretro.%s %s/content/%s --max-frames=%s --record=%s/pcm.wav --log-file=%s/pcm.log\n' \
     "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_pcm_content" "$dw_frames" "$dw" "$dw"
+  printf 'stub-bound: %ss\n' "$dw_stub_bound"
   printf 'stub-run: %s/AppRun -v -c %s/stub.cfg -L %s/cores/ivs_capture_stub.%s %s/content/%s --max-frames=%s --max-frames-ss --max-frames-ss-path=%s/stub.png --log-file=%s/stub.log\n' \
-    "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_frame_content" "$dw_frames" "$dw" "$dw"
+    "$dw_sq" "$dw" "$dw" "$SOEXT" "$dw" "$dw_frame_content" "$dw_stub_frames" "$dw" "$dw"
   printf 'decode-frame: sh tools/check/capture-selftest.sh --frame %s/frame.png\n' "$dw"
   printf 'decode-pcm: sh tools/check/capture-selftest.sh --pcm %s/pcm.wav\n' "$dw"
   exit 0
@@ -523,7 +584,7 @@ module_identity_selftest() {
   exit 1
 }
 
-# ---- --selftest: one fake frontend through the same orchestration, nine observed cases ---------
+# ---- --selftest: one fake frontend through the same orchestration, observed cases --------------
 decode_fixture() {
   python3 -I - "$1" "$2" <<'PY'
 import base64
@@ -536,15 +597,14 @@ PY
 }
 
 selftest() {
-  SELFTEST_MODE=1
   unset IVS_CAPTURE_FRONTEND_DIR IVS_CAPTURE_FRONTEND_ARCHIVE IVS_CAPTURE_HOST_CLASS \
     IVS_CAPTURE_MODULE IVS_CAPTURE_STUB_MODULE IVS_CAPTURE_MEDIA_DIR IVS_CAPTURE_SKIP_BUILD \
-    IVS_CAPTURE_ST_BOUND_S IVS_CAPTURE_ST_FRAME IVS_CAPTURE_ST_PCM IVS_CAPTURE_ST_MODE
+    IVS_CAPTURE_ST_BOUND_S IVS_CAPTURE_ST_FRAME IVS_CAPTURE_ST_PCM IVS_CAPTURE_ST_MODE IVS_CAPTURE_PIN
   ST=$(mktemp -d "${TMPDIR:-/tmp}/ivs-capture-st.XXXXXX" 2> /dev/null) || { printf 'capture-lane: cannot make the selftest scratch\n' >&2; exit 2; }
   trap 'rm -rf "$ST"' EXIT
   trap 'exit 1' HUP INT TERM
   fx=$ROOT/fixtures/FX-capture-selftest-media
-  for f in frame-two-colours.png frame-uniform.png pcm-tone.wav pcm-silent.wav; do
+  for f in frame-two-colours.png frame-uniform.png pcm-tone.wav pcm-silent.wav pcm-silent-trailing.wav; do
     decode_fixture "$fx/$f.b64" "$ST/$f" || { printf 'capture-lane: cannot decode the selftest fixture %s\n' "$f" >&2; exit 2; }
   done
   fev=$(fe_pin_rows frontend-version | sed -n 1p)
@@ -584,12 +644,18 @@ EOF
   printf 'a real module\n' > "$ST/module.$SOEXT"
   printf 'ivs-capture-stub\n' > "$ST/stub.$SOEXT"
   printf 'not the pinned archive\n' > "$ST/bad.7z"
+  # The selftest's media are empty stand-ins, so the digest limb is exercised against a scratch pin
+  # whose media rows carry the empty file's measured digest (the real run checks the same column).
+  st_media_first=$(pin_rows media | awk 'NR == 1 { print $3 }')
+  st_empty_sha=$(cmake -E sha256sum "$ST/media/$st_media_first" 2> /dev/null | awk '{ print $1 }')
+  [ -n "$st_empty_sha" ] || { printf 'capture-lane: cannot hash the selftest media stand-in\n' >&2; exit 2; }
+  awk -v s="$st_empty_sha" '$1 == "media" { $5 = s } { print }' "$CAP_PIN" > "$ST/pin.ids" || exit 2
 
   CASES=0; OKS=0
   case_ok() { CASES=$((CASES + 1)); OKS=$((OKS + 1)); printf -- '-- capture-lane-case %s ok\n' "$1"; }
   case_fail() { CASES=$((CASES + 1)); printf -- '-- FAIL capture-lane-case %s: %s\n' "$1" "$2"; }
 
-  base_env="IVS_CAPTURE_SKIP_BUILD=1 IVS_CAPTURE_FRONTEND_DIR=$ST/fe IVS_CAPTURE_HOST_CLASS=$want_hc IVS_CAPTURE_MODULE=$ST/module.$SOEXT IVS_CAPTURE_STUB_MODULE=$ST/stub.$SOEXT IVS_CAPTURE_MEDIA_DIR=$ST/media IVS_CAPTURE_ST_FRAME=$ST/frame-two-colours.png IVS_CAPTURE_ST_PCM=$ST/pcm-tone.wav"
+  base_env="IVS_CAPTURE_PIN=$ST/pin.ids IVS_CAPTURE_SKIP_BUILD=1 IVS_CAPTURE_FRONTEND_DIR=$ST/fe IVS_CAPTURE_HOST_CLASS=$want_hc IVS_CAPTURE_MODULE=$ST/module.$SOEXT IVS_CAPTURE_STUB_MODULE=$ST/stub.$SOEXT IVS_CAPTURE_MEDIA_DIR=$ST/media IVS_CAPTURE_ST_FRAME=$ST/frame-two-colours.png IVS_CAPTURE_ST_PCM=$ST/pcm-tone.wav"
 
   # run_orch <name> <zero|nonzero> <needle> [KEY=value ...]
   run_orch() {
@@ -649,14 +715,26 @@ EOF
     IVS_CAPTURE_ST_FRAME="$ST/frame-uniform.png"
   run_orch capture-lane-pcm-silent nonzero 'capture=no-go reason=capture-pcm-silent' \
     IVS_CAPTURE_ST_PCM="$ST/pcm-silent.wav"
+  run_orch capture-lane-pcm-silent-trailing nonzero 'capture=no-go reason=capture-pcm-silent' \
+    IVS_CAPTURE_ST_PCM="$ST/pcm-silent-trailing.wav"
   run_orch capture-lane-stub-refused zero 'capture-stub-module'
   run_orch capture-lane-zero-capture zero 'capture-zero-capture'
   run_orch capture-lane-timeout nonzero 'capture=no-go reason=capture-timeout' \
     IVS_CAPTURE_ST_MODE=hang IVS_CAPTURE_ST_BOUND_S=2
+  # A pin with a numeric limit removed is a named refusal, never an unbounded timeout loop (WR-04).
+  awk '$1 == "limit" && $2 == "attempt-s" { next } { print }' "$ST/pin.ids" > "$ST/pin-nolimit.ids" || exit 2
+  run_orch capture-lane-limit-invalid nonzero 'capture=no-go reason=capture-lane-internal' \
+    IVS_CAPTURE_PIN="$ST/pin-nolimit.ids"
+  # A media row whose measured digest disagrees with the built image is refused before the run (WR-08).
+  awk 'BEGIN { done = 0 } $1 == "media" && !done { $5 = "0000000000000000000000000000000000000000000000000000000000000000"; done = 1 } { print }' \
+    "$ST/pin.ids" > "$ST/pin-baddigest.ids" || exit 2
+  run_orch capture-lane-media-digest-mismatch nonzero 'capture=no-go reason=capture-media-digest-mismatch' \
+    IVS_CAPTURE_PIN="$ST/pin-baddigest.ids"
 
-  # 8. content-path refusal: the guard refuses a refs/ path and an absolute path by name.
+  # 8. content-path refusal: the guard refuses a refs/ path (and its `./refs/` spelling) and an
+  # absolute path by name.
   cp_ok=1
-  for bad in 'refs/owner-game.ivsc' '/tmp/owner-game.ivsc' 'fixtures/../refs/owner-game.ivsc'; do
+  for bad in 'refs/owner-game.ivsc' '/tmp/owner-game.ivsc' './refs/owner-game.ivsc' 'fixtures/../refs/owner-game.ivsc'; do
     bad_out=$( ( content_path_guard "$bad" "$ST/media" ) 2>&1 ); bad_rc=$?
     [ "$bad_rc" -ne 0 ] || cp_ok=0
     printf '%s\n' "$bad_out" | grep -q -F -e 'capture=no-go reason=capture-content-path-refused' || cp_ok=0
@@ -671,10 +749,43 @@ EOF
   [ "$CASES" = "$OKS" ]
 }
 
+# ---- --selftests: every inventory name must be a case this run passed ------------------------
+# The same honesty rule the capture helper uses (D-95-11, review WR-06): a renamed or deleted case
+# cannot leave a committed inventory row resolving through nothing.
+selftests_check() {
+  sc_inv=$1
+  sc_ran=$2
+  if [ ! -f "$sc_inv" ]; then
+    printf -- '-- FAIL capture-lane-selftest-inventory: %s\n' "$sc_inv"
+    exit 1
+  fi
+  sc_names=$(awk '/^#/ { next } NF { print $1 }' "$sc_inv")
+  if [ -z "$sc_names" ]; then
+    printf -- '-- FAIL capture-lane-selftest-inventory: %s\n' "$sc_inv"
+    exit 1
+  fi
+  sc_bad=0
+  sc_cases=0
+  for sc_name in $sc_names; do
+    sc_cases=$((sc_cases + 1))
+    if [ ! -f "$sc_ran" ] || ! grep -q -x -F -e "$sc_name" "$sc_ran"; then
+      printf -- '-- FAIL capture-lane-selftest-missing: %s\n' "$sc_name"
+      sc_bad=1
+    fi
+  done
+  [ "$sc_bad" -eq 0 ] || exit 1
+  printf -- '-- capture-lane-selftest selftests pass cases=%s\n' "$sc_cases"
+}
+
 case ${1:-} in
   --selftest)
     [ "$#" -eq 1 ] || usage
     selftest
+    exit $?
+    ;;
+  --selftests)
+    [ "$#" -eq 3 ] || usage
+    selftests_check "$2" "$3"
     exit $?
     ;;
   --dry-run)
