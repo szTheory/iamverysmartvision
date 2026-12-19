@@ -288,7 +288,8 @@ while True:
     payload = data[at + DATA_PAYLOAD_OFF:at + DATA_PAYLOAD_OFF + cand]
     break
 if declared == 0:
-    print('-- FAIL capture-pcm-header: no data chunk with a declared size')
+    # Diagnostic (temporary): the first 64 bytes identify the pinned writer's real chunk layout.
+    print('-- FAIL capture-pcm-header: no data chunk with a declared size head=%s' % data[:64].hex())
     sys.exit(1)
 if len(payload) < declared:
     print('-- FAIL capture-pcm-header: data size=%d available=%d' % (declared, len(payload)))
