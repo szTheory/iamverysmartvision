@@ -1105,6 +1105,152 @@ case $1 in
       case_fail capture-zero-capture "zero capture was not refused"
     fi
 
+    # Synthetic media for the comparison cases (plan 96-02): a two-slot raw stream whose slot 1
+    # carries the committed two-colour fixture's rectangle, a truncated stream, a two-entry palette,
+    # a shifted-rectangle PNG and an off-palette PNG. The slot parser and the PNG mapper must agree
+    # on the two-colour plane's hash; the shifted plane must not.
+    synth_ok=1
+    python3 -I - "$case_tmp" <<'PY' || synth_ok=0
+import struct
+import sys
+import zlib
+
+out = sys.argv[1]
+W, H, HDR = 159, 192, 32
+
+
+def plane_rect(x0, x1, y0, y1):
+    p = bytearray(W * H)
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            p[y * W + x] = 1
+    return p
+
+
+def slot(index, plane):
+    h = bytearray(HDR)
+    struct.pack_into('>Q', h, 0, 0)
+    struct.pack_into('>Q', h, 8, index)
+    struct.pack_into('>I', h, 16, W)
+    struct.pack_into('>I', h, 20, H)
+    struct.pack_into('>I', h, 24, 1)
+    return bytes(h) + bytes(plane)
+
+
+uniform = bytes(W * H)
+two = plane_rect(30, 90, 40, 80)
+full = slot(0, uniform) + slot(1, two)
+with open(out + '/slots.raw', 'wb') as fh:
+    fh.write(full)
+with open(out + '/slots-truncated.raw', 'wb') as fh:
+    fh.write(full[:-100])
+with open(out + '/palette.ids', 'w', encoding='ascii') as fh:
+    fh.write('palette entries=2\npalette 0 0 0 0\npalette 1 16 64 224\n')
+
+
+def chunk(typ, body):
+    return struct.pack('>I', len(body)) + typ + body + struct.pack('>I', zlib.crc32(typ + body) & 0xffffffff)
+
+
+def png(path, colour_at):
+    raw = bytearray()
+    for y in range(H):
+        raw.append(0)
+        for x in range(W):
+            raw += bytes(colour_at(x, y))
+    encoded = b'\x89PNG\r\n\x1a\n'
+    encoded += chunk(b'IHDR', struct.pack('>IIBBBBB', W, H, 8, 2, 0, 0, 0))
+    encoded += chunk(b'IDAT', zlib.compress(bytes(raw), 9))
+    encoded += chunk(b'IEND', b'')
+    with open(path, 'wb') as fh:
+        fh.write(encoded)
+
+
+def shifted(x, y):
+    return (16, 64, 224) if 31 <= x < 91 and 40 <= y < 80 else (0, 0, 0)
+
+
+def offpalette(x, y):
+    if x == 0 and y == 0:
+        return (1, 2, 3)
+    return (16, 64, 224) if 30 <= x < 90 and 40 <= y < 80 else (0, 0, 0)
+
+
+png(out + '/frame-shifted.png', shifted)
+png(out + '/frame-offpalette.png', offpalette)
+PY
+
+    if [ "$synth_ok" -ne 1 ]; then
+      for nm in capture-slot-frame capture-slot-truncated capture-palette-unmapped \
+        capture-misaligned-mismatch capture-uniform-classified; do
+        case_fail "$nm" "synthetic media did not build"
+      done
+    else
+      # The runner slot parser and the PNG palette mapper agree on the two-colour plane's hash.
+      out=$(do_slot_frame "$case_tmp/slots.raw" 1 2>&1)
+      st=$?
+      slot_sha=$(printf '%s\n' "$out" | sed -n 's/^frame=1 sha256=\([0-9a-f][0-9a-f]*\) .*$/\1/p' | head -n 1)
+      out2=$(do_index_plane "$frame_two" "$case_tmp/palette.ids" 0 2>&1)
+      st2=$?
+      png_sha=$(printf '%s\n' "$out2" | sed -n 's/^frame=0 sha256=\([0-9a-f][0-9a-f]*\) .*$/\1/p' | head -n 1)
+      if [ "$st" -eq 0 ] && [ "$st2" -eq 0 ] && [ -n "$slot_sha" ] && [ "$slot_sha" = "$png_sha" ] \
+        && printf '%s\n' "$out" | grep -q -x -F -e "frame=1 sha256=$slot_sha frames=2 uniform=1 displayed=1"; then
+        case_pass capture-slot-frame
+      else
+        printf '%s\n%s\n' "$out" "$out2"
+        case_fail capture-slot-frame "slot and PNG hashes did not agree"
+      fi
+
+      # A partial trailing slot is refused by name.
+      out=$(do_slot_frame "$case_tmp/slots-truncated.raw" 1 2>&1)
+      st=$?
+      if [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-slot-truncated'; then
+        case_pass capture-slot-truncated
+      else
+        printf '%s\n' "$out"
+        case_fail capture-slot-truncated "truncated stream was not refused"
+      fi
+
+      # A pixel outside the palette is refused by name.
+      out=$(do_index_plane "$case_tmp/frame-offpalette.png" "$case_tmp/palette.ids" 0 2>&1)
+      st=$?
+      if [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-palette-unmapped'; then
+        case_pass capture-palette-unmapped
+      else
+        printf '%s\n' "$out"
+        case_fail capture-palette-unmapped "off-palette pixel was not refused"
+      fi
+
+      # The comparison can fail: equal hashes match, the shifted plane mismatches (D-96-03).
+      shifted_sha=$(do_index_plane "$case_tmp/frame-shifted.png" "$case_tmp/palette.ids" 0 2>&1 \
+        | sed -n 's/^frame=0 sha256=\([0-9a-f][0-9a-f]*\) .*$/\1/p' | head -n 1)
+      out=$(do_compare_frames "$png_sha" "$png_sha" 2>&1)
+      st=$?
+      out2=$(do_compare_frames "$png_sha" "$shifted_sha" 2>&1)
+      st2=$?
+      if [ "$st" -eq 0 ] && printf '%s\n' "$out" | grep -q -x -F -e 'compare=match' \
+        && [ "$st2" -eq 1 ] && printf '%s\n' "$out2" | grep -q -x -F -e 'compare=mismatch' \
+        && [ -n "$shifted_sha" ] && [ "$png_sha" != "$shifted_sha" ]; then
+        case_pass capture-misaligned-mismatch
+      else
+        printf '%s\n%s\n' "$out" "$out2"
+        case_fail capture-misaligned-mismatch "the comparison could not fail"
+      fi
+
+      # The uniform classifier: the two-slot stream counts one uniform slot, the two-colour PNG none.
+      out=$(do_slot_frame "$case_tmp/slots.raw" 1 2>&1)
+      st=$?
+      out2=$(do_index_plane "$frame_two" "$case_tmp/palette.ids" 0 2>&1)
+      st2=$?
+      if [ "$st" -eq 0 ] && printf '%s\n' "$out" | grep -q -F -e 'uniform=1' \
+        && [ "$st2" -eq 0 ] && printf '%s\n' "$out2" | grep -q -F -e 'uniform=0 colours=2'; then
+        case_pass capture-uniform-classified
+      else
+        printf '%s\n%s\n' "$out" "$out2"
+        case_fail capture-uniform-classified "uniform classification was wrong"
+      fi
+    fi
+
     [ "$rc" -eq 0 ] || exit 1
     printf -- '-- capture-selftest pass cases=%s\n' "$cases"
     exit 0
