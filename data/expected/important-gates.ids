@@ -1484,3 +1484,10 @@ runner-process mutant runner-process.judge.load-every-frame-skipped GRD-03
 runner-process mutant runner-process.judge.host-press-late GRD-04
 runner-process mutant verify-targets-empty VAC-01
 ci-parity control ci-parity-gate-job-set GRD-04
+
+# Phase 95 (CAP-01, CAP-02, 2026-12-19): two resolving rows under the existing `raw-video-separate`
+# and `libretro-refusals` gate names, so `gates` stays 180 and `lines` moves 602 -> 604. CAP-01's
+# row is the tenth-inventory mutant `capture-frame-decoded`; CAP-02's is the committed control
+# `capture-content-path-refused`. Both requirements are Complete on the bounded no-go (D-95-07, D-95-10).
+raw-video-separate mutant capture-frame-decoded CAP-01
+libretro-refusals control capture-content-path-refused CAP-02

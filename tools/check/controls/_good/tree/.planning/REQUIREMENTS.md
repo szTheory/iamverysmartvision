@@ -103,3 +103,5 @@ is consistent by construction: the derived must-be-covered set equals the toy re
 | GRD-03 | Phase 94 | Complete |
 | GRD-04 | Phase 94 | Complete |
 | VAC-01 | Phase 94 | Complete |
+| CAP-01 | Phase 95 | Complete |
+| CAP-02 | Phase 95 | Complete |
