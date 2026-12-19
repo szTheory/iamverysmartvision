@@ -105,3 +105,7 @@ is consistent by construction: the derived must-be-covered set equals the toy re
 | VAC-01 | Phase 94 | Complete |
 | CAP-01 | Phase 95 | Complete |
 | CAP-02 | Phase 95 | Complete |
+| SWP-01 | Phase 97 | Complete |
+| SWP-02 | Phase 97 | Complete |
+| SWP-03 | Phase 97 | Complete |
+| RGT-01 | Phase 97 | Complete |

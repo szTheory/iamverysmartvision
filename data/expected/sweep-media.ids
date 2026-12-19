@@ -1,0 +1,14 @@
+# owner-sweep pin (plan 97-02, SWP-01, SWP-02, Phase 97; D-97-01..D-97-03).
+# Read only by tools/owner-sweep.sh. Not a gate inventory: it names no test id, no golden and no
+# claim, and it gates nothing. Every bound below is a refusal when exceeded, never a silent truncation.
+# `preset` is a single component; `runner` and `probe` are build-relative paths resolved under
+# build/<preset>/; `default-out` is relative to the work-tree root and must resolve under refs/.
+max-images 64
+window-frames 300
+per-image-wall-ms 30000
+total-wall-s 1800
+preset release
+runner runner/ivs-run
+probe tests/ivs_blank_probe
+magic 89495653430d0a1a
+default-out refs/owner-sweep/report.tsv

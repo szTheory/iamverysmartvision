@@ -1,0 +1,34 @@
+# Sweep stand-in inventory (plan 97-02, SWP-01, SWP-02, Phase 97; D-97-03): every name is a
+# committed case of the tests-inventory step. The sweep's --selftests mode refuses a name this run
+# did not pass, so a renamed or deleted case cannot leave an important-gates registry row resolving
+# through nothing. The honesty cases (sweep-selftest-missing, sweep-selftest-inventory) are the rule
+# that proves this refusal and name no registry mechanism, so they are not listed here.
+sweep-pin-committed
+sweep-refuses-ci
+sweep-refuses-bad-args
+sweep-refuses-zero-images
+sweep-refuses-missing-image
+sweep-refuses-count-above-pin
+sweep-refuses-output-inside-tree
+sweep-refuses-output-input-identity
+sweep-refuses-output-outside-refs
+sweep-refuses-output-symlink
+sweep-refuses-existing-output
+sweep-refuses-missing-runner
+sweep-counts-clean-load
+sweep-counts-named-refusal
+sweep-counts-exec-refusal
+sweep-counts-unknown-memory-map
+sweep-counts-cpu-fault
+sweep-counts-blank-frames
+sweep-report-ordinal-only
+sweep-refuses-output-dotdot
+sweep-refuses-output-empty
+sweep-refuses-missing-exec
+sweep-counts-missing-fixture
+sweep-counts-probe-failure
+sweep-refuses-non-regular-image
+sweep-allows-input-in-worktree-root
+sweep-refuses-malformed-pin
+sweep-exit-codes
+sweep-main-refuses-ci

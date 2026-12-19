@@ -1,0 +1,33 @@
+# Sweep stand-in inventory for the known-good control tree (plan 97-02), copied from the real tree.
+# Every name is a case the tool's --selftest passed this run; the --selftests mode refuses a name the
+# run did not pass. The tests-inventory positive control reads this copy from the control tree's
+# $ROOT, so without it that control fails.
+sweep-pin-committed
+sweep-refuses-ci
+sweep-refuses-bad-args
+sweep-refuses-zero-images
+sweep-refuses-missing-image
+sweep-refuses-count-above-pin
+sweep-refuses-output-inside-tree
+sweep-refuses-output-input-identity
+sweep-refuses-output-outside-refs
+sweep-refuses-output-symlink
+sweep-refuses-existing-output
+sweep-refuses-missing-runner
+sweep-counts-clean-load
+sweep-counts-named-refusal
+sweep-counts-exec-refusal
+sweep-counts-unknown-memory-map
+sweep-counts-cpu-fault
+sweep-counts-blank-frames
+sweep-report-ordinal-only
+sweep-refuses-output-dotdot
+sweep-refuses-output-empty
+sweep-refuses-missing-exec
+sweep-counts-missing-fixture
+sweep-counts-probe-failure
+sweep-refuses-non-regular-image
+sweep-allows-input-in-worktree-root
+sweep-refuses-malformed-pin
+sweep-exit-codes
+sweep-main-refuses-ci

@@ -1499,3 +1499,16 @@ libretro-refusals control capture-content-path-refused CAP-02
 # resolve in data/expected/capture-selftests.ids.
 raw-video-separate mutant capture-misaligned-mismatch CAP-03
 raw-video-separate mutant capture-uniform-classified CAP-04
+
+# Phase 97 (SWP-01..SWP-03, RGT-01, 2026-12-19): four resolving rows under the existing
+# `runner-process` and `rights-ledger` gate names, so `gates` stays 180 and `lines` moves
+# 606 -> 610. The three SWP rows resolve through data/expected/sweep-selftests.ids (the
+# eleventh mutant inventory plan 97-02 added); the RGT row resolves through the committed
+# `rights-ledger` control in data/expected/controls/rights.ids. All four requirements are
+# Complete on the tool, its self-tests and the rights row; the owner run stays H97-1,
+# `not-performed evidence: none`. Both figures were recomputed from this registry after the
+# append with the header's command, never incremented by hand.
+runner-process mutant sweep-counts-unknown-memory-map SWP-01
+runner-process mutant sweep-refuses-ci SWP-02
+runner-process mutant sweep-report-ordinal-only SWP-03
+rights-ledger control rights-ledger RGT-01

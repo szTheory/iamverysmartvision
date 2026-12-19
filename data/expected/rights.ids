@@ -56,3 +56,8 @@ title-remap-table
 # Plan 76-02 (2026-12-15, LANE-02, D-123, GUARDRAILS W12.1): the frontend lane result note is owner-local-only and takes
 # nothing. The row is written before the field pin, the checker, the writer or any other byte it governs.
 frontend-capture-packet
+# Plan 97-01 (2026-12-19, SWP-01..SWP-03, RGT-01, GUARDRAILS W12.1): the owner sweep's per-image
+# outcome and count table, written only under refs/ by the owner-local sweep, registers before the
+# tool that writes it exists. owner-local-only, source null, taken "nothing", tokens empty; the
+# rights stat is a report, not a pin.
+owner-sweep-report
