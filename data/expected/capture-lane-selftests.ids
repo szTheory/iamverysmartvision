@@ -2,7 +2,7 @@
 # a case of tools/capture-lane.sh --selftest, which the tests-inventory step runs on every gate. The
 # --selftests mode refuses a name this run did not pass, so a renamed or deleted case cannot leave the
 # lane's self-test silently narrowed.
-capture-lane-proven
+capture-lane-judged
 capture-lane-version-unpinned
 capture-lane-digest-mismatch
 capture-lane-frame-uniform
@@ -14,3 +14,9 @@ capture-lane-timeout
 capture-lane-limit-invalid
 capture-lane-media-digest-mismatch
 capture-lane-content-path-refused
+capture-lane-callback-mismatch
+capture-lane-aligned-mismatch
+capture-lane-misaligned-matched
+capture-lane-misaligned-vacuous
+capture-lane-pcm-mismatch
+capture-lane-runner-unavailable

@@ -76,6 +76,11 @@ frame-aligned-index 11
 frame-misaligned-runner-index 3
 frame-misaligned-frontend-index 4
 frame-aligned-source data/video/frames/F-S1.frame
+# Plan 96-03: the authored scenarios the runner rung replays. The frame scenario delivers 13 video
+# slots (frame 11 idle, frame 3 the pass frame); the PCM scenario programs the PSG. Both are
+# project-authored fixtures, never an owner image.
+scenario-frame demo-lamp-tone-pass
+scenario-pcm diag-ctrl-psg-pass
 pcm-peak-min 1
 reason capture-stub-module refuse
 reason capture-stub-produced-frame refuse
