@@ -6,6 +6,7 @@ capture-lane-judged
 capture-lane-version-unpinned
 capture-lane-digest-mismatch
 capture-lane-frame-uniform
+capture-lane-misaligned-uniform
 capture-lane-pcm-silent
 capture-lane-pcm-silent-trailing
 capture-lane-stub-refused

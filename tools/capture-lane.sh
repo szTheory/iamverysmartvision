@@ -414,6 +414,12 @@ capture_attempt() {
   [ "$ca_frontend_sha" = "$ca_runner_sha" ] \
     || no_go capture-aligned-mismatch "frontend=$ca_frontend_sha runner=$ca_runner_sha"
 
+  # The misaligned image must also be a real frame: --frame enforces the geometry and distinct floor,
+  # so an all-black misaligned capture fails capture-frame-uniform instead of merely comparing unequal
+  # to the runner (review WR-03).
+  ca_mis_frame_out=$(sh "$CHECK" --frame "$ca_dir/frame-misaligned.png" 2>&1); ca_mis_frame_rc=$?
+  [ "$ca_mis_frame_rc" -eq 0 ] || no_go_from_helper "$ca_mis_frame_out"
+
   # The misaligned control (D-96-03): runner frame k versus frontend frame k+1 must mismatch. A
   # runner frame that equals the aligned frame is vacuous; a comparison that matches fails by name.
   ca_mis_run_out=$(sh "$CHECK" --slot-frame "$ca_dir/runner.raw" "$ca_mis_run" 2>&1); ca_mis_run_rc=$?
@@ -1070,6 +1076,8 @@ EOF
     "IVS_CAPTURE_FRONTEND_DIR=" IVS_CAPTURE_FRONTEND_ARCHIVE="$ST/bad.7z"
   run_orch capture-lane-frame-uniform nonzero 'capture=no-go reason=capture-frame-uniform' \
     IVS_CAPTURE_ST_FRAME_ALIGNED="$ST/frame-uniform.png"
+  run_orch capture-lane-misaligned-uniform nonzero 'capture=no-go reason=capture-frame-uniform' \
+    IVS_CAPTURE_ST_FRAME_MISALIGNED="$ST/frame-uniform.png"
   run_orch capture-lane-pcm-silent nonzero 'capture=no-go reason=capture-pcm-silent' \
     IVS_CAPTURE_ST_PCM="$ST/pcm-silent.wav"
   run_orch capture-lane-pcm-silent-trailing nonzero 'capture=no-go reason=capture-pcm-silent' \
