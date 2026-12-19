@@ -1275,10 +1275,11 @@ PY
       fi
     fi
 
-    # The PCM comparison is a real summary comparison, never peak-only (plan 96-02): the committed
-    # tone matches frames=4800 peak=9999 first-nonzero=1, a wrong peak and an all-zero stream fail,
-    # a zero callback frame count is capture-pcm-empty, a header-only WAV is capture-pcm-header, and
-    # a one-frame count difference inside the pin's tolerance still matches.
+    # The PCM comparison is a real summary comparison, never peak-only (plan 96-02, review WR-05): the
+    # committed tone matches frames=4800 peak=9999 first-nonzero=1; a wrong peak, an all-zero stream, a
+    # one-frame count difference and a one-sample first-nonzero difference fail under the pin's zero
+    # tolerances; a zero callback frame count is capture-pcm-empty and a header-only WAV is
+    # capture-pcm-header.
     pcm_ok=1
     out=$(do_pcm_summary "$pcm_tone" 2>&1)
     st=$?
@@ -1297,7 +1298,10 @@ PY
     { [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-mismatch'; } || pcm_ok=0
     out=$(do_pcm_compare "$pcm_tone" 4801 9999 1 2>&1)
     st=$?
-    { [ "$st" -eq 0 ] && printf '%s\n' "$out" | grep -q -F -e 'pcm-compare=match'; } || pcm_ok=0
+    { [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-mismatch'; } || pcm_ok=0
+    out=$(do_pcm_compare "$pcm_tone" 4800 9999 2 2>&1)
+    st=$?
+    { [ "$st" -eq 1 ] && printf '%s\n' "$out" | grep -q -F -e 'capture-pcm-mismatch'; } || pcm_ok=0
     python3 -I - "$pcm_tone" "$case_tmp/pcm-no-data.wav" <<'PY' || pcm_ok=0
 import sys
 

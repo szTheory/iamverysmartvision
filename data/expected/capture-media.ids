@@ -59,10 +59,11 @@ limit frames 180
 # `zero-capture=fail` is pre-committed here, not typed at the call site.
 limit stub-s 20
 limit stub-frames 3
-# Plan 96-02: the PCM comparator's named tolerances. The callback's peak must equal the frontend's
-# exactly (tolerance 0, so it is not a pin value); frames and first-nonzero may differ by these.
-limit pcm-frames-tolerance 4800
-limit pcm-first-nonzero-tolerance 4800
+# Plan 96-02, review WR-05: the PCM comparator's named tolerances. The callback's peak must equal the
+# frontend's exactly (tolerance 0, so it is not a pin value); frames and first-nonzero must also match
+# exactly. Zero is below the committed fixture's 4800 frames, so both limbs are falsifiable.
+limit pcm-frames-tolerance 0
+limit pcm-first-nonzero-tolerance 0
 frame-geometry 159x192
 frame-bit-depth 8
 frame-colour-type 2

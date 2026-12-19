@@ -36,8 +36,8 @@ frame-misaligned-runner-index 3
 frame-misaligned-frontend-index 4
 frame-aligned-source data/video/frames/F-S1.frame
 pcm-peak-min 1
-limit pcm-frames-tolerance 4800
-limit pcm-first-nonzero-tolerance 4800
+limit pcm-frames-tolerance 0
+limit pcm-first-nonzero-tolerance 0
 token aligned
 token misaligned
 token uniform
