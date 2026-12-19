@@ -93,6 +93,7 @@
 #include <time.h>
 
 #include "common/ivs_sha256.h"
+#include "frame_export.h"
 #include "libretro/ivs_libretro.h"
 
 /* What the probe observed, filled by the counting stubs below. */
@@ -349,12 +350,92 @@ static int load_frame_capture;
 static unsigned load_frame_have;
 static unsigned load_bad_geometry;
 
+/* --mode capture-k (plan 96-01, CAP-03, D-96-02): the callback rung of the flicker protocol. It selects one
+ * delivered frame by its 0-based delivery index (the same index the runner's slot header carries), maps every
+ * delivered XRGB word back to a palette index through the module's ONE palette, hashes the selected frame's index
+ * rows exactly as the runner does, and counts how many delivered frames are uniform (fewer than --distinct-min
+ * distinct indices). The reverse map is built from ivs_frameppm_palette at mode start; a word that maps to no entry
+ * and a duplicate palette triple are named findings, never a guess. The selected frame's copy is bounded static
+ * storage, filled only after the geometry check. */
+#define CAP_WIDTH 159u
+#define CAP_HEIGHT 192u
+static int cap_capture;
+static unsigned cap_frame_index;
+static unsigned cap_distinct_min;
+static unsigned cap_delivered;
+static unsigned cap_uniform;
+static int cap_selected_seen;
+static int cap_bad_geometry;
+static int cap_bad_palette;
+static int cap_blank;
+static uint32_t cap_reverse[IVS_FRAMEPPM_PALETTE_ENTRIES];
+static uint8_t cap_frame[CAP_WIDTH * CAP_HEIGHT];
+
 /* The six callbacks a frontend installs. Each counts what reached it, so "the module delivered nothing"
  * is a number and not an impression. */
 static void on_video(const void *data, unsigned width, unsigned height, size_t pitch)
 {
   int invalid_demo_geometry = 0;
   int invalid_obj_geometry = 0;
+  if (cap_capture != 0) {
+    const unsigned ordinal = cap_delivered;
+    unsigned seen = 0u;
+    cap_delivered++;
+    if (data == NULL || width != CAP_WIDTH || height != CAP_HEIGHT ||
+        pitch < (size_t)CAP_WIDTH * sizeof(uint32_t)) {
+      /* Refuse BEFORE indexing: a wrong width, height or pitch is a delivery finding, never a read. */
+      cap_bad_geometry = 1;
+      return;
+    }
+    {
+      const uint8_t *base = (const uint8_t *)data;
+      const int selected = ordinal == cap_frame_index ? 1 : 0;
+      unsigned y;
+      if (selected != 0) {
+        cap_selected_seen = 1;
+      }
+      for (y = 0u; y < CAP_HEIGHT; y++) {
+        unsigned x;
+        for (x = 0u; x < CAP_WIDTH; x++) {
+          uint32_t word = 0u;
+          unsigned e;
+          memcpy(&word, base + (size_t)y * pitch + (size_t)x * sizeof word, sizeof word);
+          for (e = 0u; e < IVS_FRAMEPPM_PALETTE_ENTRIES; e++) {
+            if (cap_reverse[e] == word) {
+              break;
+            }
+          }
+          if (e == IVS_FRAMEPPM_PALETTE_ENTRIES) {
+            /* An XRGB word the module's own palette cannot produce: the reverse map is wrong or the module
+             * changed its converter. A named finding, never a guess at an index. */
+            cap_bad_palette = 1;
+            return;
+          }
+          seen |= 1u << e;
+          if (selected != 0) {
+            /* Entry 16 is the blank value. The hash below carries only digits 0..15, so a blank in the selected
+             * frame is a named finding rather than a silent 16 in a comparison. */
+            if (e == IVS_FRAMEPPM_PALETTE_ENTRIES - 1u) {
+              cap_blank = 1;
+            }
+            cap_frame[(size_t)y * CAP_WIDTH + x] = (uint8_t)e;
+          }
+        }
+      }
+      {
+        unsigned bits = seen;
+        unsigned distinct = 0u;
+        while (bits != 0u) {
+          distinct += bits & 1u;
+          bits >>= 1u;
+        }
+        if (distinct < cap_distinct_min) {
+          cap_uniform++;
+        }
+      }
+    }
+    return;
+  }
   if (load_frame_capture != 0) {
     if (data == NULL || width != DEMO_WIDTH || height != DEMO_HEIGHT ||
         pitch < (size_t)DEMO_WIDTH * sizeof(uint32_t)) {
@@ -2231,6 +2312,7 @@ static int mode_load_frames(const probe_api *api, int skip)
   options_mode = 0;
   ports_standin = PORTS_STANDIN_PASS;
   drive_active = 0;
+  cap_capture = 0;
   load_frame_capture = 1;
 
   /* LIVENESS BEFORE THE LOAD LIMB: the saved states themselves must move across the three sample points. A
@@ -2415,6 +2497,7 @@ static void demo_reset(void)
   demo_current_call = 0u;
   demo_capture = 1;
   demo_late = 0;
+  cap_capture = 0;
   drive_active = 1;
   drive_joypad = 1;
   drive_port = 0u;
@@ -2879,6 +2962,7 @@ static int mode_objective(const probe_api *api, const probe_ids *ids, const char
   obj_current_call = 0u;
   obj_capture = 1;
   demo_capture = 0;
+  cap_capture = 0;
   drive_active = 0;
   obj_width = (unsigned)width_v;
   obj_height = (unsigned)height_v;
@@ -3296,6 +3380,7 @@ static int mode_colours(probe_api *api, const char *names_path, const char *stan
 {
   unsigned call;
   colour_capture = 1;
+  cap_capture = 0;
   for (call = 0u; call < COLOUR_RUNS; call++) {
     colour_have = 0; /* the frame judged is the one the last run delivered */
     api->run();
@@ -3486,6 +3571,7 @@ static int mode_picture(probe_api *api, picture_scene scene, const char *standin
 {
   unsigned call;
   colour_capture = 1;
+  cap_capture = 0;
   for (call = 0u; call < COLOUR_RUNS; call++) {
     colour_have = 0; /* the frame judged is the one the last run delivered */
     api->run();
@@ -3501,16 +3587,178 @@ static int mode_picture(probe_api *api, picture_scene scene, const char *standin
   return picture_judge(scene);
 }
 
+/* ---- --mode palette and --mode capture-k (plan 96-01, CAP-03, D-96-02) ------------------ */
+
+/* A non-negative decimal argument; 0 when the whole string is not one. */
+static int parse_uint_arg(const char *s, unsigned *out)
+{
+  char *end = NULL;
+  unsigned long n;
+
+  if (s == NULL || s[0] == '\0' || s[0] == '-' || s[0] == '+') {
+    return 0;
+  }
+  n = strtoul(s, &end, 10);
+  if (end == s || end == NULL || *end != '\0' || n > UINT_MAX) {
+    return 0;
+  }
+  *out = (unsigned)n;
+  return 1;
+}
+
+/* The runner's text algorithm exactly: each of the 192 rows is `width` uppercase hex digits plus one newline,
+ * streamed through the one SHA-256 this tree has. The selected plane carries only indices 0..15 (a blank is
+ * refused before this is called). */
+static void cap_hash_text(const uint8_t *plane, uint32_t width, uint32_t height, uint8_t out[32])
+{
+  static const char digits[] = "0123456789ABCDEF";
+  ivs_sha256 h;
+  uint8_t line[CAP_WIDTH + 1u];
+  uint32_t y;
+
+  ivs_sha256_init(&h);
+  for (y = 0u; y < height; y++) {
+    uint32_t x;
+    for (x = 0u; x < width; x++) {
+      line[x] = (uint8_t)digits[plane[(size_t)y * width + x]];
+    }
+    line[width] = (uint8_t)'\n';
+    ivs_sha256_update(&h, line, (size_t)width + 1u);
+  }
+  ivs_sha256_final(&h, out);
+}
+
+static void cap_print_sha(const uint8_t d[32])
+{
+  unsigned i;
+  for (i = 0u; i < 32u; i++) {
+    printf("%02x", (unsigned)d[i]);
+  }
+}
+
+/* --mode palette: print the 17 entries of the module's ONE palette. It takes only the module path and returns
+ * before dlopen, like demo-null and descriptors, because the palette is a compile-time property of the object the
+ * module and this probe share. */
+static int mode_palette(void)
+{
+  uint32_t i;
+
+  printf("palette entries=%u\n", (unsigned)IVS_FRAMEPPM_PALETTE_ENTRIES);
+  for (i = 0u; i < IVS_FRAMEPPM_PALETTE_ENTRIES; i++) {
+    uint8_t rgb[3];
+    if (ivs_frameppm_palette(i, rgb) != 1) {
+      printf("-- FAIL libretro-capture-k-palette: entry=%u\n", (unsigned)i);
+      return 1;
+    }
+    printf("palette %u %u %u %u\n", (unsigned)i, (unsigned)rgb[0], (unsigned)rgb[1], (unsigned)rgb[2]);
+  }
+  return 0;
+}
+
+/* --mode capture-k: select the frame at --frame-index from the module's delivered XRGB plane, map it back through
+ * the one palette, hash its index rows as the runner does, count uniform deliveries, and print a bounded PCM
+ * summary. Every failure is one named `-- FAIL` line and a non-zero exit; a missing delivery, wrong geometry, an
+ * unmapped word, a blank in the selected frame, an over-cap PCM batch and an empty PCM stream are never skips. */
+static int mode_capture_k(const probe_api *api, unsigned frame_index, unsigned max_frames, int pcm,
+                          unsigned pcm_max_frames, unsigned distinct_min)
+{
+  unsigned k;
+  unsigned a;
+  unsigned b;
+  int ok = 1;
+
+  /* Task 1 selects and hashes a frame; the bounded PCM limb is task 2. */
+  (void)pcm;
+  (void)pcm_max_frames;
+
+  memset(&demo, 0, sizeof demo);
+  memset(&obj, 0, sizeof obj);
+  memset(colour_frame, 0, sizeof colour_frame);
+  demo_capture = 0;
+  obj_capture = 0;
+  colour_capture = 0;
+  colour_have = 0;
+  colour_bad_geometry = 0;
+  analog_mode = 0;
+  options_mode = 0;
+  ports_standin = PORTS_STANDIN_PASS;
+  drive_active = 0;
+  load_frame_capture = 0;
+  cap_capture = 0;
+  cap_frame_index = frame_index;
+  cap_distinct_min = distinct_min;
+  cap_delivered = 0u;
+  cap_uniform = 0u;
+  cap_selected_seen = 0;
+  cap_bad_geometry = 0;
+  cap_bad_palette = 0;
+  cap_blank = 0;
+  memset(cap_frame, 0, sizeof cap_frame);
+
+  /* Build the reverse map from the module's own palette and refuse a duplicate triple: two entries with the same
+   * colour would make every reverse lookup ambiguous. */
+  for (a = 0u; a < IVS_FRAMEPPM_PALETTE_ENTRIES; a++) {
+    uint8_t rgb[3];
+    if (ivs_frameppm_palette(a, rgb) != 1) {
+      printf("-- FAIL libretro-capture-k-palette: entry=%u\n", a);
+      return 1;
+    }
+    cap_reverse[a] = ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | (uint32_t)rgb[2];
+  }
+  for (a = 0u; a < IVS_FRAMEPPM_PALETTE_ENTRIES; a++) {
+    for (b = a + 1u; b < IVS_FRAMEPPM_PALETTE_ENTRIES; b++) {
+      if (cap_reverse[a] == cap_reverse[b]) {
+        printf("-- FAIL libretro-capture-k-palette: entries %u and %u share %06" PRIx32 "\n", a, b, cap_reverse[a]);
+        return 1;
+      }
+    }
+  }
+
+  cap_capture = 1;
+  for (k = 0u; k < max_frames; k++) {
+    api->run();
+  }
+  cap_capture = 0;
+
+  if (cap_bad_geometry != 0) {
+    printf("-- FAIL libretro-capture-k-geometry: a delivered frame was not %ux%u at pitch >= %u\n",
+           (unsigned)CAP_WIDTH, (unsigned)CAP_HEIGHT, (unsigned)(CAP_WIDTH * sizeof(uint32_t)));
+    ok = 0;
+  } else if (cap_bad_palette != 0) {
+    printf("-- FAIL libretro-capture-k-palette: an XRGB word is not an entry of the module's palette\n");
+    ok = 0;
+  } else if (cap_blank != 0) {
+    printf("-- FAIL libretro-capture-k-blank: the selected frame carries a blank position\n");
+    ok = 0;
+  } else if (cap_selected_seen == 0 || cap_delivered != max_frames) {
+    printf("-- FAIL libretro-capture-k-missing: frame=%u delivered=%u runs=%u\n", frame_index, cap_delivered,
+           max_frames);
+    ok = 0;
+  }
+
+  if (ok != 0) {
+    uint8_t sha[IVS_SHA256_DIGEST_BYTES];
+    cap_hash_text(cap_frame, CAP_WIDTH, CAP_HEIGHT, sha);
+    printf("-- libretro-capture-k frame=%u sha256=", frame_index);
+    cap_print_sha(sha);
+    printf(" uniform=%u frames=%u", cap_uniform, cap_delivered);
+    printf("\n");
+  }
+
+  return ok == 1 ? 0 : 1;
+}
+
 /* ---- main ---------------------------------------------------------------------------- */
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|load-frames|fault|stub-load]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|load-frames|fault|stub-load|palette|capture-k]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry|late] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
          "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
          "       [--load-standin skip] (--mode load-frames)\n"
+         "       [--frame-index <k>] [--max-frames <n>] [--pcm] [--pcm-max-frames <n>] [--distinct-min <n>] (--mode capture-k)\n"
          "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank]\n"
          "       [--picture-scene delay|delay-zero|card-fgbg|card-cs] [--picture-standin magenta|exposed-card|interior|delayed|card74|fgbg|ram-drop|short]\n");
 }
@@ -3537,6 +3785,15 @@ int main(int argc, char **argv)
   const char *picture_scene_arg = NULL;
   const char *picture_standin = NULL;
   int picture_scene_index = -1;
+  unsigned cap_frame_arg = 0u;
+  unsigned cap_max_arg = 0u;
+  unsigned cap_pcm_max_arg = 262144u;
+  unsigned cap_distinct_arg = 2u;
+  int cap_frame_set = 0;
+  int cap_max_set = 0;
+  int cap_pcm_want = 0;
+  int cap_pcm_max_set = 0;
+  int cap_distinct_set = 0;
   void *handle;
   probe_api api;
   ivs_retro_game_info game;
@@ -3687,6 +3944,36 @@ int main(int argc, char **argv)
       }
       i++;
       load_standin_arg = argv[i];
+    } else if (strcmp(argv[i], "--frame-index") == 0) {
+      if (i + 1 >= argc || !parse_uint_arg(argv[i + 1], &cap_frame_arg)) {
+        usage();
+        return 1;
+      }
+      i++;
+      cap_frame_set = 1;
+    } else if (strcmp(argv[i], "--max-frames") == 0) {
+      if (i + 1 >= argc || !parse_uint_arg(argv[i + 1], &cap_max_arg)) {
+        usage();
+        return 1;
+      }
+      i++;
+      cap_max_set = 1;
+    } else if (strcmp(argv[i], "--pcm") == 0) {
+      cap_pcm_want = 1;
+    } else if (strcmp(argv[i], "--pcm-max-frames") == 0) {
+      if (i + 1 >= argc || !parse_uint_arg(argv[i + 1], &cap_pcm_max_arg)) {
+        usage();
+        return 1;
+      }
+      i++;
+      cap_pcm_max_set = 1;
+    } else if (strcmp(argv[i], "--distinct-min") == 0) {
+      if (i + 1 >= argc || !parse_uint_arg(argv[i + 1], &cap_distinct_arg)) {
+        usage();
+        return 1;
+      }
+      i++;
+      cap_distinct_set = 1;
     } else {
       usage();
       return 1;
@@ -3701,7 +3988,8 @@ int main(int argc, char **argv)
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
       strcmp(mode, "demo-reload") != 0 && strcmp(mode, "colours") != 0 && strcmp(mode, "picture") != 0 &&
       strcmp(mode, "load-frames") != 0 && strcmp(mode, "fault") != 0 &&
-      strcmp(mode, "stub-load") != 0) {
+      strcmp(mode, "stub-load") != 0 && strcmp(mode, "palette") != 0 &&
+      strcmp(mode, "capture-k") != 0) {
     usage();
     return 1;
   }
@@ -3710,14 +3998,17 @@ int main(int argc, char **argv)
     usage();
     return 1;
   }
-  /* The descriptor mode reads the array the module answered before init, so it takes only the module path -
-   * exactly the demo-null branch shape: no system directory, no content, no init. */
-  if ((strcmp(mode, "demo-null") == 0 || strcmp(mode, "descriptors") == 0) && have_paths != 0) {
+  /* The descriptor mode reads the array the module answered before init, and the palette mode reads the object the
+   * module compiles, so both take only the module path - exactly the demo-null branch shape: no system directory,
+   * no content, no init. */
+  if ((strcmp(mode, "demo-null") == 0 || strcmp(mode, "descriptors") == 0 || strcmp(mode, "palette") == 0) &&
+      have_paths != 0) {
     printf("-- FAIL libretro-probe-usage: --mode %s takes only the module path\n", mode);
     usage();
     return 1;
   }
-  if (strcmp(mode, "demo-null") != 0 && strcmp(mode, "descriptors") != 0 && have_paths == 0) {
+  if (strcmp(mode, "demo-null") != 0 && strcmp(mode, "descriptors") != 0 && strcmp(mode, "palette") != 0 &&
+      have_paths == 0) {
     printf("-- FAIL libretro-probe-usage: this mode needs a system directory and content path\n");
     usage();
     return 1;
@@ -3870,6 +4161,31 @@ int main(int argc, char **argv)
     return 1;
   }
 
+  if (strcmp(mode, "capture-k") == 0) {
+    /* At least one observation is required: a frame to select or the PCM summary. The default frame is 0 and the
+     * default run is exactly long enough to deliver it; --max-frames overrides the run length. */
+    if (cap_frame_set == 0 && cap_pcm_want == 0) {
+      printf("-- FAIL libretro-probe-usage: --mode capture-k needs --frame-index or --pcm\n");
+      usage();
+      return 1;
+    }
+    if (cap_max_set == 0) {
+      if (cap_frame_arg == UINT_MAX) {
+        printf("-- FAIL libretro-probe-usage: --frame-index %u is too large for the default --max-frames\n",
+               cap_frame_arg);
+        usage();
+        return 1;
+      }
+      cap_max_arg = cap_frame_arg + 1u;
+    }
+  } else if (cap_frame_set != 0 || cap_max_set != 0 || cap_pcm_want != 0 || cap_pcm_max_set != 0 ||
+             cap_distinct_set != 0) {
+    printf("-- FAIL libretro-probe-usage: --frame-index, --max-frames, --pcm, --pcm-max-frames and --distinct-min "
+           "are accepted only with --mode capture-k\n");
+    usage();
+    return 1;
+  }
+
   memset(&counts, 0, sizeof counts);
   counts.grom_level = -1;
   counts.refuse_level = -1;
@@ -3879,6 +4195,10 @@ int main(int argc, char **argv)
 
   if (strcmp(mode, "demo-output") == 0) {
     return demo_standin(demo_standin_kind);
+  }
+  if (strcmp(mode, "palette") == 0) {
+    /* The palette is a compile-time property of the object the module and this probe share; no dlopen is needed. */
+    return mode_palette();
   }
   if (colours_standin != NULL && strcmp(colours_standin, "old-table") == 0) {
     return colour_old_table_standin(colour_names);
@@ -4265,6 +4585,8 @@ int main(int argc, char **argv)
       rc = mode_picture(&api, (picture_scene)picture_scene_index, picture_standin);
     } else if (strcmp(mode, "load-frames") == 0) {
       rc = mode_load_frames(&api, load_standin_arg != NULL);
+    } else if (strcmp(mode, "capture-k") == 0) {
+      rc = mode_capture_k(&api, cap_frame_arg, cap_max_arg, cap_pcm_want, cap_pcm_max_arg, cap_distinct_arg);
     } else if (strcmp(mode, "stub-load") == 0) {
       rc = mode_stub_load(&api);
     } else if (strcmp(mode, "objective") == 0) {
