@@ -1,8 +1,10 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 # Step tests-inventory: pure checker over the TAP result files the c-tests step wrote (D-17,
-# RUN-03). Reads only the results dir and $ROOT/data/expected/; never builds, never runs a
-# test, so the control runner can drive it with text overlays. Results dir: IVS_GATE_DIR (set
+# RUN-03). Reads only the results dir and $ROOT/data/expected/; never builds. It also folds the
+# in-step self-tests of the verify-targets, capture, capture-lane and owner-content sweep helpers:
+# those run on synthetic fixtures in scratch trees and read no owner file, so the step stays
+# hermetic and the control runner can still drive it with text overlays. Results dir: IVS_GATE_DIR (set
 # by tools/gate.sh, and by the control runner to its tree's build/gate), else $ROOT/build/gate,
 # the same default the producer c-tests uses (review IN-07); build/gate below names it.
 # Presets: dev release. Suites: stems of data/expected/tests/*.ids (first token per non-#

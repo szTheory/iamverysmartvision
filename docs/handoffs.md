@@ -499,9 +499,9 @@ From the repository root, with the release preset built: [nc]
 sh tools/owner-sweep.sh --exec <file> --grom <file> <image>...
 ```
 
-The command builds the runner and the blank probe, drives one bounded window per image, and writes one ordinal-only report at `refs/owner-sweep/report.tsv`. The `refs/` tree is ignored, so the report is never committed and nothing from the run enters the repository. [nc]
+With the release preset built, the command drives one bounded window per image and writes one ordinal-only report at `refs/owner-sweep/report.tsv`. The `refs/` tree is ignored, so the report is never committed and nothing from the run enters the repository. [nc]
 
-The procedure is: build the runner and the blank probe (`cmake --build --preset release`), run the sweep over the owner's own images, read the report privately, then remove it or keep it under `refs/`. The report carries one row per image, identified by an ordinal only, plus the outcome class and the first load-refusal or fault reason code; it names no image path, basename, title, digest, frame or pixel. [nc]
+The procedure is: build the runner and the blank probe (`cmake --build --preset release`), run the sweep over the owner's own images, read the report privately, then remove it or keep it under `refs/`. The report carries one row per image, identified by an ordinal only, plus the outcome class, the first load-refusal or fault reason code, the delivered frame count, the blank-frame count and the unknown-memory-map flag; it names no image path, basename, title, digest, frame or pixel. [nc]
 
 ### What this packet does not carry
 

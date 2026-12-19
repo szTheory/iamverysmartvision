@@ -5,5 +5,5 @@
   "source": null,
   "taken": "nothing",
   "tokens": [],
-  "note": "Owner-local only: written only under refs/ by the owner-local sweep, and never committed, uploaded or loaded by CI. One row per image identified by an ordinal only, plus the outcome and the first load-refusal or fault reason code, and nothing else: no path, basename, title, digest, frame, pixel or image byte. It is derived material of the owner's images, evidence: none, and supports no claim. A population census is outside docs/owner-images.md's time-box and needs a separate owner decision."
+  "note": "Owner-local only: written only under refs/ by the owner-local sweep, and never committed, uploaded or loaded by CI. One row per image identified by an ordinal only, plus the outcome class, the first load-refusal or fault reason code, the delivered frame count, the blank-frame count and the unknown-memory-map flag, and nothing else: no path, basename, title, digest, frame, pixel or image byte. It is derived material of the owner's images, evidence: none, and supports no claim. A population census is outside docs/owner-images.md's time-box and needs a separate owner decision."
 }
