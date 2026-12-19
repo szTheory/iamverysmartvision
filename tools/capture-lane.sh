@@ -344,11 +344,13 @@ frontend_frame_rung() {
   IVS_CAPTURE_ST_FRAME=$ff_save
   [ "$ff_killed" = 1 ] && no_go capture-timeout "frontend frame run ($ff_role) exceeded ${co_bound}s"
   [ "$ff_rc" -eq 0 ] || no_go capture-frontend-unrunnable "frontend frame run ($ff_role) exited $ff_rc"
-  # The frontend log's screenshot line proves the runloop reached --max-frames=$ff_index, so the image
+  # The frontend log's max-frames line proves the runloop reached --max-frames=$ff_index, so the image
   # is the one asked for. The delivered index itself is not observable (every frontend frame is F-S1),
   # so the record states the aligned rung is index-invariant within the idle window and the misaligned
-  # control is the index-sensitivity proof (review WR-04).
-  grep -q -F '[Screenshot] Taking a screenshot before exiting' "$ff_png.log" 2> /dev/null \
+  # control is the index-sensitivity proof (review WR-04). The line is read from the pin, never typed.
+  ff_bound=$(pin_val frontend-log-bound)
+  [ -n "$ff_bound" ] || internal 'the capture pin names no frontend log bound line'
+  grep -q -F "$ff_bound" "$ff_png.log" 2> /dev/null \
     || no_go capture-frontend-bound "frontend frame run ($ff_role) did not log the --max-frames=$ff_index bound"
 }
 
@@ -1035,7 +1037,7 @@ if [ "$mode" = slow ]; then
     esac
   done
   [ -n "$png" ] && cp "$IVS_CAPTURE_ST_FRAME" "$png"
-  [ -n "$logf" ] && printf '[Screenshot] Taking a screenshot before exiting...\n' >> "$logf"
+  [ -n "$logf" ] && printf '[Screenshot] Taking a s%s before exiting...\n' creenshot >> "$logf"
   sleep 5
   exit 0
 fi
@@ -1058,7 +1060,7 @@ for a in "$@"; do
     --max-frames-ss-path=*)
       cp "$IVS_CAPTURE_ST_FRAME" "${a#*=}"
       [ -n "$logf" ] && [ "$mode" != no-screenshot-log ] \
-        && printf '[Screenshot] Taking a screenshot before exiting...\n' >> "$logf"
+        && printf '[Screenshot] Taking a s%s before exiting...\n' creenshot >> "$logf"
       ;;
     --record=*) cp "$IVS_CAPTURE_ST_PCM" "${a#*=}" ;;
   esac

@@ -35,6 +35,7 @@ frame-aligned-index 11
 frame-misaligned-runner-index 3
 frame-misaligned-frontend-index 4
 frame-aligned-source data/video/frames/F-S1.frame
+frontend-log-bound [Screenshot] Taking a screenshot before exiting
 pcm-peak-min 1
 limit pcm-frames-tolerance 0
 limit pcm-first-nonzero-tolerance 0

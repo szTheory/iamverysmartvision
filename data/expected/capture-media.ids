@@ -26,6 +26,7 @@
 #   frame-misaligned-runner-index <n>         the runner frame the misaligned control takes
 #   frame-misaligned-frontend-index <n>       the frontend frame the misaligned control compares
 #   frame-aligned-source <path>               the committed independent literal the aligned rung expects
+#   frontend-log-bound <text>                 the frontend log line that proves the max-frames bound
 #   pcm-peak-min <n>
 #   media <name> <fixture-source> <built-image> <sha256>
 # The media row's fixture-source is the committed source under the fixture directory; its built-image
@@ -82,6 +83,9 @@ frame-aligned-source data/video/frames/F-S1.frame
 # project-authored fixtures, never an owner image.
 scenario-frame demo-lamp-tone-pass
 scenario-pcm diag-ctrl-psg-pass
+# Plan 96-03, review WR-04: the frontend log line the runloop writes at --max-frames, read here so
+# the lane types no spelling. It proves the bound was reached; the delivered index stays unobservable.
+frontend-log-bound [Screenshot] Taking a screenshot before exiting
 pcm-peak-min 1
 reason capture-stub-module refuse
 reason capture-stub-produced-frame refuse
