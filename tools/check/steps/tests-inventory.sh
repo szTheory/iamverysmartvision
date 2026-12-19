@@ -25,6 +25,9 @@
 #   Plan 95-03 (review WR-06) folds the lane's orchestration self-test in too, so its tokens are this
 #   step's: capture-lane-selftest, capture-lane-selftest-missing, capture-lane-selftest-inventory and
 #   capture-lane-selftest-unrunnable, plus the case token capture-lane-case.
+#   Plan 97-02 folds the owner-content sweep's self-test in, so its tokens are this step's too:
+#   sweep-selftest-unrunnable, sweep-selftest-missing, sweep-selftest-inventory and the case token
+#   sweep-case.
 # Stats: tests-expected=<ids x presets> tests-executed=<n> tests-skipped=<k> tests-missing=0.
 # Output (plan 07-10, D-31): before the pass line (and before any FAIL line) one line
 #   `-- SKIPPED <preset>/<suite>/<id>: <reason>` per skipped id and preset, the reason being the text
@@ -378,6 +381,31 @@ fold_lane() {
   fi
 }
 
+# The owner-content sweep's self-test (plan 97-02, SWP-01, SWP-02, D-97-03): the sweep itself never
+# takes an owner image in CI, so its every refusal and every count is re-proved here on synthetic
+# images in a scratch tree. fold_sweep prints the helper's `-- sweep-case ` lines and turns every
+# `-- FAIL <token>: <detail>` line into a finding; a non-zero helper exit with no FAIL line would be
+# silent, so it becomes sweep-selftest-unrunnable naming the exit code.
+fold_sweep() {
+  fs_out=$1
+  fs_rc=$2
+  awk '/^-- sweep-case /{ print }' "$fs_out"
+  while IFS= read -r fs_l; do
+    case $fs_l in
+      '-- FAIL '*)
+        fs_r=${fs_l#-- FAIL }
+        fs_tok=${fs_r%%:*}
+        fs_det=${fs_r#*:}
+        fs_det=${fs_det# }
+        printf '%s %s\n' "$fs_tok" "$fs_det" >> "$find"
+        ;;
+    esac
+  done < "$fs_out"
+  if [ "$fs_rc" -ne 0 ] && ! grep -q '^-- FAIL ' "$fs_out"; then
+    bad sweep-selftest-unrunnable "helper exited $fs_rc"
+  fi
+}
+
 # The cases: --cases decodes the committed synthetic fixtures, runs the seven cases against the root
 # pin and records each PASSED case name in $tmp/cap-ran. The pin and the inventory resolve from
 # $ROOT, so the real tree and the control good tree each use their own copies.
@@ -402,6 +430,20 @@ awk '/^-- capture-lane-case .* ok$/{ print $3 }' "$tmp/lane.out" > "$tmp/lane-ra
 sh "$CHECK_DIR/../capture-lane.sh" --selftests \
   "$ROOT/data/expected/capture-lane-selftests.ids" "$tmp/lane-ran" > "$tmp/lane-self.out" 2>&1
 fold_lane "$tmp/lane-self.out" "$?"
+
+# The owner-content sweep's self-test (plan 97-02, SWP-01, SWP-02). The tool lives beside
+# tools/check, so the step reaches it as $CHECK_DIR/../owner-sweep.sh; it derives its own root and
+# its --selftest is hermetic (synthetic images in a scratch tree outside the work tree, no build, no
+# owner file). Every passed case name is recorded in $tmp/sweep-ran, and the tool's --selftests mode
+# refuses a name in data/expected/sweep-selftests.ids this run did not pass. The inventory path is
+# $ROOT/..., so the real tree and the control good tree each read their own copy.
+: > "$tmp/sweep-ran"
+sh "$CHECK_DIR/../owner-sweep.sh" --selftest > "$tmp/sweep.out" 2>&1
+fold_sweep "$tmp/sweep.out" "$?"
+awk '/^-- sweep-case .* ok$/{ print $3 }' "$tmp/sweep.out" > "$tmp/sweep-ran"
+sh "$CHECK_DIR/../owner-sweep.sh" --selftests \
+  "$ROOT/data/expected/sweep-selftests.ids" "$tmp/sweep-ran" > "$tmp/sweep-self.out" 2>&1
+fold_sweep "$tmp/sweep-self.out" "$?"
 
 if [ -s "$find" ]; then
   sort -u "$find" | while IFS= read -r l; do

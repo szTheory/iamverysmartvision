@@ -222,11 +222,12 @@ if [ -f "$exp/important-gates-excluded.ids" ]; then
   done < "$tmp/excl.bad"
 fi
 
-# The ten inventories, one `<mechanism> <id>` line each: the faults and controls directories, the
-# nine mutant selftest files (the ninth inventory, data/expected/verify-targets-selftests.ids, was
+# The eleven inventories, one `<mechanism> <id>` line each: the faults and controls directories, the
+# eleven mutant selftest files (the ninth inventory, data/expected/verify-targets-selftests.ids, was
 # added by plan 94-05 so the vacuity audit's committed stand-in cases resolve by name; the tenth,
 # data/expected/capture-selftests.ids, was added by plan 95-02 so the capture helper's committed cases
-# resolve by name), and the tests directory.
+# resolve by name; and the eleventh, data/expected/sweep-selftests.ids, was added by plan 97-02 so
+# the sweep's committed cases resolve by name), and the tests directory.
 : > "$tmp/known"
 for f in "$exp"/faults/*.ids; do
   [ -f "$f" ] || continue
@@ -240,7 +241,7 @@ for f in "$exp/pkg-selftests.ids" "$exp/ci-summary-selftests.ids" "$exp/runner-s
   "$exp/sources-selftests.ids" "$exp/discrepancies-selftests.ids" \
   "$exp/hygiene-selftests.ids" "$exp/profile-selftests.ids" \
   "$exp/release-assets-selftests.ids" "$exp/verify-targets-selftests.ids" \
-  "$exp/capture-selftests.ids"; do
+  "$exp/capture-selftests.ids" "$exp/sweep-selftests.ids"; do
   [ -f "$f" ] || continue
   awk '/^#/ { next } NF { print "mutant", $1 }' "$f" >> "$tmp/known"
 done
