@@ -625,6 +625,10 @@ probe tests/ivs_blank_probe
 magic 89495653430d0a1a
 default-out refs/owner-sweep/report.tsv
 PIN
+  awk '$1 == "max-images" { print "max-images 2"; next } { print }' \
+    "$st/sweep-media.ids" > "$st/pin-max2.ids"
+  awk '$1 == "runner" { print "runner runner/nope"; next } { print }' \
+    "$st/sweep-media.ids" > "$st/pin-norunner.ids"
   printf '\211IVSC\r\n\032C' > "$st/refs/games/clean.ivsc"
   printf '\211IVSC\r\n\032R' > "$st/refs/games/refused.ivsc"
   printf '\211IVSC\r\n\032E' > "$st/refs/games/exec-refused.ivsc"
@@ -637,16 +641,213 @@ PIN
   export SWEEP_FAKE_LOG
   : > "$SWEEP_FAKE_LOG"
 
-  # Case: a clean container loads end-to-end and yields the clean-load row.
-  st_name=sweep-counts-clean-load
+  # ---- the case helpers ---------------------------------------------------------------------------
+  expect_reason() {
+    er_want=$1
+    shift
+    er_out=$st/refusal.out
+    if "$@" > /dev/null 2> "$er_out"; then
+      st_fail "expected a refusal containing '$er_want', got success"
+    fi
+    grep -q -F -e "$er_want" "$er_out" || st_fail "expected '$er_want', got '$(cat "$er_out")'"
+  }
+  expect_cw() {
+    ec_want=$1
+    if can_write "$2"; then st_fail "allowed $2"; fi
+    case $cw_reason in
+      *"$ec_want"*) ;;
+      *) st_fail "expected '$ec_want', got '$cw_reason'" ;;
+    esac
+  }
+  count_row() {
+    cr_name=$1
+    cr_img=$2
+    cr_out=$3
+    cr_want=$4
+    st_name=$cr_name
+    reset_sweep
+    set_images "$cr_img"
+    out=$st/refs/owner-sweep/$cr_out
+    rm -f "$out"
+    run_sweep 2> "$st/last.err" || st_fail "run_sweep refused: $(cat "$st/last.err")"
+    cr_row=$(sed -n 's/^image 1 //p' "$out" | sed -n '1p')
+    [ "$cr_row" = "$cr_want" ] || st_fail "row '$cr_row' != '$cr_want'"
+    st_pass "$cr_name"
+  }
+
+  # 1. A CI environment is refused by name.
+  st_name=sweep-refuses-ci
+  if ( CI=1; check_ci ) 2> "$st/ci.out"; then st_fail 'check_ci allowed CI'; fi
+  grep -q 'refusing to run in CI' "$st/ci.out" || st_fail "got '$(cat "$st/ci.out")'"
+  st_pass "$st_name"
+
+  # 2. An unknown flag prints the usage.
+  st_name=sweep-refuses-bad-args
+  if parse_args --bogus 2> "$st/args.out"; then st_fail 'parse_args allowed an unknown flag'; fi
+  grep -q 'usage:' "$st/args.out" || st_fail "got '$(cat "$st/args.out")'"
+  st_pass "$st_name"
+
+  # 3. Zero images is an error, never an empty pass.
+  st_name=sweep-refuses-zero-images
+  reset_sweep
+  expect_reason 'no images: the census is empty' run_sweep
+  st_pass "$st_name"
+
+  # 4. A missing named image is named by ordinal, never by path.
+  st_name=sweep-refuses-missing-image
+  reset_sweep
+  set_images "$st/refs/games/nope.ivsc"
+  expect_reason 'no image 1' run_sweep
+  st_pass "$st_name"
+
+  # 5. A count above the pin is a refusal, never a truncated sweep.
+  st_name=sweep-refuses-count-above-pin
+  reset_sweep
+  pin_file=$st/pin-max2.ids
+  cp "$st/refs/games/clean.ivsc" "$st/refs/games/c2.ivsc"
+  cp "$st/refs/games/clean.ivsc" "$st/refs/games/c3.ivsc"
+  set_images "$st/refs/games/clean.ivsc" "$st/refs/games/c2.ivsc" "$st/refs/games/c3.ivsc"
+  expect_reason 'count 3 above the pin 2' run_sweep
+  st_pass "$st_name"
+
+  # 6. An output in an input's own directory, or under it, is refused.
+  st_name=sweep-refuses-output-inside-tree
   reset_sweep
   set_images "$st/refs/games/clean.ivsc"
-  out=$st/refs/owner-sweep/report.tsv
-  run_sweep 2> "$st/last.err" || st_fail "run_sweep refused: $(cat "$st/last.err")"
-  st_row=$(sed -n 's/^image 1 //p' "$out" | sed -n '1p')
-  [ "$st_row" = 'outcome loaded status ok reason 0 fault none frames 300 blank 1 unknown-map 0' ] \
-    || st_fail "row '$st_row'"
+  sw_inputs=$(printf '%s\n' "$ex" "$gr" "$sw_images")
+  mkdir -p "$st/refs/games/sub"
+  expect_cw 'is inside the input tree' "$st/refs/games/sub/report.tsv"
+  expect_cw 'is inside the input tree' "$st/refs/games/report.tsv"
   st_pass "$st_name"
+
+  # 7. An output that is an input by file identity is refused.
+  st_name=sweep-refuses-output-input-identity
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  sw_inputs=$(printf '%s\n' "$ex" "$gr" "$sw_images")
+  rm -f "$st/refs/linked.ivsc"
+  ln "$st/refs/games/clean.ivsc" "$st/refs/linked.ivsc"
+  expect_cw 'is an input' "$st/refs/linked.ivsc"
+  st_pass "$st_name"
+
+  # 8. An output outside refs/ is refused.
+  st_name=sweep-refuses-output-outside-refs
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  sw_inputs=$(printf '%s\n' "$ex" "$gr" "$sw_images")
+  expect_cw 'is outside refs/' "$st/elsewhere/report.tsv"
+  st_pass "$st_name"
+
+  # 9. A symlink at the output is refused.
+  st_name=sweep-refuses-output-symlink
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  sw_inputs=$(printf '%s\n' "$ex" "$gr" "$sw_images")
+  rm -f "$st/refs/link.tsv"
+  ln -s /owner-sweep-selftest-nonexistent "$st/refs/link.tsv"
+  expect_cw 'is a symlink' "$st/refs/link.tsv"
+  rm -f "$st/refs/link.tsv"
+  st_pass "$st_name"
+
+  # 10. An existing output is refused, so a second invocation needs the first removed.
+  st_name=sweep-refuses-existing-output
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  mkdir -p "$st/refs/owner-sweep"
+  : > "$st/refs/owner-sweep/exists.tsv"
+  out=$st/refs/owner-sweep/exists.tsv
+  expect_reason 'already exists' run_sweep
+  rm -f "$st/refs/owner-sweep/exists.tsv"
+  st_pass "$st_name"
+
+  # 11. A missing runner is refused by name.
+  st_name=sweep-refuses-missing-runner
+  reset_sweep
+  pin_file=$st/pin-norunner.ids
+  set_images "$st/refs/games/clean.ivsc"
+  expect_reason 'no runner' run_sweep
+  st_pass "$st_name"
+
+  # 12. A clean container loads end-to-end and yields the clean-load row.
+  count_row sweep-counts-clean-load "$st/refs/games/clean.ivsc" clean.tsv \
+    'outcome loaded status ok reason 0 fault none frames 300 blank 1 unknown-map 0'
+
+  # 13. A cart refusal is read from outcome.detail and counted.
+  count_row sweep-counts-named-refusal "$st/refs/games/refused.ivsc" refused.tsv \
+    'outcome refused status IVS_E_MALFORMED reason 3 fault not-run frames 0 blank 0 unknown-map 0'
+
+  # 14. The first refusal is not cart-only: this fake prints outcome.detail role=exec and no
+  #     slot.cart.* line, so a cart-only parser would report -/- and this row proves it does not.
+  count_row sweep-counts-exec-refusal "$st/refs/games/exec-refused.ivsc" exec-refused.tsv \
+    'outcome refused status IVS_E_MALFORMED reason 3 fault not-run frames 0 blank 0 unknown-map 0'
+
+  # 15. A magic-less image is counted unknown-memory-map, and the loader is not called.
+  st_name=sweep-counts-unknown-memory-map
+  reset_sweep
+  set_images "$st/refs/games/flat.bin"
+  out=$st/refs/owner-sweep/unknown.tsv
+  rm -f "$out"
+  : > "$SWEEP_FAKE_LOG"
+  run_sweep 2> "$st/last.err" || st_fail "run_sweep refused: $(cat "$st/last.err")"
+  um_row=$(sed -n 's/^image 1 //p' "$out" | sed -n '1p')
+  [ "$um_row" = 'outcome unknown-memory-map status - reason - fault not-run frames 0 blank 0 unknown-map 1' ] \
+    || st_fail "row '$um_row'"
+  if grep -q -F -e 'flat.bin' "$SWEEP_FAKE_LOG"; then st_fail 'the loader was called for a magic-less image'; fi
+  st_pass "$st_name"
+
+  # 16. A CPU fault is a loaded container with the fault token and no delivered frame.
+  count_row sweep-counts-cpu-fault "$st/refs/games/fault.ivsc" fault.tsv \
+    'outcome loaded status ok reason 0 fault unsupported-mvo-sss-eq-mmm frames 0 blank 0 unknown-map 0'
+
+  # 17. Blank frames come from the probe, not from the runner report.
+  count_row sweep-counts-blank-frames "$st/refs/games/blank.ivsc" blank.tsv \
+    'outcome loaded status ok reason 0 fault none frames 300 blank 2 unknown-map 0'
+
+  # 18. The report is ordinal-only: no scratch path, no basename, no 64-hex digest, no frame row.
+  st_name=sweep-report-ordinal-only
+  reset_sweep
+  set_images "$st/refs/games/clean.ivsc"
+  out=$st/refs/owner-sweep/ordinal.tsv
+  rm -f "$out"
+  run_sweep 2> "$st/last.err" || st_fail "run_sweep refused: $(cat "$st/last.err")"
+  if grep -q -F -e "$st" "$out"; then st_fail 'the report names the scratch path'; fi
+  if grep -q -F -e 'clean.ivsc' "$out"; then st_fail 'the report names an image basename'; fi
+  if grep -q -E '[0-9a-f]{64}' "$out"; then st_fail 'the report carries a 64-hex digest'; fi
+  if grep -q '^frame ' "$out"; then st_fail 'the report carries a frame row'; fi
+  st_pass "$st_name"
+
+  # ---- the inventory guard's own honesty: three hermetic stand-ins, excluded from the inventory ----
+  printf 'honesty-one\nhonesty-absent\n' > "$st/honesty1.ids"
+  printf 'honesty-one\n' > "$st/honesty1.ran"
+  if selftests_mode "$st/honesty1.ids" "$st/honesty1.ran" > "$st/h1.out" 2>&1; then
+    printf -- '-- FAIL sweep-selftest-missing: honesty-absent\n'
+    exit 1
+  fi
+  grep -q -x -F -e '-- FAIL sweep-selftest-missing: honesty-absent' "$st/h1.out" || {
+    printf -- '-- FAIL sweep-selftest-missing: honesty-absent\n'
+    exit 1
+  }
+  printf '# no rows\n' > "$st/honesty2.ids"
+  : > "$st/honesty2.ran"
+  if selftests_mode "$st/honesty2.ids" "$st/honesty2.ran" > "$st/h2.out" 2>&1; then
+    printf -- '-- FAIL sweep-selftest-inventory: empty\n'
+    exit 1
+  fi
+  grep -q -F -e '-- FAIL sweep-selftest-inventory:' "$st/h2.out" || {
+    printf -- '-- FAIL sweep-selftest-inventory: empty\n'
+    exit 1
+  }
+  printf 'honesty-one\n' > "$st/honesty3.ids"
+  printf 'honesty-one\nhonesty-extra\n' > "$st/honesty3.ran"
+  if selftests_mode "$st/honesty3.ids" "$st/honesty3.ran" > "$st/h3.out" 2>&1; then
+    printf -- '-- FAIL sweep-selftest-inventory: honesty-extra\n'
+    exit 1
+  fi
+  grep -q -x -F -e '-- FAIL sweep-selftest-inventory: honesty-extra' "$st/h3.out" || {
+    printf -- '-- FAIL sweep-selftest-inventory: honesty-extra\n'
+    exit 1
+  }
+  printf -- '-- sweep-selftest honesty ok\n'
 
   printf 'sweep=selftest cases=%s ok=%s\n' "$st_cases" "$st_ok"
   [ "$st_cases" -eq "$st_ok" ]
