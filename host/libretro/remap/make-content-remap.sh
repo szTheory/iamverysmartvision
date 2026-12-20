@@ -16,7 +16,7 @@
 # earlier generator at <ra>/remaps/<stem>.rmp (or a legacy file at the new path, or a .opt override) is
 # classified by WHOLE-FILE BYTES, never by filename: a file byte-identical to the embedded 1373-byte table
 # is reported (or migrated with --migrate); any other file is `legacy-unrecognized` on stdout at exit 0 and
-# left untouched. The ladder runs BEFORE --force and the two are not interchangeable: --force replaces a
+# left untouched. The ladder executes BEFORE --force and the two are not interchangeable: --force replaces a
 # differing user file that is NOT a legacy candidate, but only --migrate acts on a detected legacy
 # candidate. An existing .opt is `legacy-option-override` and is never rewritten; two legacy .rmp
 # candidates are `legacy-multiple`. --migrate backs up with an exclusive create, `cmp`s the backup BEFORE
@@ -221,7 +221,7 @@ trap 'rm -rf "$tmpd"; [ -z "$tmpf" ] || rm -f "$tmpf"' EXIT
 trap 'exit 2' HUP INT TERM
 legacy_rmp_write > "$tmpd/legacy" || die 'cannot stage the legacy table'
 
-# The legacy ladder runs BEFORE the --force arm and the two are not interchangeable: --force replaces
+# The legacy ladder executes BEFORE the --force arm and the two are not interchangeable: --force replaces
 # a differing user file that is NOT a legacy candidate, but only --migrate acts on a detected legacy
 # candidate. A legacy candidate at the new target path therefore writes nothing even under --force.
 legacy_skip_write=0
