@@ -631,6 +631,18 @@ selftest() {
   st_v=$(cost_verdict "$ST/cost-two.rows"); st_rc=$?
   st_expect cost-pending 'lane=pending cost=rows=2' "$st_v" 1 "$st_rc"
 
+  # A shared ledger passed without run ids must be refused, never medianed (review WR-01).
+  : > "$ST/cost-many.rows"
+  st_i=1
+  while [ "$st_i" -le 21 ]; do
+    printf '2026-12-19\t%s\t%s\tworkflow_dispatch\tsuccess\t0\t1\t60\t120\t180\t200\t4\t400\n' "$st_i" "$st_sha" >> "$ST/cost-many.rows"
+    st_i=$((st_i + 1))
+  done
+  st_v=$(cost_verdict "$ST/cost-many.rows"); st_rc=$?
+  st_expect cost-file-not-dedicated 'lane=refused cost-file-not-dedicated rows=21' "$st_v" 2 "$st_rc"
+  st_v=$(cost_verdict "$ST/cost-many.rows" 5,6,7); st_rc=$?
+  st_expect cost-run-ids 'lane=green cost=wall=200s cpu=400s' "$st_v" 0 "$st_rc"
+
   # The real inner-digest judge: one member plus a SHA256SUMS whose digest is corrupted by one digit.
   mkdir -p "$ST/rel/ivs-lr" || st_bad release-inner-digest "cannot make the archive tree"
   printf 'x\n' > "$ST/rel/ivs-lr/README.txt"
@@ -655,12 +667,26 @@ selftest() {
 # ---- --cost <file>: the median of the last three recorded rows -----------------------------------
 # Columns 11 (total_s) and 13 (cpu_s) of the 13-column .planning/ci-runs.tsv grammar. Rows with a
 # non-numeric total/cpu (a -1 "not available") are not usable for a median.
+# The cost decision is the median of THREE MAINTENANCE rows. The shared ledger also carries gate and
+# capture rows, so a bare "last three rows" would median those in steady state (review WR-01). Either
+# name the three run ids (`--cost <file> <id,id,id>`) or pass a dedicated extract of at most 20 rows;
+# anything else is refused by name rather than silently medians the wrong rows.
 cost_verdict() {
   cv_file=$1
+  cv_ids=${2:-}
   cv_rows=
   if [ -f "$cv_file" ]; then
-    cv_rows=$(awk -F '\t' 'NF == 13 && $1 != "date" && $11 ~ /^[0-9]+$/ && $13 ~ /^[0-9]+$/ { print }' "$cv_file" \
-      | tail -n 3)
+    cv_all=$(awk -F '\t' 'NF == 13 && $1 != "date" && $11 ~ /^[0-9]+$/ && $13 ~ /^[0-9]+$/ { print }' "$cv_file")
+    if [ -n "$cv_ids" ]; then
+      cv_rows=$(printf '%s\n' "$cv_all" | awk -F '\t' -v ids="$cv_ids" 'BEGIN { n = split(ids, a, ","); for (i = 1; i <= n; i++) want[a[i]] = 1 } want[$2] { print }' | tail -n 3)
+    else
+      cv_n_all=$(printf '%s\n' "$cv_all" | grep -c .)
+      if [ "$cv_n_all" -gt 20 ]; then
+        printf 'lane=refused cost-file-not-dedicated rows=%s\n' "$cv_n_all"
+        return 2
+      fi
+      cv_rows=$(printf '%s\n' "$cv_all" | tail -n 3)
+    fi
   fi
   cv_n=$(printf '%s\n' "$cv_rows" | grep -c .)
   if [ "$cv_n" -lt 3 ]; then
@@ -677,7 +703,7 @@ cost_verdict() {
   return 0
 }
 
-cost_mode() { cost_verdict "$1"; }
+cost_mode() { cost_verdict "$1" "${2:-}"; }
 
 case ${1:-} in
   --selftest)
@@ -686,8 +712,8 @@ case ${1:-} in
     exit $?
     ;;
   --cost)
-    [ "$#" -eq 2 ] || usage
-    cost_mode "$2"
+    [ "$#" -eq 2 ] || [ "$#" -eq 3 ] || usage
+    cost_mode "$2" "${3:-}"
     exit $?
     ;;
   --fuzz-only)
