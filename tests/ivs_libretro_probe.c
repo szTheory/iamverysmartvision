@@ -1482,6 +1482,13 @@ static int anchor_mem(const uint8_t *snap, size_t len, const probe_ids *lit, con
     printf("-- FAIL %s: section-offset.mem %lu + 19 is not sysram-word-base %lu\n", token, soff, base);
     return 0;
   }
+  /* The anchored frame claims `count` two-byte rows starting at `base`; a snapshot shorter than that
+   * would make every sysram_word_read below an out-of-bounds read. Refuse it before any read. */
+  if (count == 0u || (size_t)base + 2u * (size_t)count > len) {
+    printf("-- FAIL %s: sysram rows run past the buffer (base %lu + 2*count %lu > len %u)\n", token, base, count,
+           (unsigned)len);
+    return 0;
+  }
   if (guest_standin == GUEST_STANDIN_WRONG_BASE) {
     /* The old formula the stand-in injects: read at the section base plus twice the address. If it happens
      * to equal the anchored offset the stand-in changed nothing, so the limb refuses itself by name. */

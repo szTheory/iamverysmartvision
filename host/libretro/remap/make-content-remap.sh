@@ -97,6 +97,21 @@ legacy_contain() {
 legacy_migrate() {
   _mp=$1
   _mb="$_mp.legacy-backup"
+  # The repository guard applies here as well as in the main flow, because the ladder executes first: a
+  # --migrate on a candidate inside a git checkout must refuse BEFORE the backup or the delete, never
+  # after them. The candidate's nearest existing parent is resolved the same way the main flow does.
+  _mtop=$(git -C "$sdir" rev-parse --show-toplevel 2> /dev/null) || _mtop=
+  if [ -n "$_mtop" ]; then
+    _mtop_p=$(cd -P -- "$_mtop" 2> /dev/null && pwd -P) || _mtop_p=
+    _mpd=$(dirname "$_mp")
+    while [ ! -d "$_mpd" ] && [ "$_mpd" != "/" ] && [ "$_mpd" != "." ]; do _mpd=$(dirname "$_mpd"); done
+    _mpd_p=$(cd -P -- "$_mpd" 2> /dev/null && pwd -P) || _mpd_p=
+    if [ -n "$_mtop_p" ] && [ -n "$_mpd_p" ]; then
+      case $_mpd_p in
+        "$_mtop_p" | "$_mtop_p"/*) die "target resolves inside the repository: $_mp" ;;
+      esac
+    fi
+  fi
   ( set -C; cat -- "$_mp" > "$_mb" ) 2> /dev/null || die "legacy-backup-exists: $_mb"
   cmp -s "$_mb" "$_mp" || die "legacy-backup-failed: $_mb"
   rm -f "$_mp" || die "legacy-delete-failed: $_mp"
@@ -146,6 +161,9 @@ legacy_ladder() {
   if [ "$migrate" -eq 1 ]; then
     if [ "$dry" -eq 1 ]; then
       printf 'would migrate path=%s\n' "$_lc_path"
+      # A dry run writes nothing, so a candidate at the new target path must still suppress the
+      # ordinary write: otherwise the target-exists-differs guard would die instead of previewing.
+      if [ "$_lc_new" -eq 1 ]; then legacy_skip_write=1; fi
       return 0
     fi
     legacy_migrate "$_lc_path"
