@@ -7597,7 +7597,12 @@ result runner-process.esde.install
 # HOME against a content path that does not exist (so the file is never opened), its `generic` output is
 # compared byte for byte with the committed `.rmp`, a second run is compared for idempotence, and a
 # declared-not-run profile, a `..` stem and a symlinked `ivs` remap directory are refused by name. Both `# -- libretro` lines print only
-# after every limb passes, so a failing case cannot also print a passing line.
+# after every limb passes, so a failing case cannot also print a passing line. The legacy-shim limbs
+# (plan 100-03) drive the old generator's path, the new target and the `.opt` override in scratch HOMEs:
+# a byte-identical table is reported (or migrated with a verified backup), a customized file is
+# legacy-unrecognized at exit 0 and left untouched, and multiple candidates, an .opt override, a
+# directory outside HOME, an asset-tree target, an existing backup, a failed backup comparison and a
+# failed delete are each refused by name at exit 2.
 check_remaps() {
   _rr_out="$tmp/runs/libretro-remaps-judge.out"
   if sh "$root/tools/check/libretro-remaps.sh" "$1" "$2" > "$_rr_out" 2>&1; then
@@ -7735,6 +7740,149 @@ else
       _rm_ref=$((_rm_ref + 1))
     fi
   done
+  # The legacy-shim ladder (plan 100-03, QGT-03, T-100-05..08): the per-content candidate paths and
+  # the `.opt` override, driven in scratch HOMEs. The fixture is the generator's own embedded table, so
+  # the limb classifies exactly the bytes the script carries. The ordinary generation must still write
+  # the generic table when an old-path legacy file is detected or left unrecognized.
+  _rm_legacy="$tmp/runs/remaps-legacy.rmp"
+  legacy_body "$_rm_gen" > "$_rm_legacy"
+  if [ ! -s "$_rm_legacy" ]; then
+    ok=0; why libretro-remaps-generator 'the generator holds no IVS_LEGACY_END body'
+  else
+    _rm_real_cmp=$(command -v cmp) || _rm_real_cmp=
+    _rm_real_rm=$(command -v rm) || _rm_real_rm=
+    remaps_shim_invoke() {
+      _rsi_home=$1; shift
+      HOME="$_rsi_home" sh "$_rm_gen" "$@"
+    }
+    # a. a legacy file at the old generator's path -> legacy-identical, exit 0, new target written.
+    _rs_h="$tmp/remaps-shim-old"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/remaps"
+    cp "$_rm_legacy" "$_rs_h/ra/remaps/content-x.rmp"
+    cp "$_rs_h/ra/remaps/content-x.rmp" "$tmp/runs/remaps-shim-old.saved"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-old.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-identical' "$tmp/runs/remaps-shim-old.out" \
+      || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp" "$_rm_base" \
+      || ! cmp -s "$_rs_h/ra/remaps/content-x.rmp" "$tmp/runs/remaps-shim-old.saved"; then
+      ok=0; why libretro-remaps-generator 'an old-path legacy file was not reported legacy-identical while the new target was written and the old file kept'
+    fi
+    # b. the same table at both the new and old paths -> legacy-multiple, exit 2, nothing written.
+    _rs_h="$tmp/remaps-shim-multiple"; rm -rf "$_rs_h"
+    mkdir -p "$_rs_h/ra/config/remaps/ivs" "$_rs_h/ra/remaps"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    cp "$_rm_legacy" "$_rs_h/ra/remaps/content-x.rmp"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-multiple.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-multiple' "$tmp/runs/remaps-shim-multiple.out"; then
+      ok=0; why libretro-remaps-generator 'two legacy candidates were not refused legacy-multiple at exit 2'
+    fi
+    # c. an existing .opt override -> legacy-option-override, exit 2, left byte-identical.
+    _rs_h="$tmp/remaps-shim-opt"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+    printf 'ivs_dpad_first = "enabled"\n' > "$_rs_h/ra/config/ivs/content-x.opt"
+    cp "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt.saved"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-opt.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-option-override' "$tmp/runs/remaps-shim-opt.out" \
+      || ! cmp -s "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt.saved"; then
+      ok=0; why libretro-remaps-generator 'an existing .opt was not refused legacy-option-override at exit 2 and left unchanged'
+    fi
+    # d. a customized old-path file -> legacy-unrecognized, exit 0, new target written, old file kept.
+    _rs_h="$tmp/remaps-shim-custom"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/remaps"
+    cp "$_rm_legacy" "$_rs_h/ra/remaps/content-x.rmp"
+    printf 'input_player1_btn_down = "5"\n' >> "$_rs_h/ra/remaps/content-x.rmp"
+    cp "$_rs_h/ra/remaps/content-x.rmp" "$tmp/runs/remaps-shim-custom.saved"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-custom.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-unrecognized' "$tmp/runs/remaps-shim-custom.out" \
+      || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp" "$_rm_base" \
+      || ! cmp -s "$_rs_h/ra/remaps/content-x.rmp" "$tmp/runs/remaps-shim-custom.saved"; then
+      ok=0; why libretro-remaps-generator 'a customized old-path file was not reported legacy-unrecognized at exit 0 while the new target was written and the old file kept'
+    fi
+    # e. a --retroarch-dir outside HOME with an old-path candidate -> legacy-outside-home, exit 2.
+    _rs_h="$tmp/remaps-shim-outside-home"; _rs_out="$tmp/remaps-shim-outside"
+    rm -rf "$_rs_h" "$_rs_out"; mkdir -p "$_rs_h" "$_rs_out/remaps"
+    cp "$_rm_legacy" "$_rs_out/remaps/content-x.rmp"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_out" \
+      > "$tmp/runs/remaps-shim-outside-home.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-outside-home' "$tmp/runs/remaps-shim-outside-home.out"; then
+      ok=0; why libretro-remaps-generator 'a --retroarch-dir outside HOME was not refused legacy-outside-home at exit 2'
+    fi
+    # f. a --retroarch-dir resolving inside the asset tree -> legacy-in-asset-tree, exit 2.
+    _rs_h="$tmp/remaps-shim-asset-home"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/asset/remaps"
+    cp "$_rm_gen" "$_rs_h/asset/make-content-remap.sh"
+    cp "$_rm_legacy" "$_rs_h/asset/remaps/content-x.rmp"
+    _rs_r=0
+    HOME="$_rs_h" sh "$_rs_h/asset/make-content-remap.sh" --content /nonexistent/content-x.ivsc \
+      --retroarch-dir "$_rs_h/asset" > "$tmp/runs/remaps-shim-in-asset-tree.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-in-asset-tree' "$tmp/runs/remaps-shim-in-asset-tree.out"; then
+      ok=0; why libretro-remaps-generator 'a --retroarch-dir inside the asset tree was not refused legacy-in-asset-tree at exit 2'
+    fi
+    # g. --migrate on the new target -> shim=migrated, verified backup, new table written.
+    _rs_h="$tmp/remaps-shim-migrate"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/remaps/ivs"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" --migrate \
+      > "$tmp/runs/remaps-shim-migrate.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 0 ] || ! grep -q 'shim=migrated' "$tmp/runs/remaps-shim-migrate.out" \
+      || [ ! -f "$_rs_h/ra/config/remaps/ivs/content-x.rmp.legacy-backup" ] \
+      || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp.legacy-backup" "$_rm_legacy" \
+      || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp" "$_rm_base"; then
+      ok=0; why libretro-remaps-generator '--migrate did not report shim=migrated with a verified backup and the new table written'
+    fi
+    # h. --migrate with an existing backup -> legacy-backup-exists, exit 2.
+    _rs_h="$tmp/remaps-shim-backup-exists"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/remaps/ivs"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    : > "$_rs_h/ra/config/remaps/ivs/content-x.rmp.legacy-backup"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" --migrate \
+      > "$tmp/runs/remaps-shim-backup-exists.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-backup-exists' "$tmp/runs/remaps-shim-backup-exists.out"; then
+      ok=0; why libretro-remaps-generator 'an existing backup was not refused legacy-backup-exists at exit 2'
+    fi
+    # i. a selective fake cmp -> legacy-backup-failed, exit 2, before any rm.
+    _rs_h="$tmp/remaps-shim-backup-failed"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/remaps/ivs"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    _rs_fake="$tmp/remaps-fakecmp"; rm -rf "$_rs_fake"; mkdir -p "$_rs_fake"
+    {
+      printf '#!/bin/sh\n'
+      printf 'for a in "$@"; do case $a in *.legacy-backup) : > %s/used; exit 1;; esac; done\n' "$_rs_fake"
+      printf 'exec %s "$@"\n' "$_rm_real_cmp"
+    } > "$_rs_fake/cmp"
+    chmod +x "$_rs_fake/cmp"
+    _rs_r=0
+    ( PATH="$_rs_fake:$PATH"; export PATH; remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" --migrate ) \
+      > "$tmp/runs/remaps-shim-backup-failed.out" 2>&1 || _rs_r=$?
+    if [ ! -f "$_rs_fake/used" ]; then
+      ok=0; why libretro-remaps-generator 'the legacy-backup-failed limb did not use its fake cmp'
+    fi
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-backup-failed' "$tmp/runs/remaps-shim-backup-failed.out"; then
+      ok=0; why libretro-remaps-generator 'a failed backup comparison was not refused legacy-backup-failed at exit 2'
+    fi
+    # j. a selective fake rm -> legacy-delete-failed, exit 2.
+    _rs_h="$tmp/remaps-shim-delete-failed"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/remaps/ivs"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    _rs_fake="$tmp/remaps-fakerm"; rm -rf "$_rs_fake"; mkdir -p "$_rs_fake"
+    {
+      printf '#!/bin/sh\n'
+      printf 'for a in "$@"; do case $a in *.rmp) : > %s/used; exit 1;; esac; done\n' "$_rs_fake"
+      printf 'exec %s "$@"\n' "$_rm_real_rm"
+    } > "$_rs_fake/rm"
+    chmod +x "$_rs_fake/rm"
+    _rs_r=0
+    ( PATH="$_rs_fake:$PATH"; export PATH; remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" --migrate ) \
+      > "$tmp/runs/remaps-shim-delete-failed.out" 2>&1 || _rs_r=$?
+    if [ ! -f "$_rs_fake/used" ]; then
+      ok=0; why libretro-remaps-generator 'the legacy-delete-failed limb did not use its fake rm'
+    fi
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-delete-failed' "$tmp/runs/remaps-shim-delete-failed.out"; then
+      ok=0; why libretro-remaps-generator 'a failed delete was not refused legacy-delete-failed at exit 2'
+    fi
+  fi
   if [ "$ok" -eq 1 ]; then
     remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
       "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
