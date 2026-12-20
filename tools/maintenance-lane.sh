@@ -7,7 +7,7 @@
 # lane runs each limb twice - the real case must pass and a planted twin must fail by its named
 # token - so a green lane cannot hide a broken check (T-98-02).
 #
-# Limbs (this plan): the fuzz limb and the bench limb. The release dry-run limb lands in plan 98-02.
+# Limbs (this plan): the fuzz limb, the bench limb and the release dry run.
 #   1. fuzz   configure build/fuzz with IVS_ENABLE_LIBFUZZER=ON, build ivs_fuzz_ivsc and
 #             ivs_fuzz_snapshot, run each from build/fuzz/tests/ against a scratch corpus, and require
 #             stat::number_of_executed_units above zero. Planted twin: a scratch aborting target,
@@ -17,12 +17,18 @@
 #             bounded busy-wait inside the timed span, so realtime_x is deterministically below 1.0
 #             and fails bench-floor. The shipped bench and the floor are untouched; the -O0 build is
 #             recorded only as an observation.
-#   3. release  plan 98-02.
+#   3. release  the real dry run, sh tools/release.sh --no-gate --no-planning, with the tag derived
+#             from the three IVS_API_VERSION macros of core/include/ivs/ivs.h and passed as --tag:
+#             GitHub sets GITHUB_REF_NAME to the branch on workflow_dispatch and to the default branch
+#             on schedule, and release.sh takes it when no --tag is given and refuses a branch name.
+#             No --publish and no gh call are reachable. Planted twin: a scratch archive whose one
+#             inner SHA256SUMS digest is wrong, refused by the real release-assets inner judge.
 #
 # Modes:
 #   sh tools/maintenance-lane.sh                 the hosted run: gate --public, then every limb
 #   sh tools/maintenance-lane.sh --fuzz-only     the fuzz limb alone (local)
 #   sh tools/maintenance-lane.sh --bench-only    the bench limb alone (local; needs build/release)
+#   sh tools/maintenance-lane.sh --release-only  the release dry-run limb alone (local; needs build/release)
 #   sh tools/maintenance-lane.sh --selftest      the classification cases, no compiler, no network
 #   sh tools/maintenance-lane.sh --cost <file>   the median of the last three recorded rows
 #
@@ -52,6 +58,10 @@
 #   planted-bench-not-refused   the deliberate-delay scratch copy measured at or above 5
 #   lane-cpu-unmeasured         a POSIX times snapshot did not parse
 #   gate-failed                 tools/gate.sh --public did not pass
+#   release-tag-unresolved      the IVS_API_VERSION macros are unreadable or do not form v<d>.<d>.<d>
+#   release-dry-run             the real dry run exited non-zero or printed no inner/claims pass line
+#   release-unmeasured          the dry run wrote no asset directory
+#   planted-checksum-not-refused the corrupted-digest scratch archive was not refused by name
 #   lane-internal               the lane could not make its scratch tree
 LC_ALL=C; export LC_ALL
 unset CDPATH
@@ -77,7 +87,7 @@ PLANTED_MECHANISM=delay
 CC_RESOLVED=
 
 usage() {
-  sed -n '2,55p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,65p' "$0" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -408,8 +418,100 @@ bench_limb() {
 }
 
 # ---- the release limb (plan 98-02) -------------------------------------------------------------
+# The tag of the header macros, read exactly as tools/capture-lane.sh's module_identity_selftest reads
+# them. The explicit --tag is required, not optional: GitHub sets GITHUB_REF_NAME to the branch on
+# workflow_dispatch and to the default branch on schedule, tools/release.sh takes it when no --tag is
+# given, and refuses a branch name. Unreadable macros, or an assembled tag outside the release
+# script's strict v<digits>.<digits>.<digits> form, fail release-tag-unresolved.
+release_tag() {
+  rt_hdr=$ROOT/core/include/ivs/ivs.h
+  rt_maj=$(sed -n 's/^#define IVS_API_VERSION_MAJOR \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p' "$rt_hdr" 2> /dev/null)
+  rt_min=$(sed -n 's/^#define IVS_API_VERSION_MINOR \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p' "$rt_hdr" 2> /dev/null)
+  rt_pat=$(sed -n 's/^#define IVS_API_VERSION_PATCH \([0-9][0-9]*\)[uU]\{0,1\}$/\1/p' "$rt_hdr" 2> /dev/null)
+  case "$rt_maj" in '' | *'
+'*) return 1 ;; esac
+  case "$rt_min" in '' | *'
+'*) return 1 ;; esac
+  case "$rt_pat" in '' | *'
+'*) return 1 ;; esac
+  rt_tag=v$rt_maj.$rt_min.$rt_pat
+  printf '%s\n' "$rt_tag" | grep -E -q '^v[0-9]+[.][0-9]+[.][0-9]+$' || return 1
+  printf '%s\n' "$rt_tag"
+}
+
+# The planted checksum twin: a scratch archive holding one text member and a SHA256SUMS whose one
+# digest is corrupted by one digit. The real inner judge must refuse it by name. The archive, the
+# member list and the staging tree all live under $WORK, never in the work tree.
+planted_checksum() {
+  PLANTED_TOTAL=$((PLANTED_TOTAL + 1))
+  pc_dir=$WORK/planted-checksum
+  pc_tree=$pc_dir/tree/ivs-lr
+  mkdir -p "$pc_tree" \
+    || { fail lane-internal "cannot make the planted checksum tree"; return; }
+  printf 'x\n' > "$pc_tree/README.txt"
+  if ! ( cd "$pc_tree" && cmake -E sha256sum README.txt > SHA256SUMS ); then
+    fail planted-checksum-not-refused "the scratch SHA256SUMS failed"
+    return
+  fi
+  awk 'NR == 1 { h = $1; c = substr(h, 1, 1); n = (c == "0" ? "1" : "0"); $1 = n substr(h, 2) } { print }' \
+    "$pc_tree/SHA256SUMS" > "$pc_tree/S" \
+    && mv "$pc_tree/S" "$pc_tree/SHA256SUMS" \
+    || { fail planted-checksum-not-refused "the scratch digest corruption failed"; return; }
+  printf 'README.txt\nSHA256SUMS\n' > "$pc_dir/list"
+  if ! ( cd "$pc_dir/tree" && COPYFILE_DISABLE=1 tar -czf "$pc_dir/planted.tar.gz" ivs-lr ) \
+    > "$pc_dir/tar.log" 2>&1; then
+    fail planted-checksum-not-refused "the scratch archive failed"
+    return
+  fi
+  pc_out=$(sh "$ROOT/tools/check/release-assets.sh" inner "$pc_dir/planted.tar.gz" ivs-lr \
+    "$pc_dir/list" "$pc_tree" 2>&1)
+  pc_rc=$?
+  if [ "$pc_rc" -eq 1 ] && printf '%s\n' "$pc_out" | grep -qx 'release-assets-inner-digest: README.txt'; then
+    PLANTED_OK=$((PLANTED_OK + 1))
+    printf 'maintenance-lane: case planted-checksum refused token=release-assets-inner-digest member=README.txt\n'
+  else
+    fail planted-checksum-not-refused "rc=$pc_rc out=$pc_out"
+  fi
+}
+
 release_limb() {
-  RELEASE_FIELD=pending
+  RELEASE_FIELD=not-run
+  rl_tag=$(release_tag)
+  if [ -z "$rl_tag" ]; then
+    fail release-tag-unresolved "core/include/ivs/ivs.h"
+    RELEASE_FIELD=fail
+    planted_checksum
+    return
+  fi
+  printf 'maintenance-lane: release tag=%s\n' "$rl_tag"
+  # The hosted-shaped invocation: whatever GITHUB_REF_NAME holds, the derived tag is what release.sh
+  # judges. The assets go to the lane's scratch tree, not the work tree; there is no --publish.
+  rl_assets=$WORK/release-assets
+  rl_log=$WORK/release.log
+  sh "$ROOT/tools/release.sh" --no-gate --no-planning --tag "$rl_tag" --out "$rl_assets" \
+    > "$rl_log" 2>&1
+  rl_rc=$?
+  if [ "$rl_rc" -ne 0 ]; then
+    fail release-dry-run "exit=$rl_rc $(sed -n '$p' "$rl_log")"
+    RELEASE_FIELD=fail
+  elif [ ! -d "$rl_assets" ]; then
+    fail release-unmeasured "$rl_assets"
+    RELEASE_FIELD=fail
+  elif ! grep -q -E '^release-assets inner ok members=[0-9]+( shipped=[0-9]+)?$' "$rl_log"; then
+    fail release-dry-run "the dry run printed no inner checksum pass line"
+    RELEASE_FIELD=fail
+  elif ! grep -q -E '^release-assets claims ok files=[0-9]+$' "$rl_log"; then
+    fail release-dry-run "the dry run printed no claims pass line"
+    RELEASE_FIELD=fail
+  elif ! grep -q -F 'release: dry run complete, nothing was published' "$rl_log" \
+    || grep -q -F 'release: draft pre-release' "$rl_log"; then
+    fail release-dry-run "the dry run did not complete on the no-publish path"
+    RELEASE_FIELD=fail
+  else
+    printf 'maintenance-lane: case release-dry-run ok release=ok tag=%s\n' "$rl_tag"
+    RELEASE_FIELD=$rl_tag
+  fi
+  planted_checksum
 }
 
 # ---- the hosted run: gate, every limb, the lane CPU line, the one ci-row line --------------------
@@ -441,6 +543,14 @@ bench_only() {
   LANE_MODE=local
   make_work
   bench_limb
+  emit_row
+  [ "$LANE_FAIL" -eq 0 ]
+}
+
+release_only() {
+  LANE_MODE=local
+  make_work
+  release_limb
   emit_row
   [ "$LANE_FAIL" -eq 0 ]
 }
@@ -588,6 +698,11 @@ case ${1:-} in
   --bench-only)
     [ "$#" -eq 1 ] || usage
     bench_only
+    exit $?
+    ;;
+  --release-only)
+    [ "$#" -eq 1 ] || usage
+    release_only
     exit $?
     ;;
   -h | --help)
