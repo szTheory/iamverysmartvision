@@ -7212,6 +7212,16 @@ result runner-process.judge.esde-install
 [ -z "$ef_judge_token" ] || printf '%s\n' "$ef_judge_token" >> "$tmp/results"
 
 # ---- The ES-DE installer (plan 64-02, ESDE-02, T-64-03, T-64-04, T-64-05) ---------------------
+# legacy_body <script>: prints the bytes between the `cat <<'IVS_LEGACY_END'` line and the
+# `IVS_LEGACY_END` line. The same extractor is the fixture source for the shim limbs and the subject
+# of the pinned-digest guard, so a one-byte drift in either shipped copy is a finding by name.
+legacy_body() {
+  awk -v open="IVS_LEGACY_END" '
+    index($0, "cat <<") > 0 && index($0, open) > 0 { f = 1; next }
+    f && $0 == open { f = 0; exit }
+    f { print }
+  ' "$1"
+}
 # check_esde_install <installer> <asset> <home>: the liveness and idempotence check shared by the
 # accept case and its no-op stand-in. It runs the installer twice against a fresh <home>, compares
 # the two sorted file sets and each file with a saved copy by cmp -s, and refuses by name when
@@ -7268,7 +7278,11 @@ check_esde_install() {
 # fully owned fragment; each refusal is asserted by name. A static denylist scan proves the installer
 # names no privilege, network or foreign-tool command. The no-op limb in the same commit proves the
 # liveness guard can fail: a stand-in that writes nothing and reports files=0 is refused as
-# esde-install-files through the same helper.
+# esde-install-files through the same helper. The legacy-shim limbs (plan 100-03) drive the fixed
+# core-level candidate in scratch HOMEs: a byte-identical table is reported (or migrated with a
+# verified backup), a customized one is legacy-unrecognized at exit 0 and left untouched, and a
+# symlink, directory, FIFO, unreadable file, existing backup, failed backup comparison and failed
+# delete are each refused by name at exit 2.
 : > "$tmp/why"
 ok=1
 _esde_src="$root/host/libretro/es_systems.xml"
@@ -7391,6 +7405,165 @@ else
     --retroarch-dir "$_esde_ln/ra" --esde-dir "$_esde_ln/esde" > "$tmp/runs/esde-symlink.out" 2>&1 || _r=$?
   if [ "$_r" -ne 2 ] || ! grep -q -E 'is a symlink|outside HOME' "$tmp/runs/esde-symlink.out"; then
     ok=0; why esde-install-refusal 'a symlink escape was not refused by name'
+  fi
+  # (f2) the legacy-shim ladder (plan 100-03, QGT-03, T-100-05..08). One scratch HOME per limb; the
+  # fixture is the installer's own embedded table, so the limb classifies exactly the bytes the script
+  # carries. Detect-and-report paths must exit 0, print files=<n> and leave the candidate byte-identical;
+  # every refusal is asserted by name with exit 2. The unreadable limb uses mode 000 and, when the run
+  # is root (the Linux gate), a selective fake cmp that returns 2 for the candidate, because root
+  # bypasses mode bits and the token must still be exercised.
+  _lg_legacy="$tmp/runs/esde-legacy.rmp"
+  legacy_body "$_esde_inst" > "$_lg_legacy"
+  if [ ! -s "$_lg_legacy" ]; then
+    ok=0; why esde-install-refusal 'the installer holds no IVS_LEGACY_END body'
+  else
+    _lg_real_cmp=$(command -v cmp) || _lg_real_cmp=
+    _lg_real_rm=$(command -v rm) || _lg_real_rm=
+    esde_shim_invoke() {
+      _si_home=$1; shift
+      HOME="$_si_home" sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+        --retroarch-dir "$_si_home/ra" --esde-dir "$_si_home/esde" "$@"
+    }
+    # a. byte-identical legacy candidate -> shim=refused reason=legacy-identical, exit 0, files=, unchanged.
+    _lg_h="$tmp/esde-shim-identical"
+    rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    cp "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$tmp/runs/esde-shim-identical.saved"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-identical.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-identical' "$tmp/runs/esde-shim-identical.out" \
+      || ! grep -q '^files=[1-9][0-9]*$' "$tmp/runs/esde-shim-identical.out" \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$tmp/runs/esde-shim-identical.saved"; then
+      ok=0; why esde-install-refusal 'a byte-identical legacy candidate was not reported at exit 0 with files= and left unchanged'
+    fi
+    # b. a customized candidate (the legacy bytes plus one line) -> legacy-unrecognized, exit 0, unchanged.
+    _lg_h="$tmp/esde-shim-custom"
+    rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    printf 'input_player1_btn_down = "5"\n' >> "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    cp "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$tmp/runs/esde-shim-custom.saved"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-custom.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-unrecognized' "$tmp/runs/esde-shim-custom.out" \
+      || ! grep -q '^files=[1-9][0-9]*$' "$tmp/runs/esde-shim-custom.out" \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$tmp/runs/esde-shim-custom.saved"; then
+      ok=0; why esde-install-refusal 'a customized remap was not reported legacy-unrecognized at exit 0 and left unchanged'
+    fi
+    # c. a symlink at the candidate -> legacy-symlink, exit 2, the link target is never touched.
+    _lg_h="$tmp/esde-shim-symlink"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    ln -s "$tmp/esde-shim-symlink-target" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-symlink.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-symlink' "$tmp/runs/esde-shim-symlink.out"; then
+      ok=0; why esde-install-refusal 'a symlink candidate was not refused legacy-symlink at exit 2'
+    fi
+    # d. a directory at the candidate -> legacy-is-directory, exit 2.
+    _lg_h="$tmp/esde-shim-directory"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-directory.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-is-directory' "$tmp/runs/esde-shim-directory.out"; then
+      ok=0; why esde-install-refusal 'a directory candidate was not refused legacy-is-directory at exit 2'
+    fi
+    # e. a FIFO at the candidate -> legacy-not-regular, exit 2, and no read hangs.
+    _lg_h="$tmp/esde-shim-fifo"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    if mkfifo "$_lg_h/ra/config/remaps/ivs/ivs.rmp" 2> /dev/null; then
+      _lg_r=0
+      esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-fifo.out" 2>&1 || _lg_r=$?
+      if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-not-regular' "$tmp/runs/esde-shim-fifo.out"; then
+        ok=0; why esde-install-refusal 'a FIFO candidate was not refused legacy-not-regular at exit 2'
+      fi
+    else
+      ok=0; why esde-install-refusal 'the FIFO candidate could not be created'
+    fi
+    # f. an unreadable regular file (mode 000) -> legacy-unreadable, exit 2.
+    _lg_h="$tmp/esde-shim-unreadable"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"; chmod 000 "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_r=0
+    if [ "$(id -u)" -eq 0 ]; then
+      _lg_fake="$tmp/esde-fakecmp-unreadable"
+      rm -rf "$_lg_fake"; mkdir -p "$_lg_fake"
+      {
+        printf '#!/bin/sh\n'
+        printf 'case $1 in */ivs.rmp) : > %s/used; exit 2;; esac\n' "$_lg_fake"
+        printf 'exec %s "$@"\n' "$_lg_real_cmp"
+      } > "$_lg_fake/cmp"
+      chmod +x "$_lg_fake/cmp"
+      ( PATH="$_lg_fake:$PATH"; export PATH; esde_shim_invoke "$_lg_h" ) > "$tmp/runs/esde-shim-unreadable.out" 2>&1 || _lg_r=$?
+      if [ ! -f "$_lg_fake/used" ]; then        ok=0; why esde-install-refusal 'the unreadable limb did not use its fake cmp'
+      fi
+    else
+      esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-unreadable.out" 2>&1 || _lg_r=$?
+    fi
+    chmod 644 "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-unreadable' "$tmp/runs/esde-shim-unreadable.out"; then
+      ok=0; why esde-install-refusal 'an unreadable candidate was not refused legacy-unreadable at exit 2'
+    fi
+    # g. --migrate on the byte-identical candidate -> shim=migrated, verified backup, source gone.
+    _lg_h="$tmp/esde-shim-migrate"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" --migrate > "$tmp/runs/esde-shim-migrate.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 0 ] || ! grep -q 'shim=migrated' "$tmp/runs/esde-shim-migrate.out" \
+      || [ ! -f "$_lg_h/ra/config/remaps/ivs/ivs.rmp.legacy-backup" ] \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp.legacy-backup" "$_lg_legacy" \
+      || [ -e "$_lg_h/ra/config/remaps/ivs/ivs.rmp" ] \
+      || ! grep -q '^files=[1-9][0-9]*$' "$tmp/runs/esde-shim-migrate.out"; then
+      ok=0; why esde-install-refusal '--migrate did not report shim=migrated with a verified backup and a removed source'
+    fi
+    # h. --migrate with an existing backup -> legacy-backup-exists, exit 2, neither file touched.
+    _lg_h="$tmp/esde-shim-backup-exists"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    : > "$_lg_h/ra/config/remaps/ivs/ivs.rmp.legacy-backup"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" --migrate > "$tmp/runs/esde-shim-backup-exists.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-backup-exists' "$tmp/runs/esde-shim-backup-exists.out" \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$_lg_legacy"; then
+      ok=0; why esde-install-refusal 'an existing backup was not refused legacy-backup-exists at exit 2'
+    fi
+    # i. --content -> legacy-no-content-argument, exit 2.
+    _lg_h="$tmp/esde-shim-content"; rm -rf "$_lg_h"; mkdir -p "$_lg_h"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" --content anything > "$tmp/runs/esde-shim-content.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-no-content-argument' "$tmp/runs/esde-shim-content.out"; then
+      ok=0; why esde-install-refusal '--content was not refused legacy-no-content-argument at exit 2'
+    fi
+    # j. a selective fake cmp that fails the backup comparison -> legacy-backup-failed, exit 2, before any rm.
+    _lg_h="$tmp/esde-shim-backup-failed"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_fake="$tmp/esde-fakecmp-backup"; rm -rf "$_lg_fake"; mkdir -p "$_lg_fake"
+    {
+      printf '#!/bin/sh\n'
+      printf 'for a in "$@"; do case $a in *.legacy-backup) : > %s/used; exit 1;; esac; done\n' "$_lg_fake"
+      printf 'exec %s "$@"\n' "$_lg_real_cmp"
+    } > "$_lg_fake/cmp"
+    chmod +x "$_lg_fake/cmp"
+    _lg_r=0
+    ( PATH="$_lg_fake:$PATH"; export PATH; esde_shim_invoke "$_lg_h" --migrate ) > "$tmp/runs/esde-shim-backup-failed.out" 2>&1 || _lg_r=$?
+    if [ ! -f "$_lg_fake/used" ]; then
+      ok=0; why esde-install-refusal 'the legacy-backup-failed limb did not use its fake cmp'
+    fi
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-backup-failed' "$tmp/runs/esde-shim-backup-failed.out" \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$_lg_legacy"; then
+      ok=0; why esde-install-refusal 'a failed backup comparison was not refused legacy-backup-failed at exit 2'
+    fi
+    # k. a selective fake rm that fails the candidate delete -> legacy-delete-failed, exit 2.
+    _lg_h="$tmp/esde-shim-delete-failed"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_fake="$tmp/esde-fakerm"; rm -rf "$_lg_fake"; mkdir -p "$_lg_fake"
+    {
+      printf '#!/bin/sh\n'
+      printf 'for a in "$@"; do case $a in *.rmp) : > %s/used; exit 1;; esac; done\n' "$_lg_fake"
+      printf 'exec %s "$@"\n' "$_lg_real_rm"
+    } > "$_lg_fake/rm"
+    chmod +x "$_lg_fake/rm"
+    _lg_r=0
+    ( PATH="$_lg_fake:$PATH"; export PATH; esde_shim_invoke "$_lg_h" --migrate ) > "$tmp/runs/esde-shim-delete-failed.out" 2>&1 || _lg_r=$?
+    if [ ! -f "$_lg_fake/used" ]; then
+      ok=0; why esde-install-refusal 'the legacy-delete-failed limb did not use its fake rm'
+    fi
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-delete-failed' "$tmp/runs/esde-shim-delete-failed.out"; then
+      ok=0; why esde-install-refusal 'a failed delete was not refused legacy-delete-failed at exit 2'
+    fi
   fi
   # (g) static denylist.
   if grep -E -n 'sudo|curl|wget|nc |git |python|xmlstarlet|eval ' "$_esde_inst" > /dev/null; then
