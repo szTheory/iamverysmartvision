@@ -6,4 +6,4 @@
 # Phase 94 (GRD-01..GRD-04, VAC-01): five toy rows reuse toy-libretro, so gates is unmoved and lines moves by five.
 # Phase 97 (SWP-01..SWP-03, RGT-01): four toy rows reuse toy-libretro, so gates is unmoved and lines moves by four.
 gates 59
-lines 100
+lines 102
