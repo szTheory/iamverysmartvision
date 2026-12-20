@@ -74,7 +74,7 @@ PLANTED_MECHANISM=delay
 CC_RESOLVED=
 
 usage() {
-  sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,52p' "$0" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -171,6 +171,11 @@ fuzz_build_failed() {
 
 fuzz_configure_build() {
   fcb_ok=1
+  # A stale compiler on an existing CMakeCache can silently drop the -DIVS_ENABLE_LIBFUZZER cache
+  # entry when the compiler changes between runs (measured: the option reads OFF and the targets are
+  # unknown, so a missing-runtime failure would be misnamed). Clear only the cache and the compiler
+  # detection state; build/fuzz is ignored, and any corpus a developer keeps there is preserved.
+  rm -rf "$ROOT/build/fuzz/CMakeCache.txt" "$ROOT/build/fuzz/CMakeFiles"
   if ! cmake -S "$ROOT" -B "$ROOT/build/fuzz" -G Ninja \
     -DCMAKE_BUILD_TYPE=Debug \
     -DCMAKE_C_COMPILER="$CC_RESOLVED" \
