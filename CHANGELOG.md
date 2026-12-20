@@ -5,15 +5,17 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
-## [0.10.0]
+## [0.10.1]
 
-Prerelease player preview for Linux x86_64. The published frame is now 159x192: every display row is shown as both of its television lines, one TV line per published row. A half-height (one-line) moving object is drawn on the line it occupies at both parities instead of vanishing on odd lines. Save states made by 0.9.0 and earlier builds are refused, because the profile-parameter digest moved. [nc]
+Prerelease player preview for Linux x86_64. The guest-visible change is `none`: this patch ships evidence tooling and records and changes no picture, sound, input or save-state behaviour. The published frame stays 159x192, the package member list stays eleven files, and no shared object is shipped. [nc]
 
-- The published frame is 159x192, one television line per published row, with a slot of 30,560 bytes. The 192 lines are an inference from the printed 96 display rows over 192 active lines; no hardware check and no graphical frontend check was done. [nc]
-- A half-height (one-line) moving object is now drawn on the line it occupies at both even and odd parities. Before this release it vanished on odd lines, because only one of its two lines was sampled. [nc]
-- Save states made by 0.9.0 and earlier builds are refused because the profile-parameter digest moved. Create new saves with this build. [nc]
-- The library package member list is unchanged at eleven files, and no shared object is shipped. The heights are an inference, not a hardware measurement, and object-field and border origin (C105) stays open. [nc]
-- Every statement is given as profile plus evidence tier plus artifact; no compatibility label is used. [nc]
+- Maintainers: the audio non-silence, press-to-frame and load-every-frame checks now each have a committed must-fail stand-in that the gate refuses by name, so a check that silently proves nothing turns the gate red. [nc]
+- Maintainers: the headless capture capability gate proved frame bytes and PCM captured from the shipped module; the capture lane is a dispatch and weekly job, is never required, and is not cited as release evidence. [nc]
+- Maintainers: the runner, callback and frontend flicker protocol ships with one deliberately misaligned control; no golden moved and no default was tuned to the observation. [nc]
+- Maintainers: the owner-content sweep is a local, `refs/`-only instrument with `evidence: none`; it commits no owner image, digest, title or frame and supports no claim. [nc]
+- Maintainers: the maintenance lane is a dispatch and weekly job, is never required, and is not cited as release evidence. [nc]
+- No claim is minted or promoted: the ledger stays at `claims=29 provisional=28`, nothing is at measured-hardware, and every statement is given as profile plus evidence tier plus artifact. [nc]
+- D10 (physical measurement), D11 (the owner's real EXEC and GROM), D-124 (graphical frontend runs) and C105 (object-field and border origin) stay open. [nc]
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -50,6 +52,16 @@ Prerelease player preview for Linux x86_64. The published frame is now 159x192: 
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.10.0]
+
+Prerelease player preview for Linux x86_64. The published frame is now 159x192: every display row is shown as both of its television lines, one TV line per published row. A half-height (one-line) moving object is drawn on the line it occupies at both parities instead of vanishing on odd lines. Save states made by 0.9.0 and earlier builds are refused, because the profile-parameter digest moved. [nc]
+
+- The published frame is 159x192, one television line per published row, with a slot of 30,560 bytes. The 192 lines are an inference from the printed 96 display rows over 192 active lines; no hardware check and no graphical frontend check was done. [nc]
+- A half-height (one-line) moving object is now drawn on the line it occupies at both even and odd parities. Before this release it vanished on odd lines, because only one of its two lines was sampled. [nc]
+- Save states made by 0.9.0 and earlier builds are refused because the profile-parameter digest moved. Create new saves with this build. [nc]
+- The library package member list is unchanged at eleven files, and no shared object is shipped. The heights are an inference, not a hardware measurement, and object-field and border origin (C105) stays open. [nc]
+- Every statement is given as profile plus evidence tier plus artifact; no compatibility label is used. [nc]
 
 ## [0.9.0]
 

@@ -76,7 +76,7 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.10.0 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.10.1 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
@@ -425,3 +425,11 @@ refused (`IVS_E_STATE_MISMATCH`, reason 74 `SNAP_PROFILE_PARAMS`). The bump move
 `SECURITY.md` and `CHANGELOG.md` — plus the four gate-visible pins: the `claims.sh` `## Supported versions` token and
 the supported line of the good control tree and the two security-policy overlays. The package member list stays
 eleven files. Object-field and border origin (C105) stays open. [nc]
+
+## Appended amendment A-99-01 (Phase 99, 2026-12-20): the 0.10.1 patch bump
+
+**The version figure is 0.10.1.** The last published version was 0.10.0. This is a patch because no public header, target, installed member, player-asset member, frame or profile field and no snapshot schema changed (D-139). The bump touches exactly six files in one commit: the `IVS_API_VERSION_PATCH` macro of `core/include/ivs/ivs.h` (`0u` to `1u`, with `_MAJOR` and `_MINOR` unchanged), the matching assertion in `tests/machine/machine_create.c`, the byte-compared `version` line of `data/expected/pkg-consumer.golden`, the `display_version` of `host/libretro/ivs_retro_libretro.info.in`, the version-today figure in this page, and `CHANGELOG.md`, which gains the `## [0.10.1]` section. The installed-consumer minor request (`find_package(ivs 0.10 CONFIG REQUIRED)`) and the `0.10.x` pins of `SECURITY.md` and `tools/check/steps/claims.sh` do not move.
+
+**Members.** No member changes: the library install archive stays at eleven paths with no shared object, and the player archive is unchanged. [nc]
+
+**The claims block.** It moved from the `## [0.10.0]` section of `CHANGELOG.md` to the new `## [0.10.1]` section, so it appears once. The already published 0.10.0 notes are otherwise unchanged, and no claim is minted or promoted (`claims=29 provisional=28`). [nc]
