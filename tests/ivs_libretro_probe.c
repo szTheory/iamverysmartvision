@@ -64,7 +64,11 @@
  *   --state-ids <path>              data/expected/libretro-state.ids        (--mode state)
  *   --options-ids <path>            data/expected/libretro-options.ids      (--mode options)
  *   --options-standin changed-default   answer every `-` case with ivs_start_button=key-1
- *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, state, options)
+ *   --ivsn-literals <path>          data/expected/ivsn-literals.ids         (--mode input, state, options, guest-readback)
+ *   --mem-ids <path>                data/expected/libretro-mem.ids          (--mode guest-readback)
+ *   --mapping-ids <path>            data/expected/mapping-profiles.ids      (--mode guest-readback lane default)
+ *   --guest-lane inventory|default  the guest-readback lane: all 31 rows, or the mapping pin's 11
+ *   --guest-standin pass|cached|constant|sector-off|wrong-base|stale|swap  the witness's defect injections
  *   --colour-names <path>           data/expected/colour-names.ids          (--mode colours)
  *   --colours-standin <kind>        old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank (--mode colours)
  *   --picture-scene <name>          delay|delay-zero|card-fgbg|card-cs      (--mode picture)
@@ -232,7 +236,8 @@ static unsigned handed_n;
  * (drive_joypad/drive_id/drive_port), so only the default lane may enter the option branch. Widening the option
  * branch unconditionally would route the inventory lane into it, read option_joypad_mask == 0 and print
  * word=00FF for every joypad row - including KEY_1 - instead of 007E. `guest_standin` is the defect injection
- * the judge drives: pass, cached, constant, sector-off, wrong-base or stale (plan 100-02 adds swap). */
+ * the judge drives: pass, cached, constant, sector-off, wrong-base or stale (plan 100-02 adds swap, the
+ * committed mutant that maps the lane-default D-pad UP row to DOWN and DOWN to UP). */
 enum { GUEST_LANE_INVENTORY = 0, GUEST_LANE_DEFAULT = 1 };
 enum {
   GUEST_STANDIN_PASS = 0,
@@ -240,7 +245,8 @@ enum {
   GUEST_STANDIN_CONSTANT = 2,
   GUEST_STANDIN_SECTOR_OFF = 3,
   GUEST_STANDIN_WRONG_BASE = 4,
-  GUEST_STANDIN_STALE = 5
+  GUEST_STANDIN_STALE = 5,
+  GUEST_STANDIN_SWAP = 6
 };
 static int guest_mode;
 static int guest_lane = GUEST_LANE_INVENTORY;
@@ -2217,9 +2223,6 @@ static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const
     return 1;
   }
   api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
-  if (guest_lane == GUEST_LANE_DEFAULT) {
-    options_answer = "ivs_dpad_first=enabled";
-  }
   for (i = 0u; i < n; i++) {
     unsigned marker;
     unsigned frames;
@@ -2237,7 +2240,20 @@ static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const
     drive_active = 0;
     api->run(); /* the clearing frame returns the adapter's cached word to zero */
     if (guest_lane == GUEST_LANE_DEFAULT) {
-      if (!option_stimulus(entry[i].stimulus)) {
+      char stim[PROBE_FID_LEN];
+      (void)snprintf(stim, sizeof stim, "%s", entry[i].stimulus);
+      if (guest_standin == GUEST_STANDIN_SWAP) {
+        /* The committed mutant: the D-pad UP row presses DOWN and the DOWN row presses UP, so each reports
+         * the other direction's byte. A swap that matched no row changes nothing and is refused below. */
+        if (strcmp(stim, "UP") == 0) {
+          (void)snprintf(stim, sizeof stim, "DOWN");
+          standin_changed = 1;
+        } else if (strcmp(stim, "DOWN") == 0) {
+          (void)snprintf(stim, sizeof stim, "UP");
+          standin_changed = 1;
+        }
+      }
+      if (!option_stimulus(stim)) {
         printf("-- FAIL libretro-guest-readback-usage: row=%u names an unknown stimulus %s\n", i + 1u,
                entry[i].stimulus);
         ok = 0;
@@ -4214,7 +4230,7 @@ static void usage(void)
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
          "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
-         "       [--mem-ids <path>] [--mapping-ids <path>] [--guest-lane inventory|default] [--guest-standin pass|cached|constant|sector-off|wrong-base|stale]\n"
+         "       [--mem-ids <path>] [--mapping-ids <path>] [--guest-lane inventory|default] [--guest-standin pass|cached|constant|sector-off|wrong-base|stale|swap]\n"
          "       [--load-standin skip] (--mode load-frames)\n"
          "       [--frame-index <k>] [--max-frames <n>] [--pcm] [--pcm-max-frames <n>] [--distinct-min <n>] (--mode capture-k)\n"
          "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank]\n"
@@ -4610,6 +4626,8 @@ int main(int argc, char **argv)
       guest_standin = GUEST_STANDIN_WRONG_BASE;
     } else if (strcmp(guest_standin_arg, "stale") == 0) {
       guest_standin = GUEST_STANDIN_STALE;
+    } else if (strcmp(guest_standin_arg, "swap") == 0) {
+      guest_standin = GUEST_STANDIN_SWAP;
     } else {
       printf("-- FAIL libretro-guest-readback-usage: unknown --guest-standin %s\n", guest_standin_arg);
       usage();
@@ -5055,6 +5073,12 @@ int main(int argc, char **argv)
   game.path = cart;
   if (strcmp(mode, "frame") != 0) {
     int rc;
+    if (strcmp(mode, "guest-readback") == 0 && guest_lane == GUEST_LANE_DEFAULT) {
+      /* The default lane's option answer is set BEFORE the load: the adapter reads the options at load and
+       * again only when the update flag is raised, so both reads see ivs_dpad_first=enabled and no row can
+       * run on the old default (the lane-default stimulus arrives through option_stimulus per row). */
+      options_answer = "ivs_dpad_first=enabled";
+    }
     load_t0 = now_ms();
     load_rc = api.load_game(&game);
     printf("-- libretro-load rc=%d ms=%lld\n", load_rc, now_ms() - load_t0);

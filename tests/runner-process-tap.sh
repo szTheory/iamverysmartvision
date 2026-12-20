@@ -7745,18 +7745,38 @@ else
   fi
   _gr_line=
   if [ "$ok" -eq 1 ]; then
+    # Lane inventory (all 31 rows, ivs_dpad_first=disabled), then lane default (the mapping pin's 11 rows,
+    # ivs_dpad_first=enabled at run time), concatenated into ONE output the checker reads as two lanes.
     run_one "$tmp" libretro-guest-readback "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
       --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
       --guest-lane inventory --guest-standin pass
-    _grf="$tmp/runs/libretro-guest-readback.out"
+    _grf_inv="$tmp/runs/libretro-guest-readback.out"
     if [ "$hung" -eq 1 ]; then
-      ok=0; why libretro-guest-readback-not-live 'the guest-readback case did not return'
+      ok=0; why libretro-guest-readback-not-live 'the inventory lane did not return'
     elif [ "$rc" -ne 0 ]; then
-      ok=0; why libretro-guest-readback-not-live "exit $rc: $(sed -n 's/^-- FAIL //p' "$_grf" | head -n 1)"
-    elif check_guest_readback "$_grf" "$_gr_input" "$_gr_lit"; then
+      ok=0; why libretro-guest-readback-not-live "inventory lane exit $rc: $(sed -n 's/^-- FAIL //p' "$_grf_inv" | head -n 1)"
+    fi
+  fi
+  if [ "$ok" -eq 1 ]; then
+    run_one "$tmp" libretro-guest-readback-default "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+      --mapping-ids "$_gr_map" --guest-lane default --guest-standin pass
+    _grf_def="$tmp/runs/libretro-guest-readback-default.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-guest-readback-not-live 'the default lane did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-guest-readback-not-live "default lane exit $rc: $(sed -n 's/^-- FAIL //p' "$_grf_def" | head -n 1)"
+    fi
+  fi
+  if [ "$ok" -eq 1 ]; then
+    _grf="$tmp/runs/libretro-guest-readback-both.out"
+    cat "$_grf_inv" "$_grf_def" > "$_grf"
+    if check_guest_readback "$_grf" "$_gr_input" "$_gr_lit" "$_gr_map"; then
       _gr_line=$(sed -n 's/^\(-- libretro-guest-readback lanes=[0-9][0-9]* rows=[0-9][0-9]*\/[0-9][0-9]* .*\)$/\1/p' "$tmp/runs/libretro-guest-readback-check.out" | head -n 1)
       if [ -z "$_gr_line" ]; then
         ok=0; why libretro-guest-readback-inventory-missing 'the checker accepted but printed no libretro-guest-readback pass line'
+      elif ! printf '%s\n' "$_gr_line" | grep -q 'dpad=8/8 disc=16/16'; then
+        ok=0; why libretro-guest-readback-mismatch "the pass line does not prove dpad=8/8 and disc=16/16: $_gr_line"
       fi
     else
       ok=0
@@ -7770,16 +7790,17 @@ result runner-process.libretro.guest-readback
 [ -z "$guest_readback_token" ] || printf '%s\n' "$guest_readback_token" >> "$tmp/results"
 
 # runner-process.judge.libretro-guest-readback (plan 100-01/100-02, QGT-01, QGT-02, MAP-01, MAP-02,
-# VAC-01): the witness's and the mapping pin's must-fail control. Six witness limbs run the probe with one
-# stand-in each and drive the SAME check_guest_readback the accept case ran; the sixth is the committed
-# zero-match control (VAC-01): a scratch copy of the input pin with its mapped rows removed, driven through
-# the SAME checker against the normal probe output. Seven mapping limbs work on a scratch copy of the
-# mapping pin (or a scratch `.opt`) with a `cmp -s` mutation guard and drive the SAME check_mapping_profiles
-# the accept case ran: a wrong opt-path, a sectioned `.opt` key, a missing opt-key, a value outside the
-# vocabulary, a row control the input pin does not map, a wrong tier, and a pin with no lane/row rows (the
-# checker's own zero-match control). Each limb declares its COMPLETE finding-token set; a limb that passed
-# (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding, not a pass. The thirteen
-# aggregate into ONE result and ONE token.
+# VAC-01): the witness's and the mapping pin's must-fail control. Seven witness limbs run the probe with one
+# stand-in each and drive the SAME check_guest_readback the accept case ran: the five observation stand-ins,
+# the committed zero-match control (VAC-01: a scratch copy of the input pin with its mapped rows removed,
+# driven through the SAME checker against the normal probe output), and the committed D-pad up/down swap
+# (the default lane's UP row presses DOWN and DOWN presses UP, so the checker names the mismatched disc
+# rows). Seven mapping limbs work on a scratch copy of the mapping pin (or a scratch `.opt`) with a
+# `cmp -s` mutation guard and drive the SAME check_mapping_profiles the accept case ran: a wrong opt-path, a
+# sectioned `.opt` key, a missing opt-key, a value outside the vocabulary, a row control the input pin does
+# not map, a wrong tier, and a pin with no lane/row rows (the checker's own zero-match control). Each limb
+# declares its COMPLETE finding-token set; a limb that passed (judge-vacuous) or failed for a second reason
+# (judge-wrong-reason) is a finding, not a pass. The fourteen aggregate into ONE result and ONE token.
 : > "$tmp/why"
 ok=1
 guest_readback_judge_token=
@@ -7794,6 +7815,7 @@ else
   : > "$tmp/gr-judge.limb.why"
   _gj_witness=0
   _gj_mapping=0
+  _gj_swap=0
   for _gj_kind in cached constant sector-off wrong-base stale; do
     case $_gj_kind in
       cached) _gj_expect=guest-readback-not-guest ;;
@@ -7830,6 +7852,26 @@ else
       "$_gj_stripped" "$_gr_lit"
     if [ "$_sc" = ok ]; then
       _gj_witness=$((_gj_witness + 1))
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
+    fi
+  fi
+  # Witness limb seven: the committed D-pad up/down swap (plan 100-02). The default lane's UP row presses
+  # DOWN and DOWN presses UP, so each reports the other direction's byte. The probe's own standin-vacuous
+  # guard refuses a swap that matched no row; the checker must name the mismatched disc rows.
+  run_one "$tmp" gr-swap "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+    --mapping-ids "$_gr_map" --guest-lane default --guest-standin swap
+  _gjf_swap="$tmp/runs/gr-swap.out"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why guest-readback-not-live 'the swap stand-in did not return'
+  elif grep -q 'libretro-guest-readback-standin-vacuous' "$_gjf_swap" 2> /dev/null; then
+    ok=0; why guest-readback-standin-vacuous 'the swap changed no stimulus, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run gr-swap guest-readback-mismatch check_guest_readback "$_gjf_swap" "$_gr_input" "$_gr_lit" "$_gr_map"
+    if [ "$_sc" = ok ]; then
+      _gj_witness=$((_gj_witness + 1)); _gj_swap=1
     else
       ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
     fi
@@ -7905,7 +7947,7 @@ else
   cat "$tmp/gr-judge.limb.why" >> "$tmp/why"
   if [ "$ok" -eq 1 ]; then
     _gj_limbs=$((_gj_witness + _gj_mapping))
-    guest_readback_judge_token="# -- libretro-guest-readback-judge limbs=$_gj_limbs witness=$_gj_witness mapping=$_gj_mapping"
+    guest_readback_judge_token="# -- libretro-guest-readback-judge limbs=$_gj_limbs witness=$_gj_witness mapping=$_gj_mapping swap=$_gj_swap"
   fi
 fi
 result runner-process.judge.libretro-guest-readback
