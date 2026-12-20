@@ -225,6 +225,27 @@ static unsigned option_update_calls;
 static ivs_retro_input_descriptor handed[OPTION_DESCRIPTORS_MAX];
 static unsigned handed_n;
 
+/* --mode guest-readback (plan 100-01, QGT-02, MAP-01, VAC-01): the guest's own sysram read-back. `guest_lane`
+ * selects the inventory lane (the 31 rows of data/expected/libretro-input.ids) or the default lane (the mapping
+ * pin's `row default` rows). The state callback's OPTION branch is LANE-AWARE: the default lane's stimuli arrive
+ * through `option_stimulus` (option_joypad_mask), while the inventory lane's arrive through `row_prepare`
+ * (drive_joypad/drive_id/drive_port), so only the default lane may enter the option branch. Widening the option
+ * branch unconditionally would route the inventory lane into it, read option_joypad_mask == 0 and print
+ * word=00FF for every joypad row - including KEY_1 - instead of 007E. `guest_standin` is the defect injection
+ * the judge drives: pass, cached, constant, sector-off, wrong-base or stale (plan 100-02 adds swap). */
+enum { GUEST_LANE_INVENTORY = 0, GUEST_LANE_DEFAULT = 1 };
+enum {
+  GUEST_STANDIN_PASS = 0,
+  GUEST_STANDIN_CACHED = 1,
+  GUEST_STANDIN_CONSTANT = 2,
+  GUEST_STANDIN_SECTOR_OFF = 3,
+  GUEST_STANDIN_WRONG_BASE = 4,
+  GUEST_STANDIN_STALE = 5
+};
+static int guest_mode;
+static int guest_lane = GUEST_LANE_INVENTORY;
+static int guest_standin = GUEST_STANDIN_PASS;
+
 /* Answers one GET_VARIABLE from the current options column: `-` is no option (0), `null` is 1 with a NULL value,
  * otherwise the value of this key in the comma-joined list, `@long` being OPTION_LONG_BYTES `z`. */
 static int option_get(ivs_retro_variable *v)
@@ -676,7 +697,7 @@ static int16_t on_state(unsigned port, unsigned device, unsigned index, unsigned
   if (drive_active == 0) {
     return (int16_t)0;
   }
-  if (options_mode != 0) {
+  if (options_mode != 0 || (guest_mode != 0 && guest_lane == GUEST_LANE_DEFAULT)) {
     /* One case presses any number of port-0 buttons and may push the left stick at the same time. */
     if (port == 0u && device == IVS_RETRO_DEVICE_JOYPAD && index == 0u) {
       return id < 16u && ((option_joypad_mask >> id) & 1u) != 0u ? (int16_t)1 : (int16_t)0;
@@ -744,7 +765,7 @@ static void on_log(int level, const char *fmt, ...)
   /* Printed, never swallowed: a case that must see the NAMED refusal reads it from here, so the module's
    * own text is the evidence and not the callback's return value. */
   printf("LOG: %s\n", line);
-  if (options_mode != 0) {
+  if (options_mode != 0 || guest_mode != 0) {
     option_log(level, line);
   }
 }
@@ -848,13 +869,13 @@ static int on_environment(unsigned cmd, void *data)
       option_set_calls++;
       return 1;
     case IVS_RETRO_ENVIRONMENT_GET_VARIABLE:
-      if (options_mode == 0 || data == NULL) {
+      if ((options_mode == 0 && guest_mode == 0) || data == NULL) {
         return 0;
       }
       option_get_calls++;
       return option_get((ivs_retro_variable *)data);
     case IVS_RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
-      if (options_mode == 0 || data == NULL) {
+      if ((options_mode == 0 && guest_mode == 0) || data == NULL) {
         return 0;
       }
       option_update_calls++;
@@ -1383,6 +1404,104 @@ static int anchor_input(const uint8_t *snap, size_t len, const probe_ids *lit, s
   *row_off = (size_t)soff + 7u;
   *row_bytes = 4u + 4u * (size_t)count;
   return 1;
+}
+
+/* Anchors the MEM section against the committed literals and the companion pin (plan 100-01, T-100-02). The
+ * absolute offsets are READ from ivsn-literals.ids; the companion pin holds only the facts that file does not.
+ * Every field is checked before any offset is used: a mismatch is named and no row is read. `word_base` is the
+ * first byte of sysram[0]; `addr_lo` and `words` are the profile's $0200 and 512. */
+static int anchor_mem(const uint8_t *snap, size_t len, const probe_ids *lit, const probe_ids *mem, size_t *sec_off,
+                      size_t *word_base, size_t *addr_lo, size_t *words, const char *token)
+{
+  unsigned long total = 0u;
+  unsigned long soff = 0u;
+  unsigned long base = 0u;
+  unsigned long lo = 0u;
+  unsigned long count = 0u;
+  unsigned long domain = 0u;
+  unsigned long gate = 0u;
+  unsigned long addr = 0u;
+  unsigned long want_off = 0u;
+  size_t derived;
+  uint8_t prefix[64];
+  size_t prefix_len = 0u;
+  const char *hex = ids_get(lit, "header-prefix-hex");
+
+  if (!ids_uint(lit, "total-bytes", &total) || !ids_uint(lit, "section-offset.mem", &soff) ||
+      !ids_uint(mem, "sysram-word-base", &base) || !ids_uint(mem, "sysram-address-lo", &lo) ||
+      !ids_uint(mem, "sysram-words", &count) || !ids_uint(mem, "mem-domain", &domain) ||
+      !ids_uint(mem, "mem-gate-open-count", &gate) || !ids_uint(mem, "witness-word-address", &addr) ||
+      !ids_uint(mem, "witness-word-offset", &want_off)) {
+    return 0;
+  }
+  if ((size_t)total != len) {
+    printf("-- FAIL %s: length=%u total-bytes=%lu\n", token, (unsigned)len, total);
+    return 0;
+  }
+  if (hex == NULL || !hex_decode(hex, prefix, sizeof prefix, &prefix_len)) {
+    printf("-- FAIL %s: header-prefix-hex is absent or not hex\n", token);
+    return 0;
+  }
+  if (memcmp(snap, prefix, prefix_len) != 0) {
+    printf("-- FAIL %s: the first %u bytes are not header-prefix-hex\n", token, (unsigned)prefix_len);
+    return 0;
+  }
+  if ((size_t)soff + 19u > len) {
+    printf("-- FAIL %s: section-offset.mem=%lu is past the buffer\n", token, soff);
+    return 0;
+  }
+  if (memcmp(snap + soff, "IVSD", 4u) != 0) {
+    printf("-- FAIL %s: no IVSD frame at section-offset.mem=%lu\n", token, soff);
+    return 0;
+  }
+  if ((unsigned long)snap[soff + 4u] != domain) {
+    printf("-- FAIL %s: the MEM frame's domain is %u, not %lu\n", token, (unsigned)snap[soff + 4u], domain);
+    return 0;
+  }
+  if (snap[soff + 5u] != 0u || snap[soff + 6u] != 1u) {
+    printf("-- FAIL %s: the MEM frame's version is not 00 01\n", token);
+    return 0;
+  }
+  if ((unsigned long)be32(snap + soff + 7u) != gate) {
+    printf("-- FAIL %s: the gate_open row count is %lu, not %lu\n", token, (unsigned long)be32(snap + soff + 7u),
+           gate);
+    return 0;
+  }
+  if ((unsigned long)be32(snap + soff + 15u) != count) {
+    printf("-- FAIL %s: the sysram row count is %lu, not %lu\n", token, (unsigned long)be32(snap + soff + 15u),
+           count);
+    return 0;
+  }
+  if ((size_t)soff + 19u != (size_t)base) {
+    printf("-- FAIL %s: section-offset.mem %lu + 19 is not sysram-word-base %lu\n", token, soff, base);
+    return 0;
+  }
+  derived = (size_t)base + 2u * (((size_t)addr - (size_t)lo) & ((size_t)count - 1u));
+  if (derived != (size_t)want_off) {
+    printf("-- FAIL %s: derived witness offset %lu != witness-word-offset %lu\n", token, (unsigned long)derived,
+           want_off);
+    return 0;
+  }
+  *sec_off = (size_t)soff;
+  *word_base = (size_t)base;
+  *addr_lo = (size_t)lo;
+  *words = (size_t)count;
+  return 1;
+}
+
+/* The byte offset of the sysram word at `addr`: index = (addr - lo) & (words - 1), then 2 bytes per word. The
+ * mask is the profile's own wrap, never the old base-plus-twice-the-address formula (which reads outside the row). */
+static size_t sysram_word(size_t word_base, size_t addr_lo, size_t words, unsigned addr)
+{
+  const size_t index = ((size_t)addr - addr_lo) & (words - 1u);
+  return word_base + 2u * index;
+}
+
+/* The guest's word at `addr`, big-endian, from an anchored snapshot. */
+static unsigned sysram_word_read(const uint8_t *snap, size_t word_base, size_t addr_lo, size_t words, unsigned addr)
+{
+  const size_t off = sysram_word(word_base, addr_lo, words, addr);
+  return ((unsigned)snap[off] << 8) | (unsigned)snap[off + 1u];
 }
 
 /* --mode input: drive all 31 rows through the module and compare obs.input.words and nothing else. */
@@ -1947,6 +2066,262 @@ out:
   free(s0);
   free(si);
   return rc;
+}
+
+/* ---- The guest-readback mode (plan 100-01, QGT-02, MAP-01, VAC-01) ------------------- */
+
+#define GUEST_ENTRIES_MAX 64u
+
+/* One stimulus and the control the row declares it presses. Lane inventory fills it from the input pin; lane
+ * default fills it from the mapping pin's `row default <stimulus> <control>` rows (plan 100-02). */
+typedef struct guest_entry {
+  char stimulus[PROBE_FID_LEN];
+  char control[PROBE_NAME_LEN];
+} guest_entry;
+
+/* Reads the mapping pin's `row default <stimulus> <control>` lines for lane default. 1 on success. */
+static int guest_mapping_load(const char *path, guest_entry *out, size_t max, size_t *n)
+{
+  FILE *f;
+  char line[512];
+
+  *n = 0u;
+  f = fopen(path, "r");
+  if (f == NULL) {
+    printf("-- FAIL libretro-guest-readback-usage: cannot read %s\n", path);
+    return 0;
+  }
+  while (fgets(line, (int)sizeof line, f) != NULL) {
+    char stim[PROBE_FID_LEN];
+    char ctl[PROBE_NAME_LEN];
+    if (sscanf(line, "row default %63s %47s", stim, ctl) == 2) {
+      if (*n >= max) {
+        (void)fclose(f);
+        printf("-- FAIL libretro-guest-readback-usage: %s names more than %u row default lines\n", path,
+               (unsigned)max);
+        return 0;
+      }
+      (void)snprintf(out[*n].stimulus, sizeof out[*n].stimulus, "%s", stim);
+      (void)snprintf(out[*n].control, sizeof out[*n].control, "%s", ctl);
+      (*n)++;
+    }
+  }
+  (void)fclose(f);
+  if (*n == 0u) {
+    printf("-- FAIL libretro-guest-readback-usage: %s names no row default line\n", path);
+    return 0;
+  }
+  return 1;
+}
+
+/* The next analog row after `from`, wrapping to the first: one 22.5-degree step clockwise. -1 when the table
+ * names no analog row at all. */
+static int guest_next_analog(const probe_table *table, size_t from)
+{
+  size_t j;
+  int first = -1;
+  for (j = 0u; j < table->n; j++) {
+    if (analog_row_is(&table->row[j])) {
+      if (first < 0) {
+        first = (int)j;
+      }
+      if (j > from) {
+        return (int)j;
+      }
+    }
+  }
+  return first;
+}
+
+/* --mode guest-readback: drive each row through the built module, read the guest's own sysram word at $02F2 and
+ * print it. The MEM frame is anchored before any offset; liveness is marker 03C5, frames >= 2 and changed == 1.
+ * `limit` is 0 for every row (Task 2) or a positive row cap (Task 1's one-row tracer). */
+static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const probe_ids *mem,
+                               const probe_table *table, const char *mapping, size_t limit)
+{
+  guest_entry entry[GUEST_ENTRIES_MAX];
+  unsigned char seen[256];
+  size_t n = 0u;
+  size_t len;
+  uint8_t *s0 = NULL;
+  uint8_t *s = NULL;
+  size_t sec_off = 0u;
+  size_t word_base = 0u;
+  size_t addr_lo = 0u;
+  size_t words = 0u;
+  size_t in_off = 0u;
+  size_t in_row_off = 0u;
+  size_t in_row_bytes = 0u;
+  unsigned i;
+  unsigned rows = 0u;
+  unsigned distinct = 0u;
+  unsigned frames_min = UINT_MAX;
+  int ok = 1;
+  int standin_changed = 0;
+
+  memset(seen, 0, sizeof seen);
+  if (guest_lane == GUEST_LANE_DEFAULT) {
+    if (mapping == NULL || !guest_mapping_load(mapping, entry, GUEST_ENTRIES_MAX, &n)) {
+      return 1;
+    }
+  } else {
+    size_t k;
+    for (k = 0u; k < table->n && n < GUEST_ENTRIES_MAX; k++) {
+      (void)snprintf(entry[n].stimulus, sizeof entry[n].stimulus, "%s", table->row[k].fid);
+      (void)snprintf(entry[n].control, sizeof entry[n].control, "%s", table->row[k].name);
+      n++;
+    }
+  }
+  if (limit != 0u && n > limit) {
+    n = limit;
+  }
+  if (n == 0u) {
+    printf("-- FAIL libretro-guest-readback-usage: the lane selected no row\n");
+    return 1;
+  }
+  len = api->serialize_size();
+  if (len == 0u) {
+    printf("-- FAIL libretro-guest-readback-anchor: the module reports a snapshot size of 0\n");
+    return 1;
+  }
+  s0 = (uint8_t *)malloc(len);
+  s = (uint8_t *)malloc(len);
+  if (s0 == NULL || s == NULL) {
+    printf("-- FAIL libretro-guest-readback-anchor: no storage for the two snapshot buffers\n");
+    free(s0);
+    free(s);
+    return 1;
+  }
+  /* The neutral snapshot is taken immediately after load_game and before any run. */
+  if (!api->serialize(s0, len)) {
+    printf("-- FAIL libretro-guest-readback-anchor: the module refused the neutral snapshot\n");
+    free(s0);
+    free(s);
+    return 1;
+  }
+  if (!anchor_mem(s0, len, lit, mem, &sec_off, &word_base, &addr_lo, &words, "libretro-guest-readback-anchor") ||
+      !anchor_input(s0, len, lit, &in_off, &in_row_off, &in_row_bytes, "libretro-guest-readback-anchor")) {
+    free(s0);
+    free(s);
+    return 1;
+  }
+  api->set_controller_port_device(0u, IVS_RETRO_DEVICE_ANALOG);
+  if (guest_lane == GUEST_LANE_DEFAULT) {
+    options_answer = "ivs_dpad_first=enabled";
+  }
+  for (i = 0u; i < n; i++) {
+    unsigned marker;
+    unsigned frames;
+    unsigned word;
+    unsigned changed;
+    uint32_t ctrl;
+    unsigned byte;
+    int live;
+
+    if (!api->unserialize(s0, len)) {
+      printf("-- FAIL libretro-guest-readback-anchor: row=%u the neutral snapshot was refused\n", i + 1u);
+      ok = 0;
+      break;
+    }
+    drive_active = 0;
+    api->run(); /* the clearing frame returns the adapter's cached word to zero */
+    if (guest_lane == GUEST_LANE_DEFAULT) {
+      if (!option_stimulus(entry[i].stimulus)) {
+        printf("-- FAIL libretro-guest-readback-usage: row=%u names an unknown stimulus %s\n", i + 1u,
+               entry[i].stimulus);
+        ok = 0;
+        break;
+      }
+      drive_active = 1;
+      options_updated = 1;
+    } else {
+      probe_row r;
+      size_t idx = i;
+      if (guest_standin == GUEST_STANDIN_SECTOR_OFF && analog_row_is(&table->row[i])) {
+        const int next = guest_next_analog(table, i);
+        if (next >= 0) {
+          idx = (size_t)next;
+          standin_changed = 1;
+        }
+      }
+      r = table->row[idx];
+      if (!row_prepare(&r)) {
+        printf("-- FAIL libretro-guest-readback-usage: row=%u names an input the callback cannot answer\n", i + 1u);
+        ok = 0;
+        break;
+      }
+    }
+    if (guest_standin == GUEST_STANDIN_STALE) {
+      /* serialize BEFORE the driven frames: the change counter is still 0 */
+      if (!api->serialize(s, len)) {
+        printf("-- FAIL libretro-guest-readback-anchor: row=%u the stale snapshot was refused\n", i + 1u);
+        ok = 0;
+        break;
+      }
+    } else {
+      api->run();
+      api->run();
+      if (!api->serialize(s, len)) {
+        printf("-- FAIL libretro-guest-readback-anchor: row=%u the driven snapshot was refused\n", i + 1u);
+        ok = 0;
+        break;
+      }
+    }
+    drive_active = 0;
+    marker = sysram_word_read(s, word_base, addr_lo, words, 0x02F0u);
+    frames = sysram_word_read(s, word_base, addr_lo, words, 0x02F1u);
+    word = sysram_word_read(s, word_base, addr_lo, words, 0x02F2u);
+    changed = sysram_word_read(s, word_base, addr_lo, words, 0x02F3u);
+    ctrl = be32(s + in_row_off + 4u);
+    byte = word & 0xFFu;
+    if (guest_standin == GUEST_STANDIN_CACHED) {
+      const unsigned cached = (unsigned)(ctrl & 0xFFFFu);
+      if (cached != word) {
+        standin_changed = 1;
+      }
+      word = cached;
+      byte = word & 0xFFu;
+    } else if (guest_standin == GUEST_STANDIN_CONSTANT) {
+      if (byte != 0u) {
+        standin_changed = 1;
+      }
+      word = 0u;
+      byte = 0u;
+    }
+    if (guest_standin == GUEST_STANDIN_STALE && changed == 0u) {
+      standin_changed = 1;
+    }
+    live = marker == 0x03C5u && frames >= 2u && changed == 1u;
+    printf("-- libretro-guest-readback lane=%s dir=%s word=%04X byte=%02X ctrl=%08" PRIX32
+           " marker=%04X frames=%u changed=%u\n",
+           guest_lane == GUEST_LANE_DEFAULT ? "default" : "inventory", entry[i].control, word, byte, ctrl, marker,
+           frames, changed);
+    if (!live) {
+      printf("-- FAIL libretro-guest-readback-not-live: dir=%s marker=%04X frames=%u changed=%u\n", entry[i].control,
+             marker, frames, changed);
+      ok = 0;
+    }
+    rows++;
+    if (frames < frames_min) {
+      frames_min = frames;
+    }
+    seen[byte] = 1u;
+  }
+  for (i = 0u; i < 256u; i++) {
+    distinct += seen[i] != 0u ? 1u : 0u;
+  }
+  if (guest_standin != GUEST_STANDIN_PASS && !standin_changed && ok != 0) {
+    printf("-- FAIL libretro-guest-readback-standin-vacuous: the stand-in changed no observation\n");
+    ok = 0;
+  }
+  if (ok != 0 && rows > 0u) {
+    printf("-- libretro-guest-readback result=pass lane=%s rows=%u distinct=%u marker=03C5 frames=%u changed=1\n",
+           guest_lane == GUEST_LANE_DEFAULT ? "default" : "inventory", rows, distinct, frames_min);
+  }
+  drive_active = 0;
+  free(s0);
+  free(s);
+  return ok == 1 ? 0 : 1;
 }
 
 /* --mode fault: a cartridge whose CPU faults. Every retro_run still delivers exactly one video frame, the reason
@@ -3823,11 +4198,12 @@ static int mode_capture_k(const probe_api *api, unsigned frame_index, unsigned m
 
 static void usage(void)
 {
-  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|load-frames|fault|stub-load|palette|capture-k]\n"
+  printf("usage: ivs_libretro_probe <module> [<system dir> <cart path> | -- <system dir> <cart path>] [--mode frame|av|input|analog|ports|options|guest-readback|state|descriptors|objective|demo-output|demo-ordinary|demo-null|demo-reload|colours|picture|load-frames|fault|stub-load|palette|capture-k]\n"
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry|late] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
          "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
+         "       [--mem-ids <path>] [--mapping-ids <path>] [--guest-lane inventory|default] [--guest-standin pass|cached|constant|sector-off|wrong-base|stale]\n"
          "       [--load-standin skip] (--mode load-frames)\n"
          "       [--frame-index <k>] [--max-frames <n>] [--pcm] [--pcm-max-frames <n>] [--distinct-min <n>] (--mode capture-k)\n"
          "       [--colour-names <path>] [--colours-standin old-table|swap-2-9|swap-4-5|swap-1-13|order-1-13|blank]\n"
@@ -3849,6 +4225,10 @@ int main(int argc, char **argv)
   const char *ports_standin_arg = NULL;
   const char *options_ids = NULL;
   const char *options_standin_arg = NULL;
+  const char *mem_ids = NULL;
+  const char *mapping_ids = NULL;
+  const char *guest_lane_arg = NULL;
+  const char *guest_standin_arg = NULL;
   const char *demo_standin_kind = NULL;
   const char *load_standin_arg = NULL;
   const char *colour_names = NULL;
@@ -3931,6 +4311,34 @@ int main(int argc, char **argv)
       }
       i++;
       options_standin_arg = argv[i];
+    } else if (strcmp(argv[i], "--mem-ids") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      mem_ids = argv[i];
+    } else if (strcmp(argv[i], "--mapping-ids") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      mapping_ids = argv[i];
+    } else if (strcmp(argv[i], "--guest-lane") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      guest_lane_arg = argv[i];
+    } else if (strcmp(argv[i], "--guest-standin") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      guest_standin_arg = argv[i];
     } else if (strcmp(argv[i], "--state-ids") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -4054,6 +4462,7 @@ int main(int argc, char **argv)
   if (strcmp(mode, "frame") != 0 && strcmp(mode, "av") != 0 && strcmp(mode, "input") != 0 &&
       strcmp(mode, "analog") != 0 && strcmp(mode, "ports") != 0 && strcmp(mode, "state") != 0 &&
       strcmp(mode, "options") != 0 &&
+      strcmp(mode, "guest-readback") != 0 &&
       strcmp(mode, "descriptors") != 0 &&
       strcmp(mode, "objective") != 0 &&
       strcmp(mode, "demo-output") != 0 && strcmp(mode, "demo-ordinary") != 0 && strcmp(mode, "demo-null") != 0 &&
@@ -4154,6 +4563,51 @@ int main(int argc, char **argv)
     options_mode = 1;
   } else if (options_standin_arg != NULL) {
     printf("-- FAIL libretro-probe-usage: --options-standin is accepted only with --mode options\n");
+    usage();
+    return 1;
+  }
+  if (strcmp(mode, "guest-readback") == 0) {
+    if (input_table == NULL || ivsn_literals == NULL || mem_ids == NULL) {
+      printf("-- FAIL libretro-guest-readback-usage: --mode guest-readback needs --input-table, --ivsn-literals "
+             "and --mem-ids\n");
+      usage();
+      return 1;
+    }
+    if (guest_lane_arg == NULL || strcmp(guest_lane_arg, "inventory") == 0) {
+      guest_lane = GUEST_LANE_INVENTORY;
+    } else if (strcmp(guest_lane_arg, "default") == 0) {
+      guest_lane = GUEST_LANE_DEFAULT;
+    } else {
+      printf("-- FAIL libretro-guest-readback-usage: unknown --guest-lane %s\n", guest_lane_arg);
+      usage();
+      return 1;
+    }
+    if (guest_lane == GUEST_LANE_DEFAULT && mapping_ids == NULL) {
+      printf("-- FAIL libretro-guest-readback-usage: --guest-lane default needs --mapping-ids\n");
+      usage();
+      return 1;
+    }
+    if (guest_standin_arg == NULL || strcmp(guest_standin_arg, "pass") == 0) {
+      guest_standin = GUEST_STANDIN_PASS;
+    } else if (strcmp(guest_standin_arg, "cached") == 0) {
+      guest_standin = GUEST_STANDIN_CACHED;
+    } else if (strcmp(guest_standin_arg, "constant") == 0) {
+      guest_standin = GUEST_STANDIN_CONSTANT;
+    } else if (strcmp(guest_standin_arg, "sector-off") == 0) {
+      guest_standin = GUEST_STANDIN_SECTOR_OFF;
+    } else if (strcmp(guest_standin_arg, "wrong-base") == 0) {
+      guest_standin = GUEST_STANDIN_WRONG_BASE;
+    } else if (strcmp(guest_standin_arg, "stale") == 0) {
+      guest_standin = GUEST_STANDIN_STALE;
+    } else {
+      printf("-- FAIL libretro-guest-readback-usage: unknown --guest-standin %s\n", guest_standin_arg);
+      usage();
+      return 1;
+    }
+    guest_mode = 1;
+  } else if (mem_ids != NULL || mapping_ids != NULL || guest_lane_arg != NULL || guest_standin_arg != NULL) {
+    printf("-- FAIL libretro-guest-readback-usage: --mem-ids, --mapping-ids, --guest-lane and --guest-standin "
+           "are accepted only with --mode guest-readback\n");
     usage();
     return 1;
   }
@@ -4650,6 +5104,17 @@ int main(int argc, char **argv)
         return 1;
       }
       rc = mode_options(&api, &lit, options_ids, &game, options_standin_arg != NULL);
+    } else if (strcmp(mode, "guest-readback") == 0) {
+      probe_ids lit;
+      probe_ids mem;
+      probe_table table;
+      if (!ids_load(ivsn_literals, &lit) || !ids_load(mem_ids, &mem) || !table_load(input_table, &table)) {
+        api.unload_game();
+        api.deinit();
+        (void)dlclose(handle);
+        return 1;
+      }
+      rc = mode_guest_readback(&api, &lit, &mem, &table, mapping_ids, 1u);
     } else if (strcmp(mode, "colours") == 0) {
       rc = mode_colours(&api, colour_names, colours_standin);
     } else if (strcmp(mode, "picture") == 0) {
