@@ -7484,7 +7484,7 @@ else
       rm -rf "$_lg_fake"; mkdir -p "$_lg_fake"
       {
         printf '#!/bin/sh\n'
-        printf 'case $1 in */ivs.rmp) : > %s/used; exit 2;; esac\n' "$_lg_fake"
+        printf 'for a in "$@"; do case $a in */ivs.rmp) : > %s/used; exit 2;; esac; done\n' "$_lg_fake"
         printf 'exec %s "$@"\n' "$_lg_real_cmp"
       } > "$_lg_fake/cmp"
       chmod +x "$_lg_fake/cmp"
