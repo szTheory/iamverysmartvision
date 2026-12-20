@@ -26,6 +26,9 @@
 #   sh tools/maintenance-lane.sh --selftest      the classification cases, no compiler, no network
 #   sh tools/maintenance-lane.sh --cost <file>   the median of the last three recorded rows
 #
+# The fuzz compiler is CC (the hosted workflow sets CC=clang); IVS_FUZZ_CC overrides it for the fuzz
+# limb alone, so a local Homebrew LLVM run does not change the nested gate's compiler.
+#
 # Output contract: exactly ONE stdout line starting with `ci-row` is printed last:
 #   ci-row fuzz=<ok>/<n> bench=<realtime_x|not-run|fail> release=<state> planted=<ok>/<n>
 #          planted-mechanism=<delay> cc=<resolved>
@@ -74,7 +77,7 @@ PLANTED_MECHANISM=delay
 CC_RESOLVED=
 
 usage() {
-  sed -n '2,52p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,55p' "$0" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -247,7 +250,10 @@ EOF
 fuzz_limb() {
   FUZZ_OK=0
   FUZZ_TOTAL=0
-  CC_RESOLVED=${CC:-clang}
+  # The hosted workflow sets CC=clang for the whole job. IVS_FUZZ_CC is a local override for only the
+  # fuzz limb, so a Homebrew LLVM fuzz build does not also change the nested gate's compiler (the
+  # core-purity-strlen control is calibrated per compiler; a global CC override reddens it).
+  CC_RESOLVED=${IVS_FUZZ_CC:-${CC:-clang}}
   if ! command -v "$CC_RESOLVED" > /dev/null 2>&1; then
     fail fuzz-toolchain-missing "compiler $CC_RESOLVED not found"
     FUZZ_FIELD="0/2"
