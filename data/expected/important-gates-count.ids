@@ -214,7 +214,12 @@ gates 180
 # new gate. Both were recomputed from the registry after the append with the header's command, never
 # incremented by hand. The eleven toy registries gain four toy rows each and their ten count files were
 # rewritten from their own registry; the count-stale control's EXPECT moves on both sides.
-lines 610
+# Phase 98 (LAN-01, LAN-02, 2026-12-20): two rows under the existing `ci-parity` gate name move `lines`
+# 610 -> 612 and leave `gates` at 180 -- no new name, so no new gate. Both were recomputed from the
+# registry after the append with the header's command, never incremented by hand. The eleven toy
+# registries gain two toy rows each and their ten count files were rewritten from their own registry;
+# the count-stale control's EXPECT moves on both sides.
+lines 612
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:
