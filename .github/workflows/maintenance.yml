@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+# The scheduled maintenance lane (plan 98-03, D-98-01, D-98-03; LAN-01, LAN-02): manual dispatch plus
+# one weekly schedule, never a push or pull request, never called by release.yml and never a required
+# check. A red lane is a recorded disposition, never a release blocker. One job runs the lane's whole
+# harness: both libFuzzer targets, the bench floor and the release dry run, each with a planted twin
+# that must fail by name. The apt step supplies the Ubuntu distro clang and the libFuzzer runtime the
+# hosted image only Recommends; the lane names a missing runtime as fuzz-toolchain-missing, so the
+# install is provisioning, not a widened guard. CC pins the lane's compiler explicitly.
+# The ci-parity step holds this file to its own ismaint table.
+name: maintenance
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  maintenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CC: clang
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - run: cmake --version
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang libclang-rt-18-dev
+      - run: sh tools/maintenance-lane.sh
