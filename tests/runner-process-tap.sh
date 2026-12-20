@@ -7667,12 +7667,16 @@ fi
 result runner-process.judge.libretro-remaps
 [ -z "$remaps_judge_token" ] || printf '%s\n' "$remaps_judge_token" >> "$tmp/results"
 
-# ---- The guest-readback witness (plan 100-01, QGT-02, MAP-01, VAC-01) -------------------------
+# ---- The guest-readback witness (plan 100-01/100-02, QGT-01, QGT-02, MAP-01, MAP-02, VAC-01) ---
 # runner-process.libretro.guest-readback: the probe drives all 31 rows of the input pin through the built
 # module, restores the neutral snapshot, runs a clearing frame and two driven frames, anchors the IVSN MEM
 # section against data/expected/libretro-mem.ids and reads the guest's own sysram word at $02F2; the
 # checker compares each low byte to the independent tier-4 literal and refuses a zero-row selection. The
-# token prints only after the checker accepts, so a failing case cannot also print a passing line.
+# mapping pin data/expected/mapping-profiles.ids is validated by tools/check/mapping-profiles.sh against a
+# scratch `.opt` generated from its own opt-key rows with the in-tree `key = "value"` one-liner, so the
+# per-content option contract is proved and the fixture never becomes a committed player artifact. Both
+# `# -- libretro` tokens print only after their checker accepts, so a failing case cannot also print a
+# passing line.
 check_guest_readback() {
   _gr_out="$tmp/runs/libretro-guest-readback-check.out"
   if sh "$root/tools/check/libretro-guest-readback.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_gr_out" 2>&1; then
@@ -7686,6 +7690,22 @@ check_guest_readback() {
   return 1
 }
 
+# check_mapping_profiles <pin> <options-pin> <input-pin> [<opt-root>]: the per-content mapping pin through
+# tools/check/mapping-profiles.sh, the SAME checker the mapping limbs drive. Each `-- FAIL mapping-profiles-*`
+# becomes one `why`, so self_control_run's complete-token-set rule reads the checker's own findings.
+check_mapping_profiles() {
+  _mp_out="$tmp/runs/libretro-mapping-check.out"
+  if sh "$root/tools/check/mapping-profiles.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_mp_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(mapping-profiles-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_mp_out"
+  return 1
+}
+
 : > "$tmp/why"
 ok=1
 guest_readback_token=
@@ -7693,58 +7713,87 @@ _gr_check="$root/tools/check/libretro-guest-readback.sh"
 _gr_input="$root/data/expected/libretro-input.ids"
 _gr_mem="$root/data/expected/libretro-mem.ids"
 _gr_lit="$root/data/input/intv-2609-ntsc-family-p1.literal.txt"
+_gr_map="$root/data/expected/mapping-profiles.ids"
+_gr_opt_pin="$root/data/expected/libretro-options.ids"
+_gr_mapcheck="$root/tools/check/mapping-profiles.sh"
 if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_gr_check" ] ||
-  [ ! -f "$_gr_input" ] || [ ! -f "$_gr_mem" ] || [ ! -f "$_gr_lit" ] || [ ! -f "$ivsn_literals" ]; then
+  [ ! -f "$_gr_input" ] || [ ! -f "$_gr_mem" ] || [ ! -f "$_gr_lit" ] || [ ! -f "$ivsn_literals" ] ||
+  [ ! -f "$_gr_map" ] || [ ! -f "$_gr_opt_pin" ] || [ ! -f "$_gr_mapcheck" ]; then
   ok=0; why libretro-guest-readback-inventory-missing 'the probe, module, content, checker, pins or literals is missing, so the case cannot run'
 elif ! modes_prepare; then
   ok=0; why libretro-guest-readback-inventory-missing 'the scratch system directory could not be prepared'
 else
-  run_one "$tmp" libretro-guest-readback "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-    --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
-    --guest-lane inventory --guest-standin pass
-  _grf="$tmp/runs/libretro-guest-readback.out"
-  if [ "$hung" -eq 1 ]; then
-    ok=0; why libretro-guest-readback-not-live 'the guest-readback case did not return'
-  elif [ "$rc" -ne 0 ]; then
-    ok=0; why libretro-guest-readback-not-live "exit $rc: $(sed -n 's/^-- FAIL //p' "$_grf" | head -n 1)"
-  elif check_guest_readback "$_grf" "$_gr_input" "$_gr_lit"; then
-    _gr_line=$(sed -n 's/^\(-- libretro-guest-readback lanes=[0-9][0-9]* rows=[0-9][0-9]*\/[0-9][0-9]* .*\)$/\1/p' "$tmp/runs/libretro-guest-readback-check.out" | head -n 1)
-    if [ -z "$_gr_line" ]; then
-      ok=0; why libretro-guest-readback-inventory-missing 'the checker accepted but printed no libretro-guest-readback pass line'
+  # The scratch `.opt`: the mapping pin's own opt-key rows through the in-tree one-liner, so the fixture
+  # is generated, never committed, and the checker validates the file the frontend would read.
+  _gr_optroot="$tmp/gr-opt-root"
+  rm -rf "$_gr_optroot"
+  _gr_optfile="$_gr_optroot/config/ivs/witness.opt"
+  if ! mkdir -p "$_gr_optroot/config/ivs" ||
+    ! awk '!/^#/ && $1 == "opt-key" { printf "%s = \"%s\"\n", $2, $3 }' "$_gr_map" > "$_gr_optfile"; then
+    ok=0; why libretro-guest-readback-inventory-missing 'the scratch .opt could not be generated from the mapping pin'
+  fi
+  _mp_line=
+  if [ "$ok" -eq 1 ]; then
+    if check_mapping_profiles "$_gr_map" "$_gr_opt_pin" "$_gr_input" "$_gr_optroot"; then
+      _mp_line=$(sed -n 's/^\(-- libretro-mapping profiles=[0-9][0-9]* lanes=[0-9][0-9]* rows=[0-9][0-9]* keys=[0-9][0-9]* mapping=pin mechanism=option+remap\)$/\1/p' "$tmp/runs/libretro-mapping-check.out" | head -n 1)
+      if [ -z "$_mp_line" ]; then
+        ok=0; why libretro-guest-readback-inventory-missing 'the mapping checker accepted but printed no libretro-mapping pass line'
+      fi
     else
-      guest_readback_token="# $_gr_line"
+      ok=0
     fi
-  else
-    ok=0
+  fi
+  _gr_line=
+  if [ "$ok" -eq 1 ]; then
+    run_one "$tmp" libretro-guest-readback "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+      --guest-lane inventory --guest-standin pass
+    _grf="$tmp/runs/libretro-guest-readback.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-guest-readback-not-live 'the guest-readback case did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-guest-readback-not-live "exit $rc: $(sed -n 's/^-- FAIL //p' "$_grf" | head -n 1)"
+    elif check_guest_readback "$_grf" "$_gr_input" "$_gr_lit"; then
+      _gr_line=$(sed -n 's/^\(-- libretro-guest-readback lanes=[0-9][0-9]* rows=[0-9][0-9]*\/[0-9][0-9]* .*\)$/\1/p' "$tmp/runs/libretro-guest-readback-check.out" | head -n 1)
+      if [ -z "$_gr_line" ]; then
+        ok=0; why libretro-guest-readback-inventory-missing 'the checker accepted but printed no libretro-guest-readback pass line'
+      fi
+    else
+      ok=0
+    fi
+  fi
+  if [ "$ok" -eq 1 ]; then
+    guest_readback_token=$(printf '# %s\n# %s\n' "$_gr_line" "$_mp_line")
   fi
 fi
 result runner-process.libretro.guest-readback
 [ -z "$guest_readback_token" ] || printf '%s\n' "$guest_readback_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-guest-readback (plan 100-01, QGT-02, MAP-01, VAC-01): the witness's six-limb
-# must-fail control. Five limbs run the probe with one stand-in each and drive the SAME check_guest_readback
-# the accept case ran; the sixth is the committed zero-match control (VAC-01): a scratch copy of the input pin
-# with its mapped rows removed, driven through the SAME checker against the normal probe output. Each limb
-# declares its COMPLETE finding-token set; a limb that passed (judge-vacuous) or failed for a second reason
-# (judge-wrong-reason) is a finding, not a pass. The six aggregate into ONE result and ONE token.
+# runner-process.judge.libretro-guest-readback (plan 100-01/100-02, QGT-01, QGT-02, MAP-01, MAP-02,
+# VAC-01): the witness's and the mapping pin's must-fail control. Six witness limbs run the probe with one
+# stand-in each and drive the SAME check_guest_readback the accept case ran; the sixth is the committed
+# zero-match control (VAC-01): a scratch copy of the input pin with its mapped rows removed, driven through
+# the SAME checker against the normal probe output. Seven mapping limbs work on a scratch copy of the
+# mapping pin (or a scratch `.opt`) with a `cmp -s` mutation guard and drive the SAME check_mapping_profiles
+# the accept case ran: a wrong opt-path, a sectioned `.opt` key, a missing opt-key, a value outside the
+# vocabulary, a row control the input pin does not map, a wrong tier, and a pin with no lane/row rows (the
+# checker's own zero-match control). Each limb declares its COMPLETE finding-token set; a limb that passed
+# (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding, not a pass. The thirteen
+# aggregate into ONE result and ONE token.
 : > "$tmp/why"
 ok=1
 guest_readback_judge_token=
 if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_gr_check" ] ||
-  [ ! -f "$_gr_input" ] || [ ! -f "$_gr_mem" ] || [ ! -f "$_gr_lit" ] || [ ! -f "$ivsn_literals" ]; then
+  [ ! -f "$_gr_input" ] || [ ! -f "$_gr_mem" ] || [ ! -f "$_gr_lit" ] || [ ! -f "$ivsn_literals" ] ||
+  [ ! -f "$_gr_map" ] || [ ! -f "$_gr_opt_pin" ] || [ ! -f "$_gr_mapcheck" ]; then
   ok=0; why libretro-guest-readback-inventory-missing 'the probe, module, content, checker, pins or literals is missing, so no limb can run'
 elif ! modes_prepare; then
   ok=0; why libretro-guest-readback-inventory-missing 'the scratch system directory could not be prepared'
 else
   cp "$tmp/why" "$tmp/gr-judge.accept.why"
   : > "$tmp/gr-judge.limb.why"
-  _gj_limbs=0
-  _gj_notguest=0
-  _gj_constant=0
-  _gj_mismatch=0
-  _gj_anchor=0
-  _gj_notlive=0
-  _gj_empty=0
+  _gj_witness=0
+  _gj_mapping=0
   for _gj_kind in cached constant sector-off wrong-base stale; do
     case $_gj_kind in
       cached) _gj_expect=guest-readback-not-guest ;;
@@ -7765,14 +7814,7 @@ else
       : > "$tmp/why"
       self_control_run "gr-$_gj_kind" "$_gj_expect" check_guest_readback "$_gjf" "$_gr_input" "$_gr_lit"
       if [ "$_sc" = ok ]; then
-        _gj_limbs=$((_gj_limbs + 1))
-        case $_gj_kind in
-          cached) _gj_notguest=1 ;;
-          constant) _gj_constant=1 ;;
-          sector-off) _gj_mismatch=1 ;;
-          wrong-base) _gj_anchor=1 ;;
-          stale) _gj_notlive=1 ;;
-        esac
+        _gj_witness=$((_gj_witness + 1))
       else
         ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
       fi
@@ -7787,15 +7829,83 @@ else
     self_control_run gr-empty guest-readback-empty check_guest_readback "$tmp/runs/libretro-guest-readback.out" \
       "$_gj_stripped" "$_gr_lit"
     if [ "$_sc" = ok ]; then
-      _gj_limbs=$((_gj_limbs + 1)); _gj_empty=1
+      _gj_witness=$((_gj_witness + 1))
     else
       ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
     fi
   fi
+  # The seven mapping limbs. Each mutation is guarded by `cmp -s`; a mutation that changed nothing refuses
+  # itself in the limb's own why (so the reason survives the aggregate's why reconstruction) and fails the
+  # case rather than letting a vacuous limb report a pass.
+  _mp_mut() {
+    if cmp -s "$1" "$2"; then
+      ok=0
+      printf '%s: the %s mutation changed nothing, so the limb would compare nothing\n' "$3" "$4" >> "$tmp/gr-judge.limb.why"
+      return 1
+    fi
+    return 0
+  }
+  _mp_scratch="$tmp/mp-scratch"
+  rm -rf "$_mp_scratch"
+  mkdir -p "$_mp_scratch" || ok=0
+  # Limb M1: opt-path names the remap directory and an .rmp, not config/ivs/<stem>.opt.
+  sed 's|^opt-path config/ivs/<stem>\.opt$|opt-path config/remaps/<stem>.rmp|' "$_gr_map" > "$_mp_scratch/pin-path.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-path.ids" mapping-profiles-path opt-path; then
+    : > "$tmp/why"
+    self_control_run mp-path mapping-profiles-path check_mapping_profiles "$_mp_scratch/pin-path.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M2: a sectioned key `[core]` in the generated .opt.
+  _mp_optroot="$tmp/mp-opt-root"
+  rm -rf "$_mp_optroot"
+  mkdir -p "$_mp_optroot/config/ivs" || ok=0
+  awk '!/^#/ && $1 == "opt-key" { printf "%s = \"%s\"\n", $2, $3 }' "$_gr_map" > "$_mp_scratch/opt-clean"
+  { printf '[core]\n'; cat "$_mp_scratch/opt-clean"; } > "$_mp_optroot/config/ivs/witness.opt"
+  if _mp_mut "$_mp_scratch/opt-clean" "$_mp_optroot/config/ivs/witness.opt" mapping-profiles-key '.opt'; then
+    : > "$tmp/why"
+    self_control_run mp-opt-key mapping-profiles-key check_mapping_profiles "$_gr_map" "$_gr_opt_pin" "$_gr_input" "$_mp_optroot"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M3: the pin drops the opt-key for ivs_dpad_first.
+  grep -v '^opt-key ivs_dpad_first ' "$_gr_map" > "$_mp_scratch/pin-missing.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-missing.ids" mapping-profiles-incomplete opt-key; then
+    : > "$tmp/why"
+    self_control_run mp-incomplete mapping-profiles-incomplete check_mapping_profiles "$_mp_scratch/pin-missing.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M4: a value outside its key's closed vocabulary.
+  sed 's|^opt-key ivs_disc_mode 16-way$|opt-key ivs_disc_mode 32-way|' "$_gr_map" > "$_mp_scratch/pin-vocab.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-vocab.ids" mapping-profiles-vocabulary vocabulary; then
+    : > "$tmp/why"
+    self_control_run mp-vocabulary mapping-profiles-vocabulary check_mapping_profiles "$_mp_scratch/pin-vocab.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M5: a row control (DOWN) the input pin does not map.
+  sed 's|^row default UP DISC_N$|row default UP DOWN|' "$_gr_map" > "$_mp_scratch/pin-lane.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-lane.ids" mapping-profiles-lane 'row control'; then
+    : > "$tmp/why"
+    self_control_run mp-lane mapping-profiles-lane check_mapping_profiles "$_mp_scratch/pin-lane.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M6: a tier that is not source-expectation C16.
+  sed 's|^tier source-expectation C16$|tier hardware C1|' "$_gr_map" > "$_mp_scratch/pin-tier.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-tier.ids" mapping-profiles-tier tier; then
+    : > "$tmp/why"
+    self_control_run mp-tier mapping-profiles-tier check_mapping_profiles "$_mp_scratch/pin-tier.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M7: the checker's own zero-match control (VAC-01): a pin with no lane and no row.
+  grep -v -e '^lane ' -e '^row ' "$_gr_map" > "$_mp_scratch/pin-empty.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-empty.ids" mapping-profiles-empty 'lane/row'; then
+    : > "$tmp/why"
+    self_control_run mp-empty mapping-profiles-empty check_mapping_profiles "$_mp_scratch/pin-empty.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
   cat "$tmp/gr-judge.accept.why" > "$tmp/why"
   cat "$tmp/gr-judge.limb.why" >> "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    guest_readback_judge_token="# -- libretro-guest-readback-judge limbs=$_gj_limbs not-guest=$_gj_notguest constant=$_gj_constant mismatch=$_gj_mismatch anchor=$_gj_anchor not-live=$_gj_notlive empty=$_gj_empty"
+    _gj_limbs=$((_gj_witness + _gj_mapping))
+    guest_readback_judge_token="# -- libretro-guest-readback-judge limbs=$_gj_limbs witness=$_gj_witness mapping=$_gj_mapping"
   fi
 fi
 result runner-process.judge.libretro-guest-readback

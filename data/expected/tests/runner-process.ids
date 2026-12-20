@@ -707,27 +707,36 @@ runner-process.judge.deck-tables
 #   `# -- libretro-remaps-judge limbs=4 target=1 duplicate=1 empty=1 old-form=1`.
 runner-process.libretro.remaps
 runner-process.judge.libretro-remaps
-# Plan 100-01 (QGT-02, MAP-01, VAC-01): the guest-readback witness. The probe drives all 31 rows of
-#   data/expected/libretro-input.ids through the built module, restores the neutral snapshot, runs a
-#   clearing frame and two driven frames, anchors the IVSN MEM section against the companion pin
-#   data/expected/libretro-mem.ids and reads the guest's own sysram word at $02F2; the checker
-#   tools/check/libretro-guest-readback.sh compares each low byte to the independent tier-4 literal and
-#   refuses a zero-row selection. No new gate step: this rides the existing suite as a new id, so only
-#   tests-expected moves (recomputed from this file). Prints
+# Plan 100-01/100-02 (QGT-01, QGT-02, MAP-01, MAP-02, VAC-01): the guest-readback witness. The probe
+#   drives all 31 rows of data/expected/libretro-input.ids through the built module, restores the neutral
+#   snapshot, runs a clearing frame and two driven frames, anchors the IVSN MEM section against the
+#   companion pin data/expected/libretro-mem.ids and reads the guest's own sysram word at $02F2; the
+#   checker tools/check/libretro-guest-readback.sh compares each low byte to the independent tier-4
+#   literal and refuses a zero-row selection. The mapping pin data/expected/mapping-profiles.ids is
+#   validated by tools/check/mapping-profiles.sh against a scratch `.opt` generated from its own opt-key
+#   rows, so the per-content option contract is proved and the fixture is never committed. No new gate
+#   step: this rides the existing suite as a new id, so only tests-expected moves (recomputed from this
+#   file). Prints
 #   `# -- libretro-guest-readback lanes=1 rows=31/31 inventory=31 default=0 distinct=31 marker=03C5
-#   frames=2 changed=1`.
+#   frames=2 changed=1` and
+#   `# -- libretro-mapping profiles=1 lanes=2 rows=42 keys=4 mapping=pin mechanism=option+remap`.
 runner-process.libretro.guest-readback
-# Plan 100-01 (QGT-02, MAP-01, VAC-01): the guest-readback witness's six-limb must-fail control. Five limbs
-#   run the probe with one stand-in each - `cached` reports the controller word instead of sysram
-#   (guest-readback-not-guest), `constant` reports byte 00 for every row (guest-readback-constant),
-#   `sector-off` rotates each disc row one 22.5-degree step (guest-readback-mismatch), `wrong-base` reads at
-#   the old section-base-plus-twice-the-address formula (guest-readback-anchor), `stale` serializes before
-#   the driven frames (guest-readback-not-live) - and drive the SAME checker the accept case ran; the sixth
-#   is the committed zero-match control (VAC-01): a scratch copy of the input pin with its mapped rows
-#   removed, driven through the SAME checker against the normal probe output (guest-readback-empty). Each
-#   limb declares its COMPLETE finding-token set; a limb that passed (judge-vacuous) or failed for a second
-#   reason (judge-wrong-reason) is a finding. Prints
-#   `# -- libretro-guest-readback-judge limbs=6 not-guest=1 constant=1 mismatch=1 anchor=1 not-live=1 empty=1`.
+# Plan 100-01/100-02 (QGT-01, QGT-02, MAP-01, MAP-02, VAC-01): the witness's and the mapping pin's
+#   must-fail control. Six witness limbs run the probe with one stand-in each - `cached` reports the
+#   controller word instead of sysram (guest-readback-not-guest), `constant` reports byte 00 for every row
+#   (guest-readback-constant), `sector-off` rotates each disc row one 22.5-degree step
+#   (guest-readback-mismatch), `wrong-base` reads at the old section-base-plus-twice-the-address formula
+#   (guest-readback-anchor), `stale` serializes before the driven frames (guest-readback-not-live) - and
+#   the sixth is the committed zero-match control (VAC-01): a scratch copy of the input pin with its
+#   mapped rows removed (guest-readback-empty). Seven mapping limbs work on a scratch copy of the mapping
+#   pin or its scratch `.opt` with a `cmp -s` mutation guard: a wrong opt-path (mapping-profiles-path), a
+#   sectioned `.opt` key (mapping-profiles-key), a missing opt-key (mapping-profiles-incomplete), a value
+#   outside the vocabulary (mapping-profiles-vocabulary), a row control the input pin does not map
+#   (mapping-profiles-lane), a wrong tier (mapping-profiles-tier), and a pin with no lane/row rows
+#   (mapping-profiles-empty, the checker's own zero-match control). Each limb declares its COMPLETE
+#   finding-token set; a limb that passed (judge-vacuous) or failed for a second reason
+#   (judge-wrong-reason) is a finding. Prints
+#   `# -- libretro-guest-readback-judge limbs=13 witness=6 mapping=7`.
 runner-process.judge.libretro-guest-readback
 # Plan 87-02 (PIC-01): the built module's sixteen colours against their cited names, and the seven stand-ins the same
 #   judge refuses. Prints `# -- libretro-colours indices=16 distinct=16` and
