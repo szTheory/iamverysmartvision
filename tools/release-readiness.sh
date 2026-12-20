@@ -78,9 +78,10 @@
 # commit that is not on the planning origin/main), planning-attest-merge (an attestation committed alone
 # verifies on a merge commit) and planning-attest-refusals (dirty, unpushed, absent, malformed, stale,
 # mismatch, squash and rebase), planning-release-wiring (release.sh checks the record itself, also with
-# --no-gate) and planning-readiness-release (--release here refuses without the attestation and verifies
-# the tag), and planning-gate-binding (gate.sh refuses a dirty record before any step starts and catches a
-# record that changes or moves while the steps run).
+# --no-gate; --no-planning skips only that check for a clean, dirty and absent record, and is refused
+# with --publish and --release) and planning-readiness-release (--release here refuses without the
+# attestation and verifies the tag), and planning-gate-binding (gate.sh refuses a dirty record before
+# any step starts and catches a record that changes or moves while the steps run).
 # --hosted is the only mode that calls the GitHub CLI (read-only list and view calls). It is for the
 # orchestrator alone, because the API rate limit is shared by every agent; no executor passes it and no
 # selftest or gate step calls it.
@@ -93,7 +94,7 @@ unset $(git rev-parse --local-env-vars)
 unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 
 usage() {
-  sed -n '3,89p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,90p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release-readiness: refused: %s\n' "$1" >&2; exit 2; }
 
@@ -898,7 +899,8 @@ selftest() {
 
   # planning-release-wiring: copies of release.sh and its two helpers in a synthetic repository, run
   # with --no-gate. The planning record is checked anyway, the public path is not taken, and --release
-  # refuses without an attestation.
+  # refuses without an attestation. --no-planning skips only the record check (proven on a clean, dirty
+  # and absent record) and is refused with --publish and --release.
   (
   st_lane planning-release-wiring
   st_bad=
@@ -925,6 +927,40 @@ selftest() {
     grep -q -x -F "gate-planning: checked commit=$(stplan rev-parse HEAD)" "$st_tmp/wr.out" \
       && grep -q -F 'release: refused: build/release does not exist' "$st_tmp/wr.out" \
       || st_bad="$st_bad clean"
+    # --no-planning skips ONLY the planning-record check (the maintenance lane's hosted dry run): the
+    # run reaches the same build refusal and prints no gate-planning line, for a clean, a dirty and an
+    # absent record. The record is restored after each planted state.
+    st_wiring_run 2 --no-gate --no-planning
+    grep -q -F 'release: refused: build/release does not exist' "$st_tmp/wr.out" \
+      && ! grep -q 'gate-planning' "$st_tmp/wr.out" || st_bad="$st_bad noplanning-clean"
+    printf 'more\n' >> "$st_repo/.planning/PROJECT.md"
+    st_wiring_run 2 --no-gate --no-planning
+    grep -q -F 'release: refused: build/release does not exist' "$st_tmp/wr.out" \
+      && ! grep -q 'gate-planning' "$st_tmp/wr.out" || st_bad="$st_bad noplanning-dirty"
+    stplan checkout -q -- PROJECT.md || st_bad="$st_bad restore"
+    mv "$st_repo/.planning" "$st_tmp/w-planning-np" && mkdir "$st_repo/.planning" \
+      || st_bad="$st_bad empty-setup-np"
+    st_wiring_run 2 --no-gate --no-planning
+    grep -q -F 'release: refused: build/release does not exist' "$st_tmp/wr.out" \
+      && ! grep -q 'gate-planning' "$st_tmp/wr.out" || st_bad="$st_bad noplanning-absent"
+    rmdir "$st_repo/.planning" && mv "$st_tmp/w-planning-np" "$st_repo/.planning" \
+      || st_bad="$st_bad empty-restore-np"
+    # The skip is refused with the two modes that must keep the full planning check: --publish before
+    # the gh lookup and --release before any provenance work.
+    _wr_s=0
+    ( GITHUB_ACTIONS=true; export GITHUB_ACTIONS; unset GITHUB_REF_NAME; \
+      sh "$st_repo/tools/release.sh" --publish --no-planning ) > "$st_tmp/wr.out" 2>&1 < /dev/null \
+      || _wr_s=$?
+    [ "$_wr_s" -eq 2 ] \
+      && grep -q -F -- '--no-planning cannot be combined with --publish' "$st_tmp/wr.out" \
+      || st_bad="$st_bad noplanning-publish"
+    _wr_s=0
+    ( unset GITHUB_ACTIONS GITHUB_REF_NAME; \
+      sh "$st_repo/tools/release.sh" --release --no-planning ) > "$st_tmp/wr.out" 2>&1 < /dev/null \
+      || _wr_s=$?
+    [ "$_wr_s" -eq 2 ] \
+      && grep -q -F -- '--no-planning cannot be combined with --release' "$st_tmp/wr.out" \
+      && ! grep -q 'provenance=' "$st_tmp/wr.out" || st_bad="$st_bad noplanning-release"
     st_planning_origins || st_bad="$st_bad origins"
     # A leaked GIT_DIR must not change which repository release.sh reads.
     st_repo_new w-other || st_bad="$st_bad other-setup"
