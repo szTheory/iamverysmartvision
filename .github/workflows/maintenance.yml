@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+# Inert registration skeleton for the scheduled maintenance lane (plan 98-04, D-98-01, D-98-03;
+# LAN-01, LAN-02). This file exists only so GitHub registers the workflow and will dispatch it;
+# it runs nothing beyond `cmake --version`. The real lane lands on the phase branch and is
+# dispatched with --ref, so main's base ci-parity rules accept this file as-is.
+name: maintenance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  maintenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - run: cmake --version
