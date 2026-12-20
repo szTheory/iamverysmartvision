@@ -7721,6 +7721,86 @@ fi
 result runner-process.libretro.guest-readback
 [ -z "$guest_readback_token" ] || printf '%s\n' "$guest_readback_token" >> "$tmp/results"
 
+# runner-process.judge.libretro-guest-readback (plan 100-01, QGT-02, MAP-01, VAC-01): the witness's six-limb
+# must-fail control. Five limbs run the probe with one stand-in each and drive the SAME check_guest_readback
+# the accept case ran; the sixth is the committed zero-match control (VAC-01): a scratch copy of the input pin
+# with its mapped rows removed, driven through the SAME checker against the normal probe output. Each limb
+# declares its COMPLETE finding-token set; a limb that passed (judge-vacuous) or failed for a second reason
+# (judge-wrong-reason) is a finding, not a pass. The six aggregate into ONE result and ONE token.
+: > "$tmp/why"
+ok=1
+guest_readback_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_gr_check" ] ||
+  [ ! -f "$_gr_input" ] || [ ! -f "$_gr_mem" ] || [ ! -f "$_gr_lit" ] || [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-guest-readback-inventory-missing 'the probe, module, content, checker, pins or literals is missing, so no limb can run'
+elif ! modes_prepare; then
+  ok=0; why libretro-guest-readback-inventory-missing 'the scratch system directory could not be prepared'
+else
+  cp "$tmp/why" "$tmp/gr-judge.accept.why"
+  : > "$tmp/gr-judge.limb.why"
+  _gj_limbs=0
+  _gj_notguest=0
+  _gj_constant=0
+  _gj_mismatch=0
+  _gj_anchor=0
+  _gj_notlive=0
+  _gj_empty=0
+  for _gj_kind in cached constant sector-off wrong-base stale; do
+    case $_gj_kind in
+      cached) _gj_expect=guest-readback-not-guest ;;
+      constant) _gj_expect=guest-readback-constant ;;
+      sector-off) _gj_expect=guest-readback-mismatch ;;
+      wrong-base) _gj_expect=guest-readback-anchor ;;
+      stale) _gj_expect=guest-readback-not-live ;;
+    esac
+    run_one "$tmp" "gr-$_gj_kind" "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+      --guest-lane inventory --guest-standin "$_gj_kind"
+    _gjf="$tmp/runs/gr-$_gj_kind.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why guest-readback-not-live "the $_gj_kind stand-in did not return"
+    elif grep -q 'libretro-guest-readback-standin-vacuous' "$_gjf" 2> /dev/null; then
+      ok=0; why guest-readback-standin-vacuous "the $_gj_kind stand-in changed nothing, so the limb would compare nothing"
+    else
+      : > "$tmp/why"
+      self_control_run "gr-$_gj_kind" "$_gj_expect" check_guest_readback "$_gjf" "$_gr_input" "$_gr_lit"
+      if [ "$_sc" = ok ]; then
+        _gj_limbs=$((_gj_limbs + 1))
+        case $_gj_kind in
+          cached) _gj_notguest=1 ;;
+          constant) _gj_constant=1 ;;
+          sector-off) _gj_mismatch=1 ;;
+          wrong-base) _gj_anchor=1 ;;
+          stale) _gj_notlive=1 ;;
+        esac
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
+      fi
+    fi
+  done
+  _gj_stripped="$tmp/gr-empty-pin.ids"
+  grep -v ' mapped$' "$_gr_input" > "$_gj_stripped"
+  if cmp -s "$_gr_input" "$_gj_stripped"; then
+    ok=0; why guest-readback-empty 'the stripped pin equals the input pin, so the zero-match control would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run gr-empty guest-readback-empty check_guest_readback "$tmp/runs/libretro-guest-readback.out" \
+      "$_gj_stripped" "$_gr_lit"
+    if [ "$_sc" = ok ]; then
+      _gj_limbs=$((_gj_limbs + 1)); _gj_empty=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
+    fi
+  fi
+  cat "$tmp/gr-judge.accept.why" > "$tmp/why"
+  cat "$tmp/gr-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    guest_readback_judge_token="# -- libretro-guest-readback-judge limbs=$_gj_limbs not-guest=$_gj_notguest constant=$_gj_constant mismatch=$_gj_mismatch anchor=$_gj_anchor not-live=$_gj_notlive empty=$_gj_empty"
+  fi
+fi
+result runner-process.judge.libretro-guest-readback
+[ -z "$guest_readback_judge_token" ] || printf '%s\n' "$guest_readback_judge_token" >> "$tmp/results"
+
 # ---- The deck action tables (plan 67-01, DECK-01, T-67-02) ----------------------------------
 # runner-process.deck.tables: the two neutral action-table pins through tools/check/deck-tables.sh,
 # the SAME checker the judge drives. The checker derives every count from the pins and refuses a

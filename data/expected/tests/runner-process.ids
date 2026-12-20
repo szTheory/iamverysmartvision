@@ -717,6 +717,18 @@ runner-process.judge.libretro-remaps
 #   `# -- libretro-guest-readback lanes=1 rows=31/31 inventory=31 default=0 distinct=31 marker=03C5
 #   frames=2 changed=1`.
 runner-process.libretro.guest-readback
+# Plan 100-01 (QGT-02, MAP-01, VAC-01): the guest-readback witness's six-limb must-fail control. Five limbs
+#   run the probe with one stand-in each - `cached` reports the controller word instead of sysram
+#   (guest-readback-not-guest), `constant` reports byte 00 for every row (guest-readback-constant),
+#   `sector-off` rotates each disc row one 22.5-degree step (guest-readback-mismatch), `wrong-base` reads at
+#   the old section-base-plus-twice-the-address formula (guest-readback-anchor), `stale` serializes before
+#   the driven frames (guest-readback-not-live) - and drive the SAME checker the accept case ran; the sixth
+#   is the committed zero-match control (VAC-01): a scratch copy of the input pin with its mapped rows
+#   removed, driven through the SAME checker against the normal probe output (guest-readback-empty). Each
+#   limb declares its COMPLETE finding-token set; a limb that passed (judge-vacuous) or failed for a second
+#   reason (judge-wrong-reason) is a finding. Prints
+#   `# -- libretro-guest-readback-judge limbs=6 not-guest=1 constant=1 mismatch=1 anchor=1 not-live=1 empty=1`.
+runner-process.judge.libretro-guest-readback
 # Plan 87-02 (PIC-01): the built module's sixteen colours against their cited names, and the seven stand-ins the same
 #   judge refuses. Prints `# -- libretro-colours indices=16 distinct=16` and
 #   `# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1`.
