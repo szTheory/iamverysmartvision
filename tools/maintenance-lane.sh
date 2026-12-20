@@ -434,17 +434,129 @@ bench_only() {
   [ "$LANE_FAIL" -eq 0 ]
 }
 
-# ---- --selftest (plan 98-01 task 3) ------------------------------------------------------------
+# ---- --selftest: the classification cases, no compiler, no network, no gh ------------------------
+# Each case drives the same function the hosted run uses with synthetic input, so a renamed or broken
+# classifier fails here. The release-assets case runs the real tools/check/release-assets.sh inner on
+# a synthetic archive whose one digest is corrupted; the ci-row grammar itself is held by the existing
+# ci-log-fields, ci-log-header, ci-log-duplicate and ci-log-order controls (no new malformed-row
+# control is added).
 selftest() {
-  printf 'maintenance-lane: selftest is filled in by plan 98-01 task 3\n' >&2
-  exit 2
+  LANE_MODE=selftest
+  make_work
+  ST=$WORK
+  CASES=0
+  OKS=0
+  st_ok() { CASES=$((CASES + 1)); OKS=$((OKS + 1)); printf -- 'maintenance-lane: selftest case %s ok\n' "$1"; }
+  st_bad() { CASES=$((CASES + 1)); printf -- 'maintenance-lane: selftest case %s FAIL %s\n' "$1" "$2"; }
+  # st_expect <name> <want> <got> <want-rc> <got-rc>
+  st_expect() {
+    if [ "$3" = "$2" ] && [ "$5" -eq "$4" ]; then
+      st_ok "$1"
+    else
+      st_bad "$1" "got='$3' rc=$5 want='$2' rc=$4"
+    fi
+  }
+
+  printf 'stat::number_of_executed_units: 0\n' > "$ST/fuzz-zero.log"
+  st_v=$(fuzz_verdict "$ST/fuzz-zero.log" 0); st_rc=$?
+  st_expect fuzz-zero-runs fuzz-zero-runs "$st_v" 1 "$st_rc"
+
+  printf 'stat::number_of_executed_units: 42\n' > "$ST/fuzz-pos.log"
+  st_v=$(fuzz_verdict "$ST/fuzz-pos.log" 0); st_rc=$?
+  st_expect fuzz-positive ok "$st_v" 0 "$st_rc"
+
+  printf '== ERROR: libFuzzer: deadly signal\nSUMMARY: libFuzzer: deadly signal\n' > "$ST/crash.log"
+  st_v=$(crash_refused 77 "$ST/crash.log"); st_rc=$?
+  st_expect crash-refused refused "$st_v" 0 "$st_rc"
+
+  printf '== ERROR: a different failure\n' > "$ST/crash-notoken.log"
+  st_v=$(crash_refused 77 "$ST/crash-notoken.log"); st_rc=$?
+  st_expect crash-unmeasured fuzz-unmeasured "$st_v" 1 "$st_rc"
+
+  st_v=$(bench_verdict 0.206); st_rc=$?
+  st_expect planted-delay-refused bench-floor "$st_v" 1 "$st_rc"
+
+  st_v1=$(bench_verdict 5.0); st_rc1=$?
+  st_v2=$(bench_verdict 16.489); st_rc2=$?
+  if [ "$st_v1" = ok ] && [ "$st_rc1" -eq 0 ] && [ "$st_v2" = ok ] && [ "$st_rc2" -eq 0 ]; then
+    st_ok real-bench-pass
+  else
+    st_bad real-bench-pass "floor-boundary='$st_v1' rc=$st_rc1 above='$st_v2' rc=$st_rc2"
+  fi
+
+  st_expect planted-mechanism delay "$PLANTED_MECHANISM" 0 0
+
+  st_sha=0000000000000000000000000000000000000000
+  printf '%s\n' \
+    "2026-12-19	1	$st_sha	workflow_dispatch	success	0	1	60	120	180	200	4	400" \
+    "2026-12-19	2	$st_sha	workflow_dispatch	success	0	1	60	120	180	210	4	420" \
+    "2026-12-19	3	$st_sha	workflow_dispatch	success	0	1	60	120	180	220	4	440" \
+    > "$ST/cost3.rows"
+  st_v=$(cost_verdict "$ST/cost3.rows"); st_rc=$?
+  st_expect cost-median 'lane=green cost=wall=210s cpu=420s' "$st_v" 0 "$st_rc"
+
+  printf '%s\n' \
+    "2026-12-19	1	$st_sha	workflow_dispatch	success	0	1	60	120	180	700	4	1700" \
+    "2026-12-19	2	$st_sha	workflow_dispatch	success	0	1	60	120	180	710	4	1710" \
+    "2026-12-19	3	$st_sha	workflow_dispatch	success	0	1	60	120	180	720	4	1720" \
+    > "$ST/cost-over.rows"
+  st_v=$(cost_verdict "$ST/cost-over.rows"); st_rc=$?
+  st_expect cost-no-go 'lane=no-go cost=wall=710s cpu=1710s' "$st_v" 1 "$st_rc"
+
+  printf '%s\n' \
+    "2026-12-19	1	$st_sha	workflow_dispatch	success	0	1	60	120	180	200	4	400" \
+    "2026-12-19	2	$st_sha	workflow_dispatch	success	0	1	60	120	180	210	4	420" \
+    > "$ST/cost-two.rows"
+  st_v=$(cost_verdict "$ST/cost-two.rows"); st_rc=$?
+  st_expect cost-pending 'lane=pending cost=rows=2' "$st_v" 1 "$st_rc"
+
+  # The real inner-digest judge: one member plus a SHA256SUMS whose digest is corrupted by one digit.
+  mkdir -p "$ST/rel/ivs-lr" || st_bad release-inner-digest "cannot make the archive tree"
+  printf 'x\n' > "$ST/rel/ivs-lr/README.txt"
+  ( cd "$ST/rel/ivs-lr" && cmake -E sha256sum README.txt > SHA256SUMS )
+  awk 'NR == 1 { h = $1; c = substr(h, 1, 1); n = (c == "0" ? "1" : "0"); $1 = n substr(h, 2) } { print }' \
+    "$ST/rel/ivs-lr/SHA256SUMS" > "$ST/rel/ivs-lr/S" \
+    && mv "$ST/rel/ivs-lr/S" "$ST/rel/ivs-lr/SHA256SUMS"
+  printf 'README.txt\nSHA256SUMS\n' > "$ST/rel/list"
+  ( cd "$ST/rel" && COPYFILE_DISABLE=1 tar -czf a.tar.gz ivs-lr ) 2> /dev/null
+  st_out=$(sh "$ROOT/tools/check/release-assets.sh" inner "$ST/rel/a.tar.gz" ivs-lr "$ST/rel/list" 2>&1)
+  st_rc=$?
+  if [ "$st_rc" -eq 1 ] && printf '%s\n' "$st_out" | grep -qx 'release-assets-inner-digest: README.txt'; then
+    st_ok release-inner-digest
+  else
+    st_bad release-inner-digest "rc=$st_rc out=$st_out"
+  fi
+
+  printf 'maintenance-lane selftest cases=%s ok=%s\n' "$CASES" "$OKS"
+  [ "$CASES" -gt 0 ] && [ "$CASES" = "$OKS" ]
 }
 
-# ---- --cost <file> (plan 98-01 task 3) ---------------------------------------------------------
-cost_mode() {
-  printf 'maintenance-lane: --cost is filled in by plan 98-01 task 3\n' >&2
-  exit 2
+# ---- --cost <file>: the median of the last three recorded rows -----------------------------------
+# Columns 11 (total_s) and 13 (cpu_s) of the 13-column .planning/ci-runs.tsv grammar. Rows with a
+# non-numeric total/cpu (a -1 "not available") are not usable for a median.
+cost_verdict() {
+  cv_file=$1
+  cv_rows=
+  if [ -f "$cv_file" ]; then
+    cv_rows=$(awk -F '\t' 'NF == 13 && $1 != "date" && $11 ~ /^[0-9]+$/ && $13 ~ /^[0-9]+$/ { print }' "$cv_file" \
+      | tail -n 3)
+  fi
+  cv_n=$(printf '%s\n' "$cv_rows" | grep -c .)
+  if [ "$cv_n" -lt 3 ]; then
+    printf 'lane=pending cost=rows=%s\n' "$cv_n"
+    return 1
+  fi
+  cv_w=$(printf '%s\n' "$cv_rows" | awk -F '\t' '{ print $11 }' | sort -n | sed -n 2p)
+  cv_c=$(printf '%s\n' "$cv_rows" | awk -F '\t' '{ print $13 }' | sort -n | sed -n 2p)
+  if [ "$cv_w" -gt "$COST_WALL_MAX" ] || [ "$cv_c" -gt "$COST_CPU_MAX" ]; then
+    printf 'lane=no-go cost=wall=%ss cpu=%ss\n' "$cv_w" "$cv_c"
+    return 1
+  fi
+  printf 'lane=green cost=wall=%ss cpu=%ss\n' "$cv_w" "$cv_c"
+  return 0
 }
+
+cost_mode() { cost_verdict "$1"; }
 
 case ${1:-} in
   --selftest)
