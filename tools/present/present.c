@@ -63,6 +63,9 @@
  * runner/hostio.c and tools/bench/bench_host.c follow. The Apple define is tools/bench/bench_host.c:10's
  * precedent: Apple libc hides O_NOFOLLOW -- the create's final-component half -- under a strict
  * _POSIX_C_SOURCE, and O_NOFOLLOW is what names, at the create, the refusal O_EXCL already gives. */
+/* glibc declares realpath only under __USE_XOPEN_EXTENDED; name the X/Open level too so a
+ * strict -std=c17 clang build on Linux sees the declaration. */
+#define _XOPEN_SOURCE 700
 #define _POSIX_C_SOURCE 200809L
 #ifdef __APPLE__
 #define _DARWIN_C_SOURCE 1
