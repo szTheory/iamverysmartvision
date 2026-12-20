@@ -5114,7 +5114,7 @@ int main(int argc, char **argv)
         (void)dlclose(handle);
         return 1;
       }
-      rc = mode_guest_readback(&api, &lit, &mem, &table, mapping_ids, 1u);
+      rc = mode_guest_readback(&api, &lit, &mem, &table, mapping_ids, 0u);
     } else if (strcmp(mode, "colours") == 0) {
       rc = mode_colours(&api, colour_names, colours_standin);
     } else if (strcmp(mode, "picture") == 0) {

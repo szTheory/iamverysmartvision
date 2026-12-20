@@ -7667,6 +7667,60 @@ fi
 result runner-process.judge.libretro-remaps
 [ -z "$remaps_judge_token" ] || printf '%s\n' "$remaps_judge_token" >> "$tmp/results"
 
+# ---- The guest-readback witness (plan 100-01, QGT-02, MAP-01, VAC-01) -------------------------
+# runner-process.libretro.guest-readback: the probe drives all 31 rows of the input pin through the built
+# module, restores the neutral snapshot, runs a clearing frame and two driven frames, anchors the IVSN MEM
+# section against data/expected/libretro-mem.ids and reads the guest's own sysram word at $02F2; the
+# checker compares each low byte to the independent tier-4 literal and refuses a zero-row selection. The
+# token prints only after the checker accepts, so a failing case cannot also print a passing line.
+check_guest_readback() {
+  _gr_out="$tmp/runs/libretro-guest-readback-check.out"
+  if sh "$root/tools/check/libretro-guest-readback.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_gr_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(guest-readback-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_gr_out"
+  return 1
+}
+
+: > "$tmp/why"
+ok=1
+guest_readback_token=
+_gr_check="$root/tools/check/libretro-guest-readback.sh"
+_gr_input="$root/data/expected/libretro-input.ids"
+_gr_mem="$root/data/expected/libretro-mem.ids"
+_gr_lit="$root/data/input/intv-2609-ntsc-family-p1.literal.txt"
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_gr_check" ] ||
+  [ ! -f "$_gr_input" ] || [ ! -f "$_gr_mem" ] || [ ! -f "$_gr_lit" ] || [ ! -f "$ivsn_literals" ]; then
+  ok=0; why libretro-guest-readback-inventory-missing 'the probe, module, content, checker, pins or literals is missing, so the case cannot run'
+elif ! modes_prepare; then
+  ok=0; why libretro-guest-readback-inventory-missing 'the scratch system directory could not be prepared'
+else
+  run_one "$tmp" libretro-guest-readback "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+    --guest-lane inventory --guest-standin pass
+  _grf="$tmp/runs/libretro-guest-readback.out"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why libretro-guest-readback-not-live 'the guest-readback case did not return'
+  elif [ "$rc" -ne 0 ]; then
+    ok=0; why libretro-guest-readback-not-live "exit $rc: $(sed -n 's/^-- FAIL //p' "$_grf" | head -n 1)"
+  elif check_guest_readback "$_grf" "$_gr_input" "$_gr_lit"; then
+    _gr_line=$(sed -n 's/^\(-- libretro-guest-readback lanes=[0-9][0-9]* rows=[0-9][0-9]*\/[0-9][0-9]* .*\)$/\1/p' "$tmp/runs/libretro-guest-readback-check.out" | head -n 1)
+    if [ -z "$_gr_line" ]; then
+      ok=0; why libretro-guest-readback-inventory-missing 'the checker accepted but printed no libretro-guest-readback pass line'
+    else
+      guest_readback_token="# $_gr_line"
+    fi
+  else
+    ok=0
+  fi
+fi
+result runner-process.libretro.guest-readback
+[ -z "$guest_readback_token" ] || printf '%s\n' "$guest_readback_token" >> "$tmp/results"
+
 # ---- The deck action tables (plan 67-01, DECK-01, T-67-02) ----------------------------------
 # runner-process.deck.tables: the two neutral action-table pins through tools/check/deck-tables.sh,
 # the SAME checker the judge drives. The checker derives every count from the pins and refuses a

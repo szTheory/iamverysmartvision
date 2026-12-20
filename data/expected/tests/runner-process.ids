@@ -707,6 +707,16 @@ runner-process.judge.deck-tables
 #   `# -- libretro-remaps-judge limbs=4 target=1 duplicate=1 empty=1 old-form=1`.
 runner-process.libretro.remaps
 runner-process.judge.libretro-remaps
+# Plan 100-01 (QGT-02, MAP-01, VAC-01): the guest-readback witness. The probe drives all 31 rows of
+#   data/expected/libretro-input.ids through the built module, restores the neutral snapshot, runs a
+#   clearing frame and two driven frames, anchors the IVSN MEM section against the companion pin
+#   data/expected/libretro-mem.ids and reads the guest's own sysram word at $02F2; the checker
+#   tools/check/libretro-guest-readback.sh compares each low byte to the independent tier-4 literal and
+#   refuses a zero-row selection. No new gate step: this rides the existing suite as a new id, so only
+#   tests-expected moves (recomputed from this file). Prints
+#   `# -- libretro-guest-readback lanes=1 rows=31/31 inventory=31 default=0 distinct=31 marker=03C5
+#   frames=2 changed=1`.
+runner-process.libretro.guest-readback
 # Plan 87-02 (PIC-01): the built module's sixteen colours against their cited names, and the seven stand-ins the same
 #   judge refuses. Prints `# -- libretro-colours indices=16 distinct=16` and
 #   `# -- libretro-colours-judge limbs=8 old-table=1 swaps=3 order=1 blank=1 names=1 profile=1`.
