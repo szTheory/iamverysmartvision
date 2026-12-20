@@ -1,0 +1,31 @@
+# The literal facts the fake frontend's guest-readback mode needs and data/expected/ivsn-literals.ids does NOT already hold
+# (plan 100-01, QGT-02, MAP-01, VAC-01, T-100-02). Seven rows, `<key> <value>`, each derived here on paper:
+#
+#   sysram-word-base 666          section-offset.mem 647 + the 7-byte frame + the 4-byte gate_open count + 4 x 1 byte of
+#                                 gate_open data + the 4-byte sysram count = 666, the first byte of sysram[0]
+#                                 (docs/formats/ivsn-v1.md, "Sections": a section is the frame then its STATE rows; an
+#                                 array row is a u32 count then count x width).
+#   sysram-address-lo 512         the profile's $0200, the first BACKTAB word the sysram row covers.
+#   sysram-words 512              mem.sysram's count (data/state/schema.literal.txt: `mem.sysram 2 512 2`).
+#   mem-domain 2                  the MEM section's domain byte (schema.literal.txt: every mem row is domain 2).
+#   mem-gate-open-count 4         mem.gate_open's count (`mem.gate_open 1 4 2`), the first STATE row of the section.
+#   witness-word-address 754      $02F2, V_LAST0 of fixtures/FX-demo-lamp-tone-1/lamp-tone.asm: the guest's stored low
+#                                 byte of the port-0 read.
+#   witness-word-offset 1150      666 + 2 x ((754 - 512) & 511) = 666 + 2 x 242, the byte of the sysram word the
+#                                 witness reads.
+#
+# THE ABSOLUTE OFFSETS ARE DELIBERATELY NOT COPIED HERE. `total-bytes`, `header-prefix-hex`, `section-offset.mem` and
+# `section-offset.input` are READ from data/expected/ivsn-literals.ids, because a second copy of a number is a number
+# that can disagree with the first. The rows above that ARE offsets are offsets WITHIN the MEM section, which that file
+# does not state.
+#
+# THIS IS A NEW SMALL IDS FILE AND NOT AN APPENDED KEY IN ivsn-literals.ids: that file is a frozen oracle (W9/I9), and
+# a new ids file is not a new gate step, fault, golden or control (I15) - it is read by one case's probe and by the
+# checker that judges it.
+sysram-word-base 666
+sysram-address-lo 512
+sysram-words 512
+mem-domain 2
+mem-gate-open-count 4
+witness-word-address 754
+witness-word-offset 1150
