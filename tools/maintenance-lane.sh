@@ -13,7 +13,10 @@
 #             stat::number_of_executed_units above zero. Planted twin: a scratch aborting target,
 #             which must exit 77 with the libFuzzer deadly-signal summary.
 #   2. bench  build/release/tools/bench/ivs-bench prints realtime_x (column 17); the floor is 5.
-#             Planted twin: a dedicated -O0 Debug build of ivs_bench must measure below 5.
+#             Planted twin (milestone scope): a scratch COPY of the bench source with a deliberate
+#             bounded busy-wait inside the timed span, so realtime_x is deterministically below 1.0
+#             and fails bench-floor. The shipped bench and the floor are untouched; the -O0 build is
+#             recorded only as an observation.
 #   3. release  plan 98-02.
 #
 # Modes:
@@ -24,7 +27,8 @@
 #   sh tools/maintenance-lane.sh --cost <file>   the median of the last three recorded rows
 #
 # Output contract: exactly ONE stdout line starting with `ci-row` is printed last:
-#   ci-row fuzz=<ok>/<n> bench=<realtime_x|not-run|fail> release=<state> planted=<ok>/<n> cc=<resolved>
+#   ci-row fuzz=<ok>/<n> bench=<realtime_x|not-run|fail> release=<state> planted=<ok>/<n>
+#          planted-mechanism=<delay> cc=<resolved>
 # The hosted run first passes tools/gate.sh --public's stdout through unchanged, so the gate's
 # step-time, gate-env, gate-cpu and gate-time lines reach tools/ci-record.sh. After the last limb the
 # lane prints its OWN `gate-cpu user=<s> sys=<s>` line from a lane-level POSIX times snapshot pair:
@@ -42,7 +46,7 @@
 #   planted-crash-not-refused   the planted aborting target did not exit 77 with the summary token
 #   bench-unmeasured            ivs-bench ran no workload or printed no realtime_x row
 #   bench-floor                 the real realtime_x is below 5
-#   planted-bench-not-refused   the -O0 build measured at or above 5
+#   planted-bench-not-refused   the deliberate-delay scratch copy measured at or above 5
 #   lane-cpu-unmeasured         a POSIX times snapshot did not parse
 #   gate-failed                 tools/gate.sh --public did not pass
 #   lane-internal               the lane could not make its scratch tree
@@ -66,6 +70,7 @@ BENCH_FIELD=not-run
 RELEASE_FIELD=pending
 PLANTED_OK=0
 PLANTED_TOTAL=0
+PLANTED_MECHANISM=delay
 CC_RESOLVED=
 
 usage() {
@@ -112,8 +117,9 @@ cpu_emit_delta() {
 
 # ---- the one stdout line -----------------------------------------------------------------------
 emit_row() {
-  printf 'ci-row fuzz=%s bench=%s release=%s planted=%s/%s cc=%s\n' \
-    "$FUZZ_FIELD" "$BENCH_FIELD" "$RELEASE_FIELD" "$PLANTED_OK" "$PLANTED_TOTAL" "${CC_RESOLVED:-unknown}"
+  printf 'ci-row fuzz=%s bench=%s release=%s planted=%s/%s planted-mechanism=%s cc=%s\n' \
+    "$FUZZ_FIELD" "$BENCH_FIELD" "$RELEASE_FIELD" "$PLANTED_OK" "$PLANTED_TOTAL" \
+    "$PLANTED_MECHANISM" "${CC_RESOLVED:-unknown}"
 }
 
 make_work() {
@@ -259,9 +265,135 @@ fuzz_limb() {
   planted_crash
 }
 
-# ---- the bench limb (plan 98-01 task 2) --------------------------------------------------------
+# ---- the bench limb ----------------------------------------------------------------------------
+# realtime_x is column 17 of the ivs-bench TSV data row (the header's first field is `workload`).
+bench_value() {
+  awk -F '\t' -v w="$BENCH_WORKLOAD" '$1 == w { print $17; exit }' "$1" 2> /dev/null
+}
+
+# bench_verdict <value>: prints ok, bench-floor or bench-unmeasured and returns 0/1.
+bench_verdict() {
+  case $1 in
+    '' | *[!0-9.]* | *.*.*)
+      printf 'bench-unmeasured\n'
+      return 1
+      ;;
+  esac
+  if awk -v v="$1" -v f="$BENCH_FLOOR" 'BEGIN { exit !(v + 0 < f) }'; then
+    printf 'bench-floor\n'
+    return 1
+  fi
+  printf 'ok\n'
+  return 0
+}
+
+# The planted-slow twin (milestone scope, .planning/ops/scoping-v0.31-verification.md): a scratch COPY
+# of the bench source outside the work tree, with a deliberate bounded busy-wait inside the timed span,
+# sized so realtime_x is deterministically well below the floor on any host (about 0.22 here: the
+# workload's guest time is ~0.225 s and the delay is 1 s, so the ratio is bounded by 0.225/1.0). The
+# shipped bench and the floor are untouched. The -O0 build is recorded only as an observation, never
+# as the refusal mechanism.
+planted_bench() {
+  PLANTED_TOTAL=$((PLANTED_TOTAL + 1))
+  pb_dir=$WORK/planted-bench
+  mkdir -p "$pb_dir/src" "$pb_dir/build" \
+    || { fail lane-internal "cannot make the planted bench tree"; return; }
+  if ! git -C "$ROOT" archive --format=tar HEAD > "$pb_dir/src.tar" 2> "$pb_dir/archive.log"; then
+    fail planted-bench-not-refused "the scratch source archive failed"
+    return
+  fi
+  if ! tar -xf "$pb_dir/src.tar" -C "$pb_dir/src" 2> "$pb_dir/extract.log"; then
+    fail planted-bench-not-refused "the scratch source extract failed"
+    return
+  fi
+  pb_src=$pb_dir/src/tools/bench/bench.c
+  pb_anchor='      (void)ivs_runner_execute(w->scn, &host, &opts, &res);'
+  if ! grep -q -x -F "$pb_anchor" "$pb_src"; then
+    fail planted-bench-not-refused "the timed-loop anchor moved"
+    return
+  fi
+  # Insert the delay function after the includes and its call inside the timed span (after the
+  # execute, before the closing clock read), so the wall median includes the deliberate delay.
+  awk -v anchor="$pb_anchor" '
+    { print }
+    /^#include "ivs_runner\.h"$/ {
+      print ""
+      print "/* planted-slow twin: a bounded busy-wait inside the timed span (lane-local copy only) */"
+      print "static void bench_planted_delay(void)"
+      print "{"
+      print "  uint64_t start = 0;"
+      print "  uint64_t now = 0;"
+      print "  if (bench_now_ns(&start) != 0) return;"
+      print "  do {"
+      print "    if (bench_now_ns(&now) != 0) return;"
+      print "  } while (now - start < 1000000000u);"
+      print "}"
+    }
+    $0 == anchor { print "      bench_planted_delay();" }
+  ' "$pb_src" > "$pb_src.patched" && mv "$pb_src.patched" "$pb_src" \
+    || { fail planted-bench-not-refused "the scratch source patch failed"; return; }
+  if ! cmake -S "$pb_dir/src" -B "$pb_dir/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Debug -DIVS_WERROR=OFF > "$pb_dir/config.log" 2>&1; then
+    fail planted-bench-not-refused "the scratch configure failed"
+    return
+  fi
+  if ! cmake --build "$pb_dir/build" --target ivs_bench > "$pb_dir/build.log" 2>&1; then
+    fail planted-bench-not-refused "the scratch build failed"
+    return
+  fi
+  "$pb_dir/build/tools/bench/ivs-bench" --root "$ROOT" \
+    --content-dir "$ROOT/build/release/images" --workload "$BENCH_WORKLOAD" \
+    > "$pb_dir/run.log" 2>&1
+  pb_rc=$?
+  pb_v=$(bench_value "$pb_dir/run.log")
+  pb_t=$(bench_verdict "$pb_v")
+  if [ "$pb_t" = bench-floor ]; then
+    PLANTED_OK=$((PLANTED_OK + 1))
+    printf 'maintenance-lane: case planted-bench refused mechanism=delay realtime_x=%s\n' "$pb_v"
+  else
+    fail planted-bench-not-refused "mechanism=delay realtime_x=${pb_v:-none} exit=$pb_rc"
+  fi
+}
+
+# Observation only, never a refusal mechanism: the -O0 Debug build of the shipped bench, recorded so
+# a reader can see where it sits against the floor on this host.
+observe_o0_bench() {
+  ob_dir=$WORK/o0-bench
+  if ! cmake -S "$ROOT" -B "$ob_dir" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_C_FLAGS_DEBUG=-O0 -DIVS_WERROR=OFF > "$WORK/o0-config.log" 2>&1 \
+    || ! cmake --build "$ob_dir" --target ivs_bench > "$WORK/o0-build.log" 2>&1; then
+    printf 'maintenance-lane: observation planted-o0 unmeasured\n'
+    return
+  fi
+  "$ob_dir/tools/bench/ivs-bench" --content-dir "$ROOT/build/release/images" \
+    --workload "$BENCH_WORKLOAD" > "$WORK/o0-run.log" 2>&1
+  printf 'maintenance-lane: observation planted-o0 realtime_x=%s (observation only; the refusal mechanism is delay)\n' \
+    "$(bench_value "$WORK/o0-run.log")"
+}
+
 bench_limb() {
   BENCH_FIELD=not-run
+  bl_bin=$ROOT/build/release/tools/bench/ivs-bench
+  if [ ! -x "$bl_bin" ]; then
+    fail bench-unmeasured "$bl_bin"
+    BENCH_FIELD=fail
+    planted_bench
+    return
+  fi
+  "$bl_bin" --content-dir "$ROOT/build/release/images" --workload "$BENCH_WORKLOAD" \
+    > "$WORK/bench.log" 2>&1
+  bl_rc=$?
+  bl_v=$(bench_value "$WORK/bench.log")
+  bl_t=$(bench_verdict "$bl_v")
+  if [ "$bl_t" = ok ]; then
+    printf 'maintenance-lane: case %s ok realtime_x=%s\n' "$BENCH_WORKLOAD" "$bl_v"
+    BENCH_FIELD=$bl_v
+  else
+    fail "$bl_t" "$BENCH_WORKLOAD value=${bl_v:-none} exit=$bl_rc"
+    BENCH_FIELD=fail
+  fi
+  planted_bench
+  observe_o0_bench
 }
 
 # ---- the release limb (plan 98-02) -------------------------------------------------------------
