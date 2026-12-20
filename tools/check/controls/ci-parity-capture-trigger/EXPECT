@@ -3,3 +3,8 @@ dispatch=2
 schedule=2
 schedule-without-cron
 cron=2
+FAIL ci-parity-maintenance-trigger: .github/workflows/maintenance.yml:
+dispatch=2
+schedule=2
+schedule-without-cron
+cron=2

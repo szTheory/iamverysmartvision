@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Release job script (plan 08-01, D-29, D-32): the single run line of .github/workflows/release.yml.
 #
-#   sh tools/release.sh [--publish] [--release] [--no-gate] [--tag vX.Y.Z] [--out DIR]
+#   sh tools/release.sh [--publish] [--release] [--no-gate] [--no-planning] [--tag vX.Y.Z] [--out DIR]
 #
 # Every run first checks the committed planning record itself (tools/check/planning-state.sh, D-121),
 # also with --no-gate, and refuses (exit 2) a dirty, skewed or absent one by name. Only --publish on a
@@ -30,6 +30,10 @@
 #              when it does not). --publish implies --release. A plain dry run writes
 #              provenance=not-checked and does not need the section.
 #   --no-gate  skip tools/gate.sh; needs build/release and its images (local rehearsal only).
+#   --no-planning  skip only the planning-record check (tools/check/planning-state.sh check). It is the
+#              maintenance-lane dry-run mode: the private planning submodule is API-verified, so a
+#              hosted checkout cannot fetch it without a secret. It is refused with --publish and with
+#              --release; the gate, the provenance check, the attestation and every asset check stay.
 #   --tag T    the tag, strictly v<digits>.<digits>.<digits>; default GITHUB_REF_NAME, else v plus the
 #              three IVS_API_VERSION macros of core/include/ivs/ivs.h.
 #   --out DIR  asset directory; default build/release-assets (recreated); another DIR must be absent or
@@ -45,7 +49,7 @@ unset $(git rev-parse --local-env-vars)
 unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 
 usage() {
-  sed -n '3,41p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,45p' "$0" | sed 's/^# \{0,1\}//'
 }
 refuse() { printf 'release: refused: %s\n' "$1" >&2; exit 2; }
 fail() { printf 'release: FAIL: %s\n' "$1" >&2; exit 1; }
@@ -53,6 +57,7 @@ fail() { printf 'release: FAIL: %s\n' "$1" >&2; exit 1; }
 publish=0
 release=0
 nogate=0
+noplanning=0
 tag=
 out=
 while [ "$#" -gt 0 ]; do
@@ -60,6 +65,7 @@ while [ "$#" -gt 0 ]; do
     --publish) publish=1 ;;
     --release) release=1 ;;
     --no-gate) nogate=1 ;;
+    --no-planning) noplanning=1 ;;
     --tag)
       [ "$#" -ge 2 ] || { usage >&2; exit 2; }
       tag=$2
@@ -76,11 +82,19 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 
-# The publish guard comes before any other work: --publish exists only inside GitHub Actions.
+# The publish guard comes before any other work: --publish exists only inside GitHub Actions, and it
+# never takes the planning-record skip (it must keep its full planning check).
 if [ "$publish" -eq 1 ]; then
+  [ "$noplanning" -eq 0 ] || refuse "--no-planning cannot be combined with --publish"
   [ "${GITHUB_ACTIONS:-}" = true ] || refuse "--publish only runs inside GitHub Actions"
   [ "$nogate" -eq 0 ] || refuse "--publish does not skip the gate"
   release=1
+fi
+# The release-only checks (provenance, the release-mode planning check, the attestation, the CHANGELOG
+# section) are never weakened by the maintenance dry run; --publish, which implies --release, was
+# already refused above.
+if [ "$release" -eq 1 ] && [ "$noplanning" -eq 1 ]; then
+  refuse "--no-planning cannot be combined with --release"
 fi
 
 here=$(cd "$(dirname "$0")" && pwd) || exit 2
@@ -102,11 +116,13 @@ if [ -n "$vmaj" ] && [ -n "$vmin" ] && [ -n "$vpat" ]; then hdrver=$vmaj.$vmin.$
 
 # The planning record (D-121). The one caller without the private submodule is the tag job: --publish
 # (which exists only inside GitHub Actions) on a checkout that holds no .planning/PROJECT.md. No opt-out
-# is ever passed.
+# is ever passed. --no-planning is the maintenance lane's narrow skip: it returns before the helper, so
+# every other check below still runs.
 planning_public=0
 if [ "$publish" -eq 1 ] && [ ! -f .planning/PROJECT.md ]; then planning_public=1; fi
 planning_check() {
   [ "$planning_public" -eq 0 ] || return 0
+  [ "$noplanning" -eq 0 ] || return 0
   sh tools/check/planning-state.sh check --root "$ROOT" "$@" || refuse "the planning record was refused"
 }
 

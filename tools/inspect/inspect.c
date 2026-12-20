@@ -67,6 +67,9 @@
  * inspect_dis.c's contract: 0 the emitted source is in the buffer the caller frees, 1 a row refused
  * (`inspect-dis-row`, detail carries the detail), 2 a listing or bound error with no token. */
 
+/* glibc declares realpath only under __USE_XOPEN_EXTENDED; name the X/Open level too so a
+ * strict -std=c17 clang build on Linux sees the declaration. */
+#define _XOPEN_SOURCE 700
 #define _POSIX_C_SOURCE 200809L
 
 #include <errno.h>

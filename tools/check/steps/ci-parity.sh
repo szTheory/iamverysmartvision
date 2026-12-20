@@ -60,6 +60,18 @@
 #     the AppImage's five missing desktop libraries; anything else is `ci-parity-extra-run`
 #   - capture.yml is never in the required-file loop: it is absent from the `gate platforms windows`
 #     loop above, so deleting it cannot fail this step
+# maintenance.yml (NOT required, dispatch plus one weekly schedule; plan 98-03, D-98-01, D-98-03;
+# LAN-01, LAN-02): `on` holds exactly ONE `workflow_dispatch` and exactly ONE `schedule` with exactly
+# ONE `cron` child. A duplicate trigger key, a second `schedule`, a `schedule` with no `cron` child, a
+# second `cron`, or any other key (a push or pull request trigger) is `ci-parity-maintenance-trigger`,
+# and the END line names the quantity that was wrong (`dispatch=`, `schedule=`,
+# `schedule-without-cron`, `cron=`).
+#   - the only job is `maintenance`, on `ubuntu-24.04`, with `timeout-minutes: 15`; a missing timeout
+#     is `ci-parity-timeout` and a missing or extra job is `ci-parity-maintenance-trigger`
+#   - the `run:` allowlist is `cmake --version`, `sh tools/maintenance-lane.sh` and the one apt install
+#     of clang and the libFuzzer runtime; anything else is `ci-parity-extra-run`
+#   - maintenance.yml is never in the required-file loop: it is absent from the `gate platforms windows`
+#     loop above, so deleting it cannot fail this step
 # Limits: anchors, multi-document YAML and block-scalar bodies are not interpreted; a line inside
 # a `run: |` body that looks like a key is reported (fail closed).
 # Tokens: ci-parity-missing-workflow, ci-parity-missing-gate, ci-parity-extra-run: <file>:<line>,
@@ -71,7 +83,9 @@
 #   <file>[:<line>], ci-parity-platform-trigger: <file>:<line> (line 0: one is missing),
 #   ci-parity-platform-job: <file>[:<line>], ci-parity-gate-job-set: <file>[:<line>] (line 0: no
 #   `gate` job), ci-parity-capture-trigger: <file>:<line> (line 0: the dispatch count, schedule count,
-#   cron count or capture job is wrong, or a schedule has no cron child), ci-parity-shell: <file>:<line>.
+#   cron count or capture job is wrong, or a schedule has no cron child),
+#   ci-parity-maintenance-trigger: <file>:<line> (line 0: the dispatch count, schedule count, cron
+#   count or maintenance job is wrong, or a schedule has no cron child), ci-parity-shell: <file>:<line>.
 # Stats: ci-uses=<n> (count of pinned uses: lines), ci-workflows=<n>.
 LC_ALL=C; export LC_ALL
 : "${ROOT:?ROOT is not set}"
@@ -105,12 +119,15 @@ while IFS= read -r p; do
       isplat = (file == ".github/workflows/platforms.yml")
       iswin = (file == ".github/workflows/windows.yml"); ispg = (isplat || iswin)
       iscap = (file == ".github/workflows/capture.yml")
+      ismaint = (file == ".github/workflows/maintenance.yml")
       wantos = iswin ? "windows" : "macos"; wantrun = iswin ? "windows-2025" : "macos-26"; relcall = 0; relneeds = 0; trig = ""
       injobs = 0; jobind = -1; curjob = ""; jkind = -1; gatetimeout = 0; badtimeout = 0
-      gatejobs = 0; capjobs = 0; captimeout = 0
+      gatejobs = 0; capjobs = 0; captimeout = 0; maintjobs = 0; mainttimeout = 0
       inon = 0; on1 = -1; on2 = -1; inpush = 0; intags = 0; ntags = 0
       capdispatch = 0; capsched = 0; capcron = 0; capnoschedcron = 0
-      capschedopen = 0; capschedcrons = 0 }
+      capschedopen = 0; capschedcrons = 0
+      maintdispatch = 0; maintsched = 0; maintcron = 0; maintnoschedcron = 0
+      maintschedopen = 0; maintschedcrons = 0 }
     {
       raw = $0
       ind = indent_of(raw)
@@ -164,6 +181,11 @@ while IFS= read -r p; do
       if (iscap && injobs && ind == jobind) {
         if (key == "capture") capjobs++
         else emit("ci-parity-capture-trigger", NR)
+      }
+      # maintenance.yml job set (plan 98-03): exactly the job `maintenance`.
+      if (ismaint && injobs && ind == jobind) {
+        if (key == "maintenance") maintjobs++
+        else emit("ci-parity-maintenance-trigger", NR)
       }
       # release.yml trigger (D-31): on -> push -> tags -> exactly one item, the strict glob.
       if (isrel) {
@@ -234,6 +256,33 @@ while IFS= read -r p; do
           } else emit("ci-parity-capture-trigger", NR)
         }
       }
+      # maintenance.yml trigger (plan 98-03, D-98-01): exactly one `workflow_dispatch`, exactly one
+      # `schedule`, and exactly one `cron` child in it; same counting shape as capture.yml above.
+      if (ismaint) {
+        if (ind == 0) {
+          if (inon && maintschedopen && maintschedcrons == 0) maintnoschedcron++
+          maintschedopen = 0; maintschedcrons = 0
+          inon = (key == "on"); on1 = -1
+          if (inon && val != "") emit("ci-parity-maintenance-trigger", NR)
+        } else if (inon) {
+          if (on1 < 0) on1 = ind
+          if (ind == on1) {
+            if (maintschedopen) {
+              if (maintschedcrons == 0) maintnoschedcron++
+              maintschedopen = 0; maintschedcrons = 0
+            }
+            if (val == "" && key == "workflow_dispatch") maintdispatch++
+            else if (val == "" && key == "schedule") {
+              maintsched++
+              maintschedopen = 1
+              maintschedcrons = 0
+            } else emit("ci-parity-maintenance-trigger", NR)
+          } else if (maintschedopen && key == "cron") {
+            maintcron++
+            maintschedcrons++
+          } else emit("ci-parity-maintenance-trigger", NR)
+        }
+      }
       if (isrel && injobs && ind == jobind && key != "platforms" && key != "release") emit("ci-parity-release-platforms", NR)
       if (key == "timeout-minutes" && ispg) {
         if (val != "20") emit("ci-parity-timeout", NR)
@@ -253,6 +302,13 @@ while IFS= read -r p; do
         gsub(sq, "", tv)
         if (tv != "15") emit("ci-parity-timeout", NR)
         else if (injobs && curjob == "capture" && ind == jkind) captimeout = 1
+      }
+      if (key == "timeout-minutes" && ismaint) {
+        tv = val
+        gsub(/["\t ]/, "", tv)
+        gsub(sq, "", tv)
+        if (tv != "15") emit("ci-parity-timeout", NR)
+        else if (injobs && curjob == "maintenance" && ind == jkind) mainttimeout = 1
       }
       if (inperm) {
         # The top-level block holds only contents: read; in release.yml the job-level block holds only
@@ -280,6 +336,10 @@ while IFS= read -r p; do
         }
         else if (iscap) {
           if (val == "cmake --version" || val == "sh tools/capture-lane.sh" || val == "sudo apt-get update && sudo apt-get install -y --no-install-recommends libjack-jackd2-0 libpulse0 libegl1 libsdl2-2.0-0 libv4l-0") { }
+          else emit("ci-parity-extra-run", NR)
+        }
+        else if (ismaint) {
+          if (val == "cmake --version" || val == "sh tools/maintenance-lane.sh" || val == "sudo apt-get update && sudo apt-get install -y --no-install-recommends clang libclang-rt-18-dev") { }
           else emit("ci-parity-extra-run", NR)
         }
         else if (val == "sh tools/gate.sh --public") gate++
@@ -336,6 +396,15 @@ while IFS= read -r p; do
         if (capcron != 1) printf "ci-parity-capture-trigger %s:0 cron=%d\n", file, capcron
         if (capjobs == 0) printf "ci-parity-capture-trigger %s:0\n", file
         if (!captimeout) printf "ci-parity-timeout %s\n", file
+      }
+      if (ismaint) {
+        if (inon && maintschedopen && maintschedcrons == 0) maintnoschedcron++
+        if (maintdispatch != 1) printf "ci-parity-maintenance-trigger %s:0 dispatch=%d\n", file, maintdispatch
+        if (maintsched != 1) printf "ci-parity-maintenance-trigger %s:0 schedule=%d\n", file, maintsched
+        if (maintnoschedcron > 0) printf "ci-parity-maintenance-trigger %s:0 schedule-without-cron\n", file
+        if (maintcron != 1) printf "ci-parity-maintenance-trigger %s:0 cron=%d\n", file, maintcron
+        if (maintjobs == 0) printf "ci-parity-maintenance-trigger %s:0\n", file
+        if (!mainttimeout) printf "ci-parity-timeout %s\n", file
       }
       printf "USES %d GATE %d TOPPERM %d\n", uses, gate, topperm
     }

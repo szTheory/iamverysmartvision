@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+# Control overlay (plan 98-03, LAN-01, LAN-02): one overlay carries every trigger limb the ismaint
+# branch must refuse for maintenance.yml -- a duplicate `workflow_dispatch`, a `schedule` with no
+# `cron` child, a second `schedule` with two `cron` children, and a `push` -- because a second control
+# directory would move controls=438. The job, permissions, timeout and run lines stay valid so the
+# trigger findings are isolated; the END lines name each quantity (`dispatch=2`, `schedule=2`,
+# `schedule-without-cron`, `cron=2`) and the EXPECT file requires all four plus the push finding.
+name: maintenance
+on:
+  workflow_dispatch:
+  workflow_dispatch:
+  schedule:
+  schedule:
+    - cron: '23 5 * * 1'
+    - cron: '0 0 * * 1'
+  push:
+permissions:
+  contents: read
+jobs:
+  maintenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CC: clang
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - run: cmake --version
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang libclang-rt-18-dev
+      - run: sh tools/maintenance-lane.sh

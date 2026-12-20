@@ -1,20 +1,34 @@
 # SPDX-License-Identifier: MIT
-# Inert registration skeleton for the scheduled maintenance lane (plan 98-04, D-98-01, D-98-03;
-# LAN-01, LAN-02). This file exists only so GitHub registers the workflow and will dispatch it;
-# it runs nothing beyond `cmake --version`. The real lane lands on the phase branch and is
-# dispatched with --ref, so main's base ci-parity rules accept this file as-is.
+# The scheduled maintenance lane (plan 98-03, D-98-01, D-98-03; LAN-01, LAN-02): manual dispatch plus
+# one weekly schedule, never a push or pull request, never called by release.yml and never a required
+# check. A red lane is a recorded disposition, never a release blocker. One job runs the lane's whole
+# harness: both libFuzzer targets, the bench floor and the release dry run, each with a planted twin
+# that must fail by name. The apt step supplies the Ubuntu distro clang and the libFuzzer runtime the
+# hosted image only Recommends; the lane names a missing runtime as fuzz-toolchain-missing, so the
+# install is provisioning, not a widened guard. IVS_FUZZ_CC pins only the fuzz limb's compiler;
+# the nested gate and the bench/release builds use the image's default cc (gcc), which the gate's
+# purity controls are calibrated for. Setting CC=clang for the whole job reddened the gate on the
+# ASan linker-set globals and the strlen purity control, so the compiler is narrowed to the limb
+# that needs libFuzzer.
+# The ci-parity step holds this file to its own ismaint table.
 name: maintenance
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * 1'
 permissions:
   contents: read
 jobs:
   maintenance:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      IVS_FUZZ_CC: clang
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           submodules: false
       - run: cmake --version
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang libclang-rt-18-dev
+      - run: sh tools/maintenance-lane.sh

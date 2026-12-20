@@ -124,3 +124,9 @@ toy-libretro control toy-control SWP-01
 toy-libretro control toy-control SWP-02
 toy-libretro control toy-control SWP-03
 toy-libretro control toy-control RGT-01
+
+# Phase 98 (LAN-01, LAN-02, 2026-12-20): two toy rows reuse the existing toy-libretro gate name,
+# so toy `gates` is unmoved and toy `lines` moves by two; each count file is recomputed from
+# its own registry.
+toy-libretro control toy-control LAN-01
+toy-libretro control toy-control LAN-02

@@ -1512,3 +1512,12 @@ runner-process mutant sweep-counts-unknown-memory-map SWP-01
 runner-process mutant sweep-refuses-ci SWP-02
 runner-process mutant sweep-report-ordinal-only SWP-03
 rights-ledger control rights-ledger RGT-01
+
+# Phase 98 (LAN-01, LAN-02, 2026-12-20): two `control` rows under the existing `ci-parity` gate name,
+# so `gates` stays 180 and `lines` moves 610 -> 612 -- no new gate name is minted. Both rows name the
+# extended `ci-parity-capture-trigger` control, which now also holds maintenance.yml's trigger, job,
+# timeout and run-line shape. Both figures were recomputed from this registry after the append with
+# the header's command, never incremented by hand. LAN-01 and LAN-02 are Complete on the lane, its
+# planted twins and the three recorded hosted rows.
+ci-parity control ci-parity-capture-trigger LAN-01
+ci-parity control ci-parity-capture-trigger LAN-02

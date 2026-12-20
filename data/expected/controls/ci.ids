@@ -13,4 +13,6 @@ ci-parity-gate-job-set
 # Owning plan 95-03 (CAP-01, CAP-02, D-95-09): the dispatch-only capture workflow's trigger/job table.
 # The control overlays capture.yml with a push trigger beside workflow_dispatch and requires
 # ci-parity-capture-trigger by name; the pristine good tree keeps the file absent and passes.
+# Extended by plan 98-03 (LAN-01, LAN-02): the same control also overlays maintenance.yml with every
+# trigger limb and requires ci-parity-maintenance-trigger by name; no new control directory is added.
 ci-parity-capture-trigger

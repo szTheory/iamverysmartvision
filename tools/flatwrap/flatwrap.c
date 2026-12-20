@@ -65,6 +65,9 @@
  * slot.cart.sha256 (core/src/content/ivsc.h). Nothing else is printed on success.
  *
  * This tool names no other implementation and describes no other format. */
+/* glibc declares realpath only under __USE_XOPEN_EXTENDED; name the X/Open level too so a
+ * strict -std=c17 clang build on Linux sees the declaration. */
+#define _XOPEN_SOURCE 700
 #define _POSIX_C_SOURCE 200809L
 
 #include <errno.h>
