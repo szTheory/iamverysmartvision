@@ -5,7 +5,11 @@
 # harness: both libFuzzer targets, the bench floor and the release dry run, each with a planted twin
 # that must fail by name. The apt step supplies the Ubuntu distro clang and the libFuzzer runtime the
 # hosted image only Recommends; the lane names a missing runtime as fuzz-toolchain-missing, so the
-# install is provisioning, not a widened guard. CC pins the lane's compiler explicitly.
+# install is provisioning, not a widened guard. IVS_FUZZ_CC pins only the fuzz limb's compiler;
+# the nested gate and the bench/release builds use the image's default cc (gcc), which the gate's
+# purity controls are calibrated for. Setting CC=clang for the whole job reddened the gate on the
+# ASan linker-set globals and the strlen purity control, so the compiler is narrowed to the limb
+# that needs libFuzzer.
 # The ci-parity step holds this file to its own ismaint table.
 name: maintenance
 on:
@@ -19,7 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      CC: clang
+      IVS_FUZZ_CC: clang
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
