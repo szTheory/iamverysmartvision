@@ -1521,3 +1521,19 @@ rights-ledger control rights-ledger RGT-01
 # planted twins and the three recorded hosted rows.
 ci-parity control ci-parity-capture-trigger LAN-01
 ci-parity control ci-parity-capture-trigger LAN-02
+
+# Phase 100 (QGT-01..QGT-03, MAP-01, MAP-02, VAC-01, 2026-12-20): six `mutant` rows under the EXISTING
+# `libretro-input` and `runner-process` gate names, so `gates` stays 180 and `lines` moves 612 -> 618 --
+# no new gate name is minted and no new step, control, golden, asset member or install path is added.
+# QGT-01/QGT-02/QGT-03 resolve through the witness judge `runner-process.judge.libretro-guest-readback`
+# and the remaps judge `runner-process.judge.libretro-remaps`; MAP-01/MAP-02/VAC-01 resolve through the
+# witness judge, whose sixth limb is the committed zero-match control. Both figures were recomputed from
+# this registry after the append with the header's command, never incremented by hand:
+#   awk '!/^#/ && NF {n++; g[$1]=1} END {print "gates=" length(g), "lines=" n}' data/expected/important-gates.ids
+# No toy registry or toy count file moves: no toy requirement record names QGT, MAP or VAC.
+libretro-input mutant runner-process.judge.libretro-guest-readback QGT-01
+libretro-input mutant runner-process.judge.libretro-guest-readback QGT-02
+libretro-input mutant runner-process.judge.libretro-remaps QGT-03
+runner-process mutant runner-process.judge.libretro-guest-readback MAP-01
+runner-process mutant runner-process.judge.libretro-guest-readback MAP-02
+runner-process mutant runner-process.judge.libretro-guest-readback VAC-01
