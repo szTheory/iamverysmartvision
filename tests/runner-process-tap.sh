@@ -7616,6 +7616,37 @@ check_remaps() {
   return 1
 }
 
+# check_remaps_shim <generator> <legacy> <home>: the ladder's must-fail check. It stages the legacy bytes
+# at the NEW target path in a scratch HOME and runs <generator> with --force. A ladder-bearing generator
+# prints shim=refused reason=legacy-identical and leaves the file byte-identical; a generator whose
+# ladder invocation was removed overwrites it. Either an overwrite, a non-zero exit or a missing token is
+# refused libretro-remaps-legacy-overwrite, the limb's complete declared token set.
+check_remaps_shim() {
+  _cs_gen=$1
+  _cs_legacy=$2
+  _cs_home=$3
+  _cs_dir="$_cs_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/ivs"
+  rm -rf "$_cs_home"
+  mkdir -p "$_cs_dir" || { why libretro-remaps-legacy-overwrite "cannot create $_cs_dir"; return 1; }
+  cp "$_cs_legacy" "$_cs_dir/content-x.rmp" || { why libretro-remaps-legacy-overwrite 'cannot stage the legacy candidate'; return 1; }
+  HOME="$_cs_home" sh "$_cs_gen" --force --content /nonexistent/content-x.ivsc \
+    > "$tmp/runs/remaps-shim-judge.out" 2>&1
+  _cs_rc=$?
+  if [ "$_cs_rc" -ne 0 ]; then
+    why libretro-remaps-legacy-overwrite "the generator exited $_cs_rc instead of refusing the legacy candidate"
+    return 1
+  fi
+  if ! cmp -s "$_cs_dir/content-x.rmp" "$_cs_legacy"; then
+    why libretro-remaps-legacy-overwrite 'the generator overwrote the legacy candidate'
+    return 1
+  fi
+  if ! grep -q 'shim=refused reason=legacy-identical' "$tmp/runs/remaps-shim-judge.out"; then
+    why libretro-remaps-legacy-overwrite 'the generator did not name the legacy candidate'
+    return 1
+  fi
+  return 0
+}
+
 : > "$tmp/why"
 ok=1
 remaps_token=
@@ -7640,6 +7671,26 @@ else
       ok=0; why libretro-remaps-inventory-missing 'the checker accepted but printed no libretro-remaps pass line'
     fi
   fi
+  # The embedded legacy table is duplicated in BOTH shipped scripts; each copy must hash to the pinned
+  # digest, so a one-byte drift in either is a finding by name, never a skip. The digest is computed by
+  # shasum or cmake -E sha256sum (never a second SHA-256 implementation).
+  _rm_digest=cc3a9d95c6d1fac17b33d5a5f4ea193f2911f3340d25fc2ecbd51651bce8def7
+  for _rm_src in "$root/host/libretro/install.sh" "$_rm_gen"; do
+    _rm_body="$tmp/runs/legacy-body-$(basename "$_rm_src")"
+    legacy_body "$_rm_src" > "$_rm_body"
+    if [ ! -s "$_rm_body" ]; then
+      ok=0; why libretro-remaps-legacy-bytes "$_rm_src holds no IVS_LEGACY_END body"
+      continue
+    fi
+    if command -v shasum > /dev/null 2>&1; then
+      _rm_hash=$(shasum -a 256 "$_rm_body" | awk '{ print $1 }')
+    else
+      _rm_hash=$(cmake -E sha256sum "$_rm_body" | awk '{ print $1 }')
+    fi
+    if [ "$_rm_hash" != "$_rm_digest" ]; then
+      ok=0; why libretro-remaps-legacy-bytes "$_rm_src body hashes to $_rm_hash, expected $_rm_digest"
+    fi
+  done
   # The generator limbs: a scratch HOME, a content path that does not exist, one write, a second
   # identical run, and the refusals by name.
   _rm_home="$tmp/remaps-home"
@@ -7891,17 +7942,20 @@ fi
 result runner-process.libretro.remaps
 [ -z "$remaps_token" ] || printf '%s\n' "$remaps_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04): the remap checker's four-limb
-# must-fail control. Each limb works on a scratch directory that carries the committed `.rmp` and a copy
-# of the generator (so the surface rule is satisfied), mutates ONE thing in the `.rmp`, refuses itself by
-# name when the mutation changed nothing (cmp -s), and drives the copy through the SAME check_remaps the
+# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04; plan 100-03): the remap checker's
+# five-limb must-fail control. Limbs 1-4 work on a scratch directory that carries the committed `.rmp` and a
+# copy of the generator (so the surface rule is satisfied), mutate ONE thing in the `.rmp`, refuse themselves
+# by name when the mutation changed nothing (cmp -s), and drive the copy through the SAME check_remaps the
 # accept case ran. Each limb declares its COMPLETE finding-token set:
 #   limb 1 - one target replaced by a DOWN target the pin does not map  -> libretro-remaps-target
 #   limb 2 - one target renamed to duplicate another                   -> libretro-remaps-duplicate
 #   limb 3 - a comments-only `.rmp`                                    -> libretro-remaps-empty
 #   limb 4 - one line back in the form the frontend does not read       -> libretro-remaps-key
-# A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
-# not a pass; the four aggregate into ONE result and ONE token.
+#   limb 5 - the generator with its legacy ladder invocation removed    -> libretro-remaps-legacy-overwrite
+# Limb 5 stages the 1373 legacy bytes at the new target path in a scratch HOME and runs the generator under
+# test with --force: the ladder-bearing generator refuses legacy-identical and leaves the file byte-identical,
+# while the mutant overwrites it. A limb that passed (judge-vacuous) or failed for a second reason
+# (judge-wrong-reason) is a finding, not a pass; the five aggregate into ONE result and ONE token.
 : > "$tmp/why"
 ok=1
 remaps_judge_token=
@@ -7915,6 +7969,7 @@ else
   _rj_duplicate=0
   _rj_empty=0
   _rj_old=0
+  _rj_legacy=0
   # Limb 1: a DOWN target the pin does not map.
   rm -rf "$tmp/remaps-target-dir"
   mkdir -p "$tmp/remaps-target-dir"
@@ -7979,10 +8034,40 @@ else
       ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
     fi
   fi
+  # Limb 5: a generator with its legacy ladder removed must overwrite the legacy file; refused. The
+  # ladder-bearing generator is driven first (positive), then the mutant through the SAME
+  # check_remaps_shim. --force is load-bearing: without it the ordinary target-exists-differs guard
+  # would leave the file byte-identical even in a ladder-less mutant, so the limb would be vacuous.
+  _rj_legacy_body="$tmp/remaps-judge-legacy.rmp"
+  legacy_body "$_rm_gen" > "$_rj_legacy_body"
+  if [ ! -s "$_rj_legacy_body" ]; then
+    ok=0; why libretro-remaps-legacy-overwrite 'the generator holds no IVS_LEGACY_END body, so the limb would compare nothing'
+  else
+    rm -rf "$tmp/remaps-shim-mut"
+    mkdir -p "$tmp/remaps-shim-mut"
+    sed '/^legacy_ladder$/d' "$_rm_gen" > "$tmp/remaps-shim-mut/make-content-remap.sh"
+    if cmp -s "$_rm_gen" "$tmp/remaps-shim-mut/make-content-remap.sh"; then
+      ok=0; why libretro-remaps-legacy-overwrite 'removing the ladder invocation changed nothing, so the limb would compare nothing'
+    else
+      rm -rf "$tmp/remaps-shim-real-home" "$tmp/remaps-shim-mut-home"
+      if check_remaps_shim "$_rm_gen" "$_rj_legacy_body" "$tmp/remaps-shim-real-home"; then
+        : > "$tmp/why"
+        self_control_run remaps-shim libretro-remaps-legacy-overwrite check_remaps_shim \
+          "$tmp/remaps-shim-mut/make-content-remap.sh" "$_rj_legacy_body" "$tmp/remaps-shim-mut-home"
+        if [ "$_sc" = ok ]; then
+          _rj_limbs=$((_rj_limbs + 1)); _rj_legacy=1
+        else
+          ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+        fi
+      else
+        ok=0; why libretro-remaps-legacy-overwrite 'the ladder-bearing generator did not refuse the legacy candidate'
+      fi
+    fi
+  fi
   cat "$tmp/remaps-judge.accept.why" > "$tmp/why"
   cat "$tmp/remaps-judge.limb.why" >> "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty old-form=$_rj_old"
+    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty old-form=$_rj_old legacy=$_rj_legacy"
   fi
 fi
 result runner-process.judge.libretro-remaps
