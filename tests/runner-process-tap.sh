@@ -7745,24 +7745,24 @@ else
   else
     _rm_ref=$((_rm_ref + 1))
   fi
-  # An existing target that differs is refused by name and left byte-identical; --force replaces it through a
-  # temporary file renamed into place, so no scratch file is left behind.
+  # An unrecognized file at the NEW target is left untouched at exit 0 (legacy-unrecognized), never dying
+  # target-exists-differs and never overwritten, even under --force. A file byte-identical to the generated
+  # table is the idempotent no-op (proved by the accept case's second run); a differing file is this case.
   _rm_diff_dir="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/ivs"
   _rm_diff="$_rm_diff_dir/content-b.rmp"
   printf '# a remap saved from the frontend\ninput_player1_btn_b = "5"\n' > "$_rm_diff"
   cp "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp" || ok=0
   _r=0
   HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-b.ivsc > "$tmp/runs/remaps-diff.out" 2>&1 || _r=$?
-  if [ "$_r" -ne 2 ] || ! grep -q 'target-exists-differs' "$tmp/runs/remaps-diff.out" ||
+  if [ "$_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-unrecognized' "$tmp/runs/remaps-diff.out" ||
     ! cmp -s "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp"; then
-    ok=0; why libretro-remaps-generator 'an existing different remap was not refused by name and kept'
-  else
-    _rm_ref=$((_rm_ref + 1))
+    ok=0; why libretro-remaps-generator 'an unrecognized new-target remap was not left untouched at exit 0'
   fi
   _r=0
   HOME="$_rm_home" sh "$_rm_gen" --force --content /nonexistent/content-b.ivsc > "$tmp/runs/remaps-force.out" 2>&1 || _r=$?
-  if [ "$_r" -ne 0 ] || ! cmp -s "$_rm_diff" "$_rm_base"; then
-    ok=0; why libretro-remaps-generator 'the --force run did not replace the different remap with the generic table'
+  if [ "$_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-unrecognized' "$tmp/runs/remaps-force.out" ||
+    ! cmp -s "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp"; then
+    ok=0; why libretro-remaps-generator 'the --force run overwrote an unrecognized new-target remap'
   fi
   if [ -n "$(find "$_rm_diff_dir" -name '.ivs-remap.*' 2> /dev/null)" ]; then
     ok=0; why libretro-remaps-generator 'the write left a temporary file behind'

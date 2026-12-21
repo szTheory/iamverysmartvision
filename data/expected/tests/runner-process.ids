@@ -693,8 +693,9 @@ runner-process.judge.deck-tables
 #   data/expected/libretro-input.ids; it then drives make-content-remap.sh in a scratch HOME against a
 #   content path that does not exist, compares the generic output byte for byte with the committed
 #   `.rmp`, runs it twice for idempotence, and refuses profile-a, a `..` stem, a symlinked `ivs`, `remaps` or
-#   `config` directory and an existing different target by name (a --force run replaces it through a temporary
-#   file and leaves none behind). Plan 100-03 adds the legacy-shim limbs: the old generator's
+#   `config` directory by name. An unrecognized file at the new target is left untouched at exit 0
+#   (legacy-unrecognized), never refused target-exists-differs and never overwritten, even under --force.
+#   Plan 100-03 adds the legacy-shim limbs: the old generator's
 #   `<ra>/remaps/<stem>.rmp`, the new target and the `.opt` override are classified by whole-file bytes in
 #   scratch HOMEs - a byte-identical table is reported (or migrated with a verified backup), a customized
 #   file is legacy-unrecognized at exit 0 and left untouched, and multiple candidates, a legacy `.opt`
@@ -702,7 +703,7 @@ runner-process.judge.deck-tables
 #   failed backup comparison and a failed delete are each refused by name at exit 2. A current-format
 #   `.opt` is not a legacy artifact: it is left untouched and does not block its companion `.rmp`. Prints
 #   `# -- libretro-remaps remaps=1 targets=15` and
-#   `# -- libretro-remap-generator refusals=6 idempotent=1 targets=15`.
+#   `# -- libretro-remap-generator refusals=5 idempotent=1 targets=15`.
 # runner-process.judge.libretro-remaps: the checker's FIVE-limb must-fail control. Each of limbs 1-4 works
 #   on a scratch directory carrying the committed `.rmp` and a copy of the generator, mutates ONE thing,
 #   refuses itself by name when the mutation changed nothing, and drives the copy through the SAME
