@@ -889,7 +889,7 @@ static size_t lr_describe_dpad(size_t n, unsigned port)
     }
     n = lr_describe(n, port, b->id, label);
   }
-  return lr_describe(n, port, IVS_RETRO_DEVICE_ID_JOYPAD_SELECT, "KEY LAYER (HOLD)");
+  return lr_describe(n, port, IVS_RETRO_DEVICE_ID_JOYPAD_SELECT, "KEYPAD LAYER (HOLD)");
 }
 
 /* Fills ivs_port_descriptors. The summaries follow each port's disc rows, which all name the X axis, so a
