@@ -18,16 +18,18 @@
 key ivs_start_button enter|key-1|key-2|key-3
 key ivs_disc_mode 16-way|8-way
 key ivs_disc_deadzone 8192|4096|12288|16384
-key ivs_dpad_first disabled|enabled
+key ivs_dpad_first enabled|disabled
 case default-start - START KEY_ENTER
-case default-b - B KEY_1
+case default-b - B SIDE_LOWER_LEFT
+case default-dpad-up - UP DISC_N
+case default-dpad-e - RIGHT DISC_E
 case default-stick-north - stick:0:-20000 DISC_N
 case default-stick-ene - stick:20000:-8000 DISC_ENE
 case no-value null START+stick:0:-20000 KEY_ENTER+DISC_N
 case start-key1-start ivs_start_button=key-1 START KEY_1
-case start-key1-b ivs_start_button=key-1 B KEY_ENTER
-case start-key2-y ivs_start_button=key-2 Y KEY_ENTER
-case start-key3-a ivs_start_button=key-3 A KEY_ENTER
+case start-key1-b ivs_start_button=key-1,ivs_dpad_first=disabled B KEY_ENTER
+case start-key2-y ivs_start_button=key-2,ivs_dpad_first=disabled Y KEY_ENTER
+case start-key3-a ivs_start_button=key-3,ivs_dpad_first=disabled A KEY_ENTER
 case eight-e ivs_disc_mode=8-way stick:20000:-8000 DISC_E
 case eight-ne-shallow ivs_disc_mode=8-way stick:20000:-8400 DISC_NE
 case eight-n ivs_disc_mode=8-way stick:8000:-20000 DISC_N
@@ -78,12 +80,13 @@ case dpad-select-x ivs_dpad_first=enabled SELECT+X KEY_4
 case dpad-key1-start ivs_start_button=key-1,ivs_dpad_first=enabled START KEY_1
 case dpad-key1-select-b ivs_start_button=key-1,ivs_dpad_first=enabled SELECT+B KEY_ENTER
 label - START START_(ENTER)
-label - B KEY_1
+label - B ACTION_1,_SELECT:_KEY_1
 label ivs_start_button=key-1 START KEY_1
-label ivs_start_button=key-1 B START_(ENTER)
+label ivs_start_button=key-1,ivs_dpad_first=disabled B START_(ENTER)
 label ivs_dpad_first=enabled UP DISC_N
 label ivs_dpad_first=enabled Y ACTION_3,_SELECT:_KEY_2
 label ivs_dpad_first=enabled SELECT KEYPAD_LAYER_(HOLD)
 label ivs_start_button=key-1,ivs_dpad_first=enabled B ACTION_1,_SELECT:_START_(ENTER)
 visible default -
 visible dpad ivs_dpad_first=enabled
+visible disabled ivs_dpad_first=disabled

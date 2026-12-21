@@ -14,7 +14,7 @@
 # (level 4) fell outside the enum, where a level-filtering frontend drops it.
 #
 # Format: <number> <level>. The four rows are the whole enum, so a value outside it is visible here rather than
-# implied; only `warn` and `error` are written by this module.
+# implied; `info`, `warn` and `error` are written; `debug` is not.
 0 debug
 1 info
 2 warn

@@ -194,6 +194,18 @@ done
 # The four files are told apart by position: the bits, then the pin, then the labels, then the probe output.
 awk '
   function bad(token, text) { printf "-- FAIL libretro-options-%s: %s\n", token, text; rc = 1 }
+  # The options column is a comma-joined list; a token match is exact, so `ivs_dpad_first=disabled` is found
+  # only as a whole pair and `ivs_dpad_first=enabled` is not mistaken for it.
+  function has_token(opts, tok,   n, pairs, j) {
+    n = split(opts, pairs, ",")
+    for (j = 1; j <= n; j++) if (pairs[j] == tok) return 1
+    return 0
+  }
+  function has_prefix(opts, pre,   n, pairs, j) {
+    n = split(opts, pairs, ",")
+    for (j = 1; j <= n; j++) if (index(pairs[j], pre) == 1) return 1
+    return 0
+  }
   FNR == 1 { file++ }
   file == 1 {
     if ($0 !~ /^#/ && NF == 2) {
@@ -211,8 +223,9 @@ awk '
       nc++; cid[nc] = $2; copt[nc] = $3; cexp[nc] = $5; pinned[$2] = 1
     } else if ($1 == "label" && NF == 4) {
       nl++; lkey[nl] = "options=" $2 " button=" $3; ltext = $4; gsub(/_/, " ", ltext); lwant[nl] = ltext
+      lopt[nl] = $2
     } else if ($1 == "visible" && NF == 3) {
-      nv++; vset[nv] = $2
+      nv++; vset[nv] = $2; vopt[nv] = $3
     } else {
       bad("inventory-missing", "a pin row outside the grammar: " $0); missing = 1
     }
@@ -244,8 +257,11 @@ awk '
   $1 == "--" && $2 == "libretro-option-log" {
     id = $3; sub(/^id=/, "", id); level = $4; sub(/^level=/, "", level); size = $5; sub(/^bytes=/, "", size)
     text = $0; sub(/^.* line=/, "", text)
-    logs[id]++; llevel[id] = level; lsize[id] = size; ltextof[id] = text
-    if (!(id in pinned)) bad("refusal", "an option log line outside every case (id=" id "): " text)
+    logs[id]++
+    if (level == 2) { warn[id]++; wlevel[id] = level; wsize[id] = size; wtext[id] = text }
+    else if (level == 1) { info[id]++; ilevel[id] = level }
+    llevel[id] = level; lsize[id] = size; ltextof[id] = text
+    if (!(id in pinned) && id != "label" && id != "visible") bad("refusal", "an option log line outside every case (id=" id "): " text)
   }
   $1 == "--" && $2 == "libretro-option-calls" {
     set = $3; sub(/^set=/, "", set); get = $4; sub(/^get=/, "", get); upd = $5; sub(/^update=/, "", upd)
@@ -288,14 +304,58 @@ awk '
         }
       }
       if (outside == "") {
-        if (logs[id] + 0 != 0) bad("refusal", "id=" id " has a known value and logged: " ltextof[id])
-      } else if (logs[id] != 1 || llevel[id] != 2 || lsize[id] + 0 > 128 || index(ltextof[id], outside) == 0) {
-        bad("refusal", "id=" id " requires one WARN line of at most 128 bytes naming " outside ", saw " logs[id] + 0 \
-            " (level=" llevel[id] " bytes=" lsize[id] ")")
+        if (warn[id] + 0 != 0) bad("refusal", "id=" id " has a known value and logged: " wtext[id])
+      } else if (warn[id] != 1 || wlevel[id] != 2 || wsize[id] + 0 > 128 || index(wtext[id], outside) == 0) {
+        bad("refusal", "id=" id " requires one WARN line of at most 128 bytes naming " outside ", saw " warn[id] + 0 \
+            " (level=" wlevel[id] " bytes=" wsize[id] ")")
       } else {
         refused++
       }
     }
+    # The saved-option notice. The core cannot see provenance, so the one observable is an INFO line when the
+    # module observes an answered `disabled`: a case whose options column says `ivs_dpad_first=disabled` must
+    # have exactly one INFO line at level 1; an explicitly enabled value must have none; a case that omits the
+    # key may have zero (the default) or one (a stand-in answering `disabled`). A wrong count is a refusal.
+    noticed = 0
+    for (i = 1; i <= nc; i++) {
+      id = cid[i]
+      opts = copt[i]; sub(/^load:/, "", opts)
+      if (has_token(opts, "ivs_dpad_first=disabled")) {
+        if (info[id] + 0 != 1 || ilevel[id] != 1) {
+          bad("refusal", "id=" id " answers ivs_dpad_first=disabled and requires exactly one INFO line at level 1, saw " \
+              info[id] + 0 " (level=" ilevel[id] ")")
+        } else {
+          noticed++
+        }
+      } else if (has_prefix(opts, "ivs_dpad_first=")) {
+        if (info[id] + 0 != 0) bad("refusal", "id=" id " answers an enabled ivs_dpad_first and must log no INFO line, saw " info[id] + 0)
+      } else if (info[id] + 0 > 1 || (info[id] + 0 == 1 && ilevel[id] != 1)) {
+        bad("refusal", "id=" id " omits ivs_dpad_first and may log at most one INFO line at level 1, saw " info[id] + 0)
+      }
+    }
+    # A `label` or `visible` pseudo-id answers every one of its rows under the same id, so the count of
+    # disabled rows in the pin is the expected INFO count for that pseudo-id.
+    _ldis = 0
+    for (i = 1; i <= nl; i++) {
+      o = lopt[i]; sub(/^load:/, "", o)
+      if (has_token(o, "ivs_dpad_first=disabled")) _ldis++
+    }
+    if (info["label"] + 0 != _ldis) {
+      bad("refusal", "the label pseudo-id answers ivs_dpad_first=disabled " _ldis " time(s) and logged " info["label"] + 0 " INFO line(s)")
+    } else if (_ldis > 0) {
+      noticed++
+    }
+    _vdis = 0
+    for (i = 1; i <= nv; i++) {
+      o = vopt[i]; sub(/^load:/, "", o)
+      if (has_token(o, "ivs_dpad_first=disabled")) _vdis++
+    }
+    if (info["visible"] + 0 != _vdis) {
+      bad("refusal", "the visible pseudo-id answers ivs_dpad_first=disabled " _vdis " time(s) and logged " info["visible"] + 0 " INFO line(s)")
+    } else if (_vdis > 0) {
+      noticed++
+    }
+    if (noticed == 0) bad("refusal", "no case answers ivs_dpad_first=disabled, so saved-option=noticed would be vacuous")
     for (i = 1; i <= nl; i++) {
       if (!(lkey[i] in labels)) bad("label", lkey[i] " has no label")
       else if (labels[lkey[i]] != lwant[i]) bad("label", lkey[i] " label=\"" labels[lkey[i]] "\" want=\"" lwant[i] "\"")
@@ -308,7 +368,7 @@ awk '
         }
       }
     }
-    if (rc == 0) printf "-- libretro-options keys=%d cases=%d/%d unknown-refused=%d visible=%d\n", nk, matched, nc, refused, nv
+    if (rc == 0) printf "-- libretro-options keys=%d cases=%d/%d unknown-refused=%d visible=%d saved-option=noticed\n", nk, matched, nc, refused, nv
     exit (missing ? 2 : rc)
   }
 ' "$bits" "$pin" "$labels" "$out"
