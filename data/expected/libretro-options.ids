@@ -77,13 +77,13 @@ case dpad-select-a ivs_dpad_first=enabled SELECT+A KEY_3
 case dpad-select-x ivs_dpad_first=enabled SELECT+X KEY_4
 case dpad-key1-start ivs_start_button=key-1,ivs_dpad_first=enabled START KEY_1
 case dpad-key1-select-b ivs_start_button=key-1,ivs_dpad_first=enabled SELECT+B KEY_ENTER
-label - START KEY_ENTER
+label - START START_(ENTER)
 label - B KEY_1
 label ivs_start_button=key-1 START KEY_1
-label ivs_start_button=key-1 B KEY_ENTER
+label ivs_start_button=key-1 B START_(ENTER)
 label ivs_dpad_first=enabled UP DISC_N
-label ivs_dpad_first=enabled Y SIDE_TOP,_SELECT:_KEY_2
-label ivs_dpad_first=enabled SELECT KEY_LAYER_(HOLD)
-label ivs_start_button=key-1,ivs_dpad_first=enabled B SIDE_LOWER_LEFT,_SELECT:_KEY_ENTER
+label ivs_dpad_first=enabled Y ACTION_3,_SELECT:_KEY_2
+label ivs_dpad_first=enabled SELECT KEYPAD_LAYER_(HOLD)
+label ivs_start_button=key-1,ivs_dpad_first=enabled B ACTION_1,_SELECT:_START_(ENTER)
 visible default -
 visible dpad ivs_dpad_first=enabled

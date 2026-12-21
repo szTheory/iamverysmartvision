@@ -6389,7 +6389,7 @@ result runner-process.judge.libretro-ports
 # `why` line. Used by the accept case and its judge.
 check_options() {
   _oc_out="$tmp/runs/libretro-options-check.out"
-  if sh "$root/tools/check/libretro-options.sh" words "$1" "$2" "$input_bits" > "$_oc_out" 2>&1; then
+  if sh "$root/tools/check/libretro-options.sh" words "$1" "$2" "$input_bits" "$_op_labels" > "$_oc_out" 2>&1; then
     return 0
   fi
   while IFS= read -r _l; do
@@ -6405,13 +6405,14 @@ check_options() {
 # lines of the source-included input binary cover every dead zone, 8-way boundary, START role and the D-pad-first
 # scheme.
 _op_pin="$root/data/expected/libretro-options.ids"
+_op_labels="$root/data/expected/libretro-labels.ids"
 : > "$tmp/why"
 ok=1
 options_token=
 options_unit_token=
 options_schemes_token=
 if [ -z "$frame_probe" ] || [ -z "$bind_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] ||
-  [ ! -f "$_op_pin" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
+  [ ! -f "$_op_pin" ] || [ ! -f "$_op_labels" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
   ok=0; why libretro-options 'a probe, the module, content, options pin or literals is missing, so the case cannot run'
 elif ! modes_prepare; then
   ok=0; why libretro-options 'the scratch system directory could not be prepared'
@@ -6448,7 +6449,7 @@ result runner-process.libretro.options
 ok=1
 options_judge_token=
 if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_op_pin" ] ||
-  [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
+  [ ! -f "$_op_labels" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
   ok=0; why libretro-options 'the probe, module, content, options pin or literals is missing, so no limb can run'
 elif ! modes_prepare; then
   ok=0; why libretro-options 'the scratch system directory could not be prepared'
@@ -6991,7 +6992,7 @@ result runner-process.judge.libretro-info
 # requires an `ok` result followed by a `# -- libretro` line for every counted id).
 check_descriptors() {
   _cd_out="$tmp/runs/libretro-descriptors-judge.out"
-  if ROOT="$root" sh "$root/tools/check/libretro-descriptors.sh" "$1" "$2" "$3" > "$_cd_out" 2>&1; then
+  if ROOT="$root" sh "$root/tools/check/libretro-descriptors.sh" "$1" "$2" "$3" "$4" > "$_cd_out" 2>&1; then
     return 0
   fi
   while IFS= read -r _l; do
@@ -7006,12 +7007,15 @@ ok=1
 descriptors_token=
 desc_header="$root/host/libretro/ivs_libretro.h"
 desc_check="$root/tools/check/libretro-descriptors.sh"
+_desc_labels="$root/data/expected/libretro-labels.ids"
 if [ -z "$frame_probe" ]; then
   ok=0; why libretro-descriptors 'the thirteenth argument (ivs_libretro_probe) is missing: the descriptor case cannot be run'
 elif [ -z "$module" ]; then
   ok=0; why libretro-descriptors 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
 elif [ ! -f "$input_table" ]; then
   ok=0; why libretro-descriptors 'data/expected/libretro-input.ids is missing'
+elif [ ! -f "$_desc_labels" ]; then
+  ok=0; why libretro-descriptors 'data/expected/libretro-labels.ids is missing'
 elif [ ! -f "$desc_check" ]; then
   ok=0; why libretro-descriptors "no $desc_check"
 elif [ ! -f "$desc_header" ]; then
@@ -7032,7 +7036,7 @@ else
       ok=0; why libretro-descriptors 'the probe printed no -- libretro-descriptors n= line'
     elif [ "$_desc_n" -ne $((2 * _desc_m + 4)) ]; then
       ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s) on two ports plus 4 summaries"
-    elif check_descriptors "$_df" "$input_table" "$desc_header"; then
+    elif check_descriptors "$_df" "$input_table" "$_desc_labels" "$desc_header"; then
       descriptors_token="# -- libretro-descriptors descriptors=$_desc_m/$_desc_m ports=2 summaries=4"
     else
       ok=0
@@ -7053,8 +7057,8 @@ result runner-process.libretro.descriptors
 : > "$tmp/why"
 ok=1
 descriptors_judge_token=
-if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ]; then
-  ok=0; why libretro-descriptors 'the probe, module, pin, checker or header is missing, so no limb can run'
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ] || [ ! -f "$_desc_labels" ]; then
+  ok=0; why libretro-descriptors 'the probe, module, pin, labels pin, checker or header is missing, so no limb can run'
 elif [ ! -f "$tmp/runs/libretro-descriptors.out" ]; then
   ok=0; why libretro-descriptors 'the accept case left no probe output, so there is nothing to mutate'
 else
@@ -7080,7 +7084,7 @@ else
       continue
     fi
     : > "$tmp/why"
-    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$desc_header"
+    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$_desc_labels" "$desc_header"
     if [ "$_sc" = ok ] && [ "$_dj_limb" != bad ] && ! grep -q 'has no descriptor' "$tmp/why"; then
       _sc=wrong-reason
       why libretro-descriptors "the $_dj_limb limb was refused without naming the missing descriptor"

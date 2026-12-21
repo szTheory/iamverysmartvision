@@ -3,15 +3,18 @@
 # The input-descriptor comparison (plan 65-03, DESC-03). Not a gate step: called by the runner-process case
 # runner-process.libretro.descriptors, by its must-fail judge runner-process.judge.libretro-descriptors and by
 # a plan's own verify, exactly as tools/check/libretro-info.sh is.
-# Usage: sh libretro-descriptors.sh <probe-output> <pin> <header>
+# Usage: sh libretro-descriptors.sh <probe-output> <pin> <labels-pin> <header>
 #   <probe-output> the probe's `--mode descriptors` output
 #   <pin>          data/expected/libretro-input.ids (the mapped rows the descriptors are generated from)
+#   <labels-pin>   data/expected/libretro-labels.ids (plan 101-01, CTL-02): the label of each mapped row
 #   <header>       host/libretro/ivs_libretro.h (the numeric device/index/id constants)
-#   Not three arguments is a usage error (exit 2).
+#   Not four arguments is a usage error (exit 2).
 #
-# A DESCRIPTOR'S LABEL IS ITS CONTROL NAME with `IVS_CTRL_` stripped and `_` replaced by a space. The rule is
-# stated in data/expected/libretro-input.ids's header, implemented once in host/CMakeLists.txt's generator and
-# once here; this is the second copy, and the two must agree or every label is refused by name.
+# A DESCRIPTOR'S LABEL IS THE LABELS PIN'S ROW, keyed by the control name the input pin maps. This checker
+# reads the pin; the same pin drives host/CMakeLists.txt's generator, so the artifact and the checker read
+# ONE table and no label is derived from a control name. A mapped control with no labels row is
+# libretro-descriptors-inventory-missing; a labels row naming a control the input pin does not map, or a
+# repeated row, is libretro-descriptors-label.
 #
 # EVERY NUMBER IS READ FROM THE HEADER. A joypad row expects IVS_RETRO_DEVICE_JOYPAD, index 0 and
 # IVS_RETRO_DEVICE_ID_JOYPAD_<BUTTON>; an analog row expects IVS_RETRO_DEVICE_ANALOG, the LEFT axis index and
@@ -28,27 +31,31 @@
 #   a mapped row or a summary with no descriptor on a port,
 #     or carried twice on one                           -> libretro-descriptors-count
 #   a descriptor label no row or summary derives        -> libretro-descriptors-label
+#   a labels row naming a control the input pin does not
+#     map, or a repeated labels row                      -> libretro-descriptors-label
 #   a descriptor port other than 0 or 1                 -> libretro-descriptors-port
 #   a descriptor device/index/id that disagrees with its row or summary,
 #     including an id the pin does not carry            -> libretro-descriptors-id
 #   a summary before an analog-row descriptor of its port -> libretro-descriptors-order
-#   a missing or non-regular <probe-output>, <pin>, <header>,
-#     a pin with no mapped row, or a header missing a
-#     constant the mapped rows use                      -> libretro-descriptors-inventory-missing
-# Stat before open (W21): a non-regular file at any of the three paths is refused by name and never opened.
+#   a missing or non-regular <probe-output>, <pin>, <labels-pin>, <header>,
+#     a pin with no mapped row, a labels pin with no
+#     data row, a mapped control with no labels row, or
+#     a header missing a constant the mapped rows use   -> libretro-descriptors-inventory-missing
+# Stat before open (W21): a non-regular file at any of the four paths is refused by name and never opened.
 # Pass: -- libretro-descriptors n=<n>/<m> ports=2 summaries=4, where <m> is the pin's own mapped-row count, read
 #   here and never quoted from a plan or a SUMMARY, and <n> is the number of rows matched on each port.
 # Exit: 0 pass, 1 a finding, 2 a usage error or an unusable input.
 LC_ALL=C; export LC_ALL
 usage() {
-  printf 'usage: sh libretro-descriptors.sh <probe-output> <pin> <header>\n' >&2
+  printf 'usage: sh libretro-descriptors.sh <probe-output> <pin> <labels-pin> <header>\n' >&2
   exit 2
 }
-[ "$#" -eq 3 ] || usage
+[ "$#" -eq 4 ] || usage
 probe=$1
 pin=$2
-header=$3
-for _p in "$probe" "$pin" "$header"; do
+labels=$3
+header=$4
+for _p in "$probe" "$pin" "$labels" "$header"; do
   if [ ! -f "$_p" ]; then
     printf -- '-- FAIL libretro-descriptors-inventory-missing: %s\n' "$_p"
     exit 2
@@ -65,6 +72,25 @@ if [ ! -s "$tmp/pin.mapped" ]; then
   printf -- '-- FAIL libretro-descriptors-inventory-missing: %s has no mapped row\n' "$pin"
   exit 2
 fi
+awk '{ print $1 }' "$tmp/pin.mapped" | sort > "$tmp/pin.ctrls"
+
+# The labels pin, keyed by control name. A labels pin with no data row selects nothing, so it is the inventory
+# finding before any per-row comparison; a mapped control with no label row is the same finding. The label is
+# the token with `_` read as a space, so the map carries the final label and no control name is stripped here.
+awk '!/^#/ && NF' "$labels" > "$tmp/labels.rows"
+if [ ! -s "$tmp/labels.rows" ]; then
+  printf -- '-- FAIL libretro-descriptors-inventory-missing: %s has no data row\n' "$labels"
+  exit 2
+fi
+awk '!/^#/ && NF { l = $2; gsub(/_/, " ", l); printf "%s\t%s\n", $1, l }' "$labels" > "$tmp/labels.map"
+awk '!/^#/ && NF { print $1 }' "$labels" | sort > "$tmp/labels.ctrls"
+_uncovered=$(comm -23 "$tmp/pin.ctrls" "$tmp/labels.ctrls")
+if [ -n "$_uncovered" ]; then
+  printf -- '-- FAIL libretro-descriptors-inventory-missing: %s has no label row for: %s\n' "$labels" \
+    "$(printf '%s' "$_uncovered" | tr '\n' ' ')"
+  exit 2
+fi
+
 awk '/^#define[ \t]+IVS_RETRO_DEVICE/ { name = $2; val = $3; sub(/[^0-9].*/, "", val); if (val != "") print name, val }' \
   "$header" > "$tmp/defs"
 if [ ! -s "$tmp/defs" ]; then
@@ -73,13 +99,19 @@ if [ ! -s "$tmp/defs" ]; then
 fi
 
 # The expected descriptor per mapped row: label, binding kind, device, index, id, with every number read from the
-# header. The two summaries follow as kind `summary`.
+# header and the label from the labels pin. The two summaries follow as kind `summary`.
 if ! awk '
-  FNR == NR { def[$1] = $2; next }
+  FILENAME == ARGV[1] { def[$1] = $2; next }
+  FILENAME == ARGV[2] {
+    if ($0 ~ /^#/ || NF == 0) next
+    ctrl = $1
+    sub(/^[^ \t]+[ \t]+/, "", $0)
+    label_of[ctrl] = $0
+    next
+  }
   {
-    label = $1
-    sub(/^IVS_CTRL_/, "", label)
-    gsub(/_/, " ", label)
+    ctrl = $1
+    label = label_of[ctrl]
     split($2, parts, ":")
     if (parts[1] == "joypad") {
       dev = def["IVS_RETRO_DEVICE_JOYPAD"]
@@ -93,7 +125,7 @@ if ! awk '
     if (dev == "" || idx == "" || id == "") { miss = 1; exit 1 }
     printf "%s\t%s\t%s\t%s\t%s\n", label, parts[1], dev, idx, id
   }
-' "$tmp/defs" "$tmp/pin.mapped" > "$tmp/expected"; then
+' "$tmp/defs" "$tmp/labels.map" "$tmp/pin.mapped" > "$tmp/expected"; then
   printf -- '-- FAIL libretro-descriptors-inventory-missing: %s does not name every constant the mapped rows use\n' "$header"
   exit 2
 fi

@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: MIT
 # The core-option check (plan 75-02, CTL-01, CTL-03, D-122). Not a gate step: called by the runner-process case
 # runner-process.libretro.options and by its three-limb stand-in runner-process.judge.libretro-options.
-# Usage: sh libretro-options.sh words <probe-output> <pin> <input-bits>
+# Usage: sh libretro-options.sh words <probe-output> <pin> <input-bits> <labels>
 #        sh libretro-options.sh card <pin> <input-pin> <file>...   (plan 75-04, CTL-05)
 #   <probe-output> the output of ivs_libretro_probe --mode options
 #   <pin>          data/expected/libretro-options.ids
 #   <input-pin>    data/expected/libretro-input.ids (card mode)
 #   <input-bits>   data/expected/input-bits.ids
+#   <labels>       data/expected/libretro-labels.ids (plan 101-01, CTL-02): the descriptor label of each
+#                  `visible` control is this pin's row, never the control name the module might print
 #   Any other argument list is a usage error (exit 2).
 #
 # WHAT IT CHECKS. Every expected word comes from the pin's expect column and the pinned bit positions; nothing
@@ -44,7 +46,7 @@
 # Pass: -- libretro-card files=<f> keys=<k> rows=<r>.
 LC_ALL=C; export LC_ALL
 usage() {
-  printf 'usage: sh libretro-options.sh words <probe-output> <pin> <input-bits> | card <pin> <input-pin> <file>...\n' >&2
+  printf 'usage: sh libretro-options.sh words <probe-output> <pin> <input-bits> <labels> | card <pin> <input-pin> <file>...\n' >&2
   exit 2
 }
 if [ "${1:-}" = card ]; then
@@ -176,26 +178,28 @@ if [ "${1:-}" = card ]; then
   printf -- '-- libretro-card files=%d keys=%d rows=%d\n' "$#" "$keys" "${rows:-0}"
   exit 0
 fi
-[ "$#" -eq 4 ] || usage
+[ "$#" -eq 5 ] || usage
 [ "$1" = words ] || usage
 out=$2
 pin=$3
 bits=$4
-for _f in "$out" "$pin" "$bits"; do
+labels=$5
+for _f in "$out" "$pin" "$bits" "$labels"; do
   if [ ! -f "$_f" ]; then
     printf -- '-- FAIL libretro-options-inventory-missing: %s (not a regular file)\n' "$_f"
     exit 2
   fi
 done
 
-# The three files are told apart by position: the bits, then the pin, then the probe output.
+# The four files are told apart by position: the bits, then the pin, then the labels, then the probe output.
 awk '
   function bad(token, text) { printf "-- FAIL libretro-options-%s: %s\n", token, text; rc = 1 }
   FNR == 1 { file++ }
   file == 1 {
     if ($0 !~ /^#/ && NF == 2) {
       name = $1; sub(/^IVS_CTRL_/, "", name); bit[name] = $2
-      gsub(/_/, " ", name); nctl++; control[nctl] = name
+      nctl++; rawname[nctl] = $1
+      gsub(/_/, " ", name); control[nctl] = name
     }
     next
   }
@@ -212,6 +216,13 @@ awk '
     } else {
       bad("inventory-missing", "a pin row outside the grammar: " $0); missing = 1
     }
+    next
+  }
+  file == 3 {
+    # The labels pin, keyed by the raw IVS_CTRL_* name so the visible loop reads the pin row, not the
+    # module own spelling. A control with no row is caught by the visible loop below.
+    if ($0 ~ /^#/ || NF == 0) next
+    ltok = $2; gsub(/_/, " ", ltok); label_of[$1] = ltok
     next
   }
   $1 == "--" && $2 == "libretro-option-decl" {
@@ -292,11 +303,12 @@ awk '
     for (i = 1; i <= nv; i++) {
       for (port = 0; port <= 1; port++) {
         for (j = 1; j <= nctl; j++) {
-          if (!((vset[i] " " port " " control[j]) in shown)) bad("visible", "set=" vset[i] " port=" port " " control[j])
+          if (!(rawname[j] in label_of)) { bad("inventory-missing", "no labels row for " rawname[j]); missing = 1; continue }
+          if (!((vset[i] " " port " " label_of[rawname[j]]) in shown)) bad("visible", "set=" vset[i] " port=" port " " label_of[rawname[j]])
         }
       }
     }
     if (rc == 0) printf "-- libretro-options keys=%d cases=%d/%d unknown-refused=%d visible=%d\n", nk, matched, nc, refused, nv
     exit (missing ? 2 : rc)
   }
-' "$bits" "$pin" "$out"
+' "$bits" "$pin" "$labels" "$out"
