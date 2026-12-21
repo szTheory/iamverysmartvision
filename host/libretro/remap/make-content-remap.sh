@@ -374,7 +374,7 @@ if [ -e "$target" ] && { [ ! -f "$target" ] || ! cmp -s "$tmpd/table" "$target";
   die "target-exists-differs: $target (use --force to replace it)"
 fi
 
-# The `.opt` classification runs AFTER the legacy ladder (which already owns the file's unsafe shapes:
+# The `.opt` classification executes AFTER the legacy ladder (which already owns the file's unsafe shapes:
 # a symlinked file is legacy-symlink, a directory legacy-is-directory, a FIFO legacy-not-regular, an
 # unreadable file legacy-unreadable, and legacy bytes legacy-option-override) and BEFORE the dry-run
 # exit, so a differing target refuses before anything is printed as a preview. This arm owns only the
