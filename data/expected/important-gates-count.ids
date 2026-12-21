@@ -226,7 +226,14 @@ gates 180
 #   awk '!/^#/ && NF {n++; g[$1]=1} END {print "gates=" length(g), "lines=" n}' data/expected/important-gates.ids
 # No toy registry or toy count file moves: no toy requirement record names QGT, MAP or VAC, so the
 # toy accepted sets and their ten count files are unmoved.
-lines 618
+# Phase 101 (CTL-01..CTL-03, SHM-01, RGT-01, 2026-12-21): one `mutant` row under the existing
+# `libretro-input` gate name moves `lines` 618 -> 619 and leaves `gates` at 180 -- no new name, so no
+# new gate. Both were recomputed from the registry after the append with the header's command, never
+# incremented by hand:
+#   awk '!/^#/ && NF {n++; g[$1]=1} END {print "gates=" length(g), "lines=" n}' data/expected/important-gates.ids
+# No toy registry or toy count file moves: no toy requirement record names CTL, SHM or RGT for this
+# milestone.
+lines 619
 # Phase 63 (FLK-02, FLK-03): two `mutant` rows under the EXISTING `stic-windows` and `host` gate names move `lines`
 # 525 -> 527 and leave `gates` at 175, because no new gate name is added. Both figures were recomputed from this
 # registry itself after the append with the header's command, never incremented by hand:

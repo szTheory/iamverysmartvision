@@ -1537,3 +1537,16 @@ libretro-input mutant runner-process.judge.libretro-remaps QGT-03
 runner-process mutant runner-process.judge.libretro-guest-readback MAP-01
 runner-process mutant runner-process.judge.libretro-guest-readback MAP-02
 runner-process mutant runner-process.judge.libretro-guest-readback VAC-01
+
+# Phase 101 (CTL-01..CTL-03, SHM-01, RGT-01, 2026-12-21): one `mutant` row under the EXISTING
+# `libretro-input` gate name, so `gates` stays 180 and `lines` moves 618 -> 619 -- no new gate name
+# is minted and no new step, control, golden, asset member or install path is added. SHM-01 has no
+# earlier row; CTL-01, CTL-02 and CTL-03 resolve through the Phase 75 rows and RGT-01 through the
+# Phase 97 row, so exactly one row is required. The row resolves through the remaps judge
+# `runner-process.judge.libretro-remaps`, a case of data/expected/tests/runner-process.ids. Both
+# figures were recomputed from this registry after the append with the header's command, never
+# incremented by hand:
+#   awk '!/^#/ && NF {n++; g[$1]=1} END {print "gates=" length(g), "lines=" n}' data/expected/important-gates.ids
+# No toy registry or toy count file moves: no toy requirement record names CTL, SHM or RGT for this
+# milestone.
+libretro-input mutant runner-process.judge.libretro-remaps SHM-01

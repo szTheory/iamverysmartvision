@@ -14,3 +14,16 @@ runner-process.judge.load-every-frame-skipped grep data/expected/tests/runner-pr
 # remains the helper's `verify-targets-empty` selftest.
 runner-process.libretro.guest-readback grep data/expected/tests/runner-process.ids:runner-process.libretro.guest-readback
 runner-process.judge.libretro-guest-readback grep data/expected/tests/runner-process.ids:runner-process.judge.libretro-guest-readback
+# Phase 101 (CTL-01..CTL-03, SHM-01, RGT-01, 2026-12-21): the nine runner-process ids the phase's new
+# evidence rides, appended by plan 101-06 so the requirement flip and every resolving row land in one
+# landing (GUARDRAILS-v0.32 section 3). Each selector counts above zero; the committed zero-match
+# control remains the helper's `verify-targets-empty` selftest.
+runner-process.libretro.options grep data/expected/tests/runner-process.ids:runner-process.libretro.options
+runner-process.judge.libretro-options grep data/expected/tests/runner-process.ids:runner-process.judge.libretro-options
+runner-process.libretro.descriptors grep data/expected/tests/runner-process.ids:runner-process.libretro.descriptors
+runner-process.libretro.controls-card grep data/expected/tests/runner-process.ids:runner-process.libretro.controls-card
+runner-process.judge.libretro-controls-card grep data/expected/tests/runner-process.ids:runner-process.judge.libretro-controls-card
+runner-process.libretro.remaps grep data/expected/tests/runner-process.ids:runner-process.libretro.remaps
+runner-process.judge.libretro-remaps grep data/expected/tests/runner-process.ids:runner-process.judge.libretro-remaps
+runner-process.deck.tables grep data/expected/tests/runner-process.ids:runner-process.deck.tables
+runner-process.judge.deck-tables grep data/expected/tests/runner-process.ids:runner-process.judge.deck-tables
