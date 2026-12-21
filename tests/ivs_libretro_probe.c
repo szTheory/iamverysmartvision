@@ -2158,10 +2158,9 @@ static int guest_next_analog(const probe_table *table, size_t from)
 }
 
 /* --mode guest-readback: drive each row through the built module, read the guest's own sysram word at $02F2 and
- * print it. The MEM frame is anchored before any offset; liveness is marker 03C5, frames >= 2 and changed == 1.
- * `limit` is 0 for every row (Task 2) or a positive row cap (Task 1's one-row tracer). */
+ * print it. The MEM frame is anchored before any offset; liveness is marker 03C5, frames >= 2 and changed == 1. */
 static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const probe_ids *mem,
-                               const probe_table *table, const char *mapping, size_t limit)
+                               const probe_table *table, const char *mapping)
 {
   guest_entry entry[GUEST_ENTRIES_MAX];
   unsigned char seen[256];
@@ -2169,11 +2168,11 @@ static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const
   size_t len;
   uint8_t *s0 = NULL;
   uint8_t *s = NULL;
-  size_t sec_off = 0u;
+  size_t sec_off = 0u; /* written by anchor_mem, not read: the shared anchor requires a non-NULL output */
   size_t word_base = 0u;
   size_t addr_lo = 0u;
   size_t words = 0u;
-  size_t in_off = 0u;
+  size_t in_off = 0u; /* written by anchor_input, not read: the shared anchor requires a non-NULL output */
   size_t in_row_off = 0u;
   size_t in_row_bytes = 0u;
   unsigned i;
@@ -2195,9 +2194,6 @@ static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const
       (void)snprintf(entry[n].control, sizeof entry[n].control, "%s", table->row[k].name);
       n++;
     }
-  }
-  if (limit != 0u && n > limit) {
-    n = limit;
   }
   if (n == 0u) {
     printf("-- FAIL libretro-guest-readback-usage: the lane selected no row\n");
@@ -5157,7 +5153,7 @@ int main(int argc, char **argv)
         (void)dlclose(handle);
         return 1;
       }
-      rc = mode_guest_readback(&api, &lit, &mem, &table, mapping_ids, 0u);
+      rc = mode_guest_readback(&api, &lit, &mem, &table, mapping_ids);
     } else if (strcmp(mode, "colours") == 0) {
       rc = mode_colours(&api, colour_names, colours_standin);
     } else if (strcmp(mode, "picture") == 0) {
