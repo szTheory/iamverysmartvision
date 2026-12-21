@@ -72,7 +72,7 @@ if [ ! -s "$tmp/pin.mapped" ]; then
   printf -- '-- FAIL libretro-descriptors-inventory-missing: %s has no mapped row\n' "$pin"
   exit 2
 fi
-awk '{ print $1 }' "$tmp/pin.mapped" | sort > "$tmp/pin.ctrls"
+awk '{ print $1 }' "$tmp/pin.mapped" | sort -u > "$tmp/pin.ctrls"
 
 # The labels pin, keyed by control name. A labels pin with no data row selects nothing, so it is the inventory
 # finding before any per-row comparison; a mapped control with no label row is the same finding. The label is
@@ -82,12 +82,26 @@ if [ ! -s "$tmp/labels.rows" ]; then
   printf -- '-- FAIL libretro-descriptors-inventory-missing: %s has no data row\n' "$labels"
   exit 2
 fi
+# A repeated control names one control twice: a labels finding, before either direction of the join.
+_dup=$(awk '!/^#/ && NF { print $1 }' "$labels" | sort | uniq -d)
+if [ -n "$_dup" ]; then
+  printf -- '-- FAIL libretro-descriptors-label: %s repeats: %s\n' "$labels" "$(printf '%s' "$_dup" | tr '\n' ' ')"
+  exit 2
+fi
 awk '!/^#/ && NF { l = $2; gsub(/_/, " ", l); printf "%s\t%s\n", $1, l }' "$labels" > "$tmp/labels.map"
-awk '!/^#/ && NF { print $1 }' "$labels" | sort > "$tmp/labels.ctrls"
+awk '!/^#/ && NF { print $1 }' "$labels" | sort -u > "$tmp/labels.ctrls"
+# Total both ways against the input pin's mapped rows: a mapped control with no label row is the inventory
+# finding; a labels row naming a control the input pin does not map is a labels finding.
 _uncovered=$(comm -23 "$tmp/pin.ctrls" "$tmp/labels.ctrls")
 if [ -n "$_uncovered" ]; then
   printf -- '-- FAIL libretro-descriptors-inventory-missing: %s has no label row for: %s\n' "$labels" \
     "$(printf '%s' "$_uncovered" | tr '\n' ' ')"
+  exit 2
+fi
+_orphan=$(comm -13 "$tmp/pin.ctrls" "$tmp/labels.ctrls")
+if [ -n "$_orphan" ]; then
+  printf -- '-- FAIL libretro-descriptors-label: %s names control(s) the input pin does not map: %s\n' "$labels" \
+    "$(printf '%s' "$_orphan" | tr '\n' ' ')"
   exit 2
 fi
 
