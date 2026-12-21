@@ -4,8 +4,12 @@
 # Project-authored. It writes a frontend remap named after the BASENAME of an owner content file into
 # the frontend's remaps directory. It never opens, stats or reads the content path: only `basename`
 # sees it, so a missing path, a FIFO or an owner image behave the same. The generic table is the
-# byte-identical content of ivs-core.rmp. The per-title profiles are neutral selectors and
-# are `declared-not-run` until an owner-confirmed pass, so asking for one refuses and writes nothing.
+# byte-identical content of ivs-core.rmp. `--profile generic` writes that `.rmp` alone; `--profile
+# profile-a` writes the pair — the `.rmp` first, then a 106-byte per-content `.opt` (the four option
+# values that make the action set a real option set) — in that order. `--profile profile-b` stays
+# `declared-not-run` and refuses. The `.opt` is never force-overwritten: a differing file is
+# `opt-exists-differs`, an unreadable one `opt-unreadable`, a symlinked `config/ivs` directory
+# `opt-symlink`; the Phase 100 ladder classifies the `.opt`'s own unsafe shapes first.
 # Usage: sh make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>]
 #                                 [--retroarch-dir <dir>] [--dry-run] [--force] [--migrate] [--help]
 # The write goes to a temporary file in the same directory and is renamed into place. A symlinked config,
@@ -238,11 +242,14 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-# The per-title selectors exist as a function of --profile so a later owner-confirmed pass changes a
-# constant here, not the script. Until then both title profiles are declared-not-run.
+# The per-title selectors exist as a function of --profile. `profile-a` is active: it writes the pair
+# (the `.rmp` and the 106-byte `.opt`). `profile-b` stays `declared-not-run` until its action set is
+# confirmed; asking for it refuses and writes nothing.
+write_opt=0
 case $profile in
   generic) ;;
-  profile-a | profile-b) die "profile-declared-not-run: $profile (action-set-pending)" ;;
+  profile-a) write_opt=1 ;;
+  profile-b) die "profile-declared-not-run: profile-b (action-set-pending)" ;;
   *) die "profile: unknown $profile (expected generic, profile-a or profile-b)" ;;
 esac
 [ -n "$content" ] || die 'content-stem: --content is required'
@@ -266,9 +273,12 @@ fi
 # The frontend reads a content remap from a directory named after the core.
 outdir="$ra_dir/config/remaps/ivs"
 target="$outdir/$stem.rmp"
+optdir="$ra_dir/config/ivs"
+opttarget="$optdir/$stem.opt"
 [ -L "$outdir" ] && die "remap directory is a symlink: $outdir"
 [ -L "$ra_dir/config" ] && die "config directory is a symlink: $ra_dir/config"
 [ -L "$ra_dir/config/remaps" ] && die "remaps directory is a symlink: $ra_dir/config/remaps"
+[ "$write_opt" -eq 1 ] && [ -L "$ra_dir/config/ivs" ] && die "opt-symlink: $ra_dir/config/ivs"
 
 # A target that is a directory or a symlink is refused, and so is a target whose nearest existing
 # parent resolves inside this script's own directory (the asset tree).
@@ -315,6 +325,20 @@ input_player1_btn_l3 = "14"
 input_player1_btn_r3 = "15"
 TABLE
 
+# The per-content option file is four newline-terminated `key = "value"` lines in the options pin's
+# order, no header and always all four keys: the frontend loads a `.opt` INSTEAD of the base config,
+# so a partial file would reset the unlisted options to the core defaults. 106 bytes, self-checked.
+if [ "$write_opt" -eq 1 ]; then
+  cat > "$tmpd/opt" <<'OPT'
+ivs_start_button = "enter"
+ivs_disc_mode = "16-way"
+ivs_disc_deadzone = "8192"
+ivs_dpad_first = "enabled"
+OPT
+  opt_bytes=$(wc -c < "$tmpd/opt" | tr -d ' ')
+  [ "$opt_bytes" -eq 106 ] || die 'the option file is not 106 bytes'
+fi
+
 targets=$(grep -c '^input_player1_btn_' "$tmpd/table" | tr -d ' ')
 [ "$targets" -gt 0 ] || die 'the generic table holds no assignment'
 
@@ -350,9 +374,30 @@ if [ -e "$target" ] && { [ ! -f "$target" ] || ! cmp -s "$tmpd/table" "$target";
   die "target-exists-differs: $target (use --force to replace it)"
 fi
 
+# The `.opt` classification runs AFTER the legacy ladder (which already owns the file's unsafe shapes:
+# a symlinked file is legacy-symlink, a directory legacy-is-directory, a FIFO legacy-not-regular, an
+# unreadable file legacy-unreadable, and legacy bytes legacy-option-override) and BEFORE the dry-run
+# exit, so a differing target refuses before anything is printed as a preview. This arm owns only the
+# shapes the ladder does not: a symlinked config/ivs directory (opt-symlink, above), a differing
+# current-format file (opt-exists-differs), a cmp read error (opt-unreadable) and a failed write
+# (opt-write-failed). --force is never consulted for the .opt, so it has no escape.
+opt_status=write
+if [ "$write_opt" -eq 1 ] && [ -e "$opttarget" ]; then
+  cmp -s "$tmpd/opt" "$opttarget"; _orc=$?
+  case $_orc in
+    0) opt_status=noop ;;
+    1) die "opt-exists-differs: $opttarget" ;;
+    *) die "opt-unreadable: $opttarget" ;;
+  esac
+fi
+
 if [ "$dry" -eq 1 ]; then
   printf 'output=%s\n' "$target"
   printf 'targets=%s\n' "$targets"
+  if [ "$write_opt" -eq 1 ]; then
+    printf 'opt=%s\n' "$opttarget"
+    printf 'opt-bytes=106\n'
+  fi
   exit 0
 fi
 mkdir -p "$outdir" || die "cannot create $outdir"
@@ -365,6 +410,21 @@ else
   mv -f "$tmpf" "$target" || die "cannot write $target"
   tmpf=
 fi
+# The pair cannot be written atomically. The `.rmp` is written first and the `.opt` after it, so a
+# failure between them leaves a complete `.rmp` and no `.opt` — the safe half. Never the reverse: an
+# `.opt` without its `.rmp` would enable D-pad-first on the frontend's default bindings.
+if [ "$write_opt" -eq 1 ] && [ "$opt_status" = write ]; then
+  mkdir -p "$optdir" || die "opt-write-failed: $optdir"
+  tmpf=$(mktemp "$optdir/.ivs-opt.XXXXXX") || die "opt-write-failed: $opttarget"
+  cp "$tmpd/opt" "$tmpf" || die "opt-write-failed: $opttarget"
+  chmod 644 "$tmpf" || die "opt-write-failed: $opttarget"
+  mv -f "$tmpf" "$opttarget" || die "opt-write-failed: $opttarget"
+  tmpf=
+fi
 printf 'output=%s\n' "$target"
 printf 'targets=%s\n' "$targets"
+if [ "$write_opt" -eq 1 ]; then
+  printf 'opt=%s\n' "$opttarget"
+  printf 'opt-bytes=106\n'
+fi
 exit 0
