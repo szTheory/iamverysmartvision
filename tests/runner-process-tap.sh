@@ -6574,14 +6574,20 @@ fi
 result runner-process.libretro.controls-card
 [ -z "$card_token" ] || printf '%s\n' "$card_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-controls-card: the card case's must-fail control, six limbs through the SAME
+# runner-process.judge.libretro-controls-card: the card case's must-fail control, twelve limbs through the SAME
 # check_card, each on a scratch copy of docs/controls.md, each declaring its COMPLETE finding-token set:
 #   dropped   `8-way` removed from the disc-mode line                      -> libretro-card-option
 #   default   the disc mode's printed default changed                     -> libretro-card-option
-#   mapping   the default-scheme B row given KEY 2                        -> libretro-card-table
+#   mapping   the keypad-first south row given KEY 2                      -> libretro-card-table
 #   count     the disc direction count changed from 16 to 15              -> libretro-card-table
 #   select    the SELECT row's layer statement reworded                   -> libretro-card-table
 #   enter     the ENTER-under-D-pad-first sentence removed                -> libretro-card-sentence
+#   actions   the ACTION 2 row deleted                                    -> libretro-card-actions
+#   label     ACTION 1 renamed to ACTION ONE in a D-pad-first row         -> libretro-card-table
+#   chord     the SELECT+south/north chord sentence changed               -> libretro-card-sentence
+#   restore   the Controls-screen restore sentence deleted                -> libretro-card-restore
+#   notice    the saved-option notice deleted                             -> libretro-card-notice
+#   position  a bare-letter row inserted after the D-pad-first heading    -> libretro-card-position
 # Each limb refuses itself when its mutation changed nothing.
 : > "$tmp/why"
 ok=1
@@ -6593,16 +6599,27 @@ else
   : > "$tmp/card-judge.limb.why"
   sed 's/^ivs_disc_mode: 16-way|8-way /ivs_disc_mode: 16-way /' "$_card_doc" > "$tmp/card-dropped.md"
   sed 's/^\(ivs_disc_mode: 16-way|8-way\) (default 16-way)$/\1 (default 8-way)/' "$_card_doc" > "$tmp/card-default.md"
-  sed 's/^B  *KEY 1$/B                    KEY 2/' "$_card_doc" > "$tmp/card-mapping.md"
+  sed 's/^south face button  *KEY 1$/south face button    KEY 2/' "$_card_doc" > "$tmp/card-mapping.md"
   sed 's/^Left stick  *the 16 disc directions: /Left stick           the 15 disc directions: /' "$_card_doc" > "$tmp/card-count.md"
-  sed 's/the key layer while held/the key layer while tapped/' "$_card_doc" > "$tmp/card-select.md"
+  sed 's/the keypad layer while held/the keypad layer while tapped/' "$_card_doc" > "$tmp/card-select.md"
   sed '/^Under D-pad-first, ENTER moves/d' "$_card_doc" > "$tmp/card-enter.md"
-  for _kj_limb in dropped default mapping count select enter; do
+  sed '/^ACTION 2 /d' "$_card_doc" > "$tmp/card-actions.md"
+  sed 's/^south face button    ACTION 1 /south face button    ACTION ONE /' "$_card_doc" > "$tmp/card-label.md"
+  sed 's/for one player/for a single player/' "$_card_doc" > "$tmp/card-chord.md"
+  sed "/^The frontend's Controls screen maps/d" "$_card_doc" > "$tmp/card-restore.md"
+  sed '/^A saved ivs_dpad_first=disabled option/d' "$_card_doc" > "$tmp/card-notice.md"
+  sed '/^## D-pad-first scheme/a\
+B                    KEY 1' "$_card_doc" > "$tmp/card-position.md"
+  for _kj_limb in dropped default mapping count select enter actions label chord restore notice position; do
     : > "$tmp/why"
     case $_kj_limb in
-      enter) _kj_tok=libretro-card-sentence ;;
-      mapping | count | select) _kj_tok=libretro-card-table ;;
-      *) _kj_tok=libretro-card-option ;;
+      dropped | default) _kj_tok=libretro-card-option ;;
+      mapping | count | select | label) _kj_tok=libretro-card-table ;;
+      enter | chord) _kj_tok=libretro-card-sentence ;;
+      actions) _kj_tok=libretro-card-actions ;;
+      restore) _kj_tok=libretro-card-restore ;;
+      notice) _kj_tok=libretro-card-notice ;;
+      position) _kj_tok=libretro-card-position ;;
     esac
     if cmp -s "$_card_doc" "$tmp/card-$_kj_limb.md"; then
       ok=0; why libretro-card-option "the $_kj_limb limb's mutation changed nothing"
@@ -6619,7 +6636,7 @@ else
   : > "$tmp/why"
   cat "$tmp/card-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    card_judge_token="# -- libretro-card-judge limbs=$_kj_n dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1"
+    card_judge_token="# -- libretro-card-judge limbs=$_kj_n dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1 actions=1 label=1 chord=1 restore=1 notice=1 position=1"
   fi
 fi
 result runner-process.judge.libretro-controls-card

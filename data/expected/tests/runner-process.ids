@@ -623,16 +623,20 @@ runner-process.judge.libretro-ports
 #   Prints `# -- libretro-options-judge limbs=5 default=1 vocabulary=1 silent=1 visible=1 dpad-default=1`.
 runner-process.libretro.options
 runner-process.judge.libretro-options
-# Plan 75-04 (CTL-05): the controls card. libretro.controls-card requires each option key of the pin, with its
-#   values and default, on one line of the asset README and of docs/controls.md, the default-scheme and
-#   D-pad-first tables row for row with data/expected/libretro-input.ids and the options pin's case rows (control
-#   per button, the disc direction list and count, the SELECT row), and the two sentences those pins back (D-pad
-#   over stick, ENTER under D-pad-first). Prints `# -- libretro-card files=2 keys=4 rows=32`.
-# judge.libretro-controls-card: six limbs through the same check, on scratch copies of docs/controls.md, each
+# Plan 75-04 (CTL-05; plan 101-05): the controls card. libretro.controls-card requires each option key of the pin,
+#   with its values and default, on one line of the asset README and of docs/controls.md, the keypad-first and
+#   D-pad-first tables and the Actions block row for row with data/expected/libretro-input.ids, the labels pin,
+#   the positions pin and the options pin's case rows (position per button, the disc direction list and count,
+#   the SELECT row), and the whole-line sentences those pins back (the chord, START sends ENTER, the keypad
+#   layer, the Controls-screen restore, the saved-option notice, the .opt sentence, D-pad over stick and ENTER
+#   under D-pad-first). Prints `# -- libretro-card files=2 keys=4 rows=32 actions=5 start=chord`.
+# judge.libretro-controls-card: twelve limbs through the same check, on scratch copies of docs/controls.md, each
 #   declaring its complete finding-token set: a removed value and a changed printed default
-#   (libretro-card-option), a changed button row, a changed disc direction count and a reworded SELECT row
-#   (libretro-card-table), and a removed ENTER sentence (libretro-card-sentence). Prints
-#   `# -- libretro-card-judge limbs=6 dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1`.
+#   (libretro-card-option); a changed button row, a changed disc direction count, a reworded SELECT row and a
+#   renamed action label (libretro-card-table); a removed ENTER sentence and a changed chord
+#   (libretro-card-sentence); a deleted action row (libretro-card-actions); a deleted restore sentence
+#   (libretro-card-restore); a deleted notice (libretro-card-notice); and an inserted letter row
+#   (libretro-card-position). Prints `# -- libretro-card-judge limbs=12 dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1 actions=1 label=1 chord=1 restore=1 notice=1 position=1`.
 runner-process.libretro.controls-card
 runner-process.judge.libretro-controls-card
 runner-process.boot-transfer
