@@ -289,9 +289,20 @@ awk '
         }
       }
       want = sprintf("%08x", value)
-      if (seen[id] != 1) bad("word", "id=" id " has " seen[id] + 0 " words, one is required")
-      else if (words[id] != want) bad("word", "id=" id " word=" words[id] " want=" want)
-      else matched++
+      if (seen[id] != 1) {
+        bad("word", "id=" id " has " seen[id] + 0 " words, one is required")
+      } else if (words[id] != want) {
+        # A no-option D-pad case is the must-fail stand-in target: under an answered `disabled` it measures
+        # the keypad-first scheme, so it is refused by a BARE token, not the libretro-options- one.
+        if (id ~ /^default-dpad-/) {
+          printf "-- FAIL dpad-default-disabled: id=%s word=%s want=%s\n", id, words[id], want
+          rc = 1
+        } else {
+          bad("word", "id=" id " word=" words[id] " want=" want)
+        }
+      } else {
+        matched++
+      }
       # A value outside its key list must be named once; every other case must be silent.
       outside = ""
       opts = copt[i]
