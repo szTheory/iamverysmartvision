@@ -22,7 +22,8 @@
 #
 # A PROFILE WITH ANY REQUIRED `pending` ROW IS `declared-not-run`, never active: an active profile
 # asserts a known action set, and an unconfirmed required row is not known. `generic` is the
-# pre-committed fallback (provenance core); profile-a and profile-b are pending.
+# pre-committed fallback (provenance core); profile-a is owner-confirmed (provenance owner); profile-b
+# is pending.
 #
 # `select` and `clear` both reach IVS_CTRL_KEY_CLEAR by design: uniqueness is on the (profile, action)
 # pair, not on the target, so two actions may share one control. Those two rows carry the single-token
