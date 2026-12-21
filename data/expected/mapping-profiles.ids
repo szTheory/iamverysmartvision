@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT
+# The per-content mapping pin (plan 100-02, QGT-01, QGT-02, MAP-02, VAC-01). Written by hand from the
+# mapping table and the option pin data/expected/libretro-options.ids, never from module output. It is
+# read by tools/check/mapping-profiles.sh, by tests/ivs_libretro_probe.c --mode guest-readback lane
+# default (the `row default` lines), and by tests/runner-process-tap.sh (the scratch `.opt` fixture).
+#
+# TIER: source-expectation, discrepancy C16, tier 4. This is an expectation read from the pinned
+# mapping table and the pinned option vocabulary; it is NOT hardware evidence and never claims that a
+# console behaves this way. The profile is a D-pad-first layer plus a label variant, and the mapping is
+# a `data/expected/` pin (`mapping=pin`), never a `data/golden/` entry: no golden count moves.
+#
+# THE PIN HOLDS PROFILE STRUCTURE ONLY. It carries no expected byte: the expected bytes are the
+# independent tier-4 literal's `byte` column (data/input/intv-2609-ntsc-family-p1.literal.txt), and the
+# checker cross-checks each as `byte == FF XOR cleared`. A byte column here would be a second
+# transcription and would let a wrong literal and a wrong module agree.
+#
+# Grammar, one row per line:
+#   opt-path <template>                       exactly one; the frontend's per-content option file path
+#   opt-key <key> <value>                     one per declared option, in the options pin's order
+#   tier <evidence-tier> <discrepancy>        exactly one: source-expectation C16
+#   lane <lane> <option-answer> rows=<n>      one per lane; <option-answer> is the GET_VARIABLE answer
+#   row <lane> <stimulus> <control>           the lane's stimuli; lane inventory takes its rows from
+#                                             data/expected/libretro-input.ids, lane default from these
+# <stimulus> joypad names and `stick:<x>:<y>` joined by `+`; <control> a control name without IVS_CTRL_.
+# The core component of the path is the module's library_name `ivs`; <stem> is the content basename with
+# its extension removed. No content basename, title, digest or owner path appears in this file.
+opt-path config/ivs/<stem>.opt
+opt-key ivs_start_button enter
+opt-key ivs_disc_mode 16-way
+opt-key ivs_disc_deadzone 8192
+opt-key ivs_dpad_first enabled
+tier source-expectation C16
+lane inventory ivs_dpad_first=disabled rows=31
+lane default ivs_dpad_first=enabled rows=11
+row default UP DISC_N
+row default UP+RIGHT DISC_NE
+row default RIGHT DISC_E
+row default DOWN+RIGHT DISC_SE
+row default DOWN DISC_S
+row default DOWN+LEFT DISC_SW
+row default LEFT DISC_W
+row default UP+LEFT DISC_NW
+row default Y SIDE_TOP
+row default B SIDE_LOWER_LEFT
+row default A SIDE_LOWER_RIGHT

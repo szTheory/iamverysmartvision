@@ -7212,6 +7212,16 @@ result runner-process.judge.esde-install
 [ -z "$ef_judge_token" ] || printf '%s\n' "$ef_judge_token" >> "$tmp/results"
 
 # ---- The ES-DE installer (plan 64-02, ESDE-02, T-64-03, T-64-04, T-64-05) ---------------------
+# legacy_body <script>: prints the bytes between the `cat <<'IVS_LEGACY_END'` line and the
+# `IVS_LEGACY_END` line. The same extractor is the fixture source for the shim limbs and the subject
+# of the pinned-digest guard, so a one-byte drift in either shipped copy is a finding by name.
+legacy_body() {
+  awk -v open="IVS_LEGACY_END" '
+    index($0, "cat <<") > 0 && index($0, open) > 0 { f = 1; next }
+    f && $0 == open { f = 0; exit }
+    f { print }
+  ' "$1"
+}
 # check_esde_install <installer> <asset> <home>: the liveness and idempotence check shared by the
 # accept case and its no-op stand-in. It runs the installer twice against a fresh <home>, compares
 # the two sorted file sets and each file with a saved copy by cmp -s, and refuses by name when
@@ -7268,7 +7278,11 @@ check_esde_install() {
 # fully owned fragment; each refusal is asserted by name. A static denylist scan proves the installer
 # names no privilege, network or foreign-tool command. The no-op limb in the same commit proves the
 # liveness guard can fail: a stand-in that writes nothing and reports files=0 is refused as
-# esde-install-files through the same helper.
+# esde-install-files through the same helper. The legacy-shim limbs (plan 100-03) drive the fixed
+# core-level candidate in scratch HOMEs: a byte-identical table is reported (or migrated with a
+# verified backup), a customized one is legacy-unrecognized at exit 0 and left untouched, and a
+# symlink, directory, FIFO, unreadable file, existing backup, failed backup comparison and failed
+# delete are each refused by name at exit 2.
 : > "$tmp/why"
 ok=1
 _esde_src="$root/host/libretro/es_systems.xml"
@@ -7392,6 +7406,165 @@ else
   if [ "$_r" -ne 2 ] || ! grep -q -E 'is a symlink|outside HOME' "$tmp/runs/esde-symlink.out"; then
     ok=0; why esde-install-refusal 'a symlink escape was not refused by name'
   fi
+  # (f2) the legacy-shim ladder (plan 100-03, QGT-03, T-100-05..08). One scratch HOME per limb; the
+  # fixture is the installer's own embedded table, so the limb classifies exactly the bytes the script
+  # carries. Detect-and-report paths must exit 0, print files=<n> and leave the candidate byte-identical;
+  # every refusal is asserted by name with exit 2. The unreadable limb uses mode 000 and, when the run
+  # is root (the Linux gate), a selective fake cmp that returns 2 for the candidate, because root
+  # bypasses mode bits and the token must still be exercised.
+  _lg_legacy="$tmp/runs/esde-legacy.rmp"
+  legacy_body "$_esde_inst" > "$_lg_legacy"
+  if [ ! -s "$_lg_legacy" ]; then
+    ok=0; why esde-install-refusal 'the installer holds no IVS_LEGACY_END body'
+  else
+    _lg_real_cmp=$(command -v cmp) || _lg_real_cmp=
+    _lg_real_rm=$(command -v rm) || _lg_real_rm=
+    esde_shim_invoke() {
+      _si_home=$1; shift
+      HOME="$_si_home" sh "$_esde_asset/install.sh" --from "$_esde_asset" \
+        --retroarch-dir "$_si_home/ra" --esde-dir "$_si_home/esde" "$@"
+    }
+    # a. byte-identical legacy candidate -> shim=refused reason=legacy-identical, exit 0, files=, unchanged.
+    _lg_h="$tmp/esde-shim-identical"
+    rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    cp "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$tmp/runs/esde-shim-identical.saved"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-identical.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-identical' "$tmp/runs/esde-shim-identical.out" \
+      || ! grep -q '^files=[1-9][0-9]*$' "$tmp/runs/esde-shim-identical.out" \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$tmp/runs/esde-shim-identical.saved"; then
+      ok=0; why esde-install-refusal 'a byte-identical legacy candidate was not reported at exit 0 with files= and left unchanged'
+    fi
+    # b. a customized candidate (the legacy bytes plus one line) -> legacy-unrecognized, exit 0, unchanged.
+    _lg_h="$tmp/esde-shim-custom"
+    rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    printf 'input_player1_btn_down = "5"\n' >> "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    cp "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$tmp/runs/esde-shim-custom.saved"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-custom.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-unrecognized' "$tmp/runs/esde-shim-custom.out" \
+      || ! grep -q '^files=[1-9][0-9]*$' "$tmp/runs/esde-shim-custom.out" \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$tmp/runs/esde-shim-custom.saved"; then
+      ok=0; why esde-install-refusal 'a customized remap was not reported legacy-unrecognized at exit 0 and left unchanged'
+    fi
+    # c. a symlink at the candidate -> legacy-symlink, exit 2, the link target is never touched.
+    _lg_h="$tmp/esde-shim-symlink"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    ln -s "$tmp/esde-shim-symlink-target" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-symlink.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-symlink' "$tmp/runs/esde-shim-symlink.out"; then
+      ok=0; why esde-install-refusal 'a symlink candidate was not refused legacy-symlink at exit 2'
+    fi
+    # d. a directory at the candidate -> legacy-is-directory, exit 2.
+    _lg_h="$tmp/esde-shim-directory"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-directory.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-is-directory' "$tmp/runs/esde-shim-directory.out"; then
+      ok=0; why esde-install-refusal 'a directory candidate was not refused legacy-is-directory at exit 2'
+    fi
+    # e. a FIFO at the candidate -> legacy-not-regular, exit 2, and no read hangs.
+    _lg_h="$tmp/esde-shim-fifo"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    if mkfifo "$_lg_h/ra/config/remaps/ivs/ivs.rmp" 2> /dev/null; then
+      _lg_r=0
+      esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-fifo.out" 2>&1 || _lg_r=$?
+      if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-not-regular' "$tmp/runs/esde-shim-fifo.out"; then
+        ok=0; why esde-install-refusal 'a FIFO candidate was not refused legacy-not-regular at exit 2'
+      fi
+    else
+      ok=0; why esde-install-refusal 'the FIFO candidate could not be created'
+    fi
+    # f. an unreadable regular file (mode 000) -> legacy-unreadable, exit 2.
+    _lg_h="$tmp/esde-shim-unreadable"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"; chmod 000 "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_r=0
+    if [ "$(id -u)" -eq 0 ]; then
+      _lg_fake="$tmp/esde-fakecmp-unreadable"
+      rm -rf "$_lg_fake"; mkdir -p "$_lg_fake"
+      {
+        printf '#!/bin/sh\n'
+        printf 'for a in "$@"; do case $a in */ivs.rmp) : > %s/used; exit 2;; esac; done\n' "$_lg_fake"
+        printf 'exec %s "$@"\n' "$_lg_real_cmp"
+      } > "$_lg_fake/cmp"
+      chmod +x "$_lg_fake/cmp"
+      ( PATH="$_lg_fake:$PATH"; export PATH; esde_shim_invoke "$_lg_h" ) > "$tmp/runs/esde-shim-unreadable.out" 2>&1 || _lg_r=$?
+      if [ ! -f "$_lg_fake/used" ]; then        ok=0; why esde-install-refusal 'the unreadable limb did not use its fake cmp'
+      fi
+    else
+      esde_shim_invoke "$_lg_h" > "$tmp/runs/esde-shim-unreadable.out" 2>&1 || _lg_r=$?
+    fi
+    chmod 644 "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-unreadable' "$tmp/runs/esde-shim-unreadable.out"; then
+      ok=0; why esde-install-refusal 'an unreadable candidate was not refused legacy-unreadable at exit 2'
+    fi
+    # g. --migrate on the byte-identical candidate -> shim=migrated, verified backup, source gone.
+    _lg_h="$tmp/esde-shim-migrate"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" --migrate > "$tmp/runs/esde-shim-migrate.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 0 ] || ! grep -q 'shim=migrated' "$tmp/runs/esde-shim-migrate.out" \
+      || [ ! -f "$_lg_h/ra/config/remaps/ivs/ivs.rmp.legacy-backup" ] \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp.legacy-backup" "$_lg_legacy" \
+      || [ -e "$_lg_h/ra/config/remaps/ivs/ivs.rmp" ] \
+      || ! grep -q '^files=[1-9][0-9]*$' "$tmp/runs/esde-shim-migrate.out"; then
+      ok=0; why esde-install-refusal '--migrate did not report shim=migrated with a verified backup and a removed source'
+    fi
+    # h. --migrate with an existing backup -> legacy-backup-exists, exit 2, neither file touched.
+    _lg_h="$tmp/esde-shim-backup-exists"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    : > "$_lg_h/ra/config/remaps/ivs/ivs.rmp.legacy-backup"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" --migrate > "$tmp/runs/esde-shim-backup-exists.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-backup-exists' "$tmp/runs/esde-shim-backup-exists.out" \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$_lg_legacy"; then
+      ok=0; why esde-install-refusal 'an existing backup was not refused legacy-backup-exists at exit 2'
+    fi
+    # i. --content -> legacy-no-content-argument, exit 2.
+    _lg_h="$tmp/esde-shim-content"; rm -rf "$_lg_h"; mkdir -p "$_lg_h"
+    _lg_r=0
+    esde_shim_invoke "$_lg_h" --content anything > "$tmp/runs/esde-shim-content.out" 2>&1 || _lg_r=$?
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-no-content-argument' "$tmp/runs/esde-shim-content.out"; then
+      ok=0; why esde-install-refusal '--content was not refused legacy-no-content-argument at exit 2'
+    fi
+    # j. a selective fake cmp that fails the backup comparison -> legacy-backup-failed, exit 2, before any rm.
+    _lg_h="$tmp/esde-shim-backup-failed"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_fake="$tmp/esde-fakecmp-backup"; rm -rf "$_lg_fake"; mkdir -p "$_lg_fake"
+    {
+      printf '#!/bin/sh\n'
+      printf 'for a in "$@"; do case $a in *.legacy-backup) : > %s/used; exit 1;; esac; done\n' "$_lg_fake"
+      printf 'exec %s "$@"\n' "$_lg_real_cmp"
+    } > "$_lg_fake/cmp"
+    chmod +x "$_lg_fake/cmp"
+    _lg_r=0
+    ( PATH="$_lg_fake:$PATH"; export PATH; esde_shim_invoke "$_lg_h" --migrate ) > "$tmp/runs/esde-shim-backup-failed.out" 2>&1 || _lg_r=$?
+    if [ ! -f "$_lg_fake/used" ]; then
+      ok=0; why esde-install-refusal 'the legacy-backup-failed limb did not use its fake cmp'
+    fi
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-backup-failed' "$tmp/runs/esde-shim-backup-failed.out" \
+      || ! cmp -s "$_lg_h/ra/config/remaps/ivs/ivs.rmp" "$_lg_legacy"; then
+      ok=0; why esde-install-refusal 'a failed backup comparison was not refused legacy-backup-failed at exit 2'
+    fi
+    # k. a selective fake rm that fails the candidate delete -> legacy-delete-failed, exit 2.
+    _lg_h="$tmp/esde-shim-delete-failed"; rm -rf "$_lg_h"; mkdir -p "$_lg_h/ra/config/remaps/ivs"
+    cp "$_lg_legacy" "$_lg_h/ra/config/remaps/ivs/ivs.rmp"
+    _lg_fake="$tmp/esde-fakerm"; rm -rf "$_lg_fake"; mkdir -p "$_lg_fake"
+    {
+      printf '#!/bin/sh\n'
+      printf 'for a in "$@"; do case $a in *.rmp) : > %s/used; exit 1;; esac; done\n' "$_lg_fake"
+      printf 'exec %s "$@"\n' "$_lg_real_rm"
+    } > "$_lg_fake/rm"
+    chmod +x "$_lg_fake/rm"
+    _lg_r=0
+    ( PATH="$_lg_fake:$PATH"; export PATH; esde_shim_invoke "$_lg_h" --migrate ) > "$tmp/runs/esde-shim-delete-failed.out" 2>&1 || _lg_r=$?
+    if [ ! -f "$_lg_fake/used" ]; then
+      ok=0; why esde-install-refusal 'the legacy-delete-failed limb did not use its fake rm'
+    fi
+    if [ "$_lg_r" -ne 2 ] || ! grep -q 'legacy-delete-failed' "$tmp/runs/esde-shim-delete-failed.out"; then
+      ok=0; why esde-install-refusal 'a failed delete was not refused legacy-delete-failed at exit 2'
+    fi
+  fi
   # (g) static denylist.
   if grep -E -n 'sudo|curl|wget|nc |git |python|xmlstarlet|eval ' "$_esde_inst" > /dev/null; then
     ok=0; why esde-install-denylist 'the installer names a privilege, network or foreign-tool command'
@@ -7424,7 +7597,12 @@ result runner-process.esde.install
 # HOME against a content path that does not exist (so the file is never opened), its `generic` output is
 # compared byte for byte with the committed `.rmp`, a second run is compared for idempotence, and a
 # declared-not-run profile, a `..` stem and a symlinked `ivs` remap directory are refused by name. Both `# -- libretro` lines print only
-# after every limb passes, so a failing case cannot also print a passing line.
+# after every limb passes, so a failing case cannot also print a passing line. The legacy-shim limbs
+# (plan 100-03) drive the old generator's path, the new target and the `.opt` override in scratch HOMEs:
+# a byte-identical table is reported (or migrated with a verified backup), a customized file is
+# legacy-unrecognized at exit 0 and left untouched, and multiple candidates, an .opt override, a
+# directory outside HOME, an asset-tree target, an existing backup, a failed backup comparison and a
+# failed delete are each refused by name at exit 2.
 check_remaps() {
   _rr_out="$tmp/runs/libretro-remaps-judge.out"
   if sh "$root/tools/check/libretro-remaps.sh" "$1" "$2" > "$_rr_out" 2>&1; then
@@ -7436,6 +7614,37 @@ check_remaps() {
     why "$_t" "${_l#-- FAIL }"
   done < "$_rr_out"
   return 1
+}
+
+# check_remaps_shim <generator> <legacy> <home>: the ladder's must-fail check. It stages the legacy bytes
+# at the NEW target path in a scratch HOME and runs <generator> with --force. A ladder-bearing generator
+# prints shim=refused reason=legacy-identical and leaves the file byte-identical; a generator whose
+# ladder invocation was removed overwrites it. Either an overwrite, a non-zero exit or a missing token is
+# refused libretro-remaps-legacy-overwrite, the limb's complete declared token set.
+check_remaps_shim() {
+  _cs_gen=$1
+  _cs_legacy=$2
+  _cs_home=$3
+  _cs_dir="$_cs_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/ivs"
+  rm -rf "$_cs_home"
+  mkdir -p "$_cs_dir" || { why libretro-remaps-legacy-overwrite "cannot create $_cs_dir"; return 1; }
+  cp "$_cs_legacy" "$_cs_dir/content-x.rmp" || { why libretro-remaps-legacy-overwrite 'cannot stage the legacy candidate'; return 1; }
+  HOME="$_cs_home" sh "$_cs_gen" --force --content /nonexistent/content-x.ivsc \
+    > "$tmp/runs/remaps-shim-judge.out" 2>&1
+  _cs_rc=$?
+  if [ "$_cs_rc" -ne 0 ]; then
+    why libretro-remaps-legacy-overwrite "the generator exited $_cs_rc instead of refusing the legacy candidate"
+    return 1
+  fi
+  if ! cmp -s "$_cs_dir/content-x.rmp" "$_cs_legacy"; then
+    why libretro-remaps-legacy-overwrite 'the generator overwrote the legacy candidate'
+    return 1
+  fi
+  if ! grep -q 'shim=refused reason=legacy-identical' "$tmp/runs/remaps-shim-judge.out"; then
+    why libretro-remaps-legacy-overwrite 'the generator did not name the legacy candidate'
+    return 1
+  fi
+  return 0
 }
 
 : > "$tmp/why"
@@ -7462,6 +7671,26 @@ else
       ok=0; why libretro-remaps-inventory-missing 'the checker accepted but printed no libretro-remaps pass line'
     fi
   fi
+  # The embedded legacy table is duplicated in BOTH shipped scripts; each copy must hash to the pinned
+  # digest, so a one-byte drift in either is a finding by name, never a skip. The digest is computed by
+  # shasum or cmake -E sha256sum (never a second SHA-256 implementation).
+  _rm_digest=cc3a9d95c6d1fac17b33d5a5f4ea193f2911f3340d25fc2ecbd51651bce8def7
+  for _rm_src in "$root/host/libretro/install.sh" "$_rm_gen"; do
+    _rm_body="$tmp/runs/legacy-body-$(basename "$_rm_src")"
+    legacy_body "$_rm_src" > "$_rm_body"
+    if [ ! -s "$_rm_body" ]; then
+      ok=0; why libretro-remaps-legacy-bytes "$_rm_src holds no IVS_LEGACY_END body"
+      continue
+    fi
+    if command -v shasum > /dev/null 2>&1; then
+      _rm_hash=$(shasum -a 256 "$_rm_body" | awk '{ print $1 }')
+    else
+      _rm_hash=$(cmake -E sha256sum "$_rm_body" | awk '{ print $1 }')
+    fi
+    if [ "$_rm_hash" != "$_rm_digest" ]; then
+      ok=0; why libretro-remaps-legacy-bytes "$_rm_src body hashes to $_rm_hash, expected $_rm_digest"
+    fi
+  done
   # The generator limbs: a scratch HOME, a content path that does not exist, one write, a second
   # identical run, and the refusals by name.
   _rm_home="$tmp/remaps-home"
@@ -7562,6 +7791,149 @@ else
       _rm_ref=$((_rm_ref + 1))
     fi
   done
+  # The legacy-shim ladder (plan 100-03, QGT-03, T-100-05..08): the per-content candidate paths and
+  # the `.opt` override, driven in scratch HOMEs. The fixture is the generator's own embedded table, so
+  # the limb classifies exactly the bytes the script carries. The ordinary generation must still write
+  # the generic table when an old-path legacy file is detected or left unrecognized.
+  _rm_legacy="$tmp/runs/remaps-legacy.rmp"
+  legacy_body "$_rm_gen" > "$_rm_legacy"
+  if [ ! -s "$_rm_legacy" ]; then
+    ok=0; why libretro-remaps-generator 'the generator holds no IVS_LEGACY_END body'
+  else
+    _rm_real_cmp=$(command -v cmp) || _rm_real_cmp=
+    _rm_real_rm=$(command -v rm) || _rm_real_rm=
+    remaps_shim_invoke() {
+      _rsi_home=$1; shift
+      HOME="$_rsi_home" sh "$_rm_gen" "$@"
+    }
+    # a. a legacy file at the old generator's path -> legacy-identical, exit 0, new target written.
+    _rs_h="$tmp/remaps-shim-old"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/remaps"
+    cp "$_rm_legacy" "$_rs_h/ra/remaps/content-x.rmp"
+    cp "$_rs_h/ra/remaps/content-x.rmp" "$tmp/runs/remaps-shim-old.saved"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-old.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-identical' "$tmp/runs/remaps-shim-old.out" \
+      || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp" "$_rm_base" \
+      || ! cmp -s "$_rs_h/ra/remaps/content-x.rmp" "$tmp/runs/remaps-shim-old.saved"; then
+      ok=0; why libretro-remaps-generator 'an old-path legacy file was not reported legacy-identical while the new target was written and the old file kept'
+    fi
+    # b. the same table at both the new and old paths -> legacy-multiple, exit 2, nothing written.
+    _rs_h="$tmp/remaps-shim-multiple"; rm -rf "$_rs_h"
+    mkdir -p "$_rs_h/ra/config/remaps/ivs" "$_rs_h/ra/remaps"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    cp "$_rm_legacy" "$_rs_h/ra/remaps/content-x.rmp"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-multiple.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-multiple' "$tmp/runs/remaps-shim-multiple.out"; then
+      ok=0; why libretro-remaps-generator 'two legacy candidates were not refused legacy-multiple at exit 2'
+    fi
+    # c. an existing .opt override -> legacy-option-override, exit 2, left byte-identical.
+    _rs_h="$tmp/remaps-shim-opt"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+    printf 'ivs_dpad_first = "enabled"\n' > "$_rs_h/ra/config/ivs/content-x.opt"
+    cp "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt.saved"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-opt.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-option-override' "$tmp/runs/remaps-shim-opt.out" \
+      || ! cmp -s "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt.saved"; then
+      ok=0; why libretro-remaps-generator 'an existing .opt was not refused legacy-option-override at exit 2 and left unchanged'
+    fi
+    # d. a customized old-path file -> legacy-unrecognized, exit 0, new target written, old file kept.
+    _rs_h="$tmp/remaps-shim-custom"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/remaps"
+    cp "$_rm_legacy" "$_rs_h/ra/remaps/content-x.rmp"
+    printf 'input_player1_btn_down = "5"\n' >> "$_rs_h/ra/remaps/content-x.rmp"
+    cp "$_rs_h/ra/remaps/content-x.rmp" "$tmp/runs/remaps-shim-custom.saved"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-custom.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-unrecognized' "$tmp/runs/remaps-shim-custom.out" \
+      || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp" "$_rm_base" \
+      || ! cmp -s "$_rs_h/ra/remaps/content-x.rmp" "$tmp/runs/remaps-shim-custom.saved"; then
+      ok=0; why libretro-remaps-generator 'a customized old-path file was not reported legacy-unrecognized at exit 0 while the new target was written and the old file kept'
+    fi
+    # e. a --retroarch-dir outside HOME with an old-path candidate -> legacy-outside-home, exit 2.
+    _rs_h="$tmp/remaps-shim-outside-home"; _rs_out="$tmp/remaps-shim-outside"
+    rm -rf "$_rs_h" "$_rs_out"; mkdir -p "$_rs_h" "$_rs_out/remaps"
+    cp "$_rm_legacy" "$_rs_out/remaps/content-x.rmp"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_out" \
+      > "$tmp/runs/remaps-shim-outside-home.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-outside-home' "$tmp/runs/remaps-shim-outside-home.out"; then
+      ok=0; why libretro-remaps-generator 'a --retroarch-dir outside HOME was not refused legacy-outside-home at exit 2'
+    fi
+    # f. a --retroarch-dir resolving inside the asset tree -> legacy-in-asset-tree, exit 2.
+    _rs_h="$tmp/remaps-shim-asset-home"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/asset/remaps"
+    cp "$_rm_gen" "$_rs_h/asset/make-content-remap.sh"
+    cp "$_rm_legacy" "$_rs_h/asset/remaps/content-x.rmp"
+    _rs_r=0
+    HOME="$_rs_h" sh "$_rs_h/asset/make-content-remap.sh" --content /nonexistent/content-x.ivsc \
+      --retroarch-dir "$_rs_h/asset" > "$tmp/runs/remaps-shim-in-asset-tree.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-in-asset-tree' "$tmp/runs/remaps-shim-in-asset-tree.out"; then
+      ok=0; why libretro-remaps-generator 'a --retroarch-dir inside the asset tree was not refused legacy-in-asset-tree at exit 2'
+    fi
+    # g. --migrate on the new target -> shim=migrated, verified backup, new table written.
+    _rs_h="$tmp/remaps-shim-migrate"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/remaps/ivs"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" --migrate \
+      > "$tmp/runs/remaps-shim-migrate.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 0 ] || ! grep -q 'shim=migrated' "$tmp/runs/remaps-shim-migrate.out" \
+      || [ ! -f "$_rs_h/ra/config/remaps/ivs/content-x.rmp.legacy-backup" ] \
+      || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp.legacy-backup" "$_rm_legacy" \
+      || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp" "$_rm_base"; then
+      ok=0; why libretro-remaps-generator '--migrate did not report shim=migrated with a verified backup and the new table written'
+    fi
+    # h. --migrate with an existing backup -> legacy-backup-exists, exit 2.
+    _rs_h="$tmp/remaps-shim-backup-exists"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/remaps/ivs"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    : > "$_rs_h/ra/config/remaps/ivs/content-x.rmp.legacy-backup"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" --migrate \
+      > "$tmp/runs/remaps-shim-backup-exists.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-backup-exists' "$tmp/runs/remaps-shim-backup-exists.out"; then
+      ok=0; why libretro-remaps-generator 'an existing backup was not refused legacy-backup-exists at exit 2'
+    fi
+    # i. a selective fake cmp -> legacy-backup-failed, exit 2, before any rm.
+    _rs_h="$tmp/remaps-shim-backup-failed"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/remaps/ivs"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    _rs_fake="$tmp/remaps-fakecmp"; rm -rf "$_rs_fake"; mkdir -p "$_rs_fake"
+    {
+      printf '#!/bin/sh\n'
+      printf 'for a in "$@"; do case $a in *.legacy-backup) : > %s/used; exit 1;; esac; done\n' "$_rs_fake"
+      printf 'exec %s "$@"\n' "$_rm_real_cmp"
+    } > "$_rs_fake/cmp"
+    chmod +x "$_rs_fake/cmp"
+    _rs_r=0
+    ( PATH="$_rs_fake:$PATH"; export PATH; remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" --migrate ) \
+      > "$tmp/runs/remaps-shim-backup-failed.out" 2>&1 || _rs_r=$?
+    if [ ! -f "$_rs_fake/used" ]; then
+      ok=0; why libretro-remaps-generator 'the legacy-backup-failed limb did not use its fake cmp'
+    fi
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-backup-failed' "$tmp/runs/remaps-shim-backup-failed.out"; then
+      ok=0; why libretro-remaps-generator 'a failed backup comparison was not refused legacy-backup-failed at exit 2'
+    fi
+    # j. a selective fake rm -> legacy-delete-failed, exit 2.
+    _rs_h="$tmp/remaps-shim-delete-failed"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/remaps/ivs"
+    cp "$_rm_legacy" "$_rs_h/ra/config/remaps/ivs/content-x.rmp"
+    _rs_fake="$tmp/remaps-fakerm"; rm -rf "$_rs_fake"; mkdir -p "$_rs_fake"
+    {
+      printf '#!/bin/sh\n'
+      printf 'for a in "$@"; do case $a in *.rmp) : > %s/used; exit 1;; esac; done\n' "$_rs_fake"
+      printf 'exec %s "$@"\n' "$_rm_real_rm"
+    } > "$_rs_fake/rm"
+    chmod +x "$_rs_fake/rm"
+    _rs_r=0
+    ( PATH="$_rs_fake:$PATH"; export PATH; remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" --migrate ) \
+      > "$tmp/runs/remaps-shim-delete-failed.out" 2>&1 || _rs_r=$?
+    if [ ! -f "$_rs_fake/used" ]; then
+      ok=0; why libretro-remaps-generator 'the legacy-delete-failed limb did not use its fake rm'
+    fi
+    if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-delete-failed' "$tmp/runs/remaps-shim-delete-failed.out"; then
+      ok=0; why libretro-remaps-generator 'a failed delete was not refused legacy-delete-failed at exit 2'
+    fi
+  fi
   if [ "$ok" -eq 1 ]; then
     remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
       "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
@@ -7570,17 +7942,20 @@ fi
 result runner-process.libretro.remaps
 [ -z "$remaps_token" ] || printf '%s\n' "$remaps_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04): the remap checker's four-limb
-# must-fail control. Each limb works on a scratch directory that carries the committed `.rmp` and a copy
-# of the generator (so the surface rule is satisfied), mutates ONE thing in the `.rmp`, refuses itself by
-# name when the mutation changed nothing (cmp -s), and drives the copy through the SAME check_remaps the
+# runner-process.judge.libretro-remaps (plan 67-02, DECK-02, T-67-04; plan 100-03): the remap checker's
+# five-limb must-fail control. Limbs 1-4 work on a scratch directory that carries the committed `.rmp` and a
+# copy of the generator (so the surface rule is satisfied), mutate ONE thing in the `.rmp`, refuse themselves
+# by name when the mutation changed nothing (cmp -s), and drive the copy through the SAME check_remaps the
 # accept case ran. Each limb declares its COMPLETE finding-token set:
 #   limb 1 - one target replaced by a DOWN target the pin does not map  -> libretro-remaps-target
 #   limb 2 - one target renamed to duplicate another                   -> libretro-remaps-duplicate
 #   limb 3 - a comments-only `.rmp`                                    -> libretro-remaps-empty
 #   limb 4 - one line back in the form the frontend does not read       -> libretro-remaps-key
-# A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
-# not a pass; the four aggregate into ONE result and ONE token.
+#   limb 5 - the generator with its legacy ladder invocation removed    -> libretro-remaps-legacy-overwrite
+# Limb 5 stages the 1373 legacy bytes at the new target path in a scratch HOME and runs the generator under
+# test with --force: the ladder-bearing generator refuses legacy-identical and leaves the file byte-identical,
+# while the mutant overwrites it. A limb that passed (judge-vacuous) or failed for a second reason
+# (judge-wrong-reason) is a finding, not a pass; the five aggregate into ONE result and ONE token.
 : > "$tmp/why"
 ok=1
 remaps_judge_token=
@@ -7594,6 +7969,7 @@ else
   _rj_duplicate=0
   _rj_empty=0
   _rj_old=0
+  _rj_legacy=0
   # Limb 1: a DOWN target the pin does not map.
   rm -rf "$tmp/remaps-target-dir"
   mkdir -p "$tmp/remaps-target-dir"
@@ -7658,14 +8034,330 @@ else
       ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
     fi
   fi
+  # Limb 5: a generator with its legacy ladder removed must overwrite the legacy file; refused. The
+  # ladder-bearing generator is driven first (positive), then the mutant through the SAME
+  # check_remaps_shim. --force is load-bearing: without it the ordinary target-exists-differs guard
+  # would leave the file byte-identical even in a ladder-less mutant, so the limb would be vacuous.
+  _rj_legacy_body="$tmp/remaps-judge-legacy.rmp"
+  legacy_body "$_rm_gen" > "$_rj_legacy_body"
+  if [ ! -s "$_rj_legacy_body" ]; then
+    ok=0; why libretro-remaps-legacy-overwrite 'the generator holds no IVS_LEGACY_END body, so the limb would compare nothing'
+  else
+    rm -rf "$tmp/remaps-shim-mut"
+    mkdir -p "$tmp/remaps-shim-mut"
+    sed '/^legacy_ladder$/d' "$_rm_gen" > "$tmp/remaps-shim-mut/make-content-remap.sh"
+    if cmp -s "$_rm_gen" "$tmp/remaps-shim-mut/make-content-remap.sh"; then
+      ok=0; why libretro-remaps-legacy-overwrite 'removing the ladder invocation changed nothing, so the limb would compare nothing'
+    else
+      rm -rf "$tmp/remaps-shim-real-home" "$tmp/remaps-shim-mut-home"
+      if check_remaps_shim "$_rm_gen" "$_rj_legacy_body" "$tmp/remaps-shim-real-home"; then
+        : > "$tmp/why"
+        self_control_run remaps-shim libretro-remaps-legacy-overwrite check_remaps_shim \
+          "$tmp/remaps-shim-mut/make-content-remap.sh" "$_rj_legacy_body" "$tmp/remaps-shim-mut-home"
+        if [ "$_sc" = ok ]; then
+          _rj_limbs=$((_rj_limbs + 1)); _rj_legacy=1
+        else
+          ok=0; cat "$tmp/why" >> "$tmp/remaps-judge.limb.why"
+        fi
+      else
+        ok=0; why libretro-remaps-legacy-overwrite 'the ladder-bearing generator did not refuse the legacy candidate'
+      fi
+    fi
+  fi
   cat "$tmp/remaps-judge.accept.why" > "$tmp/why"
   cat "$tmp/remaps-judge.limb.why" >> "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty old-form=$_rj_old"
+    remaps_judge_token="# -- libretro-remaps-judge limbs=$_rj_limbs target=$_rj_target duplicate=$_rj_duplicate empty=$_rj_empty old-form=$_rj_old legacy=$_rj_legacy"
   fi
 fi
 result runner-process.judge.libretro-remaps
 [ -z "$remaps_judge_token" ] || printf '%s\n' "$remaps_judge_token" >> "$tmp/results"
+
+# ---- The guest-readback witness (plan 100-01/100-02, QGT-01, QGT-02, MAP-01, MAP-02, VAC-01) ---
+# runner-process.libretro.guest-readback: the probe drives all 31 rows of the input pin through the built
+# module, restores the neutral snapshot, runs a clearing frame and two driven frames, anchors the IVSN MEM
+# section against data/expected/libretro-mem.ids and reads the guest's own sysram word at $02F2; the
+# checker compares each low byte to the independent tier-4 literal and refuses a zero-row selection. The
+# mapping pin data/expected/mapping-profiles.ids is validated by tools/check/mapping-profiles.sh against a
+# scratch `.opt` generated from its own opt-key rows with the in-tree `key = "value"` one-liner, so the
+# per-content option contract is proved and the fixture never becomes a committed player artifact. Both
+# `# -- libretro` tokens print only after their checker accepts, so a failing case cannot also print a
+# passing line.
+check_guest_readback() {
+  _gr_out="$tmp/runs/libretro-guest-readback-check.out"
+  if sh "$root/tools/check/libretro-guest-readback.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_gr_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(guest-readback-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_gr_out"
+  return 1
+}
+
+# check_mapping_profiles <pin> <options-pin> <input-pin> [<opt-root>]: the per-content mapping pin through
+# tools/check/mapping-profiles.sh, the SAME checker the mapping limbs drive. Each `-- FAIL mapping-profiles-*`
+# becomes one `why`, so self_control_run's complete-token-set rule reads the checker's own findings.
+check_mapping_profiles() {
+  _mp_out="$tmp/runs/libretro-mapping-check.out"
+  if sh "$root/tools/check/mapping-profiles.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_mp_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(mapping-profiles-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_mp_out"
+  return 1
+}
+
+: > "$tmp/why"
+ok=1
+guest_readback_token=
+_gr_check="$root/tools/check/libretro-guest-readback.sh"
+_gr_input="$root/data/expected/libretro-input.ids"
+_gr_mem="$root/data/expected/libretro-mem.ids"
+_gr_lit="$root/data/input/intv-2609-ntsc-family-p1.literal.txt"
+_gr_map="$root/data/expected/mapping-profiles.ids"
+_gr_opt_pin="$root/data/expected/libretro-options.ids"
+_gr_mapcheck="$root/tools/check/mapping-profiles.sh"
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_gr_check" ] ||
+  [ ! -f "$_gr_input" ] || [ ! -f "$_gr_mem" ] || [ ! -f "$_gr_lit" ] || [ ! -f "$ivsn_literals" ] ||
+  [ ! -f "$_gr_map" ] || [ ! -f "$_gr_opt_pin" ] || [ ! -f "$_gr_mapcheck" ]; then
+  ok=0; why libretro-guest-readback-inventory-missing 'the probe, module, content, checker, pins or literals is missing, so the case cannot run'
+elif ! modes_prepare; then
+  ok=0; why libretro-guest-readback-inventory-missing 'the scratch system directory could not be prepared'
+else
+  # The scratch `.opt`: the mapping pin's own opt-key rows through the in-tree one-liner, so the fixture
+  # is generated, never committed, and the checker validates the file the frontend would read.
+  _gr_optroot="$tmp/gr-opt-root"
+  rm -rf "$_gr_optroot"
+  _gr_optfile="$_gr_optroot/config/ivs/witness.opt"
+  if ! mkdir -p "$_gr_optroot/config/ivs" ||
+    ! awk '!/^#/ && $1 == "opt-key" { printf "%s = \"%s\"\n", $2, $3 }' "$_gr_map" > "$_gr_optfile"; then
+    ok=0; why libretro-guest-readback-inventory-missing 'the scratch .opt could not be generated from the mapping pin'
+  fi
+  _mp_line=
+  if [ "$ok" -eq 1 ]; then
+    if check_mapping_profiles "$_gr_map" "$_gr_opt_pin" "$_gr_input" "$_gr_optroot"; then
+      _mp_line=$(sed -n 's/^\(-- libretro-mapping profiles=[0-9][0-9]* lanes=[0-9][0-9]* rows=[0-9][0-9]* keys=[0-9][0-9]* mapping=pin mechanism=option+remap\)$/\1/p' "$tmp/runs/libretro-mapping-check.out" | head -n 1)
+      if [ -z "$_mp_line" ]; then
+        ok=0; why libretro-guest-readback-inventory-missing 'the mapping checker accepted but printed no libretro-mapping pass line'
+      fi
+    else
+      ok=0
+    fi
+  fi
+  _gr_line=
+  if [ "$ok" -eq 1 ]; then
+    # Lane inventory (all 31 rows, ivs_dpad_first=disabled), then lane default (the mapping pin's 11 rows,
+    # ivs_dpad_first=enabled at run time), concatenated into ONE output the checker reads as two lanes.
+    run_one "$tmp" libretro-guest-readback "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+      --guest-lane inventory --guest-standin pass
+    _grf_inv="$tmp/runs/libretro-guest-readback.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-guest-readback-not-live 'the inventory lane did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-guest-readback-not-live "inventory lane exit $rc: $(sed -n 's/^-- FAIL //p' "$_grf_inv" | head -n 1)"
+    fi
+  fi
+  if [ "$ok" -eq 1 ]; then
+    run_one "$tmp" libretro-guest-readback-default "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+      --mapping-ids "$_gr_map" --guest-lane default --guest-standin pass
+    _grf_def="$tmp/runs/libretro-guest-readback-default.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why libretro-guest-readback-not-live 'the default lane did not return'
+    elif [ "$rc" -ne 0 ]; then
+      ok=0; why libretro-guest-readback-not-live "default lane exit $rc: $(sed -n 's/^-- FAIL //p' "$_grf_def" | head -n 1)"
+    fi
+  fi
+  if [ "$ok" -eq 1 ]; then
+    _grf="$tmp/runs/libretro-guest-readback-both.out"
+    cat "$_grf_inv" "$_grf_def" > "$_grf"
+    if check_guest_readback "$_grf" "$_gr_input" "$_gr_lit" "$_gr_map"; then
+      _gr_line=$(sed -n 's/^\(-- libretro-guest-readback lanes=[0-9][0-9]* rows=[0-9][0-9]*\/[0-9][0-9]* .*\)$/\1/p' "$tmp/runs/libretro-guest-readback-check.out" | head -n 1)
+      if [ -z "$_gr_line" ]; then
+        ok=0; why libretro-guest-readback-inventory-missing 'the checker accepted but printed no libretro-guest-readback pass line'
+      elif ! printf '%s\n' "$_gr_line" | grep -q 'dpad=8/8 disc=16/16'; then
+        ok=0; why libretro-guest-readback-mismatch "the pass line does not prove dpad=8/8 and disc=16/16: $_gr_line"
+      fi
+    else
+      ok=0
+    fi
+  fi
+  if [ "$ok" -eq 1 ]; then
+    guest_readback_token=$(printf '# %s\n# %s\n' "$_gr_line" "$_mp_line")
+  fi
+fi
+result runner-process.libretro.guest-readback
+[ -z "$guest_readback_token" ] || printf '%s\n' "$guest_readback_token" >> "$tmp/results"
+
+# runner-process.judge.libretro-guest-readback (plan 100-01/100-02, QGT-01, QGT-02, MAP-01, MAP-02,
+# VAC-01): the witness's and the mapping pin's must-fail control. Seven witness limbs run the probe with one
+# stand-in each and drive the SAME check_guest_readback the accept case ran: the five observation stand-ins,
+# the committed zero-match control (VAC-01: a scratch copy of the input pin with its mapped rows removed,
+# driven through the SAME checker against the normal probe output), and the committed D-pad up/down swap
+# (the default lane's UP row presses DOWN and DOWN presses UP, so the checker names the mismatched disc
+# rows). Seven mapping limbs work on a scratch copy of the mapping pin (or a scratch `.opt`) with a
+# `cmp -s` mutation guard and drive the SAME check_mapping_profiles the accept case ran: a wrong opt-path, a
+# sectioned `.opt` key, a missing opt-key, a value outside the vocabulary, a row control the input pin does
+# not map, a wrong tier, and a pin with no lane/row rows (the checker's own zero-match control). Each limb
+# declares its COMPLETE finding-token set; a limb that passed (judge-vacuous) or failed for a second reason
+# (judge-wrong-reason) is a finding, not a pass. The fourteen aggregate into ONE result and ONE token.
+: > "$tmp/why"
+ok=1
+guest_readback_judge_token=
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_gr_check" ] ||
+  [ ! -f "$_gr_input" ] || [ ! -f "$_gr_mem" ] || [ ! -f "$_gr_lit" ] || [ ! -f "$ivsn_literals" ] ||
+  [ ! -f "$_gr_map" ] || [ ! -f "$_gr_opt_pin" ] || [ ! -f "$_gr_mapcheck" ]; then
+  ok=0; why libretro-guest-readback-inventory-missing 'the probe, module, content, checker, pins or literals is missing, so no limb can run'
+elif ! modes_prepare; then
+  ok=0; why libretro-guest-readback-inventory-missing 'the scratch system directory could not be prepared'
+else
+  cp "$tmp/why" "$tmp/gr-judge.accept.why"
+  : > "$tmp/gr-judge.limb.why"
+  _gj_witness=0
+  _gj_mapping=0
+  _gj_swap=0
+  for _gj_kind in cached constant sector-off wrong-base stale; do
+    case $_gj_kind in
+      cached) _gj_expect=guest-readback-not-guest ;;
+      constant) _gj_expect=guest-readback-constant ;;
+      sector-off) _gj_expect=guest-readback-mismatch ;;
+      wrong-base) _gj_expect=guest-readback-anchor ;;
+      stale) _gj_expect=guest-readback-not-live ;;
+    esac
+    run_one "$tmp" "gr-$_gj_kind" "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+      --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+      --guest-lane inventory --guest-standin "$_gj_kind"
+    _gjf="$tmp/runs/gr-$_gj_kind.out"
+    if [ "$hung" -eq 1 ]; then
+      ok=0; why guest-readback-not-live "the $_gj_kind stand-in did not return"
+    elif grep -q 'libretro-guest-readback-standin-vacuous' "$_gjf" 2> /dev/null; then
+      ok=0; why guest-readback-standin-vacuous "the $_gj_kind stand-in changed nothing, so the limb would compare nothing"
+    else
+      : > "$tmp/why"
+      self_control_run "gr-$_gj_kind" "$_gj_expect" check_guest_readback "$_gjf" "$_gr_input" "$_gr_lit"
+      if [ "$_sc" = ok ]; then
+        _gj_witness=$((_gj_witness + 1))
+      else
+        ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
+      fi
+    fi
+  done
+  _gj_stripped="$tmp/gr-empty-pin.ids"
+  grep -v ' mapped$' "$_gr_input" > "$_gj_stripped"
+  if cmp -s "$_gr_input" "$_gj_stripped"; then
+    ok=0; why guest-readback-empty 'the stripped pin equals the input pin, so the zero-match control would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run gr-empty guest-readback-empty check_guest_readback "$tmp/runs/libretro-guest-readback.out" \
+      "$_gj_stripped" "$_gr_lit"
+    if [ "$_sc" = ok ]; then
+      _gj_witness=$((_gj_witness + 1))
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
+    fi
+  fi
+  # Witness limb seven: the committed D-pad up/down swap (plan 100-02). The default lane's UP row presses
+  # DOWN and DOWN presses UP, so each reports the other direction's byte. The probe's own standin-vacuous
+  # guard refuses a swap that matched no row; the checker must name the mismatched disc rows.
+  run_one "$tmp" gr-swap "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode guest-readback --input-table "$_gr_input" --ivsn-literals "$ivsn_literals" --mem-ids "$_gr_mem" \
+    --mapping-ids "$_gr_map" --guest-lane default --guest-standin swap
+  _gjf_swap="$tmp/runs/gr-swap.out"
+  if [ "$hung" -eq 1 ]; then
+    ok=0; why guest-readback-not-live 'the swap stand-in did not return'
+  elif grep -q 'libretro-guest-readback-standin-vacuous' "$_gjf_swap" 2> /dev/null; then
+    ok=0; why guest-readback-standin-vacuous 'the swap changed no stimulus, so the limb would compare nothing'
+  else
+    : > "$tmp/why"
+    self_control_run gr-swap guest-readback-mismatch check_guest_readback "$_gjf_swap" "$_gr_input" "$_gr_lit" "$_gr_map"
+    if [ "$_sc" = ok ]; then
+      _gj_witness=$((_gj_witness + 1)); _gj_swap=1
+    else
+      ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"
+    fi
+  fi
+  # The seven mapping limbs. Each mutation is guarded by `cmp -s`; a mutation that changed nothing refuses
+  # itself in the limb's own why (so the reason survives the aggregate's why reconstruction) and fails the
+  # case rather than letting a vacuous limb report a pass.
+  _mp_mut() {
+    if cmp -s "$1" "$2"; then
+      ok=0
+      printf '%s: the %s mutation changed nothing, so the limb would compare nothing\n' "$3" "$4" >> "$tmp/gr-judge.limb.why"
+      return 1
+    fi
+    return 0
+  }
+  _mp_scratch="$tmp/mp-scratch"
+  rm -rf "$_mp_scratch"
+  mkdir -p "$_mp_scratch" || ok=0
+  # Limb M1: opt-path names the remap directory and an .rmp, not config/ivs/<stem>.opt.
+  sed 's|^opt-path config/ivs/<stem>\.opt$|opt-path config/remaps/<stem>.rmp|' "$_gr_map" > "$_mp_scratch/pin-path.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-path.ids" mapping-profiles-path opt-path; then
+    : > "$tmp/why"
+    self_control_run mp-path mapping-profiles-path check_mapping_profiles "$_mp_scratch/pin-path.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M2: a sectioned key `[core]` in the generated .opt.
+  _mp_optroot="$tmp/mp-opt-root"
+  rm -rf "$_mp_optroot"
+  mkdir -p "$_mp_optroot/config/ivs" || ok=0
+  awk '!/^#/ && $1 == "opt-key" { printf "%s = \"%s\"\n", $2, $3 }' "$_gr_map" > "$_mp_scratch/opt-clean"
+  { printf '[core]\n'; cat "$_mp_scratch/opt-clean"; } > "$_mp_optroot/config/ivs/witness.opt"
+  if _mp_mut "$_mp_scratch/opt-clean" "$_mp_optroot/config/ivs/witness.opt" mapping-profiles-key '.opt'; then
+    : > "$tmp/why"
+    self_control_run mp-opt-key mapping-profiles-key check_mapping_profiles "$_gr_map" "$_gr_opt_pin" "$_gr_input" "$_mp_optroot"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M3: the pin drops the opt-key for ivs_dpad_first.
+  grep -v '^opt-key ivs_dpad_first ' "$_gr_map" > "$_mp_scratch/pin-missing.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-missing.ids" mapping-profiles-incomplete opt-key; then
+    : > "$tmp/why"
+    self_control_run mp-incomplete mapping-profiles-incomplete check_mapping_profiles "$_mp_scratch/pin-missing.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M4: a value outside its key's closed vocabulary.
+  sed 's|^opt-key ivs_disc_mode 16-way$|opt-key ivs_disc_mode 32-way|' "$_gr_map" > "$_mp_scratch/pin-vocab.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-vocab.ids" mapping-profiles-vocabulary vocabulary; then
+    : > "$tmp/why"
+    self_control_run mp-vocabulary mapping-profiles-vocabulary check_mapping_profiles "$_mp_scratch/pin-vocab.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M5: a row control (DOWN) the input pin does not map.
+  sed 's|^row default UP DISC_N$|row default UP DOWN|' "$_gr_map" > "$_mp_scratch/pin-lane.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-lane.ids" mapping-profiles-lane 'row control'; then
+    : > "$tmp/why"
+    self_control_run mp-lane mapping-profiles-lane check_mapping_profiles "$_mp_scratch/pin-lane.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M6: a tier that is not source-expectation C16.
+  sed 's|^tier source-expectation C16$|tier hardware C1|' "$_gr_map" > "$_mp_scratch/pin-tier.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-tier.ids" mapping-profiles-tier tier; then
+    : > "$tmp/why"
+    self_control_run mp-tier mapping-profiles-tier check_mapping_profiles "$_mp_scratch/pin-tier.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  # Limb M7: the checker's own zero-match control (VAC-01): a pin with no lane and no row.
+  grep -v -e '^lane ' -e '^row ' "$_gr_map" > "$_mp_scratch/pin-empty.ids"
+  if _mp_mut "$_gr_map" "$_mp_scratch/pin-empty.ids" mapping-profiles-empty 'lane/row'; then
+    : > "$tmp/why"
+    self_control_run mp-empty mapping-profiles-empty check_mapping_profiles "$_mp_scratch/pin-empty.ids" "$_gr_opt_pin" "$_gr_input"
+    if [ "$_sc" = ok ]; then _gj_mapping=$((_gj_mapping + 1)); else ok=0; cat "$tmp/why" >> "$tmp/gr-judge.limb.why"; fi
+  fi
+  cat "$tmp/gr-judge.accept.why" > "$tmp/why"
+  cat "$tmp/gr-judge.limb.why" >> "$tmp/why"
+  if [ "$ok" -eq 1 ]; then
+    _gj_limbs=$((_gj_witness + _gj_mapping))
+    guest_readback_judge_token="# -- libretro-guest-readback-judge limbs=$_gj_limbs witness=$_gj_witness mapping=$_gj_mapping swap=$_gj_swap"
+  fi
+fi
+result runner-process.judge.libretro-guest-readback
+[ -z "$guest_readback_judge_token" ] || printf '%s\n' "$guest_readback_judge_token" >> "$tmp/results"
 
 # ---- The deck action tables (plan 67-01, DECK-01, T-67-02) ----------------------------------
 # runner-process.deck.tables: the two neutral action-table pins through tools/check/deck-tables.sh,

@@ -8,3 +8,9 @@ runner-process.host.press-to-frame grep data/expected/tests/runner-process.ids:r
 runner-process.judge.host-press-late grep data/expected/tests/runner-process.ids:runner-process.judge.host-press-late
 runner-process.libretro.load-every-frame grep data/expected/tests/runner-process.ids:runner-process.libretro.load-every-frame
 runner-process.judge.load-every-frame-skipped grep data/expected/tests/runner-process.ids:runner-process.judge.load-every-frame-skipped
+# Phase 100 (QGT-01, QGT-02, MAP-01, MAP-02, VAC-01, 2026-12-20): the two witness ids plans 100-01 and
+# 100-02 added, appended here by plan 100-04 so the requirement flip and every resolving row land in one
+# landing (GUARDRAILS-v0.32 section 3). Both selectors count above zero; the committed zero-match control
+# remains the helper's `verify-targets-empty` selftest.
+runner-process.libretro.guest-readback grep data/expected/tests/runner-process.ids:runner-process.libretro.guest-readback
+runner-process.judge.libretro-guest-readback grep data/expected/tests/runner-process.ids:runner-process.judge.libretro-guest-readback
