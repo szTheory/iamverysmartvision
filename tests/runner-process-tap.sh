@@ -7046,14 +7046,18 @@ fi
 result runner-process.libretro.descriptors
 [ -z "$descriptors_token" ] || printf '%s\n' "$descriptors_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03; D-122): the descriptor checker's must-fail
-# control, three limbs, each driven through the SAME check_descriptors the accept case ran. `bad-id` is a scratch
-# copy of the committed probe output with ONE `id=` moved to a value the pin does not carry (999). `dropped` and
-# `dropped-port1` delete one descriptor line, on port 0 and on port 1, and lower `n=` by one, so each must be
-# refused for the missing descriptor. Every copy is `cmp -s`-refused if the mutation changed nothing.
-# check_descriptors turns every checker finding into one `why libretro-descriptors <text>` line, so the judge's
-# declared token is exactly `libretro-descriptors`; a limb that passed (judge-vacuous) or failed for a second
-# reason (judge-wrong-reason) is a finding, not a pass.
+# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03; D-122; plan 101-01, CTL-02): the descriptor
+# checker's must-fail control, FIVE limbs, each driven through the SAME check_descriptors the accept case ran.
+# Three mutate the committed probe output: `bad-id` moves ONE `id=` to a value the pin does not carry (999),
+# `dropped`/`dropped-port1` delete one descriptor line on port 0/1 and lower `n=` by one. Two mutate a scratch
+# copy of the labels pin: `labels-missing` removes the IVS_CTRL_KEY_5 row (a mapped control with no label row,
+# refused libretro-descriptors-inventory-missing), `labels-orphan` appends a row for a control the input pin
+# does not map (refused libretro-descriptors-label). Every copy is `cmp -s`-refused if the mutation changed
+# nothing, and a removed/appended-line limb must also change the line count, so a copy that only rewrote `n=`
+# cannot stand in for a real removal. check_descriptors turns every checker finding into one
+# `why libretro-descriptors <text>` line, so the judge's declared token is exactly `libretro-descriptors`; a limb
+# that passed (judge-vacuous), failed for a second reason (judge-wrong-reason), or was refused without naming
+# the limb's own finding text is a finding, not a pass.
 : > "$tmp/why"
 ok=1
 descriptors_judge_token=
@@ -7063,7 +7067,7 @@ elif [ ! -f "$tmp/runs/libretro-descriptors.out" ]; then
   ok=0; why libretro-descriptors 'the accept case left no probe output, so there is nothing to mutate'
 else
   _dj_src="$tmp/runs/libretro-descriptors.out"
-  _dj_bad=0; _dj_drop=0; _dj_drop1=0
+  _dj_bad=0; _dj_drop=0; _dj_drop1=0; _dj_lmiss=0; _dj_lorph=0
   : > "$tmp/descriptors-judge.limb.why"
   awk '/^-- libretro-descriptor port=/ { n++; if (n == 1) sub(/ id=[0-9]+/, " id=999") } { print }' \
     "$_dj_src" > "$tmp/descriptors-bad.out"
@@ -7074,20 +7078,36 @@ else
       !done && index($0, "-- libretro-descriptor port=" p " ") == 1 { done = 1; next }
       { print }' "$_dj_src" > "$tmp/descriptors-drop$_dj_p.out"
   done
-  for _dj_limb in bad drop0 drop1; do
-    _dj_copy="$tmp/descriptors-$_dj_limb.out"
-    # A dropped-line copy must be shorter: rewriting `n=` alone would already differ.
-    if cmp -s "$_dj_src" "$_dj_copy" ||
-      { [ "$_dj_limb" != bad ] && [ "$(grep -c . "$_dj_copy")" -ne $(($(grep -c . "$_dj_src") - 1)) ]; }; then
+  grep -v '^IVS_CTRL_KEY_5 ' "$_desc_labels" > "$tmp/labels-missing.ids"
+  cat "$_desc_labels" > "$tmp/labels-orphan.ids"
+  printf 'IVS_CTRL_NOT_A_CONTROL NOT_A_CONTROL keypad\n' >> "$tmp/labels-orphan.ids"
+  for _dj_limb in bad drop0 drop1 labels-missing labels-orphan; do
+    case $_dj_limb in
+      bad) _dj_orig="$_dj_src"; _dj_copy="$tmp/descriptors-bad.out"; _dj_reason='device/index/id' ;;
+      drop0) _dj_orig="$_dj_src"; _dj_copy="$tmp/descriptors-drop0.out"; _dj_reason='has no descriptor' ;;
+      drop1) _dj_orig="$_dj_src"; _dj_copy="$tmp/descriptors-drop1.out"; _dj_reason='has no descriptor' ;;
+      labels-missing) _dj_orig="$_desc_labels"; _dj_copy="$tmp/labels-missing.ids"; _dj_reason='has no label row for' ;;
+      labels-orphan) _dj_orig="$_desc_labels"; _dj_copy="$tmp/labels-orphan.ids"; _dj_reason='does not map' ;;
+    esac
+    _dj_lo=$(grep -c . "$_dj_orig"); _dj_lc=$(grep -c . "$_dj_copy")
+    case $_dj_limb in
+      bad) _dj_want=$_dj_lo ;;
+      drop0|drop1|labels-missing) _dj_want=$((${_dj_lo:-0} - 1)) ;;
+      labels-orphan) _dj_want=$((${_dj_lo:-0} + 1)) ;;
+    esac
+    if cmp -s "$_dj_orig" "$_dj_copy" || [ "$_dj_lc" -ne "$_dj_want" ]; then
       ok=0; why libretro-descriptors "the $_dj_limb mutation did not change what it names, so the limb would compare nothing"
       cat "$tmp/why" >> "$tmp/descriptors-judge.limb.why"; : > "$tmp/why"
       continue
     fi
     : > "$tmp/why"
-    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$_desc_labels" "$desc_header"
-    if [ "$_sc" = ok ] && [ "$_dj_limb" != bad ] && ! grep -q 'has no descriptor' "$tmp/why"; then
+    case $_dj_limb in
+      labels-*) self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_src" "$input_table" "$_dj_copy" "$desc_header" ;;
+      *) self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$_desc_labels" "$desc_header" ;;
+    esac
+    if [ "$_sc" = ok ] && ! grep -q "$_dj_reason" "$tmp/why"; then
       _sc=wrong-reason
-      why libretro-descriptors "the $_dj_limb limb was refused without naming the missing descriptor"
+      why libretro-descriptors "the $_dj_limb limb was refused without naming \"$_dj_reason\""
     fi
     if [ "$_sc" != ok ]; then
       ok=0; cat "$tmp/why" >> "$tmp/descriptors-judge.limb.why"
@@ -7096,13 +7116,15 @@ else
         bad) _dj_bad=1 ;;
         drop0) _dj_drop=1 ;;
         drop1) _dj_drop1=1 ;;
+        labels-missing) _dj_lmiss=1 ;;
+        labels-orphan) _dj_lorph=1 ;;
       esac
     fi
   done
   : > "$tmp/why"
   cat "$tmp/descriptors-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    descriptors_judge_token="# -- libretro-descriptors-judge limbs=3 bad-id=$_dj_bad dropped=$_dj_drop dropped-port1=$_dj_drop1"
+    descriptors_judge_token="# -- libretro-descriptors-judge limbs=5 bad-id=$_dj_bad dropped=$_dj_drop dropped-port1=$_dj_drop1 labels-missing=$_dj_lmiss labels-orphan=$_dj_lorph"
   fi
 fi
 result runner-process.judge.libretro-descriptors
