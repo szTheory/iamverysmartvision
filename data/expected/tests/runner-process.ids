@@ -729,7 +729,7 @@ runner-process.judge.libretro-remaps
 #   fixture is never committed. No new gate step: this rides the existing suite as a new id, so only
 #   tests-expected moves (recomputed from this file). Prints
 #   `# -- libretro-guest-readback lanes=2 rows=42/42 inventory=31 default=11 distinct=31 dpad=8/8
-#   disc=16/16 marker=03C5 frames=3 changed=1` and
+#   disc=16/16 marker=03C5 frames=2 changed=1` and
 #   `# -- libretro-mapping profiles=1 lanes=2 rows=42 keys=4 mapping=pin mechanism=option+remap`.
 runner-process.libretro.guest-readback
 # Plan 100-01/100-02 (QGT-01, QGT-02, MAP-01, MAP-02, VAC-01): the witness's and the mapping pin's
