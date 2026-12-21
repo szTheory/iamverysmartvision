@@ -8472,7 +8472,7 @@ result runner-process.deck.tables
 #   limb 1 - one IVS_CTRL_name replaced by a name the input pin does not map -> deck-tables-control
 #   limb 2 - one generic action renamed to duplicate another in the same profile -> deck-tables-duplicate
 #            (and the renamed action's own row is gone -> deck-tables-coverage)
-#   limb 3 - a scratch deck-profiles.ids marking the pending profile-a active -> deck-tables-active-pending
+#   limb 3 - a scratch deck-profiles.ids marking the pending profile-b active -> deck-tables-active-pending
 # A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
 # not a pass; the three aggregate into ONE result and ONE token.
 : > "$tmp/why"
@@ -8514,7 +8514,7 @@ else
     fi
   fi
   # Limb 3: a pending profile marked active.
-  sed 's/^profile-a declared-not-run action-set-pending$/profile-a active -/' "$_dt_profiles" > "$tmp/deck-active.ids"
+  sed 's/^profile-b declared-not-run action-set-pending$/profile-b active -/' "$_dt_profiles" > "$tmp/deck-active.ids"
   if cmp -s "$_dt_profiles" "$tmp/deck-active.ids"; then
     ok=0; why deck-tables-active-pending 'the active mutation changed nothing, so the limb would compare nothing'
   else
