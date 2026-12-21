@@ -6401,6 +6401,24 @@ check_options() {
   return 1
 }
 
+# check_mapping_profiles <pin> <options-pin> <input-pin> [<opt-root>]: the per-content mapping pin through
+# tools/check/mapping-profiles.sh, the SAME checker the mapping limbs drive. Each `-- FAIL mapping-profiles-*`
+# becomes one `why`, so self_control_run's complete-token-set rule reads the checker's own findings. Defined
+# beside check_options (before the remaps case) because the remaps accept case now holds the generated `.opt`
+# to the mapping pin; the guest-readback case and its mapping limbs call it later.
+check_mapping_profiles() {
+  _mp_out="$tmp/runs/libretro-mapping-check.out"
+  if sh "$root/tools/check/mapping-profiles.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_mp_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(mapping-profiles-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_mp_out"
+  return 1
+}
+
 # runner-process.libretro.options (D-122, CTL-01, CTL-03): the probe answers each case of the options pin and
 # prints what the module declared, delivered, logged and described; the checker holds it to the pin. The unit
 # lines of the source-included input binary cover every dead zone, 8-way boundary, START role and the D-pad-first
@@ -7760,12 +7778,70 @@ else
   else
     ok=0; why libretro-remaps-generator 'the generator failed against a content path that does not exist'
   fi
+  # profile-a is active (plan 101-04): one invocation writes the pair — the `.rmp` first, then the
+  # 106-byte `.opt` — a second is a no-op, the dry run previews both and writes nothing, and the
+  # generated `.opt` is held to the mapping pin by the same checker the guest-readback case uses. A
+  # dedicated scratch HOME keeps the mapping checker's config/ivs holding exactly one `.opt`.
+  _rm_pa_home="$tmp/remaps-pa-home"
+  rm -rf "$_rm_pa_home"; mkdir -p "$_rm_pa_home" || { ok=0; why libretro-remaps-generator "cannot create $_rm_pa_home"; }
+  _rm_pa_ra="$_rm_pa_home/.var/app/org.libretro.RetroArch/config/retroarch"
+  _rm_pa_rmp="$_rm_pa_ra/config/remaps/ivs/content-pa.rmp"
+  _rm_pa_opt="$_rm_pa_ra/config/ivs/content-pa.opt"
   _r=0
-  HOME="$_rm_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-pa.out" 2>&1 || _r=$?
-  if [ "$_r" -ne 2 ] || ! grep -q 'profile-declared-not-run' "$tmp/runs/remaps-pa.out"; then
-    ok=0; why libretro-remaps-generator 'profile-a was not refused by name'
+  HOME="$_rm_pa_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-pa.ivsc > "$tmp/runs/remaps-pa.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 0 ]; then
+    ok=0; why libretro-remaps-generator "profile-a exited $_r instead of writing the pair"
   else
-    _rm_ref=$((_rm_ref + 1))
+    if [ ! -f "$_rm_pa_rmp" ] || ! cmp -s "$_rm_pa_rmp" "$_rm_base"; then
+      ok=0; why libretro-remaps-generator 'the profile-a .rmp is not byte-identical to the committed .rmp'
+    fi
+    _rm_pa_bytes=$(wc -c < "$_rm_pa_opt" 2> /dev/null | tr -d ' ')
+    if [ "$_rm_pa_bytes" != "106" ]; then
+      ok=0; why libretro-remaps-generator "the profile-a .opt is $_rm_pa_bytes byte(s), expected 106"
+    fi
+    if ! printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "enabled"\n' | cmp -s - "$_rm_pa_opt"; then
+      ok=0; why libretro-remaps-generator 'the profile-a .opt does not equal the four pinned lines'
+    fi
+    if ! grep -q '^opt=.*content-pa\.opt$' "$tmp/runs/remaps-pa.out" || ! grep -q '^opt-bytes=106$' "$tmp/runs/remaps-pa.out"; then
+      ok=0; why libretro-remaps-generator 'the profile-a run did not print opt= and opt-bytes=106'
+    fi
+    cp "$_rm_pa_opt" "$tmp/runs/remaps-pa-opt.saved" || ok=0
+    cp "$_rm_pa_rmp" "$tmp/runs/remaps-pa-rmp.saved" || ok=0
+    if ! HOME="$_rm_pa_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-pa.ivsc > "$tmp/runs/remaps-pa-2.out" 2>&1; then
+      ok=0; why libretro-remaps-generator 'the second profile-a invocation failed'
+    elif ! cmp -s "$_rm_pa_opt" "$tmp/runs/remaps-pa-opt.saved"; then
+      ok=0; why libretro-remaps-generator 'the second profile-a invocation changed the .opt'
+    fi
+    # The dry run previews both halves and writes nothing (both files unchanged).
+    _r=0
+    HOME="$_rm_pa_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-pa.ivsc --dry-run > "$tmp/runs/remaps-pa-dry.out" 2>&1 || _r=$?
+    if [ "$_r" -ne 0 ] || ! grep -q '^opt=' "$tmp/runs/remaps-pa-dry.out" || ! grep -q '^opt-bytes=106$' "$tmp/runs/remaps-pa-dry.out" \
+      || ! cmp -s "$_rm_pa_opt" "$tmp/runs/remaps-pa-opt.saved" || ! cmp -s "$_rm_pa_rmp" "$tmp/runs/remaps-pa-rmp.saved"; then
+      ok=0; why libretro-remaps-generator 'the profile-a dry run did not preview opt= and opt-bytes=106 and write nothing'
+    fi
+    # The generated `.opt` is the mapping pin's own bytes, held by the same checker the guest-readback
+    # case uses. The three pins are assigned here from the remaps case's own paths, never the later case's
+    # `_gr_*` globals.
+    _rm_map="$root/data/expected/mapping-profiles.ids"
+    _rm_opt_pin="$root/data/expected/libretro-options.ids"
+    if [ ! -f "$_rm_map" ] || [ ! -f "$_rm_opt_pin" ]; then
+      ok=0; why libretro-remaps-generator 'the mapping pin or the options pin is missing, so the .opt cannot be held to the pin'
+    elif check_mapping_profiles "$_rm_map" "$_rm_opt_pin" "$_rm_input" "$_rm_pa_ra"; then
+      _rm_mp_line=$(sed -n 's/^\(-- libretro-mapping profiles=[0-9][0-9]* lanes=[0-9][0-9]* rows=[0-9][0-9]* keys=[0-9][0-9]* mapping=pin mechanism=option+remap\)$/\1/p' "$tmp/runs/libretro-mapping-check.out" | head -n 1)
+      if [ -z "$_rm_mp_line" ]; then
+        ok=0; why libretro-remaps-generator 'the mapping checker accepted but printed no libretro-mapping pass line'
+      fi
+    else
+      ok=0
+    fi
+  fi
+  # A generic run in a fresh HOME keeps today's `.rmp`-only behaviour: no config/ivs directory, no opt= line.
+  _rm_g_home="$tmp/remaps-generic-home"; rm -rf "$_rm_g_home"; mkdir -p "$_rm_g_home"
+  _r=0
+  HOME="$_rm_g_home" sh "$_rm_gen" --profile generic --content /nonexistent/content-g.ivsc > "$tmp/runs/remaps-generic.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 0 ] || [ -d "$_rm_g_home/.var/app/org.libretro.RetroArch/config/retroarch/config/ivs" ] \
+    || grep -q '^opt=' "$tmp/runs/remaps-generic.out"; then
+    ok=0; why libretro-remaps-generator 'a generic run created a config/ivs directory or printed an opt= line'
   fi
   _r=0
   HOME="$_rm_home" sh "$_rm_gen" --content '/tmp/..' > "$tmp/runs/remaps-dot.out" 2>&1 || _r=$?
@@ -8068,7 +8144,7 @@ else
     _rm_ref=$((_rm_ref + 1))
   fi
   if [ "$ok" -eq 1 ]; then
-    remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
+    remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n# -- mapping=pin profile-a\n' \
       "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
   fi
 fi
@@ -8226,22 +8302,6 @@ check_guest_readback() {
     [ -n "$_t" ] || continue
     why "$_t" "${_l#-- FAIL }"
   done < "$_gr_out"
-  return 1
-}
-
-# check_mapping_profiles <pin> <options-pin> <input-pin> [<opt-root>]: the per-content mapping pin through
-# tools/check/mapping-profiles.sh, the SAME checker the mapping limbs drive. Each `-- FAIL mapping-profiles-*`
-# becomes one `why`, so self_control_run's complete-token-set rule reads the checker's own findings.
-check_mapping_profiles() {
-  _mp_out="$tmp/runs/libretro-mapping-check.out"
-  if sh "$root/tools/check/mapping-profiles.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_mp_out" 2>&1; then
-    return 0
-  fi
-  while IFS= read -r _l; do
-    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(mapping-profiles-[a-z-]*\):.*/\1/p')
-    [ -n "$_t" ] || continue
-    why "$_t" "${_l#-- FAIL }"
-  done < "$_mp_out"
   return 1
 }
 

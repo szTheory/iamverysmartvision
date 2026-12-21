@@ -704,7 +704,7 @@ runner-process.judge.deck-tables
 #   the two scope-named files and every `.rmp` target is a `mapped` joypad row of
 #   data/expected/libretro-input.ids; it then drives make-content-remap.sh in a scratch HOME against a
 #   content path that does not exist, compares the generic output byte for byte with the committed
-#   `.rmp`, runs it twice for idempotence, and refuses profile-a, a `..` stem, a symlinked `ivs`, `remaps` or
+#   `.rmp`, runs it twice for idempotence, and refuses a `..` stem and a symlinked `ivs`, `remaps` or
 #   `config` directory by name. An unrecognized file at the new target is left untouched at exit 0
 #   (legacy-unrecognized), never refused target-exists-differs and never overwritten, even under --force.
 #   Plan 100-03 adds the legacy-shim limbs: the old generator's
@@ -713,9 +713,19 @@ runner-process.judge.deck-tables
 #   file is legacy-unrecognized at exit 0 and left untouched, and multiple candidates, a legacy `.opt`
 #   (byte-identical to the table), a directory outside HOME, an asset-tree target, an existing backup, a
 #   failed backup comparison and a failed delete are each refused by name at exit 2. A current-format
-#   `.opt` is not a legacy artifact: it is left untouched and does not block its companion `.rmp`. Prints
-#   `# -- libretro-remaps remaps=1 targets=15` and
-#   `# -- libretro-remap-generator refusals=5 idempotent=1 targets=15`.
+#   `.opt` is not a legacy artifact: it is left untouched and does not block its companion `.rmp`.
+#   Plan 101-04 makes profile-a active: one invocation writes the pair - the `.rmp` byte-identical to the
+#   committed table FIRST, then the 106-byte `.opt` (four `key = "value"` lines in the options-pin order,
+#   no header) - a second is a no-op, the dry run previews `opt=` and `opt-bytes=106` and writes nothing,
+#   and a generic run keeps the `.rmp`-only behaviour with no config/ivs directory. The `.opt` is never
+#   force-overwritten: a differing current-format file refuses opt-exists-differs (plain and under
+#   --force), a cmp read error refuses opt-unreadable, and a symlinked config/ivs directory refuses
+#   opt-symlink; the Phase 100 ladder runs first and owns the `.opt` file's unsafe shapes (a symlinked
+#   file is legacy-symlink, a directory legacy-is-directory, a FIFO legacy-not-regular, an unreadable
+#   file legacy-unreadable, legacy bytes legacy-option-override). The generated `.opt` is held to
+#   data/expected/mapping-profiles.ids by the same check_mapping_profiles the guest-readback case uses.
+#   Prints `# -- libretro-remaps remaps=1 targets=15`,
+#   `# -- libretro-remap-generator refusals=8 idempotent=1 targets=15` and `# -- mapping=pin profile-a`.
 # runner-process.judge.libretro-remaps: the checker's FIVE-limb must-fail control. Each of limbs 1-4 works
 #   on a scratch directory carrying the committed `.rmp` and a copy of the generator, mutates ONE thing,
 #   refuses itself by name when the mutation changed nothing, and drives the copy through the SAME
