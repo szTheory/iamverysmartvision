@@ -6542,7 +6542,7 @@ result runner-process.judge.libretro-options
 # check_card <file>...: the card mode of tools/check/libretro-options.sh as a judge, each finding one `why` line.
 check_card() {
   _cc_out="$tmp/runs/libretro-card-check.out"
-  if sh "$root/tools/check/libretro-options.sh" card "$_op_pin" "$_op_input" "$@" > "$_cc_out" 2>&1; then
+  if sh "$root/tools/check/libretro-options.sh" card "$_op_pin" "$_op_input" "$_op_labels" "$_op_positions" "$@" > "$_cc_out" 2>&1; then
     return 0
   fi
   while IFS= read -r _l; do
@@ -6558,12 +6558,13 @@ check_card() {
 # input and options pins (control per button, the disc direction list and count, the SELECT row), and the two
 # sentences the pins back (D-pad over stick, ENTER under D-pad-first).
 _op_input="$root/data/expected/libretro-input.ids"
+_op_positions="$root/data/expected/libretro-positions.ids"
 _card_readme="$root/host/libretro/README.txt.in"
 _card_doc="$root/docs/controls.md"
 : > "$tmp/why"
 ok=1
 card_token=
-if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_card_readme" ] || [ ! -f "$_card_doc" ]; then
+if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_op_labels" ] || [ ! -f "$_op_positions" ] || [ ! -f "$_card_readme" ] || [ ! -f "$_card_doc" ]; then
   ok=0; why libretro-card-option 'a pin, the asset README or docs/controls.md is missing'
 elif check_card "$_card_readme" "$_card_doc"; then
   card_token="# $(sed -n '/^-- libretro-card /p' "$tmp/runs/libretro-card-check.out" | head -n 1)"
@@ -6585,7 +6586,7 @@ result runner-process.libretro.controls-card
 : > "$tmp/why"
 ok=1
 card_judge_token=
-if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_card_doc" ]; then
+if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_op_labels" ] || [ ! -f "$_op_positions" ] || [ ! -f "$_card_doc" ]; then
   ok=0; why libretro-card-option 'a pin or docs/controls.md is missing, so no limb can run'
 else
   _kj_n=0
