@@ -7778,8 +7778,8 @@ else
   else
     ok=0; why libretro-remaps-generator 'the generator failed against a content path that does not exist'
   fi
-  # profile-a is active (plan 101-04): one invocation writes the pair — the `.rmp` first, then the
-  # 106-byte `.opt` — a second is a no-op, the dry run previews both and writes nothing, and the
+  # profile-a is active (plan 101-04): one invocation writes the pair: the `.rmp` first, then the
+  # 106-byte `.opt`; a second is a no-op, the dry run previews both and writes nothing, and the
   # generated `.opt` is held to the mapping pin by the same checker the guest-readback case uses. A
   # dedicated scratch HOME keeps the mapping checker's config/ivs holding exactly one `.opt`.
   _rm_pa_home="$tmp/remaps-pa-home"

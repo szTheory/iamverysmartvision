@@ -5,8 +5,8 @@
 # the frontend's remaps directory. It never opens, stats or reads the content path: only `basename`
 # sees it, so a missing path, a FIFO or an owner image behave the same. The generic table is the
 # byte-identical content of ivs-core.rmp. `--profile generic` writes that `.rmp` alone; `--profile
-# profile-a` writes the pair — the `.rmp` first, then a 106-byte per-content `.opt` (the four option
-# values that make the action set a real option set) — in that order. `--profile profile-b` stays
+# profile-a` writes the pair: the `.rmp` first, then a 106-byte per-content `.opt` (the four option
+# values that make the action set a real option set), in that order. `--profile profile-b` stays
 # `declared-not-run` and refuses. The `.opt` is never force-overwritten: a differing file is
 # `opt-exists-differs`, an unreadable one `opt-unreadable`, a symlinked `config/ivs` directory
 # `opt-symlink`; the Phase 100 ladder classifies the `.opt`'s own unsafe shapes first.
@@ -411,7 +411,7 @@ else
   tmpf=
 fi
 # The pair cannot be written atomically. The `.rmp` is written first and the `.opt` after it, so a
-# failure between them leaves a complete `.rmp` and no `.opt` — the safe half. Never the reverse: an
+# failure between them leaves a complete `.rmp` and no `.opt`, the safe half. Never the reverse: an
 # `.opt` without its `.rmp` would enable D-pad-first on the frontend's default bindings.
 if [ "$write_opt" -eq 1 ] && [ "$opt_status" = write ]; then
   mkdir -p "$optdir" || die "opt-write-failed: $optdir"
