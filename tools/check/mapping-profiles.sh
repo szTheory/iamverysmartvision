@@ -98,6 +98,9 @@ awk -v haveopt="$haveopt" '
     if ($1 == "opt-key" && NF == 3) { nkey++; kname[nkey] = $2; kval[nkey] = $3; kseen[$2]++; next }
     if ($1 == "tier" && NF == 3) { ntier++; tkind = $2; tconf = $3; next }
     if ($1 == "lane" && NF == 4) {
+      # The third column (`<option-answer>`) is retained in the pin grammar but not validated here: proving
+      # it against behaviour needs the probe to read the lane option value from the pin, a later contract
+      # change. It is kept so the pin stays forward-compatible; it is not a dead local to delete.
       nlan++; lname[nlan] = $2; lans[nlan] = $3; lrow[nlan] = $4; lseen[$2]++
       next
     }
@@ -115,7 +118,6 @@ awk -v haveopt="$haveopt" '
     if ($3 == "mapped") {
       c = $1; sub(/^IVS_CTRL_/, "", c)
       inp++; inset[c] = 1
-      if ($2 ~ /^analog:0:left:/) ndisc++
     }
     next
   }
