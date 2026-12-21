@@ -6393,7 +6393,8 @@ check_options() {
     return 0
   fi
   while IFS= read -r _l; do
-    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-options-[a-z-]*\):.*/\1/p')
+    # BSD sed has no \| alternation, so the two tokens are two substitutions in one -n program.
+    _t=$(printf '%s\n' "$_l" | sed -n -e 's/^-- FAIL \(dpad-default-disabled\):.*/\1/p' -e 's/^-- FAIL \(libretro-options-[a-z-]*\):.*/\1/p')
     [ -n "$_t" ] || continue
     why "$_t" "${_l#-- FAIL }"
   done < "$_oc_out"
@@ -6458,6 +6459,7 @@ else
   _oj_vocab=0
   _oj_silent=0
   _oj_visible=0
+  _oj_dpaddefault=0
   : > "$tmp/options-judge.limb.why"
   run_one "$tmp" libretro-options-judged "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
     --mode options --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
@@ -6465,10 +6467,13 @@ else
   run_one "$tmp" libretro-options-changed "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
     --mode options --options-standin changed-default --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
   _ojc="$tmp/runs/libretro-options-changed.out"
+  run_one "$tmp" libretro-options-disabled "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode options --options-standin disabled-default --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
+  _ojd="$tmp/runs/libretro-options-disabled.out"
   sed 's/^key ivs_disc_mode 16-way|8-way$/key ivs_disc_mode 16-way/' "$_op_pin" > "$tmp/options-no-8way.ids"
   sed '/^-- libretro-option-log /d' "$_ojf" > "$tmp/options-silent.out"
   sed '/^-- libretro-option-desc set=dpad port=0 label=.*KEY 2/d' "$_ojf" > "$tmp/options-hidden.out"
-  for _oj_limb in default vocabulary silent visible; do
+  for _oj_limb in default vocabulary silent visible dpad-default; do
     case $_oj_limb in
       default) _oj_a=$_ojc; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_ojc; _oj_set=libretro-options-word ;;
       vocabulary)
@@ -6482,6 +6487,10 @@ else
       visible)
         _oj_a="$tmp/options-hidden.out"; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_oj_a
         _oj_set=libretro-options-visible
+        ;;
+      dpad-default)
+        _oj_a=$_ojd; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_ojd
+        _oj_set='dpad-default-disabled libretro-options-word'
         ;;
     esac
     : > "$tmp/why"
@@ -6500,12 +6509,13 @@ else
       vocabulary) _oj_vocab=1 ;;
       silent) _oj_silent=1 ;;
       visible) _oj_visible=1 ;;
+      dpad-default) _oj_dpaddefault=1 ;;
     esac
   done
   : > "$tmp/why"
   cat "$tmp/options-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    options_judge_token="# -- libretro-options-judge limbs=4 default=$_oj_default vocabulary=$_oj_vocab silent=$_oj_silent visible=$_oj_visible"
+    options_judge_token="# -- libretro-options-judge limbs=5 default=$_oj_default vocabulary=$_oj_vocab silent=$_oj_silent visible=$_oj_visible dpad-default=$_oj_dpaddefault"
   fi
 fi
 result runner-process.judge.libretro-options
@@ -6992,7 +7002,7 @@ result runner-process.judge.libretro-info
 # requires an `ok` result followed by a `# -- libretro` line for every counted id).
 check_descriptors() {
   _cd_out="$tmp/runs/libretro-descriptors-judge.out"
-  if ROOT="$root" sh "$root/tools/check/libretro-descriptors.sh" "$1" "$2" "$3" "$4" > "$_cd_out" 2>&1; then
+  if ROOT="$root" sh "$root/tools/check/libretro-descriptors.sh" "$1" "$2" "$3" "$4" "$5" > "$_cd_out" 2>&1; then
     return 0
   fi
   while IFS= read -r _l; do
@@ -7016,13 +7026,15 @@ elif [ ! -f "$input_table" ]; then
   ok=0; why libretro-descriptors 'data/expected/libretro-input.ids is missing'
 elif [ ! -f "$_desc_labels" ]; then
   ok=0; why libretro-descriptors 'data/expected/libretro-labels.ids is missing'
+elif [ ! -f "$_op_pin" ]; then
+  ok=0; why libretro-descriptors 'data/expected/libretro-options.ids is missing'
 elif [ ! -f "$desc_check" ]; then
   ok=0; why libretro-descriptors "no $desc_check"
 elif [ ! -f "$desc_header" ]; then
   ok=0; why libretro-descriptors "no $desc_header"
 else
-  _desc_m=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
-  if [ "$_desc_m" -eq 0 ]; then
+  _desc_pinrows=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
+  if [ "$_desc_pinrows" -eq 0 ]; then
     ok=0; why libretro-descriptors 'the input pin names no mapped row, so the count would compare nothing'
   else
     run_one "$tmp" libretro-descriptors "$frame_probe" "$module" --mode descriptors
@@ -7034,10 +7046,17 @@ else
       ok=0; why libretro-descriptors "exit $rc: $(sed -n 's/^-- FAIL //p' "$_df" | head -n 1)"
     elif [ -z "$_desc_n" ]; then
       ok=0; why libretro-descriptors 'the probe printed no -- libretro-descriptors n= line'
-    elif [ "$_desc_n" -ne $((2 * _desc_m + 4)) ]; then
-      ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s) on two ports plus 4 summaries"
-    elif check_descriptors "$_df" "$input_table" "$_desc_labels" "$desc_header"; then
-      descriptors_token="# -- libretro-descriptors descriptors=$_desc_m/$_desc_m ports=2 summaries=4"
+    elif check_descriptors "$_df" "$input_table" "$_desc_labels" "$_op_pin" "$desc_header"; then
+      # The checker's own <m> is the D-pad-first expected-row count (32), never the input pin's mapped count.
+      _desc_m=$(sed -n 's/^-- libretro-descriptors n=[0-9][0-9]*\/\([0-9][0-9]*\) ports=2 summaries=4 actions=1$/\1/p' \
+        "$tmp/runs/libretro-descriptors-judge.out" | head -n 1)
+      if [ -z "$_desc_m" ]; then
+        ok=0; why libretro-descriptors 'the checker accepted but printed no -- libretro-descriptors n=... actions=1 pass line'
+      elif [ "$_desc_n" -ne $((2 * _desc_m + 4)) ]; then
+        ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the checker expects $_desc_m row(s) on two ports plus 4 summaries"
+      else
+        descriptors_token="# -- libretro-descriptors descriptors=$_desc_m/$_desc_m ports=2 summaries=4 actions=1"
+      fi
     else
       ok=0
     fi
@@ -7061,8 +7080,8 @@ result runner-process.libretro.descriptors
 : > "$tmp/why"
 ok=1
 descriptors_judge_token=
-if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ] || [ ! -f "$_desc_labels" ]; then
-  ok=0; why libretro-descriptors 'the probe, module, pin, labels pin, checker or header is missing, so no limb can run'
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ] || [ ! -f "$_desc_labels" ] || [ ! -f "$_op_pin" ]; then
+  ok=0; why libretro-descriptors 'the probe, module, pin, labels pin, options pin, checker or header is missing, so no limb can run'
 elif [ ! -f "$tmp/runs/libretro-descriptors.out" ]; then
   ok=0; why libretro-descriptors 'the accept case left no probe output, so there is nothing to mutate'
 else
@@ -7102,8 +7121,8 @@ else
     fi
     : > "$tmp/why"
     case $_dj_limb in
-      labels-*) self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_src" "$input_table" "$_dj_copy" "$desc_header" ;;
-      *) self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$_desc_labels" "$desc_header" ;;
+      labels-*) self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_src" "$input_table" "$_dj_copy" "$_op_pin" "$desc_header" ;;
+      *) self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$_desc_labels" "$_op_pin" "$desc_header" ;;
     esac
     if [ "$_sc" = ok ] && ! grep -q "$_dj_reason" "$tmp/why"; then
       _sc=wrong-reason

@@ -561,16 +561,20 @@ runner-process.libretro.state
 runner-process.libretro.info
 runner-process.judge.libretro-info
 runner-process.libretro.cases
-# Plan 65-03 (DESC-03; plan 101-01, CTL-02): the input descriptors the module answers SET_INPUT_DESCRIPTORS
-#   with, from a STATIC array generated from the `mapped` rows of data/expected/libretro-input.ids and answered
-#   from retro_set_environment BEFORE init (the probe prints it before api.init()). Every label is the row of
+# Plan 65-03 (DESC-03; plan 101-01, CTL-02; plan 101-02, CTL-01, CTL-02): the input descriptors the module
+#   answers SET_INPUT_DESCRIPTORS with, from a STATIC array generated from the `mapped` rows of
+#   data/expected/libretro-input.ids and answered from retro_set_environment BEFORE init (the probe prints it
+#   before api.init()). Under the D-pad-first default the pre-init set is the D-pad-first set: sixteen analog
+#   rows, four D-pad directions, eleven button-layer rows and the SELECT row, plus two left-stick summaries per
+#   port, so the probe's own `n=` equals twice the checker's `<m>` plus 4. Every label is the row of
 #   data/expected/libretro-labels.ids keyed by the control name (plan 101-01): the shared checker
 #   tools/check/libretro-descriptors.sh reads that pin, and totality is a two-way join against the input pin's
 #   `mapped` rows (a mapped control with no label row is libretro-descriptors-inventory-missing; an orphan or
-#   repeated labels row is libretro-descriptors-label). It reads every numeric device/index/id from the header,
-#   and requires each mapped row on ports 0 and 1 plus two left-stick summaries per port (D-122), so the probe's
-#   own `n=` equals twice the pin's mapped-row count plus 4. `<m>` is the pin's mapped-row count, never typed.
-#   Prints `# -- libretro-descriptors descriptors=<m>/<m> ports=2 summaries=4`.
+#   repeated labels row is libretro-descriptors-label). It reads the D-pad directions, the eleven button rows and
+#   the SELECT label from the options pin's D-pad-first cases, and every numeric device/index/id from the header,
+#   and keys a descriptor by its full (port, device, index, id, label) tuple because four D-pad labels repeat
+#   four analog labels. `<m>` is the checker's expected-row count (32), never typed. Prints
+#   `# -- libretro-descriptors descriptors=<m>/<m> ports=2 summaries=4 actions=1`.
 # runner-process.judge.libretro-descriptors: the descriptor checker's five-limb must-fail control, each a
 #   scratch copy through the SAME check_descriptors the accept case ran: three on the probe output (one `id=`
 #   moved to a value the pin does not carry; one port-0 and one port-1 descriptor line deleted with `n=`
@@ -605,15 +609,18 @@ runner-process.judge.libretro-analog
 #   `# -- libretro-ports-judge limbs=2 none=1 port0-only=1`.
 runner-process.libretro.ports
 runner-process.judge.libretro-ports
-# D-122 (plan 75-02): the core options. libretro.options holds the module's declared variables, the controller
-#   word of every case, its refusal log lines, descriptor labels and, per `visible` row, that all 31 controls are
-#   named on both ports, to data/expected/libretro-options.ids, and requires the two unit lines of the input
-#   binary. Prints `# -- libretro-options keys=<k> cases=<n>/<n> unknown-refused=<u> visible=<sets>`,
+# D-122 (plan 75-02; plan 101-02): the core options. libretro.options holds the module's declared variables, the
+#   controller word of every case, its refusal log lines, descriptor labels and, per `visible` row, that all 31
+#   controls are named on both ports, to data/expected/libretro-options.ids, and requires the two unit lines of
+#   the input binary. The D-pad-first default moves the key order and adds the two no-option D-pad cases, and
+#   the notice rule requires an answered ivs_dpad_first=disabled to log one INFO line. Prints
+#   `# -- libretro-options keys=<k> cases=<n>/<n> unknown-refused=<u> visible=<sets> saved-option=noticed`,
 #   `# -- libretro-input-options deadzones=4 eight=8 start=3 ok=1` and
 #   `# -- libretro-input-schemes dpad=8 stick=16 combos=16 ok=1`.
-# judge.libretro-options: four limbs through the same check_options - a changed default, a pin without `8-way`,
-#   an output without the option log lines, and an output that lost a D-pad-first control on port 0. Prints
-#   `# -- libretro-options-judge limbs=4 default=1 vocabulary=1 silent=1 visible=1`.
+# judge.libretro-options: five limbs through the same check_options - a changed default, a pin without `8-way`,
+#   an output without the option log lines, an output that lost a D-pad-first control on port 0, and the
+#   `disabled-default` stand-in whose no-option D-pad cases are refused by the bare token dpad-default-disabled.
+#   Prints `# -- libretro-options-judge limbs=5 default=1 vocabulary=1 silent=1 visible=1 dpad-default=1`.
 runner-process.libretro.options
 runner-process.judge.libretro-options
 # Plan 75-04 (CTL-05): the controls card. libretro.controls-card requires each option key of the pin, with its

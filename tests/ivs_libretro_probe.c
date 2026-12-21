@@ -1969,7 +1969,7 @@ static int option_stimulus(char *s)
  * its options, raises the update flag once (or reloads, for `load:`), restores the neutral snapshot, runs a
  * clearing frame and a driven frame, and prints controller word 0. */
 static int mode_options(const probe_api *api, const probe_ids *lit, const char *pin,
-                        const ivs_retro_game_info *game, int changed_default)
+                        const ivs_retro_game_info *game, const char *standin)
 {
   FILE *f = NULL;
   uint8_t *s0 = NULL;
@@ -2055,7 +2055,14 @@ static int mode_options(const probe_api *api, const probe_ids *lit, const char *
     }
     /* <id> <options> <stimulus> <expect>: the expect column is never read. */
     option_case_id = first;
-    options_answer = changed_default != 0 && strcmp(second, "-") == 0 ? "ivs_start_button=key-1" : second;
+    /* A stand-in answers every `-` case: `changed-default` moves the START role, `disabled-default` answers
+     * the D-pad option so the no-option D-pad cases measure the keypad-first scheme and must be refused. */
+    if (strcmp(second, "-") == 0 && standin != NULL) {
+      options_answer = strcmp(standin, "disabled-default") == 0 ? "ivs_dpad_first=disabled"
+                                                                : "ivs_start_button=key-1";
+    } else {
+      options_answer = second;
+    }
     if (strncmp(second, "load:", 5u) == 0) {
       api->unload_game();
       if (api->load_game(game) != 1) {
@@ -4238,7 +4245,7 @@ static void usage(void)
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry|late] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
-         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default] [--options-answer <k=v>]\n"
+         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default|disabled-default] [--options-answer <k=v>]\n"
          "       [--mem-ids <path>] [--mapping-ids <path>] [--guest-lane inventory|default] [--guest-standin pass|cached|constant|sector-off|wrong-base|stale|swap]\n"
          "       [--load-standin skip] (--mode load-frames)\n"
          "       [--frame-index <k>] [--max-frames <n>] [--pcm] [--pcm-max-frames <n>] [--distinct-min <n>] (--mode capture-k)\n"
@@ -4605,13 +4612,20 @@ int main(int argc, char **argv)
     usage();
     return 1;
   }
+  /* The demo modes press JOYPAD_B and expect the keypad-first KEY 1 word (the committed pressed=00D02020), so
+   * they pin the scheme they measure at load, exactly as the input and ports modes do. */
+  if (strcmp(mode, "demo-ordinary") == 0 || strcmp(mode, "demo-null") == 0 || strcmp(mode, "demo-reload") == 0) {
+    options_answer = "ivs_dpad_first=disabled";
+    options_answer_on = 1;
+  }
   if (strcmp(mode, "options") == 0) {
     if (options_ids == NULL || ivsn_literals == NULL) {
       printf("-- FAIL libretro-probe-usage: --mode options needs --options-ids and --ivsn-literals\n");
       usage();
       return 1;
     }
-    if (options_standin_arg != NULL && strcmp(options_standin_arg, "changed-default") != 0) {
+    if (options_standin_arg != NULL && strcmp(options_standin_arg, "changed-default") != 0 &&
+        strcmp(options_standin_arg, "disabled-default") != 0) {
       printf("-- FAIL libretro-probe-usage: unknown --options-standin %s\n", options_standin_arg);
       usage();
       return 1;
@@ -5167,7 +5181,7 @@ int main(int argc, char **argv)
         (void)dlclose(handle);
         return 1;
       }
-      rc = mode_options(&api, &lit, options_ids, &game, options_standin_arg != NULL);
+      rc = mode_options(&api, &lit, options_ids, &game, options_standin_arg);
     } else if (strcmp(mode, "guest-readback") == 0) {
       probe_ids lit;
       probe_ids mem;

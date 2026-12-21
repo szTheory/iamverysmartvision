@@ -64,7 +64,7 @@ A non-neutral D-pad replaces the stick's disc, and opposite D-pad directions can
 ivs_start_button: enter|key-1|key-2|key-3 (default enter)
 ivs_disc_mode: 16-way|8-way (default 16-way)
 ivs_disc_deadzone: 8192|4096|12288|16384 (default 8192)
-ivs_dpad_first: disabled|enabled (default disabled)
+ivs_dpad_first: enabled|disabled (default enabled)
 A key-1, key-2 or key-3 START role exchanges the two controls: START gives that key, and the
 button that gave the key gives ENTER.
 Under D-pad-first, ENTER moves to SELECT plus that key's button.
