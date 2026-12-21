@@ -5,17 +5,16 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
-## [0.10.1]
+## [0.10.2]
 
-Prerelease player preview for Linux x86_64. The guest-visible change is `none`: this patch ships evidence tooling and records and changes no picture, sound, input or save-state behaviour. The published frame stays 159x192, the package member list stays eleven files, and no shared object is shipped. [nc]
+Prerelease player preview for Linux x86_64. This patch changes the host/player surface only; the machine core, the input path, the profile, the snapshot schema and the claim ledger are unchanged. The package member list stays eleven files, and no shared object is shipped. [nc]
 
-- Maintainers: the audio non-silence, press-to-frame and load-every-frame checks now each have a committed must-fail stand-in that the gate refuses by name, so a check that silently proves nothing turns the gate red. [nc]
-- Maintainers: the headless capture capability gate proved frame bytes and PCM captured from the shipped module; the capture lane is a dispatch and weekly job, is never required, and is not cited as release evidence. [nc]
-- Maintainers: the runner, callback and frontend flicker protocol ships with one deliberately misaligned control; no golden moved and no default was tuned to the observation. [nc]
-- Maintainers: the owner-content sweep is a local, `refs/`-only instrument with `evidence: none`; it commits no owner image, digest, title or frame and supports no claim. [nc]
-- Maintainers: the maintenance lane is a dispatch and weekly job, is never required, and is not cited as release evidence. [nc]
+- The D-pad moves the disc by default, and the left stick is the second 16-way movement input. [nc]
+- The first action-set profile ships with a per-content remap, so a player can give one program its own button layout without editing a tracked file. [nc]
+- A legacy remap shim is refused or migrated by name, and the card tells the player which file to remove. [nc]
+- No EXEC, GROM, commercial cartridge, manual scan or overlay was read, named or copied, and the mapping is a project-authored default, never a hardware claim. [nc]
 - No claim is minted or promoted: the ledger stays at `claims=29 provisional=28`, nothing is at measured-hardware, and every statement is given as profile plus evidence tier plus artifact. [nc]
-- D10 (physical measurement), D11 (the owner's real EXEC and GROM), D-124 (graphical frontend runs) and C105 (object-field and border origin) stay open. [nc]
+- D10 (physical measurement), D11 (the owner's real EXEC and GROM), D-124 (graphical frontend pause) and C105 (object-field and border origin) keep their standing dispositions. [nc]
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -52,6 +51,18 @@ Prerelease player preview for Linux x86_64. The guest-visible change is `none`: 
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.10.1]
+
+Prerelease player preview for Linux x86_64. The guest-visible change is `none`: this patch ships evidence tooling and records and changes no picture, sound, input or save-state behaviour. The published frame stays 159x192, the package member list stays eleven files, and no shared object is shipped. [nc]
+
+- Maintainers: the audio non-silence, press-to-frame and load-every-frame checks now each have a committed must-fail stand-in that the gate refuses by name, so a check that silently proves nothing turns the gate red. [nc]
+- Maintainers: the headless capture capability gate proved frame bytes and PCM captured from the shipped module; the capture lane is a dispatch and weekly job, is never required, and is not cited as release evidence. [nc]
+- Maintainers: the runner, callback and frontend flicker protocol ships with one deliberately misaligned control; no golden moved and no default was tuned to the observation. [nc]
+- Maintainers: the owner-content sweep is a local, `refs/`-only instrument with `evidence: none`; it commits no owner image, digest, title or frame and supports no claim. [nc]
+- Maintainers: the maintenance lane is a dispatch and weekly job, is never required, and is not cited as release evidence. [nc]
+- No claim is minted or promoted: the ledger stays at `claims=29 provisional=28`, nothing is at measured-hardware, and every statement is given as profile plus evidence tier plus artifact. [nc]
+- D10 (physical measurement), D11 (the owner's real EXEC and GROM), D-124 (graphical frontend runs) and C105 (object-field and border origin) stay open. [nc]
 
 ## [0.10.0]
 
