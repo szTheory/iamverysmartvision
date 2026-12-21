@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+# The RetroPad position pin (plan 101-05, CTL-03): the position phrase of every joypad id the
+# controls card names, so the card's first column is a position and never a joypad letter or a
+# device name. Written by hand from the RetroPad control layout, never from module output.
+#
+# Grammar, one row per line:
+#   <joypad-id> <position_token>
+# The position is the token with `_` read as a space (`south_face_button` -> `south face button`),
+# matching every pin in this tree. THE PIN IS TOTAL for the sixteen joypad ids: a joypad id the card
+# names with no row here is a card finding by name. No row names a joypad letter, a device or a
+# title; the player bridges a position to a physical button through the frontend's own Controls
+# screen, which the card names. The fifteen mapped ids of data/expected/libretro-input.ids and the
+# sixteenth id (DOWN, used by no control of the keypad-first scheme) all carry a row.
+B south_face_button
+Y west_face_button
+A east_face_button
+X north_face_button
+L left_shoulder
+R right_shoulder
+L2 left_trigger
+R2 right_trigger
+L3 left_stick_click
+R3 right_stick_click
+SELECT select_button
+START start_button
+UP D-pad_up
+DOWN D-pad_down
+LEFT D-pad_left
+RIGHT D-pad_right

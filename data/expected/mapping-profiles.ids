@@ -40,6 +40,6 @@ row default DOWN DISC_S
 row default DOWN+LEFT DISC_SW
 row default LEFT DISC_W
 row default UP+LEFT DISC_NW
-row default Y SIDE_TOP
+row default X SIDE_TOP
 row default B SIDE_LOWER_LEFT
 row default A SIDE_LOWER_RIGHT

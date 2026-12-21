@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+# The descriptor-label pin (plan 101-01, CTL-02): one row per `mapped` control of
+# data/expected/libretro-input.ids, in that file's order. Written by hand from the mapping table and
+# data/expected/libretro-input.ids, never from module output. It supersedes the derivation sentence at
+# data/expected/libretro-input.ids:37-41, which is left as history; this pin is the single source of
+# every descriptor label now, and both programs that derived one read it instead:
+#   host/CMakeLists.txt                    the generated descriptor array's `description` strings
+#   tools/check/libretro-descriptors.sh    the expected label of every descriptor
+#   tools/check/libretro-options.sh        the expected label of every `visible` control
+#
+# Grammar, one row per line:
+#   <IVS_CTRL_name> <label-token> <class>
+# The label is the token with `_` read as a space (`ACTION_1` -> `ACTION 1`, `START_(ENTER)` ->
+# `START (ENTER)`), matching every pin in this tree. <class> is one of `action|start|keypad|disc` and
+# records what the label names, not a behaviour. THE PIN IS TOTAL BOTH WAYS against the input pin's
+# `mapped` rows: every mapped control has exactly one row here, and a row naming a control the input
+# pin does not map (or a repeated row) is a finding. The order below follows the input pin; the
+# generator and the checkers key by control name, so the order is documentation, not semantics.
+IVS_CTRL_KEY_1 KEY_1 keypad
+IVS_CTRL_KEY_2 KEY_2 keypad
+IVS_CTRL_KEY_3 KEY_3 keypad
+IVS_CTRL_KEY_4 KEY_4 keypad
+IVS_CTRL_KEY_5 KEY_5 keypad
+IVS_CTRL_KEY_6 KEY_6 keypad
+IVS_CTRL_KEY_7 KEY_7 keypad
+IVS_CTRL_KEY_8 KEY_8 keypad
+IVS_CTRL_KEY_9 KEY_9 keypad
+IVS_CTRL_KEY_CLEAR KEY_CLEAR keypad
+IVS_CTRL_KEY_0 KEY_0 keypad
+IVS_CTRL_KEY_ENTER START_(ENTER) start
+IVS_CTRL_DISC_N DISC_N disc
+IVS_CTRL_DISC_NNE DISC_NNE disc
+IVS_CTRL_DISC_NE DISC_NE disc
+IVS_CTRL_DISC_ENE DISC_ENE disc
+IVS_CTRL_DISC_E DISC_E disc
+IVS_CTRL_DISC_ESE DISC_ESE disc
+IVS_CTRL_DISC_SE DISC_SE disc
+IVS_CTRL_DISC_SSE DISC_SSE disc
+IVS_CTRL_DISC_S DISC_S disc
+IVS_CTRL_DISC_SSW DISC_SSW disc
+IVS_CTRL_DISC_SW DISC_SW disc
+IVS_CTRL_DISC_WSW DISC_WSW disc
+IVS_CTRL_DISC_W DISC_W disc
+IVS_CTRL_DISC_WNW DISC_WNW disc
+IVS_CTRL_DISC_NW DISC_NW disc
+IVS_CTRL_DISC_NNW DISC_NNW disc
+IVS_CTRL_SIDE_TOP ACTION_3 action
+IVS_CTRL_SIDE_LOWER_LEFT ACTION_1 action
+IVS_CTRL_SIDE_LOWER_RIGHT ACTION_2 action

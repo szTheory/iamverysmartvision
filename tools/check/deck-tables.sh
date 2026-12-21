@@ -22,7 +22,7 @@
 #   a profile outside the three, the two pins' sets differ,
 #     or the set is not exactly the three                  -> deck-tables-profile
 #   an action outside the closed vocabulary                -> deck-tables-action
-#   the (profile, action) set is not the full 3 x 31
+#   the (profile, action) set is not the full 3 x 32
 #     vocabulary (every profile carries every action)       -> deck-tables-coverage
 #   a control that is not a `mapped` row of the input pin  -> deck-tables-control
 #   required/optional outside {required, optional}         -> deck-tables-required
@@ -57,7 +57,7 @@ rc=0
 bad() { printf -- '-- FAIL %s: %s\n' "$1" "$2"; rc=1; }
 
 # The phase's frozen words, not data.
-actions_vocab="move_n move_nne move_ne move_ene move_e move_ese move_se move_sse move_s move_ssw move_sw move_wsw move_w move_wnw move_nw move_nnw primary secondary start select clear key_0 key_1 key_2 key_3 key_4 key_5 key_6 key_7 key_8 key_9"
+actions_vocab="move_n move_nne move_ne move_ene move_e move_ese move_se move_sse move_s move_ssw move_sw move_wsw move_w move_wnw move_nw move_nnw primary secondary tertiary start select clear key_0 key_1 key_2 key_3 key_4 key_5 key_6 key_7 key_8 key_9"
 profiles_vocab="generic profile-a profile-b"
 reasons_vocab="action-set-pending owner-unconfirmed dpad-under-16"
 
@@ -186,8 +186,8 @@ if ! cmp -s "$tmp/profiles.set" "$tmp/constants"; then
   bad deck-tables-profile "the profile set is not exactly generic, profile-a, profile-b"
 fi
 
-# Every (profile, action) pair of the frozen 3 x 31 vocabulary must be present. The duplicate check
-# above already enforces "at most once"; together they enforce exactly 93 rows, so a dropped action
+# Every (profile, action) pair of the frozen 3 x 32 vocabulary must be present. The duplicate check
+# above already enforces "at most once"; together they enforce exactly 96 rows, so a dropped action
 # row is a finding rather than a smaller derived count.
 : > "$tmp/expected"
 for _p in $profiles_vocab; do

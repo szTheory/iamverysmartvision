@@ -32,6 +32,7 @@
 #   a literal row whose byte != FF XOR cleared                      -> guest-readback-literal
 #   the probe's own `libretro-guest-readback-anchor` refusal        -> guest-readback-anchor
 #   the probe's own `libretro-guest-readback-not-live` refusal      -> guest-readback-not-live
+#   the probe's own `libretro-guest-readback-standin-vacuous` refusal -> guest-readback-standin-vacuous
 #   a present lane's selected target set is zero (evaluated ONCE, before the per-row comparison) -> guest-readback-empty
 #   every row's byte identical (more than one row)                  -> guest-readback-constant
 #   a reported word equal to the controller word (word == ctrl & 0xFFFF) -> guest-readback-not-guest
@@ -140,6 +141,9 @@ awk '
     next
   }
   END {
+    # A vacuous stand-in (the probe changed no observation) is a refusal by name, so the checker is honest
+    # when run alone and does not rely on the runner out-of-band grep of the probe output.
+    if (vacuous != 0) { bad("standin-vacuous", "the probe reported a vacuous stand-in"); exit 1 }
     if (literal_bad != "") bad("literal", "a literal row whose byte is not FF XOR cleared:" literal_bad)
     if (anchor != "") { bad("anchor", anchor); exit 1 }
     if (notlive != "") { bad("not-live", notlive); exit 1 }

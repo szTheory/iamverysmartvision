@@ -4,21 +4,28 @@
 # Project-authored. It writes a frontend remap named after the BASENAME of an owner content file into
 # the frontend's remaps directory. It never opens, stats or reads the content path: only `basename`
 # sees it, so a missing path, a FIFO or an owner image behave the same. The generic table is the
-# byte-identical content of ivs-core.rmp. The per-title profiles are neutral selectors and
-# are `declared-not-run` until an owner-confirmed pass, so asking for one refuses and writes nothing.
+# byte-identical content of ivs-core.rmp. `--profile generic` writes that `.rmp` alone; `--profile
+# profile-a` writes the pair: the `.rmp` first, then a 106-byte per-content `.opt` (the four option
+# values that make the action set a real option set), in that order. `--profile profile-b` stays
+# `declared-not-run` and refuses. The `.opt` is never force-overwritten: a differing file is
+# `opt-exists-differs`, an unreadable one `opt-unreadable`, a symlinked `config/ivs` directory
+# `opt-symlink`; the Phase 100 ladder classifies the `.opt`'s own unsafe shapes first.
 # Usage: sh make-content-remap.sh --content <path> [--profile <generic|profile-a|profile-b>]
 #                                 [--retroarch-dir <dir>] [--dry-run] [--force] [--migrate] [--help]
-# An existing target that differs from the generated table is refused unless --force is given, so a remap
-# saved from the frontend's own screen is never replaced by accident. The write goes to a temporary file in
-# the same directory and is renamed into place. A symlinked config, remaps or ivs component is refused.
+# The write goes to a temporary file in the same directory and is renamed into place. A symlinked config,
+# remaps or ivs component is refused.
 #
 # THE LEGACY SHIM (plan 100-03, QGT-03, T-100-05..08). A v0.7.x old-form per-content remap written by the
-# earlier generator at <ra>/remaps/<stem>.rmp (or a legacy file at the new path, or a .opt override) is
-# classified by WHOLE-FILE BYTES, never by filename: a file byte-identical to the embedded 1373-byte table
-# is reported (or migrated with --migrate); any other file is `legacy-unrecognized` on stdout at exit 0 and
-# left untouched. The ladder executes BEFORE --force and the two are not interchangeable: --force replaces a
-# differing user file that is NOT a legacy candidate, but only --migrate acts on a detected legacy
-# candidate. An existing .opt is `legacy-option-override` and is never rewritten; two legacy .rmp
+# earlier generator at <ra>/remaps/<stem>.rmp (or a file at the new path, or a legacy .opt) is classified by
+# WHOLE-FILE BYTES, never by filename: a file byte-identical to the embedded 1373-byte table is reported (or
+# migrated with --migrate). At the new target a file byte-identical to the table this generator writes is
+# the idempotent no-op; any other file is `legacy-unrecognized` on stdout at exit 0 and left untouched. At
+# the old path a differing file is `legacy-unrecognized` and left alone while the ordinary generation still
+# writes the new target. The ladder executes BEFORE --force and supersedes it at the new target: an
+# unrecognized file there is never overwritten, even under --force, and only --migrate acts on a detected
+# legacy candidate. An .opt byte-identical to the embedded legacy table is `legacy-option-override` and is
+# never rewritten; any other .opt is the player's own current-format option file (the companion of the
+# `option+remap` mechanism) and does not block the companion .rmp write. Two legacy .rmp
 # candidates are `legacy-multiple`. --migrate backs up with an exclusive create, `cmp`s the backup BEFORE
 # any `rm`, and deletes only then. Stat before open refuses a symlink, directory, FIFO or unreadable file
 # by name.
@@ -135,9 +142,53 @@ legacy_check_one() {
   esac
 }
 
+# The new target, classified by whole-file bytes. 0 = legacy candidate (byte-identical to the embedded
+# legacy table); 1 = the table this generator writes, already in place (the idempotent no-op); 2 = absent;
+# 3 = an unrecognized file (printed on stdout and left untouched at exit 0, never overwritten, even under
+# --force). An unsafe candidate or a cmp read error dies by name.
+legacy_check_new() {
+  _np=$1
+  [ -L "$_np" ] && die "legacy-symlink: $_np"
+  [ -e "$_np" ] || return 2
+  [ -d "$_np" ] && die "legacy-is-directory: $_np"
+  [ -f "$_np" ] || die "legacy-not-regular: $_np"
+  legacy_contain "$_np"
+  cmp -s "$_np" "$tmpd/legacy"; _nrc=$?
+  case $_nrc in
+    0) return 0 ;;
+    1)
+      cmp -s "$_np" "$tmpd/table"; _ngc=$?
+      case $_ngc in
+        0) return 1 ;;
+        1) printf 'shim=refused reason=legacy-unrecognized path=%s\n' "$_np"; return 3 ;;
+        *) die "legacy-unreadable: $_np" ;;
+      esac
+      ;;
+    *) die "legacy-unreadable: $_np" ;;
+  esac
+}
+
+# The .opt candidate is a legacy artifact ONLY when it is byte-identical to the embedded legacy table; any
+# other .opt is the player's own current-format option file (the companion of the `option+remap` mechanism)
+# and must not block the companion .rmp write. Stat before open, then whole-file bytes.
+legacy_check_opt() {
+  _op=$1
+  [ -L "$_op" ] && die "legacy-symlink: $_op"
+  [ -e "$_op" ] || return 0
+  [ -d "$_op" ] && die "legacy-is-directory: $_op"
+  [ -f "$_op" ] || die "legacy-not-regular: $_op"
+  legacy_contain "$_op"
+  cmp -s "$_op" "$tmpd/legacy"; _orc=$?
+  case $_orc in
+    0) die "legacy-option-override: $_op" ;;
+    1) return 0 ;;
+    *) die "legacy-unreadable: $_op" ;;
+  esac
+}
+
 # The fixed candidates (never a directory enumeration): the new target, the old generator's path, and
-# the .opt override. The .opt is refused whenever it exists as a regular file and does not count toward
-# multiple; two legacy .rmp candidates are legacy-multiple.
+# the .opt override. The .opt is a legacy candidate only by bytes and does not count toward multiple; two
+# legacy .rmp candidates are legacy-multiple.
 legacy_ladder() {
   _new=$target
   _old="$ra_dir/remaps/$stem.rmp"
@@ -145,17 +196,14 @@ legacy_ladder() {
   _lc_count=0
   _lc_path=
   _lc_new=0
-  legacy_check_one "$_new"; _lcr=$?
-  if [ "$_lcr" -eq 0 ]; then _lc_count=$((_lc_count + 1)); _lc_path=$_new; _lc_new=1; fi
+  legacy_check_new "$_new"; _lcr=$?
+  case $_lcr in
+    0) _lc_count=$((_lc_count + 1)); _lc_path=$_new; _lc_new=1 ;;
+    3) legacy_skip_write=1 ;;
+  esac
   legacy_check_one "$_old"; _lcr=$?
   if [ "$_lcr" -eq 0 ]; then _lc_count=$((_lc_count + 1)); _lc_path=$_old; fi
-  if [ -L "$_opt" ]; then die "legacy-symlink: $_opt"; fi
-  if [ -e "$_opt" ]; then
-    [ -d "$_opt" ] && die "legacy-is-directory: $_opt"
-    [ -f "$_opt" ] || die "legacy-not-regular: $_opt"
-    legacy_contain "$_opt"
-    die "legacy-option-override: $_opt"
-  fi
+  legacy_check_opt "$_opt"
   if [ "$_lc_count" -gt 1 ]; then die "legacy-multiple: $_new $_old"; fi
   if [ "$_lc_count" -eq 0 ]; then return 0; fi
   if [ "$migrate" -eq 1 ]; then
@@ -194,11 +242,14 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-# The per-title selectors exist as a function of --profile so a later owner-confirmed pass changes a
-# constant here, not the script. Until then both title profiles are declared-not-run.
+# The per-title selectors exist as a function of --profile. `profile-a` is active: it writes the pair
+# (the `.rmp` and the 106-byte `.opt`). `profile-b` stays `declared-not-run` until its action set is
+# confirmed; asking for it refuses and writes nothing.
+write_opt=0
 case $profile in
   generic) ;;
-  profile-a | profile-b) die "profile-declared-not-run: $profile (action-set-pending)" ;;
+  profile-a) write_opt=1 ;;
+  profile-b) die "profile-declared-not-run: profile-b (action-set-pending)" ;;
   *) die "profile: unknown $profile (expected generic, profile-a or profile-b)" ;;
 esac
 [ -n "$content" ] || die 'content-stem: --content is required'
@@ -222,9 +273,12 @@ fi
 # The frontend reads a content remap from a directory named after the core.
 outdir="$ra_dir/config/remaps/ivs"
 target="$outdir/$stem.rmp"
+optdir="$ra_dir/config/ivs"
+opttarget="$optdir/$stem.opt"
 [ -L "$outdir" ] && die "remap directory is a symlink: $outdir"
 [ -L "$ra_dir/config" ] && die "config directory is a symlink: $ra_dir/config"
 [ -L "$ra_dir/config/remaps" ] && die "remaps directory is a symlink: $ra_dir/config/remaps"
+[ "$write_opt" -eq 1 ] && [ -L "$ra_dir/config/ivs" ] && die "opt-symlink: $ra_dir/config/ivs"
 
 # A target that is a directory or a symlink is refused, and so is a target whose nearest existing
 # parent resolves inside this script's own directory (the asset tree).
@@ -239,31 +293,8 @@ trap 'rm -rf "$tmpd"; [ -z "$tmpf" ] || rm -f "$tmpf"' EXIT
 trap 'exit 2' HUP INT TERM
 legacy_rmp_write > "$tmpd/legacy" || die 'cannot stage the legacy table'
 
-# The legacy ladder executes BEFORE the --force arm and the two are not interchangeable: --force replaces
-# a differing user file that is NOT a legacy candidate, but only --migrate acts on a detected legacy
-# candidate. A legacy candidate at the new target path therefore writes nothing even under --force.
-legacy_skip_write=0
-legacy_ladder
-if [ "$legacy_skip_write" -eq 1 ]; then exit 0; fi
-
-p=$outdir
-while [ ! -d "$p" ] && [ "$p" != "/" ] && [ "$p" != "." ]; do p=$(dirname "$p"); done
-pp=$(cd -P -- "$p" 2> /dev/null && pwd -P) || die "cannot resolve $outdir"
-case $pp in
-  "$sdir_p" | "$sdir_p"/*) die "target resolves inside the asset tree: $target" ;;
-esac
-# The generated remap belongs in the frontend's remaps directory, outside the checkout. A target that
-# resolves inside the repository is refused as well, so a generated `.rmp` is never silently created in
-# the source tree where it could be committed. Outside a git checkout this guard cannot apply.
-if top=$(git -C "$sdir" rev-parse --show-toplevel 2> /dev/null) && [ -n "$top" ]; then
-  top_p=$(cd -P -- "$top" 2> /dev/null && pwd -P) || top_p=
-  if [ -n "$top_p" ]; then
-    case $pp in
-      "$top_p" | "$top_p"/*) die "target resolves inside the repository: $target" ;;
-    esac
-  fi
-fi
-
+# The generated table is built BEFORE the ladder so the ladder can recognise its own output as the
+# idempotent no-op rather than reporting it legacy-unrecognized.
 cat > "$tmpd/table" <<'TABLE'
 # The generic (core-level) controller remap for the ivs libretro core (plan 67-02, DECK-02, T-67-04).
 # Project-authored. The value range (2026-12-11, D-113) and the key form (2026-12-14, D-122) are
@@ -294,17 +325,79 @@ input_player1_btn_l3 = "14"
 input_player1_btn_r3 = "15"
 TABLE
 
+# The per-content option file is four newline-terminated `key = "value"` lines in the options pin's
+# order, no header and always all four keys: the frontend loads a `.opt` INSTEAD of the base config,
+# so a partial file would reset the unlisted options to the core defaults. 106 bytes, self-checked.
+if [ "$write_opt" -eq 1 ]; then
+  cat > "$tmpd/opt" <<'OPT'
+ivs_start_button = "enter"
+ivs_disc_mode = "16-way"
+ivs_disc_deadzone = "8192"
+ivs_dpad_first = "enabled"
+OPT
+  opt_bytes=$(wc -c < "$tmpd/opt" | tr -d ' ')
+  [ "$opt_bytes" -eq 106 ] || die 'the option file is not 106 bytes'
+fi
+
 targets=$(grep -c '^input_player1_btn_' "$tmpd/table" | tr -d ' ')
 [ "$targets" -gt 0 ] || die 'the generic table holds no assignment'
 
-# An existing different file is the user's: refuse it unless --force names the overwrite.
+# The legacy ladder executes BEFORE the --force arm and supersedes it at the new target: --force no longer
+# replaces a file the ladder classifies, so an unrecognized new-target file is left untouched at exit 0 even
+# under --force. Only --migrate acts on a detected legacy candidate.
+legacy_skip_write=0
+legacy_ladder
+if [ "$legacy_skip_write" -eq 1 ]; then exit 0; fi
+
+p=$outdir
+while [ ! -d "$p" ] && [ "$p" != "/" ] && [ "$p" != "." ]; do p=$(dirname "$p"); done
+pp=$(cd -P -- "$p" 2> /dev/null && pwd -P) || die "cannot resolve $outdir"
+case $pp in
+  "$sdir_p" | "$sdir_p"/*) die "target resolves inside the asset tree: $target" ;;
+esac
+# The generated remap belongs in the frontend's remaps directory, outside the checkout. A target that
+# resolves inside the repository is refused as well, so a generated `.rmp` is never silently created in
+# the source tree where it could be committed. Outside a git checkout this guard cannot apply.
+if top=$(git -C "$sdir" rev-parse --show-toplevel 2> /dev/null) && [ -n "$top" ]; then
+  top_p=$(cd -P -- "$top" 2> /dev/null && pwd -P) || top_p=
+  if [ -n "$top_p" ]; then
+    case $pp in
+      "$top_p" | "$top_p"/*) die "target resolves inside the repository: $target" ;;
+    esac
+  fi
+fi
+
+# The ladder normally classifies the new target first, so this is a defensive guard against a file that
+# appears between the ladder and the write. An existing different file is the user's: refuse it unless
+# --force names the overwrite.
 if [ -e "$target" ] && { [ ! -f "$target" ] || ! cmp -s "$tmpd/table" "$target"; } && [ "$force" -ne 1 ]; then
   die "target-exists-differs: $target (use --force to replace it)"
+fi
+
+# The `.opt` classification executes AFTER the legacy ladder (which already owns the file's unsafe shapes:
+# a symlinked file is legacy-symlink, a directory legacy-is-directory, a FIFO legacy-not-regular, an
+# unreadable file legacy-unreadable, and legacy bytes legacy-option-override) and BEFORE the dry-run
+# exit, so a differing target refuses before anything is printed as a preview. This arm owns only the
+# shapes the ladder does not: a symlinked config/ivs directory (opt-symlink, above), a differing
+# current-format file (opt-exists-differs), a cmp read error (opt-unreadable) and a failed write
+# (opt-write-failed). --force is never consulted for the .opt, so it has no escape.
+opt_status=write
+if [ "$write_opt" -eq 1 ] && [ -e "$opttarget" ]; then
+  cmp -s "$tmpd/opt" "$opttarget"; _orc=$?
+  case $_orc in
+    0) opt_status=noop ;;
+    1) die "opt-exists-differs: $opttarget" ;;
+    *) die "opt-unreadable: $opttarget" ;;
+  esac
 fi
 
 if [ "$dry" -eq 1 ]; then
   printf 'output=%s\n' "$target"
   printf 'targets=%s\n' "$targets"
+  if [ "$write_opt" -eq 1 ]; then
+    printf 'opt=%s\n' "$opttarget"
+    printf 'opt-bytes=106\n'
+  fi
   exit 0
 fi
 mkdir -p "$outdir" || die "cannot create $outdir"
@@ -317,6 +410,21 @@ else
   mv -f "$tmpf" "$target" || die "cannot write $target"
   tmpf=
 fi
+# The pair cannot be written atomically. The `.rmp` is written first and the `.opt` after it, so a
+# failure between them leaves a complete `.rmp` and no `.opt`, the safe half. Never the reverse: an
+# `.opt` without its `.rmp` would enable D-pad-first on the frontend's default bindings.
+if [ "$write_opt" -eq 1 ] && [ "$opt_status" = write ]; then
+  mkdir -p "$optdir" || die "opt-write-failed: $optdir"
+  tmpf=$(mktemp "$optdir/.ivs-opt.XXXXXX") || die "opt-write-failed: $opttarget"
+  cp "$tmpd/opt" "$tmpf" || die "opt-write-failed: $opttarget"
+  chmod 644 "$tmpf" || die "opt-write-failed: $opttarget"
+  mv -f "$tmpf" "$opttarget" || die "opt-write-failed: $opttarget"
+  tmpf=
+fi
 printf 'output=%s\n' "$target"
 printf 'targets=%s\n' "$targets"
+if [ "$write_opt" -eq 1 ]; then
+  printf 'opt=%s\n' "$opttarget"
+  printf 'opt-bytes=106\n'
+fi
 exit 0

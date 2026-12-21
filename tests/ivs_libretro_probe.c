@@ -217,6 +217,11 @@ static int ports_standin = PORTS_STANDIN_PASS;
 static int options_mode;
 static const ivs_retro_variable *option_variables; /* the SET_VARIABLES array */
 static const char *options_answer = "-";
+/* --options-answer <k=v>: the answer --mode input/ports gives at LOAD, so a mode that must measure the
+ * keypad-first scheme pins ivs_dpad_first=disabled explicitly instead of inheriting the D-pad-first default.
+ * The gate widens GET_VARIABLE/GET_VARIABLE_UPDATE only; the state callback's option branch stays as it was,
+ * because those modes' stimuli arrive through row_prepare's drive branch. */
+static int options_answer_on;
 static char option_value[OPTION_LONG_BYTES + 1u];
 static int options_updated;
 static const char *option_case_id = "-";
@@ -875,13 +880,13 @@ static int on_environment(unsigned cmd, void *data)
       option_set_calls++;
       return 1;
     case IVS_RETRO_ENVIRONMENT_GET_VARIABLE:
-      if ((options_mode == 0 && guest_mode == 0) || data == NULL) {
+      if ((options_mode == 0 && guest_mode == 0 && options_answer_on == 0) || data == NULL) {
         return 0;
       }
       option_get_calls++;
       return option_get((ivs_retro_variable *)data);
     case IVS_RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
-      if ((options_mode == 0 && guest_mode == 0) || data == NULL) {
+      if ((options_mode == 0 && guest_mode == 0 && options_answer_on == 0) || data == NULL) {
         return 0;
       }
       option_update_calls++;
@@ -1964,7 +1969,7 @@ static int option_stimulus(char *s)
  * its options, raises the update flag once (or reloads, for `load:`), restores the neutral snapshot, runs a
  * clearing frame and a driven frame, and prints controller word 0. */
 static int mode_options(const probe_api *api, const probe_ids *lit, const char *pin,
-                        const ivs_retro_game_info *game, int changed_default)
+                        const ivs_retro_game_info *game, const char *standin)
 {
   FILE *f = NULL;
   uint8_t *s0 = NULL;
@@ -2050,7 +2055,14 @@ static int mode_options(const probe_api *api, const probe_ids *lit, const char *
     }
     /* <id> <options> <stimulus> <expect>: the expect column is never read. */
     option_case_id = first;
-    options_answer = changed_default != 0 && strcmp(second, "-") == 0 ? "ivs_start_button=key-1" : second;
+    /* A stand-in answers every `-` case: `changed-default` moves the START role, `disabled-default` answers
+     * the D-pad option so the no-option D-pad cases measure the keypad-first scheme and must be refused. */
+    if (strcmp(second, "-") == 0 && standin != NULL) {
+      options_answer = strcmp(standin, "disabled-default") == 0 ? "ivs_dpad_first=disabled"
+                                                                : "ivs_start_button=key-1";
+    } else {
+      options_answer = second;
+    }
     if (strncmp(second, "load:", 5u) == 0) {
       api->unload_game();
       if (api->load_game(game) != 1) {
@@ -2158,10 +2170,9 @@ static int guest_next_analog(const probe_table *table, size_t from)
 }
 
 /* --mode guest-readback: drive each row through the built module, read the guest's own sysram word at $02F2 and
- * print it. The MEM frame is anchored before any offset; liveness is marker 03C5, frames >= 2 and changed == 1.
- * `limit` is 0 for every row (Task 2) or a positive row cap (Task 1's one-row tracer). */
+ * print it. The MEM frame is anchored before any offset; liveness is marker 03C5, frames >= 2 and changed == 1. */
 static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const probe_ids *mem,
-                               const probe_table *table, const char *mapping, size_t limit)
+                               const probe_table *table, const char *mapping)
 {
   guest_entry entry[GUEST_ENTRIES_MAX];
   unsigned char seen[256];
@@ -2169,11 +2180,11 @@ static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const
   size_t len;
   uint8_t *s0 = NULL;
   uint8_t *s = NULL;
-  size_t sec_off = 0u;
+  size_t sec_off = 0u; /* written by anchor_mem, not read: the shared anchor requires a non-NULL output */
   size_t word_base = 0u;
   size_t addr_lo = 0u;
   size_t words = 0u;
-  size_t in_off = 0u;
+  size_t in_off = 0u; /* written by anchor_input, not read: the shared anchor requires a non-NULL output */
   size_t in_row_off = 0u;
   size_t in_row_bytes = 0u;
   unsigned i;
@@ -2195,9 +2206,6 @@ static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const
       (void)snprintf(entry[n].control, sizeof entry[n].control, "%s", table->row[k].name);
       n++;
     }
-  }
-  if (limit != 0u && n > limit) {
-    n = limit;
   }
   if (n == 0u) {
     printf("-- FAIL libretro-guest-readback-usage: the lane selected no row\n");
@@ -2273,7 +2281,8 @@ static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const
       size_t idx = i;
       if (guest_standin == GUEST_STANDIN_SECTOR_OFF && analog_row_is(&table->row[i])) {
         const int next = guest_next_analog(table, i);
-        if (next >= 0) {
+        /* A single analog row rotates to itself; that is not a real sector change, so it stays vacuous. */
+        if (next >= 0 && (size_t)next != i) {
           idx = (size_t)next;
           standin_changed = 1;
         }
@@ -4236,7 +4245,7 @@ static void usage(void)
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry|late] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
-         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
+         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default|disabled-default] [--options-answer <k=v>]\n"
          "       [--mem-ids <path>] [--mapping-ids <path>] [--guest-lane inventory|default] [--guest-standin pass|cached|constant|sector-off|wrong-base|stale|swap]\n"
          "       [--load-standin skip] (--mode load-frames)\n"
          "       [--frame-index <k>] [--max-frames <n>] [--pcm] [--pcm-max-frames <n>] [--distinct-min <n>] (--mode capture-k)\n"
@@ -4259,6 +4268,7 @@ int main(int argc, char **argv)
   const char *ports_standin_arg = NULL;
   const char *options_ids = NULL;
   const char *options_standin_arg = NULL;
+  const char *options_answer_arg = NULL;
   const char *mem_ids = NULL;
   const char *mapping_ids = NULL;
   const char *guest_lane_arg = NULL;
@@ -4345,6 +4355,13 @@ int main(int argc, char **argv)
       }
       i++;
       options_standin_arg = argv[i];
+    } else if (strcmp(argv[i], "--options-answer") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      options_answer_arg = argv[i];
     } else if (strcmp(argv[i], "--mem-ids") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -4583,13 +4600,32 @@ int main(int argc, char **argv)
     usage();
     return 1;
   }
+  /* --options-answer pins the scheme a mode that omits the option measures. Only --mode input and --mode
+   * ports take it: those are the two modes whose 31-row table is the keypad-first scheme. */
+  if (strcmp(mode, "input") == 0 || strcmp(mode, "ports") == 0) {
+    if (options_answer_arg != NULL) {
+      options_answer = options_answer_arg;
+      options_answer_on = 1;
+    }
+  } else if (options_answer_arg != NULL) {
+    printf("-- FAIL libretro-probe-usage: --options-answer is accepted only with --mode input or --mode ports\n");
+    usage();
+    return 1;
+  }
+  /* The demo modes press JOYPAD_B and expect the keypad-first KEY 1 word (the committed pressed=00D02020), so
+   * they pin the scheme they measure at load, exactly as the input and ports modes do. */
+  if (strcmp(mode, "demo-ordinary") == 0 || strcmp(mode, "demo-null") == 0 || strcmp(mode, "demo-reload") == 0) {
+    options_answer = "ivs_dpad_first=disabled";
+    options_answer_on = 1;
+  }
   if (strcmp(mode, "options") == 0) {
     if (options_ids == NULL || ivsn_literals == NULL) {
       printf("-- FAIL libretro-probe-usage: --mode options needs --options-ids and --ivsn-literals\n");
       usage();
       return 1;
     }
-    if (options_standin_arg != NULL && strcmp(options_standin_arg, "changed-default") != 0) {
+    if (options_standin_arg != NULL && strcmp(options_standin_arg, "changed-default") != 0 &&
+        strcmp(options_standin_arg, "disabled-default") != 0) {
       printf("-- FAIL libretro-probe-usage: unknown --options-standin %s\n", options_standin_arg);
       usage();
       return 1;
@@ -5080,11 +5116,11 @@ int main(int argc, char **argv)
   game.path = cart;
   if (strcmp(mode, "frame") != 0) {
     int rc;
-    if (strcmp(mode, "guest-readback") == 0 && guest_lane == GUEST_LANE_DEFAULT) {
-      /* The default lane's option answer is set BEFORE the load: the adapter reads the options at load and
-       * again only when the update flag is raised, so both reads see ivs_dpad_first=enabled and no row can
-       * run on the old default (the lane-default stimulus arrives through option_stimulus per row). */
-      options_answer = "ivs_dpad_first=enabled";
+    if (strcmp(mode, "guest-readback") == 0) {
+      /* Both lanes answer at load: the default lane needs ivs_dpad_first=enabled, and the inventory lane
+       * needs ivs_dpad_first=disabled because its 31 rows are the keypad-first scheme and the declared
+       * default is now D-pad-first. */
+      options_answer = guest_lane == GUEST_LANE_DEFAULT ? "ivs_dpad_first=enabled" : "ivs_dpad_first=disabled";
     }
     load_t0 = now_ms();
     load_rc = api.load_game(&game);
@@ -5145,7 +5181,7 @@ int main(int argc, char **argv)
         (void)dlclose(handle);
         return 1;
       }
-      rc = mode_options(&api, &lit, options_ids, &game, options_standin_arg != NULL);
+      rc = mode_options(&api, &lit, options_ids, &game, options_standin_arg);
     } else if (strcmp(mode, "guest-readback") == 0) {
       probe_ids lit;
       probe_ids mem;
@@ -5156,7 +5192,7 @@ int main(int argc, char **argv)
         (void)dlclose(handle);
         return 1;
       }
-      rc = mode_guest_readback(&api, &lit, &mem, &table, mapping_ids, 0u);
+      rc = mode_guest_readback(&api, &lit, &mem, &table, mapping_ids);
     } else if (strcmp(mode, "colours") == 0) {
       rc = mode_colours(&api, colour_names, colours_standin);
     } else if (strcmp(mode, "picture") == 0) {

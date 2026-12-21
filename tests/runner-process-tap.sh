@@ -6075,7 +6075,7 @@ else
   _it_bits=$(awk '!/^#/ && NF' "$input_bits" | grep -c .)
   _it_total=$(awk '$1 == "total-bytes" { print $2; exit }' "$ivsn_literals")
   run_one "$tmp" libretro-input-drive "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-    --mode input --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    --mode input --options-answer ivs_dpad_first=disabled --input-table "$input_table" --ivsn-literals "$ivsn_literals"
   _idf="$tmp/runs/libretro-input-drive.out"
   if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
     ok=0
@@ -6123,7 +6123,7 @@ else
       ok=0; why libretro-input-drive 'the moved row is byte-identical to the committed one, so the limb would change nothing'
     else
       run_one "$tmp" libretro-input-drive-down "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-        --mode input --input-table "$tmp/input-down-table.ids" --ivsn-literals "$ivsn_literals"
+        --mode input --options-answer ivs_dpad_first=disabled --input-table "$tmp/input-down-table.ids" --ivsn-literals "$ivsn_literals"
       _idl="$tmp/runs/libretro-input-drive-down.out"
       if [ "$hung" -eq 1 ]; then
         ok=0; why libretro-input-drive 'the moved-row limb did not return'
@@ -6321,7 +6321,7 @@ else
     ok=0; why libretro-ports 'the input pin names no mapped row, so the case would compare nothing'
   else
     run_one "$tmp" libretro-ports "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-      --mode ports --ports-standin pass --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+      --mode ports --ports-standin pass --options-answer ivs_dpad_first=disabled --input-table "$input_table" --ivsn-literals "$ivsn_literals"
     _pof="$tmp/runs/libretro-ports.out"
     if [ "$hung" -eq 1 ]; then
       ok=0; why libretro-ports 'the ports case did not return'
@@ -6355,7 +6355,7 @@ else
   : > "$tmp/ports-judge.limb.why"
   for _pj_limb in none port0-only; do
     run_one "$tmp" "libretro-ports-$_pj_limb" "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-      --mode ports --ports-standin "$_pj_limb" --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+      --mode ports --ports-standin "$_pj_limb" --options-answer ivs_dpad_first=disabled --input-table "$input_table" --ivsn-literals "$ivsn_literals"
     _pjf="$tmp/runs/libretro-ports-$_pj_limb.out"
     _pj_p1=$(sed -n 's/^-- libretro-ports .* port1=\([0-9][0-9]*\) .*$/\1/p' "$_pjf" | head -n 1)
     : > "$tmp/why"
@@ -6389,14 +6389,33 @@ result runner-process.judge.libretro-ports
 # `why` line. Used by the accept case and its judge.
 check_options() {
   _oc_out="$tmp/runs/libretro-options-check.out"
-  if sh "$root/tools/check/libretro-options.sh" words "$1" "$2" "$input_bits" > "$_oc_out" 2>&1; then
+  if sh "$root/tools/check/libretro-options.sh" words "$1" "$2" "$input_bits" "$_op_labels" > "$_oc_out" 2>&1; then
     return 0
   fi
   while IFS= read -r _l; do
-    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(libretro-options-[a-z-]*\):.*/\1/p')
+    # BSD sed has no \| alternation, so the two tokens are two substitutions in one -n program.
+    _t=$(printf '%s\n' "$_l" | sed -n -e 's/^-- FAIL \(dpad-default-disabled\):.*/\1/p' -e 's/^-- FAIL \(libretro-options-[a-z-]*\):.*/\1/p')
     [ -n "$_t" ] || continue
     why "$_t" "${_l#-- FAIL }"
   done < "$_oc_out"
+  return 1
+}
+
+# check_mapping_profiles <pin> <options-pin> <input-pin> [<opt-root>]: the per-content mapping pin through
+# tools/check/mapping-profiles.sh, the SAME checker the mapping limbs drive. Each `-- FAIL mapping-profiles-*`
+# becomes one `why`, so self_control_run's complete-token-set rule reads the checker's own findings. Defined
+# beside check_options (before the remaps case) because the remaps accept case now holds the generated `.opt`
+# to the mapping pin; the guest-readback case and its mapping limbs call it later.
+check_mapping_profiles() {
+  _mp_out="$tmp/runs/libretro-mapping-check.out"
+  if sh "$root/tools/check/mapping-profiles.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_mp_out" 2>&1; then
+    return 0
+  fi
+  while IFS= read -r _l; do
+    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(mapping-profiles-[a-z-]*\):.*/\1/p')
+    [ -n "$_t" ] || continue
+    why "$_t" "${_l#-- FAIL }"
+  done < "$_mp_out"
   return 1
 }
 
@@ -6405,13 +6424,14 @@ check_options() {
 # lines of the source-included input binary cover every dead zone, 8-way boundary, START role and the D-pad-first
 # scheme.
 _op_pin="$root/data/expected/libretro-options.ids"
+_op_labels="$root/data/expected/libretro-labels.ids"
 : > "$tmp/why"
 ok=1
 options_token=
 options_unit_token=
 options_schemes_token=
 if [ -z "$frame_probe" ] || [ -z "$bind_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] ||
-  [ ! -f "$_op_pin" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
+  [ ! -f "$_op_pin" ] || [ ! -f "$_op_labels" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
   ok=0; why libretro-options 'a probe, the module, content, options pin or literals is missing, so the case cannot run'
 elif ! modes_prepare; then
   ok=0; why libretro-options 'the scratch system directory could not be prepared'
@@ -6448,7 +6468,7 @@ result runner-process.libretro.options
 ok=1
 options_judge_token=
 if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$images/lamp-tone.ivsc" ] || [ ! -f "$_op_pin" ] ||
-  [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
+  [ ! -f "$_op_labels" ] || [ ! -f "$input_bits" ] || [ ! -f "$ivsn_literals" ]; then
   ok=0; why libretro-options 'the probe, module, content, options pin or literals is missing, so no limb can run'
 elif ! modes_prepare; then
   ok=0; why libretro-options 'the scratch system directory could not be prepared'
@@ -6457,6 +6477,7 @@ else
   _oj_vocab=0
   _oj_silent=0
   _oj_visible=0
+  _oj_dpaddefault=0
   : > "$tmp/options-judge.limb.why"
   run_one "$tmp" libretro-options-judged "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
     --mode options --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
@@ -6464,10 +6485,13 @@ else
   run_one "$tmp" libretro-options-changed "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
     --mode options --options-standin changed-default --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
   _ojc="$tmp/runs/libretro-options-changed.out"
+  run_one "$tmp" libretro-options-disabled "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
+    --mode options --options-standin disabled-default --options-ids "$_op_pin" --ivsn-literals "$ivsn_literals"
+  _ojd="$tmp/runs/libretro-options-disabled.out"
   sed 's/^key ivs_disc_mode 16-way|8-way$/key ivs_disc_mode 16-way/' "$_op_pin" > "$tmp/options-no-8way.ids"
   sed '/^-- libretro-option-log /d' "$_ojf" > "$tmp/options-silent.out"
   sed '/^-- libretro-option-desc set=dpad port=0 label=.*KEY 2/d' "$_ojf" > "$tmp/options-hidden.out"
-  for _oj_limb in default vocabulary silent visible; do
+  for _oj_limb in default vocabulary silent visible dpad-default; do
     case $_oj_limb in
       default) _oj_a=$_ojc; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_ojc; _oj_set=libretro-options-word ;;
       vocabulary)
@@ -6481,6 +6505,10 @@ else
       visible)
         _oj_a="$tmp/options-hidden.out"; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_oj_a
         _oj_set=libretro-options-visible
+        ;;
+      dpad-default)
+        _oj_a=$_ojd; _oj_p=$_op_pin; _oj_from=$_ojf; _oj_to=$_ojd
+        _oj_set='dpad-default-disabled libretro-options-word'
         ;;
     esac
     : > "$tmp/why"
@@ -6499,12 +6527,13 @@ else
       vocabulary) _oj_vocab=1 ;;
       silent) _oj_silent=1 ;;
       visible) _oj_visible=1 ;;
+      dpad-default) _oj_dpaddefault=1 ;;
     esac
   done
   : > "$tmp/why"
   cat "$tmp/options-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    options_judge_token="# -- libretro-options-judge limbs=4 default=$_oj_default vocabulary=$_oj_vocab silent=$_oj_silent visible=$_oj_visible"
+    options_judge_token="# -- libretro-options-judge limbs=5 default=$_oj_default vocabulary=$_oj_vocab silent=$_oj_silent visible=$_oj_visible dpad-default=$_oj_dpaddefault"
   fi
 fi
 result runner-process.judge.libretro-options
@@ -6513,7 +6542,7 @@ result runner-process.judge.libretro-options
 # check_card <file>...: the card mode of tools/check/libretro-options.sh as a judge, each finding one `why` line.
 check_card() {
   _cc_out="$tmp/runs/libretro-card-check.out"
-  if sh "$root/tools/check/libretro-options.sh" card "$_op_pin" "$_op_input" "$@" > "$_cc_out" 2>&1; then
+  if sh "$root/tools/check/libretro-options.sh" card "$_op_pin" "$_op_input" "$_op_labels" "$_op_positions" "$@" > "$_cc_out" 2>&1; then
     return 0
   fi
   while IFS= read -r _l; do
@@ -6529,12 +6558,13 @@ check_card() {
 # input and options pins (control per button, the disc direction list and count, the SELECT row), and the two
 # sentences the pins back (D-pad over stick, ENTER under D-pad-first).
 _op_input="$root/data/expected/libretro-input.ids"
+_op_positions="$root/data/expected/libretro-positions.ids"
 _card_readme="$root/host/libretro/README.txt.in"
 _card_doc="$root/docs/controls.md"
 : > "$tmp/why"
 ok=1
 card_token=
-if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_card_readme" ] || [ ! -f "$_card_doc" ]; then
+if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_op_labels" ] || [ ! -f "$_op_positions" ] || [ ! -f "$_card_readme" ] || [ ! -f "$_card_doc" ]; then
   ok=0; why libretro-card-option 'a pin, the asset README or docs/controls.md is missing'
 elif check_card "$_card_readme" "$_card_doc"; then
   card_token="# $(sed -n '/^-- libretro-card /p' "$tmp/runs/libretro-card-check.out" | head -n 1)"
@@ -6544,35 +6574,52 @@ fi
 result runner-process.libretro.controls-card
 [ -z "$card_token" ] || printf '%s\n' "$card_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-controls-card: the card case's must-fail control, six limbs through the SAME
+# runner-process.judge.libretro-controls-card: the card case's must-fail control, twelve limbs through the SAME
 # check_card, each on a scratch copy of docs/controls.md, each declaring its COMPLETE finding-token set:
 #   dropped   `8-way` removed from the disc-mode line                      -> libretro-card-option
 #   default   the disc mode's printed default changed                     -> libretro-card-option
-#   mapping   the default-scheme B row given KEY 2                        -> libretro-card-table
+#   mapping   the keypad-first south row given KEY 2                      -> libretro-card-table
 #   count     the disc direction count changed from 16 to 15              -> libretro-card-table
 #   select    the SELECT row's layer statement reworded                   -> libretro-card-table
 #   enter     the ENTER-under-D-pad-first sentence removed                -> libretro-card-sentence
+#   actions   the ACTION 2 row deleted                                    -> libretro-card-actions
+#   label     ACTION 1 renamed to ACTION ONE in a D-pad-first row         -> libretro-card-table
+#   chord     the SELECT+south/north chord sentence changed               -> libretro-card-sentence
+#   restore   the Controls-screen restore sentence deleted                -> libretro-card-restore
+#   notice    the saved-option notice deleted                             -> libretro-card-notice
+#   position  a bare-letter row inserted after the D-pad-first heading    -> libretro-card-position
 # Each limb refuses itself when its mutation changed nothing.
 : > "$tmp/why"
 ok=1
 card_judge_token=
-if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_card_doc" ]; then
+if [ ! -f "$_op_pin" ] || [ ! -f "$_op_input" ] || [ ! -f "$_op_labels" ] || [ ! -f "$_op_positions" ] || [ ! -f "$_card_doc" ]; then
   ok=0; why libretro-card-option 'a pin or docs/controls.md is missing, so no limb can run'
 else
   _kj_n=0
   : > "$tmp/card-judge.limb.why"
   sed 's/^ivs_disc_mode: 16-way|8-way /ivs_disc_mode: 16-way /' "$_card_doc" > "$tmp/card-dropped.md"
   sed 's/^\(ivs_disc_mode: 16-way|8-way\) (default 16-way)$/\1 (default 8-way)/' "$_card_doc" > "$tmp/card-default.md"
-  sed 's/^B  *KEY 1$/B                    KEY 2/' "$_card_doc" > "$tmp/card-mapping.md"
+  sed 's/^south face button  *KEY 1$/south face button    KEY 2/' "$_card_doc" > "$tmp/card-mapping.md"
   sed 's/^Left stick  *the 16 disc directions: /Left stick           the 15 disc directions: /' "$_card_doc" > "$tmp/card-count.md"
-  sed 's/the key layer while held/the key layer while tapped/' "$_card_doc" > "$tmp/card-select.md"
+  sed 's/the keypad layer while held/the keypad layer while tapped/' "$_card_doc" > "$tmp/card-select.md"
   sed '/^Under D-pad-first, ENTER moves/d' "$_card_doc" > "$tmp/card-enter.md"
-  for _kj_limb in dropped default mapping count select enter; do
+  sed '/^ACTION 2 /d' "$_card_doc" > "$tmp/card-actions.md"
+  sed 's/^south face button    ACTION 1 /south face button    ACTION ONE /' "$_card_doc" > "$tmp/card-label.md"
+  sed 's/for one player/for a single player/' "$_card_doc" > "$tmp/card-chord.md"
+  sed "/^The frontend's Controls screen maps/d" "$_card_doc" > "$tmp/card-restore.md"
+  sed '/^A saved ivs_dpad_first=disabled option/d' "$_card_doc" > "$tmp/card-notice.md"
+  sed '/^## D-pad-first scheme/a\
+B                    KEY 1' "$_card_doc" > "$tmp/card-position.md"
+  for _kj_limb in dropped default mapping count select enter actions label chord restore notice position; do
     : > "$tmp/why"
     case $_kj_limb in
-      enter) _kj_tok=libretro-card-sentence ;;
-      mapping | count | select) _kj_tok=libretro-card-table ;;
-      *) _kj_tok=libretro-card-option ;;
+      dropped | default) _kj_tok=libretro-card-option ;;
+      mapping | count | select | label) _kj_tok=libretro-card-table ;;
+      enter | chord) _kj_tok=libretro-card-sentence ;;
+      actions) _kj_tok=libretro-card-actions ;;
+      restore) _kj_tok=libretro-card-restore ;;
+      notice) _kj_tok=libretro-card-notice ;;
+      position) _kj_tok=libretro-card-position ;;
     esac
     if cmp -s "$_card_doc" "$tmp/card-$_kj_limb.md"; then
       ok=0; why libretro-card-option "the $_kj_limb limb's mutation changed nothing"
@@ -6589,7 +6636,7 @@ else
   : > "$tmp/why"
   cat "$tmp/card-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    card_judge_token="# -- libretro-card-judge limbs=$_kj_n dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1"
+    card_judge_token="# -- libretro-card-judge limbs=$_kj_n dropped-value=1 changed-default=1 mapping=1 count=1 select=1 enter=1 actions=1 label=1 chord=1 restore=1 notice=1 position=1"
   fi
 fi
 result runner-process.judge.libretro-controls-card
@@ -6991,7 +7038,7 @@ result runner-process.judge.libretro-info
 # requires an `ok` result followed by a `# -- libretro` line for every counted id).
 check_descriptors() {
   _cd_out="$tmp/runs/libretro-descriptors-judge.out"
-  if ROOT="$root" sh "$root/tools/check/libretro-descriptors.sh" "$1" "$2" "$3" > "$_cd_out" 2>&1; then
+  if ROOT="$root" sh "$root/tools/check/libretro-descriptors.sh" "$1" "$2" "$3" "$4" "$5" > "$_cd_out" 2>&1; then
     return 0
   fi
   while IFS= read -r _l; do
@@ -7006,19 +7053,24 @@ ok=1
 descriptors_token=
 desc_header="$root/host/libretro/ivs_libretro.h"
 desc_check="$root/tools/check/libretro-descriptors.sh"
+_desc_labels="$root/data/expected/libretro-labels.ids"
 if [ -z "$frame_probe" ]; then
   ok=0; why libretro-descriptors 'the thirteenth argument (ivs_libretro_probe) is missing: the descriptor case cannot be run'
 elif [ -z "$module" ]; then
   ok=0; why libretro-descriptors 'the eleventh argument (ivs_retro_libretro) is missing: there is no module to drive'
 elif [ ! -f "$input_table" ]; then
   ok=0; why libretro-descriptors 'data/expected/libretro-input.ids is missing'
+elif [ ! -f "$_desc_labels" ]; then
+  ok=0; why libretro-descriptors 'data/expected/libretro-labels.ids is missing'
+elif [ ! -f "$_op_pin" ]; then
+  ok=0; why libretro-descriptors 'data/expected/libretro-options.ids is missing'
 elif [ ! -f "$desc_check" ]; then
   ok=0; why libretro-descriptors "no $desc_check"
 elif [ ! -f "$desc_header" ]; then
   ok=0; why libretro-descriptors "no $desc_header"
 else
-  _desc_m=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
-  if [ "$_desc_m" -eq 0 ]; then
+  _desc_pinrows=$(awk '!/^#/ && NF && $3 == "mapped"' "$input_table" | grep -c .)
+  if [ "$_desc_pinrows" -eq 0 ]; then
     ok=0; why libretro-descriptors 'the input pin names no mapped row, so the count would compare nothing'
   else
     run_one "$tmp" libretro-descriptors "$frame_probe" "$module" --mode descriptors
@@ -7030,10 +7082,17 @@ else
       ok=0; why libretro-descriptors "exit $rc: $(sed -n 's/^-- FAIL //p' "$_df" | head -n 1)"
     elif [ -z "$_desc_n" ]; then
       ok=0; why libretro-descriptors 'the probe printed no -- libretro-descriptors n= line'
-    elif [ "$_desc_n" -ne $((2 * _desc_m + 4)) ]; then
-      ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the pin maps $_desc_m row(s) on two ports plus 4 summaries"
-    elif check_descriptors "$_df" "$input_table" "$desc_header"; then
-      descriptors_token="# -- libretro-descriptors descriptors=$_desc_m/$_desc_m ports=2 summaries=4"
+    elif check_descriptors "$_df" "$input_table" "$_desc_labels" "$_op_pin" "$desc_header"; then
+      # The checker's own <m> is the D-pad-first expected-row count (32), never the input pin's mapped count.
+      _desc_m=$(sed -n 's/^-- libretro-descriptors n=[0-9][0-9]*\/\([0-9][0-9]*\) ports=2 summaries=4 actions=1$/\1/p' \
+        "$tmp/runs/libretro-descriptors-judge.out" | head -n 1)
+      if [ -z "$_desc_m" ]; then
+        ok=0; why libretro-descriptors 'the checker accepted but printed no -- libretro-descriptors n=... actions=1 pass line'
+      elif [ "$_desc_n" -ne $((2 * _desc_m + 4)) ]; then
+        ok=0; why libretro-descriptors "the probe answered $_desc_n descriptor(s) and the checker expects $_desc_m row(s) on two ports plus 4 summaries"
+      else
+        descriptors_token="# -- libretro-descriptors descriptors=$_desc_m/$_desc_m ports=2 summaries=4 actions=1"
+      fi
     else
       ok=0
     fi
@@ -7042,24 +7101,28 @@ fi
 result runner-process.libretro.descriptors
 [ -z "$descriptors_token" ] || printf '%s\n' "$descriptors_token" >> "$tmp/results"
 
-# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03; D-122): the descriptor checker's must-fail
-# control, three limbs, each driven through the SAME check_descriptors the accept case ran. `bad-id` is a scratch
-# copy of the committed probe output with ONE `id=` moved to a value the pin does not carry (999). `dropped` and
-# `dropped-port1` delete one descriptor line, on port 0 and on port 1, and lower `n=` by one, so each must be
-# refused for the missing descriptor. Every copy is `cmp -s`-refused if the mutation changed nothing.
-# check_descriptors turns every checker finding into one `why libretro-descriptors <text>` line, so the judge's
-# declared token is exactly `libretro-descriptors`; a limb that passed (judge-vacuous) or failed for a second
-# reason (judge-wrong-reason) is a finding, not a pass.
+# runner-process.judge.libretro-descriptors (plan 65-03, DESC-03; D-122; plan 101-01, CTL-02): the descriptor
+# checker's must-fail control, FIVE limbs, each driven through the SAME check_descriptors the accept case ran.
+# Three mutate the committed probe output: `bad-id` moves ONE `id=` to a value the pin does not carry (999),
+# `dropped`/`dropped-port1` delete one descriptor line on port 0/1 and lower `n=` by one. Two mutate a scratch
+# copy of the labels pin: `labels-missing` removes the IVS_CTRL_KEY_5 row (a mapped control with no label row,
+# refused libretro-descriptors-inventory-missing), `labels-orphan` appends a row for a control the input pin
+# does not map (refused libretro-descriptors-label). Every copy is `cmp -s`-refused if the mutation changed
+# nothing, and a removed/appended-line limb must also change the line count, so a copy that only rewrote `n=`
+# cannot stand in for a real removal. check_descriptors turns every checker finding into one
+# `why libretro-descriptors <text>` line, so the judge's declared token is exactly `libretro-descriptors`; a limb
+# that passed (judge-vacuous), failed for a second reason (judge-wrong-reason), or was refused without naming
+# the limb's own finding text is a finding, not a pass.
 : > "$tmp/why"
 ok=1
 descriptors_judge_token=
-if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ]; then
-  ok=0; why libretro-descriptors 'the probe, module, pin, checker or header is missing, so no limb can run'
+if [ -z "$frame_probe" ] || [ -z "$module" ] || [ ! -f "$input_table" ] || [ ! -f "$desc_check" ] || [ ! -f "$desc_header" ] || [ ! -f "$_desc_labels" ] || [ ! -f "$_op_pin" ]; then
+  ok=0; why libretro-descriptors 'the probe, module, pin, labels pin, options pin, checker or header is missing, so no limb can run'
 elif [ ! -f "$tmp/runs/libretro-descriptors.out" ]; then
   ok=0; why libretro-descriptors 'the accept case left no probe output, so there is nothing to mutate'
 else
   _dj_src="$tmp/runs/libretro-descriptors.out"
-  _dj_bad=0; _dj_drop=0; _dj_drop1=0
+  _dj_bad=0; _dj_drop=0; _dj_drop1=0; _dj_lmiss=0; _dj_lorph=0
   : > "$tmp/descriptors-judge.limb.why"
   awk '/^-- libretro-descriptor port=/ { n++; if (n == 1) sub(/ id=[0-9]+/, " id=999") } { print }' \
     "$_dj_src" > "$tmp/descriptors-bad.out"
@@ -7070,20 +7133,36 @@ else
       !done && index($0, "-- libretro-descriptor port=" p " ") == 1 { done = 1; next }
       { print }' "$_dj_src" > "$tmp/descriptors-drop$_dj_p.out"
   done
-  for _dj_limb in bad drop0 drop1; do
-    _dj_copy="$tmp/descriptors-$_dj_limb.out"
-    # A dropped-line copy must be shorter: rewriting `n=` alone would already differ.
-    if cmp -s "$_dj_src" "$_dj_copy" ||
-      { [ "$_dj_limb" != bad ] && [ "$(grep -c . "$_dj_copy")" -ne $(($(grep -c . "$_dj_src") - 1)) ]; }; then
+  grep -v '^IVS_CTRL_KEY_5 ' "$_desc_labels" > "$tmp/labels-missing.ids"
+  cat "$_desc_labels" > "$tmp/labels-orphan.ids"
+  printf 'IVS_CTRL_NOT_A_CONTROL NOT_A_CONTROL keypad\n' >> "$tmp/labels-orphan.ids"
+  for _dj_limb in bad drop0 drop1 labels-missing labels-orphan; do
+    case $_dj_limb in
+      bad) _dj_orig="$_dj_src"; _dj_copy="$tmp/descriptors-bad.out"; _dj_reason='device/index/id' ;;
+      drop0) _dj_orig="$_dj_src"; _dj_copy="$tmp/descriptors-drop0.out"; _dj_reason='has no descriptor' ;;
+      drop1) _dj_orig="$_dj_src"; _dj_copy="$tmp/descriptors-drop1.out"; _dj_reason='has no descriptor' ;;
+      labels-missing) _dj_orig="$_desc_labels"; _dj_copy="$tmp/labels-missing.ids"; _dj_reason='has no label row for' ;;
+      labels-orphan) _dj_orig="$_desc_labels"; _dj_copy="$tmp/labels-orphan.ids"; _dj_reason='does not map' ;;
+    esac
+    _dj_lo=$(grep -c . "$_dj_orig"); _dj_lc=$(grep -c . "$_dj_copy")
+    case $_dj_limb in
+      bad) _dj_want=$_dj_lo ;;
+      drop0|drop1|labels-missing) _dj_want=$((${_dj_lo:-0} - 1)) ;;
+      labels-orphan) _dj_want=$((${_dj_lo:-0} + 1)) ;;
+    esac
+    if cmp -s "$_dj_orig" "$_dj_copy" || [ "$_dj_lc" -ne "$_dj_want" ]; then
       ok=0; why libretro-descriptors "the $_dj_limb mutation did not change what it names, so the limb would compare nothing"
       cat "$tmp/why" >> "$tmp/descriptors-judge.limb.why"; : > "$tmp/why"
       continue
     fi
     : > "$tmp/why"
-    self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$desc_header"
-    if [ "$_sc" = ok ] && [ "$_dj_limb" != bad ] && ! grep -q 'has no descriptor' "$tmp/why"; then
+    case $_dj_limb in
+      labels-*) self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_src" "$input_table" "$_dj_copy" "$_op_pin" "$desc_header" ;;
+      *) self_control_run libretro-descriptors libretro-descriptors check_descriptors "$_dj_copy" "$input_table" "$_desc_labels" "$_op_pin" "$desc_header" ;;
+    esac
+    if [ "$_sc" = ok ] && ! grep -q "$_dj_reason" "$tmp/why"; then
       _sc=wrong-reason
-      why libretro-descriptors "the $_dj_limb limb was refused without naming the missing descriptor"
+      why libretro-descriptors "the $_dj_limb limb was refused without naming \"$_dj_reason\""
     fi
     if [ "$_sc" != ok ]; then
       ok=0; cat "$tmp/why" >> "$tmp/descriptors-judge.limb.why"
@@ -7092,13 +7171,15 @@ else
         bad) _dj_bad=1 ;;
         drop0) _dj_drop=1 ;;
         drop1) _dj_drop1=1 ;;
+        labels-missing) _dj_lmiss=1 ;;
+        labels-orphan) _dj_lorph=1 ;;
       esac
     fi
   done
   : > "$tmp/why"
   cat "$tmp/descriptors-judge.limb.why" > "$tmp/why"
   if [ "$ok" -eq 1 ]; then
-    descriptors_judge_token="# -- libretro-descriptors-judge limbs=3 bad-id=$_dj_bad dropped=$_dj_drop dropped-port1=$_dj_drop1"
+    descriptors_judge_token="# -- libretro-descriptors-judge limbs=5 bad-id=$_dj_bad dropped=$_dj_drop dropped-port1=$_dj_drop1 labels-missing=$_dj_lmiss labels-orphan=$_dj_lorph"
   fi
 fi
 result runner-process.judge.libretro-descriptors
@@ -7715,12 +7796,70 @@ else
   else
     ok=0; why libretro-remaps-generator 'the generator failed against a content path that does not exist'
   fi
+  # profile-a is active (plan 101-04): one invocation writes the pair: the `.rmp` first, then the
+  # 106-byte `.opt`; a second is a no-op, the dry run previews both and writes nothing, and the
+  # generated `.opt` is held to the mapping pin by the same checker the guest-readback case uses. A
+  # dedicated scratch HOME keeps the mapping checker's config/ivs holding exactly one `.opt`.
+  _rm_pa_home="$tmp/remaps-pa-home"
+  rm -rf "$_rm_pa_home"; mkdir -p "$_rm_pa_home" || { ok=0; why libretro-remaps-generator "cannot create $_rm_pa_home"; }
+  _rm_pa_ra="$_rm_pa_home/.var/app/org.libretro.RetroArch/config/retroarch"
+  _rm_pa_rmp="$_rm_pa_ra/config/remaps/ivs/content-pa.rmp"
+  _rm_pa_opt="$_rm_pa_ra/config/ivs/content-pa.opt"
   _r=0
-  HOME="$_rm_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-a.ivsc > "$tmp/runs/remaps-pa.out" 2>&1 || _r=$?
-  if [ "$_r" -ne 2 ] || ! grep -q 'profile-declared-not-run' "$tmp/runs/remaps-pa.out"; then
-    ok=0; why libretro-remaps-generator 'profile-a was not refused by name'
+  HOME="$_rm_pa_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-pa.ivsc > "$tmp/runs/remaps-pa.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 0 ]; then
+    ok=0; why libretro-remaps-generator "profile-a exited $_r instead of writing the pair"
   else
-    _rm_ref=$((_rm_ref + 1))
+    if [ ! -f "$_rm_pa_rmp" ] || ! cmp -s "$_rm_pa_rmp" "$_rm_base"; then
+      ok=0; why libretro-remaps-generator 'the profile-a .rmp is not byte-identical to the committed .rmp'
+    fi
+    _rm_pa_bytes=$(wc -c < "$_rm_pa_opt" 2> /dev/null | tr -d ' ')
+    if [ "$_rm_pa_bytes" != "106" ]; then
+      ok=0; why libretro-remaps-generator "the profile-a .opt is $_rm_pa_bytes byte(s), expected 106"
+    fi
+    if ! printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "enabled"\n' | cmp -s - "$_rm_pa_opt"; then
+      ok=0; why libretro-remaps-generator 'the profile-a .opt does not equal the four pinned lines'
+    fi
+    if ! grep -q '^opt=.*content-pa\.opt$' "$tmp/runs/remaps-pa.out" || ! grep -q '^opt-bytes=106$' "$tmp/runs/remaps-pa.out"; then
+      ok=0; why libretro-remaps-generator 'the profile-a run did not print opt= and opt-bytes=106'
+    fi
+    cp "$_rm_pa_opt" "$tmp/runs/remaps-pa-opt.saved" || ok=0
+    cp "$_rm_pa_rmp" "$tmp/runs/remaps-pa-rmp.saved" || ok=0
+    if ! HOME="$_rm_pa_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-pa.ivsc > "$tmp/runs/remaps-pa-2.out" 2>&1; then
+      ok=0; why libretro-remaps-generator 'the second profile-a invocation failed'
+    elif ! cmp -s "$_rm_pa_opt" "$tmp/runs/remaps-pa-opt.saved"; then
+      ok=0; why libretro-remaps-generator 'the second profile-a invocation changed the .opt'
+    fi
+    # The dry run previews both halves and writes nothing (both files unchanged).
+    _r=0
+    HOME="$_rm_pa_home" sh "$_rm_gen" --profile profile-a --content /nonexistent/content-pa.ivsc --dry-run > "$tmp/runs/remaps-pa-dry.out" 2>&1 || _r=$?
+    if [ "$_r" -ne 0 ] || ! grep -q '^opt=' "$tmp/runs/remaps-pa-dry.out" || ! grep -q '^opt-bytes=106$' "$tmp/runs/remaps-pa-dry.out" \
+      || ! cmp -s "$_rm_pa_opt" "$tmp/runs/remaps-pa-opt.saved" || ! cmp -s "$_rm_pa_rmp" "$tmp/runs/remaps-pa-rmp.saved"; then
+      ok=0; why libretro-remaps-generator 'the profile-a dry run did not preview opt= and opt-bytes=106 and write nothing'
+    fi
+    # The generated `.opt` is the mapping pin's own bytes, held by the same checker the guest-readback
+    # case uses. The three pins are assigned here from the remaps case's own paths, never the later case's
+    # `_gr_*` globals.
+    _rm_map="$root/data/expected/mapping-profiles.ids"
+    _rm_opt_pin="$root/data/expected/libretro-options.ids"
+    if [ ! -f "$_rm_map" ] || [ ! -f "$_rm_opt_pin" ]; then
+      ok=0; why libretro-remaps-generator 'the mapping pin or the options pin is missing, so the .opt cannot be held to the pin'
+    elif check_mapping_profiles "$_rm_map" "$_rm_opt_pin" "$_rm_input" "$_rm_pa_ra"; then
+      _rm_mp_line=$(sed -n 's/^\(-- libretro-mapping profiles=[0-9][0-9]* lanes=[0-9][0-9]* rows=[0-9][0-9]* keys=[0-9][0-9]* mapping=pin mechanism=option+remap\)$/\1/p' "$tmp/runs/libretro-mapping-check.out" | head -n 1)
+      if [ -z "$_rm_mp_line" ]; then
+        ok=0; why libretro-remaps-generator 'the mapping checker accepted but printed no libretro-mapping pass line'
+      fi
+    else
+      ok=0
+    fi
+  fi
+  # A generic run in a fresh HOME keeps today's `.rmp`-only behaviour: no config/ivs directory, no opt= line.
+  _rm_g_home="$tmp/remaps-generic-home"; rm -rf "$_rm_g_home"; mkdir -p "$_rm_g_home"
+  _r=0
+  HOME="$_rm_g_home" sh "$_rm_gen" --profile generic --content /nonexistent/content-g.ivsc > "$tmp/runs/remaps-generic.out" 2>&1 || _r=$?
+  if [ "$_r" -ne 0 ] || [ -d "$_rm_g_home/.var/app/org.libretro.RetroArch/config/retroarch/config/ivs" ] \
+    || grep -q '^opt=' "$tmp/runs/remaps-generic.out"; then
+    ok=0; why libretro-remaps-generator 'a generic run created a config/ivs directory or printed an opt= line'
   fi
   _r=0
   HOME="$_rm_home" sh "$_rm_gen" --content '/tmp/..' > "$tmp/runs/remaps-dot.out" 2>&1 || _r=$?
@@ -7745,24 +7884,24 @@ else
   else
     _rm_ref=$((_rm_ref + 1))
   fi
-  # An existing target that differs is refused by name and left byte-identical; --force replaces it through a
-  # temporary file renamed into place, so no scratch file is left behind.
+  # An unrecognized file at the NEW target is left untouched at exit 0 (legacy-unrecognized), never dying
+  # target-exists-differs and never overwritten, even under --force. A file byte-identical to the generated
+  # table is the idempotent no-op (proved by the accept case's second run); a differing file is this case.
   _rm_diff_dir="$_rm_home/.var/app/org.libretro.RetroArch/config/retroarch/config/remaps/ivs"
   _rm_diff="$_rm_diff_dir/content-b.rmp"
   printf '# a remap saved from the frontend\ninput_player1_btn_b = "5"\n' > "$_rm_diff"
   cp "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp" || ok=0
   _r=0
   HOME="$_rm_home" sh "$_rm_gen" --content /nonexistent/content-b.ivsc > "$tmp/runs/remaps-diff.out" 2>&1 || _r=$?
-  if [ "$_r" -ne 2 ] || ! grep -q 'target-exists-differs' "$tmp/runs/remaps-diff.out" ||
+  if [ "$_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-unrecognized' "$tmp/runs/remaps-diff.out" ||
     ! cmp -s "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp"; then
-    ok=0; why libretro-remaps-generator 'an existing different remap was not refused by name and kept'
-  else
-    _rm_ref=$((_rm_ref + 1))
+    ok=0; why libretro-remaps-generator 'an unrecognized new-target remap was not left untouched at exit 0'
   fi
   _r=0
   HOME="$_rm_home" sh "$_rm_gen" --force --content /nonexistent/content-b.ivsc > "$tmp/runs/remaps-force.out" 2>&1 || _r=$?
-  if [ "$_r" -ne 0 ] || ! cmp -s "$_rm_diff" "$_rm_base"; then
-    ok=0; why libretro-remaps-generator 'the --force run did not replace the different remap with the generic table'
+  if [ "$_r" -ne 0 ] || ! grep -q 'shim=refused reason=legacy-unrecognized' "$tmp/runs/remaps-force.out" ||
+    ! cmp -s "$_rm_diff" "$tmp/runs/remaps-diff-saved.rmp"; then
+    ok=0; why libretro-remaps-generator 'the --force run overwrote an unrecognized new-target remap'
   fi
   if [ -n "$(find "$_rm_diff_dir" -name '.ivs-remap.*' 2> /dev/null)" ]; then
     ok=0; why libretro-remaps-generator 'the write left a temporary file behind'
@@ -7829,16 +7968,29 @@ else
     if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-multiple' "$tmp/runs/remaps-shim-multiple.out"; then
       ok=0; why libretro-remaps-generator 'two legacy candidates were not refused legacy-multiple at exit 2'
     fi
-    # c. an existing .opt override -> legacy-option-override, exit 2, left byte-identical.
+    # c. a legacy .opt (byte-identical to the embedded table) -> legacy-option-override, exit 2, unchanged.
     _rs_h="$tmp/remaps-shim-opt"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
-    printf 'ivs_dpad_first = "enabled"\n' > "$_rs_h/ra/config/ivs/content-x.opt"
+    cp "$_rm_legacy" "$_rs_h/ra/config/ivs/content-x.opt"
     cp "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt.saved"
     _rs_r=0
     remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
       > "$tmp/runs/remaps-shim-opt.out" 2>&1 || _rs_r=$?
     if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-option-override' "$tmp/runs/remaps-shim-opt.out" \
       || ! cmp -s "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt.saved"; then
-      ok=0; why libretro-remaps-generator 'an existing .opt was not refused legacy-option-override at exit 2 and left unchanged'
+      ok=0; why libretro-remaps-generator 'a legacy .opt was not refused legacy-option-override at exit 2 and left unchanged'
+    fi
+    # c2. a current-format per-content .opt -> not a legacy artifact: the companion .rmp is written and the
+    #     .opt is left byte-identical, so the option+remap mechanism's own file never blocks its .rmp.
+    _rs_h="$tmp/remaps-shim-opt-current"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+    printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "enabled"\n' \
+      > "$_rs_h/ra/config/ivs/content-x.opt"
+    cp "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt-current.saved"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-opt-current.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 0 ] || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp" "$_rm_base" \
+      || ! cmp -s "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt-current.saved"; then
+      ok=0; why libretro-remaps-generator 'a current-format .opt blocked the companion .rmp write or was changed'
     fi
     # d. a customized old-path file -> legacy-unrecognized, exit 0, new target written, old file kept.
     _rs_h="$tmp/remaps-shim-custom"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/remaps"
@@ -7934,8 +8086,83 @@ else
       ok=0; why libretro-remaps-generator 'a failed delete was not refused legacy-delete-failed at exit 2'
     fi
   fi
+  # The player's-file refusals (plan 101-04): the `.opt` half of the pair is never force-overwritten.
+  # Each limb runs in its own scratch HOME and asserts exit 2, the exact token on stderr, and that the
+  # file behind the path did not change. The Phase 100 ladder classifies the `.opt`'s unsafe shapes
+  # (a symlinked file, a directory, a FIFO, an unreadable file, legacy bytes) BEFORE this arm, so these
+  # limbs exercise only the shapes the ladder does not own.
+  _rm_pa_cmp=$(command -v cmp) || _rm_pa_cmp=
+  _rm_pa_invoke() { _pi_home=$1; shift; HOME="$_pi_home" sh "$_rm_gen" "$@"; }
+  # k. a differing current-format .opt -> opt-exists-differs, exit 2, unchanged, and no .rmp written.
+  _rs_h="$tmp/remaps-opt-differs"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+  printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "disabled"\n' \
+    > "$_rs_h/ra/config/ivs/content-pa.opt"
+  cp "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-differs.saved"
+  _rs_r=0
+  _rm_pa_invoke "$_rs_h" --profile profile-a --content /nonexistent/content-pa.ivsc --retroarch-dir "$_rs_h/ra" \
+    > "$tmp/runs/remaps-opt-differs.out" 2>&1 || _rs_r=$?
+  if [ "$_rs_r" -ne 2 ] || ! grep -q 'opt-exists-differs' "$tmp/runs/remaps-opt-differs.out" \
+    || ! cmp -s "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-differs.saved" \
+    || [ -e "$_rs_h/ra/config/remaps/ivs/content-pa.rmp" ]; then
+    ok=0; why libretro-remaps-generator 'a differing current-format .opt was not refused opt-exists-differs at exit 2 and left unchanged'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  # l. the same differing .opt under --force -> opt-exists-differs too: --force has no .opt escape.
+  _rs_h="$tmp/remaps-opt-differs-force"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+  printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "disabled"\n' \
+    > "$_rs_h/ra/config/ivs/content-pa.opt"
+  cp "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-differs-force.saved"
+  _rs_r=0
+  _rm_pa_invoke "$_rs_h" --profile profile-a --content /nonexistent/content-pa.ivsc --retroarch-dir "$_rs_h/ra" --force \
+    > "$tmp/runs/remaps-opt-differs-force.out" 2>&1 || _rs_r=$?
+  if [ "$_rs_r" -ne 2 ] || ! grep -q 'opt-exists-differs' "$tmp/runs/remaps-opt-differs-force.out" \
+    || ! cmp -s "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-differs-force.saved"; then
+    ok=0; why libretro-remaps-generator '--force overwrote or failed to refuse a differing .opt with opt-exists-differs at exit 2'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  # m. a selective fake cmp that returns 2 only for the staged .opt vs the target -> opt-unreadable.
+  _rs_h="$tmp/remaps-opt-unreadable"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+  printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "disabled"\n' \
+    > "$_rs_h/ra/config/ivs/content-pa.opt"
+  cp "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-unreadable.saved"
+  _rs_fake="$tmp/remaps-fakecmp-opt"; rm -rf "$_rs_fake"; mkdir -p "$_rs_fake"
+  {
+    printf '#!/bin/sh\n'
+    printf 'o=0; d=0\n'
+    printf 'for a in "$@"; do case $a in */opt) o=1;; esac; case $a in *.opt) d=1;; esac; done\n'
+    printf '[ "$o" = 1 ] && [ "$d" = 1 ] && { : > %s/used; exit 2; }\n' "$_rs_fake"
+    printf 'exec %s "$@"\n' "$_rm_pa_cmp"
+  } > "$_rs_fake/cmp"
+  chmod +x "$_rs_fake/cmp"
+  _rs_r=0
+  ( PATH="$_rs_fake:$PATH"; export PATH; _rm_pa_invoke "$_rs_h" --profile profile-a --content /nonexistent/content-pa.ivsc --retroarch-dir "$_rs_h/ra" ) \
+    > "$tmp/runs/remaps-opt-unreadable.out" 2>&1 || _rs_r=$?
+  if [ ! -f "$_rs_fake/used" ]; then
+    ok=0; why libretro-remaps-generator 'the opt-unreadable limb did not use its fake cmp'
+  fi
+  if [ "$_rs_r" -ne 2 ] || ! grep -q 'opt-unreadable' "$tmp/runs/remaps-opt-unreadable.out" \
+    || ! cmp -s "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-unreadable.saved"; then
+    ok=0; why libretro-remaps-generator 'a cmp read error was not refused opt-unreadable at exit 2 and left unchanged'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  # n. a symlinked config/ivs directory -> opt-symlink, exit 2, nothing lands behind it.
+  _rs_h="$tmp/remaps-opt-symlink"; _rs_dest="$tmp/remaps-opt-symlink-dest"
+  rm -rf "$_rs_h" "$_rs_dest"; mkdir -p "$_rs_h/ra/config" "$_rs_dest"
+  ln -s "$_rs_dest" "$_rs_h/ra/config/ivs"
+  _rs_r=0
+  _rm_pa_invoke "$_rs_h" --profile profile-a --content /nonexistent/content-pa.ivsc --retroarch-dir "$_rs_h/ra" \
+    > "$tmp/runs/remaps-opt-symlink.out" 2>&1 || _rs_r=$?
+  if [ "$_rs_r" -ne 2 ] || ! grep -q 'opt-symlink' "$tmp/runs/remaps-opt-symlink.out" \
+    || [ -n "$(find "$_rs_dest" -type f 2> /dev/null)" ]; then
+    ok=0; why libretro-remaps-generator 'a symlinked config/ivs directory was not refused opt-symlink at exit 2 with nothing behind it'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
   if [ "$ok" -eq 1 ]; then
-    remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
+    remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n# -- mapping=pin profile-a\n' \
       "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
   fi
 fi
@@ -8093,22 +8320,6 @@ check_guest_readback() {
     [ -n "$_t" ] || continue
     why "$_t" "${_l#-- FAIL }"
   done < "$_gr_out"
-  return 1
-}
-
-# check_mapping_profiles <pin> <options-pin> <input-pin> [<opt-root>]: the per-content mapping pin through
-# tools/check/mapping-profiles.sh, the SAME checker the mapping limbs drive. Each `-- FAIL mapping-profiles-*`
-# becomes one `why`, so self_control_run's complete-token-set rule reads the checker's own findings.
-check_mapping_profiles() {
-  _mp_out="$tmp/runs/libretro-mapping-check.out"
-  if sh "$root/tools/check/mapping-profiles.sh" "$1" "$2" "$3" ${4:+"$4"} > "$_mp_out" 2>&1; then
-    return 0
-  fi
-  while IFS= read -r _l; do
-    _t=$(printf '%s\n' "$_l" | sed -n 's/^-- FAIL \(mapping-profiles-[a-z-]*\):.*/\1/p')
-    [ -n "$_t" ] || continue
-    why "$_t" "${_l#-- FAIL }"
-  done < "$_mp_out"
   return 1
 }
 
@@ -8414,7 +8625,7 @@ result runner-process.deck.tables
 #   limb 1 - one IVS_CTRL_name replaced by a name the input pin does not map -> deck-tables-control
 #   limb 2 - one generic action renamed to duplicate another in the same profile -> deck-tables-duplicate
 #            (and the renamed action's own row is gone -> deck-tables-coverage)
-#   limb 3 - a scratch deck-profiles.ids marking the pending profile-a active -> deck-tables-active-pending
+#   limb 3 - a scratch deck-profiles.ids marking the pending profile-b active -> deck-tables-active-pending
 # A limb that passed (judge-vacuous) or failed for a second reason (judge-wrong-reason) is a finding,
 # not a pass; the three aggregate into ONE result and ONE token.
 : > "$tmp/why"
@@ -8456,7 +8667,7 @@ else
     fi
   fi
   # Limb 3: a pending profile marked active.
-  sed 's/^profile-a declared-not-run action-set-pending$/profile-a active -/' "$_dt_profiles" > "$tmp/deck-active.ids"
+  sed 's/^profile-b declared-not-run action-set-pending$/profile-b active -/' "$_dt_profiles" > "$tmp/deck-active.ids"
   if cmp -s "$_dt_profiles" "$tmp/deck-active.ids"; then
     ok=0; why deck-tables-active-pending 'the active mutation changed nothing, so the limb would compare nothing'
   else

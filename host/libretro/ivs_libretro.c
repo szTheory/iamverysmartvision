@@ -91,6 +91,10 @@
 #define IVS_LIBRETRO_OPT_DEADZONE 2u
 #define IVS_LIBRETRO_OPT_DPAD 3u
 #define IVS_LIBRETRO_OPTIONS 4u
+/* The ivs_dpad_first values, named so no index test reads a bare number. The declared order is
+ * `enabled|disabled`, so 0 is enabled (D-pad-first) and 1 is the keypad-first scheme. */
+#define IVS_LIBRETRO_OPT_DPAD_ENABLED 0u
+#define IVS_LIBRETRO_OPT_DPAD_DISABLED 1u
 /* The longest echo of a refused option value in the log. */
 #define IVS_LIBRETRO_ECHO_MAX 32u
 /* The four ratio classes of the 16 disc directions. A direction is the sign of the two axes plus the class
@@ -170,10 +174,10 @@ typedef struct lr_dpad_button {
 } lr_dpad_button;
 
 static const lr_dpad_button ivs_dpad_buttons[] = {
-    {IVS_RETRO_DEVICE_ID_JOYPAD_Y, IVS_CTRL_SIDE_TOP, IVS_CTRL_KEY_2},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_X, IVS_CTRL_SIDE_TOP, IVS_CTRL_KEY_2},
     {IVS_RETRO_DEVICE_ID_JOYPAD_B, IVS_CTRL_SIDE_LOWER_LEFT, IVS_CTRL_KEY_1},
     {IVS_RETRO_DEVICE_ID_JOYPAD_A, IVS_CTRL_SIDE_LOWER_RIGHT, IVS_CTRL_KEY_3},
-    {IVS_RETRO_DEVICE_ID_JOYPAD_X, IVS_CTRL_KEY_CLEAR, IVS_CTRL_KEY_4},
+    {IVS_RETRO_DEVICE_ID_JOYPAD_Y, IVS_CTRL_KEY_CLEAR, IVS_CTRL_KEY_4},
     {IVS_RETRO_DEVICE_ID_JOYPAD_L, IVS_CTRL_KEY_5, IVS_CTRL_KEY_5},
     {IVS_RETRO_DEVICE_ID_JOYPAD_R, IVS_CTRL_KEY_6, IVS_CTRL_KEY_6},
     {IVS_RETRO_DEVICE_ID_JOYPAD_L2, IVS_CTRL_KEY_7, IVS_CTRL_KEY_7},
@@ -200,7 +204,7 @@ static ivs_retro_variable ivs_variables[IVS_LIBRETRO_OPTIONS + 1u] = {
     {"ivs_start_button", "START button; enter|key-1|key-2|key-3"},
     {"ivs_disc_mode", "Disc directions; 16-way|8-way"},
     {"ivs_disc_deadzone", "Disc dead zone; 8192|4096|12288|16384"},
-    {"ivs_dpad_first", "D-pad drives the disc; disabled|enabled"},
+    {"ivs_dpad_first", "D-pad drives the disc; enabled|disabled"},
     {NULL, NULL},
 };
 
@@ -245,7 +249,7 @@ typedef struct ivs_libretro_state {
   unsigned opt_start;     /* index in the ivs_start_button values; 0 keeps START on ENTER */
   unsigned opt_disc_mode; /* index in the ivs_disc_mode values; 0 is 16-way */
   unsigned opt_deadzone;  /* index in the ivs_disc_deadzone values; 0 is 8192 */
-  unsigned opt_dpad;      /* index in the ivs_dpad_first values; 0 is disabled */
+  unsigned opt_dpad;      /* index in the ivs_dpad_first values; 0 is enabled (D-pad-first) */
   /* The echo of the value last refused for each option, valid only while refused_on is set (cleared when the
    * last read was accepted or absent), so a refusal is logged once per change and not again when an unrelated
    * option updates. */
@@ -613,7 +617,7 @@ static void lr_sample_input(void)
                               IVS_RETRO_DEVICE_ID_ANALOG_X),
           (int)libretro.state(p, IVS_RETRO_DEVICE_ANALOG, IVS_RETRO_DEVICE_INDEX_ANALOG_LEFT,
                               IVS_RETRO_DEVICE_ID_ANALOG_Y));
-      if (libretro.opt_dpad != 0u) {
+      if (libretro.opt_dpad == IVS_LIBRETRO_OPT_DPAD_ENABLED) {
         disc = lr_dpad_disc(p, disc);
         words[p] = lr_dpad_word(p);
       }
@@ -623,7 +627,7 @@ static void lr_sample_input(void)
           continue;
         }
         if (b->kind == IVS_LIBRETRO_BIND_JOYPAD) {
-          if (libretro.opt_dpad == 0u && lr_pressed(p, (unsigned)b->id) != 0) {
+          if (libretro.opt_dpad == IVS_LIBRETRO_OPT_DPAD_DISABLED && lr_pressed(p, (unsigned)b->id) != 0) {
             words[p] |= b->bit;
           }
         } else if ((disc & b->bit) != 0u) {
@@ -889,7 +893,7 @@ static size_t lr_describe_dpad(size_t n, unsigned port)
     }
     n = lr_describe(n, port, b->id, label);
   }
-  return lr_describe(n, port, IVS_RETRO_DEVICE_ID_JOYPAD_SELECT, "KEY LAYER (HOLD)");
+  return lr_describe(n, port, IVS_RETRO_DEVICE_ID_JOYPAD_SELECT, "KEYPAD LAYER (HOLD)");
 }
 
 /* Fills ivs_port_descriptors. The summaries follow each port's disc rows, which all name the X axis, so a
@@ -909,7 +913,7 @@ static void lr_build_descriptors(void)
 
   for (p = 0u; p < IVS_LIBRETRO_PORTS; p++) {
     for (i = 0u; i < IVS_LIBRETRO_TEMPLATE_ROWS; i++) {
-      if (libretro.opt_dpad != 0u && ivs_descriptors[i].device == IVS_RETRO_DEVICE_JOYPAD) {
+      if (libretro.opt_dpad == IVS_LIBRETRO_OPT_DPAD_ENABLED && ivs_descriptors[i].device == IVS_RETRO_DEVICE_JOYPAD) {
         continue;
       }
       if (!lr_room(n)) {
@@ -920,7 +924,7 @@ static void lr_build_descriptors(void)
       ivs_port_descriptors[n].description = lr_control_name(lr_start_role(ivs_bindings[i].bit));
       n++;
     }
-    if (libretro.opt_dpad != 0u) {
+    if (libretro.opt_dpad == IVS_LIBRETRO_OPT_DPAD_ENABLED) {
       n = lr_describe_dpad(n, p);
     }
     for (i = 0u; i < IVS_LIBRETRO_STICK_SUMMARIES && lr_room(n); i++, n++) {
@@ -1027,6 +1031,13 @@ static void lr_read_options(void)
       }
       libretro.refused_on[i] = 0u;
       chosen[i] = (unsigned)index;
+      /* The core cannot see provenance: GET_VARIABLE returns an effective value, never "saved" versus
+       * "declared". So an answered `disabled` is noticed by name here (never on a fresh install, where the
+       * default applies and no value is answered). The detail names the literal key because the probe's log
+       * filter matches on declared keys. */
+      if (i == IVS_LIBRETRO_OPT_DPAD && index == (int)IVS_LIBRETRO_OPT_DPAD_DISABLED) {
+        lr_log(IVS_RETRO_LOG_INFO, "saved option", "ivs_dpad_first=disabled; the declared default is enabled");
+      }
     }
   }
   libretro.opt_start = chosen[IVS_LIBRETRO_OPT_START];
@@ -1063,7 +1074,7 @@ IVS_API void retro_set_environment(ivs_retro_environment_t cb)
   libretro.opt_start = 0u;
   libretro.opt_disc_mode = 0u;
   libretro.opt_deadzone = 0u;
-  libretro.opt_dpad = 0u;
+  libretro.opt_dpad = IVS_LIBRETRO_OPT_DPAD_ENABLED;
   memset(libretro.refused, 0, sizeof libretro.refused);
   memset(libretro.refused_on, 0, sizeof libretro.refused_on);
   /* The options are declared here, before init; their values are read at load and on a reported update. */
