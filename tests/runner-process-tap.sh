@@ -7992,6 +7992,81 @@ else
       ok=0; why libretro-remaps-generator 'a failed delete was not refused legacy-delete-failed at exit 2'
     fi
   fi
+  # The player's-file refusals (plan 101-04): the `.opt` half of the pair is never force-overwritten.
+  # Each limb runs in its own scratch HOME and asserts exit 2, the exact token on stderr, and that the
+  # file behind the path did not change. The Phase 100 ladder classifies the `.opt`'s unsafe shapes
+  # (a symlinked file, a directory, a FIFO, an unreadable file, legacy bytes) BEFORE this arm, so these
+  # limbs exercise only the shapes the ladder does not own.
+  _rm_pa_cmp=$(command -v cmp) || _rm_pa_cmp=
+  _rm_pa_invoke() { _pi_home=$1; shift; HOME="$_pi_home" sh "$_rm_gen" "$@"; }
+  # k. a differing current-format .opt -> opt-exists-differs, exit 2, unchanged, and no .rmp written.
+  _rs_h="$tmp/remaps-opt-differs"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+  printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "disabled"\n' \
+    > "$_rs_h/ra/config/ivs/content-pa.opt"
+  cp "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-differs.saved"
+  _rs_r=0
+  _rm_pa_invoke "$_rs_h" --profile profile-a --content /nonexistent/content-pa.ivsc --retroarch-dir "$_rs_h/ra" \
+    > "$tmp/runs/remaps-opt-differs.out" 2>&1 || _rs_r=$?
+  if [ "$_rs_r" -ne 2 ] || ! grep -q 'opt-exists-differs' "$tmp/runs/remaps-opt-differs.out" \
+    || ! cmp -s "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-differs.saved" \
+    || [ -e "$_rs_h/ra/config/remaps/ivs/content-pa.rmp" ]; then
+    ok=0; why libretro-remaps-generator 'a differing current-format .opt was not refused opt-exists-differs at exit 2 and left unchanged'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  # l. the same differing .opt under --force -> opt-exists-differs too: --force has no .opt escape.
+  _rs_h="$tmp/remaps-opt-differs-force"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+  printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "disabled"\n' \
+    > "$_rs_h/ra/config/ivs/content-pa.opt"
+  cp "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-differs-force.saved"
+  _rs_r=0
+  _rm_pa_invoke "$_rs_h" --profile profile-a --content /nonexistent/content-pa.ivsc --retroarch-dir "$_rs_h/ra" --force \
+    > "$tmp/runs/remaps-opt-differs-force.out" 2>&1 || _rs_r=$?
+  if [ "$_rs_r" -ne 2 ] || ! grep -q 'opt-exists-differs' "$tmp/runs/remaps-opt-differs-force.out" \
+    || ! cmp -s "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-differs-force.saved"; then
+    ok=0; why libretro-remaps-generator '--force overwrote or failed to refuse a differing .opt with opt-exists-differs at exit 2'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  # m. a selective fake cmp that returns 2 only for the staged .opt vs the target -> opt-unreadable.
+  _rs_h="$tmp/remaps-opt-unreadable"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+  printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "disabled"\n' \
+    > "$_rs_h/ra/config/ivs/content-pa.opt"
+  cp "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-unreadable.saved"
+  _rs_fake="$tmp/remaps-fakecmp-opt"; rm -rf "$_rs_fake"; mkdir -p "$_rs_fake"
+  {
+    printf '#!/bin/sh\n'
+    printf 'o=0; d=0\n'
+    printf 'for a in "$@"; do case $a in */opt) o=1;; esac; case $a in *.opt) d=1;; esac; done\n'
+    printf '[ "$o" = 1 ] && [ "$d" = 1 ] && { : > %s/used; exit 2; }\n' "$_rs_fake"
+    printf 'exec %s "$@"\n' "$_rm_pa_cmp"
+  } > "$_rs_fake/cmp"
+  chmod +x "$_rs_fake/cmp"
+  _rs_r=0
+  ( PATH="$_rs_fake:$PATH"; export PATH; _rm_pa_invoke "$_rs_h" --profile profile-a --content /nonexistent/content-pa.ivsc --retroarch-dir "$_rs_h/ra" ) \
+    > "$tmp/runs/remaps-opt-unreadable.out" 2>&1 || _rs_r=$?
+  if [ ! -f "$_rs_fake/used" ]; then
+    ok=0; why libretro-remaps-generator 'the opt-unreadable limb did not use its fake cmp'
+  fi
+  if [ "$_rs_r" -ne 2 ] || ! grep -q 'opt-unreadable' "$tmp/runs/remaps-opt-unreadable.out" \
+    || ! cmp -s "$_rs_h/ra/config/ivs/content-pa.opt" "$tmp/runs/remaps-opt-unreadable.saved"; then
+    ok=0; why libretro-remaps-generator 'a cmp read error was not refused opt-unreadable at exit 2 and left unchanged'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
+  # n. a symlinked config/ivs directory -> opt-symlink, exit 2, nothing lands behind it.
+  _rs_h="$tmp/remaps-opt-symlink"; _rs_dest="$tmp/remaps-opt-symlink-dest"
+  rm -rf "$_rs_h" "$_rs_dest"; mkdir -p "$_rs_h/ra/config" "$_rs_dest"
+  ln -s "$_rs_dest" "$_rs_h/ra/config/ivs"
+  _rs_r=0
+  _rm_pa_invoke "$_rs_h" --profile profile-a --content /nonexistent/content-pa.ivsc --retroarch-dir "$_rs_h/ra" \
+    > "$tmp/runs/remaps-opt-symlink.out" 2>&1 || _rs_r=$?
+  if [ "$_rs_r" -ne 2 ] || ! grep -q 'opt-symlink' "$tmp/runs/remaps-opt-symlink.out" \
+    || [ -n "$(find "$_rs_dest" -type f 2> /dev/null)" ]; then
+    ok=0; why libretro-remaps-generator 'a symlinked config/ivs directory was not refused opt-symlink at exit 2 with nothing behind it'
+  else
+    _rm_ref=$((_rm_ref + 1))
+  fi
   if [ "$ok" -eq 1 ]; then
     remaps_token=$(printf '%s\n# -- libretro-remap-generator refusals=%s idempotent=1 targets=%s\n' \
       "# $_rm_line" "$_rm_ref" "$_rm_gen_targets")
