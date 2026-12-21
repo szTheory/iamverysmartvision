@@ -7829,16 +7829,29 @@ else
     if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-multiple' "$tmp/runs/remaps-shim-multiple.out"; then
       ok=0; why libretro-remaps-generator 'two legacy candidates were not refused legacy-multiple at exit 2'
     fi
-    # c. an existing .opt override -> legacy-option-override, exit 2, left byte-identical.
+    # c. a legacy .opt (byte-identical to the embedded table) -> legacy-option-override, exit 2, unchanged.
     _rs_h="$tmp/remaps-shim-opt"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
-    printf 'ivs_dpad_first = "enabled"\n' > "$_rs_h/ra/config/ivs/content-x.opt"
+    cp "$_rm_legacy" "$_rs_h/ra/config/ivs/content-x.opt"
     cp "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt.saved"
     _rs_r=0
     remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
       > "$tmp/runs/remaps-shim-opt.out" 2>&1 || _rs_r=$?
     if [ "$_rs_r" -ne 2 ] || ! grep -q 'legacy-option-override' "$tmp/runs/remaps-shim-opt.out" \
       || ! cmp -s "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt.saved"; then
-      ok=0; why libretro-remaps-generator 'an existing .opt was not refused legacy-option-override at exit 2 and left unchanged'
+      ok=0; why libretro-remaps-generator 'a legacy .opt was not refused legacy-option-override at exit 2 and left unchanged'
+    fi
+    # c2. a current-format per-content .opt -> not a legacy artifact: the companion .rmp is written and the
+    #     .opt is left byte-identical, so the option+remap mechanism's own file never blocks its .rmp.
+    _rs_h="$tmp/remaps-shim-opt-current"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/config/ivs"
+    printf 'ivs_start_button = "enter"\nivs_disc_mode = "16-way"\nivs_disc_deadzone = "8192"\nivs_dpad_first = "enabled"\n' \
+      > "$_rs_h/ra/config/ivs/content-x.opt"
+    cp "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt-current.saved"
+    _rs_r=0
+    remaps_shim_invoke "$_rs_h" --content /nonexistent/content-x.ivsc --retroarch-dir "$_rs_h/ra" \
+      > "$tmp/runs/remaps-shim-opt-current.out" 2>&1 || _rs_r=$?
+    if [ "$_rs_r" -ne 0 ] || ! cmp -s "$_rs_h/ra/config/remaps/ivs/content-x.rmp" "$_rm_base" \
+      || ! cmp -s "$_rs_h/ra/config/ivs/content-x.opt" "$tmp/runs/remaps-shim-opt-current.saved"; then
+      ok=0; why libretro-remaps-generator 'a current-format .opt blocked the companion .rmp write or was changed'
     fi
     # d. a customized old-path file -> legacy-unrecognized, exit 0, new target written, old file kept.
     _rs_h="$tmp/remaps-shim-custom"; rm -rf "$_rs_h"; mkdir -p "$_rs_h/ra/remaps"

@@ -697,9 +697,10 @@ runner-process.judge.deck-tables
 #   file and leaves none behind). Plan 100-03 adds the legacy-shim limbs: the old generator's
 #   `<ra>/remaps/<stem>.rmp`, the new target and the `.opt` override are classified by whole-file bytes in
 #   scratch HOMEs - a byte-identical table is reported (or migrated with a verified backup), a customized
-#   file is legacy-unrecognized at exit 0 and left untouched, and multiple candidates, an .opt override, a
-#   directory outside HOME, an asset-tree target, an existing backup, a failed backup comparison and a
-#   failed delete are each refused by name at exit 2. Prints
+#   file is legacy-unrecognized at exit 0 and left untouched, and multiple candidates, a legacy `.opt`
+#   (byte-identical to the table), a directory outside HOME, an asset-tree target, an existing backup, a
+#   failed backup comparison and a failed delete are each refused by name at exit 2. A current-format
+#   `.opt` is not a legacy artifact: it is left untouched and does not block its companion `.rmp`. Prints
 #   `# -- libretro-remaps remaps=1 targets=15` and
 #   `# -- libretro-remap-generator refusals=6 idempotent=1 targets=15`.
 # runner-process.judge.libretro-remaps: the checker's FIVE-limb must-fail control. Each of limbs 1-4 works

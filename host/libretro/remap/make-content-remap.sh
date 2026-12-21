@@ -18,7 +18,9 @@
 # is reported (or migrated with --migrate); any other file is `legacy-unrecognized` on stdout at exit 0 and
 # left untouched. The ladder executes BEFORE --force and the two are not interchangeable: --force replaces a
 # differing user file that is NOT a legacy candidate, but only --migrate acts on a detected legacy
-# candidate. An existing .opt is `legacy-option-override` and is never rewritten; two legacy .rmp
+# candidate. An .opt byte-identical to the embedded legacy table is `legacy-option-override` and is never
+# rewritten; any other .opt is the player's own current-format option file (the companion of the
+# `option+remap` mechanism) and does not block the companion .rmp write. Two legacy .rmp
 # candidates are `legacy-multiple`. --migrate backs up with an exclusive create, `cmp`s the backup BEFORE
 # any `rm`, and deletes only then. Stat before open refuses a symlink, directory, FIFO or unreadable file
 # by name.
@@ -135,9 +137,27 @@ legacy_check_one() {
   esac
 }
 
+# The .opt candidate is a legacy artifact ONLY when it is byte-identical to the embedded legacy table; any
+# other .opt is the player's own current-format option file (the companion of the `option+remap` mechanism)
+# and must not block the companion .rmp write. Stat before open, then whole-file bytes.
+legacy_check_opt() {
+  _op=$1
+  [ -L "$_op" ] && die "legacy-symlink: $_op"
+  [ -e "$_op" ] || return 0
+  [ -d "$_op" ] && die "legacy-is-directory: $_op"
+  [ -f "$_op" ] || die "legacy-not-regular: $_op"
+  legacy_contain "$_op"
+  cmp -s "$_op" "$tmpd/legacy"; _orc=$?
+  case $_orc in
+    0) die "legacy-option-override: $_op" ;;
+    1) return 0 ;;
+    *) die "legacy-unreadable: $_op" ;;
+  esac
+}
+
 # The fixed candidates (never a directory enumeration): the new target, the old generator's path, and
-# the .opt override. The .opt is refused whenever it exists as a regular file and does not count toward
-# multiple; two legacy .rmp candidates are legacy-multiple.
+# the .opt override. The .opt is a legacy candidate only by bytes and does not count toward multiple; two
+# legacy .rmp candidates are legacy-multiple.
 legacy_ladder() {
   _new=$target
   _old="$ra_dir/remaps/$stem.rmp"
@@ -149,13 +169,7 @@ legacy_ladder() {
   if [ "$_lcr" -eq 0 ]; then _lc_count=$((_lc_count + 1)); _lc_path=$_new; _lc_new=1; fi
   legacy_check_one "$_old"; _lcr=$?
   if [ "$_lcr" -eq 0 ]; then _lc_count=$((_lc_count + 1)); _lc_path=$_old; fi
-  if [ -L "$_opt" ]; then die "legacy-symlink: $_opt"; fi
-  if [ -e "$_opt" ]; then
-    [ -d "$_opt" ] && die "legacy-is-directory: $_opt"
-    [ -f "$_opt" ] || die "legacy-not-regular: $_opt"
-    legacy_contain "$_opt"
-    die "legacy-option-override: $_opt"
-  fi
+  legacy_check_opt "$_opt"
   if [ "$_lc_count" -gt 1 ]; then die "legacy-multiple: $_new $_old"; fi
   if [ "$_lc_count" -eq 0 ]; then return 0; fi
   if [ "$migrate" -eq 1 ]; then
