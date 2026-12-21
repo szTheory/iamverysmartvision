@@ -477,6 +477,8 @@ The owner asked the physical Xbox labels of the tested setup to be recorded. The
 | Menu | Enter |
 | D-pad | the disc (moves the chef), after `ivs_dpad_first=enabled` |
 
+**Clarification (Phase 101).** Since the default moved to `ivs_dpad_first=enabled`, the option now selects the keypad-first scheme when it is set to `ivs_dpad_first=disabled`. The historical row above answered the option explicitly and is unchanged. [nc]
+
 The environment is the published v0.10.0 asset, on a Steam Deck, through the regular Intellivision ES-DE/RetroArch entry. The native D-pad-first option was disabled for the tested retail cartridge image and a legacy v0.7.3 button shim was still present; Deck QA enabled D-pad-first for the tested cartridge and backed up the shim. The new mapping has not had its one physical confirmation yet.
 
 The core-side equivalents are already pinned in `data/expected/libretro-options.ids`: `dpad-select-b` (`SELECT+B`) sends `KEY_1`, `dpad-start` (`START`) sends `KEY_ENTER`, and the `dpad-*` rows map the D-pad to the disc directions when `ivs_dpad_first=enabled`. `docs/controls.md` speaks in these RetroPad control names and deliberately carries no device observation, so this packet is the only place the physical labels appear.

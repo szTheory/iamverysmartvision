@@ -328,3 +328,8 @@ lane's own temporary tree. A frontend path with no slash is run from the directo
 The reopening gate of the lane itself is `control-core-mouse-moved-isolation`, a next-patch item. The
 reopening gate of a real-frontend input stage is a Linux X host with synthetic key events, or the owner
 act H64-1. [nc]
+
+**Appended 2026-12-21 (Phase 101, CTL-03), superseding the descriptor count in the Phase 75 amendment above.**
+Under the default (D-pad-first) scheme the module hands over 32 control descriptors and 2 left-stick summaries
+for each of two ports; under `ivs_dpad_first=disabled` it hands over 31 and 2. The labels are in
+[controls.md](controls.md). [nc]

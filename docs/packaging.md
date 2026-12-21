@@ -368,11 +368,13 @@ that catches accidents. It is not proof against a hand-written line.
 
 **The remap directory.** `remap/make-content-remap.sh` writes into `config/remaps/ivs/` under the
 frontend's configuration directory. It keeps a file already there only when the file equals the generated
-table, refuses a different one unless `--force` is given, writes through a temporary file in that directory
-and renames it into place, and refuses a symlinked `config`, `remaps` or `ivs` component.
+table; a different file is classified by the Phase 100 ladder, which reports it by name and refuses or
+migrates it before the `--force` arm, so `--force` does not bypass the ladder's refusal. It writes through a
+temporary file in that directory and renames it into place, and refuses a symlinked `config`, `remaps` or
+`ivs` component.
 
-**DOWN.** The statement under A-67-01 that no control uses DOWN holds for the default scheme; under
-`ivs_dpad_first` the D-pad, DOWN included, drives the disc.
+**DOWN.** The statement under A-67-01 that no control uses DOWN holds for the keypad-first scheme
+(`ivs_dpad_first=disabled`); under `ivs_dpad_first=enabled` the D-pad, DOWN included, drives the disc.
 
 **The stick.** The generic file carries no stick entry. This supersedes the sentence under A-67-01 that
 says the analog disc is not expressible in a `.rmp`: no statement about what the format can express is
