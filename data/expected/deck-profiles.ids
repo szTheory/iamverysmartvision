@@ -17,5 +17,5 @@
 # Title-to-profile binding is NOT recorded here. Titles appear only in the H64-2 prose of
 # docs/handoffs.md (plan 03); no tracked data file or file name carries a commercial title.
 generic active -
-profile-a declared-not-run action-set-pending
+profile-a active -
 profile-b declared-not-run action-set-pending
