@@ -437,6 +437,11 @@ int main(void)
   /* The one expectation that does not come from the table: libretro's positive-Y-is-south convention. */
   probe_libretro_vertical_convention();
 
+  /* The 31-binding table is the KEYPAD-FIRST scheme, so this reader states the disabled scheme before it
+   * drives the generated joypad rows; the module's default is D-pad-first, under which those rows are
+   * replaced by the button layer. */
+  libretro.opt_dpad = IVS_LIBRETRO_OPT_DPAD_DISABLED;
+
   for (i = 0u; i < ivs_binding_count; i++) {
     const ivs_libretro_binding *b = &ivs_bindings[i];
     if (b->kind == IVS_LIBRETRO_BIND_JOYPAD) {
@@ -497,11 +502,11 @@ int main(void)
     unsigned stick;
     libretro.poll = NULL;
     libretro.state = scheme_state;
-    libretro.opt_dpad = 1u;
+    libretro.opt_dpad = IVS_LIBRETRO_OPT_DPAD_ENABLED;
     dpad = probe_dpad(&combos);
     stick = probe_scheme_stick();
     probe_layer();
-    libretro.opt_dpad = 0u;
+    libretro.opt_dpad = IVS_LIBRETRO_OPT_DPAD_DISABLED;
     printf("-- libretro-input-schemes dpad=%u stick=%u combos=%u ok=%d\n", dpad, stick, combos,
            scheme_failures == 0u ? 1 : 0);
   }

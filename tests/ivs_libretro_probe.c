@@ -217,6 +217,11 @@ static int ports_standin = PORTS_STANDIN_PASS;
 static int options_mode;
 static const ivs_retro_variable *option_variables; /* the SET_VARIABLES array */
 static const char *options_answer = "-";
+/* --options-answer <k=v>: the answer --mode input/ports gives at LOAD, so a mode that must measure the
+ * keypad-first scheme pins ivs_dpad_first=disabled explicitly instead of inheriting the D-pad-first default.
+ * The gate widens GET_VARIABLE/GET_VARIABLE_UPDATE only; the state callback's option branch stays as it was,
+ * because those modes' stimuli arrive through row_prepare's drive branch. */
+static int options_answer_on;
 static char option_value[OPTION_LONG_BYTES + 1u];
 static int options_updated;
 static const char *option_case_id = "-";
@@ -875,13 +880,13 @@ static int on_environment(unsigned cmd, void *data)
       option_set_calls++;
       return 1;
     case IVS_RETRO_ENVIRONMENT_GET_VARIABLE:
-      if ((options_mode == 0 && guest_mode == 0) || data == NULL) {
+      if ((options_mode == 0 && guest_mode == 0 && options_answer_on == 0) || data == NULL) {
         return 0;
       }
       option_get_calls++;
       return option_get((ivs_retro_variable *)data);
     case IVS_RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
-      if ((options_mode == 0 && guest_mode == 0) || data == NULL) {
+      if ((options_mode == 0 && guest_mode == 0 && options_answer_on == 0) || data == NULL) {
         return 0;
       }
       option_update_calls++;
@@ -4233,7 +4238,7 @@ static void usage(void)
          "       [--standin pass|blank|missing|stuck-idle|bad-geometry|late] [--refuse-format] [--input-table <path>]\n"
          "       [--analog-standin pass|never|always|joypad-dead] [--state-ids <path>] [--ivsn-literals <path>] [--objective-ids <path>]\n"
          "       [--objective-role positive|suppressed-action|beacon-stall|video-blank|audio-blank]\n"
-         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default]\n"
+         "       [--ports-standin pass|none|port0-only] [--options-ids <path>] [--options-standin changed-default] [--options-answer <k=v>]\n"
          "       [--mem-ids <path>] [--mapping-ids <path>] [--guest-lane inventory|default] [--guest-standin pass|cached|constant|sector-off|wrong-base|stale|swap]\n"
          "       [--load-standin skip] (--mode load-frames)\n"
          "       [--frame-index <k>] [--max-frames <n>] [--pcm] [--pcm-max-frames <n>] [--distinct-min <n>] (--mode capture-k)\n"
@@ -4256,6 +4261,7 @@ int main(int argc, char **argv)
   const char *ports_standin_arg = NULL;
   const char *options_ids = NULL;
   const char *options_standin_arg = NULL;
+  const char *options_answer_arg = NULL;
   const char *mem_ids = NULL;
   const char *mapping_ids = NULL;
   const char *guest_lane_arg = NULL;
@@ -4342,6 +4348,13 @@ int main(int argc, char **argv)
       }
       i++;
       options_standin_arg = argv[i];
+    } else if (strcmp(argv[i], "--options-answer") == 0) {
+      if (i + 1 >= argc) {
+        usage();
+        return 1;
+      }
+      i++;
+      options_answer_arg = argv[i];
     } else if (strcmp(argv[i], "--mem-ids") == 0) {
       if (i + 1 >= argc) {
         usage();
@@ -4577,6 +4590,18 @@ int main(int argc, char **argv)
     }
   } else if (ports_standin_arg != NULL) {
     printf("-- FAIL libretro-probe-usage: --ports-standin is accepted only with --mode ports\n");
+    usage();
+    return 1;
+  }
+  /* --options-answer pins the scheme a mode that omits the option measures. Only --mode input and --mode
+   * ports take it: those are the two modes whose 31-row table is the keypad-first scheme. */
+  if (strcmp(mode, "input") == 0 || strcmp(mode, "ports") == 0) {
+    if (options_answer_arg != NULL) {
+      options_answer = options_answer_arg;
+      options_answer_on = 1;
+    }
+  } else if (options_answer_arg != NULL) {
+    printf("-- FAIL libretro-probe-usage: --options-answer is accepted only with --mode input or --mode ports\n");
     usage();
     return 1;
   }
@@ -5077,11 +5102,11 @@ int main(int argc, char **argv)
   game.path = cart;
   if (strcmp(mode, "frame") != 0) {
     int rc;
-    if (strcmp(mode, "guest-readback") == 0 && guest_lane == GUEST_LANE_DEFAULT) {
-      /* The default lane's option answer is set BEFORE the load: the adapter reads the options at load and
-       * again only when the update flag is raised, so both reads see ivs_dpad_first=enabled and no row can
-       * run on the old default (the lane-default stimulus arrives through option_stimulus per row). */
-      options_answer = "ivs_dpad_first=enabled";
+    if (strcmp(mode, "guest-readback") == 0) {
+      /* Both lanes answer at load: the default lane needs ivs_dpad_first=enabled, and the inventory lane
+       * needs ivs_dpad_first=disabled because its 31 rows are the keypad-first scheme and the declared
+       * default is now D-pad-first. */
+      options_answer = guest_lane == GUEST_LANE_DEFAULT ? "ivs_dpad_first=enabled" : "ivs_dpad_first=disabled";
     }
     load_t0 = now_ms();
     load_rc = api.load_game(&game);

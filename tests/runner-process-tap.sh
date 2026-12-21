@@ -6075,7 +6075,7 @@ else
   _it_bits=$(awk '!/^#/ && NF' "$input_bits" | grep -c .)
   _it_total=$(awk '$1 == "total-bytes" { print $2; exit }' "$ivsn_literals")
   run_one "$tmp" libretro-input-drive "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-    --mode input --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+    --mode input --options-answer ivs_dpad_first=disabled --input-table "$input_table" --ivsn-literals "$ivsn_literals"
   _idf="$tmp/runs/libretro-input-drive.out"
   if [ "$hung" -eq 1 ] || [ "$rc" -ne 0 ]; then
     ok=0
@@ -6123,7 +6123,7 @@ else
       ok=0; why libretro-input-drive 'the moved row is byte-identical to the committed one, so the limb would change nothing'
     else
       run_one "$tmp" libretro-input-drive-down "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-        --mode input --input-table "$tmp/input-down-table.ids" --ivsn-literals "$ivsn_literals"
+        --mode input --options-answer ivs_dpad_first=disabled --input-table "$tmp/input-down-table.ids" --ivsn-literals "$ivsn_literals"
       _idl="$tmp/runs/libretro-input-drive-down.out"
       if [ "$hung" -eq 1 ]; then
         ok=0; why libretro-input-drive 'the moved-row limb did not return'
@@ -6321,7 +6321,7 @@ else
     ok=0; why libretro-ports 'the input pin names no mapped row, so the case would compare nothing'
   else
     run_one "$tmp" libretro-ports "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-      --mode ports --ports-standin pass --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+      --mode ports --ports-standin pass --options-answer ivs_dpad_first=disabled --input-table "$input_table" --ivsn-literals "$ivsn_literals"
     _pof="$tmp/runs/libretro-ports.out"
     if [ "$hung" -eq 1 ]; then
       ok=0; why libretro-ports 'the ports case did not return'
@@ -6355,7 +6355,7 @@ else
   : > "$tmp/ports-judge.limb.why"
   for _pj_limb in none port0-only; do
     run_one "$tmp" "libretro-ports-$_pj_limb" "$frame_probe" "$module" "$modes_sys" "$images/lamp-tone.ivsc" \
-      --mode ports --ports-standin "$_pj_limb" --input-table "$input_table" --ivsn-literals "$ivsn_literals"
+      --mode ports --ports-standin "$_pj_limb" --options-answer ivs_dpad_first=disabled --input-table "$input_table" --ivsn-literals "$ivsn_literals"
     _pjf="$tmp/runs/libretro-ports-$_pj_limb.out"
     _pj_p1=$(sed -n 's/^-- libretro-ports .* port1=\([0-9][0-9]*\) .*$/\1/p' "$_pjf" | head -n 1)
     : > "$tmp/why"
