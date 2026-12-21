@@ -2273,7 +2273,8 @@ static int mode_guest_readback(const probe_api *api, const probe_ids *lit, const
       size_t idx = i;
       if (guest_standin == GUEST_STANDIN_SECTOR_OFF && analog_row_is(&table->row[i])) {
         const int next = guest_next_analog(table, i);
-        if (next >= 0) {
+        /* A single analog row rotates to itself; that is not a real sector change, so it stays vacuous. */
+        if (next >= 0 && (size_t)next != i) {
           idx = (size_t)next;
           standin_changed = 1;
         }
