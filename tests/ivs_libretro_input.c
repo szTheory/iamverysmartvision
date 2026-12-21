@@ -380,10 +380,10 @@ static void probe_layer(void)
     uint32_t plain;
     uint32_t layer;
   } rows[] = {
-      {IVS_RETRO_DEVICE_ID_JOYPAD_Y, IVS_CTRL_SIDE_TOP, IVS_CTRL_KEY_2},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_X, IVS_CTRL_SIDE_TOP, IVS_CTRL_KEY_2},
       {IVS_RETRO_DEVICE_ID_JOYPAD_B, IVS_CTRL_SIDE_LOWER_LEFT, IVS_CTRL_KEY_1},
       {IVS_RETRO_DEVICE_ID_JOYPAD_A, IVS_CTRL_SIDE_LOWER_RIGHT, IVS_CTRL_KEY_3},
-      {IVS_RETRO_DEVICE_ID_JOYPAD_X, IVS_CTRL_KEY_CLEAR, IVS_CTRL_KEY_4},
+      {IVS_RETRO_DEVICE_ID_JOYPAD_Y, IVS_CTRL_KEY_CLEAR, IVS_CTRL_KEY_4},
       {IVS_RETRO_DEVICE_ID_JOYPAD_L, IVS_CTRL_KEY_5, IVS_CTRL_KEY_5},
       {IVS_RETRO_DEVICE_ID_JOYPAD_R, IVS_CTRL_KEY_6, IVS_CTRL_KEY_6},
       {IVS_RETRO_DEVICE_ID_JOYPAD_L2, IVS_CTRL_KEY_7, IVS_CTRL_KEY_7},
@@ -404,7 +404,7 @@ static void probe_layer(void)
   scheme_expect("SELECT alone", select, 0u, scheme_sample(select, 0, 0));
   for (role = 1u; role < 4u; role++) {
     static const uint32_t keys[4] = {IVS_CTRL_KEY_ENTER, IVS_CTRL_KEY_1, IVS_CTRL_KEY_2, IVS_CTRL_KEY_3};
-    static const unsigned ids[4] = {0u, IVS_RETRO_DEVICE_ID_JOYPAD_B, IVS_RETRO_DEVICE_ID_JOYPAD_Y,
+    static const unsigned ids[4] = {0u, IVS_RETRO_DEVICE_ID_JOYPAD_B, IVS_RETRO_DEVICE_ID_JOYPAD_X,
                                     IVS_RETRO_DEVICE_ID_JOYPAD_A};
     const unsigned start = 1u << IVS_RETRO_DEVICE_ID_JOYPAD_START;
     const unsigned layered = select | (1u << ids[role]);

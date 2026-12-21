@@ -61,10 +61,10 @@ case dpad-up-down-left ivs_dpad_first=enabled UP+DOWN+LEFT DISC_W
 case dpad-over-stick ivs_dpad_first=enabled UP+stick:0:20000 DISC_N
 case dpad-cancel-stick ivs_dpad_first=enabled UP+DOWN+stick:20000:0 DISC_E
 case dpad-stick-ene ivs_dpad_first=enabled stick:20000:-8000 DISC_ENE
-case dpad-y ivs_dpad_first=enabled Y SIDE_TOP
+case dpad-x ivs_dpad_first=enabled X SIDE_TOP
 case dpad-b ivs_dpad_first=enabled B SIDE_LOWER_LEFT
 case dpad-a ivs_dpad_first=enabled A SIDE_LOWER_RIGHT
-case dpad-x ivs_dpad_first=enabled X KEY_CLEAR
+case dpad-y ivs_dpad_first=enabled Y KEY_CLEAR
 case dpad-l ivs_dpad_first=enabled L KEY_5
 case dpad-r ivs_dpad_first=enabled R KEY_6
 case dpad-l2 ivs_dpad_first=enabled L2 KEY_7
@@ -74,9 +74,9 @@ case dpad-r3 ivs_dpad_first=enabled R3 KEY_0
 case dpad-start ivs_dpad_first=enabled START KEY_ENTER
 case dpad-select ivs_dpad_first=enabled SELECT -
 case dpad-select-b ivs_dpad_first=enabled SELECT+B KEY_1
-case dpad-select-y ivs_dpad_first=enabled SELECT+Y KEY_2
+case dpad-select-x ivs_dpad_first=enabled SELECT+X KEY_2
 case dpad-select-a ivs_dpad_first=enabled SELECT+A KEY_3
-case dpad-select-x ivs_dpad_first=enabled SELECT+X KEY_4
+case dpad-select-y ivs_dpad_first=enabled SELECT+Y KEY_4
 case dpad-key1-start ivs_start_button=key-1,ivs_dpad_first=enabled START KEY_1
 case dpad-key1-select-b ivs_start_button=key-1,ivs_dpad_first=enabled SELECT+B KEY_ENTER
 label - START START_(ENTER)
@@ -84,7 +84,7 @@ label - B ACTION_1,_SELECT:_KEY_1
 label ivs_start_button=key-1 START KEY_1
 label ivs_start_button=key-1,ivs_dpad_first=disabled B START_(ENTER)
 label ivs_dpad_first=enabled UP DISC_N
-label ivs_dpad_first=enabled Y ACTION_3,_SELECT:_KEY_2
+label ivs_dpad_first=enabled X ACTION_3,_SELECT:_KEY_2
 label ivs_dpad_first=enabled SELECT KEYPAD_LAYER_(HOLD)
 label ivs_start_button=key-1,ivs_dpad_first=enabled B ACTION_1,_SELECT:_START_(ENTER)
 visible default -

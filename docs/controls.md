@@ -43,10 +43,10 @@ Right stick          nothing
 RetroPad control     Control it gives          With SELECT held
 D-pad                8 disc directions: N NE E SE S SW W NW
 Left stick           the 16 disc directions, while the D-pad is neutral
-Y                    SIDE TOP                  KEY 2
+X                    SIDE TOP                  KEY 2
 B                    SIDE LOWER LEFT           KEY 1
 A                    SIDE LOWER RIGHT          KEY 3
-X                    KEY CLEAR                 KEY 4
+Y                    KEY CLEAR                 KEY 4
 L                    KEY 5                     KEY 5
 R                    KEY 6                     KEY 6
 L2                   KEY 7                     KEY 7
