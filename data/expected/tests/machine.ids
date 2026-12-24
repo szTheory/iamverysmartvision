@@ -476,6 +476,9 @@ machine.sweep.P03-word-patterns
 machine.sweep.P04-adjacent
 machine.sweep.P06-partial
 machine.sweep.bases-complete
+machine.stic.edge.before
+machine.stic.edge.equal
+machine.stic.edge.after
 machine.stic.params.unit-conversion
 machine.stic.params.event-table
 machine.stic.params.window-order

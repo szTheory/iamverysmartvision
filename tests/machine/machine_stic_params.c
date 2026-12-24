@@ -10,11 +10,14 @@
  * itself (D-02). The table is data only in plan 06-04; the device (06-06) and the later plans consume it. */
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "ivs/ivs.h"
 #include "ivs/ivs_machine.h"
 #include "ivs_test.h"
 #include "machine_cases.h"
+#include "machine/machine.h"
 #include "memmap/memsys.h"
 #include "stic/stic_params.h"
 
@@ -291,7 +294,216 @@ static int msp_shared_constants(void)
   return IVS_TEST_PASS;
 }
 
+/* FX-frame-edge. The GI-derived schedule uses reset 5, MVII 8, 2482 NOPs at 6,
+ * two SLLs at 8, then NOP/MOVR/SLL at 6/7/8. The direct write is at +6 of
+ * the 11-cycle MVO. The profile processes the frame event first at equality. */
+typedef struct edge_case {
+  uint16_t tail;
+  uint32_t cycles;
+  uint64_t stamp;
+  uint64_t finish;
+  uint32_t blocked;
+  uint32_t latch;
+} edge_case;
+
+static const edge_case edge_cases[] = {
+    {0x034u, 6u, 59732u, 59752u, 1u, 0u},
+    {0x086u, 7u, 59736u, 59756u, 0u, 1u},
+    {0x04Cu, 8u, 59740u, 59760u, 0u, 1u},
+};
+
+static int edge_load(ivs_ms_inst *x, const edge_case *c)
+{
+  uint16_t words[IVS_MS_EXEC_BYTES / 2u] = {0x2B9u, 1u};
+  for (size_t i = 2u; i < 0x9B4u; ++i) {
+    words[i] = 0x034u;
+  }
+  words[0x9B4u] = words[0x9B5u] = 0x04Cu;
+  words[0x9B6u] = c->tail;
+  words[0x9B7u] = 0x241u;
+  words[0x9B8u] = 0x020u;
+  if (!ivs_ms_new(x, 0u)) {
+    return 0;
+  }
+  if (!ivs_ms_load(x->m, IVS_KIND_EXEC, ivs_ms_exec_words(words, sizeof words / sizeof words[0]), IVS_MS_EXEC_BYTES) ||
+      !ivs_ms_load(x->m, IVS_KIND_GROM, calloc(IVS_MS_GROM_BYTES, 1u), IVS_MS_GROM_BYTES) ||
+      ivs_machine_reset(x->m, IVS_RESET_POWER_ON) != IVS_OK) {
+    ivs_ms_free(x);
+    return 0;
+  }
+  return 1;
+}
+
+typedef struct edge_observation {
+  ivs_cp1610_result unit;
+  ivs_cp1610_access access[IVS_CP1610_MAX_ACCESSES];
+  uint64_t start;
+  uint64_t end;
+  uint64_t frame;
+  uint32_t blocked;
+  uint32_t latch;
+} edge_observation;
+
+static const char *edge_judge(const edge_case *c, const edge_observation *o)
+{
+  const ivs_cp1610_access *write = &o->access[2];
+  if (o->unit.elapsed_cpu_cycles == 0u || o->end <= o->start) {
+    return "stalled";
+  }
+  if (o->unit.n_accesses != 3u || write->kind != IVS_ACC_WRITE || write->addr != 0x20u || write->data != 1u) {
+    return "missing display write";
+  }
+  if (o->start + 4u * write->offset_cpu_cycles != c->stamp) {
+    return "write stamp";
+  }
+  if (o->unit.elapsed_cpu_cycles != 11u || o->end != c->finish) {
+    return "elapsed time";
+  }
+  if (o->frame != 1u || o->blocked != c->blocked || o->latch != c->latch) {
+    return "frame ownership";
+  }
+  return NULL;
+}
+
+static int edge_rejects(const edge_case *c, const edge_observation *changed, const char *reason)
+{
+  const char *error = edge_judge(c, changed);
+  return error != NULL && strcmp(error, reason) == 0;
+}
+
+static int edge_controls(const edge_case *c, const edge_observation *live)
+{
+  edge_observation changed = *live;
+  changed.unit.n_accesses--;
+  if (!edge_rejects(c, &changed, "missing display write")) {
+    return 0;
+  }
+  changed = *live;
+  changed.unit.elapsed_cpu_cycles = 0u;
+  if (!edge_rejects(c, &changed, "stalled")) {
+    return 0;
+  }
+  changed = *live;
+  changed.access[2].offset_cpu_cycles++;
+  if (!edge_rejects(c, &changed, "write stamp")) {
+    return 0;
+  }
+  changed = *live;
+  changed.blocked = 1u - live->blocked;
+  changed.latch = 1u - live->latch;
+  return edge_rejects(c, &changed, "frame ownership");
+}
+
+static int edge_trace(ivs_machine *m, const edge_case *c)
+{
+  const struct ivs_machine *im = ivs_machine_from_handle(m);
+  ivs_psg_sink sink;
+  edge_observation o = {0};
+  uint32_t count = 0u;
+  ivs_psg_sink_init(&sink, NULL, 0u);
+  for (uint32_t i = 0u; i < 2488u; ++i) {
+    const uint32_t pc = i == 0u ? 0u : i == 1u ? 0x1000u : 0x1000u + i;
+    const uint32_t opcode = i == 1u ? 0x2B9u : i < 2484u ? 0x034u : i < 2486u ? 0x04Cu :
+                            i == 2486u ? c->tail : 0x241u;
+    const uint32_t cycles = i == 0u ? 5u : i == 1u ? 8u : i < 2484u ? 6u : i < 2486u ? 8u :
+                            i == 2486u ? c->cycles : 11u;
+    const uint32_t accesses = i == 1u ? 2u : i == 2487u ? 3u : 1u;
+    o.start = im->time_ticks;
+    if (ivs_machine_step_unit_trace_internal(m, &o.unit, &sink, o.access, IVS_CP1610_MAX_ACCESSES) != IVS_OK) {
+      return 0;
+    }
+    o.end = im->time_ticks;
+    if (o.unit.pc_before != pc || o.unit.elapsed_cpu_cycles != cycles || o.end != o.start + 4u * cycles ||
+        o.unit.n_accesses != accesses || o.unit.events != 0u ||
+        o.unit.unit_kind != (i == 0u ? IVS_CP1610_UNIT_RESET_ENTRY : IVS_CP1610_UNIT_INSTR) ||
+        (i != 0u && o.unit.opcode != opcode) || (i < 2487u && im->stic.frame_index != 0u)) {
+      ivs_test_diag("edge unit %u PC %04x tick %llu", i, (unsigned)o.unit.pc_before, (unsigned long long)o.start);
+      return 0;
+    }
+    count += accesses;
+    for (uint32_t j = 0u; j < accesses; ++j) {
+      const ivs_cp1610_access *a = &o.access[j];
+      if (a->wait_cpu_cycles != 0u ||
+          (j == 0u && (a->kind != (i == 0u ? IVS_ACC_IAB : IVS_ACC_FETCH) ||
+                       a->offset_cpu_cycles != (i == 0u ? 1u : 0u) || a->addr != pc ||
+                       a->data != (i == 0u ? 0x1000u : opcode))) ||
+          (j == 1u && (a->kind != IVS_ACC_READ || a->offset_cpu_cycles != 4u || a->addr != pc + 1u ||
+                       a->data != (i == 1u ? 1u : 0x20u)))) {
+        ivs_test_diag("edge unit %u access %u", i, j);
+        return 0;
+      }
+    }
+  }
+  o.frame = im->stic.frame_index;
+  o.blocked = im->stic.blocked_writes;
+  o.latch = im->stic.display_latch;
+  const char *error = edge_judge(c, &o);
+  if (error != NULL) {
+    ivs_test_diag("edge %s at %llu, blocked %u latch %u", error, (unsigned long long)c->stamp, o.blocked, o.latch);
+    return 0;
+  }
+  return count == 2491u && im->cpu.r[7] == 0x19B9u && edge_controls(c, &o);
+}
+
+static int edge_public(ivs_machine *m, const edge_case *c)
+{
+  ivs_info info = {.struct_size = sizeof info};
+  ivs_run_report report = {.struct_size = sizeof report};
+  ivs_stic_report stic = {.struct_size = sizeof stic};
+  if (ivs_machine_info(m, &info) != IVS_OK || info.nominal_frame_ticks != 59736u ||
+      info.video_slot_bytes < IVS_FRAME_HEADER_BYTES) {
+    return 0;
+  }
+  uint8_t *video = malloc(info.video_slot_bytes);
+  if (video == NULL) {
+    return 0;
+  }
+  memset(video, 0xFF, info.video_slot_bytes);
+  ivs_run_request request = {.struct_size = sizeof request, .flags = IVS_RUN_F_STOP_ON_FRAME,
+                             .target_ticks = 59736u, .video = video, .video_capacity = info.video_slot_bytes};
+  /* Frame 0 is blank in every case. Its display decision predates the strobe. */
+  const uint8_t header[IVS_FRAME_HEADER_BYTES] = {0u, 0u, 0u, 0u, 0u, 0u, 0xE9u, 0x58u,
+                                                  0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                                                  0u, 0u, 0u, 159u, 0u, 0u, 0u, 192u};
+  int ok = ivs_machine_run(m, &request, &report) == IVS_OK && report.stop_reason == IVS_STOP_FRAME &&
+           report.units_executed == 2488u && report.elapsed_ticks == c->finish && report.now_ticks == c->finish &&
+           report.overshoot_ticks == c->finish - 59736u && report.video_frames_completed == 1u &&
+           report.video_first_index == 0u && report.last_frame_end_ticks == 59736u &&
+           report.video_bytes_written == info.video_slot_bytes && memcmp(video, header, sizeof header) == 0 &&
+           ivs_machine_stic_state(m, &stic) == IVS_OK && stic.frame_index == 1u && stic.frame_start_tick == 59736u &&
+           stic.blocked_writes == c->blocked && stic.display_latch == c->latch;
+  free(video);
+  return ok;
+}
+
+static int edge_run(size_t index)
+{
+  const edge_case *c = &edge_cases[index];
+  ivs_ms_inst x;
+  if (!edge_load(&x, c)) {
+    return IVS_TEST_FAIL;
+  }
+  int ok = edge_trace(x.m, c);
+  ivs_ms_free(&x);
+  if (!ok || !edge_load(&x, c)) {
+    return IVS_TEST_FAIL;
+  }
+  ok = edge_public(x.m, c);
+  ivs_ms_free(&x);
+  if (!ok) {
+    ivs_test_diag("public frame delivery at write tick %llu", (unsigned long long)c->stamp);
+  }
+  return ok ? IVS_TEST_PASS : IVS_TEST_FAIL;
+}
+
+static int edge_before(void) { return edge_run(0u); }
+static int edge_equal(void) { return edge_run(1u); }
+static int edge_after(void) { return edge_run(2u); }
+
 const ivs_test_case ivs_machine_stic_params_cases[] = {
+    {"machine.stic.edge.before", edge_before, NULL},
+    {"machine.stic.edge.equal", edge_equal, NULL},
+    {"machine.stic.edge.after", edge_after, NULL},
     {"machine.stic.params.event-table", msp_event_table, NULL},
     {"machine.stic.params.geometry-derived", msp_geometry_derived, NULL},
     {"machine.stic.params.power-on", msp_power_on, NULL},
