@@ -1550,3 +1550,8 @@ runner-process mutant runner-process.judge.libretro-guest-readback VAC-01
 # No toy registry or toy count file moves: no toy requirement record names CTL, SHM or RGT for this
 # milestone.
 libretro-input mutant runner-process.judge.libretro-remaps SHM-01
+
+# Phase 105: the existing carry fault breaks the machine time sequence in
+# all three edge cases. The same judge also rejects the four live controls.
+stic-timeline fault STATIC_CARRY CYC-01
+stic-timeline fault STATIC_CARRY CYC-02
