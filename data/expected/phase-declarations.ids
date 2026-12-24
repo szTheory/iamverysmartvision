@@ -207,3 +207,4 @@ limit historical-draft 14
 105 security present
 106 validation validated
 106 security present
+107 validation draft-declared orchestrator release-gates
