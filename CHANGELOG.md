@@ -5,13 +5,12 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
-## [0.10.3]
+## [0.10.4]
 
-Prerelease for Linux x86_64. The source archive adds a machine timing regression for the intv-2609-ntsc-family-p1 profile. [nc]
+Prerelease for Linux x86_64. The source archive adds a machine regression for the intv-2609-ntsc-family-p1 profile. [nc]
 
-- The regression checks a display-enable write one CPU cycle before, at and one CPU cycle after the first frame boundary. It checks the delivered frame header, blocked writes and the display latch. [nc]
-- The test also rejects stalled progress, a missing write, shifted timing and reversed event ordering. [nc]
-- The independent decoder comparison is deferred because the reference tool omits selector operands and rejects a reverse branch form. [nc]
+- The test checks whether a one-cycle difference lets the CPU enter the interrupt handler before the STIC takes the bus. It verifies the saved PC, first handler instruction and resumption. [nc]
+- It tracks the guest across two frames and checks the delivered headers, including a blank second frame with interrupts masked. [nc]
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -48,6 +47,14 @@ Prerelease for Linux x86_64. The source archive adds a machine timing regression
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.10.3]
+
+Prerelease for Linux x86_64. The source archive adds a machine timing regression for the intv-2609-ntsc-family-p1 profile. [nc]
+
+- The regression checks a display-enable write one CPU cycle before, at and one CPU cycle after the first frame boundary. It checks the delivered frame header, blocked writes and the display latch. [nc]
+- The test also rejects stalled progress, a missing write, shifted timing and reversed event ordering. [nc]
+- The independent decoder comparison is deferred because the reference tool omits selector operands and rejects a reverse branch form. [nc]
 
 ## [0.10.2]
 
