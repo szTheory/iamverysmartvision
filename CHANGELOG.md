@@ -5,16 +5,13 @@ The text step scans this file for claim words like the README and `docs/`.
 
 ## [Unreleased]
 
-## [0.10.2]
+## [0.10.3]
 
-Prerelease player preview for Linux x86_64. This patch changes the host/player surface only; the machine core, the input path, the profile, the snapshot schema and the claim ledger are unchanged. The package member list stays eleven files, and no shared object is shipped. [nc]
+Prerelease for Linux x86_64. The source archive adds a machine timing regression for the intv-2609-ntsc-family-p1 profile. [nc]
 
-- The D-pad moves the disc by default, and the left stick is the second 16-way movement input. [nc]
-- The first action-set profile ships with a per-content remap, so a player can give one program its own button layout without editing a tracked file. [nc]
-- A legacy remap shim is refused or migrated by name, and the card tells the player which file to remove. [nc]
-- No EXEC, GROM, commercial cartridge, manual scan or overlay was read, named or copied, and the mapping is a project-authored default, never a hardware claim. [nc]
-- No claim is minted or promoted: the ledger stays at `claims=29 provisional=28`, nothing is at measured-hardware, and every statement is given as profile plus evidence tier plus artifact. [nc]
-- D10 (physical measurement), D11 (the owner's real EXEC and GROM), D-124 (graphical frontend pause) and C105 (object-field and border origin) keep their standing dispositions. [nc]
+- The regression checks a display-enable write one CPU cycle before, at and one CPU cycle after the first frame boundary. It checks the delivered frame header, blocked writes and the display latch. [nc]
+- The test also rejects stalled progress, a missing write, shifted timing and reversed event ordering. [nc]
+- The independent decoder comparison is deferred because the reference tool omits selector operands and rejects a reverse branch form. [nc]
 
 <!-- claims-table-begin -->
 | Claim | Tier | Standing | Artifact |
@@ -51,6 +48,17 @@ Prerelease player preview for Linux x86_64. This patch changes the host/player s
 
 Claims: 29 in total, 28 provisional, 1 established; none at tier measured-hardware.
 <!-- claims-table-end -->
+
+## [0.10.2]
+
+Prerelease player preview for Linux x86_64. This patch changes the host/player surface only; the machine core, the input path, the profile, the snapshot schema and the claim ledger are unchanged. The package member list stays eleven files, and no shared object is shipped. [nc]
+
+- The D-pad moves the disc by default, and the left stick is the second 16-way movement input. [nc]
+- The first action-set profile ships with a per-content remap, so a player can give one program its own button layout without editing a tracked file. [nc]
+- A legacy remap shim is refused or migrated by name, and the card tells the player which file to remove. [nc]
+- No EXEC, GROM, commercial cartridge, manual scan or overlay was read, named or copied, and the mapping is a project-authored default, never a hardware claim. [nc]
+- No claim is minted or promoted: the ledger stays at `claims=29 provisional=28`, nothing is at measured-hardware, and every statement is given as profile plus evidence tier plus artifact. [nc]
+- D10 (physical measurement), D11 (the owner's real EXEC and GROM), D-124 (graphical frontend pause) and C105 (object-field and border origin) keep their standing dispositions. [nc]
 
 ## [0.10.1]
 
