@@ -1555,3 +1555,7 @@ libretro-input mutant runner-process.judge.libretro-remaps SHM-01
 # all three edge cases. The same judge also rejects the four live controls.
 stic-timeline fault STATIC_CARRY CYC-01
 stic-timeline fault STATIC_CARRY CYC-02
+
+stic-lines fault STIC_LINE_LAG_IGNORED HND-03
+stic-steal fault STIC_GRANT_RELEASE_LATENCY_DROPPED HND-04
+stic-timeline fault STATIC_CARRY HND-05

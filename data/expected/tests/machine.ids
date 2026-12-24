@@ -479,6 +479,7 @@ machine.sweep.bases-complete
 machine.stic.edge.before
 machine.stic.edge.equal
 machine.stic.edge.after
+machine.stic.handoff
 machine.stic.params.unit-conversion
 machine.stic.params.event-table
 machine.stic.params.window-order
