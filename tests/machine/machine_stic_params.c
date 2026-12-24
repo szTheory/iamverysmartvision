@@ -18,6 +18,7 @@
 #include "ivs_test.h"
 #include "machine_cases.h"
 #include "machine/machine.h"
+#include "common/ivs_sha256.h"
 #include "memmap/memsys.h"
 #include "stic/stic_params.h"
 
@@ -500,10 +501,404 @@ static int edge_before(void) { return edge_run(0u); }
 static int edge_equal(void) { return edge_run(1u); }
 static int edge_after(void) { return edge_run(2u); }
 
+/* FX-handoff. Phase 108 froze the listing and schedule before execution. */
+enum path { EARLY, LATE, MASKED };
+
+static int digest_matches(const uint8_t *bytes, size_t size, const char *hex)
+{
+  uint8_t digest[32];
+  const char digits[] = "0123456789abcdef";
+  ivs_sha256_digest(bytes, size, digest);
+  for (size_t i = 0; i < sizeof digest; ++i) {
+    if (hex[2 * i] != digits[digest[i] >> 4] || hex[2 * i + 1] != digits[digest[i] & 15u]) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+static int handoff_load(ivs_ms_inst *x, enum path path)
+{
+  static const char *const hashes[] = {
+      "0f0b369cd2e6e790c4d6580ea4fe468a218b5c21065c57e085d06c071f12c3a1",
+      "f395ed5a384244eb91ccf8f10789bcd3ac1c3f6110b66d3567327af9d332f183",
+      "01681fd1384ce778ed4ba4ea3fb87ddb612b37a16d7295003f67be210570ef14",
+  };
+  uint16_t words[IVS_MS_EXEC_BYTES / 2u] = {
+      0x2B8, 0x300, 0x200, 6, 0xB, 0x243, 0x20, 2, 0x200, 0x275, 0x86, 0x240, 0x20, 0x4E,
+  };
+  for (size_t i = 0xE; i < 0x27C; ++i) {
+    words[i] = 0x34;
+  }
+  words[0x27C] = path == MASKED ? 3 : 2;
+  words[0x27D] = path == LATE ? 0x2B9 : 0x86;
+  words[0x27E] = path == LATE ? 1 : 0x34;
+  words[0x27F] = 0x220;
+  words[0x280] = 1;
+  uint8_t *exec = ivs_ms_exec_words(words, sizeof words / sizeof words[0]);
+  uint8_t *graphics = calloc(IVS_MS_GROM_BYTES, 1u);
+  if (!exec || !graphics || !digest_matches(exec, IVS_MS_EXEC_BYTES, hashes[path]) ||
+      !digest_matches(graphics, IVS_MS_GROM_BYTES,
+                      "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad") ||
+      !ivs_ms_new(x, 0u)) {
+    free(exec);
+    free(graphics);
+    return 0;
+  }
+  if (!ivs_ms_load(x->m, IVS_KIND_EXEC, exec, IVS_MS_EXEC_BYTES)) {
+    free(graphics);
+    ivs_ms_free(x);
+    return 0;
+  }
+  if (!ivs_ms_load(x->m, IVS_KIND_GROM, graphics, IVS_MS_GROM_BYTES) ||
+      ivs_machine_reset(x->m, IVS_RESET_POWER_ON) != IVS_OK) {
+    ivs_ms_free(x);
+    return 0;
+  }
+  return 1;
+}
+
+typedef struct handoff_unit {
+  ivs_cp1610_result result;
+  ivs_cp1610_access access[IVS_CP1610_MAX_ACCESSES];
+  uint64_t start, end;
+  uint16_t pc, sp, counter, saved, next;
+  uint32_t grants, accepted, latch, blocked;
+  uint8_t busak, intff;
+} handoff_unit;
+
+static int observe(ivs_machine *m, handoff_unit *u)
+{
+  const struct ivs_machine *im = ivs_machine_from_handle(m);
+  ivs_psg_sink sink;
+  ivs_psg_sink_init(&sink, NULL, 0u);
+  u->start = im->time_ticks;
+  if (ivs_machine_step_unit_trace_internal(m, &u->result, &sink, u->access, IVS_CP1610_MAX_ACCESSES) != IVS_OK) {
+    return 0;
+  }
+  u->end = im->time_ticks;
+  u->pc = im->cpu.r[7];
+  u->sp = im->cpu.r[6];
+  u->counter = im->cpu.r[3];
+  u->saved = im->mem.sysram[0x100];
+  u->next = im->mem.sysram[0x101];
+  u->grants = im->stic.grants_in_frame;
+  u->accepted = im->stic.irq_accepted;
+  u->latch = im->stic.display_latch;
+  u->blocked = im->stic.blocked_writes;
+  u->busak = im->cpu.busak;
+  u->intff = im->cpu.intff;
+  return 1;
+}
+
+static int access_is(const handoff_unit *u, size_t i, uint8_t kind, uint32_t offset, uint16_t addr, uint16_t data)
+{
+  const ivs_cp1610_access *a = &u->access[i];
+  return i < u->result.n_accesses && a->kind == kind && a->offset_cpu_cycles == offset &&
+         a->addr == addr && a->data == data && a->wait_cpu_cycles == 0;
+}
+
+static const char *judge(const handoff_unit *u, uint32_t cycle, uint16_t pc, uint32_t kind, uint32_t length)
+{
+  if (u->end <= u->start || !u->result.elapsed_cpu_cycles) {
+    return "stall";
+  }
+  if (u->start != 4u * cycle || u->result.pc_before != pc) {
+    return "start";
+  }
+  if (u->result.unit_kind != kind) {
+    return "ownership";
+  }
+  if (u->result.elapsed_cpu_cycles != length || u->end != 4u * (cycle + length)) {
+    return "duration";
+  }
+  if (kind == IVS_CP1610_UNIT_BUS_GRANT) {
+    const int release = length == 2;
+    if (u->pc != pc || u->result.n_accesses || u->busak == release ||
+        u->result.events != (release ? IVS_CP1610_EV_BUS_RELEASED : 0u)) {
+      return "grant";
+    }
+  } else if (kind == IVS_CP1610_UNIT_INT_ENTRY) {
+    const uint16_t sp = cycle == 14942 && u->saved == 0x127E ? 0x301 : 0x300;
+    if (u->result.n_accesses != 3 || !access_is(u, 0, IVS_ACC_INTAK, 0, sp, 0) ||
+        !access_is(u, 1, IVS_ACC_DW, 2, sp, pc) || !access_is(u, 2, IVS_ACC_IAB, 5, 0, 0x1004) ||
+        u->pc != 0x1004 || u->sp != sp + 1 || (sp == 0x301 ? u->next : u->saved) != pc || u->intff || !u->accepted) {
+      return "entry";
+    }
+  } else if (kind == IVS_CP1610_UNIT_INSTR && !access_is(u, 0, IVS_ACC_FETCH, 0, pc, u->result.opcode)) {
+    return "fetch";
+  }
+  return NULL;
+}
+
+static int check_unit(ivs_machine *m, handoff_unit *u, uint32_t cycle, uint16_t pc, uint32_t kind, uint32_t length)
+{
+  if (!observe(m, u)) {
+    return 0;
+  }
+  const char *error = judge(u, cycle, pc, kind, length);
+  if (error) {
+    ivs_test_diag("cycle %u %s: observed PC %04x kind %u length %u", cycle, error,
+                  (unsigned)u->result.pc_before, (unsigned)u->result.unit_kind, u->result.elapsed_cpu_cycles);
+    return 0;
+  }
+  return 1;
+}
+
+static int instruction(ivs_machine *m, handoff_unit *u, uint32_t cycle, uint16_t pc, uint32_t length,
+                       uint16_t opcode, uint16_t operand)
+{
+  if (!check_unit(m, u, cycle, pc, IVS_CP1610_UNIT_INSTR, length) || u->result.opcode != opcode) {
+    return 0;
+  }
+  if (u->result.events || u->busak) {
+    return 0;
+  }
+  const int write = opcode == 0x240 || opcode == 0x243;
+  const int reads = write || opcode == 0x2B8 || opcode == 0x2B9 || opcode == 0x200 || opcode == 0x220;
+  return u->result.n_accesses == 1 + reads + write &&
+         (!reads || access_is(u, 1, IVS_ACC_READ, 4, (uint16_t)(pc + 1), operand)) &&
+         (!write || access_is(u, 2, IVS_ACC_WRITE, 6, operand, opcode == 0x240 ? 0x300 : u->counter));
+}
+
+static int startup(ivs_machine *m, handoff_unit *u, enum path path)
+{
+  if (!check_unit(m, u, 0, 0, IVS_CP1610_UNIT_RESET_ENTRY, 5) || u->result.n_accesses != 1 ||
+      !access_is(u, 0, IVS_ACC_IAB, 1, 0, 0x1000) ||
+      !instruction(m, u, 5, 0x1000, 8, 0x2B8, 0x300) ||
+      !instruction(m, u, 13, 0x1002, 9, 0x200, 6) ||
+      !instruction(m, u, 22, 0x100A, 7, 0x86, 0) || u->sp != 0x300 ||
+      !instruction(m, u, 29, 0x100B, 11, 0x240, 0x20) || !u->latch ||
+      !instruction(m, u, 40, 0x100D, 8, 0x4E, 0)) {
+    return 0;
+  }
+  for (uint16_t i = 0; i < 622; ++i) {
+    if (!instruction(m, u, 48u + 6u * i, (uint16_t)(0x100E + i), 6, 0x34, 0)) {
+      return 0;
+    }
+  }
+  return instruction(m, u, 3780, 0x127C, 4, path == MASKED ? 3 : 2, 0) &&
+         u->intff == (path != MASKED) &&
+         instruction(m, u, 3784, 0x127D, path == LATE ? 8u : 7u, path == LATE ? 0x2B9 : 0x86, 1) &&
+         u->sp == 0x300 && !u->counter && !u->accepted;
+}
+
+static int rejects(handoff_unit u, uint32_t cycle, uint16_t pc, uint32_t kind, uint32_t length, const char *reason)
+{
+  const char *error = judge(&u, cycle, pc, kind, length);
+  return error && strcmp(error, reason) == 0;
+}
+
+static int grants(ivs_machine *m, handoff_unit *u, uint32_t first, uint32_t release, uint16_t pc, uint32_t count)
+{
+  for (uint32_t cycle = first; cycle <= release; ++cycle) {
+    const uint32_t length = cycle == release ? 2u : 1u;
+    if (!check_unit(m, u, cycle, pc, IVS_CP1610_UNIT_BUS_GRANT, length) ||
+        u->grants != count + (cycle == release)) {
+      return 0;
+    }
+    if (cycle == first) {
+      handoff_unit stalled = *u;
+      stalled.end = stalled.start;
+      if (!rejects(stalled, cycle, pc, IVS_CP1610_UNIT_BUS_GRANT, 1, "stall")) {
+        return 0;
+      }
+    }
+  }
+  handoff_unit drift = *u;
+  drift.end += 4;
+  drift.result.elapsed_cpu_cycles++;
+  return rejects(drift, release, pc, IVS_CP1610_UNIT_BUS_GRANT, 2, "duration");
+}
+
+static int first_handoff(ivs_machine *m, handoff_unit *u, enum path path)
+{
+  if (!startup(m, u, path)) {
+    return 0;
+  }
+  if (path == EARLY) {
+    if (!check_unit(m, u, 3791, 0x127E, IVS_CP1610_UNIT_INT_ENTRY, 9)) {
+      return 0;
+    }
+    handoff_unit changed = *u;
+    changed.result.unit_kind = IVS_CP1610_UNIT_BUS_GRANT;
+    if (!rejects(changed, 3791, 0x127E, IVS_CP1610_UNIT_INT_ENTRY, 9, "ownership")) {
+      return 0;
+    }
+    changed = *u;
+    changed.access[1].data++;
+    if (!rejects(changed, 3791, 0x127E, IVS_CP1610_UNIT_INT_ENTRY, 9, "entry") ||
+        !instruction(m, u, 3800, 0x1004, 6, 0xB, 0) || u->counter != 1) {
+      return 0;
+    }
+    changed = *u;
+    changed.result.n_accesses = 0;
+    return rejects(changed, 3800, 0x1004, IVS_CP1610_UNIT_INSTR, 6, "fetch") &&
+           grants(m, u, 3806, 3906, 0x1005, 0) && u->saved == 0x127E && u->sp == 0x301 &&
+           instruction(m, u, 3908, 0x1005, 11, 0x243, 0x20) && u->blocked == 1;
+  }
+  if (path == MASKED && !instruction(m, u, 3791, 0x127E, 6, 0x34, 0)) {
+    return 0;
+  }
+  return grants(m, u, path == LATE ? 3792u : 3797u, 3906, 0x127F, 0) &&
+         !u->saved && !u->accepted && !u->counter && u->sp == 0x300 &&
+         instruction(m, u, 3908, 0x127F, 9, 0x220, 1);
+}
+
+static int branches(ivs_machine *m, handoff_unit *u, uint32_t start, uint32_t stop)
+{
+  for (uint32_t cycle = start; cycle < stop; cycle += 9) {
+    if (!instruction(m, u, cycle, 0x127F, 9, 0x220, 1) || u->pc != 0x127F) {
+      return 0;
+    }
+  }
+  return u->end == 4u * stop;
+}
+
+static int train(ivs_machine *m, handoff_unit *u, uint32_t start, uint32_t frame, uint32_t first)
+{
+  for (uint32_t i = first; i < 13; ++i) {
+    const uint32_t window = frame + 3791u + 912u * i;
+    /* Round the first sampled request up to the next loop boundary. */
+    const uint32_t grant = start + (window + 9u - start) / 9u * 9u;
+    if (!branches(m, u, start, grant) || !grants(m, u, grant, window + 115u, 0x127F, i)) {
+      return 0;
+    }
+    start = window + 117u;
+  }
+  return branches(m, u, start, frame + 14942u);
+}
+
+static int rearmed(const handoff_unit *u, uint16_t counter)
+{
+  return u->latch == 1 && u->counter == counter && u->accepted && !u->intff &&
+         u->blocked == (uint32_t)(counter - 1) && u->end == 14968u * 4u;
+}
+
+static int two_frames(ivs_machine *m, handoff_unit *u, enum path path)
+{
+  const int early = path == EARLY;
+  if (early && (!instruction(m, u, 3919, 0x1007, 4, 2, 0) ||
+                !instruction(m, u, 3923, 0x1008, 9, 0x200, 0x275))) {
+    return 0;
+  }
+  if (!train(m, u, early ? 3932u : 3917u, 0, 1) || u->accepted || u->grants || u->latch ||
+      u->intff != (path != MASKED)) {
+    return 0;
+  }
+  if (path == MASKED) {
+    return branches(m, u, 14942, 29873) && !u->accepted && !u->saved && !u->counter && !u->latch &&
+           !u->intff && u->sp == 0x300;
+  }
+  const uint16_t sp = early ? 0x301 : 0x300;
+  const uint16_t counter = early ? 2 : 1;
+  if (!check_unit(m, u, 14942, 0x127F, IVS_CP1610_UNIT_INT_ENTRY, 9) ||
+      u->sp != sp + 1 || u->saved != (early ? 0x127E : 0x127F) || u->next != (early ? 0x127F : 0) ||
+      !instruction(m, u, 14951, 0x1004, 6, 0xB, 0) || u->counter != counter ||
+      !instruction(m, u, 14957, 0x1005, 11, 0x243, 0x20)) {
+    return 0;
+  }
+  if (!rearmed(u, counter)) {
+    ivs_test_diag("rearm at 14963: latch %u blocked %u", u->latch, u->blocked);
+    return 0;
+  }
+  handoff_unit missing = *u;
+  missing.latch = 0;
+  return !rearmed(&missing, counter) && instruction(m, u, 14968, 0x1007, 4, 2, 0) && u->intff &&
+         instruction(m, u, 14972, 0x1008, 9, 0x200, 0x275) && train(m, u, 14981, 14934, 0) &&
+         u->counter == counter && u->saved == (early ? 0x127E : 0x127F);
+}
+
+static int frame_header(const uint8_t *video, unsigned frame, int displayed)
+{
+  const uint8_t expected[IVS_FRAME_HEADER_BYTES] = {
+      0, 0, 0, 0, 0, (uint8_t)frame, frame ? 0xD2 : 0xE9, frame ? 0xB0 : 0x58,
+      0, 0, 0, 0, 0, 0, 0, (uint8_t)frame,
+      0, 0, 0, 159, 0, 0, 0, 192, 0, 0, 0, (uint8_t)displayed,
+  };
+  return memcmp(video, expected, sizeof expected) == 0;
+}
+
+static int public_frames(ivs_machine *m, enum path path)
+{
+  ivs_info info = {.struct_size = sizeof info};
+  if (ivs_machine_info(m, &info) != IVS_OK || info.video_slot_bytes < IVS_FRAME_HEADER_BYTES) {
+    return 0;
+  }
+  uint8_t *video = malloc(info.video_slot_bytes);
+  if (!video) {
+    return 0;
+  }
+  ivs_run_request request = {.struct_size = sizeof request, .flags = IVS_RUN_F_STOP_ON_FRAME,
+                             .target_ticks = 120000, .video = video, .video_capacity = info.video_slot_bytes};
+  int ok = 1;
+  for (unsigned frame = 0; frame < 2 && ok; ++frame) {
+    const int displayed = !frame || path != MASKED;
+    const unsigned end = frame ? 119472u : 59736u;
+    const unsigned now = frame ? (displayed ? 119504u : 119492u) : 59768u;
+    ivs_run_report report = {.struct_size = sizeof report};
+    memset(video, 0xFF, info.video_slot_bytes);
+    ok = ivs_machine_run(m, &request, &report) == IVS_OK && report.stop_reason == IVS_STOP_FRAME &&
+         report.units_executed > 0 && report.elapsed_ticks == now - (frame ? 59768u : 0u) &&
+         report.now_ticks == now && report.video_frames_completed == 1 && report.video_first_index == frame &&
+         report.last_frame_end_ticks == end && report.video_bytes_written == info.video_slot_bytes &&
+         frame_header(video, frame, displayed);
+    if (!ok) {
+      ivs_test_diag("frame %u: now %llu flags %u", frame, (unsigned long long)report.now_ticks, video[27]);
+      break;
+    }
+    const struct ivs_machine *im = ivs_machine_from_handle(m);
+    const uint16_t entries = (uint16_t)((path == EARLY) + (frame && path != MASKED));
+    ok = im->cpu.r[3] == entries && im->cpu.r[6] == 0x300 + entries && im->cpu.r[7] == 0x127F &&
+         im->stic.frame_index == frame + 1 && !im->stic.late_grants;
+    if (!ok) {
+      break;
+    }
+    video[27] ^= 1;
+    ok = !frame_header(video, frame, displayed);
+  }
+  free(video);
+  return ok;
+}
+
+static int handoff(void)
+{
+  for (enum path path = EARLY; path <= MASKED; ++path) {
+    ivs_ms_inst x;
+    handoff_unit u = {0};
+    if (!handoff_load(&x, path)) {
+      return IVS_TEST_FAIL;
+    }
+    int ok = first_handoff(x.m, &u, path) && two_frames(x.m, &u, path);
+    ivs_ms_inst twin;
+    if (handoff_load(&twin, path)) {
+      const int public_ok = public_frames(twin.m, path);
+      ivs_ms_free(&twin);
+      ok = ok && public_ok;
+    } else {
+      ok = 0;
+    }
+#ifdef IVS_FAULT_STIC_LINE_LAG_IGNORED
+    if (!ok && path == EARLY && rejects(u, 3791, 0x127E, IVS_CP1610_UNIT_INT_ENTRY, 9, "ownership") &&
+        !judge(&u, 3791, 0x127E, IVS_CP1610_UNIT_BUS_GRANT, 1) && !u.saved && !u.accepted &&
+        grants(x.m, &u, 3792, 3905, 0x127E, 0) && instruction(x.m, &u, 3907, 0x127E, 6, 0x34, 0)) {
+      ivs_test_diag("zero lag confirmed: grant 3791 release 3905 resume 3907");
+    }
+#endif
+    ivs_ms_free(&x);
+    if (!ok) {
+      ivs_test_diag("path %u failed at tick %llu", (unsigned)path, (unsigned long long)u.start);
+      return IVS_TEST_FAIL;
+    }
+  }
+  return IVS_TEST_PASS;
+}
+
 const ivs_test_case ivs_machine_stic_params_cases[] = {
     {"machine.stic.edge.before", edge_before, NULL},
     {"machine.stic.edge.equal", edge_equal, NULL},
     {"machine.stic.edge.after", edge_after, NULL},
+    {"machine.stic.handoff", handoff, NULL},
     {"machine.stic.params.event-table", msp_event_table, NULL},
     {"machine.stic.params.geometry-derived", msp_geometry_derived, NULL},
     {"machine.stic.params.power-on", msp_power_on, NULL},

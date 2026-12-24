@@ -71,7 +71,7 @@ REPORT_INSIDE_UNCHECKED machine.refuse.load.exec.report-inside.f machine.refuse.
 # which then write into the instance.
 STATE_CHECK_OMITTED machine.refuse.load.cart.powered.w machine.refuse.load.|machine.prec.bad-state-over-duplicate|machine.reset.power-cycle-one-way machine.load.exec-ok
 RESET_CLEARS_BEFORE_IMAGE_CHECK machine.refuse.reset.no-exec machine.refuse.reset. machine.reset.step-program
-STATIC_CARRY machine.iso.interleaved-equals-sequential machine.iso.|machine.reset.|machine.digest.stepped-literals|machine.stic.edge. machine.reset.iab-reset-vector
+STATIC_CARRY machine.iso.interleaved-equals-sequential machine.iso.|machine.reset.|machine.digest.stepped-literals|machine.stic.edge.|machine.stic.handoff machine.reset.iab-reset-vector
 RESET_KEEPS_RAM machine.reset.equivalence machine.reset.equivalence machine.reset.step-program
 OUT_OVERLAP_UNCHECKED machine.refuse.info.out-inside machine.refuse.info.out-inside|machine.refuse.digest.out-inside|machine.refuse.create.out-inside-storage machine.create.ok-info-destroy
 # Plan 04-05 (A-03): machine.digest.stepped-literals pins the digests of content A after reset

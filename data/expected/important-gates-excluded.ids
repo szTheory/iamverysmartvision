@@ -182,3 +182,7 @@ CIREUSE-02 close_record_only_historical_replay_declared_not_run
 
 # Phase 90 (ORC-03): the classified-diff phase close is evidence of a record, not of a gate mechanism.
 ORC-03 close_record_only_classified_diff_is_phase_close_evidence
+
+HND-01 pre_execution_source_derivation_record
+HND-02 private_manifest_and_in_memory_identity_checks
+HND-06 disposable_combined_fault_and_local_cost_pairs

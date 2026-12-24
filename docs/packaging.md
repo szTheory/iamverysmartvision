@@ -76,7 +76,7 @@ A shared build would export no symbol until `IVS_API` is defined (visibility or 
 
 Three separate numbers exist, and none stands for another (D-30):
 
-- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.10.3 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
+- The software version is the `IVS_API_VERSION_MAJOR`, `_MINOR` and `_PATCH` macros of `ivs.h` (0.10.4 today). The root `CMakeLists.txt` parses them before `project()` (D-34), so this is the one place the software version is written.
 - The installed package version is the `PACKAGE_VERSION` of the installed `lib/cmake/ivs/ivsConfigVersion.cmake`. It is `ivs_VERSION` as a consumer sees it, and it equals the software version because the root `CMakeLists.txt` hands the parsed macros to `project()`.
 - The GSD milestone label and the data-format versions (the container, frame header and scenario grammar numbers) are other numbers. They move by their own rules and never name a tag or a release.
 
@@ -447,3 +447,7 @@ eleven files. Object-field and border origin (C105) stays open. [nc]
 ## Appended amendment A-107-01 (Phase 107, 2026-12-24)
 
 The 0.10.3 patch adds a source regression for frame timing. The installed file list, public interfaces and snapshot format retain the 0.10.2 contract. The header, version assertion, consumer golden, frontend metadata, this version figure and changelog move together. The existing claims table moves to the new section. [nc]
+
+## Appended amendment A-111-01 (Phase 111, 2026-12-24)
+
+Version 0.10.4 adds the interrupt and bus handoff regression to the source archive. The six version carriers move together under D-80. The installed file list and snapshot format retain the 0.10.3 contract. [nc]
