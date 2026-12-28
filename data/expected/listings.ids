@@ -16,3 +16,5 @@ ivs-mob-collision-objective-1 cart build/dev/images/mob-collision-objective.list
 flicker-vbl cart fixtures/FX-diag-flicker-1/flicker-vbl.listing.txt
 flicker-edge cart fixtures/FX-diag-flicker-1/flicker-edge.listing.txt
 flicker-sweep cart fixtures/FX-flicker-sweep-1/flicker-sweep.listing.txt
+strobe-limbs cart fixtures/FX-diag-strobe-1/strobe-limbs.listing.txt
+pad-echo cart fixtures/FX-diag-strobe-1/pad-echo.listing.txt

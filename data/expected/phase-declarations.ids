@@ -217,3 +217,5 @@ limit historical-draft 14
 110 security present
 111 validation validated
 111 security present
+112 validation not-applicable no-validation-record-at-close
+112 security not-applicable guest-fixture-and-local-harness-only
