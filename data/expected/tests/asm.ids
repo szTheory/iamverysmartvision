@@ -88,3 +88,5 @@ asm.regen-ivs-mob-collision-objective-1
 asm.regen-flicker-vbl
 asm.regen-flicker-edge
 asm.regen-flicker-sweep
+asm.regen-strobe-limbs
+asm.regen-pad-echo

@@ -1,0 +1,9 @@
+{
+  "id": "reference-comparison-report",
+  "item": "the output of the reference comparison",
+  "disposition": "owner-local-only",
+  "source": null,
+  "taken": "nothing",
+  "tokens": [],
+  "note": "Owner-local only: covers the output of the installed MAME and FreeIntv comparison runs (D-161). It is written only under refs/, and is never committed, uploaded or loaded by CI. It is evidence: none and supports no claim, and nothing is copied from either program."
+}

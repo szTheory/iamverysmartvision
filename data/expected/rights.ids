@@ -61,3 +61,7 @@ frontend-capture-packet
 # tool that writes it exists. owner-local-only, source null, taken "nothing", tokens empty; the
 # rights stat is a report, not a pin.
 owner-sweep-report
+# Plan 112-01 (2026-12-28, REF-01, D-161): the output of the v0.35.0 reference comparison runs, written
+# only under refs/; the row registers before the first run. owner-local-only, source null, taken
+# "nothing", tokens empty.
+reference-comparison-report

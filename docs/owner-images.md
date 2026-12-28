@@ -241,3 +241,12 @@ The `owner-sweep-report` row of `docs/RIGHTS.md` governs it (`owner-local-only`,
 
 **What the gate does.** The gate never invokes the sweep on an image.
 It re-executes the tool's `--selftest` on synthetic images in a scratch tree outside the work tree, folded into the existing `tests-inventory` step, so every refusal and every count is re-proved on every gate invocation without an owner image.
+
+## Appended amendment A-112-01 (Phase 112, 2026-12-28): the reference comparison
+
+**What this adds.** Per decision D-161, and for the v0.35.0 milestone only, headless execution of the owner's images may also use the two installed reference emulators named in the reference comparison row of `docs/RIGHTS.md`, under the same output rules as D-130.
+Every output stays in the ignored `refs/` tree, is never committed, uploaded or loaded by CI, is `evidence: none`, and no claim is made from it.
+
+**What did not change.** The installed programs are used as they are: nothing of theirs is copied, vendored, linked or added to the build, the gate or CI.
+`D10` and `D-124` are unchanged, and no graphical frontend is run.
+The permission ends with v0.35.0.

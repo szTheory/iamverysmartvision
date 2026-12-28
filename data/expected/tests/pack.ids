@@ -80,3 +80,8 @@ pack.words-flicker-edge
 pack.trailer-flicker-edge
 pack.words-flicker-sweep
 pack.trailer-flicker-sweep
+# Plan 112-01 (REF-01, REF-02): the swept-strobe and controller-echo listings.
+pack.words-strobe-limbs
+pack.trailer-strobe-limbs
+pack.words-pad-echo
+pack.trailer-pad-echo
