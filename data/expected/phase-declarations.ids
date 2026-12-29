@@ -219,3 +219,9 @@ limit historical-draft 14
 111 security present
 112 validation not-applicable no-validation-record-at-close
 112 security not-applicable guest-fixture-and-local-harness-only
+113 validation not-applicable no-validation-record-at-close
+113 security not-applicable owner-local-harness-and-records-only
+114 validation not-applicable no-validation-record-at-close
+114 security not-applicable records-only-no-code-change
+115 validation not-applicable no-validation-record-at-close
+115 security not-applicable records-only-no-code-change
